@@ -1,5 +1,6 @@
 import React from 'react';
 interface MenuItemProps {
+    /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. */
     href?: string;
     iconName?: string;
     icon?: React.ReactNode;
@@ -24,10 +25,15 @@ interface MenuItemProps {
     id?: string;
     /** Keyboard highlight used by Select's listbox */
     isActive?: boolean;
+    /**
+     * Only with `role="option"`: wins over the `aria-selected` computed from `isSelected`. In a suggestion
+     * list (mentions, commands) pass `aria-selected={isActive}` so it follows the highlighted row.
+     */
+    'aria-selected'?: boolean;
     /** Select keeps focus on its trigger and passes -1 */
     tabIndex?: number;
     /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
     color?: 'default' | 'danger';
 }
-export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, tabIndex, color, }: MenuItemProps): React.JSX.Element;
+export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, }: MenuItemProps): React.JSX.Element;
 export {};

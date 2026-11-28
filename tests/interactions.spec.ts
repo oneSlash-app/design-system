@@ -252,6 +252,33 @@ test.describe('Menu navigable', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('chosen')).toHaveText('modal closed');
   });
+
+  test('Tab from the last item closes the menu and focus is on the opener inside the Modal', async ({ page }) => {
+    const trigger = await navigable(page, true);
+    await trigger.click();
+    await page.keyboard.press('End');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Probe Modal' })).toBeVisible();
+    await expect(trigger).toBeFocused();
+    // Shift+Tab too
+    await trigger.press('Enter');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId('chosen')).toHaveText('');
+  });
+
+  test('a click outside on nothing focusable closes the menu and focus is back on the Button', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.mouse.click(900, 700);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
 });
 
 test.describe('Composer focus events', () => {

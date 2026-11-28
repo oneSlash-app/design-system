@@ -8,6 +8,7 @@ import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
 
 
 interface MenuItemProps {
+  /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. */
   href?: string;
   iconName?: string;
   icon?: React.ReactNode; // Custom left icon (e.g. a brand logo); wins over iconName
@@ -32,6 +33,11 @@ interface MenuItemProps {
   id?: string;
   /** Keyboard highlight used by Select's listbox */
   isActive?: boolean;
+  /**
+   * Only with `role="option"`: wins over the `aria-selected` computed from `isSelected`. In a suggestion
+   * list (mentions, commands) pass `aria-selected={isActive}` so it follows the highlighted row.
+   */
+  'aria-selected'?: boolean;
   /** Select keeps focus on its trigger and passes -1 */
   tabIndex?: number;
   /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
@@ -56,6 +62,7 @@ export default function MenuItem({
   role = 'menuitem',
   id,
   isActive = false,
+  'aria-selected': ariaSelected,
   tabIndex = 0,
   color = 'default',
 }: MenuItemProps) {
@@ -74,7 +81,7 @@ export default function MenuItem({
       role={href ? undefined : role}
       // A link wrapper is already focusable; otherwise the row itself takes focus
       tabIndex={href ? undefined : tabIndex}
-      aria-selected={role === 'option' ? !!isSelected : undefined}
+      aria-selected={role === 'option' ? ariaSelected ?? !!isSelected : undefined}
       className={`
         flex items-center ${paddingClass} rounded-control cursor-pointer justify-between text-left ${stateTransition} ${pressFeedbackAny} ${focusRing}
         ${isSelected

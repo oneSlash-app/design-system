@@ -1085,6 +1085,23 @@ test('MenuItem renders as before; color="danger" puts the error text color on th
   );
 });
 
+// MenuItem as a link and as an option, captured from 2.16.0
+const menuItem216 = {
+  href: "<a class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/docs\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-5 h-5 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-fg-primary\">Docs</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a>",
+  option: "<div id=\"o1\" role=\"option\" tabindex=\"-1\" aria-selected=\"false\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 bg-background-accent200\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-5 h-5 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-fg-primary\">Ada</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+};
+
+test('MenuItem: a link keeps its 2.16 markup (no role); aria-selected wins only on an option', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);
+  const option = { label: 'Ada', icon: h(Plus), size: 'small', role: 'option', id: 'o1', tabIndex: -1, isActive: true };
+  assert.equal(html(h(MenuItem, option)), menuItem216.option);
+  assert.equal(html(h(MenuItem, { ...option, 'aria-selected': true })), menuItem216.option.replace('aria-selected="false"', 'aria-selected="true"'));
+  assert.equal(html(h(MenuItem, { ...option, isSelected: true, 'aria-selected': false })).match(/aria-selected="[a-z]+"/)[0], 'aria-selected="false"');
+  // Ignored on a menu item
+  assert.doesNotMatch(html(h(MenuItem, { label: 'Copy', 'aria-selected': true })), /aria-selected/);
+});
+
 test('Message renders as before; actionsVisible shows the actions without the reveal classes', () => {
   const Message = load('message');
   assert.equal(html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body')), before6b.message);

@@ -8,8 +8,9 @@ interface MenuProps {
      * ArrowUp move to the next and previous item and wrap, Home and End go to the first and last, and a
      * letter moves to the next item whose label starts with it. The items are the `role="menuitem"`
      * descendants (MenuItem's default role), skipping any with `aria-disabled="true"`. Keys move real
-     * focus and leave each item's tabIndex as it is, so Tab also walks the items; Tab is not trapped.
-     * Open it in a `Popover` with `returnFocus` so Escape and a chosen item give focus back to the trigger.
+     * focus and leave each item's tabIndex as it is. Open it in a `Popover` with `returnFocus` so Escape,
+     * Tab, Shift+Tab and a chosen item close it and give focus back to the trigger. Items with `href` are
+     * links without the menuitem role, so the keys skip them: use `onClick` items in a navigable Menu.
      */
     navigable?: boolean;
     /**

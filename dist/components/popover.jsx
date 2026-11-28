@@ -32,6 +32,14 @@ export default function Popover(_a) {
                 event.stopPropagation();
                 onClose();
             }
+            else if (event.key === 'Tab' && returnFocus && anchorEl && (popoverElement === null || popoverElement === void 0 ? void 0 : popoverElement.contains(event.target))) {
+                // Tab or Shift+Tab leaves the Popover: close it and give focus back to the anchor, before a Modal's
+                // Tab trap or the browser moves it somewhere else (the Popover is portaled to the end of the body)
+                event.preventDefault();
+                event.stopPropagation();
+                anchorEl.focus();
+                onClose();
+            }
         };
         if (open) {
             document.addEventListener('mousedown', handleClickOutside);
@@ -41,7 +49,7 @@ export default function Popover(_a) {
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [open, anchorEl, popoverElement, onClose]);
+    }, [open, anchorEl, popoverElement, onClose, returnFocus]);
     // On close, wait one task so a click outside has moved focus first: a click on something
     // focusable keeps it there; a click on nothing leaves it on the body, and then the anchor takes it.
     var wasOpen = useRef(open);

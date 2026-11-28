@@ -7,7 +7,8 @@ interface PopoverProps {
     children: React.ReactNode;
     /**
      * When the Popover closes (Escape, a click outside, or `open` going false), focus goes back to
-     * `anchorEl` if it was inside the Popover or nowhere (on the body). Pass the focusable trigger as `anchorEl`.
+     * `anchorEl` if it was inside the Popover or nowhere (on the body). Tab or Shift+Tab pressed inside the
+     * Popover also closes it (`onClose`) and focuses `anchorEl`. Pass the focusable trigger as `anchorEl`.
      */
     returnFocus?: boolean;
 }
