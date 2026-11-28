@@ -567,3 +567,52 @@ test('LoadingScreen without label and LoadingSmall render as before', () => {
   assert.equal(html(h(LoadingScreen)), loadingBefore.screen);
   assert.equal(html(h(LoadingSmall)), loadingBefore.small);
 });
+
+test('Message header shows the name and then the meta, before the body', () => {
+  const Message = load('message');
+  const out = html(h(Message, { avatar: h(UserImage, { userHandle: 'Alice Brown' }), name: 'Alice Brown', meta: h('i', null, 'meta') }, 'Body'));
+  assert.match(out, /--light-bg/);
+  assert.match(out, />Alice Brown<\/span><i>meta<\/i>/);
+  assert.ok(out.indexOf('Alice Brown') < out.indexOf('Body'));
+});
+
+test('Message compact keeps the body and the avatar slot, with no avatar and no header', () => {
+  const Message = load('message');
+  const full = html(h(Message, { avatar: h(UserImage, { userHandle: 'Alice Brown' }), name: 'Alice Brown', meta: h('i', null, 'meta') }, 'Body'));
+  const out = html(h(Message, { compact: true, avatar: h(UserImage, { userHandle: 'Alice Brown' }), name: 'Alice Brown', meta: h('i', null, 'meta') }, 'Body'));
+  assert.match(out, />Body</);
+  assert.doesNotMatch(out, /Alice Brown|--light-bg|<i>/);
+  // The empty slot keeps the body at the same left offset as a full row's
+  const slot = (m) => m.match(/^<article [^>]*><div class="([^"]*)"/)[1];
+  assert.equal(slot(out), slot(full));
+  assert.ok(slot(out).split(' ').includes('w-6'));
+});
+
+test('Message actions stay in the output, revealed on hover, on focus inside the row and where there is no hover', () => {
+  const Message = load('message');
+  const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body'));
+  assert.ok(classOf(out).includes('group'));
+  const wrap = out.match(/<div class="([^"]*)"><button>Copy<\/button><\/div>/)[1].split(/\s+/);
+  for (const k of ['opacity-0', 'group-hover:opacity-100', 'group-focus-within:opacity-100', '[@media(hover:none)]:opacity-100']) assert.ok(wrap.includes(k), k);
+  assert.ok(!wrap.includes('hidden'));
+  assert.doesNotMatch(html(h(Message, { name: 'A' }, 'Body')), /opacity-0/);
+});
+
+test('Message footer follows the body', () => {
+  const Message = load('message');
+  const out = html(h(Message, { name: 'A', footer: h('i', null, 'Sources') }, 'Body'));
+  assert.ok(out.indexOf('Body') < out.indexOf('Sources'));
+});
+
+test('Message is an article with the aria-label; highlight adds the accent100 background', () => {
+  const Message = load('message');
+  const out = html(h(Message, { 'aria-label': 'Alice Brown, 10:42' }, 'Body'));
+  assert.match(out, /^<article aria-label="Alice Brown, 10:42" /);
+  assert.ok(!classOf(out).includes('bg-background-accent100'));
+  assert.ok(classOf(html(h(Message, { tone: 'highlight' }, 'Body'))).includes('bg-background-accent100'));
+});
+
+test('Message is not a client component: it uses no hooks', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'message.jsx'), 'utf8').split('\n')[0];
+  assert.doesNotMatch(first, /use client/);
+});

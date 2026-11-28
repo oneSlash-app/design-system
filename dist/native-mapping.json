@@ -111,6 +111,12 @@
       "note": "In a sidebar: a `List` row / `NavigationDrawerItem`."
     },
     {
+      "ods": "message",
+      "swiftui": "An `HStack` with `ODSAvatar` and a `VStack` of the header and the body",
+      "compose": "A `Row` with `OdsAvatar` and a `Column` of the header and the body",
+      "note": "SwiftUI and Compose have no message row. Mark an agent with `ODSTag` / `OdsTag` after its name."
+    },
+    {
       "ods": "modal",
       "swiftui": "`.sheet` or `.alert`",
       "compose": "`ModalBottomSheet` or `AlertDialog`",
