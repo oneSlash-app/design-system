@@ -12,12 +12,6 @@ export interface StepListStep {
   detail?: string;
 }
 
-// Old names, kept only until the design cases import the new ones; removed before 2.17.0 is released
-/** @deprecated Use `StepListStatus` */
-export type StepStatus = StepListStatus;
-/** @deprecated Use `StepListStep` */
-export type Step = StepListStep;
-
 interface StepListProps {
   steps: StepListStep[];
   /** Numbers every step in a column before the status mark, for a plan whose order matters */

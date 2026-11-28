@@ -9,7 +9,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import Alert from '../../components/alert';
-import StepList, { type Step } from '../../components/stepList';
+import StepList, { type StepListStep } from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 const agentName = 'Acme Agent';
@@ -30,7 +30,7 @@ const reply = "The pricing page still shows last year's prices. Pro is $12 there
 type Phase = 'running' | 'stopping' | 'stopped' | 'failed' | 'done';
 
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(current: number, failed: boolean): Step[] {
+function stepsUpTo(current: number, failed: boolean): StepListStep[] {
   return plan.slice(0, current + 1).map((s, i) =>
     i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: failed ? 'failed' : 'running' },
   );
@@ -61,6 +61,9 @@ export default function AgentPendingReplySteps() {
   const tick = useRef<ReturnType<typeof setInterval>>();
   const step = useRef<ReturnType<typeof setTimeout>>();
   const cancel = useRef<ReturnType<typeof setTimeout>>();
+  const runAgainButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
   // The first live run fails at the pricing page, so the example shows the failed row; 'Try Again' then works.
   const triedAgain = useRef(false);
 
@@ -70,6 +73,12 @@ export default function AgentPendingReplySteps() {
     clearTimeout(step.current);
     clearTimeout(cancel.current);
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   function stopTimers() {
     clearInterval(tick.current);
@@ -118,6 +127,8 @@ export default function AgentPendingReplySteps() {
     cancel.current = setTimeout(() => {
       clearInterval(tick.current);
       setPhase('stopped');
+      // 'Stop' had focus and is gone. Here 'Run Again' takes its place; in a real app, the message box.
+      focusNext.current = () => runAgainButton.current?.focus();
     }, 1200);
   }
 
@@ -144,7 +155,7 @@ export default function AgentPendingReplySteps() {
             meta={agentMeta(startedAt)}
             footer={
               working ? (
-                // The only Stop, on the row for the whole run. It stays disabled while the run is stopping.
+                // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
                 <Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
@@ -154,12 +165,13 @@ export default function AgentPendingReplySteps() {
                 </Cluster>
               ) : phase === 'stopped' ? (
                 <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
+                  <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
                 </Cluster>
               ) : undefined
             }
           >
             {phase === 'done' ? (
+              // The run is over: the row is the reply, and Stop is gone. A real app moves focus to the message box.
               <Paragraph measure="none">{reply}</Paragraph>
             ) : phase === 'stopped' ? (
               <Paragraph measure="none">Stopped. Nothing was changed.</Paragraph>

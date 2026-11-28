@@ -8,22 +8,24 @@ module.exports = {
   options: [
     {
       id: 'card',
-      title: 'Document card',
+      title: 'In the thread',
       useWhen: 'A reply made a document.',
       example: 'card.tsx',
     },
   ],
   do: [
-    "Keep the reply short: one or two sentences on what the agent made. Then put the card in the reply's `footer`.",
+    "Keep the reply to one sentence on what the agent made. Then put the card in the reply's `footer`.",
     "Show the document as a `SourceCard`: an icon for its kind, its title, its kind and length in `meta` ('Document · 4 pages'), and `action=\"Open\"`.",
     'Open the document from the card with `onClick`, in a pane beside the thread.',
-    'Stand in for the pane with a `Surface` for now. ODS has no side pane part yet.',
+    'Move focus into the pane when it opens.',
+    'Give the pane a Close control, and move focus back to the card when the pane closes.',
+    'Bring the open pane forward when the person presses the card again, instead of opening a second one.',
     "Mark the agent's row as the rule 'An agent says what it is' says.",
     'Give the list that holds the rows `role="log"`.',
   ],
   dont: [
     'Do not paste the document into the thread.',
-    'Do not repeat what the document says in the reply.',
+    'Do not repeat or list what the document says in the reply.',
     "Do not show the document's card on a person's message.",
   ],
   native: 'On Mac the card opens the document in the canvas beside the thread. On iPhone it opens the document in a read-only sheet.',

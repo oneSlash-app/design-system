@@ -433,7 +433,7 @@ File: cases/agent-shows-progress.md
 
 The agent answers from things it read: documents, files, chat, tasks, or a connected service such as a code host or a design tool.
 
-Answer: Under the reply, the agent lists what it used. A small tag names the kinds of source, such as 'From Chat · Knowledge base', and one card per source shows its title, its kind and where it lives. Each card opens the source. A reply that used no sources shows no sources section.
+Answer: Under the reply, the agent lists what it used. A small tag names the kinds of source, such as 'From Chat · Knowledge base', and one card per source shows its title, its kind and where it lives. Each card opens the source. A reply that used no sources shows no sources section. When the reply read only the messages already on screen above it, the Tag alone is enough.
 
 File: cases/agent-shows-sources.md
 

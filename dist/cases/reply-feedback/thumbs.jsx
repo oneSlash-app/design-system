@@ -31,11 +31,12 @@ function stepsUpTo(current) {
 function secondsLine(seconds) {
     return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
 }
-// The agent's marks, as the rule 'An agent says what it is' says.
+// The agent's marks, as the rule 'An agent says what it is' says. While a new reply is written there is
+// no time to show: the old reply's time would be wrong for it.
 function agentMeta(at) {
     return (<>
       <Tag variant="contained" size="small" label="Agent"/>
-      <TimeStamp createdAt={at} dateFormat="absolute" data="time"/>
+      {at && <TimeStamp createdAt={at} dateFormat="absolute" data="time"/>}
       <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
     </>);
 }
@@ -54,8 +55,9 @@ export default function ReplyFeedbackThumbs() {
     var step = useRef();
     var cancel = useRef();
     var regenerateButton = useRef(null);
-    // Set when a run ends, so focus goes back to Regenerate once it is on screen again.
-    var refocus = useRef(false);
+    var stopButton = useRef(null);
+    // Where focus goes after the next render, once the element it goes to is on screen.
+    var focusNext = useRef();
     // The clipboard answers later; by then the example may be gone.
     var mounted = useRef(true);
     // On unmount it stops every timer and the run.
@@ -67,14 +69,11 @@ export default function ReplyFeedbackThumbs() {
         clearTimeout(step.current);
         clearTimeout(cancel.current);
     }; }, []);
-    // The run's row took the buttons away; when the reply is back, focus returns to Regenerate.
     useEffect(function () {
-        var _a;
-        if (phase !== 'reply' || !refocus.current)
-            return;
-        refocus.current = false;
-        (_a = regenerateButton.current) === null || _a === void 0 ? void 0 : _a.focus();
-    }, [phase]);
+        var move = focusNext.current;
+        focusNext.current = undefined;
+        move === null || move === void 0 ? void 0 : move();
+    });
     var reply = replies[version];
     // Pressing a thumb marks it, pressing it again clears it, and the other thumb moves the mark.
     // A real app sends the mark to the server; the thanks is the only confirmation.
@@ -84,7 +83,7 @@ export default function ReplyFeedbackThumbs() {
         clearTimeout(thanksTimer.current);
         setThanks(value !== null);
         if (value !== null)
-            thanksTimer.current = setTimeout(function () { return setThanks(false); }, 3000);
+            thanksTimer.current = setTimeout(function () { return setThanks(false); }, 2000);
     }
     function copy() {
         var _a;
@@ -99,8 +98,9 @@ export default function ReplyFeedbackThumbs() {
     function endRun() {
         clearInterval(tick.current);
         clearTimeout(step.current);
-        refocus.current = true;
         setPhase('reply');
+        // 'Stop' is gone and the buttons are back, so focus returns to Regenerate.
+        focusNext.current = function () { var _a; return (_a = regenerateButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
     // Stands in for the agent's run: one step every 1.5 seconds.
     function advance(at) {
@@ -125,6 +125,8 @@ export default function ReplyFeedbackThumbs() {
         setPhase('running');
         tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
         advance(0);
+        // Regenerate had focus and is gone; 'Stop' takes its place.
+        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
     // Stop asks the server to end the run. The reply stays as it was.
     function stop() {
@@ -147,10 +149,10 @@ export default function ReplyFeedbackThumbs() {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(repliedAt)} footer={working ? (
-        // The only Stop, on the row for the whole run.
+          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(working ? undefined : repliedAt)} footer={working ? (
+        // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
+                  <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
                 </Cluster>) : (
         // One reply is on screen, so 'reply' is enough in the names. With several, each name says which reply.
         <Cluster gap="small">

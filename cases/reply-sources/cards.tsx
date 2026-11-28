@@ -18,7 +18,7 @@ const repliedAt = new Date('2025-01-15T11:41:00Z');
 const reply = 'The launch moved to March 3. Ben asked for two more weeks of testing, and the team agreed in #launch on Jan 12.';
 
 type Kind = 'chat' | 'kb';
-// A source with no href is one the person cannot open: its meta says why.
+// A source with no href is one the person cannot open: its meta says why. Each chat card links to the message it read.
 type Source = { kind: Kind; title: string; where: string; href?: string };
 
 const kinds = {
@@ -27,15 +27,15 @@ const kinds = {
 };
 
 const sources: Source[] = [
-  { kind: 'chat', title: 'Launch date', where: '#launch · Jan 12', href: '/chat/launch' },
+  { kind: 'chat', title: 'Launch date', where: '#launch · Jan 12', href: '/chat/launch/m-1042' },
   { kind: 'kb', title: 'Launch plan 2025', where: 'Acme Design', href: '/docs/launch-plan-2025' },
-  { kind: 'chat', title: 'Testing schedule', where: '#qa · Jan 10', href: '/chat/qa' },
+  { kind: 'chat', title: 'Testing schedule', where: '#qa · Jan 10', href: '/chat/qa/m-0981' },
   { kind: 'kb', title: 'Release checklist', where: 'Acme Design', href: '/docs/release-checklist' },
-  { kind: 'chat', title: 'Budget for the launch', where: 'Private channel' },
+  { kind: 'chat', title: 'Budget for the launch', where: 'Private channel you are not in' },
   { kind: 'kb', title: 'Press kit guide', where: 'Acme Marketing', href: '/docs/press-kit-guide' },
-  { kind: 'chat', title: 'Beta feedback', where: '#beta · Jan 8', href: '/chat/beta' },
+  { kind: 'chat', title: 'Beta feedback', where: '#beta · Jan 8', href: '/chat/beta/m-0917' },
   { kind: 'kb', title: 'Pricing for the new plans', where: 'Acme Design', href: '/docs/pricing' },
-  { kind: 'chat', title: 'Launch day roles', where: '#launch · Jan 14', href: '/chat/launch' },
+  { kind: 'chat', title: 'Launch day roles', where: '#launch · Jan 14', href: '/chat/launch/m-1107' },
   { kind: 'kb', title: 'Support playbook', where: 'Acme Support', href: '/docs/support-playbook' },
 ];
 

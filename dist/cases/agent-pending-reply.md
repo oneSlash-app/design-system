@@ -12,10 +12,13 @@ The agent is working on a request in the thread, and its reply is not ready yet.
 - Show the steps in a `StepList`: the finished ones with a check, and the current one running, in plain words.
 - Leave out steps the agent has not started, unless it knows them.
 - Put the only 'Stop' in the row's `footer`, for the whole run, and under the reply while it is written.
-- Make 'Stop' `loading` while the run stops. Say 'Stopped. Nothing was changed.' only once the run has ended.
+- Make 'Stop' `loading` while the run stops. Once the run has ended, replace the row in place with 'Stopped. Nothing was changed.'
+- Say 'Stopped. Nothing was written.' when a streaming reply is stopped before any text.
+- Keep the text and say 'Stopped before the reply was finished.' when a streaming reply is stopped after some text.
 - Show a failed run in the row: an inline error `Alert` with no close button and `autoDismiss={false}`, the failed step marked, and 'Try Again'.
 - Turn the row into the agent's reply when the run is done, and remove 'Stop'.
-- Announce the changing part politely: the app wraps it in a polite live region, since `StepList` has none.
+- Move focus to the message box when 'Stop' goes away and no other control takes its place.
+- Announce the changing part politely, such as the running step: the app wraps it in a polite live region, since `StepList` has none.
 - Give the list that holds the rows `role="log"`.
 
 ## Don't
@@ -44,7 +47,7 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
 import Alert from 'oneslash-design-system/components/alert';
-import StepList, { type Step } from 'oneslash-design-system/components/stepList';
+import StepList, { type StepListStep } from 'oneslash-design-system/components/stepList';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 const agentName = 'Acme Agent';
@@ -65,7 +68,7 @@ const reply = "The pricing page still shows last year's prices. Pro is $12 there
 type Phase = 'running' | 'stopping' | 'stopped' | 'failed' | 'done';
 
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(current: number, failed: boolean): Step[] {
+function stepsUpTo(current: number, failed: boolean): StepListStep[] {
   return plan.slice(0, current + 1).map((s, i) =>
     i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: failed ? 'failed' : 'running' },
   );
@@ -96,6 +99,9 @@ export default function AgentPendingReplySteps() {
   const tick = useRef<ReturnType<typeof setInterval>>();
   const step = useRef<ReturnType<typeof setTimeout>>();
   const cancel = useRef<ReturnType<typeof setTimeout>>();
+  const runAgainButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
   // The first live run fails at the pricing page, so the example shows the failed row; 'Try Again' then works.
   const triedAgain = useRef(false);
 
@@ -105,6 +111,12 @@ export default function AgentPendingReplySteps() {
     clearTimeout(step.current);
     clearTimeout(cancel.current);
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   function stopTimers() {
     clearInterval(tick.current);
@@ -153,6 +165,8 @@ export default function AgentPendingReplySteps() {
     cancel.current = setTimeout(() => {
       clearInterval(tick.current);
       setPhase('stopped');
+      // 'Stop' had focus and is gone. Here 'Run Again' takes its place; in a real app, the message box.
+      focusNext.current = () => runAgainButton.current?.focus();
     }, 1200);
   }
 
@@ -179,7 +193,7 @@ export default function AgentPendingReplySteps() {
             meta={agentMeta(startedAt)}
             footer={
               working ? (
-                // The only Stop, on the row for the whole run. It stays disabled while the run is stopping.
+                // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
                 <Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
@@ -189,12 +203,13 @@ export default function AgentPendingReplySteps() {
                 </Cluster>
               ) : phase === 'stopped' ? (
                 <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
+                  <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
                 </Cluster>
               ) : undefined
             }
           >
             {phase === 'done' ? (
+              // The run is over: the row is the reply, and Stop is gone. A real app moves focus to the message box.
               <Paragraph measure="none">{reply}</Paragraph>
             ) : phase === 'stopped' ? (
               <Paragraph measure="none">Stopped. Nothing was changed.</Paragraph>
@@ -234,7 +249,7 @@ import TimeStamp from 'oneslash-design-system/components/timeStamp';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
-import StepList, { type Step } from 'oneslash-design-system/components/stepList';
+import StepList, { type StepListStep } from 'oneslash-design-system/components/stepList';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 const agentName = 'Acme Agent';
@@ -254,7 +269,7 @@ const words = "The pricing page still shows last year's prices. Pro is $12 there
 
 type Phase = 'running' | 'stopping' | 'stopped' | 'done';
 
-function stepsUpTo(current: number): Step[] {
+function stepsUpTo(current: number): StepListStep[] {
   return plan.slice(0, current + 1).map((s, i) =>
     i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' },
   );
@@ -286,6 +301,9 @@ export default function AgentPendingReplyStreaming() {
   const tick = useRef<ReturnType<typeof setInterval>>();
   const step = useRef<ReturnType<typeof setTimeout>>();
   const cancel = useRef<ReturnType<typeof setTimeout>>();
+  const runAgainButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
 
   // On unmount it stops the run, its clock and the cancel request.
   useEffect(() => () => {
@@ -293,6 +311,12 @@ export default function AgentPendingReplyStreaming() {
     clearTimeout(step.current);
     clearTimeout(cancel.current);
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   function stopTimers() {
     clearInterval(tick.current);
@@ -339,6 +363,8 @@ export default function AgentPendingReplyStreaming() {
     cancel.current = setTimeout(() => {
       clearInterval(tick.current);
       setPhase('stopped');
+      // 'Stop' had focus and is gone. Here 'Run Again' takes its place; in a real app, the message box.
+      focusNext.current = () => runAgainButton.current?.focus();
     }, 1200);
   }
 
@@ -366,19 +392,19 @@ export default function AgentPendingReplyStreaming() {
             meta={agentMeta(startedAt)}
             footer={
               working ? (
-                // The only Stop, under the reply while it is written. It stays disabled while the run is stopping.
+                // The only Stop, under the reply while it is written. It shows loading while the run is stopping.
                 <Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
               ) : phase === 'stopped' ? (
                 <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
+                  <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
                 </Cluster>
               ) : undefined
             }
           >
             {phase === 'done' ? (
-              // The run is over: the row is a plain reply, and Stop is gone.
+              // The run is over: the row is a plain reply, and Stop is gone. A real app moves focus to the message box.
               <Paragraph measure="none">{text}</Paragraph>
             ) : (
               // A real app wraps this part in a polite live region, since StepList has none.
@@ -386,7 +412,12 @@ export default function AgentPendingReplyStreaming() {
                 {working && <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>}
                 {working && <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current)} />}
                 {text !== '' && <Paragraph measure="none">{text}</Paragraph>}
-                {phase === 'stopped' && <Paragraph size="body2" tone="secondary" measure="none">Stopped before the reply was finished.</Paragraph>}
+                {/* A stop before any text says nothing was written; a stop after some text keeps it. */}
+                {phase === 'stopped' && (
+                  <Paragraph size="body2" tone="secondary" measure="none">
+                    {text === '' ? 'Stopped. Nothing was written.' : 'Stopped before the reply was finished.'}
+                  </Paragraph>
+                )}
               </Stack>
             )}
           </Message>

@@ -2,7 +2,7 @@
 
 The agent answered from things it read, and the person may want to check them.
 
-**Not built yet:** Scindo cannot hide the sources again once they are all shown, and its button reads 'Show 4 more'. The meta of a card that cannot be opened does not say why.
+**Not built yet:** Scindo cannot hide the sources again once they are all shown, and its button reads 'Show N more', in sentence case. The meta of a card that cannot be opened does not say why.
 
 ## Do
 
@@ -10,10 +10,12 @@ The agent answered from things it read, and the person may want to check them.
 - Name the kinds of source in one `Tag`, in the order they first appear: 'From Chat · Knowledge base'.
 - Show each source as a `SourceCard` with an icon for its kind, its title, and in `meta` its kind and where it lives: 'Chat · #launch · Jan 12'.
 - Lay the cards out in `<Grid columns={2}>` and show the first six.
-- Show the rest with a text-only 'Show 4 More' Button. It then reads 'Show Fewer' and hides them again.
+- Show the rest with a text-only 'Show N More' Button, with the number of hidden cards. It then reads 'Show Fewer', which hides them again.
 - Make a card the person can open a link with `href`. A source on another site opens in a new tab.
-- Make a card the person cannot open static, with no `href` and no `onClick`, and say why in `meta`: 'Chat · Private channel'.
-- Show only the `Tag` when the reply read one kind of thing and a list would add nothing, such as messages in the thread on screen.
+- Make a card the person cannot open static, with no `href` and no `onClick`, and say why in `meta`: 'Chat · Private channel you are not in'.
+- Keep a static card's look at rest the same as the others'. It has no hover look.
+- Link each card to its own source, such as the message it read. Two cards never share a link.
+- Show only the `Tag` when the reply read only the messages already on screen above it, as the rule allows.
 - Show no sources section when the reply used no sources.
 - Mark the agent's row as the rule 'An agent says what it is' says.
 - Give the list that holds the rows `role="log"`.
@@ -52,7 +54,7 @@ const repliedAt = new Date('2025-01-15T11:41:00Z');
 const reply = 'The launch moved to March 3. Ben asked for two more weeks of testing, and the team agreed in #launch on Jan 12.';
 
 type Kind = 'chat' | 'kb';
-// A source with no href is one the person cannot open: its meta says why.
+// A source with no href is one the person cannot open: its meta says why. Each chat card links to the message it read.
 type Source = { kind: Kind; title: string; where: string; href?: string };
 
 const kinds = {
@@ -61,15 +63,15 @@ const kinds = {
 };
 
 const sources: Source[] = [
-  { kind: 'chat', title: 'Launch date', where: '#launch · Jan 12', href: '/chat/launch' },
+  { kind: 'chat', title: 'Launch date', where: '#launch · Jan 12', href: '/chat/launch/m-1042' },
   { kind: 'kb', title: 'Launch plan 2025', where: 'Acme Design', href: '/docs/launch-plan-2025' },
-  { kind: 'chat', title: 'Testing schedule', where: '#qa · Jan 10', href: '/chat/qa' },
+  { kind: 'chat', title: 'Testing schedule', where: '#qa · Jan 10', href: '/chat/qa/m-0981' },
   { kind: 'kb', title: 'Release checklist', where: 'Acme Design', href: '/docs/release-checklist' },
-  { kind: 'chat', title: 'Budget for the launch', where: 'Private channel' },
+  { kind: 'chat', title: 'Budget for the launch', where: 'Private channel you are not in' },
   { kind: 'kb', title: 'Press kit guide', where: 'Acme Marketing', href: '/docs/press-kit-guide' },
-  { kind: 'chat', title: 'Beta feedback', where: '#beta · Jan 8', href: '/chat/beta' },
+  { kind: 'chat', title: 'Beta feedback', where: '#beta · Jan 8', href: '/chat/beta/m-0917' },
   { kind: 'kb', title: 'Pricing for the new plans', where: 'Acme Design', href: '/docs/pricing' },
-  { kind: 'chat', title: 'Launch day roles', where: '#launch · Jan 14', href: '/chat/launch' },
+  { kind: 'chat', title: 'Launch day roles', where: '#launch · Jan 14', href: '/chat/launch/m-1107' },
   { kind: 'kb', title: 'Support playbook', where: 'Acme Support', href: '/docs/support-playbook' },
 ];
 
@@ -163,7 +165,7 @@ export default function ReplySourcesCards() {
 
 ## Option: Tag only
 
-Use when: The reply read one kind of thing, and a list would add nothing.
+Use when: The reply read only the messages already on screen above it.
 
 Uses: `Center`, `Cluster`, `Heading`, `Message`, `Paragraph`, `Stack`, `Tag`, `TimeStamp`, `UserImage`
 
@@ -240,6 +242,6 @@ export default function ReplySourcesTagOnly() {
 
 ## Native
 
-On Apple the cards fill as many columns as fit. A document card opens the document in its own window on Mac and on its own screen on iPhone.
+On Apple the cards fill as many columns as fit. A card with a link opens it in the browser, and a card with nothing to open cannot be tapped.
 
 Seen in: Scindo.

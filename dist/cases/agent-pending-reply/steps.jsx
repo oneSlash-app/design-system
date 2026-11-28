@@ -49,6 +49,9 @@ export default function AgentPendingReplySteps() {
     var tick = useRef();
     var step = useRef();
     var cancel = useRef();
+    var runAgainButton = useRef(null);
+    // Where focus goes after the next render, once the element it goes to is on screen.
+    var focusNext = useRef();
     // The first live run fails at the pricing page, so the example shows the failed row; 'Try Again' then works.
     var triedAgain = useRef(false);
     // On unmount it stops the run, its clock and the cancel request.
@@ -57,6 +60,11 @@ export default function AgentPendingReplySteps() {
         clearTimeout(step.current);
         clearTimeout(cancel.current);
     }; }, []);
+    useEffect(function () {
+        var move = focusNext.current;
+        focusNext.current = undefined;
+        move === null || move === void 0 ? void 0 : move();
+    });
     function stopTimers() {
         clearInterval(tick.current);
         clearTimeout(step.current);
@@ -101,6 +109,8 @@ export default function AgentPendingReplySteps() {
         cancel.current = setTimeout(function () {
             clearInterval(tick.current);
             setPhase('stopped');
+            // 'Stop' had focus and is gone. Here 'Run Again' takes its place; in a real app, the message box.
+            focusNext.current = function () { var _a; return (_a = runAgainButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200);
     }
     var working = phase === 'running' || phase === 'stopping';
@@ -113,15 +123,17 @@ export default function AgentPendingReplySteps() {
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
           <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot}/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
-        // The only Stop, on the row for the whole run. It stays disabled while the run is stopping.
+        // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
                 </Cluster>) : phase === 'failed' ? (<Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Try Again" onClickButton={tryAgain}/>
                 </Cluster>) : phase === 'stopped' ? (<Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive}/>
+                  <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive}/>
                 </Cluster>) : undefined}>
-            {phase === 'done' ? (<Paragraph measure="none">{reply}</Paragraph>) : phase === 'stopped' ? (<Paragraph measure="none">Stopped. Nothing was changed.</Paragraph>) : (
+            {phase === 'done' ? (
+        // The run is over: the row is the reply, and Stop is gone. A real app moves focus to the message box.
+        <Paragraph measure="none">{reply}</Paragraph>) : phase === 'stopped' ? (<Paragraph measure="none">Stopped. Nothing was changed.</Paragraph>) : (
         // A real app wraps this part in a polite live region, since StepList has none.
         <Stack gap="medium">
                 {working && <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>}

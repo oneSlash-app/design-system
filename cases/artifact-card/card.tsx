@@ -1,5 +1,4 @@
 'use client';
-import { useState } from 'react';
 import { Bot, FileText } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -8,21 +7,16 @@ import TimeStamp from '../../components/timeStamp';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import SourceCard from '../../components/sourceCard';
-import Surface from '../../components/surface';
 import { Center, Grid, Stack } from '../../components/layout';
 
 const agentName = 'Acme Agent';
 
 const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you write up the launch plan as a document?' };
 const repliedAt = new Date('2025-01-15T11:41:00Z');
-// Two sentences on what the agent made. The document itself stays out of the thread.
-const reply = 'I wrote the launch plan as a document. It covers the new date, the testing schedule and the press kit.';
+// One sentence on what the agent made. The document itself stays out of the thread.
+const reply = 'I wrote the launch plan for March 3 as a document.';
 
-const doc = {
-  title: 'Launch plan for March 3',
-  meta: 'Document · 4 pages',
-  firstLines: ['The launch moves to March 3, after testing ends on January 31.', 'The press kit goes to the press on February 24.'],
-};
+const doc = { title: 'Launch plan for March 3', meta: 'Document · 4 pages' };
 
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at: Date) {
@@ -35,9 +29,11 @@ function agentMeta(at: Date) {
   );
 }
 
-export default function ArtifactCardCard() {
-  const [open, setOpen] = useState(false);
+// A real app opens the document in a pane beside the thread and moves focus into it.
+// ODS has no side pane part yet, so this example shows the card only.
+function openDocument() {}
 
+export default function ArtifactCardCard() {
   return (
     <Center width="page">
       <Stack gap="large">
@@ -59,24 +55,13 @@ export default function ArtifactCardCard() {
             meta={agentMeta(repliedAt)}
             footer={
               <Grid columns={2} gap="medium">
-                <SourceCard icon={FileText} title={doc.title} meta={doc.meta} action="Open" onClick={() => setOpen(true)} />
+                <SourceCard icon={FileText} title={doc.title} meta={doc.meta} action="Open" onClick={openDocument} />
               </Grid>
             }
           >
             <Paragraph measure="none">{reply}</Paragraph>
           </Message>
         </Stack>
-        {/* ODS has no side pane part yet. This Surface stands in for the pane the document opens in, beside the thread. */}
-        {open && (
-          <Surface padding="medium">
-            <Stack gap="medium">
-              <Heading level={2} size="subtitle1">{doc.title}</Heading>
-              {doc.firstLines.map((line) => (
-                <Paragraph key={line} measure="none">{line}</Paragraph>
-              ))}
-            </Stack>
-          </Surface>
-        )}
       </Stack>
     </Center>
   );

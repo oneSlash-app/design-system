@@ -8,7 +8,7 @@ import TimeStamp from '../../components/timeStamp';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
-import StepList, { type Step } from '../../components/stepList';
+import StepList, { type StepListStep } from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 const agentName = 'Acme Agent';
@@ -28,7 +28,7 @@ const words = "The pricing page still shows last year's prices. Pro is $12 there
 
 type Phase = 'running' | 'stopping' | 'stopped' | 'done';
 
-function stepsUpTo(current: number): Step[] {
+function stepsUpTo(current: number): StepListStep[] {
   return plan.slice(0, current + 1).map((s, i) =>
     i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' },
   );
@@ -60,6 +60,9 @@ export default function AgentPendingReplyStreaming() {
   const tick = useRef<ReturnType<typeof setInterval>>();
   const step = useRef<ReturnType<typeof setTimeout>>();
   const cancel = useRef<ReturnType<typeof setTimeout>>();
+  const runAgainButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
 
   // On unmount it stops the run, its clock and the cancel request.
   useEffect(() => () => {
@@ -67,6 +70,12 @@ export default function AgentPendingReplyStreaming() {
     clearTimeout(step.current);
     clearTimeout(cancel.current);
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   function stopTimers() {
     clearInterval(tick.current);
@@ -113,6 +122,8 @@ export default function AgentPendingReplyStreaming() {
     cancel.current = setTimeout(() => {
       clearInterval(tick.current);
       setPhase('stopped');
+      // 'Stop' had focus and is gone. Here 'Run Again' takes its place; in a real app, the message box.
+      focusNext.current = () => runAgainButton.current?.focus();
     }, 1200);
   }
 
@@ -140,19 +151,19 @@ export default function AgentPendingReplyStreaming() {
             meta={agentMeta(startedAt)}
             footer={
               working ? (
-                // The only Stop, under the reply while it is written. It stays disabled while the run is stopping.
+                // The only Stop, under the reply while it is written. It shows loading while the run is stopping.
                 <Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
               ) : phase === 'stopped' ? (
                 <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
+                  <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
                 </Cluster>
               ) : undefined
             }
           >
             {phase === 'done' ? (
-              // The run is over: the row is a plain reply, and Stop is gone.
+              // The run is over: the row is a plain reply, and Stop is gone. A real app moves focus to the message box.
               <Paragraph measure="none">{text}</Paragraph>
             ) : (
               // A real app wraps this part in a polite live region, since StepList has none.
@@ -160,7 +171,12 @@ export default function AgentPendingReplyStreaming() {
                 {working && <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>}
                 {working && <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current)} />}
                 {text !== '' && <Paragraph measure="none">{text}</Paragraph>}
-                {phase === 'stopped' && <Paragraph size="body2" tone="secondary" measure="none">Stopped before the reply was finished.</Paragraph>}
+                {/* A stop before any text says nothing was written; a stop after some text keeps it. */}
+                {phase === 'stopped' && (
+                  <Paragraph size="body2" tone="secondary" measure="none">
+                    {text === '' ? 'Stopped. Nothing was written.' : 'Stopped before the reply was finished.'}
+                  </Paragraph>
+                )}
               </Stack>
             )}
           </Message>

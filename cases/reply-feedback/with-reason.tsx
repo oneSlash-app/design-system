@@ -10,7 +10,7 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
-import StepList, { type Step } from '../../components/stepList';
+import StepList, { type StepListStep } from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 const agentName = 'Acme Agent';
@@ -36,7 +36,7 @@ type Thumb = 'up' | 'down' | null;
 const reasons = ['Inaccurate', 'Off topic', 'Too long', 'Other'];
 type Phase = 'reply' | 'running' | 'stopping';
 
-function stepsUpTo(current: number): Step[] {
+function stepsUpTo(current: number): StepListStep[] {
   return plan.slice(0, current + 1).map((s, i) => (i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' }));
 }
 
@@ -44,12 +44,13 @@ function secondsLine(seconds: number) {
   return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 
-// The agent's marks, as the rule 'An agent says what it is' says.
-function agentMeta(at: Date) {
+// The agent's marks, as the rule 'An agent says what it is' says. While a new reply is written there is
+// no time to show: the old reply's time would be wrong for it.
+function agentMeta(at?: Date) {
   return (
     <>
       <Tag variant="contained" size="small" label="Agent" />
-      <TimeStamp createdAt={at} dateFormat="absolute" data="time" />
+      {at && <TimeStamp createdAt={at} dateFormat="absolute" data="time" />}
       <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
     </>
   );
@@ -73,9 +74,10 @@ export default function ReplyFeedbackWithReason() {
   const step = useRef<ReturnType<typeof setTimeout>>();
   const cancel = useRef<ReturnType<typeof setTimeout>>();
   const regenerateButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  const stopButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const thumbsDownButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  // Set when a run ends, so focus goes back to Regenerate once it is on screen again.
-  const refocus = useRef(false);
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
   // The clipboard answers later; by then the example may be gone.
   const mounted = useRef(true);
 
@@ -89,19 +91,18 @@ export default function ReplyFeedbackWithReason() {
     clearTimeout(cancel.current);
   }, []);
 
-  // The run's row took the buttons away; when the reply is back, focus returns to Regenerate.
   useEffect(() => {
-    if (phase !== 'reply' || !refocus.current) return;
-    refocus.current = false;
-    regenerateButton.current?.focus();
-  }, [phase]);
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   const reply = replies[version];
 
   function showThanks() {
     clearTimeout(thanksTimer.current);
     setThanks(true);
-    thanksTimer.current = setTimeout(() => setThanks(false), 3000);
+    thanksTimer.current = setTimeout(() => setThanks(false), 2000);
   }
 
   // Pressing a thumb marks it, pressing it again clears it, and the other thumb moves the mark.
@@ -135,8 +136,9 @@ export default function ReplyFeedbackWithReason() {
   function endRun() {
     clearInterval(tick.current);
     clearTimeout(step.current);
-    refocus.current = true;
     setPhase('reply');
+    // 'Stop' is gone and the buttons are back, so focus returns to Regenerate.
+    focusNext.current = () => regenerateButton.current?.focus();
   }
 
   // Stands in for the agent's run: one step every 1.5 seconds.
@@ -164,6 +166,8 @@ export default function ReplyFeedbackWithReason() {
     setPhase('running');
     tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
     advance(0);
+    // Regenerate had focus and is gone; 'Stop' takes its place.
+    focusNext.current = () => stopButton.current?.focus();
   }
 
   // Stop asks the server to end the run. The reply stays as it was.
@@ -198,12 +202,12 @@ export default function ReplyFeedbackWithReason() {
             aria-label={`${agentName}, agent`}
             avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
             name={agentName}
-            meta={agentMeta(repliedAt)}
+            meta={agentMeta(working ? undefined : repliedAt)}
             footer={
               working ? (
-                // The only Stop, on the row for the whole run.
+                // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
                 <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
+                  <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
               ) : (
                 // One reply is on screen, so 'reply' is enough in the names. With several, each name says which reply.
@@ -228,11 +232,12 @@ export default function ReplyFeedbackWithReason() {
                   {asking && (
                     <Cluster gap="small">
                       <Paragraph size="caption" tone="secondary" measure="none">What was wrong?</Paragraph>
-                      {/* Each reason is an answer, not a filter, so it is not a toggle. */}
+                      {/* Each reason is an answer, not a filter, so it is not a toggle. A Cluster cannot be named:
+                          a real app groups the reasons under the question, named 'What was wrong?'. */}
                       {reasons.map((r) => (
                         <Tag key={r} variant="contained" size="small" toggle={false} label={r} onClick={finish} />
                       ))}
-                      <Button size="small" type="textOnly" state="enabled" label="Skip" onClickButton={finish} />
+                      <Button size="small" type="tertiary" state="enabled" label="Skip" onClickButton={finish} />
                     </Cluster>
                   )}
                 </Stack>
