@@ -502,6 +502,71 @@
       ]
     },
     {
+      "id": "conversation-starters",
+      "title": "Conversation starters",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A thread has no messages yet, and the person may not know what to write first.",
+      "do": [
+        "Show the empty thread as the rule 'An empty list says what will fill it' says: `EmptyBox` with `size=\"large\"`, the `text` 'No messages yet', and a `secondText` that says what to do.",
+        "Pass the starters as the `action`: a `Cluster` of three or four clickable `Tag`s, each a short thing to ask in the person's words.",
+        "Use `Tag`, not Button: a starter is a phrase the person might say, and a Button label is in Title Case.",
+        "Fill the Composer with the starter and focus it, with the caret at the end. Do not send it: the person reads it and can change it first.",
+        "Say who reads the message in the placeholder: 'Message Acme Agent'.",
+        "Hide the starters once the thread has a message.",
+        "Write the starters for the place: in a task, ask about the plan; in a channel, ask about what the team discussed."
+      ],
+      "dont": [
+        "Do not send a starter on a click.",
+        "Do not show starters in a thread between people. Say what to do in `secondText` instead.",
+        "Do not offer more than four starters.",
+        "Do not write starters in the system's words, such as 'Run summary'."
+      ],
+      "notBuiltYet": "Scindo on the web shows its starters as `Tag`s under the `EmptyBox`, not as its `action`. It shows them in threads between people too, and puts '@Agent' before the text.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "chips",
+          "title": "Things to ask",
+          "useWhen": "A conversation with the agent: three or four things to ask it.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport Tag from 'oneslash-design-system/components/tag';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\nconst agentName = 'Acme Agent';\n\n// Things to ask, in the person's words.\nconst starters = [\n  'Summarize the launch plan',\n  'Draft the launch email',\n  'List what is still open',\n  'Check the pricing page for mistakes',\n];\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nexport default function ConversationStartersChips() {\n  const [thread, setThread] = useState<Row[]>([]);\n  const [text, setText] = useState('');\n  // Set when a starter fills the field; the effect below focuses it with the caret at the end.\n  const [filled, setFilled] = useState(0);\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  useEffect(() => {\n    if (!filled || !field.current) return;\n    const end = field.current.value.length;\n    field.current.focus();\n    field.current.setSelectionRange(end, end);\n  }, [filled]);\n\n  // Fills the field and does not send: the person can change it first.\n  function fillWith(starter: string) {\n    setText(starter);\n    setFilled((n) => n + 1);\n  }\n\n  function send() {\n    // A real app sends the message to the agent here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">{`Ask ${agentName}`}</Heading>\n        {thread.length === 0 ? (\n          <EmptyBox\n            size=\"large\"\n            icon=\"MessageCircle\"\n            text=\"No messages yet\"\n            secondText={`Ask ${agentName} about the launch, or start with one of these.`}\n            action={\n              <Cluster gap=\"small\">\n                {starters.map((s) => (\n                  <Tag key={s} variant=\"contained\" size=\"small\" label={s} onClick={() => fillWith(s)} />\n                ))}\n              </Cluster>\n            }\n          />\n        ) : (\n          // A real app gives the list that holds the rows role=\"log\".\n          <Stack gap=\"small\">\n            {thread.map((m) => (\n              <Message\n                key={m.id}\n                aria-label={m.from}\n                avatar={<UserImage userHandle={m.from} />}\n                name={m.from}\n                meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            ))}\n          </Stack>\n        )}\n        <Composer\n          ref={field}\n          id=\"conversation-starters-chips-message\"\n          aria-label=\"Message\"\n          placeholder={`Message ${agentName}`}\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Composer",
+            "EmptyBox",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "none",
+          "title": "No starters",
+          "useWhen": "A thread between people, where the agent is not the one asked.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nexport default function ConversationStartersNone() {\n  const [thread, setThread] = useState<Row[]>([]);\n  const [text, setText] = useState('');\n\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {thread.length === 0 ? (\n          // A thread between people: no starters, and secondText says what to do.\n          <EmptyBox\n            size=\"large\"\n            icon=\"MessageCircle\"\n            text=\"No messages yet\"\n            secondText=\"Send the first message to the team in Launch plan.\"\n          />\n        ) : (\n          // A real app gives the list that holds the rows role=\"log\".\n          <Stack gap=\"small\">\n            {thread.map((m) => (\n              <Message\n                key={m.id}\n                aria-label={m.from}\n                avatar={<UserImage userHandle={m.from} />}\n                name={m.from}\n                meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            ))}\n          </Stack>\n        )}\n        <Composer\n          id=\"conversation-starters-none-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team\"\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Composer",
+            "EmptyBox",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "create-modal",
       "title": "Create modal",
       "kind": "design",
@@ -1505,6 +1570,57 @@
       ]
     },
     {
+      "id": "mention-list",
+      "title": "Mention list",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A person types @ in the message box to name someone, or the agent.",
+      "do": [
+        "Open the list when the text before the caret ends in @ and a word, and filter it as the person types.",
+        "Show it in the Composer's `above` slot: `<Menu role=\"listbox\" id=\"…\" aria-label=\"People and agents\">` of `MenuItem`s with `role=\"option\"`, an `id` and `tabIndex={-1}`.",
+        "Show each person's avatar and name. Pass the avatar as `icon={<UserImage … />}`, since a person may have no picture.",
+        "Put the agent first, with its icon avatar and an 'Agent' tag, as the rule 'An agent says what it is' says.",
+        "Keep focus in the text area. Give it `role=\"combobox\"`, `aria-expanded`, `aria-controls` with the list's id, and `aria-activedescendant` with the highlighted row's id.",
+        "Move the highlight with the arrow keys and mark it with `isActive`. Enter or Tab picks it, and Escape closes the list.",
+        "Take those keys in `onKeyDown` with `preventDefault()` while the list is open, so Enter picks instead of sending. For Escape also call `stopPropagation()`.",
+        "Put the name in at the caret with a space after it, and put the caret after the space.",
+        "Close the list when no name matches.",
+        "Leave out the person who is typing."
+      ],
+      "dont": [
+        "Do not move focus into the list. The person keeps typing in the field.",
+        "Do not send the message on the Enter that picks a name.",
+        "Do not show an empty list.",
+        "Do not show the agent with a photo or an initial."
+      ],
+      "native": "On Apple the list shows above the field, the agent with a sparkles icon and people with a person icon. A name is picked with a click or a tap.",
+      "notBuiltYet": "Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which name is highlighted. It shows no 'Agent' tag on the agent's row.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "in-composer",
+          "title": "List in the composer",
+          "useWhen": "The default: the list opens over the text while the person types a name.",
+          "source": "'use client';\nimport { useEffect, useRef, useState, type KeyboardEvent } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the session and the workspace.\nconst me = 'Ben Carter';\ntype Member = { id: string; name: string; agent?: boolean };\n// The agent comes first.\nconst members: Member[] = [\n  { id: 'acme-agent', name: 'Acme Agent', agent: true },\n  { id: 'dana-lee', name: 'Dana Lee' },\n  { id: 'daniel-kim', name: 'Daniel Kim' },\n  { id: 'omar-haddad', name: 'Omar Haddad' },\n  { id: 'priya-shah', name: 'Priya Shah' },\n];\n\nconst listId = 'mention-list-suggestions';\nconst optionId = (m: Member) => `mention-list-option-${m.id}`;\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Who checks the links before we announce it?' },\n];\n\n// Opens with the person part-way through a mention, so the list shows.\nconst firstText = 'Can you check the links, @';\n\n// The word after the @ that ends the text before the caret, or null when there is none.\nfunction mentionQuery(before: string) {\n  const match = before.match(/@(\\w*)$/);\n  return match ? match[1] : null;\n}\n\n// Names with a word that starts with what was typed. The person typing is left out.\nfunction matches(query: string) {\n  const q = query.toLowerCase();\n  return members.filter((m) => m.name !== me && m.name.toLowerCase().split(' ').some((w) => w.startsWith(q)));\n}\n\nexport default function MentionListInComposer() {\n  const [thread, setThread] = useState(firstThread);\n  const [text, setText] = useState(firstText);\n  const [query, setQuery] = useState<string | null>(mentionQuery(firstText));\n  const [active, setActive] = useState(0);\n  // Where the caret goes after a pick; the effect below puts it there once the new text is in the field.\n  const [caret, setCaret] = useState<number | null>(null);\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  const results = query === null ? [] : matches(query);\n  // No match: the list closes.\n  const open = results.length > 0;\n\n  // The field opens with the caret at the end, after the @.\n  useEffect(() => {\n    const end = field.current?.value.length ?? 0;\n    field.current?.setSelectionRange(end, end);\n  }, []);\n\n  useEffect(() => {\n    if (caret === null || !field.current) return;\n    field.current.focus();\n    field.current.setSelectionRange(caret, caret);\n    setCaret(null);\n  }, [caret]);\n\n  function change(value: string) {\n    setText(value);\n    const at = field.current?.selectionStart ?? value.length;\n    setQuery(mentionQuery(value.slice(0, at)));\n    setActive(0);\n  }\n\n  // Puts '@Name ' in place of the @ and the word typed so far, and the caret after the space.\n  function pick(m: Member) {\n    const at = field.current?.selectionStart ?? text.length;\n    const before = text.slice(0, at);\n    const start = before.lastIndexOf('@');\n    if (start < 0) return;\n    const inserted = `@${m.name} `;\n    setText(before.slice(0, start) + inserted + text.slice(at));\n    setQuery(null);\n    setCaret(start + inserted.length);\n  }\n\n  // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.\n  function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {\n    if (!open) return;\n    if (e.key === 'ArrowDown') {\n      e.preventDefault();\n      setActive((i) => Math.min(i + 1, results.length - 1));\n    } else if (e.key === 'ArrowUp') {\n      e.preventDefault();\n      setActive((i) => Math.max(i - 1, 0));\n    } else if (e.key === 'Enter' || e.key === 'Tab') {\n      e.preventDefault();\n      pick(results[active]);\n    } else if (e.key === 'Escape') {\n      e.preventDefault();\n      e.stopPropagation();\n      setQuery(null);\n    }\n  }\n\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n    setQuery(null);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        <Composer\n          ref={field}\n          id=\"mention-list-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team\"\n          value={text}\n          onChange={change}\n          onSubmit={send}\n          onKeyDown={keyDown}\n          // Focus stays in the field; the field points at the list and at the highlighted row.\n          role=\"combobox\"\n          aria-autocomplete=\"list\"\n          aria-expanded={open}\n          aria-controls={open ? listId : undefined}\n          aria-activedescendant={open ? optionId(results[active]) : undefined}\n          above={\n            open ? (\n              <Menu role=\"listbox\" id={listId} aria-label=\"People and agents\" width={280}>\n                {results.map((m, i) => (\n                  <MenuItem\n                    key={m.id}\n                    id={optionId(m)}\n                    role=\"option\"\n                    tabIndex={-1}\n                    isActive={i === active}\n                    size=\"small\"\n                    // A person may have no picture, so the avatar goes in icon: UserImage shows the initial.\n                    icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} /> : <UserImage userHandle={m.name} size={20} />}\n                    label={m.name}\n                    tag={m.agent ? { label: 'Agent' } : undefined}\n                    onClick={() => pick(m)}\n                  />\n                ))}\n              </Menu>\n            ) : undefined\n          }\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Composer",
+            "Heading",
+            "Menu",
+            "MenuItem",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "message-actions",
       "title": "Message actions",
       "kind": "design",
@@ -1591,6 +1707,82 @@
             "UserImage",
             "dismissToast",
             "toast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-attachments",
+      "title": "Attachments",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A person adds files to a message, and people open the files in a message that was sent.",
+      "do": [
+        "Show each waiting file as a `FileChip` in the Composer's `above` slot, with `onRemove`.",
+        "Show a file that is still uploading with `state=\"uploading\"` and the `meta` 'Uploading'.",
+        "Show a file that cannot be sent with `state=\"failed\"` and the reason in `meta`: 'Too large. The limit is 25 MB.'",
+        "Pass `onClick` and the `meta` 'Failed. Try again' when the upload can be tried again. A file that is too large can only be removed.",
+        "Announce when an upload finishes or fails: the app puts the words in a polite live region, since the chip announces nothing.",
+        "Block sending while a file uploads or has failed, and say why under the chips: 'Wait for the upload to finish, then send.'",
+        "Say the limit in one line under the chips when it is reached: 'You can attach up to 5 files.' Disable the attach button too.",
+        "Pass `canSubmit` so a message with files and no text can be sent.",
+        "Move focus to the message box after a chip is removed, since the chip that had it is gone.",
+        "Show images in a sent message as thumbnails: a `Grid` of `<Figure crop>` with an `Image` each. Write `alt` text that says what the image shows.",
+        "Show other files as `FileChip`s that open the file, with the kind ('PDF'), the name and the size.",
+        "Show a `FileChip` with the file's name in place of an image that fails to load, so the file can still be opened.",
+        "Let the person open an image at full size. The example shows the thumbnails only."
+      ],
+      "dont": [
+        "Do not show a failed upload only in an Alert away from the file.",
+        "Do not use the file name as the `alt` text of an image. Say what it shows.",
+        "Do not send a message while one of its files is still uploading.",
+        "Do not clear the waiting files when a send is blocked."
+      ],
+      "native": "On Apple the attach button opens a menu with Photo Library and Files on iPhone, and opens Files on a Mac. Waiting files show as chips with a remove button. Sent images open full screen.",
+      "notBuiltYet": "No product shows upload progress or a failed upload on the file itself. Scindo on the web shows a rejected file in an error Alert above the field, and its images use the file name as `alt` text.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "in-composer",
+          "title": "In the composer",
+          "useWhen": "Files are waiting to be sent with the next message.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport FileChip from 'oneslash-design-system/components/fileChip';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\nconst MAX_FILES = 5;\n\ntype Upload = { id: string; name: string; kind: string; size: string; state: 'ready' | 'uploading' | 'failed'; error?: string };\ntype Row = { id: string; from: string; at: Date; text: string; files?: Upload[] };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Dana has the final versions.' },\n];\n\n// Opens with one file ready, one still uploading and one the server refused.\nconst firstFiles: Upload[] = [\n  { id: 'f1', name: 'Launch brief.pdf', kind: 'PDF', size: '1.2 MB', state: 'ready' },\n  { id: 'f2', name: 'Hero image.png', kind: 'PNG', size: '3.4 MB', state: 'uploading' },\n  { id: 'f3', name: 'Product video.mov', kind: 'MOV', size: '48 MB', state: 'failed', error: 'Too large. The limit is 25 MB.' },\n];\n\n// What the attach button adds, in turn. A real app opens the file picker.\nconst sampleFiles = [\n  { name: 'Press list.xlsx', kind: 'XLSX', size: '48 KB' },\n  { name: 'Pricing sheet.pdf', kind: 'PDF', size: '320 KB' },\n  { name: 'Logo.svg', kind: 'SVG', size: '12 KB' },\n];\n\nconst FIVE_MINUTES = 5 * 60 * 1000;\n\n// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.\nfunction followsOn(rows: Row[], i: number) {\n  const prev = rows[i - 1];\n  return (\n    !!prev &&\n    prev.from === rows[i].from &&\n    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&\n    rows[i].at.toDateString() === prev.at.toDateString()\n  );\n}\n\nexport default function MessageAttachmentsInComposer() {\n  const [thread, setThread] = useState(firstThread);\n  const [text, setText] = useState('');\n  const [files, setFiles] = useState(firstFiles);\n  const added = useRef(0);\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  // On unmount it stops every upload still running.\n  useEffect(() => () => {\n    timers.current.forEach((t) => clearTimeout(t));\n    timers.current = [];\n  }, []);\n\n  const atLimit = files.length >= MAX_FILES;\n  const uploading = files.some((f) => f.state === 'uploading');\n  const failed = files.find((f) => f.state === 'failed');\n\n  function attach() {\n    if (atLimit) return;\n    const sample = sampleFiles[added.current % sampleFiles.length];\n    const id = `a${added.current + 1}`;\n    added.current += 1;\n    setFiles((list) => [...list, { ...sample, id, state: 'uploading' }]);\n    // Stands in for the request to the server.\n    timers.current.push(\n      setTimeout(() => {\n        setFiles((list) => list.map((f) => (f.id === id ? { ...f, state: 'ready' } : f)));\n      }, 1200),\n    );\n  }\n\n  // The chip that had focus is gone, so focus goes to the message box.\n  function remove(id: string) {\n    setFiles((list) => list.filter((f) => f.id !== id));\n    field.current?.focus();\n  }\n\n  // The Composer calls this only when canSubmit is true: no upload running, none failed.\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim(), files }]);\n    setText('');\n    setFiles([]);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m, i) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              compact={followsOn(thread, i)}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              footer={\n                m.files && m.files.length > 0 ? (\n                  <Cluster gap=\"small\">\n                    {m.files.map((f) => (\n                      <FileChip key={f.id} name={f.name} kind={f.kind} meta={f.size} />\n                    ))}\n                  </Cluster>\n                ) : undefined\n              }\n            >\n              {m.text && <Paragraph measure=\"none\">{m.text}</Paragraph>}\n            </Message>\n          ))}\n        </Stack>\n        <Composer\n          ref={field}\n          id=\"message-attachments-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team\"\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n          // Files alone can be sent, but not while one uploads or has failed.\n          canSubmit={(text.trim() !== '' || files.length > 0) && !uploading && !failed}\n          above={\n            files.length > 0 ? (\n              <Stack gap=\"small\">\n                <Cluster gap=\"small\">\n                  {files.map((f) => (\n                    <FileChip\n                      key={f.id}\n                      name={f.name}\n                      kind={f.kind}\n                      state={f.state}\n                      meta={f.state === 'uploading' ? 'Uploading' : f.state === 'failed' ? f.error : f.size}\n                      onRemove={() => remove(f.id)}\n                    />\n                  ))}\n                </Cluster>\n                {/* A real app also says these in a polite live region when they change. */}\n                {failed && (\n                  <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">{`Remove ${failed.name} to send.`}</Paragraph>\n                )}\n                {!failed && uploading && (\n                  <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Wait for the upload to finish, then send.</Paragraph>\n                )}\n                {atLimit && (\n                  <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">{`You can attach up to ${MAX_FILES} files.`}</Paragraph>\n                )}\n              </Stack>\n            ) : undefined\n          }\n          tools={\n            <Tooltip title=\"Attach files\">\n              <IconButton\n                color=\"iconOnly\"\n                state={atLimit ? 'disabled' : 'enabled'}\n                size=\"small\"\n                iconName=\"Paperclip\"\n                ariaLabel=\"Attach files\"\n                onClick={attach}\n              />\n            </Tooltip>\n          }\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Composer",
+            "FileChip",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "in-message",
+          "title": "In a sent message",
+          "useWhen": "Files are part of a message in the thread.",
+          "source": "'use client';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport FileChip from 'oneslash-design-system/components/fileChip';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport { Center, Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\n// Two small drawings stand in for the uploaded photos.\nconst hillside =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23dfe9f2'/%3E%3Ccircle cx='120' cy='32' r='14' fill='%23f2c46d'/%3E%3Cpath d='M0 90 50 60l40 22 30-18 40 24v32H0z' fill='%232f6b4f'/%3E%3C/svg%3E\";\nconst desk =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23efe6da'/%3E%3Crect x='30' y='30' width='100' height='60' rx='6' fill='%23333d47'/%3E%3Crect x='38' y='38' width='84' height='44' rx='2' fill='%2389b4d9'/%3E%3Crect x='20' y='92' width='120' height='6' rx='3' fill='%238a6d4b'/%3E%3C/svg%3E\";\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nconst before: Row = { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' };\nconst withFiles: Row = { id: 'm2', from: 'Dana Lee', at: new Date('2025-01-15T11:44:00Z'), text: 'Here are the two hero options and the brief.' };\n\nexport default function MessageAttachmentsInMessage() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={before.from}\n            avatar={<UserImage userHandle={before.from} />}\n            name={before.from}\n            meta={<TimeStamp createdAt={before.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{before.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={withFiles.from}\n            avatar={<UserImage userHandle={withFiles.from} />}\n            name={withFiles.from}\n            meta={<TimeStamp createdAt={withFiles.at} dateFormat=\"absolute\" data=\"time\" />}\n            footer={\n              <Stack gap=\"small\">\n                {/* Small thumbnails: four columns, two of them used. A real app opens the full image on click. */}\n                <Grid columns={4} compact gap=\"small\">\n                  <Figure crop={4 / 3} radius=\"control\">\n                    <Image src={hillside} alt=\"Hero option A: a green hillside under a pale sky with the sun on the right\" width={160} height={120} />\n                  </Figure>\n                  <Figure crop={4 / 3} radius=\"control\">\n                    <Image src={desk} alt=\"Hero option B: a laptop on a wooden desk, its screen blue\" width={160} height={120} />\n                  </Figure>\n                </Grid>\n                <Cluster gap=\"small\">\n                  {/* Each chip opens the file. */}\n                  <FileChip name=\"Launch brief.pdf\" kind=\"PDF\" meta=\"1.2 MB\" href=\"/files/launch-brief.pdf\" openInNewTab />\n                  <FileChip name=\"Press list.xlsx\" kind=\"XLSX\" meta=\"48 KB\" href=\"/files/press-list.xlsx\" openInNewTab />\n                </Cluster>\n              </Stack>\n            }\n          >\n            <Paragraph measure=\"none\">{withFiles.text}</Paragraph>\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Figure",
+            "FileChip",
+            "Grid",
+            "Heading",
+            "Image",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
           ]
         }
       ]
@@ -1714,6 +1906,82 @@
             "Message",
             "Paragraph",
             "Stack",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-reactions",
+      "title": "Reactions",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "People answer a message with an emoji instead of a reply.",
+      "do": [
+        "Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.",
+        "Label each chip with the emoji and the count, such as '👍 3', and give it `state=\"selected\"` when the person reacted with it.",
+        "Name the emoji in words in the chip's `aria-label`: 'Thumbs up, 3 reactions, you reacted'.",
+        "Wrap each chip in a `Tooltip` that names who reacted, with the person last: 'Omar, Priya and you'.",
+        "Add or remove the reaction when the chip is pressed, and change the count at once.",
+        "Name the 'Add reaction' button after the row: 'Add reaction to message from Dana Lee'.",
+        "Open the quick pick from 'Add reaction': `<Popover returnFocus>` around `<Menu navigable aria-label=\"Add reaction\">`, one `MenuItem` per emoji, named in words.",
+        "Mark the emoji the person already used with an 'Added' tag. Picking it again removes it.",
+        "Close the quick pick when an emoji is picked. Focus goes back to the button that opened it.",
+        "Move focus to the 'Add reaction' button when the chip that had it disappears, because its count reached 0.",
+        "Offer the six emoji for now: ODS has no full emoji picker yet."
+      ],
+      "dont": [
+        "Do not show a chip with a count of 0.",
+        "Do not name a chip by its emoji alone. A screen reader may read it differently, or not at all.",
+        "Do not wait for the server before the count changes.",
+        "Do not open the quick pick on hover. Open it on a press."
+      ],
+      "native": "On Apple a reaction is added from the row's `contextMenu`, with Add Reaction.",
+      "notBuiltYet": "Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from a full emoji picker, and Scindo from six emoji in its row toolbar.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "chips",
+          "title": "Reaction chips",
+          "useWhen": "A message has reactions: each emoji shows under it with its count.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Ben Carter';\n\n// Each emoji's name in words, for its aria-label.\nconst emojiNames: Record<string, string> = { '👍': 'Thumbs up', '❤️': 'Heart', '🎉': 'Party popper' };\n\ntype Reaction = { emoji: string; by: string[] };\ntype Row = { id: string; from: string; at: Date; text: string; reactions: Reaction[] };\n\nconst firstThread: Row[] = [\n  {\n    id: 'm1',\n    from: 'Dana Lee',\n    at: new Date('2025-01-15T11:40:00Z'),\n    text: 'The pricing page is live.',\n    reactions: [\n      { emoji: '👍', by: ['Omar Haddad', 'Priya Shah', me] },\n      { emoji: '🎉', by: ['Omar Haddad'] },\n    ],\n  },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Nice work. I will share it with the sales team.', reactions: [] },\n];\n\nconst firstName = (name: string) => name.split(' ')[0];\n\n// 'Omar, Priya and you': other people by first name, the person last.\nfunction whoReacted(by: string[]) {\n  const names = [...by.filter((n) => n !== me).map(firstName), ...(by.includes(me) ? ['you'] : [])];\n  if (names.length === 1) return names[0] === 'you' ? 'You' : names[0];\n  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;\n}\n\nfunction chipName(r: Reaction) {\n  const count = `${r.by.length} ${r.by.length === 1 ? 'reaction' : 'reactions'}`;\n  return `${emojiNames[r.emoji]}, ${count}${r.by.includes(me) ? ', you reacted' : ''}`;\n}\n\nexport default function MessageReactionsChips() {\n  const [thread, setThread] = useState(firstThread);\n\n  // The count changes at once. A real app sends the change to the server and puts it back if that fails.\n  function toggle(rowId: string, emoji: string) {\n    setThread((rows) =>\n      rows.map((m) => {\n        if (m.id !== rowId) return m;\n        const has = m.reactions.find((r) => r.emoji === emoji);\n        const reactions = has\n          ? m.reactions.map((r) =>\n              r.emoji !== emoji ? r : { ...r, by: r.by.includes(me) ? r.by.filter((n) => n !== me) : [...r.by, me] },\n            )\n          : [...m.reactions, { emoji, by: [me] }];\n        // A chip with no reactions left goes away.\n        return { ...m, reactions: reactions.filter((r) => r.by.length > 0) };\n      }),\n    );\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              footer={\n                <Cluster gap=\"small\">\n                  {m.reactions.map((r) => (\n                    <Tooltip key={r.emoji} title={whoReacted(r.by)}>\n                      <Tag\n                        variant=\"contained\"\n                        size=\"small\"\n                        state={r.by.includes(me) ? 'selected' : 'enabled'}\n                        label={`${r.emoji} ${r.by.length}`}\n                        aria-label={chipName(r)}\n                        onClick={() => toggle(m.id, r.emoji)}\n                      />\n                    </Tooltip>\n                  ))}\n                  {/* A real app opens the quick pick here, as the option 'Quick pick' shows; this one adds a heart. */}\n                  <Tooltip title=\"Add reaction\">\n                    <IconButton\n                      color=\"iconOnly\"\n                      state=\"enabled\"\n                      size=\"small\"\n                      iconName=\"SmilePlus\"\n                      ariaLabel={`Add reaction to message from ${m.from}`}\n                      onClick={() => {\n                        if (!m.reactions.some((r) => r.emoji === '❤️' && r.by.includes(me))) toggle(m.id, '❤️');\n                      }}\n                    />\n                  </Tooltip>\n                </Cluster>\n              }\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "quick-pick",
+          "title": "Quick pick",
+          "useWhen": "A person adds a reaction from the six emoji people use most.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Ben Carter';\n\n// The six emoji people use most, each named in words. ODS has no full emoji picker yet.\nconst quickEmoji = [\n  { emoji: '👍', name: 'Thumbs up' },\n  { emoji: '❤️', name: 'Heart' },\n  { emoji: '😂', name: 'Tears of joy' },\n  { emoji: '🎉', name: 'Party popper' },\n  { emoji: '👀', name: 'Eyes' },\n  { emoji: '🚀', name: 'Rocket' },\n];\nconst emojiName = (emoji: string) => quickEmoji.find((q) => q.emoji === emoji)?.name ?? emoji;\n\ntype Reaction = { emoji: string; by: string[] };\ntype Row = { id: string; from: string; at: Date; text: string; reactions: Reaction[] };\n\nconst firstThread: Row[] = [\n  {\n    id: 'm1',\n    from: 'Dana Lee',\n    at: new Date('2025-01-15T11:40:00Z'),\n    text: 'The pricing page is live.',\n    reactions: [{ emoji: '👍', by: ['Omar Haddad', 'Priya Shah', me] }],\n  },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Nice work. I will share it with the sales team.', reactions: [] },\n];\n\nconst firstName = (name: string) => name.split(' ')[0];\n\n// 'Omar, Priya and you': other people by first name, the person last.\nfunction whoReacted(by: string[]) {\n  const names = [...by.filter((n) => n !== me).map(firstName), ...(by.includes(me) ? ['you'] : [])];\n  if (names.length === 1) return names[0] === 'you' ? 'You' : names[0];\n  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;\n}\n\nfunction chipName(r: Reaction) {\n  const count = `${r.by.length} ${r.by.length === 1 ? 'reaction' : 'reactions'}`;\n  return `${emojiName(r.emoji)}, ${count}${r.by.includes(me) ? ', you reacted' : ''}`;\n}\n\nexport default function MessageReactionsQuickPick() {\n  const [thread, setThread] = useState(firstThread);\n  // The row whose quick pick is open, and the button it opens from. Both stay set while it fades out.\n  const [pickRow, setPickRow] = useState<Row | null>(null);\n  const [pickAnchor, setPickAnchor] = useState<HTMLElement | null>(null);\n  const [pickOpen, setPickOpen] = useState(false);\n\n  // The count changes at once. A real app sends the change to the server and puts it back if that fails.\n  function toggle(rowId: string, emoji: string) {\n    setThread((rows) =>\n      rows.map((m) => {\n        if (m.id !== rowId) return m;\n        const has = m.reactions.find((r) => r.emoji === emoji);\n        const reactions = has\n          ? m.reactions.map((r) =>\n              r.emoji !== emoji ? r : { ...r, by: r.by.includes(me) ? r.by.filter((n) => n !== me) : [...r.by, me] },\n            )\n          : [...m.reactions, { emoji, by: [me] }];\n        // A chip with no reactions left goes away.\n        return { ...m, reactions: reactions.filter((r) => r.by.length > 0) };\n      }),\n    );\n  }\n\n  function openPick(m: Row, anchor: HTMLElement) {\n    if (pickOpen && pickRow?.id === m.id) {\n      setPickOpen(false);\n      return;\n    }\n    setPickRow(m);\n    setPickAnchor(anchor);\n    setPickOpen(true);\n  }\n\n  // Escape, a click outside and a pick close it. Popover's returnFocus gives focus back to 'Add reaction'.\n  function closePick() {\n    setPickOpen(false);\n  }\n\n  function pick(emoji: string) {\n    if (!pickRow) return;\n    closePick();\n    toggle(pickRow.id, emoji);\n  }\n\n  // The open row, read from the thread so the quick pick shows its reactions as they are now.\n  const openRow = thread.find((m) => m.id === pickRow?.id);\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              footer={\n                <Cluster gap=\"small\">\n                  {m.reactions.map((r) => (\n                    <Tooltip key={r.emoji} title={whoReacted(r.by)}>\n                      <Tag\n                        variant=\"contained\"\n                        size=\"small\"\n                        state={r.by.includes(me) ? 'selected' : 'enabled'}\n                        label={`${r.emoji} ${r.by.length}`}\n                        aria-label={chipName(r)}\n                        onClick={() => toggle(m.id, r.emoji)}\n                      />\n                    </Tooltip>\n                  ))}\n                  <Tooltip title=\"Add reaction\">\n                    <IconButton\n                      color=\"iconOnly\"\n                      state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'}\n                      size=\"small\"\n                      iconName=\"SmilePlus\"\n                      ariaLabel={`Add reaction to message from ${m.from}`}\n                      aria-haspopup=\"menu\"\n                      aria-expanded={pickOpen && pickRow?.id === m.id}\n                      onClick={(e: { currentTarget: HTMLElement }) => openPick(m, e.currentTarget)}\n                    />\n                  </Tooltip>\n                </Cluster>\n              }\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n      </Stack>\n      {/* A navigable Menu focuses its first item and takes the arrow keys, Home, End and letters. */}\n      <Popover open={pickOpen} anchorEl={pickAnchor} onClose={closePick} returnFocus>\n        <Menu navigable aria-label=\"Add reaction\" width={200}>\n          {quickEmoji.map((q) => (\n            <MenuItem\n              key={q.emoji}\n              size=\"small\"\n              icon={q.emoji}\n              label={q.name}\n              // Picking an emoji the person already used removes it.\n              tag={openRow?.reactions.some((r) => r.emoji === q.emoji && r.by.includes(me)) ? { label: 'Added', variant: 'textOnly' } : undefined}\n              onClick={() => pick(q.emoji)}\n            />\n          ))}\n        </Menu>\n      </Popover>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Heading",
+            "IconButton",
+            "Menu",
+            "MenuItem",
+            "Message",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Tag",
             "TimeStamp",
             "Tooltip",
             "UserImage"
@@ -2203,6 +2471,56 @@
       ]
     },
     {
+      "id": "slash-command-list",
+      "title": "Command list",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A person types / at the start of the message box to run a command.",
+      "do": [
+        "Open the list when the text starts with / and a word with no space, and filter it as the person types.",
+        "Show it in the Composer's `above` slot: `<Menu role=\"listbox\" id=\"…\" aria-label=\"Commands\">` of `MenuItem`s with `role=\"option\"`, an `id` and `tabIndex={-1}`.",
+        "Show the command as the `label` ('/summarize'), one line on what it does as `secondLabel`, and the argument it takes as a `tag` ('[topic]'). `MenuItem` has no mono label yet, so the command is plain text.",
+        "Keep focus in the text area. Give it `role=\"combobox\"`, `aria-expanded`, `aria-controls` with the list's id, and `aria-activedescendant` with the highlighted row's id.",
+        "Use the same keys as the case 'Mention list': the arrows move, Enter or Tab picks, Escape closes.",
+        "Take those keys in `onKeyDown` with `preventDefault()` while the list is open, so Enter picks instead of sending. For Escape also call `stopPropagation()`.",
+        "Put the command and a space in the field after a pick, with the caret at the end, so the person can type the argument.",
+        "Run the command when the person sends it.",
+        "Close the list when no command matches."
+      ],
+      "dont": [
+        "Do not move focus into the list. The person keeps typing in the field.",
+        "Do not run a command on the Enter that picks it.",
+        "Do not show an empty list.",
+        "Do not open the list for a / in the middle of the text."
+      ],
+      "native": "On Apple the list shows above the field with the command, what it does and, when it takes an argument, its usage. Escape closes the list on a Mac.",
+      "notBuiltYet": "Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which command is highlighted. Both Scindo apps run a command with no argument as soon as it is picked.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "in-composer",
+          "title": "List in the composer",
+          "useWhen": "The default: the list opens over the text while the person types a command.",
+          "source": "'use client';\nimport { useEffect, useRef, useState, type KeyboardEvent } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Ben Carter';\n\ntype Command = { name: string; does: string; argument?: string };\nconst commands: Command[] = [\n  { name: 'plan', does: 'Ask the agent for a plan before it acts' },\n  { name: 'summarize', does: 'Sum up this thread', argument: '[topic]' },\n  { name: 'remind', does: 'Set a reminder for this thread', argument: '[time]' },\n  { name: 'status', does: 'Show what the agent is working on' },\n];\n\nconst listId = 'slash-command-list-commands';\nconst optionId = (c: Command) => `slash-command-list-option-${c.name}`;\n\ntype Row = { id: string; from: string; at: Date; text: string; command?: boolean };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I missed the morning. What did we decide?' },\n];\n\n// Opens with a / typed, so the list shows every command.\nconst firstText = '/';\n\n// The word after a / at the start of the text, or null once there is a space or no /.\nfunction commandQuery(value: string) {\n  const match = value.match(/^\\/(\\S*)$/);\n  return match ? match[1] : null;\n}\n\nconst matches = (query: string) => commands.filter((c) => c.name.startsWith(query.toLowerCase()));\n\nexport default function SlashCommandListInComposer() {\n  const [thread, setThread] = useState(firstThread);\n  const [text, setText] = useState(firstText);\n  const [query, setQuery] = useState<string | null>(commandQuery(firstText));\n  const [active, setActive] = useState(0);\n  // Where the caret goes after a pick; the effect below puts it there once the new text is in the field.\n  const [caret, setCaret] = useState<number | null>(null);\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  const results = query === null ? [] : matches(query);\n  // No match: the list closes.\n  const open = results.length > 0;\n\n  // The field opens with the caret at the end, after the /.\n  useEffect(() => {\n    const end = field.current?.value.length ?? 0;\n    field.current?.setSelectionRange(end, end);\n  }, []);\n\n  useEffect(() => {\n    if (caret === null || !field.current) return;\n    field.current.focus();\n    field.current.setSelectionRange(caret, caret);\n    setCaret(null);\n  }, [caret]);\n\n  function change(value: string) {\n    setText(value);\n    setQuery(commandQuery(value));\n    setActive(0);\n  }\n\n  // Puts '/name ' in the field with the caret at the end, so the person can type the argument. Nothing runs yet.\n  function pick(c: Command) {\n    const value = `/${c.name} `;\n    setText(value);\n    setQuery(null);\n    setCaret(value.length);\n  }\n\n  // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.\n  function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {\n    if (!open) return;\n    if (e.key === 'ArrowDown') {\n      e.preventDefault();\n      setActive((i) => Math.min(i + 1, results.length - 1));\n    } else if (e.key === 'ArrowUp') {\n      e.preventDefault();\n      setActive((i) => Math.max(i - 1, 0));\n    } else if (e.key === 'Enter' || e.key === 'Tab') {\n      e.preventDefault();\n      pick(results[active]);\n    } else if (e.key === 'Escape') {\n      e.preventDefault();\n      e.stopPropagation();\n      setQuery(null);\n    }\n  }\n\n  // A real app runs the command here. This one shows it in the thread.\n  function send() {\n    const value = text.trim();\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: value, command: value.startsWith('/') }]);\n    setText('');\n    setQuery(null);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\" mono={m.command}>{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        <Composer\n          ref={field}\n          id=\"slash-command-list-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team, or type / for commands\"\n          value={text}\n          onChange={change}\n          onSubmit={send}\n          onKeyDown={keyDown}\n          // Focus stays in the field; the field points at the list and at the highlighted row.\n          role=\"combobox\"\n          aria-autocomplete=\"list\"\n          aria-expanded={open}\n          aria-controls={open ? listId : undefined}\n          aria-activedescendant={open ? optionId(results[active]) : undefined}\n          above={\n            open ? (\n              <Menu role=\"listbox\" id={listId} aria-label=\"Commands\" width={400}>\n                {results.map((c, i) => (\n                  <MenuItem\n                    key={c.name}\n                    id={optionId(c)}\n                    role=\"option\"\n                    tabIndex={-1}\n                    isActive={i === active}\n                    size=\"small\"\n                    iconName=\"SquareSlash\"\n                    // MenuItem has no mono label, so the command is plain text.\n                    label={`/${c.name}`}\n                    secondLabel={c.does}\n                    tag={c.argument ? { label: c.argument, variant: 'textOnly' } : undefined}\n                    onClick={() => pick(c)}\n                  />\n                ))}\n              </Menu>\n            ) : undefined\n          }\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Composer",
+            "Heading",
+            "Menu",
+            "MenuItem",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "success-feedback",
       "title": "Success shows where the person is looking",
       "kind": "rule",
@@ -2295,6 +2613,51 @@
             "Stack",
             "Surface",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typing-and-status",
+      "title": "Typing and thread status",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "Other people in the thread are writing a message that has not arrived yet.",
+      "do": [
+        "Show one line just above the Composer, in small secondary text: `<Paragraph size=\"caption\" tone=\"secondary\">`.",
+        "Name one person by first name: 'Dana is typing…'.",
+        "Name two people: 'Dana and Omar are typing…'.",
+        "Name the first person and count the rest when three or more type: 'Dana and 2 others are typing…'.",
+        "End the line with an ellipsis, one character.",
+        "Remove the line a few seconds after the last keystroke, or when the message arrives.",
+        "Leave out the person who is reading.",
+        "Show an agent at work with its progress row, not as typing. The case 'Agent at work' has the pattern.",
+        "Keep the line out of a live region. It changes too often to read aloud."
+      ],
+      "dont": [
+        "Do not say an agent is typing.",
+        "Do not list every name when three or more people type."
+      ],
+      "notBuiltYet": "Scindo on the web names people by their full name and ends the line with three dots.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "line",
+          "title": "Typing line",
+          "useWhen": "The default: one line just above the Composer while someone types.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Ben Carter';\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Omar Haddad', at: new Date('2025-01-15T11:38:00Z'), text: 'Is the launch email going out today?' },\n  { id: 'm2', from: me, at: new Date('2025-01-15T11:40:00Z'), text: 'Dana has the final copy. Dana, can you confirm?' },\n];\n\nexport default function TypingAndStatusLine() {\n  const [thread, setThread] = useState(firstThread);\n  const [text, setText] = useState('');\n\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        <Stack gap=\"small\">\n          {/* One person typing. Two: 'Dana and Omar are typing…'. Three or more: 'Dana and 2 others are typing…'.\n              A real app removes the line a few seconds after the last keystroke. It is not a live region. */}\n          <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Dana is typing…</Paragraph>\n          <Composer\n            id=\"typing-and-status-message\"\n            aria-label=\"Message\"\n            placeholder=\"Message the team\"\n            value={text}\n            onChange={setText}\n            onSubmit={send}\n          />\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Composer",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
           ]
         }
       ]

@@ -1,0 +1,41 @@
+module.exports = {
+  id: 'slash-command-list',
+  title: 'Command list',
+  kind: 'design',
+  level: 'organism',
+  area: 'chat',
+  situation: 'A person types / at the start of the message box to run a command.',
+  options: [
+    {
+      id: 'in-composer',
+      title: 'List in the composer',
+      useWhen: 'The default: the list opens over the text while the person types a command.',
+      example: 'in-composer.tsx',
+    },
+  ],
+  do: [
+    'Open the list when the text starts with / and a word with no space, and filter it as the person types.',
+    "Show it in the Composer's `above` slot: `<Menu role=\"listbox\" id=\"…\" aria-label=\"Commands\">` of `MenuItem`s with `role=\"option\"`, an `id` and `tabIndex={-1}`.",
+    "Show the command as the `label` ('/summarize'), one line on what it does as `secondLabel`, and the argument it takes as a `tag` ('[topic]'). `MenuItem` has no mono label yet, so the command is plain text.",
+    'Keep focus in the text area. Give it `role="combobox"`, `aria-expanded`, `aria-controls` with the list\'s id, and `aria-activedescendant` with the highlighted row\'s id.',
+    "Use the same keys as the case 'Mention list': the arrows move, Enter or Tab picks, Escape closes.",
+    'Take those keys in `onKeyDown` with `preventDefault()` while the list is open, so Enter picks instead of sending. For Escape also call `stopPropagation()`.',
+    'Put the command and a space in the field after a pick, with the caret at the end, so the person can type the argument.',
+    'Run the command when the person sends it.',
+    'Close the list when no command matches.',
+  ],
+  dont: [
+    'Do not move focus into the list. The person keeps typing in the field.',
+    'Do not run a command on the Enter that picks it.',
+    'Do not show an empty list.',
+    'Do not open the list for a / in the middle of the text.',
+  ],
+  native: 'On Apple the list shows above the field with the command, what it does and, when it takes an argument, its usage. Escape closes the list on a Mac.',
+  notBuiltYet: "Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which command is highlighted. Both Scindo apps run a command with no argument as soon as it is picked.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/SlashCommandPopup.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/MessageInput.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/lib/slash-commands.ts' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/ComposerView.swift' },
+  ],
+};

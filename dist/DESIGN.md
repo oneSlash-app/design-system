@@ -484,6 +484,7 @@ File: cases/success-feedback.md
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
+| Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
@@ -499,9 +500,12 @@ File: cases/success-feedback.md
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
+| Mention list | A person types @ in the message box to name someone, or the agent. | cases/mention-list.md |
 | Message actions | A person acts on one message: reacts to it, copies it, edits or deletes it. | cases/message-actions.md |
+| Attachments | A person adds files to a message, and people open the files in a message that was sent. | cases/message-attachments.md |
 | Message composer | A person writes a message at the bottom of a thread. | cases/message-composer.md |
 | Message edit | A person changes the text of a message they sent. | cases/message-edit.md |
+| Reactions | People answer a message with an emoji instead of a reply. | cases/message-reactions.md |
 | Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
@@ -509,6 +513,8 @@ File: cases/success-feedback.md
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
+| Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |
+| Typing and thread status | Other people in the thread are writing a message that has not arrived yet. | cases/typing-and-status.md |
 | Unsaved changes | A person closes or leaves something they changed and did not save. | cases/unsaved-changes-guard.md |
 | Upgrade prompt | A person reaches something their plan does not include, or a limit of their plan. | cases/upgrade-prompt.md |

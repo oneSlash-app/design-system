@@ -1,0 +1,40 @@
+module.exports = {
+  id: 'mention-list',
+  title: 'Mention list',
+  kind: 'design',
+  level: 'organism',
+  area: 'chat',
+  situation: 'A person types @ in the message box to name someone, or the agent.',
+  options: [
+    {
+      id: 'in-composer',
+      title: 'List in the composer',
+      useWhen: 'The default: the list opens over the text while the person types a name.',
+      example: 'in-composer.tsx',
+    },
+  ],
+  do: [
+    'Open the list when the text before the caret ends in @ and a word, and filter it as the person types.',
+    "Show it in the Composer's `above` slot: `<Menu role=\"listbox\" id=\"…\" aria-label=\"People and agents\">` of `MenuItem`s with `role=\"option\"`, an `id` and `tabIndex={-1}`.",
+    "Show each person's avatar and name. Pass the avatar as `icon={<UserImage … />}`, since a person may have no picture.",
+    "Put the agent first, with its icon avatar and an 'Agent' tag, as the rule 'An agent says what it is' says.",
+    'Keep focus in the text area. Give it `role="combobox"`, `aria-expanded`, `aria-controls` with the list\'s id, and `aria-activedescendant` with the highlighted row\'s id.',
+    'Move the highlight with the arrow keys and mark it with `isActive`. Enter or Tab picks it, and Escape closes the list.',
+    'Take those keys in `onKeyDown` with `preventDefault()` while the list is open, so Enter picks instead of sending. For Escape also call `stopPropagation()`.',
+    'Put the name in at the caret with a space after it, and put the caret after the space.',
+    'Close the list when no name matches.',
+    'Leave out the person who is typing.',
+  ],
+  dont: [
+    'Do not move focus into the list. The person keeps typing in the field.',
+    'Do not send the message on the Enter that picks a name.',
+    'Do not show an empty list.',
+    'Do not show the agent with a photo or an initial.',
+  ],
+  native: 'On Apple the list shows above the field, the agent with a sparkles icon and people with a person icon. A name is picked with a click or a tap.',
+  notBuiltYet: "Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which name is highlighted. It shows no 'Agent' tag on the agent's row.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/MessageInput.tsx' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/ComposerView.swift' },
+  ],
+};
