@@ -33,14 +33,14 @@ import Button from '../../components/button';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import StepList from '../../components/stepList';
-import { Center, Stack } from '../../components/layout';
+import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads this from the session.
 var me = 'Dana Lee';
 var agentName = 'Acme Agent';
 var sampleFile = { name: 'Launch email.pdf', kind: 'PDF', size: '240 KB' };
 var firstThread = [
     { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The launch email is ready for review.' },
-    { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
+    { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
 ];
 var FIVE_MINUTES = 5 * 60 * 1000;
 // A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
@@ -50,6 +50,9 @@ function followsOn(rows, i) {
         prev.from === rows[i].from &&
         rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
         rows[i].at.toDateString() === prev.at.toDateString());
+}
+function secondsLine(seconds) {
+    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
 }
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
@@ -65,20 +68,23 @@ export default function MessageComposerWithTools() {
     var _b = useState(''), text = _b[0], setText = _b[1];
     var _c = useState(null), file = _c[0], setFile = _c[1];
     var _d = useState(false), mentionAgent = _d[0], setMentionAgent = _d[1];
-    var _e = useState(null), runStarted = _e[0], setRunStarted = _e[1];
+    // The agent's run while it works: when it started, and whether a stop has been asked for.
+    var _e = useState(null), run = _e[0], setRun = _e[1];
     var _f = useState(0), seconds = _f[0], setSeconds = _f[1];
-    var run = useRef();
+    var runTimer = useRef();
+    var cancel = useRef();
     var tick = useRef();
     var field = useRef(null);
-    // On unmount it stops the agent's run and its clock.
+    // On unmount it stops the agent's run, its clock and the cancel request.
     useEffect(function () { return function () {
-        clearTimeout(run.current);
+        clearTimeout(runTimer.current);
+        clearTimeout(cancel.current);
         clearInterval(tick.current);
     }; }, []);
     function endRun() {
-        clearTimeout(run.current);
+        clearTimeout(runTimer.current);
         clearInterval(tick.current);
-        setRunStarted(null);
+        setRun(null);
     }
     function addRow(row) {
         setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [__assign(__assign({}, row), { id: "m".concat(rows.length + 1) })], false); });
@@ -99,21 +105,31 @@ export default function MessageComposerWithTools() {
         setText('');
         setFile(null);
         // One run at a time: a real app queues a second call to the agent.
-        if (!mentionAgent || runStarted)
+        if (!mentionAgent || run)
             return;
-        setRunStarted(new Date());
+        setRun({ startedAt: new Date(), stopping: false });
         setSeconds(0);
         tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
         // Stands in for the agent's run.
-        run.current = setTimeout(function () {
+        runTimer.current = setTimeout(function () {
             endRun();
             addRow({ from: agentName, agent: true, at: new Date(), text: 'The email reads well. The pricing link in the second paragraph points to last year\'s page.' });
         }, 3000);
     }
-    // The run ends here, so the note that it stopped is true when it shows.
+    // Stop asks the server to end the run, and shows loading until it has. Only then does the note that it
+    // stopped replace the progress row, in the same place. Stop is gone, so focus goes to the message box.
     function stop() {
-        endRun();
-        addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped.' });
+        if (!run || run.stopping)
+            return;
+        clearTimeout(runTimer.current);
+        setRun(__assign(__assign({}, run), { stopping: true }));
+        // Stands in for the request to the server.
+        cancel.current = setTimeout(function () {
+            var _a;
+            endRun();
+            addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped. Nothing was changed.' });
+            (_a = field.current) === null || _a === void 0 ? void 0 : _a.focus();
+        }, 1200);
     }
     return (<Center width="page">
       <Stack gap="large">
@@ -125,17 +141,22 @@ export default function MessageComposerWithTools() {
         footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} href="/files/launch-email.pdf" openInNewTab/> : undefined}>
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
             </Message>); })}
-          {runStarted && (
+          {run && (
         // While the agent works, its row shows where the reply will appear: the seconds so far,
         // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
-        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
-                  {agentMeta(runStarted)}
-                  <Paragraph size="caption" tone="secondary" measure="none">{"".concat(seconds, "s")}</Paragraph>
-                </>} footer={<Button size="small" type="secondary" state="enabled" label="Stop" onClickButton={stop}/>}>
-              <StepList aria-label="Acme Agent's steps" steps={[
+        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(run.startedAt)} footer={
+            // It shows loading while the run is stopping.
+            <Cluster>
+                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={run.stopping} onClickButton={stop}/>
+                </Cluster>}>
+              {/* A real app wraps this part in a polite live region, since StepList has none. */}
+              <Stack gap="medium">
+                <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
+                <StepList aria-label="Acme Agent's steps" steps={[
                 { label: 'Read the thread', status: 'done' },
                 { label: 'Checking the links in the email', status: 'running' },
             ]}/>
+              </Stack>
             </Message>)}
         </Stack>
         {/* On a touch screen, pass submitOnEnter={false} so Return adds a line. */}

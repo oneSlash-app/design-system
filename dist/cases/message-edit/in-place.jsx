@@ -26,15 +26,17 @@ export default function MessageEditInPlace() {
     var editButton = useRef(null);
     // On unmount it stops the request.
     useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    // When the field opens, focus it with the caret after the text. When it closes, the field that had
-    // focus is gone, so focus goes to the row's Edit button.
+    // Set when the person presses Edit. The example opens in edit mode without it, so nothing takes focus on load.
+    var pressedEdit = useRef(false);
+    // When the person opens the field, focus it with the caret after the text. When it closes, the field
+    // that had focus is gone, so focus goes to the row's Edit button.
     useEffect(function () {
         var _a;
         if (!editing) {
             (_a = editButton.current) === null || _a === void 0 ? void 0 : _a.focus();
             return;
         }
-        if (!field.current)
+        if (!pressedEdit.current || !field.current)
             return;
         var end = field.current.value.length;
         field.current.focus();
@@ -43,6 +45,7 @@ export default function MessageEditInPlace() {
     // An empty or unchanged text has nothing to save.
     var canSave = draft.trim() !== '' && draft.trim() !== text;
     function startEditing() {
+        pressedEdit.current = true;
         setDraft(text);
         setEditing(true);
     }

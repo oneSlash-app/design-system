@@ -20,7 +20,7 @@ import { Center, Stack } from '../../components/layout';
 var me = 'Dana Lee';
 var firstThread = [
     { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The launch email is ready for review.' },
-    { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
+    { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
 ];
 var FIVE_MINUTES = 5 * 60 * 1000;
 // A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.

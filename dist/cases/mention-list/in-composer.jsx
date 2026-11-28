@@ -20,22 +20,21 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import { Center, Stack } from '../../components/layout';
 // A real app reads these from the session and the workspace.
-var me = 'Ben Carter';
+var me = 'Dana Lee';
 // The agent comes first.
 var members = [
     { id: 'acme-agent', name: 'Acme Agent', agent: true },
+    { id: 'ben-carter', name: 'Ben Carter' },
     { id: 'dana-lee', name: 'Dana Lee' },
-    { id: 'daniel-kim', name: 'Daniel Kim' },
-    { id: 'omar-haddad', name: 'Omar Haddad' },
-    { id: 'priya-shah', name: 'Priya Shah' },
+    { id: 'omar-reyes', name: 'Omar Reyes' },
 ];
 var listId = 'mention-list-suggestions';
 // The list shows at most this many names; typing more letters narrows it.
 var MAX_MATCHES = 8;
 var optionId = function (m) { return "mention-list-option-".concat(m.id); };
 var firstThread = [
-    { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
-    { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Who checks the links before we announce it?' },
+    { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
+    { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Who checks the links before we announce it?' },
 ];
 // Opens with the person part-way through a mention, so the list shows.
 var firstText = 'Can you check the links, @';

@@ -6,13 +6,15 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Line from '../../components/line';
 import { Center, Stack } from '../../components/layout';
-// A real app labels the days 'Today', 'Yesterday', or the full date with the year.
+// A real app builds each date line from the message times, in the reader's time zone, and labels the
+// days 'Today', 'Yesterday', or the full date with the year. These lines are fixed, so the times sit
+// near midday UTC, where the date is the same in most time zones.
 var days = [
     {
         label: 'Monday, January 13, 2025',
         rows: [
-            { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-13T16:10:00Z'), text: 'I sent the pricing page draft to legal.' },
-            { id: 'm2', from: 'Ben Carter', at: new Date('2025-01-13T16:12:00Z'), text: 'They usually answer within a day.' },
+            { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-13T12:10:00Z'), text: 'I sent the pricing page draft to legal.' },
+            { id: 'm2', from: 'Ben Carter', at: new Date('2025-01-13T12:12:00Z'), text: 'They usually answer within a day.' },
         ],
     },
     {

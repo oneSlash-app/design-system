@@ -12,15 +12,14 @@ import MenuItem from '../../components/menuItem';
 import { Center, Stack } from '../../components/layout';
 
 // A real app reads these from the session and the workspace.
-const me = 'Ben Carter';
+const me = 'Dana Lee';
 type Member = { id: string; name: string; agent?: boolean };
 // The agent comes first.
 const members: Member[] = [
   { id: 'acme-agent', name: 'Acme Agent', agent: true },
+  { id: 'ben-carter', name: 'Ben Carter' },
   { id: 'dana-lee', name: 'Dana Lee' },
-  { id: 'daniel-kim', name: 'Daniel Kim' },
-  { id: 'omar-haddad', name: 'Omar Haddad' },
-  { id: 'priya-shah', name: 'Priya Shah' },
+  { id: 'omar-reyes', name: 'Omar Reyes' },
 ];
 
 const listId = 'mention-list-suggestions';
@@ -31,8 +30,8 @@ const optionId = (m: Member) => `mention-list-option-${m.id}`;
 type Row = { id: string; from: string; at: Date; text: string };
 
 const firstThread: Row[] = [
-  { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
-  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Who checks the links before we announce it?' },
+  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
+  { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Who checks the links before we announce it?' },
 ];
 
 // Opens with the person part-way through a mention, so the list shows.

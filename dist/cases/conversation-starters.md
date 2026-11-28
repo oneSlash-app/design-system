@@ -6,7 +6,7 @@ A thread has no messages yet, and the person may not know what to write first.
 
 ## Do
 
-- Show the empty thread as the rule 'An empty list says what will fill it' says: `EmptyBox` with `size="large"`, the `text` 'No messages yet', and a `secondText` that says what to do.
+- Show the empty thread as the rule 'An empty list says what will fill it' says. Use `EmptyBox` with `size="large"`, the `text` 'No messages yet', and a `secondText` that says what to do.
 - Pass the starters as the `action`: a `Cluster` of three or four clickable `Tag`s, each a short thing to ask in the person's words.
 - Pass `toggle={false}` to each starter `Tag`, so it is a plain button and not a toggle.
 - Use `Tag`, not Button: a starter is a phrase the person might say, and a Button label is in Title Case.

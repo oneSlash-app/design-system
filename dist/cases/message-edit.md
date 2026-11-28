@@ -14,6 +14,7 @@ A person changes the text of a message they sent.
 - Show the new text in the row once it is saved, with '(edited)' after the time.
 - Show '(edited)' on a compact row, which has no time line, as a caption in the row's `footer`.
 - Move focus to the row's Edit or More button after Save or Cancel, since the field that had it is gone.
+- Keep the field, its text, 'Cancel' and 'Save' when the save fails. Show an inline error Alert above the field, as the rule 'A form error shows next to the problem' says.
 - Offer Edit only on the person's own messages.
 
 ## Don't
@@ -61,14 +62,17 @@ export default function MessageEditInPlace() {
   // On unmount it stops the request.
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // When the field opens, focus it with the caret after the text. When it closes, the field that had
-  // focus is gone, so focus goes to the row's Edit button.
+  // Set when the person presses Edit. The example opens in edit mode without it, so nothing takes focus on load.
+  const pressedEdit = useRef(false);
+
+  // When the person opens the field, focus it with the caret after the text. When it closes, the field
+  // that had focus is gone, so focus goes to the row's Edit button.
   useEffect(() => {
     if (!editing) {
       editButton.current?.focus();
       return;
     }
-    if (!field.current) return;
+    if (!pressedEdit.current || !field.current) return;
     const end = field.current.value.length;
     field.current.focus();
     field.current.setSelectionRange(end, end);
@@ -78,6 +82,7 @@ export default function MessageEditInPlace() {
   const canSave = draft.trim() !== '' && draft.trim() !== text;
 
   function startEditing() {
+    pressedEdit.current = true;
     setDraft(text);
     setEditing(true);
   }

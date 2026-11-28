@@ -9,13 +9,13 @@ import Composer from '../../components/composer';
 import { Center, Stack } from '../../components/layout';
 
 // A real app reads this from the session.
-const me = 'Ben Carter';
+const me = 'Dana Lee';
 
 type Row = { id: string; from: string; at: Date; text: string };
 
 const firstThread: Row[] = [
-  { id: 'm1', from: 'Omar Haddad', at: new Date('2025-01-15T11:38:00Z'), text: 'Is the launch email going out today?' },
-  { id: 'm2', from: me, at: new Date('2025-01-15T11:40:00Z'), text: 'Dana has the final copy. Dana, can you confirm?' },
+  { id: 'm1', from: 'Omar Reyes', at: new Date('2025-01-15T11:38:00Z'), text: 'Is the launch email going out today?' },
+  { id: 'm2', from: me, at: new Date('2025-01-15T11:40:00Z'), text: 'Ben has the final copy. Ben, can you confirm?' },
 ];
 
 export default function TypingAndStatusLine() {
@@ -47,9 +47,9 @@ export default function TypingAndStatusLine() {
           ))}
         </Stack>
         <Stack gap="small">
-          {/* One person typing. Two: 'Dana and Omar are typing…'. Three or more: 'Dana and 2 others are typing…'.
+          {/* One person typing. Two: 'Ben and Omar are typing…'. Three or more: 'Ben and 2 others are typing…'.
               A real app removes the line a few seconds after the last keystroke. It is not a live region. */}
-          <Paragraph size="caption" tone="secondary" measure="none">Dana is typing…</Paragraph>
+          <Paragraph size="caption" tone="secondary" measure="none">Ben is typing…</Paragraph>
           <Composer
             id="typing-and-status-message"
             aria-label="Message"

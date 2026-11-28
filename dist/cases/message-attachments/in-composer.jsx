@@ -35,7 +35,7 @@ var me = 'Dana Lee';
 var MAX_FILES = 5;
 var firstThread = [
     { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' },
-    { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Dana has the final versions.' },
+    { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Dana has the final versions.' },
 ];
 // Opens with one file ready, one still uploading and one the server refused.
 var firstFiles = [

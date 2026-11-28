@@ -522,6 +522,6 @@ File: cases/success-feedback.md
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |
-| Typing and thread status | Other people in the thread are writing a message that has not arrived yet. | cases/typing-and-status.md |
+| Typing line | Other people in the thread are writing a message that has not arrived yet. | cases/typing-and-status.md |
 | Unsaved changes | A person closes or leaves something they changed and did not save. | cases/unsaved-changes-guard.md |
 | Upgrade prompt | A person reaches something their plan does not include, or a limit of their plan. | cases/upgrade-prompt.md |

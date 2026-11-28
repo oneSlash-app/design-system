@@ -29,6 +29,7 @@ module.exports = {
     'Give that line an `id`, and point the message box at it with `aria-describedby`, so a screen reader hears why it cannot send.',
     "Say the limit in one line under the chips when it is reached: 'You can attach up to 5 files.' Disable the attach button too.",
     'Pass `canSubmit` so a message with files and no text can be sent.',
+    "Keep the files and the text when a send fails. Show an inline error Alert above the message box, as the rule 'A form error shows next to the problem' says.",
     'Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.',
     "Show images in a sent message as thumbnails: a `Grid` of `<Figure crop>` with an `Image` each. Write `alt` text that says what the image shows.",
     "Show other files as `FileChip`s that open the file, with the kind ('PDF'), the name and the size.",

@@ -19,7 +19,7 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import { Center, Stack } from '../../components/layout';
 // A real app reads this from the session.
-var me = 'Ben Carter';
+var me = 'Dana Lee';
 var commands = [
     { name: 'plan', does: 'Ask the agent for a plan before it acts' },
     { name: 'summarize', does: 'Sum up this thread', argument: '[topic]' },
@@ -31,8 +31,8 @@ var listId = 'slash-command-list-commands';
 var MAX_MATCHES = 8;
 var optionId = function (c) { return "slash-command-list-option-".concat(c.name); };
 var firstThread = [
-    { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
-    { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I missed the morning. What did we decide?' },
+    { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
+    { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'I missed the morning. What did we decide?' },
 ];
 // Opens with a / typed, so the list shows every command.
 var firstText = '/';

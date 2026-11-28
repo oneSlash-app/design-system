@@ -22,6 +22,7 @@ module.exports = {
     "Show the new text in the row once it is saved, with '(edited)' after the time.",
     "Show '(edited)' on a compact row, which has no time line, as a caption in the row's `footer`.",
     "Move focus to the row's Edit or More button after Save or Cancel, since the field that had it is gone.",
+    "Keep the field, its text, 'Cancel' and 'Save' when the save fails. Show an inline error Alert above the field, as the rule 'A form error shows next to the problem' says.",
     'Offer Edit only on the person\'s own messages.',
   ],
   dont: [

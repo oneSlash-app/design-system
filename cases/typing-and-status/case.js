@@ -1,6 +1,6 @@
 module.exports = {
   id: 'typing-and-status',
-  title: 'Typing and thread status',
+  title: 'Typing line',
   kind: 'design',
   level: 'organism',
   area: 'chat',
@@ -8,16 +8,16 @@ module.exports = {
   options: [
     {
       id: 'line',
-      title: 'Typing line',
+      title: 'Line above the composer',
       useWhen: 'The default: one line just above the Composer while someone types.',
       example: 'line.tsx',
     },
   ],
   do: [
     "Show one line just above the Composer, in small secondary text: `<Paragraph size=\"caption\" tone=\"secondary\">`.",
-    "Name one person by first name: 'Dana is typing…'.",
-    "Name two people: 'Dana and Omar are typing…'.",
-    "Name the first person and count the rest when three or more type: 'Dana and 2 others are typing…'.",
+    "Name one person by first name: 'Ben is typing…'.",
+    "Name two people: 'Ben and Omar are typing…'.",
+    "Name the first person and count the rest when three or more type: 'Ben and 2 others are typing…'.",
     'End the line with an ellipsis, one character.',
     'Remove the line a few seconds after the last keystroke, or when the message arrives.',
     'Leave out the person who is reading.',

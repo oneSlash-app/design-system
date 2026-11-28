@@ -13,7 +13,7 @@ import Button from '../../components/button';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import StepList from '../../components/stepList';
-import { Center, Stack } from '../../components/layout';
+import { Center, Cluster, Stack } from '../../components/layout';
 
 // A real app reads this from the session.
 const me = 'Dana Lee';
@@ -26,7 +26,7 @@ const sampleFile: Attachment = { name: 'Launch email.pdf', kind: 'PDF', size: '2
 
 const firstThread: Row[] = [
   { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The launch email is ready for review.' },
-  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
+  { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
 ];
 
 const FIVE_MINUTES = 5 * 60 * 1000;
@@ -40,6 +40,10 @@ function followsOn(rows: Row[], i: number) {
     rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
     rows[i].at.toDateString() === prev.at.toDateString()
   );
+}
+
+function secondsLine(seconds: number) {
+  return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 
 // The agent's marks, as the rule 'An agent says what it is' says.
@@ -59,22 +63,25 @@ export default function MessageComposerWithTools() {
   const [text, setText] = useState('');
   const [file, setFile] = useState<Attachment | null>(null);
   const [mentionAgent, setMentionAgent] = useState(false);
-  const [runStarted, setRunStarted] = useState<Date | null>(null);
+  // The agent's run while it works: when it started, and whether a stop has been asked for.
+  const [run, setRun] = useState<{ startedAt: Date; stopping: boolean } | null>(null);
   const [seconds, setSeconds] = useState(0);
-  const run = useRef<ReturnType<typeof setTimeout>>();
+  const runTimer = useRef<ReturnType<typeof setTimeout>>();
+  const cancel = useRef<ReturnType<typeof setTimeout>>();
   const tick = useRef<ReturnType<typeof setInterval>>();
   const field = useRef<HTMLTextAreaElement>(null);
 
-  // On unmount it stops the agent's run and its clock.
+  // On unmount it stops the agent's run, its clock and the cancel request.
   useEffect(() => () => {
-    clearTimeout(run.current);
+    clearTimeout(runTimer.current);
+    clearTimeout(cancel.current);
     clearInterval(tick.current);
   }, []);
 
   function endRun() {
-    clearTimeout(run.current);
+    clearTimeout(runTimer.current);
     clearInterval(tick.current);
-    setRunStarted(null);
+    setRun(null);
   }
 
   function addRow(row: Omit<Row, 'id'>) {
@@ -98,21 +105,29 @@ export default function MessageComposerWithTools() {
     setText('');
     setFile(null);
     // One run at a time: a real app queues a second call to the agent.
-    if (!mentionAgent || runStarted) return;
-    setRunStarted(new Date());
+    if (!mentionAgent || run) return;
+    setRun({ startedAt: new Date(), stopping: false });
     setSeconds(0);
     tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
     // Stands in for the agent's run.
-    run.current = setTimeout(() => {
+    runTimer.current = setTimeout(() => {
       endRun();
       addRow({ from: agentName, agent: true, at: new Date(), text: 'The email reads well. The pricing link in the second paragraph points to last year\'s page.' });
     }, 3000);
   }
 
-  // The run ends here, so the note that it stopped is true when it shows.
+  // Stop asks the server to end the run, and shows loading until it has. Only then does the note that it
+  // stopped replace the progress row, in the same place. Stop is gone, so focus goes to the message box.
   function stop() {
-    endRun();
-    addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped.' });
+    if (!run || run.stopping) return;
+    clearTimeout(runTimer.current);
+    setRun({ ...run, stopping: true });
+    // Stands in for the request to the server.
+    cancel.current = setTimeout(() => {
+      endRun();
+      addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped. Nothing was changed.' });
+      field.current?.focus();
+    }, 1200);
   }
 
   return (
@@ -135,28 +150,32 @@ export default function MessageComposerWithTools() {
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
             </Message>
           ))}
-          {runStarted && (
+          {run && (
             // While the agent works, its row shows where the reply will appear: the seconds so far,
             // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
             <Message
               aria-label={`${agentName}, agent`}
               avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
               name={agentName}
-              meta={
-                <>
-                  {agentMeta(runStarted)}
-                  <Paragraph size="caption" tone="secondary" measure="none">{`${seconds}s`}</Paragraph>
-                </>
+              meta={agentMeta(run.startedAt)}
+              footer={
+                // It shows loading while the run is stopping.
+                <Cluster>
+                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={run.stopping} onClickButton={stop} />
+                </Cluster>
               }
-              footer={<Button size="small" type="secondary" state="enabled" label="Stop" onClickButton={stop} />}
             >
-              <StepList
-                aria-label="Acme Agent's steps"
-                steps={[
-                  { label: 'Read the thread', status: 'done' },
-                  { label: 'Checking the links in the email', status: 'running' },
-                ]}
-              />
+              {/* A real app wraps this part in a polite live region, since StepList has none. */}
+              <Stack gap="medium">
+                <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
+                <StepList
+                  aria-label="Acme Agent's steps"
+                  steps={[
+                    { label: 'Read the thread', status: 'done' },
+                    { label: 'Checking the links in the email', status: 'running' },
+                  ]}
+                />
+              </Stack>
             </Message>
           )}
         </Stack>

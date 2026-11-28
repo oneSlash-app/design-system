@@ -33,7 +33,7 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads this from the session.
-var me = 'Ben Carter';
+var me = 'Dana Lee';
 // The six emoji people use most, each named in words. ODS has no full emoji picker yet.
 var quickEmoji = [
     { emoji: '👍', name: 'Thumbs up' },
@@ -47,15 +47,15 @@ var emojiName = function (emoji) { var _a, _b; return (_b = (_a = quickEmoji.fin
 var firstThread = [
     {
         id: 'm1',
-        from: 'Dana Lee',
+        from: 'Ben Carter',
         at: new Date('2025-01-15T11:40:00Z'),
         text: 'The pricing page is live.',
-        reactions: [{ emoji: '👍', by: ['Omar Haddad', 'Priya Shah', me] }],
+        reactions: [{ emoji: '👍', by: ['Omar Reyes', me] }],
     },
-    { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Nice work. I will share it with the sales team.', reactions: [] },
+    { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Nice work. I will share it with the sales team.', reactions: [] },
 ];
 var firstName = function (name) { return name.split(' ')[0]; };
-// 'Omar, Priya and you': other people by first name, the person last.
+// 'Omar and you': other people by first name, the person last.
 function whoReacted(by) {
     var names = __spreadArray(__spreadArray([], by.filter(function (n) { return n !== me; }).map(firstName), true), (by.includes(me) ? ['you'] : []), true);
     if (names.length === 1)

@@ -9,7 +9,7 @@ A person acts on one message: reacts to it, copies it, edits or deletes it.
 - Put the actions in the Message's `actions`. They show while the pointer is on the row or focus is in it.
 - Use the More menu on a touch screen, where `actions` always show: one button per row instead of four.
 - Order them Add reaction, Copy, then Edit and Delete. Edit and Delete show only on the person's own messages.
-- Give each `IconButton` a short `Tooltip`, such as 'Add reaction' or 'Copy', and an `ariaLabel` in sentence case that names the row's message: 'Add reaction to message from Dana Lee', 'Delete your message'.
+- Give each `IconButton` a short `Tooltip`, such as 'Add reaction' or 'Copy'. Give it an `ariaLabel` in sentence case that names the row's message: 'Add reaction to message from Dana Lee'.
 - Call the reaction action 'Add Reaction' in the menu, the same action as the 'Add reaction' button.
 - Swap Copy's icon to `Check` for 2 seconds after it copies, as the rule 'Success shows where the person is looking' says.
 - Show the toast 'Message copied.' when Copy is chosen from a menu, because the menu item is gone.

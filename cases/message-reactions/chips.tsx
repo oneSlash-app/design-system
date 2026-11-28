@@ -11,7 +11,7 @@ import Tooltip from '../../components/tooltip';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 // A real app reads this from the session.
-const me = 'Ben Carter';
+const me = 'Dana Lee';
 
 // Each emoji's name in words, for its aria-label.
 const emojiNames: Record<string, string> = { '👍': 'Thumbs up', '❤️': 'Heart', '🎉': 'Party popper' };
@@ -22,20 +22,20 @@ type Row = { id: string; from: string; at: Date; text: string; reactions: Reacti
 const firstThread: Row[] = [
   {
     id: 'm1',
-    from: 'Dana Lee',
+    from: 'Ben Carter',
     at: new Date('2025-01-15T11:40:00Z'),
     text: 'The pricing page is live.',
     reactions: [
-      { emoji: '👍', by: ['Omar Haddad', 'Priya Shah', me] },
-      { emoji: '🎉', by: ['Omar Haddad'] },
+      { emoji: '👍', by: ['Omar Reyes', me] },
+      { emoji: '🎉', by: ['Omar Reyes'] },
     ],
   },
-  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Nice work. I will share it with the sales team.', reactions: [] },
+  { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Nice work. I will share it with the sales team.', reactions: [] },
 ];
 
 const firstName = (name: string) => name.split(' ')[0];
 
-// 'Omar, Priya and you': other people by first name, the person last.
+// 'Omar and you': other people by first name, the person last.
 function whoReacted(by: string[]) {
   const names = [...by.filter((n) => n !== me).map(firstName), ...(by.includes(me) ? ['you'] : [])];
   if (names.length === 1) return names[0] === 'you' ? 'You' : names[0];

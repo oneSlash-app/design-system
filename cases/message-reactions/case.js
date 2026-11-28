@@ -23,7 +23,7 @@ module.exports = {
     "Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.",
     "Label each chip with the emoji and the count, such as '👍 3', and give it `state=\"selected\"` when the person reacted with it.",
     "Name the emoji in words in the chip's `aria-label`: 'Thumbs up, 3 reactions'. The chip's `aria-pressed` says whether the person reacted.",
-    "Wrap each chip in a `Tooltip` that names who reacted, with the person last: 'Omar, Priya and you'.",
+    "Wrap each chip in a `Tooltip` that names who reacted, with the person last: 'Omar and you'.",
     'Add or remove the reaction when the chip is pressed, and change the count at once.',
     "Name the 'Add reaction' button after the row: 'Add reaction to message from Dana Lee'.",
     "Open the quick pick from 'Add reaction': `<Popover returnFocus>` around `<Menu navigable aria-label=\"Add reaction\">`, one `MenuItem` per emoji, named in words.",
@@ -39,7 +39,7 @@ module.exports = {
     'Do not open the quick pick on hover. Open it on a press.',
   ],
   native: 'On Apple a reaction is added from the row\'s `contextMenu`, with Add Reaction.',
-  notBuiltYet: "Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from a full emoji picker, and Scindo from six emoji in its row toolbar.",
+  notBuiltYet: "Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from a full emoji picker.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageItem.tsx' },
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageActions.tsx' },

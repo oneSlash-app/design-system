@@ -44,7 +44,7 @@ import MenuItem from 'oneslash-design-system/components/menuItem';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads this from the session.
-const me = 'Ben Carter';
+const me = 'Dana Lee';
 
 type Command = { name: string; does: string; argument?: string };
 const commands: Command[] = [
@@ -62,8 +62,8 @@ const optionId = (c: Command) => `slash-command-list-option-${c.name}`;
 type Row = { id: string; from: string; at: Date; text: string; command?: boolean };
 
 const firstThread: Row[] = [
-  { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
-  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I missed the morning. What did we decide?' },
+  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
+  { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'I missed the morning. What did we decide?' },
 ];
 
 // Opens with a / typed, so the list shows every command.
