@@ -839,7 +839,31 @@ test('SourceCard: onClick makes a button; the aria-label overrides the name; the
   assert.match(out, /<span aria-hidden="true"[^>]*><svg[^>]*lucide-plus/);
   assert.ok(classOf(out).includes('hover:bg-background-accent200'));
   assert.ok(classOf(out).some((c) => c.startsWith('focus-visible:outline')));
-  assert.doesNotMatch(html(h(SourceCard, { title: 'Task', onClick: () => {} })), /aria-label/);
+  assert.match(html(h(SourceCard, { title: 'Task', onClick: () => {} })), /^<button [^>]*aria-label="Task"/);
+});
+
+test('SourceCard: a link or button is named title, meta, action; a static card has no name and no hidden commas', () => {
+  const SourceCard = load('sourceCard');
+  const name = (props) => html(h(SourceCard, { title: 'Pricing notes', ...props })).match(/^<[a-z]+ [^>]*?aria-label="([^"]*)"/)?.[1];
+  assert.equal(name({ meta: 'Docs', action: 'Open', href: '/docs' }), 'Pricing notes, Docs, Open');
+  assert.equal(name({ meta: 'Docs', onClick() {} }), 'Pricing notes, Docs');
+  assert.equal(name({ action: 'Open', onClick() {} }), 'Pricing notes, Open');
+  assert.equal(name({ meta: 'Docs', href: 'https://example.com', 'aria-label': 'Open pricing' }), 'Open pricing');
+  const still = html(h(SourceCard, { title: 'Report', meta: 'Made today', action: 'Open' }));
+  assert.doesNotMatch(still, /aria-label|sr-only|Open/);
+  // Title and meta are separate block-level lines inside a column
+  assert.match(still, /flex-col"><span class="truncate text-body1 text-fg-primary">Report<\/span><span class="truncate text-caption text-fg-secondary">Made today<\/span>/);
+});
+
+test('FileChip: a link or button name is failed state, name, meta; a static chip has no name and no hidden commas', () => {
+  const FileChip = load('fileChip');
+  const name = (props) => html(h(FileChip, { name: 'plan.pdf', ...props })).match(/<(?:a|button) [^>]*?aria-label="([^"]*)"/)?.[1];
+  assert.equal(name({ meta: '2 MB', href: '/f' }), 'plan.pdf, 2 MB');
+  assert.equal(name({ onClick() {} }), 'plan.pdf');
+  assert.equal(name({ meta: 'Upload failed', state: 'failed', onClick() {} }), 'Failed, plan.pdf, Upload failed');
+  const still = html(h(FileChip, { name: 'plan.pdf', meta: '2 MB' }));
+  assert.doesNotMatch(still, /aria-label|sr-only/);
+  assert.match(still, /<span class="truncate text-body2 text-fg-primary">plan\.pdf<\/span><span class="shrink-0 text-caption text-fg-secondary">2 MB<\/span>/);
 });
 
 test('SourceCard: no href and no onClick is static text with no role, no hover and no pointer', () => {
@@ -967,7 +991,7 @@ test('SourceCard: the action shows only on a link or button and is part of the n
   const SourceCard = load('sourceCard');
   const link = html(h(SourceCard, { title: 'T', meta: 'M', action: 'Open', href: '/x' }));
   assert.match(link, /text-info-text[^"]*">Open</);
-  assert.match(link, />T<span class="sr-only">,<\/span><\/span><span class="[^"]*">M<span class="sr-only">,<\/span><\/span>/);
+  assert.match(link, /aria-label="T, M, Open"/);
   assert.match(html(h(SourceCard, { title: 'T', action: 'Open', onClick: () => {} })), /text-info-text[^"]*">Open</);
   assert.ok(!html(h(SourceCard, { title: 'T', action: 'Open' })).includes('Open'));
   // renderToStaticMarkup drops handlers, so check the props the element would get
@@ -999,13 +1023,13 @@ test('FileChip: hover and focus classes on the interactive name part; none when 
   assert.doesNotMatch(st, /hover:|focus-visible|cursor-pointer/);
 });
 
-test('FileChip: max width on the chip, truncating name, hidden kind box (absent when failed), separator before meta', () => {
+test('FileChip: max width on the chip, truncating name, hidden kind box (absent when failed), meta its own item', () => {
   const FileChip = load('fileChip');
   const out = html(h(FileChip, { name: 'a', kind: 'PDF', meta: '2 MB' }));
   assert.ok(classOf(out).includes('max-w-md'));
   assert.match(out, /<span aria-hidden="true" class="[^"]*">PDF<\/span>/);
   assert.match(out, /class="truncate text-body2[^"]*">a</);
-  assert.match(out, /">a<span class="sr-only">,<\/span><\/span><span class="[^"]*">2 MB</);
+  assert.match(out, /">a<\/span><span class="[^"]*">2 MB</);
   assert.ok(!html(h(FileChip, { name: 'a', kind: 'PDF', state: 'failed' })).includes('PDF'));
 });
 

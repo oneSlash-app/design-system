@@ -19,7 +19,7 @@ interface SourceCardProps {
   action?: string;
   /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
   openInNewTab?: boolean;
-  /** Overrides the accessible name of a link or button card, which is the title and then the meta */
+  /** Overrides the accessible name of a link or button card: by default the title, the meta and the action, joined with commas */
   'aria-label'?: string;
 }
 
@@ -39,6 +39,8 @@ export default function SourceCard({
 }: SourceCardProps) {
   const interactive = href !== undefined || onClick !== undefined;
   const showAction = interactive && !!action;
+  // A link or button is named in one string, so the parts are read with a pause between them
+  const name = ariaLabel ?? [title, meta, showAction && action].filter(Boolean).join(', ');
   const classes = `flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left${
     interactive ? ` cursor-pointer hover:bg-background-accent200 ${stateTransition} ${focusRing}` : ''
   }`;
@@ -51,16 +53,9 @@ export default function SourceCard({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body1 text-fg-primary">
-          {title}
-          {(meta || showAction) && <span className="sr-only">,</span>}
-        </span>
-        {meta && (
-          <span className="truncate text-caption text-fg-secondary">
-            {meta}
-            {showAction && <span className="sr-only">,</span>}
-          </span>
-        )}
+        {/* Block-level lines, so a static card's title and meta are read as two words, not run together */}
+        <span className="truncate text-body1 text-fg-primary">{title}</span>
+        {meta && <span className="truncate text-caption text-fg-secondary">{meta}</span>}
       </span>
       {showAction && <span className="shrink-0 text-body2 text-info-text">{action}</span>}
     </>
@@ -71,7 +66,7 @@ export default function SourceCard({
     const newTab = openInNewTab || isExternal;
     const props = {
       className: classes,
-      'aria-label': ariaLabel,
+      'aria-label': name,
       ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
     };
     if (newTab) {
@@ -82,7 +77,7 @@ export default function SourceCard({
 
   if (onClick) {
     return (
-      <button type="button" className={classes} onClick={onClick} aria-label={ariaLabel}>
+      <button type="button" className={classes} onClick={onClick} aria-label={name}>
         {content}
       </button>
     );

@@ -33,21 +33,21 @@ export default function FileChip(_a) {
       </span>) : null;
     var content = (<>
       {lead}
-      <span className="truncate text-body2 text-fg-primary">
-        {name}
-        {meta && <span className="sr-only">,</span>}
-      </span>
+      <span className="truncate text-body2 text-fg-primary">{name}</span>
       {meta && <span className={"shrink-0 text-caption ".concat(failed ? 'text-error-text' : 'text-fg-secondary')}>{meta}</span>}
     </>);
+    // A link or button is named in one string: the failed state first, then the name and the meta.
+    // Static, the name and the meta are separate flex items, so they are read as separate words.
+    var label = [failed && 'Failed', name, meta].filter(Boolean).join(', ');
     var main;
     if (href !== undefined) {
         var isExternal = href.startsWith('http://') || href.startsWith('https://');
         var newTab = openInNewTab || isExternal;
-        var props = __assign({ className: "".concat(nameClasses, " hover:bg-background-accent200") }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
+        var props = __assign({ className: "".concat(nameClasses, " hover:bg-background-accent200"), 'aria-label': label }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
         main = newTab ? <a href={href} {...props}>{content}</a> : <NextLink href={href} {...props}>{content}</NextLink>;
     }
     else if (onClick) {
-        main = (<button type="button" className={"".concat(nameClasses, " hover:bg-background-accent200")} onClick={onClick}>
+        main = (<button type="button" className={"".concat(nameClasses, " hover:bg-background-accent200")} onClick={onClick} aria-label={label}>
         {content}
       </button>);
     }

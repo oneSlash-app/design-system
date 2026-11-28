@@ -15,7 +15,7 @@ interface SourceCardProps {
     action?: string;
     /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
     openInNewTab?: boolean;
-    /** Overrides the accessible name of a link or button card, which is the title and then the meta */
+    /** Overrides the accessible name of a link or button card: by default the title, the meta and the action, joined with commas */
     'aria-label'?: string;
 }
 export default function SourceCard({ icon, title, meta, href, onClick, action, openInNewTab, 'aria-label': ariaLabel, }: SourceCardProps): React.JSX.Element;

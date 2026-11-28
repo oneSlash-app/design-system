@@ -77,13 +77,14 @@ export default function FileChip({
   const content = (
     <>
       {lead}
-      <span className="truncate text-body2 text-fg-primary">
-        {name}
-        {meta && <span className="sr-only">,</span>}
-      </span>
+      <span className="truncate text-body2 text-fg-primary">{name}</span>
       {meta && <span className={`shrink-0 text-caption ${failed ? 'text-error-text' : 'text-fg-secondary'}`}>{meta}</span>}
     </>
   );
+
+  // A link or button is named in one string: the failed state first, then the name and the meta.
+  // Static, the name and the meta are separate flex items, so they are read as separate words.
+  const label = [failed && 'Failed', name, meta].filter(Boolean).join(', ');
 
   let main: React.JSX.Element;
   if (href !== undefined) {
@@ -91,12 +92,13 @@ export default function FileChip({
     const newTab = openInNewTab || isExternal;
     const props = {
       className: `${nameClasses} hover:bg-background-accent200`,
+      'aria-label': label,
       ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
     };
     main = newTab ? <a href={href} {...props}>{content}</a> : <NextLink href={href} {...props}>{content}</NextLink>;
   } else if (onClick) {
     main = (
-      <button type="button" className={`${nameClasses} hover:bg-background-accent200`} onClick={onClick}>
+      <button type="button" className={`${nameClasses} hover:bg-background-accent200`} onClick={onClick} aria-label={label}>
         {content}
       </button>
     );
