@@ -59,7 +59,7 @@ export default function AcceptInviteSignedOut() {
         <Heading level={1} size="h5">You&apos;re invited to Acme Design</Heading>
         {/* 'Invited by' shows on every invite. */}
         <Cluster gap="small">
-          <UserImage userHandle="Dana Lee" />
+          <UserImage userHandle="Dana Lee" decorative />
           <Paragraph size="body2" measure="none">Invited by Dana Lee</Paragraph>
         </Cluster>
         {/* The address sentence shows only when the invite is tied to an address, and the address is masked: anyone who holds the link sees this page.
@@ -138,7 +138,7 @@ export default function AcceptInviteSignedIn() {
       <Stack gap="medium">
         <Heading level={1} size="h5">You&apos;re invited to Acme Design</Heading>
         <Cluster gap="small">
-          <UserImage userHandle="Dana Lee" />
+          <UserImage userHandle="Dana Lee" decorative />
           <Paragraph size="body2" measure="none">Invited by Dana Lee</Paragraph>
         </Cluster>
         {/* An open link names no address, so the page shows only the workspace and the role. */}

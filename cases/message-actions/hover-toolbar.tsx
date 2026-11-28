@@ -37,7 +37,9 @@ export default function MessageActionsHoverToolbar() {
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>();
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  // One timer per request, so a save and a delete never clear each other's.
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const deleteTimer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
   const field = useRef<HTMLTextAreaElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -55,7 +57,8 @@ export default function MessageActionsHoverToolbar() {
   useEffect(() => () => {
     mounted.current = false;
     clearTimeout(copyTimer.current);
-    clearTimeout(timer.current);
+    clearTimeout(saveTimer.current);
+    clearTimeout(deleteTimer.current);
     toastIds.current.forEach((id) => dismissToast(id));
     toastIds.current = [];
   }, []);
@@ -111,7 +114,7 @@ export default function MessageActionsHoverToolbar() {
     const value = draft.trim();
     setSaving(true);
     // Stands in for the request to the server.
-    timer.current = setTimeout(() => {
+    saveTimer.current = setTimeout(() => {
       setSaving(false);
       setThread((rows) => rows.map((m) => (m.id === id ? { ...m, text: value, edited: true } : m)));
       stopEditing(id);
@@ -138,13 +141,14 @@ export default function MessageActionsHoverToolbar() {
     const next = thread[thread.findIndex((m) => m.id === id) + 1];
     setDeleting(true);
     // Stands in for the request to the server.
-    timer.current = setTimeout(() => {
+    deleteTimer.current = setTimeout(() => {
       setDeleting(false);
       setConfirmingId(null);
       setThread((rows) => rows.filter((m) => m.id !== id));
       toastIds.current.push(toast({ type: 'success', message: 'Message deleted.' }));
       // The row is gone: focus goes to the next row's first action, or to the message box when none follows.
-      focusNext.current = () => (next ? reactButtons.current[next.id] : box.current)?.focus();
+      // If the next row's button is not on screen, focus goes to the message box.
+      focusNext.current = () => ((next ? reactButtons.current[next.id] : null) ?? box.current)?.focus();
     }, 1200);
   }
 
@@ -190,7 +194,7 @@ export default function MessageActionsHoverToolbar() {
                           <Paragraph size="body2" measure="none">Delete this message?</Paragraph>
                           <Cluster gap="small">
                             <Button ref={cancelDelete} size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" aria-label="Cancel deleting your message" onClickButton={keepMessage} />
-                            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label="Delete your message" loading={deleting} onClickButton={confirmDelete} />
+                            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label="Delete this message" loading={deleting} onClickButton={confirmDelete} />
                           </Cluster>
                         </Stack>
                       )}

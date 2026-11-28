@@ -56,7 +56,9 @@ export default function MessageActionsMenu() {
     // The row whose footer asks to confirm the delete. One row at a time.
     var _j = useState(null), confirmingId = _j[0], setConfirmingId = _j[1];
     var _k = useState(false), deleting = _k[0], setDeleting = _k[1];
-    var timer = useRef();
+    // One timer per request, so a save and a delete never clear each other's.
+    var saveTimer = useRef();
+    var deleteTimer = useRef();
     var toastIds = useRef([]);
     var field = useRef(null);
     var box = useRef(null);
@@ -70,7 +72,8 @@ export default function MessageActionsMenu() {
     // On unmount it stops the timers and closes every toast it opened.
     useEffect(function () { return function () {
         mounted.current = false;
-        clearTimeout(timer.current);
+        clearTimeout(saveTimer.current);
+        clearTimeout(deleteTimer.current);
         toastIds.current.forEach(function (id) { return dismissToast(id); });
         toastIds.current = [];
     }; }, []);
@@ -150,7 +153,7 @@ export default function MessageActionsMenu() {
         var value = draft.trim();
         setSaving(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        saveTimer.current = setTimeout(function () {
             setSaving(false);
             setThread(function (rows) { return rows.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { text: value, edited: true }) : m); }); });
             stopEditing(id);
@@ -176,13 +179,14 @@ export default function MessageActionsMenu() {
         var next = thread[thread.findIndex(function (m) { return m.id === id; }) + 1];
         setDeleting(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        deleteTimer.current = setTimeout(function () {
             setDeleting(false);
             setConfirmingId(null);
             setThread(function (rows) { return rows.filter(function (m) { return m.id !== id; }); });
             toastIds.current.push(toast({ type: 'success', message: 'Message deleted.' }));
             // The row is gone: focus goes to the next row's More button, or to the message box when none follows.
-            focusNext.current = function () { var _a; return (_a = (next ? moreButtons.current[next.id] : box.current)) === null || _a === void 0 ? void 0 : _a.focus(); };
+            // If the next row's button is not on screen, focus goes to the message box.
+            focusNext.current = function () { var _a, _b; return (_b = ((_a = (next ? moreButtons.current[next.id] : null)) !== null && _a !== void 0 ? _a : box.current)) === null || _b === void 0 ? void 0 : _b.focus(); };
         }, 1200);
     }
     function send() {
@@ -213,7 +217,7 @@ export default function MessageActionsMenu() {
                           <Paragraph size="body2" measure="none">Delete this message?</Paragraph>
                           <Cluster gap="small">
                             <Button ref={cancelDelete} size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" aria-label="Cancel deleting your message" onClickButton={keepMessage}/>
-                            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label="Delete your message" loading={deleting} onClickButton={confirmDelete}/>
+                            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label="Delete this message" loading={deleting} onClickButton={confirmDelete}/>
                           </Cluster>
                         </Stack>)}
                     </Stack>) : undefined} 

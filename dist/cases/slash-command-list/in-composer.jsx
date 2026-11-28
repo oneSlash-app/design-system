@@ -87,12 +87,17 @@ export default function SlashCommandListInComposer() {
         setQuery(next);
         setActive(0);
     }
-    // Puts '/name ' in the field with the caret at the end, so the person can type the argument. Nothing runs yet.
+    // Puts '/name ' in place of the '/word' before the caret and keeps the text after it. The caret goes
+    // after the space, so the person can type the argument. Nothing runs yet.
     function pick(c) {
-        var value = "/".concat(c.name, " ");
-        setText(value);
+        var _a, _b;
+        var at = (_b = (_a = field.current) === null || _a === void 0 ? void 0 : _a.selectionStart) !== null && _b !== void 0 ? _b : text.length;
+        var insert = "/".concat(c.name, " ");
+        // One space between the command and what follows, not two.
+        var after = text.slice(at).replace(/^ /, '');
+        setText(insert + after);
         setQuery(null);
-        setCaret(value.length);
+        setCaret(insert.length);
     }
     // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.
     function keyDown(e) {

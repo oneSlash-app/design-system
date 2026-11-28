@@ -15,7 +15,8 @@ A person types / at the start of the message box to run a command.
 - Leave Enter and the arrow keys to an input method while it is still composing, such as for Korean or Japanese.
 - Close the list when the caret moves out of the command being typed, and when focus leaves the message box.
 - Check the word at the caret again on Enter or Tab, and pick only if a command still matches. Shift+Tab picks nothing.
-- Put the command and a space in the field after a pick, with the caret at the end, so the person can type the argument.
+- Put the command and a space in place of the '/word' before the caret, and keep the text after it.
+- Put the caret after that space, so the person can type the argument.
 - Run the command when the person sends it. Every command works this way, even one that takes no argument.
 - Close the list when no command matches.
 
@@ -124,12 +125,16 @@ export default function SlashCommandListInComposer() {
     setActive(0);
   }
 
-  // Puts '/name ' in the field with the caret at the end, so the person can type the argument. Nothing runs yet.
+  // Puts '/name ' in place of the '/word' before the caret and keeps the text after it. The caret goes
+  // after the space, so the person can type the argument. Nothing runs yet.
   function pick(c: Command) {
-    const value = `/${c.name} `;
-    setText(value);
+    const at = field.current?.selectionStart ?? text.length;
+    const insert = `/${c.name} `;
+    // One space between the command and what follows, not two.
+    const after = text.slice(at).replace(/^ /, '');
+    setText(insert + after);
     setQuery(null);
-    setCaret(value.length);
+    setCaret(insert.length);
   }
 
   // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.
