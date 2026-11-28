@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.17.0] - 2026-11-28
+
+Design cases, batch 3: chat and agent interfaces. Web only.
+
+### Added
+
+- 18 design cases with working examples built only from this package. Chat: message row, message actions, message edit, message composer, composer at a limit, attachments, reactions, mention list, command list, conversation starters, typing line. Agent: agent at work, plan proposal, agent options, agent question, reply sources, reply feedback, document card.
+- `Message` (`components/message`): a chat row with `avatar`, `name`, `meta`, the body, `footer` and `actions`. The actions show on hover, when focus is in the row, and always on a touch screen; `actionsVisible` keeps them on screen. `compact` is a follow-on row from the same sender. The list that holds the rows owns `role="log"`.
+- `Composer` (`components/composer`): the message box. Text, `tools` at the left, send at the right, `above` for files, a notice or a suggestion list, all inside one border. Enter sends and Shift+Enter adds a line; Enter while composing with an input method does not send. `submitOnEnter={false}` makes Enter add a line and Cmd or Ctrl+Enter send, for touch keyboards. `canSubmit` decides when it can send (for a message with only files). `actions` replaces the send control, and `onStop` turns it into a stop control. It forwards a ref to the text area and passes `role`, `aria-*`, `onFocus`, `onBlur` and `onSelect` to it.
+- `StepList` (`components/stepList`): steps with a status each (waiting, running, done, failed, cancelled). `numbered` is for a plan whose order matters.
+- `SourceCard` (`components/sourceCard`): one thing a reply read, or a document it made. Icon, title, a line on where it lives and an optional action text. A link, a button or plain text.
+- `FileChip` (`components/fileChip`): an attached file. Ready, uploading or failed, with an optional remove button.
+- `UserImage`: `icon` shows an icon in the circle, for an agent. `decorative` hides the avatar from screen readers when the same name is next to it in text.
+- `RadioGroup`: `variant="card"` draws each option as a card, with an optional `badge`. `disabled` on the group or on an option.
+- `Cluster`: `justify` (`start`, `between`, `end`) and `align`.
+- `Menu`: `navigable` gives it `role="menu"`, focus on its first item, arrow keys, Home, End and type-ahead. `role` and `id` let it be a list tied to a text box.
+- `Popover`: `returnFocus` returns focus to the anchor when it closes, and closes on Tab.
+- `MenuItem`: `color="danger"`, and `aria-selected` for an option in a suggestion list.
+- `Tag`: `aria-label`, and `toggle={false}` for a clickable Tag that is a plain button.
+- `Paragraph`: `id`.
+- `Button`, `IconButton` and `SourceCard` forward a ref.
+- Interaction tests against the built Storybook: `npm run test:interactions`.
+
+### Changed
+
+- The rule "An agent shows its sources" allows the Tag alone when the reply read only the messages already on screen, and its button reads 'Show N More'.
+- The rule on success feedback says a copy from a menu item shows a toast, because the item is gone.
+- The invite link page examples mark the avatar beside the inviter's name as `decorative`.
+
+### Fixed
+
+- `Popover`: Escape closes the Popover and nothing else. Before, a `Modal` around it closed too.
+- `Tag`: a Tag with no `onClick` and an `aria-label` gets `role="img"`, so the name is read.
+
 ## [2.16.0] - 2026-11-27
 
 Design cases, batch 2: auth pages, confirms and modals, and states. Web only.
