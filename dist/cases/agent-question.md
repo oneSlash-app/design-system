@@ -16,7 +16,7 @@ The agent needs an answer from the person before it can go on. It needs a fact o
 - Order the buttons 'Skip', a tertiary Button that is always there, then 'Answer' as the primary Button.
 - Disable 'Answer' until an answer is picked or typed.
 - Make the pressed Button `loading` and keep its label. Disable the field and the other Button while the request runs.
-- Keep the card and its buttons when a request fails, and show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
+- Keep the card and its buttons when a request fails. Show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
 - Follow the rule 'An agent cancels and reports when nobody answers': show the waiting time on the card, 'Waits 10 more minutes, then cancels.'
 - Notify the person who asked when the agent needs their answer.
 - Show the answer as text with an 'Answered' `Tag` once it is sent, and remove the buttons.
@@ -139,7 +139,7 @@ export default function AgentQuestionChoices() {
         <Stack gap="small">
           <Message
             aria-label={request.from}
-            avatar={<UserImage userHandle={request.from} />}
+            avatar={<UserImage userHandle={request.from} decorative />}
             name={request.from}
             meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time" />}
           >
@@ -147,7 +147,7 @@ export default function AgentQuestionChoices() {
           </Message>
           <Message
             aria-label={`${agentName}, agent`}
-            avatar={<UserImage userHandle={agentName} icon={Bot} />}
+            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
             name={agentName}
             meta={agentMeta(askedAt)}
           >
@@ -277,7 +277,7 @@ export default function AgentQuestionFreeText() {
         <Stack gap="small">
           <Message
             aria-label={request.from}
-            avatar={<UserImage userHandle={request.from} />}
+            avatar={<UserImage userHandle={request.from} decorative />}
             name={request.from}
             meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time" />}
           >
@@ -285,7 +285,7 @@ export default function AgentQuestionFreeText() {
           </Message>
           <Message
             aria-label={`${agentName}, agent`}
-            avatar={<UserImage userHandle={agentName} icon={Bot} />}
+            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
             name={agentName}
             meta={agentMeta(askedAt)}
           >

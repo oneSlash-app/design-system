@@ -31,7 +31,7 @@ module.exports = {
     "Show the waiting time on the card while it waits, and while the person edits: 'Waits 10 more minutes, then cancels.'",
     'Notify the person who asked when the agent needs their answer.',
     "Make the pressed Button `loading` and keep its label. Disable the others while the request runs.",
-    "Keep the card and its buttons when a request fails, and show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.",
+    "Keep the card and its buttons when a request fails. Show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.",
     "Mark the card with an 'Approved' or 'Cancelled' `Tag` once it is decided, and remove its buttons.",
     'Announce the decided `Tag` politely: the app wraps it in a polite live region.',
     "Keep an approved card as the record: the steps as they were approved, none running, and no buttons.",

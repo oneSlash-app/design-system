@@ -22,7 +22,7 @@ module.exports = {
     'Give the RadioGroup an `aria-label` that starts with the question.',
     "Order the buttons 'Cancel', then 'Choose' as the primary Button, at the start of the row.",
     "Make the pressed Button `loading` and keep its label. Disable the options and the other Button while the request runs.",
-    "Keep the card and its buttons when a request fails, and show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.",
+    "Keep the card and its buttons when a request fails. Show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.",
     "Show the waiting time on the card while it waits: 'Waits 10 more minutes, then cancels.'",
     'Notify the person who asked when the agent needs their answer.',
     "Keep only the chosen option once it is decided, as text, with a 'Chosen' `Tag`. Remove the buttons.",

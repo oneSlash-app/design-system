@@ -17,7 +17,7 @@ The agent has replied, and the person can say whether the reply helped.
 - Show Regenerate on the latest reply only. It turns the row into the agent's progress row with 'Stop', as the case 'Agent at work' shows.
 - Leave the old reply's time off the progress row while the new reply is written.
 - Move focus to 'Stop' when Regenerate turns the row into a progress row.
-- Keep the reply and its buttons when Regenerate fails, and show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
+- Keep the reply and its buttons when Regenerate fails. Show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
 - Keep the reply as it was when the person presses 'Stop', and say 'Stopped. Nothing was changed.' under it.
 - Move focus back to Regenerate when the new reply is ready or the run has stopped.
 - Show 'What was wrong?' after thumbs down, with four reason `Tag`s with `toggle={false}` and a tertiary small 'Skip' Button.

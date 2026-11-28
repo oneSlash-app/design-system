@@ -17,7 +17,7 @@ The agent is about to change shared work and needs the person to approve it firs
 - Show the waiting time on the card while it waits, and while the person edits: 'Waits 10 more minutes, then cancels.'
 - Notify the person who asked when the agent needs their answer.
 - Make the pressed Button `loading` and keep its label. Disable the others while the request runs.
-- Keep the card and its buttons when a request fails, and show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
+- Keep the card and its buttons when a request fails. Show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
 - Mark the card with an 'Approved' or 'Cancelled' `Tag` once it is decided, and remove its buttons.
 - Announce the decided `Tag` politely: the app wraps it in a polite live region.
 - Keep an approved card as the record: the steps as they were approved, none running, and no buttons.
@@ -231,7 +231,7 @@ export default function AgentPlanProposalSteps() {
         <Stack gap="small">
           <Message
             aria-label={request.from}
-            avatar={<UserImage userHandle={request.from} />}
+            avatar={<UserImage userHandle={request.from} decorative />}
             name={request.from}
             meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time" />}
           >
@@ -239,7 +239,7 @@ export default function AgentPlanProposalSteps() {
           </Message>
           <Message
             aria-label={`${agentName}, agent`}
-            avatar={<UserImage userHandle={agentName} icon={Bot} />}
+            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
             name={agentName}
             meta={agentMeta(proposedAt)}
           >
@@ -526,7 +526,7 @@ export default function AgentPlanProposalChanges() {
         <Stack gap="small">
           <Message
             aria-label={request.from}
-            avatar={<UserImage userHandle={request.from} />}
+            avatar={<UserImage userHandle={request.from} decorative />}
             name={request.from}
             meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time" />}
           >
@@ -534,7 +534,7 @@ export default function AgentPlanProposalChanges() {
           </Message>
           <Message
             aria-label={`${agentName}, agent`}
-            avatar={<UserImage userHandle={agentName} icon={Bot} />}
+            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
             name={agentName}
             meta={agentMeta(proposedAt)}
           >

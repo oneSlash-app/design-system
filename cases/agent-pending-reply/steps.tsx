@@ -142,7 +142,7 @@ export default function AgentPendingReplySteps() {
         <Stack gap="small">
           <Message
             aria-label={request.from}
-            avatar={<UserImage userHandle={request.from} />}
+            avatar={<UserImage userHandle={request.from} decorative />}
             name={request.from}
             meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time" />}
           >
@@ -150,7 +150,7 @@ export default function AgentPendingReplySteps() {
           </Message>
           <Message
             aria-label={`${agentName}, agent`}
-            avatar={<UserImage userHandle={agentName} icon={Bot} />}
+            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
             name={agentName}
             meta={agentMeta(startedAt)}
             footer={
