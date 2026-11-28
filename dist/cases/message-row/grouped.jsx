@@ -1,0 +1,55 @@
+'use client';
+import Message from '../../components/message';
+import UserImage from '../../components/userImage';
+import TimeStamp from '../../components/timeStamp';
+import Heading from '../../components/heading';
+import Paragraph from '../../components/paragraph';
+import Line from '../../components/line';
+import { Center, Stack } from '../../components/layout';
+// A real app labels the days 'Today', 'Yesterday', then the weekday and the date.
+var days = [
+    {
+        label: 'Monday, January 13',
+        rows: [
+            { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-13T16:10:00Z'), text: 'I sent the pricing page draft to legal.' },
+            { id: 'm2', from: 'Ben Carter', at: new Date('2025-01-13T16:12:00Z'), text: 'They usually answer within a day.' },
+        ],
+    },
+    {
+        label: 'Today',
+        rows: [
+            { id: 'm3', from: 'Ben Carter', at: new Date('2025-01-15T11:30:00Z'), text: 'Legal approved the pricing page.' },
+            { id: 'm4', from: 'Ben Carter', at: new Date('2025-01-15T11:31:00Z'), text: 'They asked for two small wording changes, both in the footer.' },
+            { id: 'm5', from: 'Ben Carter', at: new Date('2025-01-15T11:33:00Z'), text: 'I made them already.' },
+            { id: 'm6', from: 'Dana Lee', at: new Date('2025-01-15T11:45:00Z'), text: 'Thanks. I will publish it this afternoon.' },
+        ],
+    },
+];
+var FIVE_MINUTES = 5 * 60 * 1000;
+// A follow-on row: the same sender as the row above, less than 5 minutes later, on the same day.
+function followsOn(rows, i) {
+    var prev = rows[i - 1];
+    return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
+}
+// The time as TimeStamp shows it, for the row's aria-label.
+function clock(at) {
+    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
+}
+export default function MessageRowGrouped() {
+    return (<Center width="page">
+      <Stack gap="large">
+        <Heading level={1} size="h5">Launch plan</Heading>
+        {/* A real app gives the list that holds the rows role="log". */}
+        <Stack gap="medium">
+          {days.map(function (day) { return (<Stack key={day.label} gap="small">
+              <Line label={day.label}/>
+              {day.rows.map(function (m, i) { return (<Message key={m.id} 
+            // A compact row shows no name or time, so its aria-label carries both.
+            aria-label={"".concat(m.from, ", ").concat(clock(m.at))} compact={followsOn(day.rows, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+                  <Paragraph measure="none">{m.text}</Paragraph>
+                </Message>); })}
+            </Stack>); })}
+        </Stack>
+      </Stack>
+    </Center>);
+}

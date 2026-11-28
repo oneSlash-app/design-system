@@ -482,6 +482,7 @@ File: cases/success-feedback.md
 | Invite link page | A person opens an invite link to join a workspace. | cases/accept-invite.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
+| Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
@@ -498,6 +499,10 @@ File: cases/success-feedback.md
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
+| Message actions | A person acts on one message: reacts to it, copies it, edits or deletes it. | cases/message-actions.md |
+| Message composer | A person writes a message at the bottom of a thread. | cases/message-composer.md |
+| Message edit | A person changes the text of a message they sent. | cases/message-edit.md |
+| Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
 | Rename | A person renames something, such as a project or a channel. | cases/rename.md |

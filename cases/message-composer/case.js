@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'message-composer',
+  title: 'Message composer',
+  kind: 'design',
+  level: 'organism',
+  area: 'chat',
+  situation: 'A person writes a message at the bottom of a thread.',
+  options: [
+    {
+      id: 'plain',
+      title: 'Plain composer',
+      useWhen: 'Only people read the thread.',
+      example: 'plain.tsx',
+    },
+    {
+      id: 'with-tools',
+      title: 'Composer with tools',
+      useWhen: 'The person can attach files and call the agent.',
+      example: 'with-tools.tsx',
+    },
+  ],
+  do: [
+    'Use `Composer` under the thread, with an `aria-label`, since it has no visible label.',
+    'Send on Enter and add a line on Shift+Enter, on a keyboard. On a touch screen, set `submitOnEnter={false}` so Return adds a line.',
+    "Say who will read the message in the placeholder: 'Message the team', or 'Message Acme Agent' while the agent is called.",
+    'Add the sent message to the thread at once, and set the Composer\'s `value` to an empty string.',
+    "Put the tools in `tools`: an attach `IconButton`, and a toggle that calls the agent, `state=\"selected\"` and `aria-pressed` while it is on.",
+    'Pass `canSubmit` when a file alone can be sent.',
+    "Pass `onStop` while the agent works, so send becomes Stop, and show the agent's progress in the thread, as the rule 'An agent shows its progress' says.",
+    'Keep the draft when the person leaves the thread, and show it again when they come back.',
+  ],
+  dont: [
+    'Do not clear the field before the message is in the thread.',
+    "Do not write a placeholder that does not say who reads the message, such as 'Type here'.",
+    'Do not send on Return on a touch screen.',
+    'Do not hide Stop while the agent works.',
+  ],
+  native: 'On Apple use a `TextField` with `axis: .vertical`. On a Mac, Return sends and Shift-Return adds a line. On an iPhone, Return adds a line. While the agent works, Send becomes Stop.',
+  notBuiltYet: "Scindo's Apple app shows only 'Message' as its placeholder when the agent is not called, so it does not say who will read the message.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/MessageInput.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/lib/input-placeholder.ts' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/ComposerView.swift' },
+    { product: 'Commentify', path: 'src/components/comment/CommentReply.tsx' },
+  ],
+};

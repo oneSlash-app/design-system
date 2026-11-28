@@ -327,6 +327,75 @@
       ]
     },
     {
+      "id": "composer-limit",
+      "title": "Composer at a limit",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month.",
+      "do": [
+        "Follow the rule 'An agent refuses clearly' word for word: \"You've used all 50 AI agent responses this month.\"",
+        "Put the notice in the Composer's `above` slot: `<Alert variant=\"inline\" autoDismiss={false}>`, with no close button, since the limit stands.",
+        "Say when it resets and who can change it: 'Ask a workspace admin to upgrade Acme Design to Pro for more replies.'",
+        "Give a person who can lift the limit 'Not Now' as a tertiary Button, then the action as a primary Button, such as 'Upgrade to Pro'. Put them in a `Cluster` under the Alert.",
+        "Disable the toggle that calls the agent while the limit stands.",
+        "Keep the field and send working, so messages to people still go."
+      ],
+      "dont": [
+        "Do not disable the whole Composer. Only the agent is refused.",
+        "Do not show the upgrade Button to someone who cannot upgrade.",
+        "Do not show a general error, or a toast that goes away, for a limit.",
+        "Do not cover the thread with a Modal when the agent is refused."
+      ],
+      "native": "On Apple the notice is a row above the composer, with an Upgrade or Change Budget Cap button for admins and never a link to a web page.",
+      "notBuiltYet": "Scindo on the web shows the monthly limit in an overlay over the thread, and shows its Upgrade button to everyone. Its other limits show as an error Alert that the person closes.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "notice",
+          "title": "Notice",
+          "useWhen": "The person cannot lift the limit.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Alert from 'oneslash-design-system/components/alert';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Who writes the launch email?' },\n];\n\nconst FIVE_MINUTES = 5 * 60 * 1000;\n\n// A follow-on row: the same sender as the row above, less than 5 minutes later.\nfunction followsOn(rows: Row[], i: number) {\n  const prev = rows[i - 1];\n  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;\n}\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function ComposerLimitNotice() {\n  const [thread, setThread] = useState(firstThread);\n  const [text, setText] = useState('');\n\n  // The agent cannot be called, but messages to people still send.\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m, i) => (\n            <Message\n              key={m.id}\n              aria-label={`${m.from}, ${clock(m.at)}`}\n              compact={followsOn(thread, i)}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        <Composer\n          id=\"composer-limit-notice-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team\"\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n          // A standing condition: no close button, and it stays until the limit is lifted.\n          // This person cannot change the plan, so it says who can.\n          above={\n            <Alert\n              type=\"warning\"\n              variant=\"inline\"\n              autoDismiss={false}\n              message=\"You've used all 50 AI agent responses this month.\"\n              secondMessage=\"They start again on December 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies.\"\n            />\n          }\n          tools={\n            <Tooltip title=\"Mention the Agent\">\n              <IconButton color=\"iconOnly\" state=\"disabled\" size=\"small\" icon={Bot} ariaLabel=\"Mention the Agent\" aria-pressed={false} />\n            </Tooltip>\n          }\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Center",
+            "Composer",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "notice-with-action",
+          "title": "Notice with an action",
+          "useWhen": "The person can lift the limit.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Who writes the launch email?' },\n];\n\nconst FIVE_MINUTES = 5 * 60 * 1000;\n\n// A follow-on row: the same sender as the row above, less than 5 minutes later.\nfunction followsOn(rows: Row[], i: number) {\n  const prev = rows[i - 1];\n  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;\n}\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function ComposerLimitNoticeWithAction() {\n  const [thread, setThread] = useState(firstThread);\n  const [text, setText] = useState('');\n  // Opens on the notice, as if the workspace just used its last AI agent response of the month.\n  const [showNotice, setShowNotice] = useState(true);\n\n  // The agent cannot be called, but messages to people still send.\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m, i) => (\n            <Message\n              key={m.id}\n              aria-label={`${m.from}, ${clock(m.at)}`}\n              compact={followsOn(thread, i)}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        <Composer\n          id=\"composer-limit-action-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team\"\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n          // A standing condition: no close button, and it stays until the person chooses.\n          // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.\n          above={\n            showNotice ? (\n              <Stack gap=\"small\">\n                <Alert\n                  type=\"warning\"\n                  variant=\"inline\"\n                  autoDismiss={false}\n                  message=\"You've used all 50 AI agent responses this month.\"\n                  secondMessage=\"They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month.\"\n                />\n                <Cluster gap=\"small\">\n                  <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Not Now\" onClickButton={() => setShowNotice(false)} />\n                  <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Upgrade to Pro\" onClickButton={() => router.push('/settings/billing?plan=pro')} />\n                </Cluster>\n              </Stack>\n            ) : undefined\n          }\n          tools={\n            <Tooltip title=\"Mention the Agent\">\n              <IconButton color=\"iconOnly\" state=\"disabled\" size=\"small\" icon={Bot} ariaLabel=\"Mention the Agent\" aria-pressed={false} />\n            </Tooltip>\n          }\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Composer",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "confirm-destructive-action",
       "title": "Delete confirm",
       "kind": "design",
@@ -1427,6 +1496,277 @@
             "Stack",
             "Surface",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-actions",
+      "title": "Message actions",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A person acts on one message: reacts to it, copies it, edits or deletes it.",
+      "do": [
+        "Put the actions in the Message's `actions`. They show while the pointer is on the row or focus is in it, and always on a touch screen.",
+        "Order them React, Copy, then Edit and Delete. Edit and Delete show only on the person's own messages.",
+        "Give each `IconButton` a `Tooltip` and an `ariaLabel` that name the action: 'React', 'Copy', 'Edit', 'Delete'.",
+        "Swap Copy's icon to `Check` for 2 seconds after it copies, as the rule 'Success shows where the person is looking' says.",
+        "Confirm Delete as the rule 'A confirm says exactly what will happen' says: a Modal titled 'Delete Message', 'Cancel', then a danger 'Delete'.",
+        "Show a toast that names the thing once the message is gone: 'Message deleted.'",
+        "Edit the message in place, as the case 'Message edit' says.",
+        "Put every action in a 'More' menu, a `Popover` with a `Menu`, when there are more than four, or on a touch screen.",
+        "Open the menu from the More button the person pressed: pass `event.currentTarget` to the Popover as `anchorEl`.",
+        "Move focus to the first menu item when the menu opens, and back to More when it closes."
+      ],
+      "dont": [
+        "Do not delete a message on the first click.",
+        "Do not show the actions only on pointer hover. A keyboard and a touch screen must reach them too.",
+        "Do not show Edit or Delete on someone else's message.",
+        "Do not open the menu when the page loads."
+      ],
+      "native": "On Apple put the actions in the row's `contextMenu`: Copy, Edit, Add Reaction, Create Task and Report, with Delete last in the `.destructive` role. Delete opens a `confirmationDialog`.",
+      "notBuiltYet": "Scindo on the web deletes a message with no confirm and has no Copy. Its row actions show only while the pointer is on the row, so a keyboard or a phone cannot reach them.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "hover-toolbar",
+          "title": "Toolbar on the row",
+          "useWhen": "A product used with a pointer, with three or four frequent actions.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; agent?: boolean; at: Date; text: string; edited?: boolean; reacted?: boolean };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The press kit is in the shared folder.' },\n  { id: 'm2', from: 'Acme Agent', agent: true, at: new Date('2025-01-15T11:41:00Z'), text: 'I checked the press kit. Two images have no alt text.' },\n  { id: 'm3', from: me, at: new Date('2025-01-15T11:44:00Z'), text: 'Thanks. I will add the alt text today.' },\n];\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function MessageActionsHoverToolbar() {\n  const [thread, setThread] = useState(firstThread);\n  const [copiedId, setCopiedId] = useState<string | null>(null);\n  const [editingId, setEditingId] = useState<string | null>(null);\n  const [draft, setDraft] = useState('');\n  const [saving, setSaving] = useState(false);\n  // The row a confirm asks about. It stays set while the Modal fades out, so the body keeps its text.\n  const [deleteTarget, setDeleteTarget] = useState<Row | null>(null);\n  const [deleteOpen, setDeleteOpen] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const copyTimer = useRef<ReturnType<typeof setTimeout>>();\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  // On unmount it stops the timers and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(copyTimer.current);\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  // When the edit field opens, focus it with the caret after the text.\n  useEffect(() => {\n    if (!editingId || !field.current) return;\n    const end = field.current.value.length;\n    field.current.focus();\n    field.current.setSelectionRange(end, end);\n  }, [editingId]);\n\n  const editingRow = thread.find((m) => m.id === editingId);\n  const canSave = !!editingRow && draft.trim() !== '' && draft.trim() !== editingRow.text;\n\n  // A real app opens its reaction picker here; this one adds or removes a thumbs-up.\n  function react(id: string) {\n    setThread((rows) => rows.map((m) => (m.id === id ? { ...m, reacted: !m.reacted } : m)));\n  }\n\n  function copy(m: Row) {\n    navigator.clipboard?.writeText(m.text).then(() => {\n      setCopiedId(m.id);\n      clearTimeout(copyTimer.current);\n      copyTimer.current = setTimeout(() => setCopiedId(null), 2000);\n    }, () => {});\n  }\n\n  function startEditing(m: Row) {\n    setDraft(m.text);\n    setEditingId(m.id);\n  }\n\n  function cancelEditing() {\n    if (saving) return;\n    setEditingId(null);\n  }\n\n  function save() {\n    if (saving || !canSave || !editingId) return;\n    const id = editingId;\n    const text = draft.trim();\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setSaving(false);\n      setThread((rows) => rows.map((m) => (m.id === id ? { ...m, text, edited: true } : m)));\n      setEditingId(null);\n    }, 1200);\n  }\n\n  function openDelete(m: Row) {\n    setDeleteTarget(m);\n    setDeleteOpen(true);\n  }\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function closeDelete() {\n    if (deleting) return;\n    setDeleteOpen(false);\n  }\n\n  function confirmDelete() {\n    if (deleting || !deleteTarget) return;\n    const id = deleteTarget.id;\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setDeleteOpen(false);\n      setThread((rows) => rows.filter((m) => m.id !== id));\n      toastIds.current.push(toast({ type: 'success', message: 'Message deleted.' }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => {\n            const own = m.from === me;\n            const editing = m.id === editingId;\n            return (\n              <Message\n                key={m.id}\n                aria-label={`${m.from}${m.agent ? ', agent' : ''}, ${clock(m.at)}${m.edited ? ', edited' : ''}`}\n                avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}\n                name={m.from}\n                meta={\n                  <>\n                    {m.agent && <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />}\n                    <TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />\n                    {m.agent && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>}\n                    {m.edited && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">(edited)</Paragraph>}\n                  </>\n                }\n                footer={m.reacted ? <Tag variant=\"contained\" size=\"small\" state=\"selected\" label=\"👍 1\" /> : undefined}\n                // Shown while the pointer is on the row or focus is in it, and always on a touch screen.\n                actions={\n                  editing ? undefined : (\n                    <>\n                      <Tooltip title=\"React\">\n                        <IconButton color=\"iconOnly\" state=\"enabled\" size=\"small\" iconName=\"SmilePlus\" ariaLabel=\"React\" onClick={() => react(m.id)} />\n                      </Tooltip>\n                      <Tooltip title={copiedId === m.id ? 'Copied' : 'Copy'}>\n                        <IconButton color=\"iconOnly\" state=\"enabled\" size=\"small\" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : 'Copy'} onClick={() => copy(m)} />\n                      </Tooltip>\n                      {own && (\n                        <Tooltip title=\"Edit\">\n                          <IconButton color=\"iconOnly\" state=\"enabled\" size=\"small\" iconName=\"Pencil\" ariaLabel=\"Edit\" onClick={() => startEditing(m)} />\n                        </Tooltip>\n                      )}\n                      {own && (\n                        <Tooltip title=\"Delete\">\n                          <IconButton color=\"iconOnly\" state=\"enabled\" size=\"small\" iconName=\"Trash2\" ariaLabel=\"Delete\" onClick={() => openDelete(m)} />\n                        </Tooltip>\n                      )}\n                    </>\n                  )\n                }\n              >\n                {editing ? (\n                  // Edit works as the case 'Message edit' says.\n                  <Composer\n                    ref={field}\n                    id=\"message-actions-edit\"\n                    aria-label=\"Edit message\"\n                    value={draft}\n                    onChange={setDraft}\n                    onSubmit={save}\n                    canSubmit={canSave}\n                    disabled={saving}\n                    onKeyDown={(e) => {\n                      if (e.key === 'Escape') {\n                        e.preventDefault();\n                        e.stopPropagation();\n                        cancelEditing();\n                      }\n                    }}\n                    actions={\n                      <Cluster gap=\"small\">\n                        <Button size=\"small\" type=\"tertiary\" state={saving ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={cancelEditing} />\n                        <Button size=\"small\" type=\"primary\" state={canSave ? 'enabled' : 'disabled'} label=\"Save\" loading={saving} onClickButton={save} />\n                      </Cluster>\n                    }\n                  />\n                ) : (\n                  <Paragraph measure=\"none\">{m.text}</Paragraph>\n                )}\n              </Message>\n            );\n          })}\n        </Stack>\n      </Stack>\n      <Modal\n        isOpen={deleteOpen}\n        size=\"small\"\n        title=\"Delete Message\"\n        onClose={closeDelete}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={closeDelete} />\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" loading={deleting} onClickButton={confirmDelete} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">This deletes your message &apos;{deleteTarget?.text}&apos; for everyone in Launch plan.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">The rest of the thread stays as it is.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Composer",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Modal",
+            "Paragraph",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "Toaster",
+            "Tooltip",
+            "UserImage",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "menu",
+          "title": "More menu",
+          "useWhen": "There are more than four actions, or the product is used on a touch screen.",
+          "source": "'use client';\nimport { useCallback, useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; agent?: boolean; at: Date; text: string; edited?: boolean; reacted?: boolean };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The press kit is in the shared folder.' },\n  { id: 'm2', from: 'Acme Agent', agent: true, at: new Date('2025-01-15T11:41:00Z'), text: 'I checked the press kit. Two images have no alt text.' },\n  { id: 'm3', from: me, at: new Date('2025-01-15T11:44:00Z'), text: 'Thanks. I will add the alt text today.' },\n];\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function MessageActionsMenu() {\n  const [thread, setThread] = useState(firstThread);\n  // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.\n  const [menuRow, setMenuRow] = useState<Row | null>(null);\n  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);\n  const [menuOpen, setMenuOpen] = useState(false);\n  const [editingId, setEditingId] = useState<string | null>(null);\n  const [draft, setDraft] = useState('');\n  const [saving, setSaving] = useState(false);\n  // The row a confirm asks about. It stays set while the Modal fades out, so the body keeps its text.\n  const [deleteTarget, setDeleteTarget] = useState<Row | null>(null);\n  const [deleteOpen, setDeleteOpen] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  // On unmount it stops the timers and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  // When the edit field opens, focus it with the caret after the text.\n  useEffect(() => {\n    if (!editingId || !field.current) return;\n    const end = field.current.value.length;\n    field.current.focus();\n    field.current.setSelectionRange(end, end);\n  }, [editingId]);\n\n  const editingRow = thread.find((m) => m.id === editingId);\n  const canSave = !!editingRow && draft.trim() !== '' && draft.trim() !== editingRow.text;\n\n  // A real app opens its reaction picker here; this one adds or removes a thumbs-up.\n  function react(id: string) {\n    setThread((rows) => rows.map((m) => (m.id === id ? { ...m, reacted: !m.reacted } : m)));\n  }\n\n  // The menu closes when an item is chosen, so a copy shows a toast rather than a check.\n  function copy(m: Row) {\n    navigator.clipboard?.writeText(m.text).then(() => {\n      toastIds.current.push(toast({ type: 'success', message: 'Message copied.' }));\n    }, () => {});\n  }\n\n  // A real app sends the task to the server here.\n  function createTask(m: Row) {\n    toastIds.current.push(toast({ type: 'success', message: `Task created from ${m.from}'s message.` }));\n  }\n\n  // A real app asks for a reason in a Modal, then sends the report.\n  function report(m: Row) {\n    toastIds.current.push(toast({ type: 'success', message: `${m.from}'s message reported to the workspace admins.` }));\n  }\n\n  function openMenu(m: Row, anchor: HTMLElement) {\n    if (menuOpen && menuRow?.id === m.id) {\n      closeMenu();\n      return;\n    }\n    setMenuRow(m);\n    setMenuAnchor(anchor);\n    setMenuOpen(true);\n  }\n\n  // Escape, a click outside and every item close the menu. Focus goes back to More.\n  function closeMenu() {\n    setMenuOpen(false);\n    menuAnchor?.focus();\n  }\n\n  function choose(action: (m: Row) => void) {\n    if (!menuRow) return;\n    const m = menuRow;\n    closeMenu();\n    action(m);\n  }\n\n  // When the menu opens, focus its first item, so a keyboard can reach it.\n  const focusFirstItem = useCallback((menu: HTMLDivElement | null) => {\n    menu?.querySelector<HTMLElement>('[role=\"menuitem\"]')?.focus({ preventScroll: true });\n  }, []);\n\n  function startEditing(m: Row) {\n    setDraft(m.text);\n    setEditingId(m.id);\n  }\n\n  function cancelEditing() {\n    if (saving) return;\n    setEditingId(null);\n  }\n\n  function save() {\n    if (saving || !canSave || !editingId) return;\n    const id = editingId;\n    const text = draft.trim();\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setSaving(false);\n      setThread((rows) => rows.map((m) => (m.id === id ? { ...m, text, edited: true } : m)));\n      setEditingId(null);\n    }, 1200);\n  }\n\n  function openDelete(m: Row) {\n    setDeleteTarget(m);\n    setDeleteOpen(true);\n  }\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function closeDelete() {\n    if (deleting) return;\n    setDeleteOpen(false);\n  }\n\n  function confirmDelete() {\n    if (deleting || !deleteTarget) return;\n    const id = deleteTarget.id;\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setDeleteOpen(false);\n      setThread((rows) => rows.filter((m) => m.id !== id));\n      toastIds.current.push(toast({ type: 'success', message: 'Message deleted.' }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => {\n            const editing = m.id === editingId;\n            return (\n              <Message\n                key={m.id}\n                aria-label={`${m.from}${m.agent ? ', agent' : ''}, ${clock(m.at)}${m.edited ? ', edited' : ''}`}\n                avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}\n                name={m.from}\n                meta={\n                  <>\n                    {m.agent && <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />}\n                    <TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />\n                    {m.agent && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>}\n                    {m.edited && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">(edited)</Paragraph>}\n                  </>\n                }\n                footer={m.reacted ? <Tag variant=\"contained\" size=\"small\" state=\"selected\" label=\"👍 1\" /> : undefined}\n                // One More button. Shown while the pointer is on the row or focus is in it, and always on a touch screen.\n                actions={\n                  editing ? undefined : (\n                    <Tooltip title=\"More\">\n                      <IconButton\n                        color=\"iconOnly\"\n                        state={menuOpen && menuRow?.id === m.id ? 'selected' : 'enabled'}\n                        size=\"small\"\n                        iconName=\"Ellipsis\"\n                        ariaLabel=\"More\"\n                        aria-haspopup=\"menu\"\n                        aria-expanded={menuOpen && menuRow?.id === m.id}\n                        onClick={(e: { currentTarget: HTMLElement }) => openMenu(m, e.currentTarget)}\n                      />\n                    </Tooltip>\n                  )\n                }\n              >\n                {editing ? (\n                  // Edit works as the case 'Message edit' says.\n                  <Composer\n                    ref={field}\n                    id=\"message-actions-edit\"\n                    aria-label=\"Edit message\"\n                    value={draft}\n                    onChange={setDraft}\n                    onSubmit={save}\n                    canSubmit={canSave}\n                    disabled={saving}\n                    onKeyDown={(e) => {\n                      if (e.key === 'Escape') {\n                        e.preventDefault();\n                        e.stopPropagation();\n                        cancelEditing();\n                      }\n                    }}\n                    actions={\n                      <Cluster gap=\"small\">\n                        <Button size=\"small\" type=\"tertiary\" state={saving ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={cancelEditing} />\n                        <Button size=\"small\" type=\"primary\" state={canSave ? 'enabled' : 'disabled'} label=\"Save\" loading={saving} onClickButton={save} />\n                      </Cluster>\n                    }\n                  />\n                ) : (\n                  <Paragraph measure=\"none\">{m.text}</Paragraph>\n                )}\n              </Message>\n            );\n          })}\n        </Stack>\n      </Stack>\n      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu}>\n        <Menu ref={focusFirstItem} width={200}>\n          <MenuItem size=\"small\" iconName=\"SmilePlus\" label=\"React\" onClick={() => choose((m) => react(m.id))} />\n          <MenuItem size=\"small\" iconName=\"Copy\" label=\"Copy\" onClick={() => choose(copy)} />\n          {menuRow?.from === me && <MenuItem size=\"small\" iconName=\"Pencil\" label=\"Edit\" onClick={() => choose(startEditing)} />}\n          <MenuItem size=\"small\" iconName=\"ClipboardPlus\" label=\"Create Task\" onClick={() => choose(createTask)} />\n          {menuRow?.from !== me && <MenuItem size=\"small\" iconName=\"Flag\" label=\"Report\" onClick={() => choose(report)} />}\n          {menuRow?.from === me && <MenuItem size=\"small\" iconName=\"Trash2\" label=\"Delete\" onClick={() => choose(openDelete)} />}\n        </Menu>\n      </Popover>\n      <Modal\n        isOpen={deleteOpen}\n        size=\"small\"\n        title=\"Delete Message\"\n        onClose={closeDelete}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={closeDelete} />\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" loading={deleting} onClickButton={confirmDelete} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">This deletes your message &apos;{deleteTarget?.text}&apos; for everyone in Launch plan.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">The rest of the thread stays as it is.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Composer",
+            "Heading",
+            "IconButton",
+            "Menu",
+            "MenuItem",
+            "Message",
+            "Modal",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "Toaster",
+            "Tooltip",
+            "UserImage",
+            "dismissToast",
+            "toast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-composer",
+      "title": "Message composer",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A person writes a message at the bottom of a thread.",
+      "do": [
+        "Use `Composer` under the thread, with an `aria-label`, since it has no visible label.",
+        "Send on Enter and add a line on Shift+Enter, on a keyboard. On a touch screen, set `submitOnEnter={false}` so Return adds a line.",
+        "Say who will read the message in the placeholder: 'Message the team', or 'Message Acme Agent' while the agent is called.",
+        "Add the sent message to the thread at once, and set the Composer's `value` to an empty string.",
+        "Put the tools in `tools`: an attach `IconButton`, and a toggle that calls the agent, `state=\"selected\"` and `aria-pressed` while it is on.",
+        "Pass `canSubmit` when a file alone can be sent.",
+        "Pass `onStop` while the agent works, so send becomes Stop, and show the agent's progress in the thread, as the rule 'An agent shows its progress' says.",
+        "Keep the draft when the person leaves the thread, and show it again when they come back."
+      ],
+      "dont": [
+        "Do not clear the field before the message is in the thread.",
+        "Do not write a placeholder that does not say who reads the message, such as 'Type here'.",
+        "Do not send on Return on a touch screen.",
+        "Do not hide Stop while the agent works."
+      ],
+      "native": "On Apple use a `TextField` with `axis: .vertical`. On a Mac, Return sends and Shift-Return adds a line. On an iPhone, Return adds a line. While the agent works, Send becomes Stop.",
+      "notBuiltYet": "Scindo's Apple app shows only 'Message' as its placeholder when the agent is not called, so it does not say who will read the message.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "plain",
+          "title": "Plain composer",
+          "useWhen": "Only people read the thread.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The launch email is ready for review.' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },\n];\n\nconst FIVE_MINUTES = 5 * 60 * 1000;\n\n// A follow-on row: the same sender as the row above, less than 5 minutes later.\nfunction followsOn(rows: Row[], i: number) {\n  const prev = rows[i - 1];\n  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;\n}\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function MessageComposerPlain() {\n  const [thread, setThread] = useState(firstThread);\n  // A real app keeps the draft per thread, so it is still there when the person comes back.\n  const [text, setText] = useState('');\n\n  // Enter sends and Shift+Enter adds a line. The Composer calls this only when there is text.\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m, i) => (\n            <Message\n              key={m.id}\n              aria-label={`${m.from}, ${clock(m.at)}`}\n              compact={followsOn(thread, i)}\n              avatar={<UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        {/* On a touch screen, pass submitOnEnter={false} so Return adds a line. */}\n        <Composer\n          id=\"message-composer-message\"\n          aria-label=\"Message\"\n          placeholder=\"Message the team\"\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Composer",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "with-tools",
+          "title": "Composer with tools",
+          "useWhen": "The person can attach files and call the agent.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport FileChip from 'oneslash-design-system/components/fileChip';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\nconst agentName = 'Acme Agent';\n\ntype Attachment = { name: string; kind: string; size: string };\ntype Row = { id: string; from: string; agent?: boolean; at: Date; text: string; file?: Attachment };\n\nconst sampleFile: Attachment = { name: 'Launch email.pdf', kind: 'PDF', size: '240 KB' };\n\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The launch email is ready for review.' },\n  { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },\n];\n\nconst FIVE_MINUTES = 5 * 60 * 1000;\n\n// A follow-on row: the same sender as the row above, less than 5 minutes later.\nfunction followsOn(rows: Row[], i: number) {\n  const prev = rows[i - 1];\n  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;\n}\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function MessageComposerWithTools() {\n  const [thread, setThread] = useState(firstThread);\n  // A real app keeps the draft per thread, so it is still there when the person comes back.\n  const [text, setText] = useState('');\n  const [file, setFile] = useState<Attachment | null>(null);\n  const [mentionAgent, setMentionAgent] = useState(false);\n  const [runStarted, setRunStarted] = useState<Date | null>(null);\n  const run = useRef<ReturnType<typeof setTimeout>>();\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  // On unmount it stops the agent's run.\n  useEffect(() => () => clearTimeout(run.current), []);\n\n  function addRow(row: Omit<Row, 'id'>) {\n    setThread((rows) => [...rows, { ...row, id: `m${rows.length + 1}` }]);\n  }\n\n  // A real app opens the file picker here; this one attaches a sample file.\n  function attach() {\n    setFile(sampleFile);\n  }\n\n  function removeFile() {\n    setFile(null);\n    field.current?.focus();\n  }\n\n  // Enter sends and Shift+Enter adds a line. The Composer calls this only when there is something to send.\n  function send() {\n    // A real app sends the message to the server here and shows it at once.\n    addRow({ from: me, at: new Date(), text: text.trim(), file: file ?? undefined });\n    setText('');\n    setFile(null);\n    if (!mentionAgent) return;\n    setRunStarted(new Date());\n    // Stands in for the agent's run.\n    run.current = setTimeout(() => {\n      setRunStarted(null);\n      addRow({ from: agentName, agent: true, at: new Date(), text: 'The email reads well. The pricing link in the second paragraph points to last year\\'s page.' });\n    }, 3000);\n  }\n\n  // The run ends here, so the note that it stopped is true when it shows.\n  function stop() {\n    clearTimeout(run.current);\n    setRunStarted(null);\n    addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped.' });\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m, i) => (\n            <Message\n              key={m.id}\n              aria-label={`${m.from}${m.agent ? ', agent' : ''}, ${clock(m.at)}`}\n              compact={followsOn(thread, i)}\n              avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}\n              name={m.from}\n              meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} /> : undefined}\n            >\n              {m.text && <Paragraph measure=\"none\">{m.text}</Paragraph>}\n            </Message>\n          ))}\n          {runStarted && (\n            // While the agent works, its row shows where the reply will appear, with a Stop button.\n            <Message\n              aria-label={`${agentName}, agent, working`}\n              avatar={<UserImage userHandle={agentName} icon={Bot} />}\n              name={agentName}\n              meta={agentMeta(runStarted)}\n              footer={<Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Stop\" onClickButton={stop} />}\n            >\n              <Paragraph tone=\"secondary\" measure=\"none\">Reading the email</Paragraph>\n            </Message>\n          )}\n        </Stack>\n        {/* On a touch screen, pass submitOnEnter={false} so Return adds a line. */}\n        <Composer\n          ref={field}\n          id=\"message-composer-tools-message\"\n          aria-label=\"Message\"\n          // The placeholder says who will read the message.\n          placeholder={mentionAgent ? `Message ${agentName}` : 'Message the team'}\n          value={text}\n          onChange={setText}\n          onSubmit={send}\n          canSubmit={text.trim() !== '' || file !== null}\n          // While the agent works, send becomes Stop and Enter does not send.\n          sending={runStarted !== null}\n          onStop={runStarted ? stop : undefined}\n          above={file ? <FileChip name={file.name} kind={file.kind} meta={file.size} onRemove={removeFile} /> : undefined}\n          tools={\n            <>\n              <Tooltip title=\"Attach Files\">\n                <IconButton color=\"iconOnly\" state=\"enabled\" size=\"small\" iconName=\"Paperclip\" ariaLabel=\"Attach Files\" onClick={attach} />\n              </Tooltip>\n              <Tooltip title=\"Mention the Agent\">\n                <IconButton\n                  color=\"iconOnly\"\n                  state={mentionAgent ? 'selected' : 'enabled'}\n                  size=\"small\"\n                  icon={Bot}\n                  ariaLabel=\"Mention the Agent\"\n                  aria-pressed={mentionAgent}\n                  onClick={() => setMentionAgent((on) => !on)}\n                />\n              </Tooltip>\n            </>\n          }\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Composer",
+            "FileChip",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-edit",
+      "title": "Message edit",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A person changes the text of a message they sent.",
+      "do": [
+        "Replace the row's body with a `Composer` that holds the text, and focus it with the caret after the text.",
+        "Put 'Cancel' and 'Save' in the Composer's `actions`: `<Button type=\"tertiary\" size=\"small\">`, then `<Button type=\"primary\" size=\"small\">`.",
+        "Save on Enter, and cancel on Escape. Take Escape in `onKeyDown` with `preventDefault()` and `stopPropagation()`.",
+        "Pass `canSubmit` so an empty or unchanged text cannot be saved, and keep 'Save' `state=\"disabled\"` until then.",
+        "Show 'Save' as `loading` while the request runs, keep its label, and disable the field and 'Cancel'.",
+        "Show the new text in the row once it is saved, with '(edited)' after the time.",
+        "Offer Edit only on the person's own messages."
+      ],
+      "dont": [
+        "Do not open a Modal to edit a message. The text is on screen, so it becomes the field.",
+        "Do not show a toast after an edit. The new text shows where the old one was.",
+        "Do not change 'Save' to 'Saving…' while it runs.",
+        "Do not let Escape in the field close a Modal or a panel around the thread."
+      ],
+      "native": "On Apple the text becomes a field in the row, with 'Cancel' and 'Save', and the row shows '(edited)' after.",
+      "notBuiltYet": "Scindo on the web saves and cancels with two icon buttons, a check and a cross, under the field. Scindo's Apple app shows 'Saving...' on its Save button while it saves.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "in-place",
+          "title": "Edit in place",
+          "useWhen": "The default: the message body becomes the field, where the text was.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\nconst question = { from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'When does the launch email go out?' };\nconst mine = { from: me, at: new Date('2025-01-15T11:42:00Z') };\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function MessageEditInPlace() {\n  const [text, setText] = useState('Thursday at 9:00.');\n  const [edited, setEdited] = useState(false);\n  // Opens with the message in edit mode, as if the person just chose Edit.\n  const [editing, setEditing] = useState(true);\n  const [draft, setDraft] = useState('Thursday at 9:00.');\n  const [saving, setSaving] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const field = useRef<HTMLTextAreaElement>(null);\n\n  // On unmount it stops the request.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // When the field opens, focus it with the caret after the text.\n  useEffect(() => {\n    if (!editing || !field.current) return;\n    const end = field.current.value.length;\n    field.current.focus();\n    field.current.setSelectionRange(end, end);\n  }, [editing]);\n\n  // An empty or unchanged text has nothing to save.\n  const canSave = draft.trim() !== '' && draft.trim() !== text;\n\n  function startEditing() {\n    setDraft(text);\n    setEditing(true);\n  }\n\n  function cancel() {\n    if (saving) return;\n    setEditing(false);\n  }\n\n  function save() {\n    if (saving || !canSave) return;\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setSaving(false);\n      setText(draft.trim());\n      setEdited(true);\n      setEditing(false);\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={`${question.from}, ${clock(question.at)}`}\n            avatar={<UserImage userHandle={question.from} />}\n            name={question.from}\n            meta={<TimeStamp createdAt={question.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{question.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${mine.from}, ${clock(mine.at)}${edited ? ', edited' : ''}`}\n            avatar={<UserImage userHandle={mine.from} />}\n            name={mine.from}\n            meta={\n              <>\n                <TimeStamp createdAt={mine.at} dateFormat=\"absolute\" data=\"time\" />\n                {edited && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">(edited)</Paragraph>}\n              </>\n            }\n            actions={\n              editing ? undefined : (\n                <Tooltip title=\"Edit\">\n                  <IconButton color=\"iconOnly\" state=\"enabled\" size=\"small\" iconName=\"Pencil\" ariaLabel=\"Edit\" onClick={startEditing} />\n                </Tooltip>\n              )\n            }\n          >\n            {editing ? (\n              // The body becomes a Composer in place. Enter saves and Escape cancels.\n              <Composer\n                ref={field}\n                id=\"message-edit-text\"\n                aria-label=\"Edit message\"\n                value={draft}\n                onChange={setDraft}\n                onSubmit={save}\n                canSubmit={canSave}\n                disabled={saving}\n                onKeyDown={(e) => {\n                  if (e.key === 'Escape') {\n                    e.preventDefault();\n                    e.stopPropagation();\n                    cancel();\n                  }\n                }}\n                actions={\n                  <Cluster gap=\"small\">\n                    <Button size=\"small\" type=\"tertiary\" state={saving ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={cancel} />\n                    <Button size=\"small\" type=\"primary\" state={canSave ? 'enabled' : 'disabled'} label=\"Save\" loading={saving} onClickButton={save} />\n                  </Cluster>\n                }\n              />\n            ) : (\n              <Paragraph measure=\"none\">{text}</Paragraph>\n            )}\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Composer",
+            "Heading",
+            "IconButton",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "Tooltip",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-row",
+      "title": "Message row",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "situation": "A thread shows messages from people, and sometimes from an agent.",
+      "do": [
+        "Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.",
+        "Mark an agent's row as the rule 'An agent says what it is' says: an icon avatar, its name, an 'Agent' `Tag` and the model line beside the time.",
+        "Give an agent's avatar `UserImage` with `icon`: the product's mark on its own agent, a plain `Bot` on an agent from outside.",
+        "Write the model line in small secondary text, such as `<Paragraph size=\"caption\" tone=\"secondary\">`, when the product knows the model.",
+        "Show the time with `<TimeStamp dateFormat=\"absolute\" data=\"time\">`. The date line says the day.",
+        "Make a row `compact` when the row above is from the same sender and less than 5 minutes older.",
+        "Put a date line between days, a `Line` with a `label`: 'Today', 'Yesterday', then the weekday and the date.",
+        "Pass an `aria-label` with the sender and the time on every row, compact ones too.",
+        "Give the list that holds the rows `role=\"log\"`, so a screen reader reads new messages as they arrive.",
+        "Write an agent's text as plain sentences in `Paragraph`."
+      ],
+      "dont": [
+        "Do not show a photo or an initial for an agent.",
+        "Do not group rows from two senders, or rows from two days. The first row after a date line shows its header.",
+        "Do not leave the `aria-label` off a compact row. It shows no name or time.",
+        "Do not put the agent's model in its name. It goes on the model line."
+      ],
+      "native": "On Apple a row shows the avatar, the name and the time, with an 'Agent' label next to an agent's name.",
+      "notBuiltYet": "Scindo on the web shows no 'Agent' tag on an agent's row, and its message list is not a log for screen readers. Scindo's Apple app shows no model name and does not group messages.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "person-and-agent",
+          "title": "People and an agent",
+          "useWhen": "A thread where people and an agent both write.",
+          "source": "'use client';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Row = { id: string; from: string; agent?: boolean; at: Date; text: string };\n\nconst thread: Row[] = [\n  { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you list what is still open for the launch?' },\n  { id: 'm2', from: 'Acme Agent', agent: true, at: new Date('2025-01-15T11:41:00Z'), text: 'Three tasks are open: the press kit, the pricing page and the launch email.' },\n  { id: 'm3', from: 'Ben Carter', at: new Date('2025-01-15T11:44:00Z'), text: 'I can take the press kit.' },\n];\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function MessageRowPersonAndAgent() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) =>\n            m.agent ? (\n              // An agent's row: an icon avatar, its name, an 'Agent' tag, the time and the model line.\n              <Message\n                key={m.id}\n                aria-label={`${m.from}, agent, ${clock(m.at)}`}\n                avatar={<UserImage userHandle={m.from} icon={Bot} />}\n                name={m.from}\n                meta={\n                  <>\n                    <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n                    <TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />\n                    <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n                  </>\n                }\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            ) : (\n              // A person's row: their picture or initial, their name and the time.\n              <Message\n                key={m.id}\n                aria-label={`${m.from}, ${clock(m.at)}`}\n                avatar={<UserImage userHandle={m.from} />}\n                name={m.from}\n                meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            ),\n          )}\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "grouped",
+          "title": "Grouped rows",
+          "useWhen": "Several messages in a row come from one sender.",
+          "source": "'use client';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Line from 'oneslash-design-system/components/line';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\n// A real app labels the days 'Today', 'Yesterday', then the weekday and the date.\nconst days: { label: string; rows: Row[] }[] = [\n  {\n    label: 'Monday, January 13',\n    rows: [\n      { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-13T16:10:00Z'), text: 'I sent the pricing page draft to legal.' },\n      { id: 'm2', from: 'Ben Carter', at: new Date('2025-01-13T16:12:00Z'), text: 'They usually answer within a day.' },\n    ],\n  },\n  {\n    label: 'Today',\n    rows: [\n      { id: 'm3', from: 'Ben Carter', at: new Date('2025-01-15T11:30:00Z'), text: 'Legal approved the pricing page.' },\n      { id: 'm4', from: 'Ben Carter', at: new Date('2025-01-15T11:31:00Z'), text: 'They asked for two small wording changes, both in the footer.' },\n      { id: 'm5', from: 'Ben Carter', at: new Date('2025-01-15T11:33:00Z'), text: 'I made them already.' },\n      { id: 'm6', from: 'Dana Lee', at: new Date('2025-01-15T11:45:00Z'), text: 'Thanks. I will publish it this afternoon.' },\n    ],\n  },\n];\n\nconst FIVE_MINUTES = 5 * 60 * 1000;\n\n// A follow-on row: the same sender as the row above, less than 5 minutes later, on the same day.\nfunction followsOn(rows: Row[], i: number) {\n  const prev = rows[i - 1];\n  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;\n}\n\n// The time as TimeStamp shows it, for the row's aria-label.\nfunction clock(at: Date) {\n  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;\n}\n\nexport default function MessageRowGrouped() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"medium\">\n          {days.map((day) => (\n            <Stack key={day.label} gap=\"small\">\n              <Line label={day.label} />\n              {day.rows.map((m, i) => (\n                <Message\n                  key={m.id}\n                  // A compact row shows no name or time, so its aria-label carries both.\n                  aria-label={`${m.from}, ${clock(m.at)}`}\n                  compact={followsOn(day.rows, i)}\n                  avatar={<UserImage userHandle={m.from} />}\n                  name={m.from}\n                  meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n                >\n                  <Paragraph measure=\"none\">{m.text}</Paragraph>\n                </Message>\n              ))}\n            </Stack>\n          ))}\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Line",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
           ]
         }
       ]
