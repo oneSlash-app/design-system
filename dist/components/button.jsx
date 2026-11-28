@@ -21,12 +21,13 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-import React from 'react';
+import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
 import { focusRing, focusRingDanger, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
-export default function Button(_a) {
+/** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
+var Button = forwardRef(function Button(_a, ref) {
     var size = _a.size, type = _a.type, _b = _a.color, color = _b === void 0 ? 'default' : _b, state = _a.state, label = _a.label, secondLabel = _a.secondLabel, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, onClickButton = _a.onClickButton, onClickActionIcon = _a.onClickActionIcon, _c = _a.className, className = _c === void 0 ? '' : _c, _d = _a.loading, loading = _d === void 0 ? false : _d, href = _a.href, _e = _a.openInNewTab, openInNewTab = _e === void 0 ? false : _e, replace = _a.replace, _f = _a.htmlType, htmlType = _f === void 0 ? 'button' : _f, rest = __rest(_a, ["size", "type", "color", "state", "label", "secondLabel", "decoIcon", "actionIcon", "onClickButton", "onClickActionIcon", "className", "loading", "href", "openInNewTab", "replace", "htmlType"]);
     var isLink = href !== undefined;
     // Horizontal padding sits on the button so an icon and the label are inset equally
@@ -116,18 +117,19 @@ export default function Button(_a) {
     if (isLink) {
         // A link cannot be disabled: without an href it is not focusable and does nothing
         if (state === 'disabled' || loading) {
-            return (<a {...rest} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
+            return (<a {...rest} ref={ref} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
           {content}
         </a>);
         }
         var linkProps = __assign(__assign(__assign({}, rest), { className: buttonClasses, onClick: onClickButton }), (openInNewTab && { target: '_blank', rel: 'noopener noreferrer' }));
         // Same rule as Link: next/link for paths, a plain <a> for another site
         if (href.startsWith('http://') || href.startsWith('https://')) {
-            return <a href={href} {...linkProps}>{content}</a>;
+            return <a href={href} {...linkProps} ref={ref}>{content}</a>;
         }
-        return <NextLink href={href} replace={replace} {...linkProps}>{content}</NextLink>;
+        return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} type={htmlType} className={buttonClasses} disabled={state === 'disabled' || loading} aria-busy={loading || undefined} onClick={onClickButton}>
+    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled' || loading} aria-busy={loading || undefined} onClick={onClickButton}>
       {content}
     </button>);
-}
+});
+export default Button;

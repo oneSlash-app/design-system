@@ -428,3 +428,13 @@ test.describe('FileChip', () => {
     await expect(page.getByText('plan.pdf')).toBeVisible();
   });
 });
+
+test.describe('Button', () => {
+  test('a ref reaches the button and the link, so a page can move focus to them', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--focus-from-outside&viewMode=story');
+    await page.getByRole('button', { name: 'Focus Button' }).click();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
+    await page.getByRole('button', { name: 'Focus Link' }).click();
+    await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
+  });
+});

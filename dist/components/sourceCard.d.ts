@@ -18,5 +18,6 @@ interface SourceCardProps {
     /** Overrides the accessible name of a link or button card: by default the title, the meta and the action, joined with commas */
     'aria-label'?: string;
 }
-export default function SourceCard({ icon, title, meta, href, onClick, action, openInNewTab, 'aria-label': ariaLabel, }: SourceCardProps): React.JSX.Element;
-export {};
+/** The ref reaches the link or the button, so a page can move focus back to the card that opened something. A static card has no ref target. */
+declare const SourceCard: React.ForwardRefExoticComponent<SourceCardProps & React.RefAttributes<HTMLButtonElement | HTMLAnchorElement>>;
+export default SourceCard;

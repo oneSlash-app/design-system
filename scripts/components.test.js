@@ -996,7 +996,7 @@ test('SourceCard: the action shows only on a link or button and is part of the n
   assert.ok(!html(h(SourceCard, { title: 'T', action: 'Open' })).includes('Open'));
   // renderToStaticMarkup drops handlers, so check the props the element would get
   const SourceCardMod = load('sourceCard');
-  const el = SourceCardMod({ title: 'T', href: '/x', onClick: () => {} });
+  const el = SourceCardMod.render({ title: 'T', href: '/x', onClick: () => {} }, null);
   assert.equal(el.props.onClick, undefined);
 });
 
@@ -1246,4 +1246,35 @@ test('IconButton forwards a ref (a forwardRef component) and still renders as be
   const ref = React.createRef();
   assert.equal(html(h(IconButton, { ...ib7b, ref })), before7b.iconButton);
   assert.equal(html(h(IconButton, { ...ib7b, href: '/new', ref })), before7b.iconButtonLink);
+});
+
+// Output captured before Button and SourceCard forwarded a ref. Without a ref the markup must stay byte for byte the same.
+const before9 = {
+  button: "<button id=\"b\" data-x=\"1\" aria-label=\"Save draft\" type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
+  buttonLoading: "<button type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-wait\n    \n    \n    \n  \" disabled=\"\" aria-busy=\"true\"><div class=\"flex items-center gap-1\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
+  buttonLink: "<a class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" href=\"/new\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
+  buttonExternal: "<a href=\"https://example.com\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" target=\"_blank\" rel=\"noopener noreferrer\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
+  buttonLinkDisabled: "<a role=\"link\" aria-disabled=\"true\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    \n    \n    cursor-not-allowed text-fg-disabled bg-actionBackground-disabled\n    \n  \"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
+  sourceLink: "<a class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left cursor-pointer hover:bg-background-accent200 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" aria-label=\"T, M, Open\" href=\"/x\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span><span class=\"truncate text-caption text-fg-secondary\">M</span></span><span class=\"shrink-0 text-body2 text-info-text\">Open</span></a>",
+  sourceExternal: "<a href=\"https://example.com\" class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left cursor-pointer hover:bg-background-accent200 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" aria-label=\"T\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span></span></a>",
+  sourceButton: "<button type=\"button\" class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left cursor-pointer hover:bg-background-accent200 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" aria-label=\"T\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span></span></button>",
+  sourceStatic: "<div class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span><span class=\"truncate text-caption text-fg-secondary\">M</span></span></div>",
+};
+
+test('Button and SourceCard forward a ref (forwardRef components) and render as before', () => {
+  const SourceCard = load('sourceCard');
+  assert.equal(Button.$$typeof, Symbol.for('react.forward_ref'));
+  assert.equal(SourceCard.$$typeof, Symbol.for('react.forward_ref'));
+  const b = { size: 'medium', type: 'primary', state: 'enabled', label: 'Save' };
+  for (const ref of [undefined, React.createRef()]) {
+    assert.equal(html(h(Button, { ...b, id: 'b', 'data-x': 1, 'aria-label': 'Save draft', ref })), before9.button);
+    assert.equal(html(h(Button, { ...b, loading: true, ref })), before9.buttonLoading);
+    assert.equal(html(h(Button, { ...b, href: '/new', ref })), before9.buttonLink);
+    assert.equal(html(h(Button, { ...b, href: 'https://example.com', openInNewTab: true, ref })), before9.buttonExternal);
+    assert.equal(html(h(Button, { ...b, href: '/new', state: 'disabled', ref })), before9.buttonLinkDisabled);
+    assert.equal(html(h(SourceCard, { title: 'T', meta: 'M', action: 'Open', href: '/x', ref })), before9.sourceLink);
+    assert.equal(html(h(SourceCard, { title: 'T', href: 'https://example.com', ref })), before9.sourceExternal);
+    assert.equal(html(h(SourceCard, { title: 'T', onClick() {}, ref })), before9.sourceButton);
+    assert.equal(html(h(SourceCard, { title: 'T', meta: 'M', ref })), before9.sourceStatic);
+  }
 });

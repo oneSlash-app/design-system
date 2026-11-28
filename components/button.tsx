@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot, { type IconSource } from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
@@ -35,7 +35,8 @@ interface ButtonProps extends React.AriaAttributes {
   htmlType?: 'button' | 'submit' | 'reset';
 }
 
-export default function Button({
+/** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
+const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button({
   size,
   type,
   color = 'default',
@@ -53,7 +54,7 @@ export default function Button({
   replace,
   htmlType = 'button',
   ...rest
-}: ButtonProps) {
+}, ref) {
   const isLink = href !== undefined;
 
   // Horizontal padding sits on the button so an icon and the label are inset equally
@@ -176,7 +177,7 @@ export default function Button({
     // A link cannot be disabled: without an href it is not focusable and does nothing
     if (state === 'disabled' || loading) {
       return (
-        <a {...rest} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
+        <a {...rest} ref={ref as React.Ref<HTMLAnchorElement>} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
           {content}
         </a>
       );
@@ -189,14 +190,15 @@ export default function Button({
     };
     // Same rule as Link: next/link for paths, a plain <a> for another site
     if (href.startsWith('http://') || href.startsWith('https://')) {
-      return <a href={href} {...linkProps}>{content}</a>;
+      return <a href={href} {...linkProps} ref={ref as React.Ref<HTMLAnchorElement>}>{content}</a>;
     }
-    return <NextLink href={href} replace={replace} {...linkProps}>{content}</NextLink>;
+    return <NextLink href={href} replace={replace} {...linkProps} ref={ref as React.Ref<HTMLAnchorElement>}>{content}</NextLink>;
   }
 
   return (
     <button
       {...rest}
+      ref={ref as React.Ref<HTMLButtonElement>}
       type={htmlType}
       className={buttonClasses}
       disabled={state === 'disabled' || loading}
@@ -206,4 +208,6 @@ export default function Button({
       {content}
     </button>
   );
-}
+});
+
+export default Button;

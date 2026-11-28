@@ -10,7 +10,7 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import React from 'react';
+import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot from './iconSlot';
 import { focusRing, stateTransition } from './sharedStyles';
@@ -18,7 +18,8 @@ import { focusRing, stateTransition } from './sharedStyles';
 // button with a hover look and a focus ring; with neither it is plain static text: no role,
 // no hover, no pointer. It fills the width of its parent, so a Grid cell gives it its size.
 // Like Link, it only sets new-tab attributes and shows no extra icon.
-export default function SourceCard(_a) {
+/** The ref reaches the link or the button, so a page can move focus back to the card that opened something. A static card has no ref target. */
+var SourceCard = forwardRef(function SourceCard(_a, ref) {
     var icon = _a.icon, title = _a.title, meta = _a.meta, href = _a.href, onClick = _a.onClick, action = _a.action, _b = _a.openInNewTab, openInNewTab = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"];
     var interactive = href !== undefined || onClick !== undefined;
     var showAction = interactive && !!action;
@@ -41,14 +42,15 @@ export default function SourceCard(_a) {
         var newTab = openInNewTab || isExternal;
         var props = __assign({ className: classes, 'aria-label': name }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
         if (newTab) {
-            return <a href={href} {...props}>{content}</a>;
+            return <a href={href} {...props} ref={ref}>{content}</a>;
         }
-        return <NextLink href={href} {...props}>{content}</NextLink>;
+        return <NextLink href={href} {...props} ref={ref}>{content}</NextLink>;
     }
     if (onClick) {
-        return (<button type="button" className={classes} onClick={onClick} aria-label={name}>
+        return (<button ref={ref} type="button" className={classes} onClick={onClick} aria-label={name}>
         {content}
       </button>);
     }
     return <div className={classes}>{content}</div>;
-}
+});
+export default SourceCard;

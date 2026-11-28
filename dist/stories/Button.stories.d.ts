@@ -22,3 +22,4 @@ export declare const IconComponents: Story;
 export declare const AsLink: Story;
 export declare const Submit: Story;
 export declare const FullWidth: Story;
+export declare const FocusFromOutside: Story;
