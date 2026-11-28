@@ -9,3 +9,4 @@ export declare const WithTools: Story;
 export declare const WithAttachments: Story;
 export declare const Stop: Story;
 export declare const Disabled: Story;
+export declare const WithActions: Story;

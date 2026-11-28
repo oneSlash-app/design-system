@@ -4,6 +4,7 @@ import Composer from "../components/composer";
 import IconButton from "../components/iconButton";
 import Tag from "../components/tag";
 import Alert from "../components/alert";
+import Button from "../components/button";
 import { Cluster } from "../components/layout";
 
 const meta: Meta<typeof Composer> = {
@@ -85,6 +86,21 @@ export const Disabled: Story = {
           message="You have used all of today's messages to Acme Agent."
           autoDismiss={false}
         />
+      }
+    />
+  ),
+};
+
+// Editing a sent message: Cancel and Save take the send control's place; Enter still saves
+export const WithActions: Story = {
+  render: () => (
+    <Box
+      initial="The totals match the sheet."
+      actions={
+        <Cluster gap="small">
+          <Button size="small" type="secondary" state="enabled" label="Cancel" />
+          <Button size="small" type="primary" state="enabled" label="Save" />
+        </Cluster>
       }
     />
   ),

@@ -8,22 +8,30 @@ export function isComposing({ composing, nativeIsComposing, keyCode }: { composi
   return composing || nativeIsComposing || keyCode === 229;
 }
 
-// Whether this key press sends the message: Enter without Shift, with text, while the Composer
-// can send and no input method is composing
+// Whether this key press sends the message. Cmd+Enter and Ctrl+Enter always do; plain Enter does
+// when `submitOnEnter` is on and Shift is not held. Never while an input method is composing, when
+// there is nothing to send (`canSubmit` false), or while the Composer is disabled or sending.
 export function shouldSubmit({
   key,
   shiftKey,
+  metaKey,
+  ctrlKey,
   isComposing,
-  value,
+  canSubmit,
   disabled,
   sending,
+  submitOnEnter,
 }: {
   key: string;
   shiftKey: boolean;
+  metaKey: boolean;
+  ctrlKey: boolean;
   isComposing: boolean;
-  value: string;
+  canSubmit: boolean;
   disabled: boolean;
   sending: boolean;
+  submitOnEnter: boolean;
 }): boolean {
-  return key === 'Enter' && !shiftKey && !isComposing && value.trim() !== '' && !disabled && !sending;
+  if (key !== 'Enter' || isComposing || !canSubmit || disabled || sending) return false;
+  return metaKey || ctrlKey || (submitOnEnter && !shiftKey);
 }

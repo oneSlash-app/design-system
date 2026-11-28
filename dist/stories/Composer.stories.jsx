@@ -14,6 +14,7 @@ import Composer from "../components/composer";
 import IconButton from "../components/iconButton";
 import Tag from "../components/tag";
 import Alert from "../components/alert";
+import Button from "../components/button";
 import { Cluster } from "../components/layout";
 var meta = {
     title: "Components/Composer",
@@ -49,4 +50,11 @@ export var WithAttachments = {
 export var Stop = { render: function () { return <Box tools={tools} onStop={function () { }}/>; } };
 export var Disabled = {
     render: function () { return (<Box disabled tools={<IconButton color="iconOnly" state="disabled" size="small" iconName="Paperclip" ariaLabel="Attach Files"/>} above={<Alert variant="inline" type="info" message="You have used all of today's messages to Acme Agent." autoDismiss={false}/>}/>); },
+};
+// Editing a sent message: Cancel and Save take the send control's place; Enter still saves
+export var WithActions = {
+    render: function () { return (<Box initial="The totals match the sheet." actions={<Cluster gap="small">
+          <Button size="small" type="secondary" state="enabled" label="Cancel"/>
+          <Button size="small" type="primary" state="enabled" label="Save"/>
+        </Cluster>}/>); },
 };

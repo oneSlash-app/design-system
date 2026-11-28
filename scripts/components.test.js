@@ -661,7 +661,7 @@ test('Composer: one bordered box holds above, the text area, then tools and send
   const Composer = load('composer');
   const out = html(h(Composer, { ...composer, above: h('i', null, 'Notice'), tools: h('b', null, 'Attach') }));
   const root = classOf(out);
-  for (const k of ['border', 'rounded-control', 'focus-within:outline', 'focus-within:outline-fg-primary']) assert.ok(root.includes(k), k);
+  for (const k of ['border', 'rounded-control']) assert.ok(root.includes(k), k);
   // Everything sits inside the root element, in this order
   assert.match(out, /^<div [^>]*>.*<\/div>$/s);
   const at = (s) => out.indexOf(s);
@@ -883,4 +883,61 @@ test('FileChip: the remove button has a label and is a sibling of the link or bu
   assert.equal((asLink.match(/<a /g) || []).length, 1);
   const asButton = html(h(FileChip, { name: 'a.txt', onClick: noop, onRemove: noop }));
   assert.match(asButton, /<\/button><button/);
+});
+
+test('Composer forwards a ref (a forwardRef component)', () => {
+  assert.equal(load('composer').$$typeof, Symbol.for('react.forward_ref'));
+});
+
+test('Composer passes role and aria-* to the text area', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, {
+    ...composer,
+    role: 'combobox',
+    'aria-expanded': true,
+    'aria-controls': 'mentions',
+    'aria-activedescendant': 'mention-1',
+    'aria-describedby': 'limit',
+  }));
+  const area = out.match(/<textarea [^>]*>/)[0];
+  for (const a of ['role="combobox"', 'aria-expanded="true"', 'aria-controls="mentions"', 'aria-activedescendant="mention-1"', 'aria-describedby="limit"', 'aria-label="Message Acme Agent"']) {
+    assert.ok(area.includes(a), a);
+  }
+  assert.equal(out.match(/role="combobox"/g).length, 1);
+});
+
+test('Composer actions replace the send and stop controls', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', actions: h('b', null, 'Cancel Save') }));
+  assert.match(out, /<b>Cancel Save<\/b>/);
+  assert.doesNotMatch(out, /aria-label="Send"/);
+  assert.doesNotMatch(html(h(Composer, { ...composer, onStop() {}, actions: h('b', null, 'Save') })), /aria-label="Stop"/);
+});
+
+test('Composer canSubmit replaces the text check, still under disabled and sending', () => {
+  const Composer = load('composer');
+  const send = (props) => html(h(Composer, { ...composer, ...props })).match(/<button [^>]*>/)[0];
+  assert.doesNotMatch(send({ value: '', canSubmit: true }), /disabled=""/);
+  assert.match(send({ value: 'Hi', canSubmit: false }), /disabled=""/);
+  assert.match(send({ value: '', canSubmit: true, disabled: true }), /disabled=""/);
+  // Stop ignores it
+  assert.doesNotMatch(send({ value: '', canSubmit: false, onStop() {} }), /disabled=""/);
+});
+
+test('Composer sending keeps the send label as the name and shows loading', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', sending: true }));
+  const button = out.match(/<button [^>]*>/)[0];
+  assert.match(button, /aria-labelledby="c-send-label"/);
+  assert.match(out, /<span id="c-send-label" hidden="">Send<\/span>/);
+  assert.match(out, /<button [^>]*>(?:(?!<\/button>).)*animate-spin/s);
+  // Not sending: named by aria-label, no extra span
+  assert.doesNotMatch(html(h(Composer, { ...composer, value: 'Hi' })), /send-label/);
+});
+
+test('Composer box shows the text cursor and no outline until the text area has focus', () => {
+  const Composer = load('composer');
+  const root = classOf(html(h(Composer, composer)));
+  assert.ok(root.includes('cursor-text'));
+  assert.ok(!root.some((c) => c.startsWith('outline') || c.startsWith('focus-within:')), root.join(' '));
 });

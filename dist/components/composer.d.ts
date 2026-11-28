@@ -1,19 +1,23 @@
 import React from 'react';
-interface ComposerProps {
+/** `role` and every `aria-*` prop are passed to the `<textarea>`, as is the ref */
+interface ComposerProps extends React.AriaAttributes {
     /** On the text area */
     id: string;
     value: string;
     onChange: (value: string) => void;
     /**
-     * Called by Enter and by the send control when the trimmed value is not empty and the Composer
-     * is not `disabled` or `sending`. The Composer does not clear the value: the caller owns `value`
-     * and sets it to `''` once the message is taken.
+     * Called by Enter (see `submitOnEnter`) and by the send control when there is something to send
+     * (`canSubmit`) and the Composer is not `disabled` or `sending`. Enter with nothing to send does
+     * nothing. The Composer never clears `value` itself: the caller owns it and sets it to `''` once
+     * the message is taken.
      */
     onSubmit: () => void;
     placeholder?: string;
     /** The text area's name. Required: the field has no visible label, and `placeholder` is not one. */
     'aria-label': string;
-    /** The text area and the send control are disabled; `above` still shows. Disable your own `tools`. */
+    /** On the text area: `combobox` while a mention or command list is attached to it */
+    role?: React.AriaRole;
+    /** The text area and the send control are disabled; `above` still shows. Disable your own `tools` and `actions`. */
     disabled?: boolean;
     /** The text area grows from one line to this many, then scrolls */
     maxRows?: number;
@@ -22,18 +26,36 @@ interface ComposerProps {
     above?: React.ReactNode;
     /** Bottom left, inside the border: `IconButton`s such as attach or mention the agent */
     tools?: React.ReactNode;
+    /** Bottom right, in place of the send or stop control: 'Cancel' and 'Save' when editing a message.
+     * Enter still calls `onSubmit` under the same rule. */
+    actions?: React.ReactNode;
+    /** The send control's name, kept while it shows `sending` */
     sendLabel?: string;
     /** The send control shows that it is loading, and Enter does not send */
     sending?: boolean;
-    /** When set, the send control becomes a stop control that calls this. It stays pressable
-     * whatever the text and while `disabled`, so a run can always be stopped. */
+    /**
+     * When set, the send control becomes a stop control that calls this. Stop stays pressable whatever
+     * the text and `canSubmit`, and while `disabled`, so a run can always be stopped. With both `onStop`
+     * and `sending`, the stop control shows and Enter is blocked.
+     */
     onStop?: () => void;
     stopLabel?: string;
+    /** Whether there is something to send. Defaults to: the trimmed value is not empty. Set it when an
+     * attachment alone can be sent. It drives Enter and the send control, never Stop. */
+    canSubmit?: boolean;
     /**
-     * Called first, for every key. Call `preventDefault()` to keep the key from the Composer:
-     * a suggestion list does this for the arrows, Enter and Escape.
+     * `true` (default): Enter sends and Shift+Enter adds a line. `false`: Enter adds a line and only the
+     * send control sends. Cmd+Enter and Ctrl+Enter send in both. Set `false` on touch devices, where
+     * Return should add a line; an Android soft keyboard may also report Enter as keyCode 229, which
+     * counts as composing and so never sends.
+     */
+    submitOnEnter?: boolean;
+    /**
+     * Called first, for every key. Call `preventDefault()` to take a key from the Composer: a suggestion
+     * list does this for the arrows, Enter and Escape. For Escape also call `stopPropagation()`, so a
+     * Modal around the Composer does not close (Select does the same).
      */
     onKeyDown?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
 }
-export default function Composer({ id, value, onChange, onSubmit, placeholder, 'aria-label': ariaLabel, disabled, maxRows, autoFocus, above, tools, sendLabel, sending, onStop, stopLabel, onKeyDown, }: ComposerProps): React.JSX.Element;
-export {};
+declare const Composer: React.ForwardRefExoticComponent<ComposerProps & React.RefAttributes<HTMLTextAreaElement>>;
+export default Composer;
