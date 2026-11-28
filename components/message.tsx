@@ -12,13 +12,17 @@ interface MessageProps {
   children: React.ReactNode;
   /** Under the body: sources, attachments, reactions */
   footer?: React.ReactNode;
-  /** A row of `IconButton`s at the top right. Shown while the pointer is on the row or focus is inside it, and always on a device without hover. */
+  /** A row of `IconButton`s at the top right. Shown while the pointer is on the row or focus is inside it, and always on a device without hover.
+   * Keep them to quick actions; a control that must always be visible, such as Stop, belongs in `footer`. */
   actions?: React.ReactNode;
   /** A follow-on message from the same sender: no avatar and no header; the body lines up with the one above */
   compact?: boolean;
   /** `highlight` gives the row the accent100 background, for a search hit or a mention */
   tone?: 'default' | 'highlight';
+  /** Pass it on every row, compact ones too, with the sender and the time: a compact row shows neither. */
   'aria-label'?: string;
+  /** On the row, so a search hit can scroll to it */
+  id?: string;
 }
 
 const tones = { default: '', highlight: ' bg-background-accent100' };
@@ -26,9 +30,11 @@ const tones = { default: '', highlight: ' bg-background-accent100' };
 // Opacity only: the actions stay in the tab order, so focus inside the row can reveal them,
 // and they take their space at all times, so showing them moves nothing.
 const actionsReveal =
-  'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100';
+  'opacity-0 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100';
 
-// One message in a chat list.
+// One message in a chat list. The list that holds the rows owns `role="log"` (or `feed`), not the row.
+// A named group, so `group-hover:` marks inside the body (RadioGroup, Checkbox) ignore the row,
+// and an outer `.group` does not reveal the actions.
 export default function Message({
   avatar,
   name,
@@ -39,15 +45,16 @@ export default function Message({
   compact = false,
   tone = 'default',
   'aria-label': ariaLabel,
+  id,
 }: MessageProps) {
   const header = !compact && (name || meta);
   return (
-    <article aria-label={ariaLabel} className={`group flex items-start gap-medium px-2 py-1 rounded-control${tones[tone]}`}>
+    <article id={id} aria-label={ariaLabel} className={`group/message flex items-start gap-medium px-2 py-1 rounded-control${tones[tone]}`}>
       <div className="flex-shrink-0 w-6">{compact ? null : avatar}</div>
       <div className="flex flex-col flex-1 min-w-0 gap-small">
         {header && (
           <div className="flex flex-wrap items-center gap-medium">
-            {name && <span className="text-body1 font-medium text-fg-primary">{name}</span>}
+            {name && <span className="min-w-0 break-words text-body1 font-medium text-fg-primary">{name}</span>}
             {meta}
           </div>
         )}

@@ -592,9 +592,8 @@ test('Message compact keeps the body and the avatar slot, with no avatar and no 
 test('Message actions stay in the output, revealed on hover, on focus inside the row and where there is no hover', () => {
   const Message = load('message');
   const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body'));
-  assert.ok(classOf(out).includes('group'));
   const wrap = out.match(/<div class="([^"]*)"><button>Copy<\/button><\/div>/)[1].split(/\s+/);
-  for (const k of ['opacity-0', 'group-hover:opacity-100', 'group-focus-within:opacity-100', '[@media(hover:none)]:opacity-100']) assert.ok(wrap.includes(k), k);
+  for (const k of ['opacity-0', 'group-hover/message:opacity-100', 'group-focus-within/message:opacity-100', '[@media(hover:none)]:opacity-100']) assert.ok(wrap.includes(k), k);
   assert.ok(!wrap.includes('hidden'));
   assert.doesNotMatch(html(h(Message, { name: 'A' }, 'Body')), /opacity-0/);
 });
@@ -616,4 +615,26 @@ test('Message is an article with the aria-label; highlight adds the accent100 ba
 test('Message is not a client component: it uses no hooks', () => {
   const first = fs.readFileSync(path.join(dist, 'components', 'message.jsx'), 'utf8').split('\n')[0];
   assert.doesNotMatch(first, /use client/);
+});
+
+test('Message is a named group, so group-hover marks in its body ignore the row', () => {
+  const Message = load('message');
+  const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body'));
+  assert.ok(classOf(out).includes('group/message'));
+  assert.ok(!classOf(out).includes('group'));
+  assert.doesNotMatch(out, /group-(hover|focus-within):/);
+});
+
+test('Message lets a long unbroken name wrap inside the row', () => {
+  const Message = load('message');
+  const name = 'alice.brown.from.the.finance.team@acme-example-company.com.x';
+  assert.equal(name.length, 60);
+  const span = html(h(Message, { name }, 'Body')).match(new RegExp(`<span class="([^"]*)">${name.replace(/\./g, '\\.')}</span>`))[1].split(' ');
+  for (const k of ['min-w-0', 'break-words']) assert.ok(span.includes(k), k);
+});
+
+test('Message takes an id on the row', () => {
+  const Message = load('message');
+  assert.match(html(h(Message, { id: 'message-42' }, 'Body')), /^<article id="message-42" /);
+  assert.doesNotMatch(html(h(Message, {}, 'Body')), /id=/);
 });
