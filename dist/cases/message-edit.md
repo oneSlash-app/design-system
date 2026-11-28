@@ -12,6 +12,8 @@ A person changes the text of a message they sent.
 - Pass `canSubmit` so an empty or unchanged text cannot be saved, and keep 'Save' `state="disabled"` until then.
 - Show 'Save' as `loading` while the request runs, keep its label, and disable the field and 'Cancel'.
 - Show the new text in the row once it is saved, with '(edited)' after the time.
+- Show '(edited)' on a compact row, which has no time line, as a caption in the row's `footer`.
+- Move focus to the row's Edit or More button after Save or Cancel, since the field that had it is gone.
 - Offer Edit only on the person's own messages.
 
 ## Don't
@@ -44,11 +46,6 @@ const me = 'Dana Lee';
 
 const question = { from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'When does the launch email go out?' };
 const mine = { from: me, at: new Date('2025-01-15T11:42:00Z') };
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-}
 
 export default function MessageEditInPlace() {
   const [text, setText] = useState('Thursday at 9:00.');
@@ -103,7 +100,7 @@ export default function MessageEditInPlace() {
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
           <Message
-            aria-label={`${question.from}, ${clock(question.at)}`}
+            aria-label={question.from}
             avatar={<UserImage userHandle={question.from} />}
             name={question.from}
             meta={<TimeStamp createdAt={question.at} dateFormat="absolute" data="time" />}
@@ -111,7 +108,7 @@ export default function MessageEditInPlace() {
             <Paragraph measure="none">{question.text}</Paragraph>
           </Message>
           <Message
-            aria-label={`${mine.from}, ${clock(mine.at)}${edited ? ', edited' : ''}`}
+            aria-label={mine.from}
             avatar={<UserImage userHandle={mine.from} />}
             name={mine.from}
             meta={
@@ -123,7 +120,7 @@ export default function MessageEditInPlace() {
             actions={
               editing ? undefined : (
                 <Tooltip title="Edit">
-                  <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit" onClick={startEditing} />
+                  <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing} />
                 </Tooltip>
               )
             }

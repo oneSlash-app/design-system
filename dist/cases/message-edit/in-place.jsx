@@ -14,10 +14,6 @@ import { Center, Cluster, Stack } from '../../components/layout';
 var me = 'Dana Lee';
 var question = { from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'When does the launch email go out?' };
 var mine = { from: me, at: new Date('2025-01-15T11:42:00Z') };
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at) {
-    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
-}
 export default function MessageEditInPlace() {
     var _a = useState('Thursday at 9:00.'), text = _a[0], setText = _a[1];
     var _b = useState(false), edited = _b[0], setEdited = _b[1];
@@ -65,14 +61,14 @@ export default function MessageEditInPlace() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          <Message aria-label={"".concat(question.from, ", ").concat(clock(question.at))} avatar={<UserImage userHandle={question.from}/>} name={question.from} meta={<TimeStamp createdAt={question.at} dateFormat="absolute" data="time"/>}>
+          <Message aria-label={question.from} avatar={<UserImage userHandle={question.from}/>} name={question.from} meta={<TimeStamp createdAt={question.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{question.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(mine.from, ", ").concat(clock(mine.at)).concat(edited ? ', edited' : '')} avatar={<UserImage userHandle={mine.from}/>} name={mine.from} meta={<>
+          <Message aria-label={mine.from} avatar={<UserImage userHandle={mine.from}/>} name={mine.from} meta={<>
                 <TimeStamp createdAt={mine.at} dateFormat="absolute" data="time"/>
                 {edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
               </>} actions={editing ? undefined : (<Tooltip title="Edit">
-                  <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit" onClick={startEditing}/>
+                  <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing}/>
                 </Tooltip>)}>
             {editing ? (
         // The body becomes a Composer in place. Enter saves and Escape cancels.

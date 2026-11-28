@@ -7,9 +7,11 @@ The agent cannot be called from the composer because the workspace reached a lim
 ## Do
 
 - Follow the rule 'An agent refuses clearly' word for word: "You've used all 50 AI agent responses this month."
-- Put the notice in the Composer's `above` slot: `<Alert variant="inline" autoDismiss={false}>`, with no close button, since the limit stands.
+- Put the notice in the Composer's `above` slot: `<Alert variant="inline" autoDismiss={false}>`, with no close button on the Alert itself.
 - Say when it resets and who can change it: 'Ask a workspace admin to upgrade Acme Design to Pro for more replies.'
-- Give a person who can lift the limit 'Not Now' as a tertiary Button, then the action as a primary Button, such as 'Upgrade to Pro'. Put them in a `Cluster` under the Alert.
+- Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. Put the Buttons in a `Cluster` under the Alert.
+- Give a person who can lift the limit the action after 'Not Now', as a primary Button, such as 'Upgrade to Pro'.
+- Keep the agent toggle disabled after 'Not Now', and say in the placeholder when agent replies start again.
 - Disable the toggle that calls the agent while the limit stands.
 - Keep the field and send working, so messages to people still go.
 
@@ -24,7 +26,7 @@ The agent cannot be called from the composer because the workspace reached a lim
 
 Use when: The person cannot lift the limit.
 
-Uses: `Alert`, `Center`, `Composer`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `Tooltip`, `UserImage`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Composer`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `Tooltip`, `UserImage`
 
 ```tsx
 'use client';
@@ -37,9 +39,10 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Composer from 'oneslash-design-system/components/composer';
 import Alert from 'oneslash-design-system/components/alert';
+import Button from 'oneslash-design-system/components/button';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import Tooltip from 'oneslash-design-system/components/tooltip';
-import { Center, Stack } from 'oneslash-design-system/components/layout';
+import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads this from the session.
 const me = 'Dana Lee';
@@ -53,20 +56,22 @@ const firstThread: Row[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function ComposerLimitNotice() {
   const [thread, setThread] = useState(firstThread);
   const [text, setText] = useState('');
+  // Opens on the notice, as if the workspace just used its last AI agent response of the month.
+  const [showNotice, setShowNotice] = useState(true);
 
   // The agent cannot be called, but messages to people still send.
   function send() {
@@ -84,7 +89,7 @@ export default function ComposerLimitNotice() {
           {thread.map((m, i) => (
             <Message
               key={m.id}
-              aria-label={`${m.from}, ${clock(m.at)}`}
+              aria-label={m.from}
               compact={followsOn(thread, i)}
               avatar={<UserImage userHandle={m.from} />}
               name={m.from}
@@ -97,24 +102,32 @@ export default function ComposerLimitNotice() {
         <Composer
           id="composer-limit-notice-message"
           aria-label="Message"
-          placeholder="Message the team"
+          // After 'Not Now' the placeholder says when agent replies start again.
+          placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'}
           value={text}
           onChange={setText}
           onSubmit={send}
-          // A standing condition: no close button, and it stays until the limit is lifted.
-          // This person cannot change the plan, so it says who can.
+          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
+          // This person cannot change the plan, so it says who can. Everyone can close a refusal. Alert has no action slot.
           above={
-            <Alert
-              type="warning"
-              variant="inline"
-              autoDismiss={false}
-              message="You've used all 50 AI agent responses this month."
-              secondMessage="They start again on December 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
-            />
+            showNotice ? (
+              <Stack gap="small">
+                <Alert
+                  type="warning"
+                  variant="inline"
+                  autoDismiss={false}
+                  message="You've used all 50 AI agent responses this month."
+                  secondMessage="They start again on December 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
+                />
+                <Cluster gap="small">
+                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setShowNotice(false)} />
+                </Cluster>
+              </Stack>
+            ) : undefined
           }
           tools={
-            <Tooltip title="Mention the Agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the Agent" aria-pressed={false} />
+            <Tooltip title="Mention the agent">
+              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} />
             </Tooltip>
           }
         />
@@ -161,15 +174,15 @@ const firstThread: Row[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function ComposerLimitNoticeWithAction() {
@@ -194,7 +207,7 @@ export default function ComposerLimitNoticeWithAction() {
           {thread.map((m, i) => (
             <Message
               key={m.id}
-              aria-label={`${m.from}, ${clock(m.at)}`}
+              aria-label={m.from}
               compact={followsOn(thread, i)}
               avatar={<UserImage userHandle={m.from} />}
               name={m.from}
@@ -207,11 +220,12 @@ export default function ComposerLimitNoticeWithAction() {
         <Composer
           id="composer-limit-action-message"
           aria-label="Message"
-          placeholder="Message the team"
+          // After 'Not Now' the placeholder says when agent replies start again.
+          placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'}
           value={text}
           onChange={setText}
           onSubmit={send}
-          // A standing condition: no close button, and it stays until the person chooses.
+          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
           // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.
           above={
             showNotice ? (
@@ -231,8 +245,8 @@ export default function ComposerLimitNoticeWithAction() {
             ) : undefined
           }
           tools={
-            <Tooltip title="Mention the Agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the Agent" aria-pressed={false} />
+            <Tooltip title="Mention the agent">
+              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} />
             </Tooltip>
           }
         />

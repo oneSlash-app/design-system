@@ -30,14 +30,13 @@ var firstThread = [
     { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'Who writes the launch email?' },
 ];
 var FIVE_MINUTES = 5 * 60 * 1000;
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows, i) {
     var prev = rows[i - 1];
-    return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at) {
-    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
+    return (!!prev &&
+        prev.from === rows[i].from &&
+        rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+        rows[i].at.toDateString() === prev.at.toDateString());
 }
 export default function ComposerLimitNoticeWithAction() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
@@ -55,12 +54,14 @@ export default function ComposerLimitNoticeWithAction() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={"".concat(m.from, ", ").concat(clock(m.at))} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.from} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>); })}
         </Stack>
-        <Composer id="composer-limit-action-message" aria-label="Message" placeholder="Message the team" value={text} onChange={setText} onSubmit={send} 
-    // A standing condition: no close button, and it stays until the person chooses.
+        <Composer id="composer-limit-action-message" aria-label="Message" 
+    // After 'Not Now' the placeholder says when agent replies start again.
+    placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'} value={text} onChange={setText} onSubmit={send} 
+    // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
     // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.
     above={showNotice ? (<Stack gap="small">
                 <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all 50 AI agent responses this month." secondMessage="They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."/>
@@ -68,8 +69,8 @@ export default function ComposerLimitNoticeWithAction() {
                   <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setShowNotice(false); }}/>
                   <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return router.push('/settings/billing?plan=pro'); }}/>
                 </Cluster>
-              </Stack>) : undefined} tools={<Tooltip title="Mention the Agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the Agent" aria-pressed={false}/>
+              </Stack>) : undefined} tools={<Tooltip title="Mention the agent">
+              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false}/>
             </Tooltip>}/>
       </Stack>
     </Center>);

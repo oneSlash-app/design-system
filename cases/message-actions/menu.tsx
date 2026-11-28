@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
@@ -29,11 +29,6 @@ const firstThread: Row[] = [
   { id: 'm3', from: me, at: new Date('2025-01-15T11:44:00Z'), text: 'Thanks. I will add the alt text today.' },
 ];
 
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-}
-
 export default function MessageActionsMenu() {
   const [thread, setThread] = useState(firstThread);
   // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.
@@ -50,9 +45,12 @@ export default function MessageActionsMenu() {
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
   const field = useRef<HTMLTextAreaElement>(null);
+  // The clipboard answers later; by then the example may be gone.
+  const mounted = useRef(true);
 
   // On unmount it stops the timers and closes every toast it opened.
   useEffect(() => () => {
+    mounted.current = false;
     clearTimeout(timer.current);
     toastIds.current.forEach((id) => dismissToast(id));
     toastIds.current = [];
@@ -77,6 +75,7 @@ export default function MessageActionsMenu() {
   // The menu closes when an item is chosen, so a copy shows a toast rather than a check.
   function copy(m: Row) {
     navigator.clipboard?.writeText(m.text).then(() => {
+      if (!mounted.current) return;
       toastIds.current.push(toast({ type: 'success', message: 'Message copied.' }));
     }, () => {});
   }
@@ -101,10 +100,9 @@ export default function MessageActionsMenu() {
     setMenuOpen(true);
   }
 
-  // Escape, a click outside and every item close the menu. Focus goes back to More.
+  // Escape, a click outside and every item close the menu. Popover's returnFocus gives focus back to More.
   function closeMenu() {
     setMenuOpen(false);
-    menuAnchor?.focus();
   }
 
   function choose(action: (m: Row) => void) {
@@ -113,11 +111,6 @@ export default function MessageActionsMenu() {
     closeMenu();
     action(m);
   }
-
-  // When the menu opens, focus its first item, so a keyboard can reach it.
-  const focusFirstItem = useCallback((menu: HTMLDivElement | null) => {
-    menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
-  }, []);
 
   function startEditing(m: Row) {
     setDraft(m.text);
@@ -179,7 +172,7 @@ export default function MessageActionsMenu() {
             return (
               <Message
                 key={m.id}
-                aria-label={`${m.from}${m.agent ? ', agent' : ''}, ${clock(m.at)}${m.edited ? ', edited' : ''}`}
+                aria-label={m.agent ? `${m.from}, agent` : m.from}
                 avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}
                 name={m.from}
                 meta={
@@ -190,8 +183,10 @@ export default function MessageActionsMenu() {
                     {m.edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
                   </>
                 }
-                footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" /> : undefined}
+                footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction, you reacted" /> : undefined}
                 // One More button. Shown while the pointer is on the row or focus is in it, and always on a touch screen.
+                // It stays on screen while its menu is open, though the pointer and focus are in the menu.
+                actionsVisible={menuOpen && menuRow?.id === m.id}
                 actions={
                   editing ? undefined : (
                     <Tooltip title="More">
@@ -200,7 +195,7 @@ export default function MessageActionsMenu() {
                         state={menuOpen && menuRow?.id === m.id ? 'selected' : 'enabled'}
                         size="small"
                         iconName="Ellipsis"
-                        ariaLabel="More"
+                        ariaLabel={`More actions for message from ${m.from}`}
                         aria-haspopup="menu"
                         aria-expanded={menuOpen && menuRow?.id === m.id}
                         onClick={(e: { currentTarget: HTMLElement }) => openMenu(m, e.currentTarget)}
@@ -213,7 +208,7 @@ export default function MessageActionsMenu() {
                   // Edit works as the case 'Message edit' says.
                   <Composer
                     ref={field}
-                    id="message-actions-edit"
+                    id="message-actions-menu-edit"
                     aria-label="Edit message"
                     value={draft}
                     onChange={setDraft}
@@ -242,14 +237,15 @@ export default function MessageActionsMenu() {
           })}
         </Stack>
       </Stack>
-      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu}>
-        <Menu ref={focusFirstItem} width={200}>
+      {/* A navigable Menu focuses its first item and takes the arrow keys, Home, End and letters. */}
+      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu} returnFocus>
+        <Menu navigable aria-label="Message actions" width={200}>
           <MenuItem size="small" iconName="SmilePlus" label="React" onClick={() => choose((m) => react(m.id))} />
           <MenuItem size="small" iconName="Copy" label="Copy" onClick={() => choose(copy)} />
           {menuRow?.from === me && <MenuItem size="small" iconName="Pencil" label="Edit" onClick={() => choose(startEditing)} />}
           <MenuItem size="small" iconName="ClipboardPlus" label="Create Task" onClick={() => choose(createTask)} />
           {menuRow?.from !== me && <MenuItem size="small" iconName="Flag" label="Report" onClick={() => choose(report)} />}
-          {menuRow?.from === me && <MenuItem size="small" iconName="Trash2" label="Delete" onClick={() => choose(openDelete)} />}
+          {menuRow?.from === me && <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(openDelete)} />}
         </Menu>
       </Popover>
       <Modal

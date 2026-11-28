@@ -20,6 +20,8 @@ module.exports = {
     "Pass `canSubmit` so an empty or unchanged text cannot be saved, and keep 'Save' `state=\"disabled\"` until then.",
     "Show 'Save' as `loading` while the request runs, keep its label, and disable the field and 'Cancel'.",
     "Show the new text in the row once it is saved, with '(edited)' after the time.",
+    "Show '(edited)' on a compact row, which has no time line, as a caption in the row's `footer`.",
+    "Move focus to the row's Edit or More button after Save or Cancel, since the field that had it is gone.",
     'Offer Edit only on the person\'s own messages.',
   ],
   dont: [

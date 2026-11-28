@@ -8,12 +8,12 @@ A thread shows messages from people, and sometimes from an agent.
 
 - Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.
 - Mark an agent's row as the rule 'An agent says what it is' says: an icon avatar, its name, an 'Agent' `Tag` and the model line beside the time.
-- Give an agent's avatar `UserImage` with `icon`: the product's mark on its own agent, a plain `Bot` on an agent from outside.
+- Give an agent's avatar `UserImage` with `icon`: the product's own agent shows the product's mark, and an agent from outside shows a plain `Bot` icon.
 - Write the model line in small secondary text, such as `<Paragraph size="caption" tone="secondary">`, when the product knows the model.
 - Show the time with `<TimeStamp dateFormat="absolute" data="time">`. The date line says the day.
-- Make a row `compact` when the row above is from the same sender and less than 5 minutes older.
-- Put a date line between days, a `Line` with a `label`: 'Today', 'Yesterday', then the weekday and the date.
-- Pass an `aria-label` with the sender and the time on every row, compact ones too.
+- Make a row `compact` when the row above is from the same sender, less than 5 minutes older and on the same day.
+- Put a date line between days, a `Line` with a `label` that reads 'Today', 'Yesterday', or the full date with the year: 'Monday, January 13, 2025'.
+- Pass an `aria-label` that names the sender on every row, compact ones too: 'Dana Lee', or 'Acme Agent, agent'. The time is in the row.
 - Give the list that holds the rows `role="log"`, so a screen reader reads new messages as they arrive.
 - Write an agent's text as plain sentences in `Paragraph`.
 
@@ -21,12 +21,12 @@ A thread shows messages from people, and sometimes from an agent.
 
 - Do not show a photo or an initial for an agent.
 - Do not group rows from two senders, or rows from two days. The first row after a date line shows its header.
-- Do not leave the `aria-label` off a compact row. It shows no name or time.
+- Do not leave the `aria-label` off a compact row. It shows no name.
 - Do not put the agent's model in its name. It goes on the model line.
 
 ## Option: People and an agent
 
-Use when: A thread where people and an agent both write.
+Use when: A thread with gaps between messages: every row shows who and when.
 
 Uses: `Center`, `Heading`, `Message`, `Paragraph`, `Stack`, `Tag`, `TimeStamp`, `UserImage`
 
@@ -49,11 +49,6 @@ const thread: Row[] = [
   { id: 'm3', from: 'Ben Carter', at: new Date('2025-01-15T11:44:00Z'), text: 'I can take the press kit.' },
 ];
 
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-}
-
 export default function MessageRowPersonAndAgent() {
   return (
     <Center width="page">
@@ -64,9 +59,11 @@ export default function MessageRowPersonAndAgent() {
           {thread.map((m) =>
             m.agent ? (
               // An agent's row: an icon avatar, its name, an 'Agent' tag, the time and the model line.
+              // The product's own agent shows the product's mark; an agent from outside shows a plain bot icon.
+              // Acme has no mark here, so Acme Agent uses Bot.
               <Message
                 key={m.id}
-                aria-label={`${m.from}, agent, ${clock(m.at)}`}
+                aria-label={`${m.from}, agent`}
                 avatar={<UserImage userHandle={m.from} icon={Bot} />}
                 name={m.from}
                 meta={
@@ -83,7 +80,7 @@ export default function MessageRowPersonAndAgent() {
               // A person's row: their picture or initial, their name and the time.
               <Message
                 key={m.id}
-                aria-label={`${m.from}, ${clock(m.at)}`}
+                aria-label={m.from}
                 avatar={<UserImage userHandle={m.from} />}
                 name={m.from}
                 meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
@@ -101,7 +98,7 @@ export default function MessageRowPersonAndAgent() {
 
 ## Option: Grouped rows
 
-Use when: Several messages in a row come from one sender.
+Use when: A busy thread: follow-on rows from one sender drop the avatar and the name.
 
 Uses: `Center`, `Heading`, `Line`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `UserImage`
 
@@ -117,10 +114,10 @@ import { Center, Stack } from 'oneslash-design-system/components/layout';
 
 type Row = { id: string; from: string; at: Date; text: string };
 
-// A real app labels the days 'Today', 'Yesterday', then the weekday and the date.
+// A real app labels the days 'Today', 'Yesterday', or the full date with the year.
 const days: { label: string; rows: Row[] }[] = [
   {
-    label: 'Monday, January 13',
+    label: 'Monday, January 13, 2025',
     rows: [
       { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-13T16:10:00Z'), text: 'I sent the pricing page draft to legal.' },
       { id: 'm2', from: 'Ben Carter', at: new Date('2025-01-13T16:12:00Z'), text: 'They usually answer within a day.' },
@@ -139,15 +136,15 @@ const days: { label: string; rows: Row[] }[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later, on the same day.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function MessageRowGrouped() {
@@ -163,8 +160,8 @@ export default function MessageRowGrouped() {
               {day.rows.map((m, i) => (
                 <Message
                   key={m.id}
-                  // A compact row shows no name or time, so its aria-label carries both.
-                  aria-label={`${m.from}, ${clock(m.at)}`}
+                  // A compact row shows no name, so its aria-label carries it.
+                  aria-label={m.from}
                   compact={followsOn(day.rows, i)}
                   avatar={<UserImage userHandle={m.from} />}
                   name={m.from}

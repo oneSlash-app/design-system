@@ -9,10 +9,10 @@ import { Center, Stack } from '../../components/layout';
 
 type Row = { id: string; from: string; at: Date; text: string };
 
-// A real app labels the days 'Today', 'Yesterday', then the weekday and the date.
+// A real app labels the days 'Today', 'Yesterday', or the full date with the year.
 const days: { label: string; rows: Row[] }[] = [
   {
-    label: 'Monday, January 13',
+    label: 'Monday, January 13, 2025',
     rows: [
       { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-13T16:10:00Z'), text: 'I sent the pricing page draft to legal.' },
       { id: 'm2', from: 'Ben Carter', at: new Date('2025-01-13T16:12:00Z'), text: 'They usually answer within a day.' },
@@ -31,15 +31,15 @@ const days: { label: string; rows: Row[] }[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later, on the same day.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function MessageRowGrouped() {
@@ -55,8 +55,8 @@ export default function MessageRowGrouped() {
               {day.rows.map((m, i) => (
                 <Message
                   key={m.id}
-                  // A compact row shows no name or time, so its aria-label carries both.
-                  aria-label={`${m.from}, ${clock(m.at)}`}
+                  // A compact row shows no name, so its aria-label carries it.
+                  aria-label={m.from}
                   compact={followsOn(day.rows, i)}
                   avatar={<UserImage userHandle={m.from} />}
                   name={m.from}

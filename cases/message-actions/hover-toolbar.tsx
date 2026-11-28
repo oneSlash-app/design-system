@@ -26,11 +26,6 @@ const firstThread: Row[] = [
   { id: 'm3', from: me, at: new Date('2025-01-15T11:44:00Z'), text: 'Thanks. I will add the alt text today.' },
 ];
 
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-}
-
 export default function MessageActionsHoverToolbar() {
   const [thread, setThread] = useState(firstThread);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -45,9 +40,12 @@ export default function MessageActionsHoverToolbar() {
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
   const field = useRef<HTMLTextAreaElement>(null);
+  // The clipboard answers later; by then the example may be gone.
+  const mounted = useRef(true);
 
   // On unmount it stops the timers and closes every toast it opened.
   useEffect(() => () => {
+    mounted.current = false;
     clearTimeout(copyTimer.current);
     clearTimeout(timer.current);
     toastIds.current.forEach((id) => dismissToast(id));
@@ -72,6 +70,7 @@ export default function MessageActionsHoverToolbar() {
 
   function copy(m: Row) {
     navigator.clipboard?.writeText(m.text).then(() => {
+      if (!mounted.current) return;
       setCopiedId(m.id);
       clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopiedId(null), 2000);
@@ -139,7 +138,7 @@ export default function MessageActionsHoverToolbar() {
             return (
               <Message
                 key={m.id}
-                aria-label={`${m.from}${m.agent ? ', agent' : ''}, ${clock(m.at)}${m.edited ? ', edited' : ''}`}
+                aria-label={m.agent ? `${m.from}, agent` : m.from}
                 avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}
                 name={m.from}
                 meta={
@@ -150,25 +149,25 @@ export default function MessageActionsHoverToolbar() {
                     {m.edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
                   </>
                 }
-                footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" /> : undefined}
+                footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction, you reacted" /> : undefined}
                 // Shown while the pointer is on the row or focus is in it, and always on a touch screen.
                 actions={
                   editing ? undefined : (
                     <>
                       <Tooltip title="React">
-                        <IconButton color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel="React" onClick={() => react(m.id)} />
+                        <IconButton color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel={`React to message from ${m.from}`} onClick={() => react(m.id)} />
                       </Tooltip>
                       <Tooltip title={copiedId === m.id ? 'Copied' : 'Copy'}>
-                        <IconButton color="iconOnly" state="enabled" size="small" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : 'Copy'} onClick={() => copy(m)} />
+                        <IconButton color="iconOnly" state="enabled" size="small" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : `Copy message from ${m.from}`} onClick={() => copy(m)} />
                       </Tooltip>
                       {own && (
                         <Tooltip title="Edit">
-                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit" onClick={() => startEditing(m)} />
+                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={() => startEditing(m)} />
                         </Tooltip>
                       )}
                       {own && (
                         <Tooltip title="Delete">
-                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete" onClick={() => openDelete(m)} />
+                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete your message" onClick={() => openDelete(m)} />
                         </Tooltip>
                       )}
                     </>
@@ -179,7 +178,7 @@ export default function MessageActionsHoverToolbar() {
                   // Edit works as the case 'Message edit' says.
                   <Composer
                     ref={field}
-                    id="message-actions-edit"
+                    id="message-actions-hover-edit"
                     aria-label="Edit message"
                     value={draft}
                     onChange={setDraft}

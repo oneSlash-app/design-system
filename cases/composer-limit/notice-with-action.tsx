@@ -28,15 +28,15 @@ const firstThread: Row[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function ComposerLimitNoticeWithAction() {
@@ -61,7 +61,7 @@ export default function ComposerLimitNoticeWithAction() {
           {thread.map((m, i) => (
             <Message
               key={m.id}
-              aria-label={`${m.from}, ${clock(m.at)}`}
+              aria-label={m.from}
               compact={followsOn(thread, i)}
               avatar={<UserImage userHandle={m.from} />}
               name={m.from}
@@ -74,11 +74,12 @@ export default function ComposerLimitNoticeWithAction() {
         <Composer
           id="composer-limit-action-message"
           aria-label="Message"
-          placeholder="Message the team"
+          // After 'Not Now' the placeholder says when agent replies start again.
+          placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'}
           value={text}
           onChange={setText}
           onSubmit={send}
-          // A standing condition: no close button, and it stays until the person chooses.
+          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
           // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.
           above={
             showNotice ? (
@@ -98,8 +99,8 @@ export default function ComposerLimitNoticeWithAction() {
             ) : undefined
           }
           tools={
-            <Tooltip title="Mention the Agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the Agent" aria-pressed={false} />
+            <Tooltip title="Mention the agent">
+              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} />
             </Tooltip>
           }
         />

@@ -32,6 +32,7 @@ import FileChip from '../../components/fileChip';
 import Button from '../../components/button';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
+import StepList from '../../components/stepList';
 import { Center, Stack } from '../../components/layout';
 // A real app reads this from the session.
 var me = 'Dana Lee';
@@ -42,14 +43,13 @@ var firstThread = [
     { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
 ];
 var FIVE_MINUTES = 5 * 60 * 1000;
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows, i) {
     var prev = rows[i - 1];
-    return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at) {
-    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
+    return (!!prev &&
+        prev.from === rows[i].from &&
+        rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+        rows[i].at.toDateString() === prev.at.toDateString());
 }
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
@@ -66,10 +66,20 @@ export default function MessageComposerWithTools() {
     var _c = useState(null), file = _c[0], setFile = _c[1];
     var _d = useState(false), mentionAgent = _d[0], setMentionAgent = _d[1];
     var _e = useState(null), runStarted = _e[0], setRunStarted = _e[1];
+    var _f = useState(0), seconds = _f[0], setSeconds = _f[1];
     var run = useRef();
+    var tick = useRef();
     var field = useRef(null);
-    // On unmount it stops the agent's run.
-    useEffect(function () { return function () { return clearTimeout(run.current); }; }, []);
+    // On unmount it stops the agent's run and its clock.
+    useEffect(function () { return function () {
+        clearTimeout(run.current);
+        clearInterval(tick.current);
+    }; }, []);
+    function endRun() {
+        clearTimeout(run.current);
+        clearInterval(tick.current);
+        setRunStarted(null);
+    }
     function addRow(row) {
         setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [__assign(__assign({}, row), { id: "m".concat(rows.length + 1) })], false); });
     }
@@ -88,19 +98,21 @@ export default function MessageComposerWithTools() {
         addRow({ from: me, at: new Date(), text: text.trim(), file: file !== null && file !== void 0 ? file : undefined });
         setText('');
         setFile(null);
-        if (!mentionAgent)
+        // One run at a time: a real app queues a second call to the agent.
+        if (!mentionAgent || runStarted)
             return;
         setRunStarted(new Date());
+        setSeconds(0);
+        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
         // Stands in for the agent's run.
         run.current = setTimeout(function () {
-            setRunStarted(null);
+            endRun();
             addRow({ from: agentName, agent: true, at: new Date(), text: 'The email reads well. The pricing link in the second paragraph points to last year\'s page.' });
         }, 3000);
     }
     // The run ends here, so the note that it stopped is true when it shows.
     function stop() {
-        clearTimeout(run.current);
-        setRunStarted(null);
+        endRun();
         addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped.' });
     }
     return (<Center width="page">
@@ -108,26 +120,33 @@ export default function MessageComposerWithTools() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={"".concat(m.from).concat(m.agent ? ', agent' : '', ", ").concat(clock(m.at))} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size}/> : undefined}>
+          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size}/> : undefined}>
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
             </Message>); })}
           {runStarted && (
-        // While the agent works, its row shows where the reply will appear, with a Stop button.
-        <Message aria-label={"".concat(agentName, ", agent, working")} avatar={<UserImage userHandle={agentName} icon={Bot}/>} name={agentName} meta={agentMeta(runStarted)} footer={<Button size="small" type="secondary" state="enabled" label="Stop" onClickButton={stop}/>}>
-              <Paragraph tone="secondary" measure="none">Reading the email</Paragraph>
+        // While the agent works, its row shows where the reply will appear: the seconds so far,
+        // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
+        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot}/>} name={agentName} meta={<>
+                  {agentMeta(runStarted)}
+                  <Paragraph size="caption" tone="secondary" measure="none">{"".concat(seconds, "s")}</Paragraph>
+                </>} footer={<Button size="small" type="secondary" state="enabled" label="Stop" onClickButton={stop}/>}>
+              <StepList aria-label="Acme Agent's steps" steps={[
+                { label: 'Read the thread', status: 'done' },
+                { label: 'Checking the links in the email', status: 'running' },
+            ]}/>
             </Message>)}
         </Stack>
         {/* On a touch screen, pass submitOnEnter={false} so Return adds a line. */}
         <Composer ref={field} id="message-composer-tools-message" aria-label="Message" 
     // The placeholder says who will read the message.
     placeholder={mentionAgent ? "Message ".concat(agentName) : 'Message the team'} value={text} onChange={setText} onSubmit={send} canSubmit={text.trim() !== '' || file !== null} 
-    // While the agent works, send becomes Stop and Enter does not send.
-    sending={runStarted !== null} onStop={runStarted ? stop : undefined} above={file ? <FileChip name={file.name} kind={file.kind} meta={file.size} onRemove={removeFile}/> : undefined} tools={<>
-              <Tooltip title="Attach Files">
-                <IconButton color="iconOnly" state="enabled" size="small" iconName="Paperclip" ariaLabel="Attach Files" onClick={attach}/>
+    // The Composer keeps Send while the agent works, so a message to people still goes. Stop is on the agent's row.
+    above={file ? <FileChip name={file.name} kind={file.kind} meta={file.size} onRemove={removeFile}/> : undefined} tools={<>
+              <Tooltip title="Attach files">
+                <IconButton color="iconOnly" state="enabled" size="small" iconName="Paperclip" ariaLabel="Attach files" onClick={attach}/>
               </Tooltip>
-              <Tooltip title="Mention the Agent">
-                <IconButton color="iconOnly" state={mentionAgent ? 'selected' : 'enabled'} size="small" icon={Bot} ariaLabel="Mention the Agent" aria-pressed={mentionAgent} onClick={function () { return setMentionAgent(function (on) { return !on; }); }}/>
+              <Tooltip title="Mention the agent">
+                <IconButton color="iconOnly" state={mentionAgent ? 'selected' : 'enabled'} size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={mentionAgent} onClick={function () { return setMentionAgent(function (on) { return !on; }); }}/>
               </Tooltip>
             </>}/>
       </Stack>

@@ -12,7 +12,10 @@ A person writes a message at the bottom of a thread.
 - Add the sent message to the thread at once, and set the Composer's `value` to an empty string.
 - Put the tools in `tools`: an attach `IconButton`, and a toggle that calls the agent, `state="selected"` and `aria-pressed` while it is on.
 - Pass `canSubmit` when a file alone can be sent.
-- Pass `onStop` while the agent works, so send becomes Stop, and show the agent's progress in the thread, as the rule 'An agent shows its progress' says.
+- Put Stop on the agent's progress row, as the rule 'An agent shows its progress' says. The Composer keeps Send, so a message to people still goes.
+- In a conversation with the agent only, pass `onStop` so Send becomes Stop.
+- Show the agent's name, its 'Agent' `Tag`, the model line, the seconds so far and a `StepList` on the progress row. The case 'Agent at work' has the full pattern.
+- Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.
 - Keep the draft when the person leaves the thread, and show it again when they come back.
 
 ## Don't
@@ -20,7 +23,8 @@ A person writes a message at the bottom of a thread.
 - Do not clear the field before the message is in the thread.
 - Do not write a placeholder that does not say who reads the message, such as 'Type here'.
 - Do not send on Return on a touch screen.
-- Do not hide Stop while the agent works.
+- Do not hide the Stop on the agent's row while the agent works.
+- Do not turn Send into Stop in a thread that people also write in.
 
 ## Option: Plain composer
 
@@ -51,15 +55,15 @@ const firstThread: Row[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function MessageComposerPlain() {
@@ -83,7 +87,7 @@ export default function MessageComposerPlain() {
           {thread.map((m, i) => (
             <Message
               key={m.id}
-              aria-label={`${m.from}, ${clock(m.at)}`}
+              aria-label={m.from}
               compact={followsOn(thread, i)}
               avatar={<UserImage userHandle={m.from} />}
               name={m.from}
@@ -112,7 +116,7 @@ export default function MessageComposerPlain() {
 
 Use when: The person can attach files and call the agent.
 
-Uses: `Button`, `Center`, `Composer`, `FileChip`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Stack`, `Tag`, `TimeStamp`, `Tooltip`, `UserImage`
+Uses: `Button`, `Center`, `Composer`, `FileChip`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Stack`, `StepList`, `Tag`, `TimeStamp`, `Tooltip`, `UserImage`
 
 ```tsx
 'use client';
@@ -129,6 +133,7 @@ import FileChip from 'oneslash-design-system/components/fileChip';
 import Button from 'oneslash-design-system/components/button';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import Tooltip from 'oneslash-design-system/components/tooltip';
+import StepList from 'oneslash-design-system/components/stepList';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads this from the session.
@@ -147,15 +152,15 @@ const firstThread: Row[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 // The agent's marks, as the rule 'An agent says what it is' says.
@@ -176,11 +181,22 @@ export default function MessageComposerWithTools() {
   const [file, setFile] = useState<Attachment | null>(null);
   const [mentionAgent, setMentionAgent] = useState(false);
   const [runStarted, setRunStarted] = useState<Date | null>(null);
+  const [seconds, setSeconds] = useState(0);
   const run = useRef<ReturnType<typeof setTimeout>>();
+  const tick = useRef<ReturnType<typeof setInterval>>();
   const field = useRef<HTMLTextAreaElement>(null);
 
-  // On unmount it stops the agent's run.
-  useEffect(() => () => clearTimeout(run.current), []);
+  // On unmount it stops the agent's run and its clock.
+  useEffect(() => () => {
+    clearTimeout(run.current);
+    clearInterval(tick.current);
+  }, []);
+
+  function endRun() {
+    clearTimeout(run.current);
+    clearInterval(tick.current);
+    setRunStarted(null);
+  }
 
   function addRow(row: Omit<Row, 'id'>) {
     setThread((rows) => [...rows, { ...row, id: `m${rows.length + 1}` }]);
@@ -202,19 +218,21 @@ export default function MessageComposerWithTools() {
     addRow({ from: me, at: new Date(), text: text.trim(), file: file ?? undefined });
     setText('');
     setFile(null);
-    if (!mentionAgent) return;
+    // One run at a time: a real app queues a second call to the agent.
+    if (!mentionAgent || runStarted) return;
     setRunStarted(new Date());
+    setSeconds(0);
+    tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
     // Stands in for the agent's run.
     run.current = setTimeout(() => {
-      setRunStarted(null);
+      endRun();
       addRow({ from: agentName, agent: true, at: new Date(), text: 'The email reads well. The pricing link in the second paragraph points to last year\'s page.' });
     }, 3000);
   }
 
   // The run ends here, so the note that it stopped is true when it shows.
   function stop() {
-    clearTimeout(run.current);
-    setRunStarted(null);
+    endRun();
     addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped.' });
   }
 
@@ -227,7 +245,7 @@ export default function MessageComposerWithTools() {
           {thread.map((m, i) => (
             <Message
               key={m.id}
-              aria-label={`${m.from}${m.agent ? ', agent' : ''}, ${clock(m.at)}`}
+              aria-label={m.agent ? `${m.from}, agent` : m.from}
               compact={followsOn(thread, i)}
               avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}
               name={m.from}
@@ -238,15 +256,27 @@ export default function MessageComposerWithTools() {
             </Message>
           ))}
           {runStarted && (
-            // While the agent works, its row shows where the reply will appear, with a Stop button.
+            // While the agent works, its row shows where the reply will appear: the seconds so far,
+            // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
             <Message
-              aria-label={`${agentName}, agent, working`}
+              aria-label={`${agentName}, agent`}
               avatar={<UserImage userHandle={agentName} icon={Bot} />}
               name={agentName}
-              meta={agentMeta(runStarted)}
+              meta={
+                <>
+                  {agentMeta(runStarted)}
+                  <Paragraph size="caption" tone="secondary" measure="none">{`${seconds}s`}</Paragraph>
+                </>
+              }
               footer={<Button size="small" type="secondary" state="enabled" label="Stop" onClickButton={stop} />}
             >
-              <Paragraph tone="secondary" measure="none">Reading the email</Paragraph>
+              <StepList
+                aria-label="Acme Agent's steps"
+                steps={[
+                  { label: 'Read the thread', status: 'done' },
+                  { label: 'Checking the links in the email', status: 'running' },
+                ]}
+              />
             </Message>
           )}
         </Stack>
@@ -261,22 +291,20 @@ export default function MessageComposerWithTools() {
           onChange={setText}
           onSubmit={send}
           canSubmit={text.trim() !== '' || file !== null}
-          // While the agent works, send becomes Stop and Enter does not send.
-          sending={runStarted !== null}
-          onStop={runStarted ? stop : undefined}
+          // The Composer keeps Send while the agent works, so a message to people still goes. Stop is on the agent's row.
           above={file ? <FileChip name={file.name} kind={file.kind} meta={file.size} onRemove={removeFile} /> : undefined}
           tools={
             <>
-              <Tooltip title="Attach Files">
-                <IconButton color="iconOnly" state="enabled" size="small" iconName="Paperclip" ariaLabel="Attach Files" onClick={attach} />
+              <Tooltip title="Attach files">
+                <IconButton color="iconOnly" state="enabled" size="small" iconName="Paperclip" ariaLabel="Attach files" onClick={attach} />
               </Tooltip>
-              <Tooltip title="Mention the Agent">
+              <Tooltip title="Mention the agent">
                 <IconButton
                   color="iconOnly"
                   state={mentionAgent ? 'selected' : 'enabled'}
                   size="small"
                   icon={Bot}
-                  ariaLabel="Mention the Agent"
+                  ariaLabel="Mention the agent"
                   aria-pressed={mentionAgent}
                   onClick={() => setMentionAgent((on) => !on)}
                 />

@@ -16,11 +16,6 @@ const thread: Row[] = [
   { id: 'm3', from: 'Ben Carter', at: new Date('2025-01-15T11:44:00Z'), text: 'I can take the press kit.' },
 ];
 
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-}
-
 export default function MessageRowPersonAndAgent() {
   return (
     <Center width="page">
@@ -31,9 +26,11 @@ export default function MessageRowPersonAndAgent() {
           {thread.map((m) =>
             m.agent ? (
               // An agent's row: an icon avatar, its name, an 'Agent' tag, the time and the model line.
+              // The product's own agent shows the product's mark; an agent from outside shows a plain bot icon.
+              // Acme has no mark here, so Acme Agent uses Bot.
               <Message
                 key={m.id}
-                aria-label={`${m.from}, agent, ${clock(m.at)}`}
+                aria-label={`${m.from}, agent`}
                 avatar={<UserImage userHandle={m.from} icon={Bot} />}
                 name={m.from}
                 meta={
@@ -50,7 +47,7 @@ export default function MessageRowPersonAndAgent() {
               // A person's row: their picture or initial, their name and the time.
               <Message
                 key={m.id}
-                aria-label={`${m.from}, ${clock(m.at)}`}
+                aria-label={m.from}
                 avatar={<UserImage userHandle={m.from} />}
                 name={m.from}
                 meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}

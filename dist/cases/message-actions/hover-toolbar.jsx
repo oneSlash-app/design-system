@@ -32,10 +32,6 @@ var firstThread = [
     { id: 'm2', from: 'Acme Agent', agent: true, at: new Date('2025-01-15T11:41:00Z'), text: 'I checked the press kit. Two images have no alt text.' },
     { id: 'm3', from: me, at: new Date('2025-01-15T11:44:00Z'), text: 'Thanks. I will add the alt text today.' },
 ];
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at) {
-    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
-}
 export default function MessageActionsHoverToolbar() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
     var _b = useState(null), copiedId = _b[0], setCopiedId = _b[1];
@@ -50,8 +46,11 @@ export default function MessageActionsHoverToolbar() {
     var timer = useRef();
     var toastIds = useRef([]);
     var field = useRef(null);
+    // The clipboard answers later; by then the example may be gone.
+    var mounted = useRef(true);
     // On unmount it stops the timers and closes every toast it opened.
     useEffect(function () { return function () {
+        mounted.current = false;
         clearTimeout(copyTimer.current);
         clearTimeout(timer.current);
         toastIds.current.forEach(function (id) { return dismissToast(id); });
@@ -74,6 +73,8 @@ export default function MessageActionsHoverToolbar() {
     function copy(m) {
         var _a;
         (_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText(m.text).then(function () {
+            if (!mounted.current)
+                return;
             setCopiedId(m.id);
             clearTimeout(copyTimer.current);
             copyTimer.current = setTimeout(function () { return setCopiedId(null); }, 2000);
@@ -134,30 +135,30 @@ export default function MessageActionsHoverToolbar() {
           {thread.map(function (m) {
             var own = m.from === me;
             var editing = m.id === editingId;
-            return (<Message key={m.id} aria-label={"".concat(m.from).concat(m.agent ? ', agent' : '', ", ").concat(clock(m.at)).concat(m.edited ? ', edited' : '')} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={<>
+            return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={<>
                     {m.agent && <Tag variant="contained" size="small" label="Agent"/>}
                     <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>
                     {m.agent && <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>}
                     {m.edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
-                  </>} footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1"/> : undefined} 
+                  </>} footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction, you reacted"/> : undefined} 
             // Shown while the pointer is on the row or focus is in it, and always on a touch screen.
             actions={editing ? undefined : (<>
                       <Tooltip title="React">
-                        <IconButton color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel="React" onClick={function () { return react(m.id); }}/>
+                        <IconButton color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel={"React to message from ".concat(m.from)} onClick={function () { return react(m.id); }}/>
                       </Tooltip>
                       <Tooltip title={copiedId === m.id ? 'Copied' : 'Copy'}>
-                        <IconButton color="iconOnly" state="enabled" size="small" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : 'Copy'} onClick={function () { return copy(m); }}/>
+                        <IconButton color="iconOnly" state="enabled" size="small" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : "Copy message from ".concat(m.from)} onClick={function () { return copy(m); }}/>
                       </Tooltip>
                       {own && (<Tooltip title="Edit">
-                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit" onClick={function () { return startEditing(m); }}/>
+                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={function () { return startEditing(m); }}/>
                         </Tooltip>)}
                       {own && (<Tooltip title="Delete">
-                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete" onClick={function () { return openDelete(m); }}/>
+                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete your message" onClick={function () { return openDelete(m); }}/>
                         </Tooltip>)}
                     </>)}>
                 {editing ? (
                 // Edit works as the case 'Message edit' says.
-                <Composer ref={field} id="message-actions-edit" aria-label="Edit message" value={draft} onChange={setDraft} onSubmit={save} canSubmit={canSave} disabled={saving} onKeyDown={function (e) {
+                <Composer ref={field} id="message-actions-hover-edit" aria-label="Edit message" value={draft} onChange={setDraft} onSubmit={save} canSubmit={canSave} disabled={saving} onKeyDown={function (e) {
                         if (e.key === 'Escape') {
                             e.preventDefault();
                             e.stopPropagation();

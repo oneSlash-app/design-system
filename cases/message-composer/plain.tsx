@@ -20,15 +20,15 @@ const firstThread: Row[] = [
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows: Row[], i: number) {
   const prev = rows[i - 1];
-  return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at: Date) {
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return (
+    !!prev &&
+    prev.from === rows[i].from &&
+    rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+    rows[i].at.toDateString() === prev.at.toDateString()
+  );
 }
 
 export default function MessageComposerPlain() {
@@ -52,7 +52,7 @@ export default function MessageComposerPlain() {
           {thread.map((m, i) => (
             <Message
               key={m.id}
-              aria-label={`${m.from}, ${clock(m.at)}`}
+              aria-label={m.from}
               compact={followsOn(thread, i)}
               avatar={<UserImage userHandle={m.from} />}
               name={m.from}

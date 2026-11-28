@@ -10,7 +10,7 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
@@ -35,10 +35,6 @@ var firstThread = [
     { id: 'm2', from: 'Acme Agent', agent: true, at: new Date('2025-01-15T11:41:00Z'), text: 'I checked the press kit. Two images have no alt text.' },
     { id: 'm3', from: me, at: new Date('2025-01-15T11:44:00Z'), text: 'Thanks. I will add the alt text today.' },
 ];
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at) {
-    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
-}
 export default function MessageActionsMenu() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
     // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.
@@ -55,8 +51,11 @@ export default function MessageActionsMenu() {
     var timer = useRef();
     var toastIds = useRef([]);
     var field = useRef(null);
+    // The clipboard answers later; by then the example may be gone.
+    var mounted = useRef(true);
     // On unmount it stops the timers and closes every toast it opened.
     useEffect(function () { return function () {
+        mounted.current = false;
         clearTimeout(timer.current);
         toastIds.current.forEach(function (id) { return dismissToast(id); });
         toastIds.current = [];
@@ -79,6 +78,8 @@ export default function MessageActionsMenu() {
     function copy(m) {
         var _a;
         (_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText(m.text).then(function () {
+            if (!mounted.current)
+                return;
             toastIds.current.push(toast({ type: 'success', message: 'Message copied.' }));
         }, function () { });
     }
@@ -99,10 +100,9 @@ export default function MessageActionsMenu() {
         setMenuAnchor(anchor);
         setMenuOpen(true);
     }
-    // Escape, a click outside and every item close the menu. Focus goes back to More.
+    // Escape, a click outside and every item close the menu. Popover's returnFocus gives focus back to More.
     function closeMenu() {
         setMenuOpen(false);
-        menuAnchor === null || menuAnchor === void 0 ? void 0 : menuAnchor.focus();
     }
     function choose(action) {
         if (!menuRow)
@@ -111,11 +111,6 @@ export default function MessageActionsMenu() {
         closeMenu();
         action(m);
     }
-    // When the menu opens, focus its first item, so a keyboard can reach it.
-    var focusFirstItem = useCallback(function (menu) {
-        var _a;
-        (_a = menu === null || menu === void 0 ? void 0 : menu.querySelector('[role="menuitem"]')) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true });
-    }, []);
     function startEditing(m) {
         setDraft(m.text);
         setEditingId(m.id);
@@ -170,19 +165,20 @@ export default function MessageActionsMenu() {
         <Stack gap="small">
           {thread.map(function (m) {
             var editing = m.id === editingId;
-            return (<Message key={m.id} aria-label={"".concat(m.from).concat(m.agent ? ', agent' : '', ", ").concat(clock(m.at)).concat(m.edited ? ', edited' : '')} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={<>
+            return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={<>
                     {m.agent && <Tag variant="contained" size="small" label="Agent"/>}
                     <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>
                     {m.agent && <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>}
                     {m.edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
-                  </>} footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1"/> : undefined} 
+                  </>} footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction, you reacted"/> : undefined} 
             // One More button. Shown while the pointer is on the row or focus is in it, and always on a touch screen.
-            actions={editing ? undefined : (<Tooltip title="More">
-                      <IconButton color="iconOnly" state={menuOpen && (menuRow === null || menuRow === void 0 ? void 0 : menuRow.id) === m.id ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel="More" aria-haspopup="menu" aria-expanded={menuOpen && (menuRow === null || menuRow === void 0 ? void 0 : menuRow.id) === m.id} onClick={function (e) { return openMenu(m, e.currentTarget); }}/>
+            // It stays on screen while its menu is open, though the pointer and focus are in the menu.
+            actionsVisible={menuOpen && (menuRow === null || menuRow === void 0 ? void 0 : menuRow.id) === m.id} actions={editing ? undefined : (<Tooltip title="More">
+                      <IconButton color="iconOnly" state={menuOpen && (menuRow === null || menuRow === void 0 ? void 0 : menuRow.id) === m.id ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel={"More actions for message from ".concat(m.from)} aria-haspopup="menu" aria-expanded={menuOpen && (menuRow === null || menuRow === void 0 ? void 0 : menuRow.id) === m.id} onClick={function (e) { return openMenu(m, e.currentTarget); }}/>
                     </Tooltip>)}>
                 {editing ? (
                 // Edit works as the case 'Message edit' says.
-                <Composer ref={field} id="message-actions-edit" aria-label="Edit message" value={draft} onChange={setDraft} onSubmit={save} canSubmit={canSave} disabled={saving} onKeyDown={function (e) {
+                <Composer ref={field} id="message-actions-menu-edit" aria-label="Edit message" value={draft} onChange={setDraft} onSubmit={save} canSubmit={canSave} disabled={saving} onKeyDown={function (e) {
                         if (e.key === 'Escape') {
                             e.preventDefault();
                             e.stopPropagation();
@@ -196,14 +192,15 @@ export default function MessageActionsMenu() {
         })}
         </Stack>
       </Stack>
-      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu}>
-        <Menu ref={focusFirstItem} width={200}>
+      {/* A navigable Menu focuses its first item and takes the arrow keys, Home, End and letters. */}
+      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu} returnFocus>
+        <Menu navigable aria-label="Message actions" width={200}>
           <MenuItem size="small" iconName="SmilePlus" label="React" onClick={function () { return choose(function (m) { return react(m.id); }); }}/>
           <MenuItem size="small" iconName="Copy" label="Copy" onClick={function () { return choose(copy); }}/>
           {(menuRow === null || menuRow === void 0 ? void 0 : menuRow.from) === me && <MenuItem size="small" iconName="Pencil" label="Edit" onClick={function () { return choose(startEditing); }}/>}
           <MenuItem size="small" iconName="ClipboardPlus" label="Create Task" onClick={function () { return choose(createTask); }}/>
           {(menuRow === null || menuRow === void 0 ? void 0 : menuRow.from) !== me && <MenuItem size="small" iconName="Flag" label="Report" onClick={function () { return choose(report); }}/>}
-          {(menuRow === null || menuRow === void 0 ? void 0 : menuRow.from) === me && <MenuItem size="small" iconName="Trash2" label="Delete" onClick={function () { return choose(openDelete); }}/>}
+          {(menuRow === null || menuRow === void 0 ? void 0 : menuRow.from) === me && <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={function () { return choose(openDelete); }}/>}
         </Menu>
       </Popover>
       <Modal isOpen={deleteOpen} size="small" title="Delete Message" onClose={closeDelete} actions={<>

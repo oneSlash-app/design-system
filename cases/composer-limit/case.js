@@ -21,9 +21,11 @@ module.exports = {
   ],
   do: [
     "Follow the rule 'An agent refuses clearly' word for word: \"You've used all 50 AI agent responses this month.\"",
-    'Put the notice in the Composer\'s `above` slot: `<Alert variant="inline" autoDismiss={false}>`, with no close button, since the limit stands.',
+    'Put the notice in the Composer\'s `above` slot: `<Alert variant="inline" autoDismiss={false}>`, with no close button on the Alert itself.',
     "Say when it resets and who can change it: 'Ask a workspace admin to upgrade Acme Design to Pro for more replies.'",
-    "Give a person who can lift the limit 'Not Now' as a tertiary Button, then the action as a primary Button, such as 'Upgrade to Pro'. Put them in a `Cluster` under the Alert.",
+    "Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. Put the Buttons in a `Cluster` under the Alert.",
+    "Give a person who can lift the limit the action after 'Not Now', as a primary Button, such as 'Upgrade to Pro'.",
+    "Keep the agent toggle disabled after 'Not Now', and say in the placeholder when agent replies start again.",
     'Disable the toggle that calls the agent while the limit stands.',
     'Keep the field and send working, so messages to people still go.',
   ],

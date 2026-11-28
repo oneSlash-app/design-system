@@ -23,14 +23,13 @@ var firstThread = [
     { id: 'm2', from: 'Omar Haddad', at: new Date('2025-01-15T11:42:00Z'), text: 'I will read it after lunch.' },
 ];
 var FIVE_MINUTES = 5 * 60 * 1000;
-// A follow-on row: the same sender as the row above, less than 5 minutes later.
+// A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows, i) {
     var prev = rows[i - 1];
-    return !!prev && prev.from === rows[i].from && rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES;
-}
-// The time as TimeStamp shows it, for the row's aria-label.
-function clock(at) {
-    return "".concat(String(at.getHours()).padStart(2, '0'), ":").concat(String(at.getMinutes()).padStart(2, '0'));
+    return (!!prev &&
+        prev.from === rows[i].from &&
+        rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
+        rows[i].at.toDateString() === prev.at.toDateString());
 }
 export default function MessageComposerPlain() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
@@ -47,7 +46,7 @@ export default function MessageComposerPlain() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={"".concat(m.from, ", ").concat(clock(m.at))} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.from} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>); })}
         </Stack>
