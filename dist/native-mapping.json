@@ -179,6 +179,12 @@
       "compose": "`ExposedDropdownMenuBox`"
     },
     {
+      "ods": "stepList",
+      "swiftui": "A `List` of `Label`s with an SF Symbol per status (`circle`, `checkmark.circle.fill`, `xmark.circle.fill`, `minus.circle`); `ProgressView` for the running one",
+      "compose": "A `Column` of `ListItem`s with an `Icon` per status; `CircularProgressIndicator` for the running one",
+      "note": "Give each row a status text for VoiceOver / TalkBack, not color alone."
+    },
+    {
       "ods": "surface",
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",

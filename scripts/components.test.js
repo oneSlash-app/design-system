@@ -717,3 +717,73 @@ test('Composer with onStop shows an enabled stop control named by stopLabel', ()
   assert.match(html(h(Composer, { ...composer, onStop() {}, stopLabel: 'Stop Acme Agent', sending: true })), /aria-label="Stop Acme Agent"/);
   assert.match(html(h(Composer, { ...composer, sendLabel: 'Reply' })), /aria-label="Reply"/);
 });
+
+test('StepList: each status has its mark and a screen-reader text before the label', () => {
+  const StepList = load('stepList');
+  const marks = { waiting: 'lucide-circle', running: 'animate-spin', done: 'lucide-check', failed: 'lucide-x', cancelled: 'lucide-minus' };
+  const words = { waiting: 'Waiting', running: 'Running', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' };
+  for (const status of Object.keys(marks)) {
+    const out = html(h(StepList, { steps: [{ label: 'Read file', status }] }));
+    assert.ok(out.includes(marks[status]), `${status} mark`);
+    assert.match(out, new RegExp(`<span class="sr-only">${words[status]}</span>[\\s\\S]*Read file`), status);
+  }
+});
+
+test('StepList: status defaults to waiting; only the running row is aria-current', () => {
+  const StepList = load('stepList');
+  const out = html(h(StepList, { steps: [{ label: 'A' }, { label: 'B', status: 'running' }, { label: 'C', status: 'done' }] }));
+  assert.match(out, /^<ol /);
+  assert.equal((out.match(/aria-current="step"/g) || []).length, 1);
+  assert.match(out, /<li aria-current="step"[^>]*>[\s\S]*Running[\s\S]*B/);
+  assert.ok(out.includes('Waiting'));
+});
+
+test('StepList: done label is primary text, waiting and cancelled labels are secondary, marks are colored', () => {
+  const StepList = load('stepList');
+  const li = (status) => html(h(StepList, { steps: [{ label: 'X', status }] }));
+  assert.match(li('done'), /text-success-text/);
+  assert.match(li('failed'), /text-error-text/);
+  assert.match(li('done'), /text-fg-primary[^"]*">X</);
+  assert.match(li('failed'), /text-fg-primary[^"]*">X</);
+  assert.match(li('waiting'), /text-fg-secondary[^"]*">X</);
+  assert.match(li('cancelled'), /text-fg-secondary[^"]*">X</);
+});
+
+test('StepList numbered: the index replaces the waiting mark and is hidden from assistive tech', () => {
+  const StepList = load('stepList');
+  const steps = [{ label: 'A' }, { label: 'B' }, { label: 'C', status: 'done' }];
+  const out = html(h(StepList, { steps, numbered: true }));
+  assert.match(out, /<span aria-hidden="true"[^>]*>1<\/span>/);
+  assert.match(out, /<span aria-hidden="true"[^>]*>2<\/span>/);
+  assert.doesNotMatch(out, />3<\/span>/);
+  assert.ok(!html(h(StepList, { steps })).includes('>1</span>'));
+});
+
+test('StepList: detail sits under the label; aria-label goes on the list', () => {
+  const StepList = load('stepList');
+  const out = html(h(StepList, { 'aria-label': 'Progress', steps: [{ label: 'Read file', detail: 'src/app.ts' }, { label: 'No detail' }] }));
+  assert.match(out, /^<ol aria-label="Progress"/);
+  assert.match(out, /Read file<\/span><span class="[^"]*text-fg-secondary[^"]*">src\/app\.ts</);
+  assert.equal((out.match(/src\/app\.ts/g) || []).length, 1);
+});
+
+test('StepList: zero steps render nothing', () => {
+  const StepList = load('stepList');
+  assert.equal(html(h(StepList, { steps: [] })), '');
+});
+
+test('StepList: a 200-character label is unshortened and the row aligns to the start', () => {
+  const StepList = load('stepList');
+  const label = 'x'.repeat(200);
+  const out = html(h(StepList, { steps: [{ label, status: 'done' }] }));
+  assert.ok(out.includes(label));
+  const li = out.match(/<li[^>]*class="([^"]*)"/)[1].split(' ');
+  assert.ok(li.includes('items-start'));
+  assert.ok(!out.includes('truncate'));
+  assert.match(out, /class="[^"]*break-words[^"]*">x{200}</);
+});
+
+test('StepList is not a client component: it uses no hooks', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
+  assert.doesNotMatch(first, /use client/);
+});
