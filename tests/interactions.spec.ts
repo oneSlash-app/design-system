@@ -1,0 +1,166 @@
+// Keyboard, pointer and focus checks on the built Storybook, in Chromium. Same config as stories.spec.ts.
+// Run: npm run build-storybook, then npm run test:interactions
+import { test, expect, type Page } from '@playwright/test';
+
+// Composer/Probe counts submits and stops on screen; args come from the URL (`key:!true`)
+const probe = async (page: Page, args: Record<string, boolean> = {}) => {
+  const list = Object.entries(args).map(([k, v]) => `${k}:!${v}`).join(';');
+  await page.goto(`/iframe.html?id=components-composer--probe&viewMode=story${list ? `&args=${list}` : ''}`);
+  const field = page.getByRole('textbox', { name: 'Probe' });
+  await field.waitFor();
+  return field;
+};
+const submits = (page: Page) => page.getByTestId('submits');
+
+// Dispatches composition and keydown events on the field in the order an engine sends them
+const fire = (page: Page, steps: { type: string; isComposing?: boolean; keyCode?: number }[]) =>
+  page.locator('#probe').evaluate((t, steps) => {
+    for (const s of steps) {
+      if (s.type.startsWith('composition')) t.dispatchEvent(new CompositionEvent(s.type, { bubbles: true, data: '한' }));
+      else t.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter', keyCode: s.keyCode ?? 13, isComposing: !!s.isComposing } as KeyboardEventInit));
+    }
+  }, steps);
+
+test.describe('Composer', () => {
+  test('Enter sends and adds no line', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+    await expect(field).toHaveValue('Hello');
+  });
+
+  test('Shift+Enter adds a line and does not send', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await field.press('Shift+Enter');
+    await expect(field).toHaveValue('Hello\n');
+    await expect(submits(page)).toHaveText('0');
+  });
+
+  test('Enter on whitespace does nothing', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('   ');
+    await field.press('Enter');
+    await expect(field).toHaveValue('   ');
+    await expect(submits(page)).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  test('Enter that ends an input method composition does not send, in each engine order', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('안녕');
+    // Between compositionstart and compositionend, with isComposing false and keyCode 13
+    await fire(page, [{ type: 'compositionstart' }, { type: 'keydown' }]);
+    // Chrome and Firefox: isComposing true (keyCode 229), then compositionend
+    await fire(page, [{ type: 'keydown', isComposing: true, keyCode: 229 }, { type: 'compositionend' }]);
+    // Safari: compositionend first, then Enter with isComposing false and keyCode 229
+    await fire(page, [{ type: 'compositionstart' }, { type: 'compositionend' }, { type: 'keydown', keyCode: 229 }]);
+    await expect(submits(page)).toHaveText('0');
+    // The next plain Enter sends
+    await fire(page, [{ type: 'keydown' }]);
+    await expect(submits(page)).toHaveText('1');
+  });
+
+  test("a caller's onKeyDown runs first, and its preventDefault on Enter blocks the send and the line", async ({ page }) => {
+    const field = await probe(page, { takeEnter: true });
+    await field.fill('Pick');
+    await field.press('Enter');
+    await expect(field).toHaveValue('Pick');
+    await expect(submits(page)).toHaveText('0');
+    await expect(page.getByTestId('log')).toHaveText('key:Enter');
+  });
+
+  test('submitOnEnter false: Enter adds a line, Cmd+Enter and Ctrl+Enter send', async ({ page }) => {
+    const field = await probe(page, { submitOnEnter: false });
+    await field.fill('Hello');
+    await field.press('Enter');
+    await expect(field).toHaveValue('Hello\n');
+    await expect(submits(page)).toHaveText('0');
+    await field.press('Meta+Enter');
+    await expect(submits(page)).toHaveText('1');
+    await field.press('Control+Enter');
+    await expect(submits(page)).toHaveText('2');
+    await expect(field).toHaveValue('Hello\n');
+  });
+
+  test('canSubmit true sends with empty text', async ({ page }) => {
+    const field = await probe(page, { canSubmit: true });
+    await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+  });
+
+  test('a click on send sends and gives focus back to the text area', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(submits(page)).toHaveText('1');
+    await expect(field).toBeFocused();
+  });
+
+  test('while sending the send control keeps its name', async ({ page }) => {
+    await probe(page, { sending: true });
+    await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Loading' })).toHaveCount(0);
+  });
+
+  test("a press on the box's padding or the empty part of the bottom row focuses the text area", async ({ page }) => {
+    const field = await probe(page);
+    const box = field.locator('xpath=..');
+    await box.click({ position: { x: 3, y: 3 } });
+    await expect(field).toBeFocused();
+    await field.blur();
+    const row = page.locator('#probe ~ div');
+    const r = (await row.boundingBox())!;
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+    await expect(field).toBeFocused();
+  });
+
+  test('the box shows the focus outline only while the text area has focus', async ({ page }) => {
+    const field = await probe(page, { canSubmit: true });
+    const box = field.locator('xpath=..');
+    await expect(box).not.toHaveClass(/(^|\s)outline(\s|$)/);
+    await field.focus();
+    await expect(box).toHaveClass(/(^|\s)outline(\s|$)/);
+    await page.getByRole('button', { name: 'Send' }).focus();
+    await expect(box).not.toHaveClass(/(^|\s)outline(\s|$)/);
+  });
+
+  test('Stop is enabled while disabled', async ({ page }) => {
+    const field = await probe(page, { disabled: true, stop: true });
+    await expect(field).toBeDisabled();
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toBeEnabled();
+    await stop.click();
+    await expect(page.getByTestId('stops')).toHaveText('1');
+  });
+
+  test('actions replace the send control; Enter still sends', async ({ page }) => {
+    const field = await probe(page, { withActions: true });
+    await expect(page.getByRole('button', { name: 'Send' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    await field.fill('Edited');
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+  });
+
+  test('the ref reaches the text area: focus and setSelectionRange', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello there');
+    await field.blur();
+    await page.getByRole('button', { name: 'Focus End' }).click();
+    await expect(field).toBeFocused();
+    expect(await field.evaluate((t: HTMLTextAreaElement) => t.selectionStart)).toBe(11);
+  });
+
+  test('grows from one line to maxRows, then scrolls', async ({ page }) => {
+    const field = await probe(page);
+    const size = () => field.evaluate((t) => [t.offsetHeight, getComputedStyle(t).overflowY]);
+    expect(await size()).toEqual([22, 'hidden']);
+    await field.fill('a\nb\nc');
+    expect(await size()).toEqual([66, 'hidden']);
+    await field.fill(Array.from({ length: 12 }, (_, i) => i).join('\n'));
+    expect(await size()).toEqual([132, 'scroll']);
+  });
+});

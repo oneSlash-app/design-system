@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Composer from "../components/composer";
 import IconButton from "../components/iconButton";
 import Tag from "../components/tag";
 import Alert from "../components/alert";
 import Button from "../components/button";
+import Paragraph from "../components/paragraph";
 import { Cluster } from "../components/layout";
 
 const meta: Meta<typeof Composer> = {
@@ -104,4 +105,74 @@ export const WithActions: Story = {
       }
     />
   ),
+};
+
+interface ProbeArgs {
+  submitOnEnter: boolean;
+  canSubmit?: boolean;
+  disabled: boolean;
+  sending: boolean;
+  stop: boolean;
+  withActions: boolean;
+  takeEnter: boolean;
+}
+
+// For tests/interactions.spec.ts: counts submits and stops on screen. Its args are set from the URL.
+function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActions, takeEnter }: ProbeArgs) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const [value, setValue] = useState("");
+  const [submits, setSubmits] = useState(0);
+  const [stops, setStops] = useState(0);
+  const [log, setLog] = useState<string[]>([]);
+  const note = (entry: string) => setLog((l) => [...l, entry]);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <Composer
+        ref={ref}
+        id="probe"
+        aria-label="Probe"
+        placeholder="Probe"
+        value={value}
+        onChange={setValue}
+        onSubmit={() => {
+          setSubmits((n) => n + 1);
+          note("submit");
+        }}
+        canSubmit={canSubmit}
+        submitOnEnter={submitOnEnter}
+        disabled={disabled}
+        sending={sending}
+        onStop={stop ? () => setStops((n) => n + 1) : undefined}
+        actions={withActions ? <Button size="small" type="primary" state="enabled" label="Save" /> : undefined}
+        onKeyDown={(e) => {
+          note(`key:${e.key}`);
+          if (takeEnter && e.key === "Enter") e.preventDefault();
+        }}
+      />
+      <Paragraph>
+        Submits: <output data-testid="submits">{submits}</output> Stops: <output data-testid="stops">{stops}</output>
+      </Paragraph>
+      <Paragraph>
+        <span data-testid="log">{log.join(" ")}</span>
+      </Paragraph>
+      <Button
+        size="small"
+        type="secondary"
+        state="enabled"
+        label="Focus End"
+        onClickButton={() => {
+          const field = ref.current;
+          if (!field) return;
+          field.focus();
+          field.setSelectionRange(field.value.length, field.value.length);
+        }}
+      />
+    </div>
+  );
+}
+
+export const Probe: StoryObj<ProbeArgs> = {
+  args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false },
+  argTypes: { canSubmit: { control: "boolean" } },
+  render: (args) => <ProbeBox {...args} />,
 };

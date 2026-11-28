@@ -9,12 +9,22 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-import React, { useState } from "react";
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+import React, { useRef, useState } from "react";
 import Composer from "../components/composer";
 import IconButton from "../components/iconButton";
 import Tag from "../components/tag";
 import Alert from "../components/alert";
 import Button from "../components/button";
+import Paragraph from "../components/paragraph";
 import { Cluster } from "../components/layout";
 var meta = {
     title: "Components/Composer",
@@ -57,4 +67,42 @@ export var WithActions = {
           <Button size="small" type="secondary" state="enabled" label="Cancel"/>
           <Button size="small" type="primary" state="enabled" label="Save"/>
         </Cluster>}/>); },
+};
+// For tests/interactions.spec.ts: counts submits and stops on screen. Its args are set from the URL.
+function ProbeBox(_a) {
+    var submitOnEnter = _a.submitOnEnter, canSubmit = _a.canSubmit, disabled = _a.disabled, sending = _a.sending, stop = _a.stop, withActions = _a.withActions, takeEnter = _a.takeEnter;
+    var ref = useRef(null);
+    var _b = useState(""), value = _b[0], setValue = _b[1];
+    var _c = useState(0), submits = _c[0], setSubmits = _c[1];
+    var _d = useState(0), stops = _d[0], setStops = _d[1];
+    var _e = useState([]), log = _e[0], setLog = _e[1];
+    var note = function (entry) { return setLog(function (l) { return __spreadArray(__spreadArray([], l, true), [entry], false); }); };
+    return (<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <Composer ref={ref} id="probe" aria-label="Probe" placeholder="Probe" value={value} onChange={setValue} onSubmit={function () {
+            setSubmits(function (n) { return n + 1; });
+            note("submit");
+        }} canSubmit={canSubmit} submitOnEnter={submitOnEnter} disabled={disabled} sending={sending} onStop={stop ? function () { return setStops(function (n) { return n + 1; }); } : undefined} actions={withActions ? <Button size="small" type="primary" state="enabled" label="Save"/> : undefined} onKeyDown={function (e) {
+            note("key:".concat(e.key));
+            if (takeEnter && e.key === "Enter")
+                e.preventDefault();
+        }}/>
+      <Paragraph>
+        Submits: <output data-testid="submits">{submits}</output> Stops: <output data-testid="stops">{stops}</output>
+      </Paragraph>
+      <Paragraph>
+        <span data-testid="log">{log.join(" ")}</span>
+      </Paragraph>
+      <Button size="small" type="secondary" state="enabled" label="Focus End" onClickButton={function () {
+            var field = ref.current;
+            if (!field)
+                return;
+            field.focus();
+            field.setSelectionRange(field.value.length, field.value.length);
+        }}/>
+    </div>);
+}
+export var Probe = {
+    args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false },
+    argTypes: { canSubmit: { control: "boolean" } },
+    render: function (args) { return <ProbeBox {...args}/>; },
 };
