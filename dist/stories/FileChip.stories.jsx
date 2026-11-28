@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import FileChip from "../components/fileChip";
 import { Stack } from "../components/layout";
 var meta = {
@@ -20,4 +20,16 @@ export var States = {
       <FileChip name="sent-contract.pdf" kind="PDF" meta="1 MB"/>
       <FileChip name="a-very-long-file-name-that-would-stretch-the-row-if-it-were-not-cut-at-the-end-of-the-line.pdf" kind="PDF" meta="9 MB" onRemove={function () { }}/>
     </Stack>); },
+};
+// For tests/interactions.spec.ts: the remove button calls onRemove, which drops the chip here
+function RemoveProbeBox() {
+    var _a = useState(["plan.pdf", "notes.txt"]), names = _a[0], setNames = _a[1];
+    return (<Stack gap="medium" align="start">
+      {names.map(function (name) { return (<FileChip key={name} name={name} meta="1 MB" onRemove={function () { return setNames(function (n) { return n.filter(function (x) { return x !== name; }); }); }}/>); })}
+    </Stack>);
+}
+export var RemoveProbe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <RemoveProbeBox />; },
 };

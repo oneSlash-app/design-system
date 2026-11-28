@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import FileChip from "../components/fileChip";
 import { Stack } from "../components/layout";
@@ -34,4 +34,22 @@ export const States: Story = {
       />
     </Stack>
   ),
+};
+
+// For tests/interactions.spec.ts: the remove button calls onRemove, which drops the chip here
+function RemoveProbeBox() {
+  const [names, setNames] = useState(["plan.pdf", "notes.txt"]);
+  return (
+    <Stack gap="medium" align="start">
+      {names.map((name) => (
+        <FileChip key={name} name={name} meta="1 MB" onRemove={() => setNames((n) => n.filter((x) => x !== name))} />
+      ))}
+    </Stack>
+  );
+}
+
+export const RemoveProbe: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <RemoveProbeBox />,
 };

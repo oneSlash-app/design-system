@@ -4,3 +4,4 @@ declare const meta: Meta<typeof FileChip>;
 export default meta;
 type Story = StoryObj<typeof FileChip>;
 export declare const States: Story;
+export declare const RemoveProbe: Story;

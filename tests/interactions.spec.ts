@@ -401,3 +401,30 @@ test.describe('RadioGroup card', () => {
     await expect(ring(page, 'Starter')).toHaveCSS('outline-style', 'none');
   });
 });
+
+test.describe('Message actions', () => {
+  test('the actions become visible when a control inside the row has focus', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-message--with-actions&viewMode=story');
+    await page.mouse.move(1000, 760);
+    const copies = page.getByRole('button', { name: 'Copy message' });
+    const actions = (i: number) => copies.nth(i).locator('xpath=..');
+    // The story focuses the first row's first action
+    await expect(copies.nth(0)).toBeFocused();
+    await expect(actions(0)).toHaveCSS('opacity', '1');
+    await expect(actions(1)).toHaveCSS('opacity', '0');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(copies.nth(1)).toBeFocused();
+    await expect(actions(1)).toHaveCSS('opacity', '1');
+    await expect(actions(0)).toHaveCSS('opacity', '0');
+  });
+});
+
+test.describe('FileChip', () => {
+  test('the remove button calls onRemove', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-filechip--remove-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Remove notes.txt' }).click();
+    await expect(page.getByText('notes.txt')).toHaveCount(0);
+    await expect(page.getByText('plan.pdf')).toBeVisible();
+  });
+});
