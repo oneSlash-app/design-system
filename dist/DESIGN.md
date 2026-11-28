@@ -484,6 +484,7 @@ File: cases/success-feedback.md
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
 | Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
 | Agent question | The agent needs an answer from the person before it can go on. | cases/agent-question.md |
+| Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month. | cases/composer-limit.md |
@@ -514,6 +515,8 @@ File: cases/success-feedback.md
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
 | Rename | A person renames something, such as a project or a channel. | cases/rename.md |
+| Reply feedback | The agent has replied, and the person can say whether the reply helped. | cases/reply-feedback.md |
+| Reply sources | The agent answered from things it read, and the person may want to check them. | cases/reply-sources.md |
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |

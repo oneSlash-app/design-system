@@ -1,0 +1,186 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { Bot } from 'lucide-react';
+import Message from '../../components/message';
+import UserImage from '../../components/userImage';
+import Tag from '../../components/tag';
+import TimeStamp from '../../components/timeStamp';
+import Heading from '../../components/heading';
+import Paragraph from '../../components/paragraph';
+import Button from '../../components/button';
+import IconButton from '../../components/iconButton';
+import Tooltip from '../../components/tooltip';
+import StepList from '../../components/stepList';
+import { Center, Cluster, Stack } from '../../components/layout';
+var agentName = 'Acme Agent';
+var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'What changed in the new plans?' };
+var repliedAt = new Date('2025-01-15T11:41:00Z');
+// Each Regenerate writes the next version of the reply.
+var replies = [
+    'Pro goes from $12 to $15 a month. There is a new Team plan at $25 per seat, and the Free plan stays the same.',
+    'Two things changed. Pro now costs $15 a month instead of $12, and the new Team plan costs $25 per seat.',
+];
+// Each step in plain words: what the agent is doing now, and what it did once the step is done.
+var plan = [
+    { doing: 'Reading the thread', done: 'Read the thread' },
+    { doing: 'Writing a new reply', done: 'Wrote a new reply' },
+];
+function stepsUpTo(current) {
+    return plan.slice(0, current + 1).map(function (s, i) { return (i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' }); });
+}
+function secondsLine(seconds) {
+    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+}
+// The agent's marks, as the rule 'An agent says what it is' says.
+function agentMeta(at) {
+    return (<>
+      <Tag variant="contained" size="small" label="Agent"/>
+      <TimeStamp createdAt={at} dateFormat="absolute" data="time"/>
+      <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
+    </>);
+}
+export default function ReplyFeedbackThumbs() {
+    var _a = useState(null), thumb = _a[0], setThumb = _a[1];
+    var _b = useState(false), thanks = _b[0], setThanks = _b[1];
+    var _c = useState(false), copied = _c[0], setCopied = _c[1];
+    var _d = useState(0), version = _d[0], setVersion = _d[1];
+    var _e = useState('reply'), phase = _e[0], setPhase = _e[1];
+    var _f = useState(0), current = _f[0], setCurrent = _f[1];
+    var _g = useState(0), seconds = _g[0], setSeconds = _g[1];
+    var _h = useState(false), stopped = _h[0], setStopped = _h[1];
+    var thanksTimer = useRef();
+    var copyTimer = useRef();
+    var tick = useRef();
+    var step = useRef();
+    var cancel = useRef();
+    var regenerateButton = useRef(null);
+    // Set when a run ends, so focus goes back to Regenerate once it is on screen again.
+    var refocus = useRef(false);
+    // The clipboard answers later; by then the example may be gone.
+    var mounted = useRef(true);
+    // On unmount it stops every timer and the run.
+    useEffect(function () { return function () {
+        mounted.current = false;
+        clearTimeout(thanksTimer.current);
+        clearTimeout(copyTimer.current);
+        clearInterval(tick.current);
+        clearTimeout(step.current);
+        clearTimeout(cancel.current);
+    }; }, []);
+    // The run's row took the buttons away; when the reply is back, focus returns to Regenerate.
+    useEffect(function () {
+        var _a;
+        if (phase !== 'reply' || !refocus.current)
+            return;
+        refocus.current = false;
+        (_a = regenerateButton.current) === null || _a === void 0 ? void 0 : _a.focus();
+    }, [phase]);
+    var reply = replies[version];
+    // Pressing a thumb marks it, pressing it again clears it, and the other thumb moves the mark.
+    // A real app sends the mark to the server; the thanks is the only confirmation.
+    function mark(next) {
+        var value = thumb === next ? null : next;
+        setThumb(value);
+        clearTimeout(thanksTimer.current);
+        setThanks(value !== null);
+        if (value !== null)
+            thanksTimer.current = setTimeout(function () { return setThanks(false); }, 3000);
+    }
+    function copy() {
+        var _a;
+        (_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText(reply).then(function () {
+            if (!mounted.current)
+                return;
+            setCopied(true);
+            clearTimeout(copyTimer.current);
+            copyTimer.current = setTimeout(function () { return setCopied(false); }, 2000);
+        }, function () { });
+    }
+    function endRun() {
+        clearInterval(tick.current);
+        clearTimeout(step.current);
+        refocus.current = true;
+        setPhase('reply');
+    }
+    // Stands in for the agent's run: one step every 1.5 seconds.
+    function advance(at) {
+        step.current = setTimeout(function () {
+            if (at === plan.length - 1) {
+                setVersion(function (v) { return (v + 1) % replies.length; });
+                setThumb(null);
+                endRun();
+                return;
+            }
+            setCurrent(at + 1);
+            advance(at + 1);
+        }, 1500);
+    }
+    // The reply's row turns into the agent's progress row, as the case 'Agent at work' shows.
+    function regenerate() {
+        clearTimeout(thanksTimer.current);
+        setThanks(false);
+        setStopped(false);
+        setCurrent(0);
+        setSeconds(0);
+        setPhase('running');
+        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        advance(0);
+    }
+    // Stop asks the server to end the run. The reply stays as it was.
+    function stop() {
+        if (phase !== 'running')
+            return;
+        clearTimeout(step.current);
+        setPhase('stopping');
+        // Stands in for the request to the server.
+        cancel.current = setTimeout(function () {
+            setStopped(true);
+            endRun();
+        }, 1200);
+    }
+    var working = phase !== 'reply';
+    return (<Center width="page">
+      <Stack gap="large">
+        <Heading level={1} size="h5">Pricing</Heading>
+        {/* A real app gives the list that holds the rows role="log". */}
+        <Stack gap="small">
+          <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
+            <Paragraph measure="none">{request.text}</Paragraph>
+          </Message>
+          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(repliedAt)} footer={working ? (
+        // The only Stop, on the row for the whole run.
+        <Cluster>
+                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
+                </Cluster>) : (
+        // One reply is on screen, so 'reply' is enough in the names. With several, each name says which reply.
+        <Cluster gap="small">
+                  <Tooltip title="Mark as helpful">
+                    <IconButton color="iconOnly" state={thumb === 'up' ? 'selected' : 'enabled'} size="small" iconName="ThumbsUp" ariaLabel="Mark reply as helpful" aria-pressed={thumb === 'up'} onClick={function () { return mark('up'); }}/>
+                  </Tooltip>
+                  <Tooltip title="Mark as not helpful">
+                    <IconButton color="iconOnly" state={thumb === 'down' ? 'selected' : 'enabled'} size="small" iconName="ThumbsDown" ariaLabel="Mark reply as not helpful" aria-pressed={thumb === 'down'} onClick={function () { return mark('down'); }}/>
+                  </Tooltip>
+                  <Tooltip title={copied ? 'Copied' : 'Copy'}>
+                    <IconButton color="iconOnly" state="enabled" size="small" iconName={copied ? 'Check' : 'Copy'} ariaLabel={copied ? 'Copied' : 'Copy reply'} onClick={copy}/>
+                  </Tooltip>
+                  {/* Only on the latest reply. */}
+                  <Tooltip title="Regenerate">
+                    <IconButton ref={regenerateButton} color="iconOnly" state="enabled" size="small" iconName="RefreshCw" ariaLabel="Regenerate reply" onClick={regenerate}/>
+                  </Tooltip>
+                  {/* A real app wraps the thanks in a polite live region. */}
+                  {thanks && <Paragraph size="caption" tone="secondary" measure="none">Thanks. This helps the agent improve.</Paragraph>}
+                </Cluster>)}>
+            {working ? (
+        // A real app wraps this part in a polite live region, since StepList has none.
+        <Stack gap="medium">
+                <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
+                <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current)}/>
+              </Stack>) : (<Stack gap="small">
+                <Paragraph measure="none">{reply}</Paragraph>
+                {stopped && <Paragraph size="caption" tone="secondary" measure="none">Stopped. Nothing was changed.</Paragraph>}
+              </Stack>)}
+          </Message>
+        </Stack>
+      </Stack>
+    </Center>);
+}
