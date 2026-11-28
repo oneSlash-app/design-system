@@ -103,3 +103,12 @@ export const WithCustomIcon: Story = {
     isSelected: false,
   },
 };
+
+export const Danger: Story = {
+  args: {
+    label: "Delete",
+    iconName: "Trash2",
+    color: "danger",
+    isSelected: false,
+  },
+};

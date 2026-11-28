@@ -164,3 +164,92 @@ test.describe('Composer', () => {
     expect(await size()).toEqual([132, 'scroll']);
   });
 });
+
+// Menu/Navigable: a Button opens a navigable Menu in a Popover with returnFocus; `inModal` puts it in an open Modal
+const navigable = async (page: Page, inModal = false) => {
+  await page.goto(`/iframe.html?id=components-menu--navigable&viewMode=story${inModal ? '&args=inModal:!true' : ''}`);
+  const trigger = page.getByRole('button', { name: 'Actions' });
+  await trigger.waitFor();
+  return trigger;
+};
+const item = (page: Page, name: string) => page.getByRole('menuitem', { name });
+
+test.describe('Menu navigable', () => {
+  test('opening focuses the first item; the list is a named menu', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect(item(page, 'React')).toBeFocused();
+  });
+
+  test('ArrowDown and ArrowUp move and wrap; Home and End go to the ends', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(item(page, 'Copy')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(item(page, 'React')).toBeFocused();
+  });
+
+  test('a letter moves to the next item whose label starts with it', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('c');
+    await expect(item(page, 'Copy')).toBeFocused();
+    await page.keyboard.press('c');
+    await expect(item(page, 'Create Task')).toBeFocused();
+    await page.keyboard.press('c');
+    await expect(item(page, 'Copy')).toBeFocused();
+    await page.keyboard.press('x');
+    await expect(item(page, 'Copy')).toBeFocused();
+  });
+
+  test('Escape closes the menu and focus is back on the Button', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('choosing an item closes the menu and focus is back on the Button', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await item(page, 'Edit').click();
+    await expect(page.getByTestId('chosen')).toHaveText('Edit');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    // From the keyboard too
+    await trigger.press('Enter');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('chosen')).toHaveText('Delete');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('Escape in a Popover inside a Modal closes only the Popover', async ({ page }) => {
+    const trigger = await navigable(page, true);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Probe Modal' })).toBeVisible();
+    await expect(page.getByTestId('chosen')).toHaveText('');
+    await expect(trigger).toBeFocused();
+    // The next Escape reaches the Modal
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('chosen')).toHaveText('modal closed');
+  });
+});

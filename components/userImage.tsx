@@ -73,6 +73,9 @@ export default function UserImage({
     // Per-user hue computed in JS, not a theme token, so the dark: variant stays here (one of the two documented
     // `dark:` exemptions, see the overlay rings in Menu/Popover/Modal). The dark: variant follows whatever dark variant the app's preset/@theme defines (class-only or OS-aware).
     <div
+      // A picture is named by its alt; an initial alone is not a name, so the circle carries it
+      role={userImgUrl ? undefined : 'img'}
+      aria-label={userImgUrl ? undefined : userHandle}
       style={{
         '--light-bg': lightBg,
         '--dark-bg': darkBg,

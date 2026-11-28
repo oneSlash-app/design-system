@@ -15,6 +15,8 @@ interface MessageProps {
   /** A row of `IconButton`s at the top right. Shown while the pointer is on the row or focus is inside it, and always on a device without hover.
    * Keep them to quick actions; a control that must always be visible, such as Stop, belongs in `footer`. */
   actions?: React.ReactNode;
+  /** Shows the actions at all times, for example while a menu opened from one of them is open, so its button stays on screen */
+  actionsVisible?: boolean;
   /** A follow-on message from the same sender: no avatar and no header; the body lines up with the one above */
   compact?: boolean;
   /** `highlight` gives the row the accent100 background, for a search hit or a mention */
@@ -42,6 +44,7 @@ export default function Message({
   children,
   footer,
   actions,
+  actionsVisible = false,
   compact = false,
   tone = 'default',
   'aria-label': ariaLabel,
@@ -61,7 +64,7 @@ export default function Message({
         <div className="break-words">{children}</div>
         {footer && <div>{footer}</div>}
       </div>
-      {actions && <div className={`flex flex-shrink-0 items-center gap-small ${actionsReveal} ${stateTransition}`}>{actions}</div>}
+      {actions && <div className={`flex flex-shrink-0 items-center gap-small ${actionsVisible ? '' : `${actionsReveal} `}${stateTransition}`}>{actions}</div>}
     </article>
   );
 }

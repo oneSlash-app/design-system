@@ -442,8 +442,10 @@ test('Cluster renders as before; justify and align add one class each', () => {
 });
 
 test('UserImage renders as before; an icon replaces the picture and the initial', () => {
-  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), beforeBatch3.userImage);
-  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', size: 32 })), beforeBatch3.userImageSized);
+  // Since 2.17.0 the initial form also carries role="img" and the name; nothing else changed
+  const named = (markup) => markup.replace(/^<div /, '<div role="img" aria-label="Alice Brown" ');
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), named(beforeBatch3.userImage));
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', size: 32 })), named(beforeBatch3.userImageSized));
   const agent = html(h(UserImage, { userHandle: 'Acme Agent', icon: h(Plus), userImgUrl: 'https://example.com/a.png' }));
   assert.match(agent, /<svg /);
   assert.match(agent, /role="img" aria-label="Acme Agent"/);
@@ -1010,4 +1012,101 @@ test('FileChip: the remove button is at least 24px (small IconButton)', () => {
   const FileChip = load('fileChip');
   const out = html(h(FileChip, { name: 'a', onRemove: () => {} }));
   assert.match(out, /<button type="button" class="p-1 [^>]*>[\s\S]*lucide-x size-5/);
+});
+
+// Output captured before Menu navigable, MenuItem color, Message actionsVisible and Tag aria-label existed.
+// Without the new props the markup must stay byte for byte the same.
+const before6b = {
+  menu: "<div class=\"\n          bg-background-overlay\n          rounded-container\n          shadow-overlay\n          dark:ring-1 dark:ring-misc-divider\n          overflow-hidden\n          x\n        \" style=\"width:200px\"><div class=\"p-1 flex flex-col gap-0.5\"><i>Item</i></div></div>",
+  menuItem: "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-5 h-5 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-fg-primary\">Copy</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  menuItemSelected: "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Copy</span><span class=\"truncate text-body2 opacity-70 text-primary-contrast\">Two</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  message: "<article class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"flex flex-wrap items-center gap-medium\"><span class=\"min-w-0 break-words text-body1 font-medium text-fg-primary\">A</span></div><div class=\"break-words\">Body</div></div><div class=\"flex flex-shrink-0 items-center gap-small opacity-0 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\"><button>Copy</button></div></article>",
+  tag: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>👍 1</span></div></div>",
+  tagClickable: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-accent-main text-accent-contrast border border-misc-divider   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" role=\"button\" tabindex=\"0\" aria-pressed=\"true\"><div class=\"flex flex-col text-center\"><span>👍 1</span></div></div>",
+};
+
+test('Menu nextIndex: arrows wrap, Home and End, a letter finds the next label, anything else stays', () => {
+  const { nextIndex } = require(path.join(dist, 'internal', 'menu.js'));
+  const labels = ['React', 'Copy', 'Edit', 'Create Task', 'Delete'];
+  const at = (key, current) => nextIndex({ key, current, count: labels.length, labels });
+  assert.equal(at('ArrowDown', 0), 1);
+  assert.equal(at('ArrowDown', 4), 0);
+  assert.equal(at('ArrowUp', 1), 0);
+  assert.equal(at('ArrowUp', 0), 4);
+  // Focus not on an item yet: down goes to the first, up to the last
+  assert.equal(at('ArrowDown', -1), 0);
+  assert.equal(at('ArrowUp', -1), 4);
+  assert.equal(at('Home', 3), 0);
+  assert.equal(at('End', 1), 4);
+  // The next label after the current one that starts with the letter, any case, wrapping
+  assert.equal(at('c', 0), 1);
+  assert.equal(at('C', 1), 3);
+  assert.equal(at('c', 3), 1);
+  assert.equal(at('d', 0), 4);
+  assert.equal(at('e', 2), 2);
+  assert.equal(at('x', 2), 2);
+  for (const key of ['Tab', 'Enter', ' ', 'Shift', 'ArrowLeft']) assert.equal(at(key, 2), 2, key);
+  for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'a']) assert.equal(nextIndex({ key, current: -1, count: 0, labels: [] }), -1, key);
+});
+
+test('Menu renders as before; navigable gives the list role="menu" and the aria-label', () => {
+  const Menu = load('menu');
+  assert.equal(html(h(Menu, { width: 200, className: 'x' }, h('i', null, 'Item'))), before6b.menu);
+  assert.equal(html(h(Menu, { width: 200, className: 'x', 'aria-label': 'Message actions' }, h('i', null, 'Item'))), before6b.menu);
+  const out = html(h(Menu, { width: 200, className: 'x', navigable: true, 'aria-label': 'Message actions' }, h('i', null, 'Item')));
+  assert.equal(out, before6b.menu.replace('<div class="p-1', '<div role="menu" aria-label="Message actions" class="p-1'));
+  const first = fs.readFileSync(path.join(dist, 'components', 'menu.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^'use client';/);
+});
+
+test('Popover renders nothing while closed, with or without returnFocus', () => {
+  const Popover = load('popover');
+  assert.equal(html(h(Popover, { open: false, onClose() {} }, 'x')), '');
+  assert.equal(html(h(Popover, { open: false, onClose() {}, returnFocus: true }, 'x')), '');
+});
+
+test('MenuItem renders as before; color="danger" puts the error text color on the label and the icon', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), size: 'small' })), before6b.menuItem);
+  assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), size: 'small', color: 'default' })), before6b.menuItem);
+  assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), isSelected: true, secondLabel: 'Two' })), before6b.menuItemSelected);
+  const danger = html(h(MenuItem, { label: 'Delete', icon: h(Plus), size: 'small', color: 'danger' }));
+  assert.match(danger, /<span class="w-5 h-5 flex-shrink-0 flex items-center justify-center text-error-text"><svg/);
+  assert.match(danger, /<span class="truncate text-body2 text-error-text">Delete<\/span>/);
+  assert.doesNotMatch(danger, /text-fg-primary/);
+  // A named icon goes through IconSlot with the same color in place of fg-secondary
+  const named = html(h(MenuItem, { label: 'Delete', iconName: 'Trash2', color: 'danger' }));
+  assert.doesNotMatch(named, /text-fg-secondary/);
+  // Selected wins, as it does for every other color
+  assert.equal(
+    html(h(MenuItem, { label: 'Copy', icon: h(Plus), isSelected: true, secondLabel: 'Two', color: 'danger' })),
+    before6b.menuItemSelected,
+  );
+});
+
+test('Message renders as before; actionsVisible shows the actions without the reveal classes', () => {
+  const Message = load('message');
+  assert.equal(html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body')), before6b.message);
+  assert.equal(html(h(Message, { name: 'A', actions: h('button', null, 'Copy'), actionsVisible: false }, 'Body')), before6b.message);
+  const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy'), actionsVisible: true }, 'Body'));
+  const wrap = out.match(/<div class="([^"]*)"><button>Copy<\/button><\/div>/)[1];
+  assert.equal(wrap, 'flex flex-shrink-0 items-center gap-small transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none');
+});
+
+test('Tag renders as before; aria-label goes on the button when clickable and on the root when static', () => {
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'small', label: '👍 1' })), before6b.tag);
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'small', state: 'selected', label: '👍 1', onClick() {} })), before6b.tagClickable);
+  const pressed = html(h(Tag, { variant: 'contained', size: 'small', state: 'selected', label: '👍 1', onClick() {}, 'aria-label': 'Thumbs up, 1 reaction' }));
+  assert.match(pressed, /^<div [^>]*role="button" [^>]*aria-pressed="true"/);
+  assert.match(pressed, /^<div [^>]*aria-label="Thumbs up, 1 reaction"/);
+  assert.equal(pressed.split('aria-label').length, 2);
+  const still = html(h(Tag, { variant: 'contained', size: 'small', label: '👍 1', 'aria-label': 'Thumbs up, 1 reaction' }));
+  assert.match(still, /^<div [^>]*aria-label="Thumbs up, 1 reaction"/);
+  assert.doesNotMatch(still, /role=/);
+});
+
+test('UserImage has an accessible name from userHandle with a picture and with an initial', () => {
+  assert.match(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /<img src="https:\/\/example.com\/a.png" alt="Alice Brown"/);
+  assert.doesNotMatch(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /role="img"/);
+  assert.match(html(h(UserImage, { userHandle: 'Alice Brown' })), /^<div role="img" aria-label="Alice Brown" /);
 });

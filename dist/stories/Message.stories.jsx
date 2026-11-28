@@ -69,3 +69,9 @@ var FocusedActions = function () {
 export var WithActions = {
     render: function () { return <FocusedActions />; },
 };
+// Shown with no hover and no focus, as when a menu opened from More is open
+export var ActionsVisible = {
+    render: function () { return (<Message avatar={<UserImage userHandle="Alice Brown"/>} name="Alice Brown" meta={at("10:42")} actions={rowActions} actionsVisible>
+      <Paragraph>Can someone check the numbers in the Q3 plan before Friday?</Paragraph>
+    </Message>); },
+};

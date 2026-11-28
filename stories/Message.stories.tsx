@@ -97,3 +97,12 @@ const FocusedActions = () => {
 export const WithActions: Story = {
   render: () => <FocusedActions />,
 };
+
+// Shown with no hover and no focus, as when a menu opened from More is open
+export const ActionsVisible: Story = {
+  render: () => (
+    <Message avatar={<UserImage userHandle="Alice Brown" />} name="Alice Brown" meta={at("10:42")} actions={rowActions} actionsVisible>
+      <Paragraph>Can someone check the numbers in the Q3 plan before Friday?</Paragraph>
+    </Message>
+  ),
+};

@@ -6,3 +6,7 @@ type Story = StoryObj<typeof Menu>;
 export declare const Default: Story;
 export declare const WithSelectedItem: Story;
 export declare const WithTags: Story;
+interface NavigableArgs {
+    inModal: boolean;
+}
+export declare const Navigable: StoryObj<NavigableArgs>;

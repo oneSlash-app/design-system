@@ -88,3 +88,11 @@ export var WithCustomIcon = {
         isSelected: false,
     },
 };
+export var Danger = {
+    args: {
+        label: "Delete",
+        iconName: "Trash2",
+        color: "danger",
+        isSelected: false,
+    },
+};

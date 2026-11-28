@@ -26,6 +26,8 @@ interface MenuItemProps {
     isActive?: boolean;
     /** Select keeps focus on its trigger and passes -1 */
     tabIndex?: number;
+    /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
+    color?: 'default' | 'danger';
 }
-export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, tabIndex, }: MenuItemProps): React.JSX.Element;
+export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, tabIndex, color, }: MenuItemProps): React.JSX.Element;
 export {};

@@ -8,7 +8,7 @@ var actionsReveal = 'opacity-0 group-hover/message:opacity-100 group-focus-withi
 // A named group, so `group-hover:` marks inside the body (RadioGroup, Checkbox) ignore the row,
 // and an outer `.group` does not reveal the actions.
 export default function Message(_a) {
-    var avatar = _a.avatar, name = _a.name, meta = _a.meta, children = _a.children, footer = _a.footer, actions = _a.actions, _b = _a.compact, compact = _b === void 0 ? false : _b, _c = _a.tone, tone = _c === void 0 ? 'default' : _c, ariaLabel = _a["aria-label"], id = _a.id;
+    var avatar = _a.avatar, name = _a.name, meta = _a.meta, children = _a.children, footer = _a.footer, actions = _a.actions, _b = _a.actionsVisible, actionsVisible = _b === void 0 ? false : _b, _c = _a.compact, compact = _c === void 0 ? false : _c, _d = _a.tone, tone = _d === void 0 ? 'default' : _d, ariaLabel = _a["aria-label"], id = _a.id;
     var header = !compact && (name || meta);
     return (<article id={id} aria-label={ariaLabel} className={"group/message flex items-start gap-medium px-2 py-1 rounded-control".concat(tones[tone])}>
       <div className="flex-shrink-0 w-6">{compact ? null : avatar}</div>
@@ -20,6 +20,6 @@ export default function Message(_a) {
         <div className="break-words">{children}</div>
         {footer && <div>{footer}</div>}
       </div>
-      {actions && <div className={"flex flex-shrink-0 items-center gap-small ".concat(actionsReveal, " ").concat(stateTransition)}>{actions}</div>}
+      {actions && <div className={"flex flex-shrink-0 items-center gap-small ".concat(actionsVisible ? '' : "".concat(actionsReveal, " ")).concat(stateTransition)}>{actions}</div>}
     </article>);
 }

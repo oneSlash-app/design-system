@@ -15,6 +15,8 @@ interface TagProps {
     onClick?: React.MouseEventHandler<HTMLDivElement>;
     /** Only applies to a clickable tag: dims it, drops it from the tab order and ignores clicks */
     disabled?: boolean;
+    /** The tag's name, when the label alone does not say it (a reaction: 'Thumbs up, 3 reactions'). On the button when clickable. */
+    'aria-label'?: string;
 }
-export default function Tag({ variant, size, state, color, label, secondLabel, iconName, icon, onClick, disabled, }: TagProps): JSX.Element;
+export default function Tag({ variant, size, state, color, label, secondLabel, iconName, icon, onClick, disabled, 'aria-label': ariaLabel, }: TagProps): JSX.Element;
 export {};

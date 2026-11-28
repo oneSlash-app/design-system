@@ -34,6 +34,8 @@ interface MenuItemProps {
   isActive?: boolean;
   /** Select keeps focus on its trigger and passes -1 */
   tabIndex?: number;
+  /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
+  color?: 'default' | 'danger';
 }
 
 export default function MenuItem({
@@ -55,6 +57,7 @@ export default function MenuItem({
   id,
   isActive = false,
   tabIndex = 0,
+  color = 'default',
 }: MenuItemProps) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
@@ -63,6 +66,7 @@ export default function MenuItem({
   // One step smaller than the row so a tag never makes its row taller
   const tagSize = { tiny: 'tiny', small: 'tiny', medium: 'small' }[size] as 'tiny' | 'small';
   const paddingClass = size === 'tiny' ? 'p-1' : 'p-2';
+  const danger = color === 'danger' && !isSelected;
 
   const content = (
     <div
@@ -92,15 +96,15 @@ export default function MenuItem({
         {userImgUrl ? (
           <UserImage userHandle={userHandle || ''} userImgUrl={userImgUrl} />
         ) : icon ? (
-          <span className={`${iconSize} flex-shrink-0 flex items-center justify-center`}>{icon}</span>
+          <span className={`${iconSize} flex-shrink-0 flex items-center justify-center${danger ? ' text-error-text' : ''}`}>{icon}</span>
         ) : (
           <IconSlot
             icon={iconName}
-            className={`${iconSize} flex-shrink-0 ${isSelected ? 'text-primary-contrast' : 'text-fg-secondary'}`}
+            className={`${iconSize} flex-shrink-0 ${isSelected ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}
           />
         )}
         <div className="flex flex-col min-w-0">
-          <span className={`truncate ${labelClass} ${isSelected ? 'text-primary-contrast' : 'text-fg-primary'}`}>
+          <span className={`truncate ${labelClass} ${isSelected ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-primary'}`}>
             {label}
           </span>
           {secondLabel && (

@@ -7,3 +7,4 @@ export declare const Person: Story;
 export declare const Agent: Story;
 export declare const Compact: Story;
 export declare const WithActions: Story;
+export declare const ActionsVisible: Story;

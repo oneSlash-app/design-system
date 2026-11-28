@@ -19,6 +19,8 @@ interface TagProps {
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   /** Only applies to a clickable tag: dims it, drops it from the tab order and ignores clicks */
   disabled?: boolean;
+  /** The tag's name, when the label alone does not say it (a reaction: 'Thumbs up, 3 reactions'). On the button when clickable. */
+  'aria-label'?: string;
 }
 
 // Filled tags use the status `fill` with `onFill` text (the default tag: `secondary.main` with
@@ -78,6 +80,7 @@ export default function Tag({
   icon,
   onClick,
   disabled = false,
+  'aria-label': ariaLabel,
 }: TagProps): JSX.Element {
 
   // Size and padding
@@ -172,6 +175,7 @@ export default function Tag({
   return (
     <div
       className={`${baseClasses} ${sizeClasses} ${bgClasses} ${fontClasses} ${borderClasses} ${hoverClasses} ${cursorClass} ${onClick ? focusRing : ''} ${onClick && !isDisabled ? pressFeedbackAny : ''}`}
+      aria-label={ariaLabel}
       {...interactiveProps}
     >
       {variant === 'dot' && (
