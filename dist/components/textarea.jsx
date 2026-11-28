@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { stateTransition } from './sharedStyles';
+import { fitToContent } from '../internal/autoGrow';
 export default function Textarea(_a) {
     var id = _a.id, label = _a.label, value = _a.value, onChange = _a.onChange, onBlur = _a.onBlur, onFocus = _a.onFocus, onKeyDown = _a.onKeyDown, onCompositionStart = _a.onCompositionStart, onCompositionEnd = _a.onCompositionEnd, onSubmit = _a.onSubmit, _b = _a.autoFocus, autoFocus = _b === void 0 ? false : _b, _c = _a.maxRows, maxRows = _c === void 0 ? 6 : _c, _d = _a.disabled, disabled = _d === void 0 ? false : _d, _e = _a.error, error = _e === void 0 ? false : _e, _f = _a.errorText, errorText = _f === void 0 ? 'This field is required' : _f, _g = _a.size, size = _g === void 0 ? 'medium' : _g, placeholder = _a.placeholder, name = _a.name, _h = _a.autoComplete, autoComplete = _h === void 0 ? 'off' : _h, tabIndex = _a.tabIndex, maxLength = _a.maxLength, spellCheck = _a.spellCheck;
     var textareaRef = useRef(null);
@@ -14,24 +15,8 @@ export default function Textarea(_a) {
             onKeyDown(e);
     };
     var adjustHeight = useCallback(function () {
-        var textarea = textareaRef.current;
-        if (!textarea)
-            return;
-        textarea.style.height = 'auto'; // Reset height to calculate scrollHeight
-        var style = getComputedStyle(textarea);
-        var lineHeight = parseFloat(style.lineHeight);
-        // style.height is border-box, scrollHeight includes padding but not border
-        var paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-        var borderY = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
-        var maxContentHeight = lineHeight * maxRows + paddingY;
-        var scrollHeight = textarea.scrollHeight;
-        // Fit the content, capped at maxRows, but at least 1 line
-        var contentHeight = Math.max(Math.min(scrollHeight, maxContentHeight), lineHeight + paddingY);
-        textarea.style.height = "".concat(contentHeight + borderY, "px");
-        // Enable vertical scroll if content exceeds maxRows (hide scrollbar)
-        textarea.style.overflowY = scrollHeight > maxContentHeight ? 'scroll' : 'hidden';
-        textarea.style.scrollbarWidth = 'none'; // Firefox
-        textarea.style.msOverflowStyle = 'none'; // IE/Edge
+        if (textareaRef.current)
+            fitToContent(textareaRef.current, maxRows);
     }, [maxRows]);
     // Also re-measure when the value changes from outside (e.g. cleared after submit)
     useEffect(function () {

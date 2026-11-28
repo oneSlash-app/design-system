@@ -23,6 +23,12 @@
       "compose": "`Checkbox`"
     },
     {
+      "ods": "composer",
+      "swiftui": "`TextField(_:text:axis: .vertical)` with `.lineLimit(1...6)` over a toolbar `HStack` of the tool `Button`s and a send `Button`",
+      "compose": "`OutlinedTextField` with `maxLines = 6` over a `Row` of the tool `IconButton`s and a send `IconButton`",
+      "note": "On iPhone and Android, Return adds a line and the send button sends. While an agent works, send becomes Stop."
+    },
+    {
       "ods": "emptyBox",
       "swiftui": "`ContentUnavailableView`",
       "compose": "`OdsEmptyState`",

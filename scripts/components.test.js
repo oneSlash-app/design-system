@@ -638,3 +638,82 @@ test('Message takes an id on the row', () => {
   assert.match(html(h(Message, { id: 'message-42' }, 'Body')), /^<article id="message-42" /);
   assert.doesNotMatch(html(h(Message, {}, 'Body')), /id=/);
 });
+
+test('Textarea renders as before', () => {
+  assert.equal(
+    html(h(Textarea, { id: 't', value: 'v', onChange() {}, label: 'L', placeholder: 'P' })),
+    '<div class="flex flex-col w-full"><label for="t" class="mb-1 text-body2 text-fg-secondary">L</label><div class="relative"><textarea id="t" rows="1" class="\n    bg-background-default text-fg-primary\n    block w-full border rounded-control outline-none resize-none [&amp;::-webkit-scrollbar]:hidden transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  " placeholder="P" autoComplete="off">v</textarea></div></div>',
+  );
+  assert.equal(
+    html(h(Textarea, { id: 't', value: '', onChange() {}, disabled: true, size: 'small', error: true })),
+    '<div class="flex flex-col w-full"><div class="relative"><textarea id="t" rows="1" class="\n    bg-transparent text-fg-disabled cursor-not-allowed\n    block w-full border rounded-control outline-none resize-none [&amp;::-webkit-scrollbar]:hidden transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body2 p-2 leading-[18px]\n    border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main\n  " disabled="" autoComplete="off" aria-invalid="true" aria-describedby="t-error"></textarea></div><p id="t-error" class="mt-1 text-error-text text-body2">This field is required</p></div>',
+  );
+});
+
+const composer = { id: 'c', value: '', onChange() {}, onSubmit() {}, 'aria-label': 'Message Acme Agent' };
+
+test('Composer is a client component', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'composer.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^'use client';/);
+});
+
+test('Composer: one bordered box holds above, the text area, then tools and send', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, above: h('i', null, 'Notice'), tools: h('b', null, 'Attach') }));
+  const root = classOf(out);
+  for (const k of ['border', 'rounded-control', 'focus-within:outline', 'focus-within:outline-fg-primary']) assert.ok(root.includes(k), k);
+  // Everything sits inside the root element, in this order
+  assert.match(out, /^<div [^>]*>.*<\/div>$/s);
+  const at = (s) => out.indexOf(s);
+  assert.ok(at('<i>Notice</i>') < at('<textarea'));
+  assert.ok(at('<textarea') < at('<b>Attach</b>'));
+  assert.ok(at('<b>Attach</b>') < at('aria-label="Send"'));
+  // The text area has no border of its own and is named by aria-label
+  const area = out.match(/<textarea [^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(!area.includes('border'));
+  assert.match(out, /<textarea id="c" [^>]*aria-label="Message Acme Agent"/);
+  assert.match(out, /<textarea [^>]*rows="1"/);
+  // The tools row is Cluster justify="between"
+  assert.match(out, /class="flex flex-wrap items-center gap-medium justify-between /);
+});
+
+test('Composer without above or tools keeps send at the right', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, composer));
+  assert.match(out, /class="flex flex-wrap items-center gap-medium justify-end /);
+  assert.doesNotMatch(out, /justify-between/);
+});
+
+test('Composer send control is disabled with an empty or whitespace value, primary with text', () => {
+  const Composer = load('composer');
+  const send = (props) => html(h(Composer, { ...composer, ...props })).match(/<button [^>]*aria-label="Send"[^>]*>/)[0];
+  assert.match(send({ value: '' }), /disabled=""/);
+  assert.match(send({ value: '  \n ' }), /disabled=""/);
+  assert.doesNotMatch(send({ value: 'Hi' }), /disabled=""/);
+  assert.match(send({ value: 'Hi' }), /bg-accent-main/);
+  assert.match(html(h(Composer, { ...composer, value: 'Hi' })), /aria-label="Send"><svg[^>]*lucide-arrow-up/);
+});
+
+test('Composer disabled: text area and send are disabled, above still shows', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', disabled: true, above: h('i', null, 'Limit reached') }));
+  assert.match(out, /<textarea [^>]*disabled=""/);
+  assert.match(out, /<button [^>]*disabled=""[^>]*aria-label="Send"/);
+  assert.match(out, /<i>Limit reached<\/i>/);
+});
+
+test('Composer sending shows the loading send control', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', sending: true }));
+  assert.match(out, /<button [^>]*disabled=""[^>]*aria-label="Loading"/);
+});
+
+test('Composer with onStop shows an enabled stop control named by stopLabel', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, onStop() {} }));
+  assert.match(out, /<button [^>]*aria-label="Stop"[^>]*><svg[^>]*lucide-square/);
+  assert.doesNotMatch(out, /aria-label="Send"/);
+  assert.doesNotMatch(out.match(/<button [^>]*>/)[0], /disabled/);
+  assert.match(html(h(Composer, { ...composer, onStop() {}, stopLabel: 'Stop Acme Agent', sending: true })), /aria-label="Stop Acme Agent"/);
+  assert.match(html(h(Composer, { ...composer, sendLabel: 'Reply' })), /aria-label="Reply"/);
+});
