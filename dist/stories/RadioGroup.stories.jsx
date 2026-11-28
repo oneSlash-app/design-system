@@ -79,14 +79,14 @@ export var Cards = {
         selectedValue: "team",
     },
 };
-// Keyboard focus on a card: the card border takes the primary text color and the radio mark keeps its outline.
+// Keyboard focus on the selected card (where Tab lands): a ring just outside the card, and the accent border stays. The radio mark keeps its outline.
 export var CardFocused = {
     render: function (args) {
         var Focused = function () {
             var ref = useRef(null);
             useEffect(function () {
                 var _a, _b;
-                (_b = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('input[value="starter"]')) === null || _b === void 0 ? void 0 : _b.focus();
+                (_b = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('input[value="team"]')) === null || _b === void 0 ? void 0 : _b.focus();
             }, []);
             return (<div ref={ref}>
           <RadioGroupWrapper {...args}/>

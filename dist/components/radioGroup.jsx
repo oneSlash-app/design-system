@@ -11,8 +11,10 @@ export default function RadioGroup(_a) {
             var isSelected = selectedValue === option.value;
             var isDisabled = disabled || !!option.disabled;
             var isCard = variant === 'card';
-            return (<label key={option.value} className={"group relative flex items-start ".concat(isCard ? "gap-2 rounded-control border-2 p-3 ".concat(isSelected ? 'border-accent-main' : 'border-fg-disabled', " focus-within:border-fg-primary ") : '').concat(isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer')}>
+            return (<label key={option.value} className={"group relative flex items-start ".concat(isCard ? "gap-2 rounded-control border-2 p-3 ".concat(isSelected ? 'border-accent-main' : 'border-fg-disabled', " ") : '').concat(isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer')}>
             <input type="radio" name={groupName} value={option.value} checked={isSelected} disabled={isDisabled || undefined} onChange={function () { return onChange(option.value); }} className="peer sr-only"/>
+            {/* Keyboard focus rings the card just outside its border, so a selected card keeps its accent border */}
+            {isCard && (<span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fg-primary"/>)}
             {/* Hover halo and hit area, same as Checkbox */}
             <span className={"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full ".concat(stateTransition, "\n                ").concat(isDisabled ? '' : 'group-hover:bg-action-selected', "\n                peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary")}>
               {/* outer circle */}

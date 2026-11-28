@@ -297,3 +297,36 @@ test.describe('IconButton', () => {
     await expect(page.getByRole('link', { name: 'New project' })).toBeFocused();
   });
 });
+
+test.describe('RadioGroup card', () => {
+  const card = (page: Page, name: string) => page.locator('label', { has: page.getByRole('radio', { name }) });
+  const ring = (page: Page, name: string) => card(page, name).locator('span[aria-hidden="true"].absolute');
+
+  test('arrow keys move the selection; the selected card keeps its accent border while focused', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-radiogroup--cards&viewMode=story');
+    const team = page.getByRole('radio', { name: /Team/ });
+    await team.waitFor({ state: 'attached' });
+    const accent = await card(page, 'Team').evaluate((l) => getComputedStyle(l).borderTopColor);
+    await page.keyboard.press('Tab');
+    await expect(team).toBeFocused();
+    await expect(card(page, 'Team')).toHaveCSS('border-top-color', accent);
+    await expect(ring(page, 'Team')).toHaveCSS('outline-style', 'solid');
+    // Enterprise is disabled, so ArrowDown wraps to Starter
+    await page.keyboard.press('ArrowDown');
+    const starter = page.getByRole('radio', { name: /Starter/ });
+    await expect(starter).toBeFocused();
+    await expect(starter).toBeChecked();
+    await expect(card(page, 'Starter')).toHaveCSS('border-top-color', accent);
+    await expect(card(page, 'Team')).not.toHaveCSS('border-top-color', accent);
+    await page.keyboard.press('ArrowUp');
+    await expect(team).toBeChecked();
+  });
+
+  test('a click selects a card without the keyboard focus ring', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-radiogroup--cards&viewMode=story');
+    await card(page, 'Starter').click();
+    await expect(page.getByRole('radio', { name: /Starter/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /Starter/ })).toBeFocused();
+    await expect(ring(page, 'Starter')).toHaveCSS('outline-style', 'none');
+  });
+});

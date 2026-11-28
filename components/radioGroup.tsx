@@ -49,7 +49,7 @@ export default function RadioGroup({
         return (
           <label
             key={option.value}
-            className={`group relative flex items-start ${isCard ? `gap-2 rounded-control border-2 p-3 ${isSelected ? 'border-accent-main' : 'border-fg-disabled'} focus-within:border-fg-primary ` : ''}${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+            className={`group relative flex items-start ${isCard ? `gap-2 rounded-control border-2 p-3 ${isSelected ? 'border-accent-main' : 'border-fg-disabled'} ` : ''}${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
           >
             <input
               type="radio"
@@ -60,6 +60,13 @@ export default function RadioGroup({
               onChange={() => onChange(option.value)}
               className="peer sr-only"
             />
+            {/* Keyboard focus rings the card just outside its border, so a selected card keeps its accent border */}
+            {isCard && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-control peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fg-primary"
+              />
+            )}
             {/* Hover halo and hit area, same as Checkbox */}
             <span
               className={`relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full ${stateTransition}

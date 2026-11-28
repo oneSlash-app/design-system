@@ -96,13 +96,13 @@ export const Cards: Story = {
   },
 };
 
-// Keyboard focus on a card: the card border takes the primary text color and the radio mark keeps its outline.
+// Keyboard focus on the selected card (where Tab lands): a ring just outside the card, and the accent border stays. The radio mark keeps its outline.
 export const CardFocused: Story = {
   render: (args) => {
     const Focused = () => {
       const ref = useRef<HTMLDivElement>(null);
       useEffect(() => {
-        ref.current?.querySelector<HTMLInputElement>('input[value="starter"]')?.focus();
+        ref.current?.querySelector<HTMLInputElement>('input[value="team"]')?.focus();
       }, []);
       return (
         <div ref={ref}>

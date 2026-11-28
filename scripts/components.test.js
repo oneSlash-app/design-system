@@ -470,7 +470,10 @@ test('RadioGroup variant="card" draws each option as a bordered label; default i
   assert.equal(labels.length, 2);
   for (const label of labels) assert.match(label, /border/);
   assert.match(labels[0], /border-accent-main/);
-  for (const label of labels) assert.match(label, /focus-within:border-fg-primary/);
+  // Focus never repaints the border: a ring on a span after the input shows keyboard focus only
+  for (const label of labels) assert.doesNotMatch(label, /focus-within/);
+  const rings = cards.match(/<input [^>]*\/><span aria-hidden="true" class="pointer-events-none absolute inset-0 [^"]*peer-focus-visible:outline /g);
+  assert.equal(rings.length, 2);
   assert.doesNotMatch(labels[1], /border-accent-main/);
   assert.match(cards, />New</);
   assert.match(cards, /bg-info-fill/);
