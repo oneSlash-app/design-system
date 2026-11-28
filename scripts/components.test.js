@@ -941,3 +941,55 @@ test('Composer box shows the text cursor and no outline until the text area has 
   assert.ok(root.includes('cursor-text'));
   assert.ok(!root.some((c) => c.startsWith('outline') || c.startsWith('focus-within:')), root.join(' '));
 });
+
+test('SourceCard: the action shows only on a link or button and is part of the name; href wins over onClick', () => {
+  const SourceCard = load('sourceCard');
+  const link = html(h(SourceCard, { title: 'T', meta: 'M', action: 'Open', href: '/x' }));
+  assert.match(link, /text-info-text[^"]*">Open</);
+  assert.match(link, />T<span class="sr-only">,<\/span><\/span><span class="[^"]*">M<span class="sr-only">,<\/span><\/span>/);
+  assert.match(html(h(SourceCard, { title: 'T', action: 'Open', onClick: () => {} })), /text-info-text[^"]*">Open</);
+  assert.ok(!html(h(SourceCard, { title: 'T', action: 'Open' })).includes('Open'));
+  // renderToStaticMarkup drops handlers, so check the props the element would get
+  const SourceCardMod = load('sourceCard');
+  const el = SourceCardMod({ title: 'T', href: '/x', onClick: () => {} });
+  assert.equal(el.props.onClick, undefined);
+});
+
+test('SourceCard: the card fills its cell and the truncating parts can shrink', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'T', meta: 'M', icon: Plus, href: '/x' }));
+  const cls = classOf(out);
+  assert.ok(cls.includes('w-full') && cls.includes('min-w-0'));
+  assert.match(out, /<span class="flex min-w-0 flex-1 flex-col">/);
+  assert.match(out, /class="truncate text-body1[^"]*">T</);
+  assert.match(out, /class="truncate text-caption[^"]*">M</);
+});
+
+test('FileChip: hover and focus classes on the interactive name part; none when static', () => {
+  const FileChip = load('fileChip');
+  for (const props of [{ href: '/f' }, { onClick: () => {} }]) {
+    const cls = classOf(html(h(FileChip, { name: 'a', ...props })).replace(/^<div[^>]*>/, ''));
+    assert.ok(cls.includes('hover:bg-background-accent200'));
+    assert.ok(cls.includes('cursor-pointer'));
+    assert.ok(cls.some((c) => c.startsWith('focus-visible:outline')));
+    assert.ok(cls.includes('min-w-0'));
+  }
+  const st = html(h(FileChip, { name: 'a' }));
+  assert.doesNotMatch(st, /hover:|focus-visible|cursor-pointer/);
+});
+
+test('FileChip: max width on the chip, truncating name, hidden kind box (absent when failed), separator before meta', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a', kind: 'PDF', meta: '2 MB' }));
+  assert.ok(classOf(out).includes('max-w-md'));
+  assert.match(out, /<span aria-hidden="true" class="[^"]*">PDF<\/span>/);
+  assert.match(out, /class="truncate text-body2[^"]*">a</);
+  assert.match(out, /">a<span class="sr-only">,<\/span><\/span><span class="[^"]*">2 MB</);
+  assert.ok(!html(h(FileChip, { name: 'a', kind: 'PDF', state: 'failed' })).includes('PDF'));
+});
+
+test('FileChip: the remove button is at least 24px (small IconButton)', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a', onRemove: () => {} }));
+  assert.match(out, /<button type="button" class="p-1 [^>]*>[\s\S]*lucide-x size-5/);
+});

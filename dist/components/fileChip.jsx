@@ -33,15 +33,18 @@ export default function FileChip(_a) {
       </span>) : null;
     var content = (<>
       {lead}
-      <span className="truncate text-body2 text-fg-primary">{name}</span>
-      {meta && (<span className={"shrink-0 text-caption ".concat(failed ? 'text-error-text' : 'text-fg-secondary')}>{meta}</span>)}
+      <span className="truncate text-body2 text-fg-primary">
+        {name}
+        {meta && <span className="sr-only">,</span>}
+      </span>
+      {meta && <span className={"shrink-0 text-caption ".concat(failed ? 'text-error-text' : 'text-fg-secondary')}>{meta}</span>}
     </>);
     var main;
     if (href !== undefined) {
         var isExternal = href.startsWith('http://') || href.startsWith('https://');
         var newTab = openInNewTab || isExternal;
-        var props = __assign({ className: "".concat(nameClasses, " hover:bg-background-accent200"), onClick: onClick }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
-        main = isExternal || newTab ? <a href={href} {...props}>{content}</a> : <NextLink href={href} {...props}>{content}</NextLink>;
+        var props = __assign({ className: "".concat(nameClasses, " hover:bg-background-accent200") }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
+        main = newTab ? <a href={href} {...props}>{content}</a> : <NextLink href={href} {...props}>{content}</NextLink>;
     }
     else if (onClick) {
         main = (<button type="button" className={"".concat(nameClasses, " hover:bg-background-accent200")} onClick={onClick}>
@@ -53,6 +56,6 @@ export default function FileChip(_a) {
     }
     return (<div aria-busy={state === 'uploading' ? true : undefined} className={"inline-flex max-w-md items-center gap-1 rounded-control border px-2 py-1 ".concat(failed ? 'border-error-main' : 'border-fg-disabled')}>
       {main}
-      {onRemove && (<IconButton color="iconOnly" state="enabled" size="tiny" icon={X} ariaLabel={removeLabel !== null && removeLabel !== void 0 ? removeLabel : "Remove ".concat(name)} onClick={onRemove}/>)}
+      {onRemove && (<IconButton color="iconOnly" state="enabled" size="small" icon={X} ariaLabel={removeLabel !== null && removeLabel !== void 0 ? removeLabel : "Remove ".concat(name)} onClick={onRemove}/>)}
     </div>);
 }

@@ -13,8 +13,10 @@ interface SourceCardProps {
   meta?: string;
   /** Makes the card a link. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
   href?: string;
-  /** Makes the card a button. With `href`, the link wins. */
+  /** Makes the card a button. Ignored when `href` is set: the link wins and `onClick` does not run. */
   onClick?: () => void;
+  /** A short text at the right end ('Open'), in the info text color. Shown only on a link or button card, and part of its accessible name. */
+  action?: string;
   /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
   openInNewTab?: boolean;
   /** Overrides the accessible name of a link or button card, which is the title and then the meta */
@@ -31,10 +33,12 @@ export default function SourceCard({
   meta,
   href,
   onClick,
+  action,
   openInNewTab = false,
   'aria-label': ariaLabel,
 }: SourceCardProps) {
   const interactive = href !== undefined || onClick !== undefined;
+  const showAction = interactive && !!action;
   const classes = `flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left${
     interactive ? ` cursor-pointer hover:bg-background-accent200 ${stateTransition} ${focusRing}` : ''
   }`;
@@ -47,9 +51,18 @@ export default function SourceCard({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body1 text-fg-primary">{title}</span>
-        {meta && <span className="truncate text-caption text-fg-secondary">{meta}</span>}
+        <span className="truncate text-body1 text-fg-primary">
+          {title}
+          {(meta || showAction) && <span className="sr-only">,</span>}
+        </span>
+        {meta && (
+          <span className="truncate text-caption text-fg-secondary">
+            {meta}
+            {showAction && <span className="sr-only">,</span>}
+          </span>
+        )}
       </span>
+      {showAction && <span className="shrink-0 text-body2 text-info-text">{action}</span>}
     </>
   );
 
@@ -58,11 +71,10 @@ export default function SourceCard({
     const newTab = openInNewTab || isExternal;
     const props = {
       className: classes,
-      onClick,
       'aria-label': ariaLabel,
       ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
     };
-    if (newTab || isExternal) {
+    if (newTab) {
       return <a href={href} {...props}>{content}</a>;
     }
     return <NextLink href={href} {...props}>{content}</NextLink>;

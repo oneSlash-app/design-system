@@ -5,3 +5,4 @@ export default meta;
 type Story = StoryObj<typeof SourceCard>;
 export declare const Grid: Story;
 export declare const Static: Story;
+export declare const WithAction: Story;

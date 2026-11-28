@@ -40,3 +40,12 @@ export const Grid: Story = {
 export const Static: Story = {
   render: () => <SourceCard icon={FileText} title="Weekly summary" meta="Made by Acme Agent · Today" />,
 };
+
+export const WithAction: Story = {
+  render: () => (
+    <CardGrid columns={2}>
+      <SourceCard icon={FileText} title="Pricing notes" meta="Knowledge base" action="Open" href="/docs/pricing" />
+      <SourceCard icon={CheckSquare} title="Write the release notes" meta="Task" action="Show" onClick={() => {}} />
+    </CardGrid>
+  ),
+};

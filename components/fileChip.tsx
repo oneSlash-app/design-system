@@ -14,17 +14,24 @@ interface FileChipProps {
   /**
    * One line of secondary text: the size, or the status. An uploading or failed chip
    * does not announce its state in words, so put the words here ('Uploading', 'Upload failed').
+   * A change of `state` is not announced either: when it matters, the caller announces it in a live region.
    */
   meta?: string;
   /** Default `ready`. `uploading` shows a spinner in place of `kind` and sets `aria-busy`; `failed` shows an alert icon and the error color. */
   state?: 'ready' | 'uploading' | 'failed';
-  /** Adds a remove button beside the name */
+  /**
+   * Adds a remove button beside the name. A failed chip can still be removed. After it runs, the
+   * caller moves focus: to the next chip, or to the message box when none is left.
+   */
   onRemove?: () => void;
   /** Default `Remove <name>` */
   removeLabel?: string;
   /** Makes the name part a link. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
   href?: string;
-  /** Makes the name part a button. With `href`, the link wins. */
+  /**
+   * Makes the name part a button. Ignored when `href` is set: the link wins and `onClick` does not run.
+   * A retry for a failed chip is the caller's: pass `onClick` that retries, and a `meta` such as 'Failed. Try again'.
+   */
   onClick?: () => void;
   /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
   openInNewTab?: boolean;
@@ -70,10 +77,11 @@ export default function FileChip({
   const content = (
     <>
       {lead}
-      <span className="truncate text-body2 text-fg-primary">{name}</span>
-      {meta && (
-        <span className={`shrink-0 text-caption ${failed ? 'text-error-text' : 'text-fg-secondary'}`}>{meta}</span>
-      )}
+      <span className="truncate text-body2 text-fg-primary">
+        {name}
+        {meta && <span className="sr-only">,</span>}
+      </span>
+      {meta && <span className={`shrink-0 text-caption ${failed ? 'text-error-text' : 'text-fg-secondary'}`}>{meta}</span>}
     </>
   );
 
@@ -83,10 +91,9 @@ export default function FileChip({
     const newTab = openInNewTab || isExternal;
     const props = {
       className: `${nameClasses} hover:bg-background-accent200`,
-      onClick,
       ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
     };
-    main = isExternal || newTab ? <a href={href} {...props}>{content}</a> : <NextLink href={href} {...props}>{content}</NextLink>;
+    main = newTab ? <a href={href} {...props}>{content}</a> : <NextLink href={href} {...props}>{content}</NextLink>;
   } else if (onClick) {
     main = (
       <button type="button" className={`${nameClasses} hover:bg-background-accent200`} onClick={onClick}>
@@ -107,7 +114,7 @@ export default function FileChip({
         <IconButton
           color="iconOnly"
           state="enabled"
-          size="tiny"
+          size="small"
           icon={X}
           ariaLabel={removeLabel ?? `Remove ${name}`}
           onClick={onRemove}

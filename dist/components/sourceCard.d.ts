@@ -9,12 +9,14 @@ interface SourceCardProps {
     meta?: string;
     /** Makes the card a link. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
     href?: string;
-    /** Makes the card a button. With `href`, the link wins. */
+    /** Makes the card a button. Ignored when `href` is set: the link wins and `onClick` does not run. */
     onClick?: () => void;
+    /** A short text at the right end ('Open'), in the info text color. Shown only on a link or button card, and part of its accessible name. */
+    action?: string;
     /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
     openInNewTab?: boolean;
     /** Overrides the accessible name of a link or button card, which is the title and then the meta */
     'aria-label'?: string;
 }
-export default function SourceCard({ icon, title, meta, href, onClick, openInNewTab, 'aria-label': ariaLabel, }: SourceCardProps): React.JSX.Element;
+export default function SourceCard({ icon, title, meta, href, onClick, action, openInNewTab, 'aria-label': ariaLabel, }: SourceCardProps): React.JSX.Element;
 export {};

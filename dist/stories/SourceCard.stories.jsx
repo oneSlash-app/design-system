@@ -25,3 +25,9 @@ export var Grid = {
 export var Static = {
     render: function () { return <SourceCard icon={FileText} title="Weekly summary" meta="Made by Acme Agent · Today"/>; },
 };
+export var WithAction = {
+    render: function () { return (<CardGrid columns={2}>
+      <SourceCard icon={FileText} title="Pricing notes" meta="Knowledge base" action="Open" href="/docs/pricing"/>
+      <SourceCard icon={CheckSquare} title="Write the release notes" meta="Task" action="Show" onClick={function () { }}/>
+    </CardGrid>); },
+};
