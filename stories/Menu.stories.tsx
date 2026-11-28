@@ -109,6 +109,8 @@ function NavigableBox({ inModal }: NavigableArgs) {
 }
 
 export const Navigable: StoryObj<NavigableArgs> = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
   args: { inModal: false },
   render: (args) => <NavigableBox {...args} />,
 };

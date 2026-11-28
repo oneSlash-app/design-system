@@ -171,7 +171,8 @@
     {
       "ods": "radioGroup",
       "swiftui": "`Picker` (`.inline` on iOS, `.radioGroup` on macOS)",
-      "compose": "`RadioButton`s in a `Column` with `Modifier.selectableGroup()`"
+      "compose": "`RadioButton`s in a `Column` with `Modifier.selectableGroup()`",
+      "note": "`variant=\"card\"`: each option is a bordered card with the radio in it, a `Picker` with custom rows on iOS / selectable `Card`s with a `RadioButton` in a `selectableGroup` on Android."
     },
     {
       "ods": "sectionIntro",

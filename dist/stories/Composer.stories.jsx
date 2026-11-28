@@ -113,6 +113,8 @@ function ProbeBox(_a) {
     </div>);
 }
 export var Probe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
     args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false, withAbove: false },
     argTypes: { canSubmit: { control: "boolean" } },
     render: function (args) { return <ProbeBox {...args}/>; },

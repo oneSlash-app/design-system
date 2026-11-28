@@ -163,5 +163,7 @@ function FocusFromOutsideDemo() {
 }
 
 export const FocusFromOutside: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
   render: () => <FocusFromOutsideDemo />,
 };

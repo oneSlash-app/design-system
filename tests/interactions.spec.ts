@@ -1,6 +1,22 @@
 // Keyboard, pointer and focus checks on the built Storybook, in Chromium. Same config as stories.spec.ts.
 // Run: npm run build-storybook, then npm run test:interactions
 import { test, expect, type Page } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// These tests run against storybook-static, so a build older than the sources would test old code
+const root = path.resolve(__dirname, '..');
+const built = path.join(root, 'storybook-static', 'index.json');
+const newest = (dir: string): number =>
+  fs.readdirSync(dir, { withFileTypes: true }).reduce((max, e) => {
+    const p = path.join(dir, e.name);
+    return Math.max(max, e.isDirectory() ? newest(p) : fs.statSync(p).mtimeMs);
+  }, 0);
+if (!fs.existsSync(built)) throw new Error(`${built} not found. Run "npm run build-storybook" first.`);
+const sources = ['components', 'internal', 'stories', 'cases', '.storybook'].map((d) => path.join(root, d));
+if (Math.max(...sources.map(newest)) > fs.statSync(built).mtimeMs) {
+  throw new Error('storybook-static is older than components/, internal/, stories/, cases/ or .storybook/. Run "npm run build-storybook" first.');
+}
 
 // Composer/Probe counts submits and stops on screen; args come from the URL (`key:!true`)
 const probe = async (page: Page, args: Record<string, boolean> = {}) => {

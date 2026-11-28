@@ -2,24 +2,30 @@ import React from 'react';
 import { Check, Circle, Minus, X } from 'lucide-react';
 import { LoadingSmall } from './loadingScreen';
 
-export type StepStatus = 'waiting' | 'running' | 'done' | 'failed' | 'cancelled';
+export type StepListStatus = 'waiting' | 'running' | 'done' | 'failed' | 'cancelled';
 
-export interface Step {
+export interface StepListStep {
   label: string;
   /** Default `waiting` */
-  status?: StepStatus;
+  status?: StepListStatus;
   /** One line of secondary text under the label */
   detail?: string;
 }
 
+// Old names, kept only until the design cases import the new ones; removed before 2.17.0 is released
+/** @deprecated Use `StepListStatus` */
+export type StepStatus = StepListStatus;
+/** @deprecated Use `StepListStep` */
+export type Step = StepListStep;
+
 interface StepListProps {
-  steps: Step[];
+  steps: StepListStep[];
   /** Numbers every step in a column before the status mark, for a plan whose order matters */
   numbered?: boolean;
   'aria-label'?: string;
 }
 
-const words: Record<StepStatus, string> = {
+const words: Record<StepListStatus, string> = {
   waiting: 'Waiting',
   running: 'Running',
   done: 'Done',
@@ -28,7 +34,7 @@ const words: Record<StepStatus, string> = {
 };
 
 // Mark colors; a running mark takes its color from the text, so it shows in dark too.
-const markColors: Record<StepStatus, string> = {
+const markColors: Record<StepListStatus, string> = {
   waiting: 'text-fg-secondary',
   running: 'text-fg-primary',
   done: 'text-success-text',
@@ -36,7 +42,7 @@ const markColors: Record<StepStatus, string> = {
   cancelled: 'text-fg-secondary',
 };
 
-const labelColors: Record<StepStatus, string> = {
+const labelColors: Record<StepListStatus, string> = {
   waiting: 'text-fg-secondary',
   running: 'text-fg-primary',
   done: 'text-fg-primary',
@@ -57,7 +63,7 @@ const labelColors: Record<StepStatus, string> = {
 export default function StepList({ steps, numbered = false, 'aria-label': ariaLabel }: StepListProps) {
   if (steps.length === 0) return null;
 
-  const mark = (status: StepStatus) => {
+  const mark = (status: StepListStatus) => {
     switch (status) {
       case 'running':
         // The spinner's own "Loading" status is hidden: the row says "Running".

@@ -15,9 +15,10 @@ if (!fs.existsSync(indexPath)) {
   throw new Error(`${indexPath} not found. Run "npm run build-storybook" first.`);
 }
 
-type Entry = { id: string; type: string };
+type Entry = { id: string; type: string; tags?: string[] };
 const index = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as { entries: Record<string, Entry> };
-const stories = Object.values(index.entries).filter((e) => e.type === 'story');
+// Stories tagged test-only exist for tests/interactions.spec.ts and have no snapshot
+const stories = Object.values(index.entries).filter((e) => e.type === 'story' && !e.tags?.includes('test-only'));
 
 for (const { id } of stories) {
   for (const mode of ['light', 'dark']) {

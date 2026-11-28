@@ -80,6 +80,8 @@ function NavigableBox(_a) {
     </Modal>);
 }
 export var Navigable = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
     args: { inModal: false },
     render: function (args) { return <NavigableBox {...args}/>; },
 };
