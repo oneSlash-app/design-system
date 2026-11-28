@@ -1110,3 +1110,17 @@ test('UserImage has an accessible name from userHandle with a picture and with a
   assert.doesNotMatch(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /role="img"/);
   assert.match(html(h(UserImage, { userHandle: 'Alice Brown' })), /^<div role="img" aria-label="Alice Brown" /);
 });
+
+test('Menu role and id land on the list element with the label; an explicit role wins over navigable', () => {
+  const Menu = load('menu');
+  const list = (props) => html(h(Menu, { width: 200, className: 'x', ...props }, h('i', null, 'Item')));
+  const at = (attrs) => before6b.menu.replace('<div class="p-1', `<div ${attrs} class="p-1`);
+  assert.equal(list({}), before6b.menu);
+  assert.equal(list({ role: 'listbox', id: 'mentions', 'aria-label': 'People' }), at('id="mentions" role="listbox" aria-label="People"'));
+  assert.equal(list({ id: 'mentions' }), at('id="mentions"'));
+  assert.equal(list({ id: 'mentions', 'aria-label': 'People' }), at('id="mentions"'));
+  assert.equal(list({ role: 'listbox', navigable: true, 'aria-label': 'People' }), at('role="listbox" aria-label="People"'));
+  // A listbox without navigable is markup only: the same as with any other role, no tabindex, nothing focusable added
+  assert.equal(list({ role: 'listbox', 'aria-label': 'People' }), list({ role: 'group', 'aria-label': 'People' }).replace('role="group"', 'role="listbox"'));
+  assert.doesNotMatch(list({ role: 'listbox' }), /tabindex|aria-activedescendant/);
+});

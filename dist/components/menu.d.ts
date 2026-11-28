@@ -12,7 +12,16 @@ interface MenuProps {
      * Open it in a `Popover` with `returnFocus` so Escape and a chosen item give focus back to the trigger.
      */
     navigable?: boolean;
-    /** The menu's name, such as 'Message actions'. Used only when `navigable`. */
+    /**
+     * The list element's role; wins over the `role="menu"` that `navigable` sets. For a suggestion list
+     * (mentions, commands) pass `role="listbox"` and an `id` that the text area's `aria-controls` points at,
+     * without `navigable`: the Menu then adds no focus or key handling, and the caller drives
+     * `MenuItem role="option" isActive` and `aria-activedescendant` itself, as Select does.
+     */
+    role?: string;
+    /** On the list element, for `aria-controls` */
+    id?: string;
+    /** The list's name, such as 'Message actions'. Set only when the list has a role (`role` or `navigable`). */
     'aria-label'?: string;
 }
 declare const Menu: React.ForwardRefExoticComponent<MenuProps & React.RefAttributes<HTMLDivElement>>;
