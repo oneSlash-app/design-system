@@ -1102,8 +1102,9 @@ test('Tag renders as before; aria-label goes on the button when clickable and on
   assert.match(pressed, /^<div [^>]*aria-label="Thumbs up, 1 reaction"/);
   assert.equal(pressed.split('aria-label').length, 2);
   const still = html(h(Tag, { variant: 'contained', size: 'small', label: '👍 1', 'aria-label': 'Thumbs up, 1 reaction' }));
-  assert.match(still, /^<div [^>]*aria-label="Thumbs up, 1 reaction"/);
-  assert.doesNotMatch(still, /role=/);
+  // A static tag with a name is an image, so the name is valid
+  assert.match(still, /^<div [^>]*aria-label="Thumbs up, 1 reaction" role="img"/);
+  assert.equal(still.split('role=').length, 2);
 });
 
 test('UserImage: a picture is named by its alt, an initial keeps its 2.16 markup, an icon is named', () => {

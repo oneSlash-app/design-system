@@ -19,7 +19,7 @@ interface TagProps {
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   /** Only applies to a clickable tag: dims it, drops it from the tab order and ignores clicks */
   disabled?: boolean;
-  /** The tag's name, when the label alone does not say it (a reaction: 'Thumbs up, 3 reactions'). On the button when clickable. */
+  /** The tag's name, when the label alone does not say it (a reaction: 'Thumbs up, 3 reactions'). On the button when clickable; a static tag with a name gets `role="img"`. */
   'aria-label'?: string;
   /**
    * A clickable tag is a toggle by default and reports `aria-pressed`: right for a filter or a reaction.
@@ -88,7 +88,7 @@ export default function Tag({
   disabled = false,
   'aria-label': ariaLabel,
   toggle = true,
-}: TagProps): JSX.Element {
+}: TagProps): React.JSX.Element {
 
   // Size and padding
   const sizeClasses = {
@@ -183,6 +183,8 @@ export default function Tag({
     <div
       className={`${baseClasses} ${sizeClasses} ${bgClasses} ${fontClasses} ${borderClasses} ${hoverClasses} ${cursorClass} ${onClick ? focusRing : ''} ${onClick && !isDisabled ? pressFeedbackAny : ''}`}
       aria-label={ariaLabel}
+      // A name on a plain div is not valid; a static tag with a name is an image of its label
+      role={!onClick && ariaLabel ? 'img' : undefined}
       {...interactiveProps}
     >
       {variant === 'dot' && (
