@@ -22,6 +22,7 @@ module.exports = {
   do: [
     "Show the empty thread as the rule 'An empty list says what will fill it' says: `EmptyBox` with `size=\"large\"`, the `text` 'No messages yet', and a `secondText` that says what to do.",
     'Pass the starters as the `action`: a `Cluster` of three or four clickable `Tag`s, each a short thing to ask in the person\'s words.',
+    'Pass `toggle={false}` to each starter `Tag`, so it is a plain button and not a toggle.',
     'Use `Tag`, not Button: a starter is a phrase the person might say, and a Button label is in Title Case.',
     'Fill the Composer with the starter and focus it, with the caret at the end. Do not send it: the person reads it and can change it first.',
     "Say who reads the message in the placeholder: 'Message Acme Agent'.",

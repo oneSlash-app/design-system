@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
-import Modal from '../../components/modal';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -22,6 +21,7 @@ import { Center, Cluster, Stack } from '../../components/layout';
 const me = 'Dana Lee';
 
 type Row = { id: string; from: string; agent?: boolean; at: Date; text: string; edited?: boolean; reacted?: boolean };
+type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 const firstThread: Row[] = [
   { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'The press kit is in the shared folder.' },
@@ -31,6 +31,7 @@ const firstThread: Row[] = [
 
 export default function MessageActionsMenu() {
   const [thread, setThread] = useState(firstThread);
+  const [text, setText] = useState('');
   // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.
   const [menuRow, setMenuRow] = useState<Row | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -38,13 +39,18 @@ export default function MessageActionsMenu() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
-  // The row a confirm asks about. It stays set while the Modal fades out, so the body keeps its text.
-  const [deleteTarget, setDeleteTarget] = useState<Row | null>(null);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  // The row whose footer asks to confirm the delete. One row at a time.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
   const field = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const cancelDelete = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  // Each row's More button by row id, so focus can move to one when the thing that had it is gone.
+  const moreButtons = useRef<Record<string, Focusable>>({});
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
   // The clipboard answers later; by then the example may be gone.
   const mounted = useRef(true);
 
@@ -56,20 +62,18 @@ export default function MessageActionsMenu() {
     toastIds.current = [];
   }, []);
 
-  // When the edit field opens, focus it with the caret after the text.
   useEffect(() => {
-    if (!editingId || !field.current) return;
-    const end = field.current.value.length;
-    field.current.focus();
-    field.current.setSelectionRange(end, end);
-  }, [editingId]);
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   const editingRow = thread.find((m) => m.id === editingId);
   const canSave = !!editingRow && draft.trim() !== '' && draft.trim() !== editingRow.text;
 
   // A real app opens its reaction picker here; this one adds or removes a thumbs-up.
-  function react(id: string) {
-    setThread((rows) => rows.map((m) => (m.id === id ? { ...m, reacted: !m.reacted } : m)));
+  function react(m: Row) {
+    setThread((rows) => rows.map((r) => (r.id === m.id ? { ...r, reacted: !r.reacted } : r)));
   }
 
   // The menu closes when an item is chosen, so a copy shows a toast rather than a check.
@@ -112,51 +116,75 @@ export default function MessageActionsMenu() {
     action(m);
   }
 
+  // The field takes focus, with the caret after the text.
   function startEditing(m: Row) {
     setDraft(m.text);
     setEditingId(m.id);
+    focusNext.current = () => {
+      const end = field.current?.value.length ?? 0;
+      field.current?.focus();
+      field.current?.setSelectionRange(end, end);
+    };
+  }
+
+  // The field that had focus is gone, so focus goes to the row's More button.
+  function stopEditing(id: string) {
+    setEditingId(null);
+    focusNext.current = () => moreButtons.current[id]?.focus();
   }
 
   function cancelEditing() {
-    if (saving) return;
-    setEditingId(null);
+    if (saving || !editingId) return;
+    stopEditing(editingId);
   }
 
   function save() {
     if (saving || !canSave || !editingId) return;
     const id = editingId;
-    const text = draft.trim();
+    const value = draft.trim();
     setSaving(true);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
       setSaving(false);
-      setThread((rows) => rows.map((m) => (m.id === id ? { ...m, text, edited: true } : m)));
-      setEditingId(null);
+      setThread((rows) => rows.map((m) => (m.id === id ? { ...m, text: value, edited: true } : m)));
+      stopEditing(id);
     }, 1200);
   }
 
-  function openDelete(m: Row) {
-    setDeleteTarget(m);
-    setDeleteOpen(true);
+  // The confirm opens in the row's footer, with focus on 'Cancel'.
+  function askToDelete(m: Row) {
+    setConfirmingId(m.id);
+    focusNext.current = () => cancelDelete.current?.focus();
   }
 
-  // Escape, a click outside and Cancel all close it, except while the request runs.
-  function closeDelete() {
-    if (deleting) return;
-    setDeleteOpen(false);
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's More button.
+  function keepMessage() {
+    if (deleting || !confirmingId) return;
+    const id = confirmingId;
+    setConfirmingId(null);
+    focusNext.current = () => moreButtons.current[id]?.focus();
   }
 
   function confirmDelete() {
-    if (deleting || !deleteTarget) return;
-    const id = deleteTarget.id;
+    if (deleting || !confirmingId) return;
+    const id = confirmingId;
+    const next = thread[thread.findIndex((m) => m.id === id) + 1];
     setDeleting(true);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
       setDeleting(false);
-      setDeleteOpen(false);
+      setConfirmingId(null);
       setThread((rows) => rows.filter((m) => m.id !== id));
       toastIds.current.push(toast({ type: 'success', message: 'Message deleted.' }));
+      // The row is gone: focus goes to the next row's More button, or to the message box when none follows.
+      focusNext.current = () => (next ? moreButtons.current[next.id] : box.current)?.focus();
     }, 1200);
+  }
+
+  function send() {
+    // A real app sends the message to the server here and shows it at once.
+    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);
+    setText('');
   }
 
   return (
@@ -169,11 +197,12 @@ export default function MessageActionsMenu() {
         <Stack gap="small">
           {thread.map((m) => {
             const editing = m.id === editingId;
+            const confirming = m.id === confirmingId;
             return (
               <Message
                 key={m.id}
                 aria-label={m.agent ? `${m.from}, agent` : m.from}
-                avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}
+                avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative /> : <UserImage userHandle={m.from} decorative />}
                 name={m.from}
                 meta={
                   <>
@@ -183,14 +212,31 @@ export default function MessageActionsMenu() {
                     {m.edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
                   </>
                 }
-                footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction, you reacted" /> : undefined}
+                footer={
+                  m.reacted || confirming ? (
+                    <Stack gap="small">
+                      {m.reacted && <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction" />}
+                      {confirming && (
+                        // The confirm is in the row, as the case 'Delete confirm' says for a row in a dense list.
+                        <Stack gap="small">
+                          <Paragraph size="body2" measure="none">Delete this message?</Paragraph>
+                          <Cluster gap="small">
+                            <Button ref={cancelDelete} size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" aria-label="Cancel deleting your message" onClickButton={keepMessage} />
+                            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label="Delete your message" loading={deleting} onClickButton={confirmDelete} />
+                          </Cluster>
+                        </Stack>
+                      )}
+                    </Stack>
+                  ) : undefined
+                }
                 // One More button. Shown while the pointer is on the row or focus is in it, and always on a touch screen.
                 // It stays on screen while its menu is open, though the pointer and focus are in the menu.
                 actionsVisible={menuOpen && menuRow?.id === m.id}
                 actions={
-                  editing ? undefined : (
+                  editing || confirming ? undefined : (
                     <Tooltip title="More">
                       <IconButton
+                        ref={(el) => { moreButtons.current[m.id] = el; }}
                         color="iconOnly"
                         state={menuOpen && menuRow?.id === m.id ? 'selected' : 'enabled'}
                         size="small"
@@ -236,33 +282,27 @@ export default function MessageActionsMenu() {
             );
           })}
         </Stack>
+        <Composer
+          ref={box}
+          id="message-actions-menu-message"
+          aria-label="Message"
+          placeholder="Message the team"
+          value={text}
+          onChange={setText}
+          onSubmit={send}
+        />
       </Stack>
       {/* A navigable Menu focuses its first item and takes the arrow keys, Home, End and letters. */}
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu} returnFocus>
         <Menu navigable aria-label="Message actions" width={200}>
-          <MenuItem size="small" iconName="SmilePlus" label="React" onClick={() => choose((m) => react(m.id))} />
+          <MenuItem size="small" iconName="SmilePlus" label="Add Reaction" onClick={() => choose(react)} />
           <MenuItem size="small" iconName="Copy" label="Copy" onClick={() => choose(copy)} />
           {menuRow?.from === me && <MenuItem size="small" iconName="Pencil" label="Edit" onClick={() => choose(startEditing)} />}
           <MenuItem size="small" iconName="ClipboardPlus" label="Create Task" onClick={() => choose(createTask)} />
           {menuRow?.from !== me && <MenuItem size="small" iconName="Flag" label="Report" onClick={() => choose(report)} />}
-          {menuRow?.from === me && <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(openDelete)} />}
+          {menuRow?.from === me && <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(askToDelete)} />}
         </Menu>
       </Popover>
-      <Modal
-        isOpen={deleteOpen}
-        size="small"
-        title="Delete Message"
-        onClose={closeDelete}
-        actions={
-          <>
-            <Button size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" onClickButton={closeDelete} />
-            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" loading={deleting} onClickButton={confirmDelete} />
-          </>
-        }
-      >
-        <Paragraph measure="none">This deletes your message &apos;{deleteTarget?.text}&apos; for everyone in Launch plan.</Paragraph>
-        <Paragraph tone="secondary" size="body2" measure="none">The rest of the thread stays as it is.</Paragraph>
-      </Modal>
     </Center>
   );
 }

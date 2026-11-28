@@ -66,7 +66,7 @@ export default function TypingAndStatusLine() {
             <Message
               key={m.id}
               aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
             >

@@ -129,7 +129,7 @@ export default function MentionListInComposer() {
             <Message
               key={m.id}
               aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
             >
@@ -164,7 +164,7 @@ export default function MentionListInComposer() {
                     isActive={i === active}
                     size="small"
                     // A person may have no picture, so the avatar goes in icon: UserImage shows the initial.
-                    icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} /> : <UserImage userHandle={m.name} size={20} />}
+                    icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} decorative /> : <UserImage userHandle={m.name} size={20} decorative />}
                     label={m.name}
                     tag={m.agent ? { label: 'Agent' } : undefined}
                     onClick={() => pick(m)}

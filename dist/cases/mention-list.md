@@ -8,7 +8,7 @@ A person types @ in the message box to name someone, or the agent.
 
 - Open the list when the text before the caret ends in @ and a word, and filter it as the person types.
 - Show it in the Composer's `above` slot: `<Menu role="listbox" id="…" aria-label="People and agents">` of `MenuItem`s with `role="option"`, an `id` and `tabIndex={-1}`.
-- Show each person's avatar and name. Pass the avatar as `icon={<UserImage … />}`, since a person may have no picture.
+- Show each person's avatar and name. Pass the avatar as `icon={<UserImage … decorative />}`, since a person may have no picture.
 - Put the agent first, with its icon avatar and an 'Agent' tag, as the rule 'An agent says what it is' says.
 - Keep focus in the text area. Give it `role="combobox"`, `aria-expanded`, `aria-controls` with the list's id, and `aria-activedescendant` with the highlighted row's id.
 - Move the highlight with the arrow keys and mark it with `isActive`. Enter or Tab picks it, and Escape closes the list.
@@ -160,7 +160,7 @@ export default function MentionListInComposer() {
             <Message
               key={m.id}
               aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
             >
@@ -195,7 +195,7 @@ export default function MentionListInComposer() {
                     isActive={i === active}
                     size="small"
                     // A person may have no picture, so the avatar goes in icon: UserImage shows the initial.
-                    icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} /> : <UserImage userHandle={m.name} size={20} />}
+                    icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} decorative /> : <UserImage userHandle={m.name} size={20} decorative />}
                     label={m.name}
                     tag={m.agent ? { label: 'Agent' } : undefined}
                     onClick={() => pick(m)}

@@ -91,7 +91,7 @@ export default function ComposerLimitNotice() {
               key={m.id}
               aria-label={m.from}
               compact={followsOn(thread, i)}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
             >
@@ -209,7 +209,7 @@ export default function ComposerLimitNoticeWithAction() {
               key={m.id}
               aria-label={m.from}
               compact={followsOn(thread, i)}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
             >

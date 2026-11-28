@@ -29,7 +29,7 @@ export default function MessageAttachmentsInMessage() {
         <Stack gap="small">
           <Message
             aria-label={before.from}
-            avatar={<UserImage userHandle={before.from} />}
+            avatar={<UserImage userHandle={before.from} decorative />}
             name={before.from}
             meta={<TimeStamp createdAt={before.at} dateFormat="absolute" data="time" />}
           >
@@ -37,7 +37,7 @@ export default function MessageAttachmentsInMessage() {
           </Message>
           <Message
             aria-label={withFiles.from}
-            avatar={<UserImage userHandle={withFiles.from} />}
+            avatar={<UserImage userHandle={withFiles.from} decorative />}
             name={withFiles.from}
             meta={<TimeStamp createdAt={withFiles.at} dateFormat="absolute" data="time" />}
             footer={

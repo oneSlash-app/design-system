@@ -58,7 +58,7 @@ export default function MessageRowGrouped() {
                   // A compact row shows no name, so its aria-label carries it.
                   aria-label={m.from}
                   compact={followsOn(day.rows, i)}
-                  avatar={<UserImage userHandle={m.from} />}
+                  avatar={<UserImage userHandle={m.from} decorative />}
                   name={m.from}
                   meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
                 >

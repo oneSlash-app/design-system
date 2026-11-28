@@ -85,7 +85,8 @@ export default function MessageAttachmentsInComposer() {
             setFiles(function (list) { return list.map(function (f) { return (f.id === id ? __assign(__assign({}, f), { state: 'ready' }) : f); }); });
         }, 1200));
     }
-    // The chip that had focus is gone, so focus goes to the message box.
+    // The chip that had focus is gone. A real app moves focus to the next chip, or to the message box when
+    // none is left. FileChip does not pass a ref to its remove button, so this example always uses the message box.
     function remove(id) {
         var _a;
         setFiles(function (list) { return list.filter(function (f) { return f.id !== id; }); });
@@ -103,7 +104,7 @@ export default function MessageAttachmentsInComposer() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.from} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.files && m.files.length > 0 ? (<Cluster gap="small">
+          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.from} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.files && m.files.length > 0 ? (<Cluster gap="small">
                     {m.files.map(function (f) { return (<FileChip key={f.id} name={f.name} kind={f.kind} meta={f.size}/>); })}
                   </Cluster>) : undefined}>
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}

@@ -56,13 +56,19 @@ export default function MessageEditInPlace() {
   const [saving, setSaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const field = useRef<HTMLTextAreaElement>(null);
+  const editButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
 
   // On unmount it stops the request.
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // When the field opens, focus it with the caret after the text.
+  // When the field opens, focus it with the caret after the text. When it closes, the field that had
+  // focus is gone, so focus goes to the row's Edit button.
   useEffect(() => {
-    if (!editing || !field.current) return;
+    if (!editing) {
+      editButton.current?.focus();
+      return;
+    }
+    if (!field.current) return;
     const end = field.current.value.length;
     field.current.focus();
     field.current.setSelectionRange(end, end);
@@ -101,7 +107,7 @@ export default function MessageEditInPlace() {
         <Stack gap="small">
           <Message
             aria-label={question.from}
-            avatar={<UserImage userHandle={question.from} />}
+            avatar={<UserImage userHandle={question.from} decorative />}
             name={question.from}
             meta={<TimeStamp createdAt={question.at} dateFormat="absolute" data="time" />}
           >
@@ -109,7 +115,7 @@ export default function MessageEditInPlace() {
           </Message>
           <Message
             aria-label={mine.from}
-            avatar={<UserImage userHandle={mine.from} />}
+            avatar={<UserImage userHandle={mine.from} decorative />}
             name={mine.from}
             meta={
               <>
@@ -120,7 +126,7 @@ export default function MessageEditInPlace() {
             actions={
               editing ? undefined : (
                 <Tooltip title="Edit">
-                  <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing} />
+                  <IconButton ref={editButton} color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing} />
                 </Tooltip>
               )
             }

@@ -8,7 +8,7 @@ People answer a message with an emoji instead of a reply.
 
 - Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.
 - Label each chip with the emoji and the count, such as '👍 3', and give it `state="selected"` when the person reacted with it.
-- Name the emoji in words in the chip's `aria-label`: 'Thumbs up, 3 reactions, you reacted'.
+- Name the emoji in words in the chip's `aria-label`: 'Thumbs up, 3 reactions'. The chip's `aria-pressed` says whether the person reacted.
 - Wrap each chip in a `Tooltip` that names who reacted, with the person last: 'Omar, Priya and you'.
 - Add or remove the reaction when the chip is pressed, and change the count at once.
 - Name the 'Add reaction' button after the row: 'Add reaction to message from Dana Lee'.
@@ -33,7 +33,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Sta
 
 ```tsx
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -76,16 +76,30 @@ function whoReacted(by: string[]) {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
+// 'Thumbs up, 3 reactions'. The chip's aria-pressed says whether the person reacted.
 function chipName(r: Reaction) {
   const count = `${r.by.length} ${r.by.length === 1 ? 'reaction' : 'reactions'}`;
-  return `${emojiNames[r.emoji]}, ${count}${r.by.includes(me) ? ', you reacted' : ''}`;
+  return `${emojiNames[r.emoji]}, ${count}`;
 }
 
 export default function MessageReactionsChips() {
   const [thread, setThread] = useState(firstThread);
+  // Each row's 'Add reaction' button by row id. When the chip that had focus goes away, focus goes there.
+  const addButtons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  const focusAdd = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!focusAdd.current) return;
+    addButtons.current[focusAdd.current]?.focus();
+    focusAdd.current = null;
+  });
 
   // The count changes at once. A real app sends the change to the server and puts it back if that fails.
   function toggle(rowId: string, emoji: string) {
+    const row = thread.find((m) => m.id === rowId);
+    const chip = row?.reactions.find((r) => r.emoji === emoji);
+    // The person's reaction was the last one, so the chip goes away.
+    if (chip && chip.by.length === 1 && chip.by[0] === me) focusAdd.current = rowId;
     setThread((rows) =>
       rows.map((m) => {
         if (m.id !== rowId) return m;
@@ -111,7 +125,7 @@ export default function MessageReactionsChips() {
             <Message
               key={m.id}
               aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               footer={
@@ -134,6 +148,7 @@ export default function MessageReactionsChips() {
                       color="iconOnly"
                       state="enabled"
                       size="small"
+                      ref={(el) => { addButtons.current[m.id] = el; }}
                       iconName="SmilePlus"
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       onClick={() => {
@@ -162,7 +177,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Message
 
 ```tsx
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -213,13 +228,23 @@ function whoReacted(by: string[]) {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
+// 'Thumbs up, 3 reactions'. The chip's aria-pressed says whether the person reacted.
 function chipName(r: Reaction) {
   const count = `${r.by.length} ${r.by.length === 1 ? 'reaction' : 'reactions'}`;
-  return `${emojiName(r.emoji)}, ${count}${r.by.includes(me) ? ', you reacted' : ''}`;
+  return `${emojiName(r.emoji)}, ${count}`;
 }
 
 export default function MessageReactionsQuickPick() {
   const [thread, setThread] = useState(firstThread);
+  // Each row's 'Add reaction' button by row id. When the chip that had focus goes away, focus goes there.
+  const addButtons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  const focusAdd = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!focusAdd.current) return;
+    addButtons.current[focusAdd.current]?.focus();
+    focusAdd.current = null;
+  });
   // The row whose quick pick is open, and the button it opens from. Both stay set while it fades out.
   const [pickRow, setPickRow] = useState<Row | null>(null);
   const [pickAnchor, setPickAnchor] = useState<HTMLElement | null>(null);
@@ -227,6 +252,10 @@ export default function MessageReactionsQuickPick() {
 
   // The count changes at once. A real app sends the change to the server and puts it back if that fails.
   function toggle(rowId: string, emoji: string) {
+    const row = thread.find((m) => m.id === rowId);
+    const chip = row?.reactions.find((r) => r.emoji === emoji);
+    // The person's reaction was the last one, so the chip goes away.
+    if (chip && chip.by.length === 1 && chip.by[0] === me) focusAdd.current = rowId;
     setThread((rows) =>
       rows.map((m) => {
         if (m.id !== rowId) return m;
@@ -276,7 +305,7 @@ export default function MessageReactionsQuickPick() {
             <Message
               key={m.id}
               aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               footer={
@@ -298,6 +327,7 @@ export default function MessageReactionsQuickPick() {
                       color="iconOnly"
                       state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'}
                       size="small"
+                      ref={(el) => { addButtons.current[m.id] = el; }}
                       iconName="SmilePlus"
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       aria-haspopup="menu"

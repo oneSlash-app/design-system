@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -50,13 +50,23 @@ function whoReacted(by: string[]) {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
+// 'Thumbs up, 3 reactions'. The chip's aria-pressed says whether the person reacted.
 function chipName(r: Reaction) {
   const count = `${r.by.length} ${r.by.length === 1 ? 'reaction' : 'reactions'}`;
-  return `${emojiName(r.emoji)}, ${count}${r.by.includes(me) ? ', you reacted' : ''}`;
+  return `${emojiName(r.emoji)}, ${count}`;
 }
 
 export default function MessageReactionsQuickPick() {
   const [thread, setThread] = useState(firstThread);
+  // Each row's 'Add reaction' button by row id. When the chip that had focus goes away, focus goes there.
+  const addButtons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  const focusAdd = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!focusAdd.current) return;
+    addButtons.current[focusAdd.current]?.focus();
+    focusAdd.current = null;
+  });
   // The row whose quick pick is open, and the button it opens from. Both stay set while it fades out.
   const [pickRow, setPickRow] = useState<Row | null>(null);
   const [pickAnchor, setPickAnchor] = useState<HTMLElement | null>(null);
@@ -64,6 +74,10 @@ export default function MessageReactionsQuickPick() {
 
   // The count changes at once. A real app sends the change to the server and puts it back if that fails.
   function toggle(rowId: string, emoji: string) {
+    const row = thread.find((m) => m.id === rowId);
+    const chip = row?.reactions.find((r) => r.emoji === emoji);
+    // The person's reaction was the last one, so the chip goes away.
+    if (chip && chip.by.length === 1 && chip.by[0] === me) focusAdd.current = rowId;
     setThread((rows) =>
       rows.map((m) => {
         if (m.id !== rowId) return m;
@@ -113,7 +127,7 @@ export default function MessageReactionsQuickPick() {
             <Message
               key={m.id}
               aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               footer={
@@ -135,6 +149,7 @@ export default function MessageReactionsQuickPick() {
                       color="iconOnly"
                       state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'}
                       size="small"
+                      ref={(el) => { addButtons.current[m.id] = el; }}
                       iconName="SmilePlus"
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       aria-haspopup="menu"

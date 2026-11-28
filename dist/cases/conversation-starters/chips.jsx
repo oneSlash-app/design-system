@@ -55,11 +55,11 @@ export default function ConversationStartersChips() {
       <Stack gap="large">
         <Heading level={1} size="h5">{"Ask ".concat(agentName)}</Heading>
         {thread.length === 0 ? (<EmptyBox size="large" icon="MessageCircle" text="No messages yet" secondText={"Ask ".concat(agentName, " about the launch, or start with one of these.")} action={<Cluster gap="small">
-                {starters.map(function (s) { return (<Tag key={s} variant="contained" size="small" label={s} onClick={function () { return fillWith(s); }}/>); })}
+                {starters.map(function (s) { return (<Tag key={s} variant="contained" size="small" label={s} toggle={false} onClick={function () { return fillWith(s); }}/>); })}
               </Cluster>}/>) : (
         // A real app gives the list that holds the rows role="log".
         <Stack gap="small">
-            {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+            {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
                 <Paragraph measure="none">{m.text}</Paragraph>
               </Message>); })}
           </Stack>)}

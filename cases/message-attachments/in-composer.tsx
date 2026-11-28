@@ -82,7 +82,8 @@ export default function MessageAttachmentsInComposer() {
     );
   }
 
-  // The chip that had focus is gone, so focus goes to the message box.
+  // The chip that had focus is gone. A real app moves focus to the next chip, or to the message box when
+  // none is left. FileChip does not pass a ref to its remove button, so this example always uses the message box.
   function remove(id: string) {
     setFiles((list) => list.filter((f) => f.id !== id));
     field.current?.focus();
@@ -107,7 +108,7 @@ export default function MessageAttachmentsInComposer() {
               key={m.id}
               aria-label={m.from}
               compact={followsOn(thread, i)}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               footer={

@@ -120,13 +120,13 @@ export default function MessageComposerWithTools() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size}/> : undefined}>
+          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size}/> : undefined}>
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
             </Message>); })}
           {runStarted && (
         // While the agent works, its row shows where the reply will appear: the seconds so far,
         // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
-        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot}/>} name={agentName} meta={<>
+        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
                   {agentMeta(runStarted)}
                   <Paragraph size="caption" tone="secondary" measure="none">{"".concat(seconds, "s")}</Paragraph>
                 </>} footer={<Button size="small" type="secondary" state="enabled" label="Stop" onClickButton={stop}/>}>

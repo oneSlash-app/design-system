@@ -16,7 +16,7 @@ module.exports = {
   do: [
     'Open the list when the text before the caret ends in @ and a word, and filter it as the person types.',
     "Show it in the Composer's `above` slot: `<Menu role=\"listbox\" id=\"…\" aria-label=\"People and agents\">` of `MenuItem`s with `role=\"option\"`, an `id` and `tabIndex={-1}`.",
-    "Show each person's avatar and name. Pass the avatar as `icon={<UserImage … />}`, since a person may have no picture.",
+    "Show each person's avatar and name. Pass the avatar as `icon={<UserImage … decorative />}`, since a person may have no picture.",
     "Put the agent first, with its icon avatar and an 'Agent' tag, as the rule 'An agent says what it is' says.",
     'Keep focus in the text area. Give it `role="combobox"`, `aria-expanded`, `aria-controls` with the list\'s id, and `aria-activedescendant` with the highlighted row\'s id.',
     'Move the highlight with the arrow keys and mark it with `isActive`. Enter or Tab picks it, and Escape closes the list.',

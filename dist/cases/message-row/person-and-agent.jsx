@@ -23,7 +23,7 @@ export default function MessageRowPersonAndAgent() {
             // An agent's row: an icon avatar, its name, an 'Agent' tag, the time and the model line.
             // The product's own agent shows the product's mark; an agent from outside shows a plain bot icon.
             // Acme has no mark here, so Acme Agent uses Bot.
-            <Message key={m.id} aria-label={"".concat(m.from, ", agent")} avatar={<UserImage userHandle={m.from} icon={Bot}/>} name={m.from} meta={<>
+            <Message key={m.id} aria-label={"".concat(m.from, ", agent")} avatar={<UserImage userHandle={m.from} icon={Bot} decorative/>} name={m.from} meta={<>
                     <Tag variant="contained" size="small" label="Agent"/>
                     <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>
                     <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
@@ -31,7 +31,7 @@ export default function MessageRowPersonAndAgent() {
                 <Paragraph measure="none">{m.text}</Paragraph>
               </Message>) : (
             // A person's row: their picture or initial, their name and the time.
-            <Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+            <Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
                 <Paragraph measure="none">{m.text}</Paragraph>
               </Message>);
         })}

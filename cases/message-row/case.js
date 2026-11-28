@@ -21,6 +21,7 @@ module.exports = {
   ],
   do: [
     "Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.",
+    'Pass `decorative` to the avatar, since the name beside it is already read.',
     "Mark an agent's row as the rule 'An agent says what it is' says: an icon avatar, its name, an 'Agent' `Tag` and the model line beside the time.",
     "Give an agent's avatar `UserImage` with `icon`: the product's own agent shows the product's mark, and an agent from outside shows a plain `Bot` icon.",
     "Write the model line in small secondary text, such as `<Paragraph size=\"caption\" tone=\"secondary\">`, when the product knows the model.",

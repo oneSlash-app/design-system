@@ -89,7 +89,7 @@ export default function MessageComposerPlain() {
               key={m.id}
               aria-label={m.from}
               compact={followsOn(thread, i)}
-              avatar={<UserImage userHandle={m.from} />}
+              avatar={<UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
             >
@@ -247,7 +247,7 @@ export default function MessageComposerWithTools() {
               key={m.id}
               aria-label={m.agent ? `${m.from}, agent` : m.from}
               compact={followsOn(thread, i)}
-              avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} /> : <UserImage userHandle={m.from} />}
+              avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative /> : <UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} /> : undefined}
@@ -260,7 +260,7 @@ export default function MessageComposerWithTools() {
             // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
             <Message
               aria-label={`${agentName}, agent`}
-              avatar={<UserImage userHandle={agentName} icon={Bot} />}
+              avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
               name={agentName}
               meta={
                 <>

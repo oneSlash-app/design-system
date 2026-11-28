@@ -28,7 +28,7 @@ module.exports = {
     "Block sending while a file uploads or has failed, and say why under the chips: 'Wait for the upload to finish, then send.'",
     "Say the limit in one line under the chips when it is reached: 'You can attach up to 5 files.' Disable the attach button too.",
     'Pass `canSubmit` so a message with files and no text can be sent.',
-    'Move focus to the message box after a chip is removed, since the chip that had it is gone.',
+    'Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.',
     "Show images in a sent message as thumbnails: a `Grid` of `<Figure crop>` with an `Image` each. Write `alt` text that says what the image shows.",
     "Show other files as `FileChip`s that open the file, with the kind ('PDF'), the name and the size.",
     "Show a `FileChip` with the file's name in place of an image that fails to load, so the file can still be opened.",

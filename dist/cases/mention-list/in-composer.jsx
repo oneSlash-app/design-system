@@ -124,7 +124,7 @@ export default function MentionListInComposer() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+          {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>); })}
         </Stack>
@@ -133,7 +133,7 @@ export default function MentionListInComposer() {
     role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open ? optionId(results[active]) : undefined} above={open ? (<Menu role="listbox" id={listId} aria-label="People and agents" width={280}>
                 {results.map(function (m, i) { return (<MenuItem key={m.id} id={optionId(m)} role="option" tabIndex={-1} isActive={i === active} size="small" 
             // A person may have no picture, so the avatar goes in icon: UserImage shows the initial.
-            icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20}/> : <UserImage userHandle={m.name} size={20}/>} label={m.name} tag={m.agent ? { label: 'Agent' } : undefined} onClick={function () { return pick(m); }}/>); })}
+            icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} decorative/> : <UserImage userHandle={m.name} size={20} decorative/>} label={m.name} tag={m.agent ? { label: 'Agent' } : undefined} onClick={function () { return pick(m); }}/>); })}
               </Menu>) : undefined}/>
       </Stack>
     </Center>);

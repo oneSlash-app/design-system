@@ -7,6 +7,7 @@ A thread shows messages from people, and sometimes from an agent.
 ## Do
 
 - Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.
+- Pass `decorative` to the avatar, since the name beside it is already read.
 - Mark an agent's row as the rule 'An agent says what it is' says: an icon avatar, its name, an 'Agent' `Tag` and the model line beside the time.
 - Give an agent's avatar `UserImage` with `icon`: the product's own agent shows the product's mark, and an agent from outside shows a plain `Bot` icon.
 - Write the model line in small secondary text, such as `<Paragraph size="caption" tone="secondary">`, when the product knows the model.
@@ -64,7 +65,7 @@ export default function MessageRowPersonAndAgent() {
               <Message
                 key={m.id}
                 aria-label={`${m.from}, agent`}
-                avatar={<UserImage userHandle={m.from} icon={Bot} />}
+                avatar={<UserImage userHandle={m.from} icon={Bot} decorative />}
                 name={m.from}
                 meta={
                   <>
@@ -81,7 +82,7 @@ export default function MessageRowPersonAndAgent() {
               <Message
                 key={m.id}
                 aria-label={m.from}
-                avatar={<UserImage userHandle={m.from} />}
+                avatar={<UserImage userHandle={m.from} decorative />}
                 name={m.from}
                 meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               >
@@ -163,7 +164,7 @@ export default function MessageRowGrouped() {
                   // A compact row shows no name, so its aria-label carries it.
                   aria-label={m.from}
                   compact={followsOn(day.rows, i)}
-                  avatar={<UserImage userHandle={m.from} />}
+                  avatar={<UserImage userHandle={m.from} decorative />}
                   name={m.from}
                   meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
                 >

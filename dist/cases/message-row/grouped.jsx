@@ -44,7 +44,7 @@ export default function MessageRowGrouped() {
               <Line label={day.label}/>
               {day.rows.map(function (m, i) { return (<Message key={m.id} 
             // A compact row shows no name, so its aria-label carries it.
-            aria-label={m.from} compact={followsOn(day.rows, i)} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+            aria-label={m.from} compact={followsOn(day.rows, i)} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
                   <Paragraph measure="none">{m.text}</Paragraph>
                 </Message>); })}
             </Stack>); })}

@@ -63,7 +63,7 @@ export default function ConversationStartersChips() {
             action={
               <Cluster gap="small">
                 {starters.map((s) => (
-                  <Tag key={s} variant="contained" size="small" label={s} onClick={() => fillWith(s)} />
+                  <Tag key={s} variant="contained" size="small" label={s} toggle={false} onClick={() => fillWith(s)} />
                 ))}
               </Cluster>
             }
@@ -75,7 +75,7 @@ export default function ConversationStartersChips() {
               <Message
                 key={m.id}
                 aria-label={m.from}
-                avatar={<UserImage userHandle={m.from} />}
+                avatar={<UserImage userHandle={m.from} decorative />}
                 name={m.from}
                 meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
               >

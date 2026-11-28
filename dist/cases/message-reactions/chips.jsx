@@ -19,7 +19,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     return to.concat(ar || Array.prototype.slice.call(from));
 };
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -54,14 +54,30 @@ function whoReacted(by) {
         return names[0] === 'you' ? 'You' : names[0];
     return "".concat(names.slice(0, -1).join(', '), " and ").concat(names[names.length - 1]);
 }
+// 'Thumbs up, 3 reactions'. The chip's aria-pressed says whether the person reacted.
 function chipName(r) {
     var count = "".concat(r.by.length, " ").concat(r.by.length === 1 ? 'reaction' : 'reactions');
-    return "".concat(emojiNames[r.emoji], ", ").concat(count).concat(r.by.includes(me) ? ', you reacted' : '');
+    return "".concat(emojiNames[r.emoji], ", ").concat(count);
 }
 export default function MessageReactionsChips() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
+    // Each row's 'Add reaction' button by row id. When the chip that had focus goes away, focus goes there.
+    var addButtons = useRef({});
+    var focusAdd = useRef(null);
+    useEffect(function () {
+        var _a;
+        if (!focusAdd.current)
+            return;
+        (_a = addButtons.current[focusAdd.current]) === null || _a === void 0 ? void 0 : _a.focus();
+        focusAdd.current = null;
+    });
     // The count changes at once. A real app sends the change to the server and puts it back if that fails.
     function toggle(rowId, emoji) {
+        var row = thread.find(function (m) { return m.id === rowId; });
+        var chip = row === null || row === void 0 ? void 0 : row.reactions.find(function (r) { return r.emoji === emoji; });
+        // The person's reaction was the last one, so the chip goes away.
+        if (chip && chip.by.length === 1 && chip.by[0] === me)
+            focusAdd.current = rowId;
         setThread(function (rows) {
             return rows.map(function (m) {
                 if (m.id !== rowId)
@@ -82,13 +98,13 @@ export default function MessageReactionsChips() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={<Cluster gap="small">
+          {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={<Cluster gap="small">
                   {m.reactions.map(function (r) { return (<Tooltip key={r.emoji} title={whoReacted(r.by)}>
                       <Tag variant="contained" size="small" state={r.by.includes(me) ? 'selected' : 'enabled'} label={"".concat(r.emoji, " ").concat(r.by.length)} aria-label={chipName(r)} onClick={function () { return toggle(m.id, r.emoji); }}/>
                     </Tooltip>); })}
                   {/* A real app opens the quick pick here, as the option 'Quick pick' shows; this one adds a heart. */}
                   <Tooltip title="Add reaction">
-                    <IconButton color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel={"Add reaction to message from ".concat(m.from)} onClick={function () {
+                    <IconButton color="iconOnly" state="enabled" size="small" ref={function (el) { addButtons.current[m.id] = el; }} iconName="SmilePlus" ariaLabel={"Add reaction to message from ".concat(m.from)} onClick={function () {
                     if (!m.reactions.some(function (r) { return r.emoji === '❤️' && r.by.includes(me); }))
                         toggle(m.id, '❤️');
                 }}/>

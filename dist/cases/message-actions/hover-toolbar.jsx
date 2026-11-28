@@ -10,10 +10,18 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 import { useEffect, useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
-import Modal from '../../components/modal';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -34,18 +42,26 @@ var firstThread = [
 ];
 export default function MessageActionsHoverToolbar() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
-    var _b = useState(null), copiedId = _b[0], setCopiedId = _b[1];
-    var _c = useState(null), editingId = _c[0], setEditingId = _c[1];
-    var _d = useState(''), draft = _d[0], setDraft = _d[1];
-    var _e = useState(false), saving = _e[0], setSaving = _e[1];
-    // The row a confirm asks about. It stays set while the Modal fades out, so the body keeps its text.
-    var _f = useState(null), deleteTarget = _f[0], setDeleteTarget = _f[1];
-    var _g = useState(false), deleteOpen = _g[0], setDeleteOpen = _g[1];
+    var _b = useState(''), text = _b[0], setText = _b[1];
+    var _c = useState(null), copiedId = _c[0], setCopiedId = _c[1];
+    var _d = useState(null), editingId = _d[0], setEditingId = _d[1];
+    var _e = useState(''), draft = _e[0], setDraft = _e[1];
+    var _f = useState(false), saving = _f[0], setSaving = _f[1];
+    // The row whose footer asks to confirm the delete. One row at a time.
+    var _g = useState(null), confirmingId = _g[0], setConfirmingId = _g[1];
     var _h = useState(false), deleting = _h[0], setDeleting = _h[1];
     var copyTimer = useRef();
     var timer = useRef();
     var toastIds = useRef([]);
     var field = useRef(null);
+    var box = useRef(null);
+    var cancelDelete = useRef(null);
+    // Each row's buttons by row id, so focus can move to one when the thing that had it is gone.
+    var reactButtons = useRef({});
+    var editButtons = useRef({});
+    var deleteButtons = useRef({});
+    // Where focus goes after the next render, once the element it goes to is on screen.
+    var focusNext = useRef();
     // The clipboard answers later; by then the example may be gone.
     var mounted = useRef(true);
     // On unmount it stops the timers and closes every toast it opened.
@@ -56,14 +72,11 @@ export default function MessageActionsHoverToolbar() {
         toastIds.current.forEach(function (id) { return dismissToast(id); });
         toastIds.current = [];
     }; }, []);
-    // When the edit field opens, focus it with the caret after the text.
     useEffect(function () {
-        if (!editingId || !field.current)
-            return;
-        var end = field.current.value.length;
-        field.current.focus();
-        field.current.setSelectionRange(end, end);
-    }, [editingId]);
+        var move = focusNext.current;
+        focusNext.current = undefined;
+        move === null || move === void 0 ? void 0 : move();
+    });
     var editingRow = thread.find(function (m) { return m.id === editingId; });
     var canSave = !!editingRow && draft.trim() !== '' && draft.trim() !== editingRow.text;
     // A real app opens its reaction picker here; this one adds or removes a thumbs-up.
@@ -80,50 +93,73 @@ export default function MessageActionsHoverToolbar() {
             copyTimer.current = setTimeout(function () { return setCopiedId(null); }, 2000);
         }, function () { });
     }
+    // The field takes focus, with the caret after the text.
     function startEditing(m) {
         setDraft(m.text);
         setEditingId(m.id);
+        focusNext.current = function () {
+            var _a, _b, _c, _d;
+            var end = (_b = (_a = field.current) === null || _a === void 0 ? void 0 : _a.value.length) !== null && _b !== void 0 ? _b : 0;
+            (_c = field.current) === null || _c === void 0 ? void 0 : _c.focus();
+            (_d = field.current) === null || _d === void 0 ? void 0 : _d.setSelectionRange(end, end);
+        };
+    }
+    // The field that had focus is gone, so focus goes to the row's Edit button.
+    function stopEditing(id) {
+        setEditingId(null);
+        focusNext.current = function () { var _a; return (_a = editButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
     function cancelEditing() {
-        if (saving)
+        if (saving || !editingId)
             return;
-        setEditingId(null);
+        stopEditing(editingId);
     }
     function save() {
         if (saving || !canSave || !editingId)
             return;
         var id = editingId;
-        var text = draft.trim();
+        var value = draft.trim();
         setSaving(true);
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
             setSaving(false);
-            setThread(function (rows) { return rows.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { text: text, edited: true }) : m); }); });
-            setEditingId(null);
+            setThread(function (rows) { return rows.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { text: value, edited: true }) : m); }); });
+            stopEditing(id);
         }, 1200);
     }
-    function openDelete(m) {
-        setDeleteTarget(m);
-        setDeleteOpen(true);
+    // The confirm opens in the row's footer, with focus on 'Cancel'.
+    function askToDelete(id) {
+        setConfirmingId(id);
+        focusNext.current = function () { var _a; return (_a = cancelDelete.current) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
-    // Escape, a click outside and Cancel all close it, except while the request runs.
-    function closeDelete() {
-        if (deleting)
+    // 'Cancel' goes away with the confirm, so focus goes back to the row's Delete button.
+    function keepMessage() {
+        if (deleting || !confirmingId)
             return;
-        setDeleteOpen(false);
+        var id = confirmingId;
+        setConfirmingId(null);
+        focusNext.current = function () { var _a; return (_a = deleteButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
     function confirmDelete() {
-        if (deleting || !deleteTarget)
+        if (deleting || !confirmingId)
             return;
-        var id = deleteTarget.id;
+        var id = confirmingId;
+        var next = thread[thread.findIndex(function (m) { return m.id === id; }) + 1];
         setDeleting(true);
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
             setDeleting(false);
-            setDeleteOpen(false);
+            setConfirmingId(null);
             setThread(function (rows) { return rows.filter(function (m) { return m.id !== id; }); });
             toastIds.current.push(toast({ type: 'success', message: 'Message deleted.' }));
+            // The row is gone: focus goes to the next row's first action, or to the message box when none follows.
+            focusNext.current = function () { var _a; return (_a = (next ? reactButtons.current[next.id] : box.current)) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200);
+    }
+    function send() {
+        // A real app sends the message to the server here and shows it at once.
+        setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: "m".concat(rows.length + 1), from: me, at: new Date(), text: text.trim() }], false); });
+        setText('');
     }
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
@@ -135,25 +171,37 @@ export default function MessageActionsHoverToolbar() {
           {thread.map(function (m) {
             var own = m.from === me;
             var editing = m.id === editingId;
-            return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot}/> : <UserImage userHandle={m.from}/>} name={m.from} meta={<>
+            var confirming = m.id === confirmingId;
+            return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={<>
                     {m.agent && <Tag variant="contained" size="small" label="Agent"/>}
                     <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>
                     {m.agent && <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>}
                     {m.edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
-                  </>} footer={m.reacted ? <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction, you reacted"/> : undefined} 
+                  </>} footer={m.reacted || confirming ? (<Stack gap="small">
+                      {m.reacted && <Tag variant="contained" size="small" state="selected" label="👍 1" aria-label="Thumbs up, 1 reaction"/>}
+                      {confirming && (
+                    // The confirm is in the row, as the case 'Delete confirm' says for a row in a dense list.
+                    <Stack gap="small">
+                          <Paragraph size="body2" measure="none">Delete this message?</Paragraph>
+                          <Cluster gap="small">
+                            <Button ref={cancelDelete} size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" aria-label="Cancel deleting your message" onClickButton={keepMessage}/>
+                            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label="Delete your message" loading={deleting} onClickButton={confirmDelete}/>
+                          </Cluster>
+                        </Stack>)}
+                    </Stack>) : undefined} 
             // Shown while the pointer is on the row or focus is in it, and always on a touch screen.
-            actions={editing ? undefined : (<>
-                      <Tooltip title="React">
-                        <IconButton color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel={"React to message from ".concat(m.from)} onClick={function () { return react(m.id); }}/>
+            actions={editing || confirming ? undefined : (<>
+                      <Tooltip title="Add reaction">
+                        <IconButton ref={function (el) { reactButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="SmilePlus" ariaLabel={"Add reaction to message from ".concat(m.from)} onClick={function () { return react(m.id); }}/>
                       </Tooltip>
                       <Tooltip title={copiedId === m.id ? 'Copied' : 'Copy'}>
                         <IconButton color="iconOnly" state="enabled" size="small" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : "Copy message from ".concat(m.from)} onClick={function () { return copy(m); }}/>
                       </Tooltip>
                       {own && (<Tooltip title="Edit">
-                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={function () { return startEditing(m); }}/>
+                          <IconButton ref={function (el) { editButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={function () { return startEditing(m); }}/>
                         </Tooltip>)}
                       {own && (<Tooltip title="Delete">
-                          <IconButton color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete your message" onClick={function () { return openDelete(m); }}/>
+                          <IconButton ref={function (el) { deleteButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete your message" onClick={function () { return askToDelete(m.id); }}/>
                         </Tooltip>)}
                     </>)}>
                 {editing ? (
@@ -171,13 +219,7 @@ export default function MessageActionsHoverToolbar() {
               </Message>);
         })}
         </Stack>
+        <Composer ref={box} id="message-actions-hover-message" aria-label="Message" placeholder="Message the team" value={text} onChange={setText} onSubmit={send}/>
       </Stack>
-      <Modal isOpen={deleteOpen} size="small" title="Delete Message" onClose={closeDelete} actions={<>
-            <Button size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" onClickButton={closeDelete}/>
-            <Button size="small" type="primary" color="danger" state="enabled" label="Delete" loading={deleting} onClickButton={confirmDelete}/>
-          </>}>
-        <Paragraph measure="none">This deletes your message &apos;{deleteTarget === null || deleteTarget === void 0 ? void 0 : deleteTarget.text}&apos; for everyone in Launch plan.</Paragraph>
-        <Paragraph tone="secondary" size="body2" measure="none">The rest of the thread stays as it is.</Paragraph>
-      </Modal>
     </Center>);
 }

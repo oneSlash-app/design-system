@@ -35,7 +35,7 @@ export default function ConversationStartersNone() {
         <EmptyBox size="large" icon="MessageCircle" text="No messages yet" secondText="Send the first message to the team in Launch plan."/>) : (
         // A real app gives the list that holds the rows role="log".
         <Stack gap="small">
-            {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from}/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
+            {thread.map(function (m) { return (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
                 <Paragraph measure="none">{m.text}</Paragraph>
               </Message>); })}
           </Stack>)}

@@ -23,11 +23,18 @@ export default function MessageEditInPlace() {
     var _e = useState(false), saving = _e[0], setSaving = _e[1];
     var timer = useRef();
     var field = useRef(null);
+    var editButton = useRef(null);
     // On unmount it stops the request.
     useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    // When the field opens, focus it with the caret after the text.
+    // When the field opens, focus it with the caret after the text. When it closes, the field that had
+    // focus is gone, so focus goes to the row's Edit button.
     useEffect(function () {
-        if (!editing || !field.current)
+        var _a;
+        if (!editing) {
+            (_a = editButton.current) === null || _a === void 0 ? void 0 : _a.focus();
+            return;
+        }
+        if (!field.current)
             return;
         var end = field.current.value.length;
         field.current.focus();
@@ -61,14 +68,14 @@ export default function MessageEditInPlace() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          <Message aria-label={question.from} avatar={<UserImage userHandle={question.from}/>} name={question.from} meta={<TimeStamp createdAt={question.at} dateFormat="absolute" data="time"/>}>
+          <Message aria-label={question.from} avatar={<UserImage userHandle={question.from} decorative/>} name={question.from} meta={<TimeStamp createdAt={question.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{question.text}</Paragraph>
           </Message>
-          <Message aria-label={mine.from} avatar={<UserImage userHandle={mine.from}/>} name={mine.from} meta={<>
+          <Message aria-label={mine.from} avatar={<UserImage userHandle={mine.from} decorative/>} name={mine.from} meta={<>
                 <TimeStamp createdAt={mine.at} dateFormat="absolute" data="time"/>
                 {edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
               </>} actions={editing ? undefined : (<Tooltip title="Edit">
-                  <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing}/>
+                  <IconButton ref={editButton} color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing}/>
                 </Tooltip>)}>
             {editing ? (
         // The body becomes a Composer in place. Enter saves and Escape cancels.

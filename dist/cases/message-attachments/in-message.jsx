@@ -19,10 +19,10 @@ export default function MessageAttachmentsInMessage() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          <Message aria-label={before.from} avatar={<UserImage userHandle={before.from}/>} name={before.from} meta={<TimeStamp createdAt={before.at} dateFormat="absolute" data="time"/>}>
+          <Message aria-label={before.from} avatar={<UserImage userHandle={before.from} decorative/>} name={before.from} meta={<TimeStamp createdAt={before.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{before.text}</Paragraph>
           </Message>
-          <Message aria-label={withFiles.from} avatar={<UserImage userHandle={withFiles.from}/>} name={withFiles.from} meta={<TimeStamp createdAt={withFiles.at} dateFormat="absolute" data="time"/>} footer={<Stack gap="small">
+          <Message aria-label={withFiles.from} avatar={<UserImage userHandle={withFiles.from} decorative/>} name={withFiles.from} meta={<TimeStamp createdAt={withFiles.at} dateFormat="absolute" data="time"/>} footer={<Stack gap="small">
                 {/* Small thumbnails: four columns, two of them used. A real app opens the full image on click. */}
                 <Grid columns={4} compact gap="small">
                   <Figure crop={4 / 3} radius="control">
