@@ -447,7 +447,7 @@ test('UserImage renders as before; an icon replaces the picture and the initial'
   const agent = html(h(UserImage, { userHandle: 'Acme Agent', icon: h(Plus), userImgUrl: 'https://example.com/a.png' }));
   assert.match(agent, /<svg /);
   assert.match(agent, /role="img" aria-label="Acme Agent"/);
-  assert.match(agent, /bg-background-panel/);
+  assert.match(agent, /bg-secondary-main/);
   assert.doesNotMatch(agent, /<img|<span|--light-bg|hsl\(/);
   // The icon is about half the circle
   assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus, size: 40 })), /<svg [^>]*width="20" height="20"/);
@@ -470,6 +470,7 @@ test('RadioGroup variant="card" draws each option as a bordered label; default i
   assert.equal(labels.length, 2);
   for (const label of labels) assert.match(label, /border/);
   assert.match(labels[0], /border-accent-main/);
+  for (const label of labels) assert.match(label, /focus-within:border-fg-primary/);
   assert.doesNotMatch(labels[1], /border-accent-main/);
   assert.match(cards, />New</);
   assert.match(cards, /bg-info-fill/);

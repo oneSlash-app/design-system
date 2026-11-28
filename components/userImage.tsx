@@ -50,7 +50,7 @@ export default function UserImage({
         role="img"
         aria-label={userHandle}
         style={size !== undefined ? { width: size, height: size } : undefined}
-        className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-background-panel text-fg-primary"
+        className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast"
       >
         <IconSlot icon={icon} size={Math.round(diameter / 2)} />
       </div>

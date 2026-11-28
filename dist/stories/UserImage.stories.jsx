@@ -1,5 +1,6 @@
 import React from "react";
 import UserImage from "../components/userImage";
+import Surface from "../components/surface";
 var meta = {
     title: "Components/UserImage",
     component: UserImage,
@@ -61,4 +62,14 @@ export var Icon = {
       <UserImage userHandle="Acme Agent" icon="Bot" size={32}/>
       <UserImage userHandle="Acme Agent" icon="Sparkles" size={48}/>
     </div>); },
+};
+// The icon circle reads on the page and on a panel, in light and dark.
+export var IconOnPanel = {
+    render: function () { return (<Surface>
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <UserImage userHandle="Acme Agent" icon="Bot"/>
+        <UserImage userHandle="Acme Agent" icon="Bot" size={32}/>
+        <UserImage userHandle="Acme Agent" icon="Sparkles" size={48}/>
+      </div>
+    </Surface>); },
 };

@@ -37,7 +37,7 @@ export default function UserImage(_a) {
     var userHandle = _a.userHandle, userImgUrl = _a.userImgUrl, _b = _a.grayscale, grayscale = _b === void 0 ? false : _b, size = _a.size, referrerPolicy = _a.referrerPolicy, icon = _a.icon;
     if (icon) {
         var diameter = size !== null && size !== void 0 ? size : 24;
-        return (<div role="img" aria-label={userHandle} style={size !== undefined ? { width: size, height: size } : undefined} className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-background-panel text-fg-primary">
+        return (<div role="img" aria-label={userHandle} style={size !== undefined ? { width: size, height: size } : undefined} className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast">
         <IconSlot icon={icon} size={Math.round(diameter / 2)}/>
       </div>);
     }

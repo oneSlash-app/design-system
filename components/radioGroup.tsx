@@ -49,7 +49,7 @@ export default function RadioGroup({
         return (
           <label
             key={option.value}
-            className={`group relative flex items-start ${isCard ? `gap-2 rounded-control border-2 p-3 ${isSelected ? 'border-accent-main' : 'border-misc-divider'} ` : ''}${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+            className={`group relative flex items-start ${isCard ? `gap-2 rounded-control border-2 p-3 ${isSelected ? 'border-accent-main' : 'border-fg-disabled'} focus-within:border-fg-primary ` : ''}${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
           >
             <input
               type="radio"

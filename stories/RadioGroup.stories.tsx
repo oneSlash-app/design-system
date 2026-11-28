@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import RadioGroup from "../components/radioGroup";
 
@@ -91,6 +91,33 @@ export const Cards: Story = {
       { label: "Starter", secondLabel: "For one person", value: "starter" },
       { label: "Team", secondLabel: "Shared workspace and agents", value: "team", badge: "Recommended" },
       { label: "Enterprise", secondLabel: "Talk to us", value: "enterprise", disabled: true },
+    ],
+    selectedValue: "team",
+  },
+};
+
+// Keyboard focus on a card: the card border takes the primary text color and the radio mark keeps its outline.
+export const CardFocused: Story = {
+  render: (args) => {
+    const Focused = () => {
+      const ref = useRef<HTMLDivElement>(null);
+      useEffect(() => {
+        ref.current?.querySelector<HTMLInputElement>('input[value="starter"]')?.focus();
+      }, []);
+      return (
+        <div ref={ref}>
+          <RadioGroupWrapper {...args} />
+        </div>
+      );
+    };
+    return <Focused />;
+  },
+  args: {
+    "aria-label": "Plan",
+    variant: "card",
+    options: [
+      { label: "Starter", secondLabel: "For one person", value: "starter" },
+      { label: "Team", secondLabel: "Shared workspace and agents", value: "team", badge: "Recommended" },
     ],
     selectedValue: "team",
   },
