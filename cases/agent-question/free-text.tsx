@@ -43,7 +43,8 @@ export default function AgentQuestionFreeText() {
 
   const empty = text.trim() === '';
 
-  // Ctrl+Enter or Cmd+Enter in the field answers too.
+  // Ctrl+Enter or Cmd+Enter in the field answers too, and Enter adds a line.
+  // Once it is answered or skipped the buttons are gone, and a real app moves focus to the message box.
   function send(action: 'answer' | 'skip') {
     if (pending || status !== 'open' || (action === 'answer' && empty)) return;
     setPending(action);
@@ -77,6 +78,7 @@ export default function AgentQuestionFreeText() {
             <Surface padding="small">
               <Stack gap="medium">
                 {/* One question only, so there is no 'Question 1 of 3' line. */}
+                {/* A real app announces the decided Tag in a polite live region. */}
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">{question}</Heading>
                   {status === 'answered' && <Tag variant="contained" size="small" color="success" label="Answered" />}
@@ -92,8 +94,8 @@ export default function AgentQuestionFreeText() {
                       onSubmit={() => send('answer')}
                       disabled={pending !== null}
                     />
-                    {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}
-                    <Paragraph size="caption" tone="secondary" measure="none">Waits until 3:40 PM, then cancels.</Paragraph>
+                    {/* The product sets the waiting time and counts it down. When it is up, the card is marked Cancelled. */}
+                    <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>
                     <Cluster gap="small">
                       <Button size="small" type="tertiary" state={pending === 'answer' ? 'disabled' : 'enabled'} label="Skip" loading={pending === 'skip'} onClickButton={() => send('skip')} />
                       <Button

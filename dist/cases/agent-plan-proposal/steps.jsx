@@ -21,6 +21,14 @@ var firstSteps = [
     'Update the plan table on the pricing page',
     'Open a pull request for review',
 ];
+var reply = 'The pricing page is updated, and the pull request is open for review.';
+// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
+function stepsUpTo(steps, current) {
+    return steps.slice(0, current + 1).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : 'running' }); });
+}
+function secondsLine(seconds) {
+    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+}
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
     return (<>
@@ -34,10 +42,56 @@ export default function AgentPlanProposalSteps() {
     var _b = useState('open'), status = _b[0], setStatus = _b[1];
     var _c = useState(null), pending = _c[0], setPending = _c[1];
     var _d = useState(''), draft = _d[0], setDraft = _d[1];
+    // The run after 'Approve', in its own progress row under the card.
+    var _e = useState(null), run = _e[0], setRun = _e[1];
+    var _f = useState(0), current = _f[0], setCurrent = _f[1];
+    var _g = useState(0), seconds = _g[0], setSeconds = _g[1];
+    var _h = useState(proposedAt), startedAt = _h[0], setStartedAt = _h[1];
     var timer = useRef();
-    // On unmount it stops the request.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    var tick = useRef();
+    var step = useRef();
+    var cancel = useRef();
+    var editButton = useRef(null);
+    var stopButton = useRef(null);
+    // Where focus goes after the next render, once the element it goes to is on screen.
+    var focusNext = useRef();
+    // On unmount it stops the requests, the run and its clock.
+    useEffect(function () { return function () {
+        clearTimeout(timer.current);
+        clearInterval(tick.current);
+        clearTimeout(step.current);
+        clearTimeout(cancel.current);
+    }; }, []);
+    useEffect(function () {
+        var move = focusNext.current;
+        focusNext.current = undefined;
+        move === null || move === void 0 ? void 0 : move();
+    });
+    // Stands in for the agent's run: one step every 1.5 seconds.
+    function advance(at) {
+        step.current = setTimeout(function () {
+            if (at === steps.length - 1) {
+                clearInterval(tick.current);
+                setRun('done');
+                return;
+            }
+            setCurrent(at + 1);
+            advance(at + 1);
+        }, 1500);
+    }
+    // The card stays as the record, and the run shows in its own progress row below it.
+    // 'Approve' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
+    function startRun() {
+        setRun('running');
+        setCurrent(0);
+        setSeconds(0);
+        setStartedAt(new Date());
+        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        advance(0);
+        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+    }
     // Decided once: the buttons go away, so a second click cannot approve or cancel it again.
+    // After 'Cancel' nothing takes their place: a real app moves focus to the message box.
     function decide(action) {
         if (pending || status !== 'open')
             return;
@@ -45,21 +99,55 @@ export default function AgentPlanProposalSteps() {
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
             setPending(null);
-            setStatus(action === 'approve' ? 'approved' : 'cancelled');
+            if (action === 'cancel') {
+                setStatus('cancelled');
+                return;
+            }
+            setStatus('approved');
+            startRun();
+        }, 1200);
+    }
+    // Stop asks the server to end the run. The row says it stopped only once the run has ended.
+    function stop() {
+        if (run !== 'running')
+            return;
+        clearTimeout(step.current);
+        setRun('stopping');
+        // Stands in for the request to the server.
+        cancel.current = setTimeout(function () {
+            clearInterval(tick.current);
+            setRun('stopped');
         }, 1200);
     }
     function startEditing() {
+        if (pending)
+            return;
         setDraft(steps.join('\n'));
         setStatus('editing');
     }
-    var draftSteps = draft.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    // Back to the plan with the new steps, still waiting for a yes.
-    function save() {
-        if (draftSteps.length === 0)
-            return;
-        setSteps(draftSteps);
+    // 'Discard' leaves the edit and keeps the plan as it was. 'Cancel' would cancel the whole proposal.
+    function discard() {
         setStatus('open');
+        focusNext.current = function () { var _a; return (_a = editButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
+    var draftSteps = draft.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+    // 'Save' sends the edited steps to the agent. The plan comes back with them, still waiting for a yes.
+    function save() {
+        if (pending || draftSteps.length === 0)
+            return;
+        setPending('save');
+        // Stands in for the request to the server.
+        timer.current = setTimeout(function () {
+            setPending(null);
+            setSteps(draftSteps);
+            setStatus('open');
+            focusNext.current = function () { var _a; return (_a = editButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        }, 1200);
+    }
+    // A stop between steps says how far the run got, so it never says nothing changed when something did.
+    var stoppedNote = current === 0
+        ? 'Stopped. Nothing was changed.'
+        : "Stopped after ".concat(current, " of ").concat(steps.length, " steps. The rest of the plan was not done.");
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
@@ -71,34 +159,51 @@ export default function AgentPlanProposalSteps() {
           <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot}/>} name={agentName} meta={agentMeta(proposedAt)}>
             <Surface padding="small">
               <Stack gap="medium">
+                {/* A real app announces the decided Tag in a polite live region. */}
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">Proposed plan</Heading>
                   {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Approved"/>}
                   {status === 'cancelled' && <Tag variant="contained" size="small" label="Cancelled"/>}
                 </Cluster>
-                {status === 'editing' ? (<Textarea id="agent-plan-proposal-steps" label="Steps, one per line" value={draft} onChange={function (e) { return setDraft(e.target.value); }} autoFocus maxRows={10}/>) : (
-        // Every step, in the order the agent will do them. Once approved, the first one runs;
-        // once cancelled, every step is marked cancelled.
-        <StepList numbered aria-label="Proposed plan" steps={steps.map(function (label, i) { return ({
-                label: label,
-                status: status === 'cancelled' ? 'cancelled' : status === 'approved' && i === 0 ? 'running' : 'waiting',
-            }); })}/>)}
-                {status === 'cancelled' && <Paragraph measure="none">Acme Agent did not change the pricing page.</Paragraph>}
-                {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}
-                {status === 'open' && <Paragraph size="caption" tone="secondary" measure="none">Waits until 3:40 PM, then cancels.</Paragraph>}
+                {status === 'editing' ? (<Textarea id="agent-plan-proposal-steps" label="Steps, one per line" value={draft} onChange={function (e) { return setDraft(e.target.value); }} onSubmit={save} autoFocus maxRows={10} disabled={pending === 'save'}/>) : (
+        // Every step, in the order the agent will do them. Once decided, the card is the record:
+        // an approved plan keeps its steps as they were, and a cancelled one marks each step cancelled.
+        <StepList numbered aria-label="Proposed plan" steps={steps.map(function (label) { return ({ label: label, status: status === 'cancelled' ? 'cancelled' : 'waiting' }); })}/>)}
+                {/* The product sets the waiting time and counts it down. When it is up, the card is marked Cancelled. */}
+                {(status === 'open' || status === 'editing') && (<Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>)}
                 {status === 'open' && (<Cluster gap="small">
                     <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={function () { return decide('cancel'); }}/>
-                    <Button size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Edit" onClickButton={startEditing}/>
+                    <Button ref={editButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Edit" onClickButton={startEditing}/>
                     {/* The product writes this label, never the agent. */}
                     <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Approve" loading={pending === 'approve'} onClickButton={function () { return decide('approve'); }}/>
                   </Cluster>)}
                 {status === 'editing' && (<Cluster gap="small">
-                    <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={function () { return setStatus('open'); }}/>
-                    <Button size="small" type="primary" state={draftSteps.length === 0 ? 'disabled' : 'enabled'} label="Save" onClickButton={save}/>
+                    <Button size="small" type="tertiary" state={pending === 'save' ? 'disabled' : 'enabled'} label="Discard" onClickButton={discard}/>
+                    <Button size="small" type="primary" state={draftSteps.length === 0 ? 'disabled' : 'enabled'} label="Save" loading={pending === 'save'} onClickButton={save}/>
                   </Cluster>)}
               </Stack>
             </Surface>
           </Message>
+          {status === 'cancelled' && (
+        // One line in the thread on what was not done, under the card.
+        <Message compact aria-label={"".concat(agentName, ", agent")}>
+              <Paragraph measure="none">Cancelled. Nothing was changed.</Paragraph>
+            </Message>)}
+          {run && (
+        // The run's own progress row, as the case 'Agent at work' shows.
+        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={run === 'running' || run === 'stopping' ? (
+            // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
+            // When it goes, a real app moves focus to the message box.
+            <Cluster>
+                    <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={run === 'stopping'} onClickButton={stop}/>
+                  </Cluster>) : undefined}>
+              {run === 'done' ? (<Paragraph measure="none">{reply}</Paragraph>) : run === 'stopped' ? (<Paragraph measure="none">{stoppedNote}</Paragraph>) : (
+            // A real app wraps this part in a polite live region, since StepList has none.
+            <Stack gap="medium">
+                  <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(steps, current)}/>
+                </Stack>)}
+            </Message>)}
         </Stack>
       </Stack>
     </Center>);

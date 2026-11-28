@@ -49,8 +49,9 @@ export default function AgentOptionsCards() {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // Decided once: the buttons go away, so a second click cannot change it.
+  // Nothing takes their place, so a real app moves focus to the message box.
   function decide(action: 'choose' | 'cancel') {
-    if (pending || status !== 'open') return;
+    if (pending || status !== 'open' || (action === 'choose' && selected === '')) return;
     setPending(action);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
@@ -83,6 +84,7 @@ export default function AgentOptionsCards() {
           >
             <Surface padding="small">
               <Stack gap="medium">
+                {/* A real app announces the decided Tag in a polite live region. */}
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">{question}</Heading>
                   {status === 'chosen' && <Tag variant="contained" size="small" color="success" label="Chosen" />}
@@ -98,20 +100,25 @@ export default function AgentOptionsCards() {
                       onChange={setSelected}
                       disabled={pending !== null}
                     />
-                    {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}
-                    <Paragraph size="caption" tone="secondary" measure="none">Waits until 3:40 PM, then cancels.</Paragraph>
+                    {/* The product sets the waiting time and counts it down. When it is up, the card is marked Cancelled. */}
+                    <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>
                     <Cluster gap="small">
                       <Button size="small" type="tertiary" state={pending === 'choose' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />
-                      <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Choose" loading={pending === 'choose'} onClickButton={() => decide('choose')} />
+                      <Button size="small" type="primary" state={selected === '' || pending === 'cancel' ? 'disabled' : 'enabled'} label="Choose" loading={pending === 'choose'} onClickButton={() => decide('choose')} />
                     </Cluster>
                   </>
                 )}
                 {/* Once decided, only the chosen option is left on the card. */}
                 {status === 'chosen' && chosen && <Paragraph measure="none">{chosen.label}</Paragraph>}
-                {status === 'cancelled' && <Paragraph measure="none">No layout was chosen. Acme Agent did not change the pricing page.</Paragraph>}
               </Stack>
             </Surface>
           </Message>
+          {status === 'cancelled' && (
+            // One line in the thread on what was not done, under the card.
+            <Message compact aria-label={`${agentName}, agent`}>
+              <Paragraph measure="none">Cancelled. Nothing was changed.</Paragraph>
+            </Message>
+          )}
         </Stack>
       </Stack>
     </Center>

@@ -480,10 +480,10 @@ File: cases/success-feedback.md
 | Case | When | File |
 | --- | --- | --- |
 | Invite link page | A person opens an invite link to join a workspace. | cases/accept-invite.md |
-| Agent options | The agent sees two to four ways forward and needs the person to pick one. | cases/agent-options.md |
+| Agent options | The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'. | cases/agent-options.md |
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
 | Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
-| Agent question | The agent needs an answer from the person before it can go on. | cases/agent-question.md |
+| Agent question | The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'. | cases/agent-question.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
