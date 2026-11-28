@@ -442,10 +442,8 @@ test('Cluster renders as before; justify and align add one class each', () => {
 });
 
 test('UserImage renders as before; an icon replaces the picture and the initial', () => {
-  // Since 2.17.0 the initial form also carries role="img" and the name; nothing else changed
-  const named = (markup) => markup.replace(/^<div /, '<div role="img" aria-label="Alice Brown" ');
-  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), named(beforeBatch3.userImage));
-  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', size: 32 })), named(beforeBatch3.userImageSized));
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), beforeBatch3.userImage);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', size: 32 })), beforeBatch3.userImageSized);
   const agent = html(h(UserImage, { userHandle: 'Acme Agent', icon: h(Plus), userImgUrl: 'https://example.com/a.png' }));
   assert.match(agent, /<svg /);
   assert.match(agent, /role="img" aria-label="Acme Agent"/);
@@ -1105,10 +1103,11 @@ test('Tag renders as before; aria-label goes on the button when clickable and on
   assert.doesNotMatch(still, /role=/);
 });
 
-test('UserImage has an accessible name from userHandle with a picture and with an initial', () => {
+test('UserImage: a picture is named by its alt, an initial keeps its 2.16 markup, an icon is named', () => {
   assert.match(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /<img src="https:\/\/example.com\/a.png" alt="Alice Brown"/);
   assert.doesNotMatch(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /role="img"/);
-  assert.match(html(h(UserImage, { userHandle: 'Alice Brown' })), /^<div role="img" aria-label="Alice Brown" /);
+  assert.doesNotMatch(html(h(UserImage, { userHandle: 'Alice Brown' })), /role=|aria-label/);
+  assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus })), /^<div role="img" aria-label="Acme Agent" /);
 });
 
 test('Menu role and id land on the list element with the label; an explicit role wins over navigable', () => {
@@ -1131,7 +1130,7 @@ const before7b = {
   tag: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-body2 px-2 py-1 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
   tagClickable: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-body2 px-2 py-1 bg-background-accent300 text-fg-primary border border-misc-divider hover:bg-background-accent200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\"><div class=\"flex flex-col text-center\"><span>Filter</span></div></div>",
   tagSelected: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-accent-main   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" aria-label=\"Filter on\" role=\"button\" tabindex=\"0\" aria-pressed=\"true\"><div class=\"flex flex-col text-center\"><span>Filter</span></div></div>",
-  userImageInitial: "<div role=\"img\" aria-label=\"Alice Brown\" style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"text-body1 text-fg-primary\">A</span></div>",
+  userImageInitial: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"text-body1 text-fg-primary\">A</span></div>",
   userImagePicture: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><img src=\"https://example.com/a.png\" alt=\"Alice Brown\" class=\"w-full h-full object-cover rounded-full\"/></div>",
   userImageIcon: "<div role=\"img\" aria-label=\"Acme Agent\" class=\"flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></div>",
   paragraph: "<p class=\"text-body1 text-fg-primary max-w-measure-body  \">Text</p>",
@@ -1180,8 +1179,7 @@ test('Tag toggle={false}: a clickable Tag is a plain button, without aria-presse
 });
 
 test('UserImage decorative is hidden from assistive tech in all three forms', () => {
-  const hidden = (markup) => markup.replace('<div role="img" aria-label="Alice Brown" ', '<div aria-hidden="true" ');
-  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', decorative: true })), hidden(before7b.userImageInitial));
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', decorative: true })), before7b.userImageInitial.replace('<div ', '<div aria-hidden="true" '));
   assert.equal(
     html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png', decorative: true })),
     before7b.userImagePicture.replace('<div ', '<div aria-hidden="true" ').replace('alt="Alice Brown"', 'alt=""'),
