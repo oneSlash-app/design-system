@@ -26,6 +26,8 @@ import Alert from "../components/alert";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import { Cluster } from "../components/layout";
+import Menu from "../components/menu";
+import MenuItem from "../components/menuItem";
 var meta = {
     title: "Components/Composer",
     component: Composer,
@@ -70,7 +72,7 @@ export var WithActions = {
 };
 // For tests/interactions.spec.ts: counts submits and stops on screen. Its args are set from the URL.
 function ProbeBox(_a) {
-    var submitOnEnter = _a.submitOnEnter, canSubmit = _a.canSubmit, disabled = _a.disabled, sending = _a.sending, stop = _a.stop, withActions = _a.withActions, takeEnter = _a.takeEnter;
+    var submitOnEnter = _a.submitOnEnter, canSubmit = _a.canSubmit, disabled = _a.disabled, sending = _a.sending, stop = _a.stop, withActions = _a.withActions, takeEnter = _a.takeEnter, withAbove = _a.withAbove;
     var ref = useRef(null);
     var _b = useState(""), value = _b[0], setValue = _b[1];
     var _c = useState(0), submits = _c[0], setSubmits = _c[1];
@@ -84,7 +86,12 @@ function ProbeBox(_a) {
       <Composer ref={ref} id="probe" aria-label="Probe" placeholder="Probe" value={value} onChange={setValue} onSubmit={function () {
             setSubmits(function (n) { return n + 1; });
             note("submit");
-        }} canSubmit={canSubmit} submitOnEnter={submitOnEnter} disabled={disabled} sending={sending} onStop={stop ? function () { return setStops(function (n) { return n + 1; }); } : undefined} actions={withActions ? <Button size="small" type="primary" state="enabled" label="Save"/> : undefined} onKeyDown={function (e) {
+        }} canSubmit={canSubmit} submitOnEnter={submitOnEnter} disabled={disabled} sending={sending} onStop={stop ? function () { return setStops(function (n) { return n + 1; }); } : undefined} actions={withActions ? <Button size="small" type="primary" state="enabled" label="Save"/> : undefined} above={withAbove ? (<>
+              <Paragraph>Acme Agent is reading the sheet.</Paragraph>
+              <Menu role="listbox" aria-label="People">
+                <MenuItem role="option" size="small" tabIndex={-1} label="Ada Brown" onClick={function () { return note("picked:Ada"); }}/>
+              </Menu>
+            </>) : undefined} onKeyDown={function (e) {
             note("key:".concat(e.key));
             if (takeEnter && e.key === "Enter")
                 e.preventDefault();
@@ -106,7 +113,7 @@ function ProbeBox(_a) {
     </div>);
 }
 export var Probe = {
-    args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false },
+    args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false, withAbove: false },
     argTypes: { canSubmit: { control: "boolean" } },
     render: function (args) { return <ProbeBox {...args}/>; },
 };

@@ -154,6 +154,34 @@ test.describe('Composer', () => {
     expect(await field.evaluate((t: HTMLTextAreaElement) => t.selectionStart)).toBe(11);
   });
 
+  test('a press on a suggestion row in above keeps focus in the text area, and the click lands', async ({ page }) => {
+    const field = await probe(page, { withAbove: true });
+    await field.focus();
+    await page.getByRole('option', { name: 'Ada Brown' }).click();
+    await expect(field).toBeFocused();
+    await expect(page.getByTestId('log')).toHaveText('picked:Ada');
+  });
+
+  test('a drag over a notice in above selects its text', async ({ page }) => {
+    await probe(page, { withAbove: true });
+    const notice = page.getByText('Acme Agent is reading the sheet.');
+    const r = (await notice.boundingBox())!;
+    await page.mouse.move(r.x + 1, r.y + r.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width - 1, r.y + r.height / 2, { steps: 5 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('reading the sheet');
+  });
+
+  test('with onStop and not sending, Enter still sends', async ({ page }) => {
+    const field = await probe(page, { stop: true });
+    await field.fill('Hello');
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+    await field.press('Alt+Enter');
+    await expect(submits(page)).toHaveText('2');
+  });
+
   test('grows from one line to maxRows, then scrolls', async ({ page }) => {
     const field = await probe(page);
     const size = () => field.evaluate((t) => [t.offsetHeight, getComputedStyle(t).overflowY]);

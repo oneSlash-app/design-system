@@ -28,6 +28,7 @@ var Composer = forwardRef(function Composer(_a, ref) {
     useImperativeHandle(ref, function () { return textareaRef.current; }, []);
     // Between compositionstart and compositionend
     var composingRef = useRef(false);
+    var aboveRef = useRef(null);
     var _j = useState(false), focused = _j[0], setFocused = _j[1];
     var adjustHeight = useCallback(function () {
         if (textareaRef.current)
@@ -75,13 +76,17 @@ var Composer = forwardRef(function Composer(_a, ref) {
         onSubmit();
         (_a = textareaRef.current) === null || _a === void 0 ? void 0 : _a.focus();
     };
-    // A press on the box's padding or the empty part of a row goes to the text area
+    // A press on the box's padding or the empty part of a row goes to the text area. In `above`, only a
+    // suggestion row does that (focus stays in the field, the click still lands); text there stays selectable.
     var handleMouseDown = function (e) {
-        var _a;
-        if (disabled || e.target.closest('button, a, input, textarea'))
+        var _a, _b;
+        var target = e.target;
+        if (disabled || target.closest('button, a, input, textarea'))
+            return;
+        if (((_a = aboveRef.current) === null || _a === void 0 ? void 0 : _a.contains(target)) && !target.closest('[role="option"],[role="menuitem"]'))
             return;
         e.preventDefault();
-        (_a = textareaRef.current) === null || _a === void 0 ? void 0 : _a.focus();
+        (_b = textareaRef.current) === null || _b === void 0 ? void 0 : _b.focus();
     };
     var boxClasses = disabled
         ? 'bg-transparent border-fg-disabled'
@@ -96,7 +101,7 @@ var Composer = forwardRef(function Composer(_a, ref) {
         <IconButton color="primary" state={canSend || sending ? 'enabled' : 'disabled'} size="small" icon={ArrowUp} ariaLabel={sendLabel} aria-labelledby={sending ? sendLabelId : undefined} loading={sending} onClick={canSend ? handleSend : undefined}/>
       </>));
     return (<div className={"flex flex-col gap-small w-full p-2 border rounded-control ".concat(stateTransition, " ").concat(boxClasses)} onMouseDown={handleMouseDown}>
-      {above && <div>{above}</div>}
+      {above && <div ref={aboveRef}>{above}</div>}
       <textarea {...textareaProps} ref={textareaRef} id={id} rows={1} className={"block w-full px-1 bg-transparent outline-none resize-none [&::-webkit-scrollbar]:hidden text-body1 leading-[22px] placeholder:text-fg-disabled ".concat(textClasses)} value={value} onChange={function (e) { return onChange(e.target.value); }} onInput={adjustHeight} onKeyDown={handleKeyDown} onFocus={function (e) {
             setFocused(true);
             onFocus === null || onFocus === void 0 ? void 0 : onFocus(e);

@@ -36,7 +36,8 @@ interface ComposerProps extends React.AriaAttributes {
     /**
      * When set, the send control becomes a stop control that calls this. Stop stays pressable whatever
      * the text and `canSubmit`, and while `disabled`, so a run can always be stopped. With both `onStop`
-     * and `sending`, the stop control shows and Enter is blocked.
+     * and `sending`, the stop control shows and Enter is blocked. With `onStop` and without `sending`, Enter
+     * still calls `onSubmit`: a message to the people in the thread while an agent runs.
      */
     onStop?: () => void;
     stopLabel?: string;
@@ -45,7 +46,7 @@ interface ComposerProps extends React.AriaAttributes {
     canSubmit?: boolean;
     /**
      * `true` (default): Enter sends and Shift+Enter adds a line. `false`: Enter adds a line and only the
-     * send control sends. Cmd+Enter and Ctrl+Enter send in both. Set `false` on touch devices, where
+     * send control sends. Cmd+Enter and Ctrl+Enter send in both. Option/Alt+Enter counts as Enter. Set `false` on touch devices, where
      * Return should add a line; an Android soft keyboard may also report Enter as keyCode 229, which
      * counts as composing and so never sends.
      */

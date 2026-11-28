@@ -18,5 +18,6 @@ interface ProbeArgs {
     stop: boolean;
     withActions: boolean;
     takeEnter: boolean;
+    withAbove: boolean;
 }
 export declare const Probe: StoryObj<ProbeArgs>;

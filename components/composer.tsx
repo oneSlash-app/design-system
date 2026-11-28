@@ -44,7 +44,8 @@ interface ComposerProps extends React.AriaAttributes {
   /**
    * When set, the send control becomes a stop control that calls this. Stop stays pressable whatever
    * the text and `canSubmit`, and while `disabled`, so a run can always be stopped. With both `onStop`
-   * and `sending`, the stop control shows and Enter is blocked.
+   * and `sending`, the stop control shows and Enter is blocked. With `onStop` and without `sending`, Enter
+   * still calls `onSubmit`: a message to the people in the thread while an agent runs.
    */
   onStop?: () => void;
   stopLabel?: string;
@@ -53,7 +54,7 @@ interface ComposerProps extends React.AriaAttributes {
   canSubmit?: boolean;
   /**
    * `true` (default): Enter sends and Shift+Enter adds a line. `false`: Enter adds a line and only the
-   * send control sends. Cmd+Enter and Ctrl+Enter send in both. Set `false` on touch devices, where
+   * send control sends. Cmd+Enter and Ctrl+Enter send in both. Option/Alt+Enter counts as Enter. Set `false` on touch devices, where
    * Return should add a line; an Android soft keyboard may also report Enter as keyCode 229, which
    * counts as composing and so never sends.
    */
@@ -115,6 +116,7 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
   useImperativeHandle(ref, () => textareaRef.current as HTMLTextAreaElement, []);
   // Between compositionstart and compositionend
   const composingRef = useRef(false);
+  const aboveRef = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState(false);
 
   const adjustHeight = useCallback(() => {
@@ -161,9 +163,12 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
     textareaRef.current?.focus();
   };
 
-  // A press on the box's padding or the empty part of a row goes to the text area
+  // A press on the box's padding or the empty part of a row goes to the text area. In `above`, only a
+  // suggestion row does that (focus stays in the field, the click still lands); text there stays selectable.
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (disabled || (e.target as Element).closest('button, a, input, textarea')) return;
+    const target = e.target as Element;
+    if (disabled || target.closest('button, a, input, textarea')) return;
+    if (aboveRef.current?.contains(target) && !target.closest('[role="option"],[role="menuitem"]')) return;
     e.preventDefault();
     textareaRef.current?.focus();
   };
@@ -206,7 +211,7 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
       className={`flex flex-col gap-small w-full p-2 border rounded-control ${stateTransition} ${boxClasses}`}
       onMouseDown={handleMouseDown}
     >
-      {above && <div>{above}</div>}
+      {above && <div ref={aboveRef}>{above}</div>}
       <textarea
         {...textareaProps}
         ref={textareaRef}

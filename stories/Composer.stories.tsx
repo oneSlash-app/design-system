@@ -7,6 +7,8 @@ import Alert from "../components/alert";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import { Cluster } from "../components/layout";
+import Menu from "../components/menu";
+import MenuItem from "../components/menuItem";
 
 const meta: Meta<typeof Composer> = {
   title: "Components/Composer",
@@ -115,10 +117,11 @@ interface ProbeArgs {
   stop: boolean;
   withActions: boolean;
   takeEnter: boolean;
+  withAbove: boolean;
 }
 
 // For tests/interactions.spec.ts: counts submits and stops on screen. Its args are set from the URL.
-function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActions, takeEnter }: ProbeArgs) {
+function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActions, takeEnter, withAbove }: ProbeArgs) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");
   const [submits, setSubmits] = useState(0);
@@ -147,6 +150,16 @@ function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActio
         sending={sending}
         onStop={stop ? () => setStops((n) => n + 1) : undefined}
         actions={withActions ? <Button size="small" type="primary" state="enabled" label="Save" /> : undefined}
+        above={
+          withAbove ? (
+            <>
+              <Paragraph>Acme Agent is reading the sheet.</Paragraph>
+              <Menu role="listbox" aria-label="People">
+                <MenuItem role="option" size="small" tabIndex={-1} label="Ada Brown" onClick={() => note("picked:Ada")} />
+              </Menu>
+            </>
+          ) : undefined
+        }
         onKeyDown={(e) => {
           note(`key:${e.key}`);
           if (takeEnter && e.key === "Enter") e.preventDefault();
@@ -179,7 +192,7 @@ function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActio
 }
 
 export const Probe: StoryObj<ProbeArgs> = {
-  args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false },
+  args: { submitOnEnter: true, disabled: false, sending: false, stop: false, withActions: false, takeEnter: false, withAbove: false },
   argTypes: { canSubmit: { control: "boolean" } },
   render: (args) => <ProbeBox {...args} />,
 };
