@@ -6,14 +6,17 @@ A person types / at the start of the message box to run a command.
 
 ## Do
 
-- Open the list when the text starts with / and a word with no space, and filter it as the person types.
-- Show it in the Composer's `above` slot: `<Menu role="listbox" id="…" aria-label="Commands">` of `MenuItem`s with `role="option"`, an `id` and `tabIndex={-1}`.
-- Show the command as the `label` ('/summarize'), one line on what it does as `secondLabel`, and the argument it takes as a `tag` ('[topic]'). `MenuItem` has no mono label yet, so the command is plain text.
-- Keep focus in the text area. Give it `role="combobox"`, `aria-expanded`, `aria-controls` with the list's id, and `aria-activedescendant` with the highlighted row's id.
+- Open the list when the text starts with /. A bare / opens it, each letter after it narrows it, and a space closes it.
+- Show at most 8 commands. Typing more letters finds the rest.
+- Build it as a combobox. The text area gets `role="combobox"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`, and the list in `above` is a `Menu role="listbox"` of `MenuItem role="option"` rows with `isActive` and `aria-selected`.
+- Show each command with one line on what it does, and the argument it takes, such as '[topic]'. A menu row has no code font yet, so the command is plain text.
+- Keep focus in the message box while the list is open, so the person keeps typing.
 - Use the same keys as the case 'Mention list': the arrows move, Enter or Tab picks, Escape closes.
-- Take those keys in `onKeyDown` with `preventDefault()` while the list is open, so Enter picks instead of sending. For Escape also call `stopPropagation()`.
+- Leave Enter and the arrow keys to an input method while it is still composing, such as for Korean or Japanese.
+- Close the list when the caret moves out of the command being typed, and when focus leaves the message box.
+- Check the word at the caret again on Enter or Tab, and pick only if a command still matches. Shift+Tab picks nothing.
 - Put the command and a space in the field after a pick, with the caret at the end, so the person can type the argument.
-- Run the command when the person sends it.
+- Run the command when the person sends it. Every command works this way, even one that takes no argument.
 - Close the list when no command matches.
 
 ## Don't
@@ -29,7 +32,7 @@ Uses: `Center`, `Composer`, `Heading`, `Menu`, `MenuItem`, `Message`, `Paragraph
 
 ```tsx
 'use client';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -52,6 +55,8 @@ const commands: Command[] = [
 ];
 
 const listId = 'slash-command-list-commands';
+// The list shows at most this many commands; typing more letters narrows it.
+const MAX_MATCHES = 8;
 const optionId = (c: Command) => `slash-command-list-option-${c.name}`;
 
 type Row = { id: string; from: string; at: Date; text: string; command?: boolean };
@@ -64,13 +69,18 @@ const firstThread: Row[] = [
 // Opens with a / typed, so the list shows every command.
 const firstText = '/';
 
-// The word after a / at the start of the text, or null once there is a space or no /.
-function commandQuery(value: string) {
-  const match = value.match(/^\/(\S*)$/);
+// The word after a / at the start of the text before the caret, or null once there is a space or no /.
+function commandQuery(before: string) {
+  const match = before.match(/^\/(\S*)$/);
   return match ? match[1] : null;
 }
 
-const matches = (query: string) => commands.filter((c) => c.name.startsWith(query.toLowerCase()));
+// The query for where the caret is now.
+function queryAtCaret(field: HTMLTextAreaElement) {
+  return commandQuery(field.value.slice(0, field.selectionStart ?? field.value.length));
+}
+
+const matches = (query: string) => commands.filter((c) => c.name.startsWith(query.toLowerCase())).slice(0, MAX_MATCHES);
 
 export default function SlashCommandListInComposer() {
   const [thread, setThread] = useState(firstThread);
@@ -100,7 +110,17 @@ export default function SlashCommandListInComposer() {
 
   function change(value: string) {
     setText(value);
-    setQuery(commandQuery(value));
+    const at = field.current?.selectionStart ?? value.length;
+    setQuery(commandQuery(value.slice(0, at)));
+    setActive(0);
+  }
+
+  // The caret moved (an arrow key, a click, Home or End): the list follows the word at the caret, and
+  // closes when the caret leaves it.
+  function caretMoved(e: SyntheticEvent<HTMLTextAreaElement>) {
+    const next = queryAtCaret(e.currentTarget);
+    if (next === query) return;
+    setQuery(next);
     setActive(0);
   }
 
@@ -114,6 +134,8 @@ export default function SlashCommandListInComposer() {
 
   // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.
   function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    // An input method (Korean, Japanese, Chinese) uses Enter and the arrows while it composes: leave them to it.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (!open) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -121,9 +143,17 @@ export default function SlashCommandListInComposer() {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
-    } else if (e.key === 'Enter' || e.key === 'Tab') {
+    } else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+      // Check the word at the caret again before taking the key. If nothing matches now, the list
+      // closes and the key does what it always does: Enter sends, Tab moves on. Shift+Tab is never a pick.
+      const now = queryAtCaret(e.currentTarget);
+      const found = now === null ? [] : matches(now);
+      if (found.length === 0) {
+        setQuery(null);
+        return;
+      }
       e.preventDefault();
-      pick(results[active]);
+      pick(found[now === query ? Math.min(active, found.length - 1) : 0]);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -166,6 +196,9 @@ export default function SlashCommandListInComposer() {
           onChange={change}
           onSubmit={send}
           onKeyDown={keyDown}
+          onSelect={caretMoved}
+          // A press on a row keeps focus in the field, so this runs only when focus leaves for good.
+          onBlur={() => setQuery(null)}
           // Focus stays in the field; the field points at the list and at the highlighted row.
           role="combobox"
           aria-autocomplete="list"
@@ -182,6 +215,7 @@ export default function SlashCommandListInComposer() {
                     role="option"
                     tabIndex={-1}
                     isActive={i === active}
+                    aria-selected={i === active}
                     size="small"
                     iconName="SquareSlash"
                     // MenuItem has no mono label, so the command is plain text.

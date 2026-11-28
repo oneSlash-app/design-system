@@ -6,13 +6,16 @@ A person types @ in the message box to name someone, or the agent.
 
 ## Do
 
-- Open the list when the text before the caret ends in @ and a word, and filter it as the person types.
-- Show it in the Composer's `above` slot: `<Menu role="listbox" id="…" aria-label="People and agents">` of `MenuItem`s with `role="option"`, an `id` and `tabIndex={-1}`.
-- Show each person's avatar and name. Pass the avatar as `icon={<UserImage … decorative />}`, since a person may have no picture.
+- Open the list when the person types @ at the start of the text or after a space. A bare @ opens it, and each letter after it narrows it.
+- Show at most 8 names. Typing more letters finds the rest.
+- Build it as a combobox. The text area gets `role="combobox"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`, and the list in `above` is a `Menu role="listbox"` of `MenuItem role="option"` rows with `isActive` and `aria-selected`.
+- Show each person's avatar and name. A person with no picture shows their initial, and the avatar is not read aloud, since the name is.
 - Put the agent first, with its icon avatar and an 'Agent' tag, as the rule 'An agent says what it is' says.
-- Keep focus in the text area. Give it `role="combobox"`, `aria-expanded`, `aria-controls` with the list's id, and `aria-activedescendant` with the highlighted row's id.
-- Move the highlight with the arrow keys and mark it with `isActive`. Enter or Tab picks it, and Escape closes the list.
-- Take those keys in `onKeyDown` with `preventDefault()` while the list is open, so Enter picks instead of sending. For Escape also call `stopPropagation()`.
+- Keep focus in the message box while the list is open, so the person keeps typing.
+- Move the highlight with the arrow keys. Enter or Tab picks the highlighted name, and Escape closes the list.
+- Leave Enter and the arrow keys to an input method while it is still composing, such as for Korean or Japanese.
+- Close the list when the caret moves out of the name being typed, and when focus leaves the message box.
+- Check the word at the caret again on Enter or Tab, and pick only if a name still matches. Shift+Tab picks nothing.
 - Put the name in at the caret with a space after it, and put the caret after the space.
 - Close the list when no name matches.
 - Leave out the person who is typing.
@@ -22,6 +25,7 @@ A person types @ in the message box to name someone, or the agent.
 - Do not move focus into the list. The person keeps typing in the field.
 - Do not send the message on the Enter that picks a name.
 - Do not show an empty list.
+- Do not open the list for an @ inside a word, such as in an email address.
 - Do not show the agent with a photo or an initial.
 
 ## Example: List in the composer
@@ -30,7 +34,7 @@ Uses: `Center`, `Composer`, `Heading`, `Menu`, `MenuItem`, `Message`, `Paragraph
 
 ```tsx
 'use client';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { Bot } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
@@ -55,6 +59,8 @@ const members: Member[] = [
 ];
 
 const listId = 'mention-list-suggestions';
+// The list shows at most this many names; typing more letters narrows it.
+const MAX_MATCHES = 8;
 const optionId = (m: Member) => `mention-list-option-${m.id}`;
 
 type Row = { id: string; from: string; at: Date; text: string };
@@ -67,16 +73,22 @@ const firstThread: Row[] = [
 // Opens with the person part-way through a mention, so the list shows.
 const firstText = 'Can you check the links, @';
 
-// The word after the @ that ends the text before the caret, or null when there is none.
+// The word after the @ that ends the text before the caret, or null when there is none. The @ starts
+// the text or follows a space, so an email address such as dana@example.com opens nothing.
 function mentionQuery(before: string) {
-  const match = before.match(/@(\w*)$/);
+  const match = before.match(/(?:^|\s)@(\w*)$/);
   return match ? match[1] : null;
 }
 
-// Names with a word that starts with what was typed. The person typing is left out.
+// The query for where the caret is now.
+function queryAtCaret(field: HTMLTextAreaElement) {
+  return mentionQuery(field.value.slice(0, field.selectionStart ?? field.value.length));
+}
+
+// Names with a word that starts with what was typed, at most 8. The person typing is left out.
 function matches(query: string) {
   const q = query.toLowerCase();
-  return members.filter((m) => m.name !== me && m.name.toLowerCase().split(' ').some((w) => w.startsWith(q)));
+  return members.filter((m) => m.name !== me && m.name.toLowerCase().split(' ').some((w) => w.startsWith(q))).slice(0, MAX_MATCHES);
 }
 
 export default function MentionListInComposer() {
@@ -112,6 +124,15 @@ export default function MentionListInComposer() {
     setActive(0);
   }
 
+  // The caret moved (an arrow key, a click, Home or End): the list follows the word at the caret, and
+  // closes when the caret leaves it.
+  function caretMoved(e: SyntheticEvent<HTMLTextAreaElement>) {
+    const next = queryAtCaret(e.currentTarget);
+    if (next === query) return;
+    setQuery(next);
+    setActive(0);
+  }
+
   // Puts '@Name ' in place of the @ and the word typed so far, and the caret after the space.
   function pick(m: Member) {
     const at = field.current?.selectionStart ?? text.length;
@@ -126,6 +147,8 @@ export default function MentionListInComposer() {
 
   // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.
   function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    // An input method (Korean, Japanese, Chinese) uses Enter and the arrows while it composes: leave them to it.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (!open) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -133,9 +156,17 @@ export default function MentionListInComposer() {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
-    } else if (e.key === 'Enter' || e.key === 'Tab') {
+    } else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+      // Check the word at the caret again before taking the key. If nothing matches now, the list
+      // closes and the key does what it always does: Enter sends, Tab moves on. Shift+Tab is never a pick.
+      const now = queryAtCaret(e.currentTarget);
+      const found = now === null ? [] : matches(now);
+      if (found.length === 0) {
+        setQuery(null);
+        return;
+      }
       e.preventDefault();
-      pick(results[active]);
+      pick(found[now === query ? Math.min(active, found.length - 1) : 0]);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -177,6 +208,9 @@ export default function MentionListInComposer() {
           onChange={change}
           onSubmit={send}
           onKeyDown={keyDown}
+          onSelect={caretMoved}
+          // A press on a row keeps focus in the field, so this runs only when focus leaves for good.
+          onBlur={() => setQuery(null)}
           // Focus stays in the field; the field points at the list and at the highlighted row.
           role="combobox"
           aria-autocomplete="list"
@@ -193,6 +227,7 @@ export default function MentionListInComposer() {
                     role="option"
                     tabIndex={-1}
                     isActive={i === active}
+                    aria-selected={i === active}
                     size="small"
                     // A person may have no picture, so the avatar goes in icon: UserImage shows the initial.
                     icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} decorative /> : <UserImage userHandle={m.name} size={20} decorative />}

@@ -12,6 +12,7 @@ A person adds files to a message, and people open the files in a message that wa
 - Pass `onClick` and the `meta` 'Failed. Try again' when the upload can be tried again. A file that is too large can only be removed.
 - Announce when an upload finishes or fails: the app puts the words in a polite live region, since the chip announces nothing.
 - Block sending while a file uploads or has failed, and say why under the chips: 'Wait for the upload to finish, then send.'
+- Give that line an `id`, and point the message box at it with `aria-describedby`, so a screen reader hears why it cannot send.
 - Say the limit in one line under the chips when it is reached: 'You can attach up to 5 files.' Disable the attach button too.
 - Pass `canSubmit` so a message with files and no text can be sent.
 - Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.
@@ -73,6 +74,12 @@ const sampleFiles = [
   { name: 'Logo.svg', kind: 'SVG', size: '12 KB' },
 ];
 
+// Where a sent file opens. A real app links to the stored file.
+const fileHref = (name: string) => `/files/${name.toLowerCase().replace(/\s+/g, '-')}`;
+
+// The line that says why sending is blocked. The message box points at it with aria-describedby.
+const blockedId = 'message-attachments-send-blocked';
+
 const FIVE_MINUTES = 5 * 60 * 1000;
 
 // A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
@@ -103,6 +110,7 @@ export default function MessageAttachmentsInComposer() {
   const atLimit = files.length >= MAX_FILES;
   const uploading = files.some((f) => f.state === 'uploading');
   const failed = files.find((f) => f.state === 'failed');
+  const blockedReason = failed ? `Remove ${failed.name} to send.` : uploading ? 'Wait for the upload to finish, then send.' : null;
 
   function attach() {
     if (atLimit) return;
@@ -151,7 +159,8 @@ export default function MessageAttachmentsInComposer() {
                 m.files && m.files.length > 0 ? (
                   <Cluster gap="small">
                     {m.files.map((f) => (
-                      <FileChip key={f.id} name={f.name} kind={f.kind} meta={f.size} />
+                      // A sent file opens when its chip is pressed.
+                      <FileChip key={f.id} name={f.name} kind={f.kind} meta={f.size} href={fileHref(f.name)} openInNewTab />
                     ))}
                   </Cluster>
                 ) : undefined
@@ -169,6 +178,7 @@ export default function MessageAttachmentsInComposer() {
           value={text}
           onChange={setText}
           onSubmit={send}
+          aria-describedby={blockedReason ? blockedId : undefined}
           // Files alone can be sent, but not while one uploads or has failed.
           canSubmit={(text.trim() !== '' || files.length > 0) && !uploading && !failed}
           above={
@@ -187,11 +197,8 @@ export default function MessageAttachmentsInComposer() {
                   ))}
                 </Cluster>
                 {/* A real app also says these in a polite live region when they change. */}
-                {failed && (
-                  <Paragraph size="caption" tone="secondary" measure="none">{`Remove ${failed.name} to send.`}</Paragraph>
-                )}
-                {!failed && uploading && (
-                  <Paragraph size="caption" tone="secondary" measure="none">Wait for the upload to finish, then send.</Paragraph>
+                {blockedReason && (
+                  <Paragraph id={blockedId} size="caption" tone="secondary" measure="none">{blockedReason}</Paragraph>
                 )}
                 {atLimit && (
                   <Paragraph size="caption" tone="secondary" measure="none">{`You can attach up to ${MAX_FILES} files.`}</Paragraph>

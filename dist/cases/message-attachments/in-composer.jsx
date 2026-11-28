@@ -49,6 +49,10 @@ var sampleFiles = [
     { name: 'Pricing sheet.pdf', kind: 'PDF', size: '320 KB' },
     { name: 'Logo.svg', kind: 'SVG', size: '12 KB' },
 ];
+// Where a sent file opens. A real app links to the stored file.
+var fileHref = function (name) { return "/files/".concat(name.toLowerCase().replace(/\s+/g, '-')); };
+// The line that says why sending is blocked. The message box points at it with aria-describedby.
+var blockedId = 'message-attachments-send-blocked';
 var FIVE_MINUTES = 5 * 60 * 1000;
 // A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows, i) {
@@ -73,6 +77,7 @@ export default function MessageAttachmentsInComposer() {
     var atLimit = files.length >= MAX_FILES;
     var uploading = files.some(function (f) { return f.state === 'uploading'; });
     var failed = files.find(function (f) { return f.state === 'failed'; });
+    var blockedReason = failed ? "Remove ".concat(failed.name, " to send.") : uploading ? 'Wait for the upload to finish, then send.' : null;
     function attach() {
         if (atLimit)
             return;
@@ -105,20 +110,21 @@ export default function MessageAttachmentsInComposer() {
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
           {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.from} compact={followsOn(thread, i)} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} footer={m.files && m.files.length > 0 ? (<Cluster gap="small">
-                    {m.files.map(function (f) { return (<FileChip key={f.id} name={f.name} kind={f.kind} meta={f.size}/>); })}
+                    {m.files.map(function (f) { return (
+                // A sent file opens when its chip is pressed.
+                <FileChip key={f.id} name={f.name} kind={f.kind} meta={f.size} href={fileHref(f.name)} openInNewTab/>); })}
                   </Cluster>) : undefined}>
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
             </Message>); })}
         </Stack>
-        <Composer ref={field} id="message-attachments-message" aria-label="Message" placeholder="Message the team" value={text} onChange={setText} onSubmit={send} 
+        <Composer ref={field} id="message-attachments-message" aria-label="Message" placeholder="Message the team" value={text} onChange={setText} onSubmit={send} aria-describedby={blockedReason ? blockedId : undefined} 
     // Files alone can be sent, but not while one uploads or has failed.
     canSubmit={(text.trim() !== '' || files.length > 0) && !uploading && !failed} above={files.length > 0 ? (<Stack gap="small">
                 <Cluster gap="small">
                   {files.map(function (f) { return (<FileChip key={f.id} name={f.name} kind={f.kind} state={f.state} meta={f.state === 'uploading' ? 'Uploading' : f.state === 'failed' ? f.error : f.size} onRemove={function () { return remove(f.id); }}/>); })}
                 </Cluster>
                 {/* A real app also says these in a polite live region when they change. */}
-                {failed && (<Paragraph size="caption" tone="secondary" measure="none">{"Remove ".concat(failed.name, " to send.")}</Paragraph>)}
-                {!failed && uploading && (<Paragraph size="caption" tone="secondary" measure="none">Wait for the upload to finish, then send.</Paragraph>)}
+                {blockedReason && (<Paragraph id={blockedId} size="caption" tone="secondary" measure="none">{blockedReason}</Paragraph>)}
                 {atLimit && (<Paragraph size="caption" tone="secondary" measure="none">{"You can attach up to ".concat(MAX_FILES, " files.")}</Paragraph>)}
               </Stack>) : undefined} tools={<Tooltip title="Attach files">
               <IconButton color="iconOnly" state={atLimit ? 'disabled' : 'enabled'} size="small" iconName="Paperclip" ariaLabel="Attach files" onClick={attach}/>

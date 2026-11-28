@@ -26,6 +26,7 @@ module.exports = {
     "Pass `onClick` and the `meta` 'Failed. Try again' when the upload can be tried again. A file that is too large can only be removed.",
     'Announce when an upload finishes or fails: the app puts the words in a polite live region, since the chip announces nothing.',
     "Block sending while a file uploads or has failed, and say why under the chips: 'Wait for the upload to finish, then send.'",
+    'Give that line an `id`, and point the message box at it with `aria-describedby`, so a screen reader hears why it cannot send.',
     "Say the limit in one line under the chips when it is reached: 'You can attach up to 5 files.' Disable the attach button too.",
     'Pass `canSubmit` so a message with files and no text can be sent.',
     'Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.',

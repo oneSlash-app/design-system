@@ -27,6 +27,8 @@ var commands = [
     { name: 'status', does: 'Show what the agent is working on' },
 ];
 var listId = 'slash-command-list-commands';
+// The list shows at most this many commands; typing more letters narrows it.
+var MAX_MATCHES = 8;
 var optionId = function (c) { return "slash-command-list-option-".concat(c.name); };
 var firstThread = [
     { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
@@ -34,12 +36,17 @@ var firstThread = [
 ];
 // Opens with a / typed, so the list shows every command.
 var firstText = '/';
-// The word after a / at the start of the text, or null once there is a space or no /.
-function commandQuery(value) {
-    var match = value.match(/^\/(\S*)$/);
+// The word after a / at the start of the text before the caret, or null once there is a space or no /.
+function commandQuery(before) {
+    var match = before.match(/^\/(\S*)$/);
     return match ? match[1] : null;
 }
-var matches = function (query) { return commands.filter(function (c) { return c.name.startsWith(query.toLowerCase()); }); };
+// The query for where the caret is now.
+function queryAtCaret(field) {
+    var _a;
+    return commandQuery(field.value.slice(0, (_a = field.selectionStart) !== null && _a !== void 0 ? _a : field.value.length));
+}
+var matches = function (query) { return commands.filter(function (c) { return c.name.startsWith(query.toLowerCase()); }).slice(0, MAX_MATCHES); };
 export default function SlashCommandListInComposer() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
     var _b = useState(firstText), text = _b[0], setText = _b[1];
@@ -65,8 +72,19 @@ export default function SlashCommandListInComposer() {
         setCaret(null);
     }, [caret]);
     function change(value) {
+        var _a, _b;
         setText(value);
-        setQuery(commandQuery(value));
+        var at = (_b = (_a = field.current) === null || _a === void 0 ? void 0 : _a.selectionStart) !== null && _b !== void 0 ? _b : value.length;
+        setQuery(commandQuery(value.slice(0, at)));
+        setActive(0);
+    }
+    // The caret moved (an arrow key, a click, Home or End): the list follows the word at the caret, and
+    // closes when the caret leaves it.
+    function caretMoved(e) {
+        var next = queryAtCaret(e.currentTarget);
+        if (next === query)
+            return;
+        setQuery(next);
         setActive(0);
     }
     // Puts '/name ' in the field with the caret at the end, so the person can type the argument. Nothing runs yet.
@@ -78,6 +96,9 @@ export default function SlashCommandListInComposer() {
     }
     // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.
     function keyDown(e) {
+        // An input method (Korean, Japanese, Chinese) uses Enter and the arrows while it composes: leave them to it.
+        if (e.nativeEvent.isComposing || e.keyCode === 229)
+            return;
         if (!open)
             return;
         if (e.key === 'ArrowDown') {
@@ -88,9 +109,17 @@ export default function SlashCommandListInComposer() {
             e.preventDefault();
             setActive(function (i) { return Math.max(i - 1, 0); });
         }
-        else if (e.key === 'Enter' || e.key === 'Tab') {
+        else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+            // Check the word at the caret again before taking the key. If nothing matches now, the list
+            // closes and the key does what it always does: Enter sends, Tab moves on. Shift+Tab is never a pick.
+            var now = queryAtCaret(e.currentTarget);
+            var found = now === null ? [] : matches(now);
+            if (found.length === 0) {
+                setQuery(null);
+                return;
+            }
             e.preventDefault();
-            pick(results[active]);
+            pick(found[now === query ? Math.min(active, found.length - 1) : 0]);
         }
         else if (e.key === 'Escape') {
             e.preventDefault();
@@ -114,10 +143,12 @@ export default function SlashCommandListInComposer() {
               <Paragraph measure="none" mono={m.command}>{m.text}</Paragraph>
             </Message>); })}
         </Stack>
-        <Composer ref={field} id="slash-command-list-message" aria-label="Message" placeholder="Message the team, or type / for commands" value={text} onChange={change} onSubmit={send} onKeyDown={keyDown} 
+        <Composer ref={field} id="slash-command-list-message" aria-label="Message" placeholder="Message the team, or type / for commands" value={text} onChange={change} onSubmit={send} onKeyDown={keyDown} onSelect={caretMoved} 
+    // A press on a row keeps focus in the field, so this runs only when focus leaves for good.
+    onBlur={function () { return setQuery(null); }} 
     // Focus stays in the field; the field points at the list and at the highlighted row.
     role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open ? optionId(results[active]) : undefined} above={open ? (<Menu role="listbox" id={listId} aria-label="Commands" width={400}>
-                {results.map(function (c, i) { return (<MenuItem key={c.name} id={optionId(c)} role="option" tabIndex={-1} isActive={i === active} size="small" iconName="SquareSlash" 
+                {results.map(function (c, i) { return (<MenuItem key={c.name} id={optionId(c)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" iconName="SquareSlash" 
             // MenuItem has no mono label, so the command is plain text.
             label={"/".concat(c.name)} secondLabel={c.does} tag={c.argument ? { label: c.argument, variant: 'textOnly' } : undefined} onClick={function () { return pick(c); }}/>); })}
               </Menu>) : undefined}/>

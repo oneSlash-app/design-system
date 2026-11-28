@@ -11,13 +11,16 @@ The agent cannot be called from the composer because the workspace reached a lim
 - Say when it resets and who can change it: 'Ask a workspace admin to upgrade Acme Design to Pro for more replies.'
 - Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. Put the Buttons in a `Cluster` under the Alert.
 - Give a person who can lift the limit the action after 'Not Now', as a primary Button, such as 'Upgrade to Pro'.
-- Keep the agent toggle disabled after 'Not Now', and say in the placeholder when agent replies start again.
-- Disable the toggle that calls the agent while the limit stands.
+- Keep the agent toggle pressable while the limit stands, as the case 'Upgrade prompt' says. Pressing it shows the notice again, and it does not turn on.
+- Say in the placeholder when agent replies start again, once the person chose 'Not Now'.
+- Move focus to the message box after 'Not Now', since the Button that had it is gone.
 - Keep the field and send working, so messages to people still go.
+- Follow the case 'Upgrade prompt' for a limit reached anywhere outside the message box.
 
 ## Don't
 
 - Do not disable the whole Composer. Only the agent is refused.
+- Do not hide or disable the agent toggle. The person presses it and learns why it does not work.
 - Do not show the upgrade Button to someone who cannot upgrade.
 - Do not show a general error, or a toast that goes away, for a limit.
 - Do not cover the thread with a Modal when the agent is refused.
@@ -30,7 +33,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Composer`, `Heading`, `IconButton
 
 ```tsx
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
@@ -72,6 +75,13 @@ export default function ComposerLimitNotice() {
   const [text, setText] = useState('');
   // Opens on the notice, as if the workspace just used its last AI agent response of the month.
   const [showNotice, setShowNotice] = useState(true);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // 'Not Now' goes away with the notice, so focus goes to the message box.
+  function notNow() {
+    setShowNotice(false);
+    field.current?.focus();
+  }
 
   // The agent cannot be called, but messages to people still send.
   function send() {
@@ -100,6 +110,7 @@ export default function ComposerLimitNotice() {
           ))}
         </Stack>
         <Composer
+          ref={field}
           id="composer-limit-notice-message"
           aria-label="Message"
           // After 'Not Now' the placeholder says when agent replies start again.
@@ -107,7 +118,7 @@ export default function ComposerLimitNotice() {
           value={text}
           onChange={setText}
           onSubmit={send}
-          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
+          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
           // This person cannot change the plan, so it says who can. Everyone can close a refusal. Alert has no action slot.
           above={
             showNotice ? (
@@ -120,14 +131,16 @@ export default function ComposerLimitNotice() {
                   secondMessage="They start again on December 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
                 />
                 <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setShowNotice(false)} />
+                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
                 </Cluster>
               </Stack>
             ) : undefined
           }
           tools={
+            // It stays pressable while the limit stands, as the case 'Upgrade prompt' says: pressing it shows the notice
+            // again. It does not turn on until the limit is lifted.
             <Tooltip title="Mention the agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} />
+              <IconButton color="iconOnly" state="enabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} onClick={() => setShowNotice(true)} />
             </Tooltip>
           }
         />
@@ -145,7 +158,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Composer`, `Heading`, `IconButton
 
 ```tsx
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
@@ -190,6 +203,13 @@ export default function ComposerLimitNoticeWithAction() {
   const [text, setText] = useState('');
   // Opens on the notice, as if the workspace just used its last AI agent response of the month.
   const [showNotice, setShowNotice] = useState(true);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // 'Not Now' goes away with the notice, so focus goes to the message box.
+  function notNow() {
+    setShowNotice(false);
+    field.current?.focus();
+  }
 
   // The agent cannot be called, but messages to people still send.
   function send() {
@@ -218,6 +238,7 @@ export default function ComposerLimitNoticeWithAction() {
           ))}
         </Stack>
         <Composer
+          ref={field}
           id="composer-limit-action-message"
           aria-label="Message"
           // After 'Not Now' the placeholder says when agent replies start again.
@@ -225,7 +246,7 @@ export default function ComposerLimitNoticeWithAction() {
           value={text}
           onChange={setText}
           onSubmit={send}
-          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
+          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
           // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.
           above={
             showNotice ? (
@@ -238,15 +259,17 @@ export default function ComposerLimitNoticeWithAction() {
                   secondMessage="They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."
                 />
                 <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setShowNotice(false)} />
+                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
                   <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={() => router.push('/settings/billing?plan=pro')} />
                 </Cluster>
               </Stack>
             ) : undefined
           }
           tools={
+            // It stays pressable while the limit stands, as the case 'Upgrade prompt' says: pressing it shows the notice
+            // again. It does not turn on until the limit is lifted.
             <Tooltip title="Mention the agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} />
+              <IconButton color="iconOnly" state="enabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} onClick={() => setShowNotice(true)} />
             </Tooltip>
           }
         />

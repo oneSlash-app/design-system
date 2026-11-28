@@ -8,7 +8,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     return to.concat(ar || Array.prototype.slice.call(from));
 };
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -43,6 +43,13 @@ export default function ComposerLimitNoticeWithAction() {
     var _b = useState(''), text = _b[0], setText = _b[1];
     // Opens on the notice, as if the workspace just used its last AI agent response of the month.
     var _c = useState(true), showNotice = _c[0], setShowNotice = _c[1];
+    var field = useRef(null);
+    // 'Not Now' goes away with the notice, so focus goes to the message box.
+    function notNow() {
+        var _a;
+        setShowNotice(false);
+        (_a = field.current) === null || _a === void 0 ? void 0 : _a.focus();
+    }
     // The agent cannot be called, but messages to people still send.
     function send() {
         // A real app sends the message to the server here and shows it at once.
@@ -58,19 +65,22 @@ export default function ComposerLimitNoticeWithAction() {
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>); })}
         </Stack>
-        <Composer id="composer-limit-action-message" aria-label="Message" 
+        <Composer ref={field} id="composer-limit-action-message" aria-label="Message" 
     // After 'Not Now' the placeholder says when agent replies start again.
     placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'} value={text} onChange={setText} onSubmit={send} 
-    // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
+    // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
     // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.
     above={showNotice ? (<Stack gap="small">
                 <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all 50 AI agent responses this month." secondMessage="They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."/>
                 <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setShowNotice(false); }}/>
+                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow}/>
                   <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return router.push('/settings/billing?plan=pro'); }}/>
                 </Cluster>
-              </Stack>) : undefined} tools={<Tooltip title="Mention the agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false}/>
+              </Stack>) : undefined} tools={
+        // It stays pressable while the limit stands, as the case 'Upgrade prompt' says: pressing it shows the notice
+        // again. It does not turn on until the limit is lifted.
+        <Tooltip title="Mention the agent">
+              <IconButton color="iconOnly" state="enabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} onClick={function () { return setShowNotice(true); }}/>
             </Tooltip>}/>
       </Stack>
     </Center>);

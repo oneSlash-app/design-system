@@ -250,7 +250,8 @@ export default function MessageComposerWithTools() {
               avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative /> : <UserImage userHandle={m.from} decorative />}
               name={m.from}
               meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
-              footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} /> : undefined}
+              // A sent file opens when its chip is pressed. A real app links to the stored file.
+              footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} href="/files/launch-email.pdf" openInNewTab /> : undefined}
             >
               {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
             </Message>

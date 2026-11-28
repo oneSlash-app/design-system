@@ -30,6 +30,8 @@ var members = [
     { id: 'priya-shah', name: 'Priya Shah' },
 ];
 var listId = 'mention-list-suggestions';
+// The list shows at most this many names; typing more letters narrows it.
+var MAX_MATCHES = 8;
 var optionId = function (m) { return "mention-list-option-".concat(m.id); };
 var firstThread = [
     { id: 'm1', from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'The pricing page is live.' },
@@ -37,15 +39,21 @@ var firstThread = [
 ];
 // Opens with the person part-way through a mention, so the list shows.
 var firstText = 'Can you check the links, @';
-// The word after the @ that ends the text before the caret, or null when there is none.
+// The word after the @ that ends the text before the caret, or null when there is none. The @ starts
+// the text or follows a space, so an email address such as dana@example.com opens nothing.
 function mentionQuery(before) {
-    var match = before.match(/@(\w*)$/);
+    var match = before.match(/(?:^|\s)@(\w*)$/);
     return match ? match[1] : null;
 }
-// Names with a word that starts with what was typed. The person typing is left out.
+// The query for where the caret is now.
+function queryAtCaret(field) {
+    var _a;
+    return mentionQuery(field.value.slice(0, (_a = field.selectionStart) !== null && _a !== void 0 ? _a : field.value.length));
+}
+// Names with a word that starts with what was typed, at most 8. The person typing is left out.
 function matches(query) {
     var q = query.toLowerCase();
-    return members.filter(function (m) { return m.name !== me && m.name.toLowerCase().split(' ').some(function (w) { return w.startsWith(q); }); });
+    return members.filter(function (m) { return m.name !== me && m.name.toLowerCase().split(' ').some(function (w) { return w.startsWith(q); }); }).slice(0, MAX_MATCHES);
 }
 export default function MentionListInComposer() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
@@ -78,6 +86,15 @@ export default function MentionListInComposer() {
         setQuery(mentionQuery(value.slice(0, at)));
         setActive(0);
     }
+    // The caret moved (an arrow key, a click, Home or End): the list follows the word at the caret, and
+    // closes when the caret leaves it.
+    function caretMoved(e) {
+        var next = queryAtCaret(e.currentTarget);
+        if (next === query)
+            return;
+        setQuery(next);
+        setActive(0);
+    }
     // Puts '@Name ' in place of the @ and the word typed so far, and the caret after the space.
     function pick(m) {
         var _a, _b;
@@ -93,6 +110,9 @@ export default function MentionListInComposer() {
     }
     // While the list is open it takes the arrows, Enter, Tab and Escape, so Enter picks instead of sending.
     function keyDown(e) {
+        // An input method (Korean, Japanese, Chinese) uses Enter and the arrows while it composes: leave them to it.
+        if (e.nativeEvent.isComposing || e.keyCode === 229)
+            return;
         if (!open)
             return;
         if (e.key === 'ArrowDown') {
@@ -103,9 +123,17 @@ export default function MentionListInComposer() {
             e.preventDefault();
             setActive(function (i) { return Math.max(i - 1, 0); });
         }
-        else if (e.key === 'Enter' || e.key === 'Tab') {
+        else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+            // Check the word at the caret again before taking the key. If nothing matches now, the list
+            // closes and the key does what it always does: Enter sends, Tab moves on. Shift+Tab is never a pick.
+            var now = queryAtCaret(e.currentTarget);
+            var found = now === null ? [] : matches(now);
+            if (found.length === 0) {
+                setQuery(null);
+                return;
+            }
             e.preventDefault();
-            pick(results[active]);
+            pick(found[now === query ? Math.min(active, found.length - 1) : 0]);
         }
         else if (e.key === 'Escape') {
             e.preventDefault();
@@ -128,10 +156,12 @@ export default function MentionListInComposer() {
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>); })}
         </Stack>
-        <Composer ref={field} id="mention-list-message" aria-label="Message" placeholder="Message the team" value={text} onChange={change} onSubmit={send} onKeyDown={keyDown} 
+        <Composer ref={field} id="mention-list-message" aria-label="Message" placeholder="Message the team" value={text} onChange={change} onSubmit={send} onKeyDown={keyDown} onSelect={caretMoved} 
+    // A press on a row keeps focus in the field, so this runs only when focus leaves for good.
+    onBlur={function () { return setQuery(null); }} 
     // Focus stays in the field; the field points at the list and at the highlighted row.
     role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open ? optionId(results[active]) : undefined} above={open ? (<Menu role="listbox" id={listId} aria-label="People and agents" width={280}>
-                {results.map(function (m, i) { return (<MenuItem key={m.id} id={optionId(m)} role="option" tabIndex={-1} isActive={i === active} size="small" 
+                {results.map(function (m, i) { return (<MenuItem key={m.id} id={optionId(m)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" 
             // A person may have no picture, so the avatar goes in icon: UserImage shows the initial.
             icon={m.agent ? <UserImage userHandle={m.name} icon={Bot} size={20} decorative/> : <UserImage userHandle={m.name} size={20} decorative/>} label={m.name} tag={m.agent ? { label: 'Agent' } : undefined} onClick={function () { return pick(m); }}/>); })}
               </Menu>) : undefined}/>

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -41,6 +41,13 @@ export default function ComposerLimitNotice() {
   const [text, setText] = useState('');
   // Opens on the notice, as if the workspace just used its last AI agent response of the month.
   const [showNotice, setShowNotice] = useState(true);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // 'Not Now' goes away with the notice, so focus goes to the message box.
+  function notNow() {
+    setShowNotice(false);
+    field.current?.focus();
+  }
 
   // The agent cannot be called, but messages to people still send.
   function send() {
@@ -69,6 +76,7 @@ export default function ComposerLimitNotice() {
           ))}
         </Stack>
         <Composer
+          ref={field}
           id="composer-limit-notice-message"
           aria-label="Message"
           // After 'Not Now' the placeholder says when agent replies start again.
@@ -76,7 +84,7 @@ export default function ComposerLimitNotice() {
           value={text}
           onChange={setText}
           onSubmit={send}
-          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it; the toggle stays disabled.
+          // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
           // This person cannot change the plan, so it says who can. Everyone can close a refusal. Alert has no action slot.
           above={
             showNotice ? (
@@ -89,14 +97,16 @@ export default function ComposerLimitNotice() {
                   secondMessage="They start again on December 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
                 />
                 <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setShowNotice(false)} />
+                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
                 </Cluster>
               </Stack>
             ) : undefined
           }
           tools={
+            // It stays pressable while the limit stands, as the case 'Upgrade prompt' says: pressing it shows the notice
+            // again. It does not turn on until the limit is lifted.
             <Tooltip title="Mention the agent">
-              <IconButton color="iconOnly" state="disabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} />
+              <IconButton color="iconOnly" state="enabled" size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={false} onClick={() => setShowNotice(true)} />
             </Tooltip>
           }
         />
