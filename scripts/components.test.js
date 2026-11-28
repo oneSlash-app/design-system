@@ -725,8 +725,14 @@ test('StepList: each status has its mark and a screen-reader text before the lab
   for (const status of Object.keys(marks)) {
     const out = html(h(StepList, { steps: [{ label: 'Read file', status }] }));
     assert.ok(out.includes(marks[status]), `${status} mark`);
-    assert.match(out, new RegExp(`<span class="sr-only">${words[status]}</span>[\\s\\S]*Read file`), status);
+    assert.match(out, new RegExp(`<span class="sr-only">${words[status]}: </span>Read file`), status);
   }
+});
+
+test('StepList: the list has role="list" and the running mark is inside a div, not a span', () => {
+  const StepList = load('stepList');
+  assert.match(html(h(StepList, { steps: [{ label: 'A' }] })), /^<ol role="list"/);
+  assert.match(html(h(StepList, { steps: [{ label: 'A', status: 'running' }] })), /<span aria-hidden="true"[^>]*><div aria-hidden="true"><div role="status"/);
 });
 
 test('StepList: status defaults to waiting; only the running row is aria-current', () => {
@@ -734,8 +740,8 @@ test('StepList: status defaults to waiting; only the running row is aria-current
   const out = html(h(StepList, { steps: [{ label: 'A' }, { label: 'B', status: 'running' }, { label: 'C', status: 'done' }] }));
   assert.match(out, /^<ol /);
   assert.equal((out.match(/aria-current="step"/g) || []).length, 1);
-  assert.match(out, /<li aria-current="step"[^>]*>[\s\S]*Running[\s\S]*B/);
-  assert.ok(out.includes('Waiting'));
+  assert.match(out, /<li aria-current="step"[^>]*>[\s\S]*Running: [\s\S]*B/);
+  assert.ok(out.includes('Waiting: '));
 });
 
 test('StepList: done label is primary text, waiting and cancelled labels are secondary, marks are colored', () => {
@@ -743,26 +749,38 @@ test('StepList: done label is primary text, waiting and cancelled labels are sec
   const li = (status) => html(h(StepList, { steps: [{ label: 'X', status }] }));
   assert.match(li('done'), /text-success-text/);
   assert.match(li('failed'), /text-error-text/);
-  assert.match(li('done'), /text-fg-primary[^"]*">X</);
-  assert.match(li('failed'), /text-fg-primary[^"]*">X</);
-  assert.match(li('waiting'), /text-fg-secondary[^"]*">X</);
-  assert.match(li('cancelled'), /text-fg-secondary[^"]*">X</);
+  assert.match(li('done'), /text-fg-primary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+  assert.match(li('failed'), /text-fg-primary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+  assert.match(li('waiting'), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+  assert.match(li('cancelled'), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
 });
 
-test('StepList numbered: the index replaces the waiting mark and is hidden from assistive tech', () => {
+test('StepList numbered: every step keeps its number; a waiting step has no circle; the drawn number is hidden', () => {
   const StepList = load('stepList');
-  const steps = [{ label: 'A' }, { label: 'B' }, { label: 'C', status: 'done' }];
+  const steps = [{ label: 'A' }, { label: 'B', status: 'running' }, { label: 'C', status: 'done' }];
   const out = html(h(StepList, { steps, numbered: true }));
-  assert.match(out, /<span aria-hidden="true"[^>]*>1<\/span>/);
-  assert.match(out, /<span aria-hidden="true"[^>]*>2<\/span>/);
-  assert.doesNotMatch(out, />3<\/span>/);
-  assert.ok(!html(h(StepList, { steps })).includes('>1</span>'));
+  for (const n of [1, 2, 3]) assert.match(out, new RegExp(`<span aria-hidden="true"[^>]*>${n}</span>`));
+  assert.equal((out.match(/lucide-circle/g) || []).length, 0);
+  assert.ok(out.includes('lucide-check') && out.includes('animate-spin'));
+  assert.ok(out.includes('<span class="sr-only">Step 1, Waiting: </span>A'));
+  assert.ok(out.includes('<span class="sr-only">Step 2, Running: </span>B'));
+  assert.ok(out.includes('<span class="sr-only">Step 3, Done: </span>C'));
+  const plain = html(h(StepList, { steps }));
+  assert.ok(!plain.includes('>1</span>') && !plain.includes('Step 1'));
+  assert.ok(plain.includes('lucide-circle'));
+});
+
+test('StepList numbered: a waiting label is primary text; without numbered it is secondary', () => {
+  const StepList = load('stepList');
+  const waiting = (numbered) => html(h(StepList, { numbered, steps: [{ label: 'W' }] }));
+  assert.match(waiting(true), /text-fg-primary[^"]*"><span class="sr-only">[^<]*<\/span>W</);
+  assert.match(waiting(false), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>W</);
 });
 
 test('StepList: detail sits under the label; aria-label goes on the list', () => {
   const StepList = load('stepList');
   const out = html(h(StepList, { 'aria-label': 'Progress', steps: [{ label: 'Read file', detail: 'src/app.ts' }, { label: 'No detail' }] }));
-  assert.match(out, /^<ol aria-label="Progress"/);
+  assert.match(out, /^<ol role="list" aria-label="Progress"/);
   assert.match(out, /Read file<\/span><span class="[^"]*text-fg-secondary[^"]*">src\/app\.ts</);
   assert.equal((out.match(/src\/app\.ts/g) || []).length, 1);
 });
@@ -780,7 +798,7 @@ test('StepList: a 200-character label is unshortened and the row aligns to the s
   const li = out.match(/<li[^>]*class="([^"]*)"/)[1].split(' ');
   assert.ok(li.includes('items-start'));
   assert.ok(!out.includes('truncate'));
-  assert.match(out, /class="[^"]*break-words[^"]*">x{200}</);
+  assert.match(out, /class="[^"]*break-words[^"]*"><span class="sr-only">Done: <\/span>x{200}</);
 });
 
 test('StepList is not a client component: it uses no hooks', () => {
