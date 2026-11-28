@@ -6,3 +6,4 @@ export declare const Page: Story;
 export declare const FactsAndFigures: Story;
 export declare const CenteredColumn: Story;
 export declare const TwoHalves: Story;
+export declare const ClusterJustify: Story;

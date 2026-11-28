@@ -54,3 +54,11 @@ export var Sizes = {
       <UserImage userHandle="Jane Smith" userImgUrl="https://i.pravatar.cc/150?img=5" size={48} referrerPolicy="no-referrer"/>
     </div>); },
 };
+// An agent shows an icon on the panel background, never a photo or an initial. `userHandle` is its accessible name.
+export var Icon = {
+    render: function () { return (<div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+      <UserImage userHandle="Acme Agent" icon="Bot"/>
+      <UserImage userHandle="Acme Agent" icon="Bot" size={32}/>
+      <UserImage userHandle="Acme Agent" icon="Sparkles" size={48}/>
+    </div>); },
+};

@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import IconSlot, { type IconSource } from './iconSlot';
 
 interface UserImageProps {
   userHandle: string;
@@ -9,6 +10,8 @@ interface UserImageProps {
   size?: number;
   /** Passed to the `<img>`, e.g. `no-referrer` for hosts that refuse requests carrying a referrer */
   referrerPolicy?: React.HTMLAttributeReferrerPolicy;
+  /** Shows this icon on the panel background in place of a picture or an initial: an agent's avatar. `userHandle` stays its accessible name. A Lucide name, an icon component or an element. */
+  icon?: IconSource;
 }
 
 function getColorSeed(userHandle: string): string {
@@ -38,7 +41,22 @@ export default function UserImage({
   grayscale = false,
   size,
   referrerPolicy,
+  icon,
 }: UserImageProps) {
+  if (icon) {
+    const diameter = size ?? 24;
+    return (
+      <div
+        role="img"
+        aria-label={userHandle}
+        style={size !== undefined ? { width: size, height: size } : undefined}
+        className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-background-panel text-fg-primary"
+      >
+        <IconSlot icon={icon} size={Math.round(diameter / 2)} />
+      </div>
+    );
+  }
+
   const displayInitial = userHandle.charAt(0).toUpperCase() || 'A';
   const seed = getColorSeed(userHandle);
   const hue = Math.abs(getHash(seed)) % 360;

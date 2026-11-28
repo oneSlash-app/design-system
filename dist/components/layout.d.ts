@@ -10,7 +10,13 @@ interface StackProps extends LayoutProps {
     align?: 'stretch' | 'start';
 }
 export declare function Stack({ children, gap, align, className }: StackProps): React.JSX.Element;
-export declare function Cluster({ children, gap, className }: LayoutProps): React.JSX.Element;
+interface ClusterProps extends LayoutProps {
+    /** `between` pushes the first and last child to the ends; `end` packs the row to the right. */
+    justify?: 'start' | 'between' | 'end';
+    /** `start` lines the children up along the top edge; `center` along the middle. */
+    align?: 'center' | 'start';
+}
+export declare function Cluster({ children, gap, justify, align, className }: ClusterProps): React.JSX.Element;
 interface GridProps extends LayoutProps {
     /** How many columns from the medium breakpoint up. Below it: two for `compact`, otherwise one. */
     columns?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;

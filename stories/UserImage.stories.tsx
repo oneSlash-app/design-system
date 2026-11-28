@@ -70,3 +70,14 @@ export const Sizes: Story = {
     </div>
   ),
 };
+
+// An agent shows an icon on the panel background, never a photo or an initial. `userHandle` is its accessible name.
+export const Icon: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+      <UserImage userHandle="Acme Agent" icon="Bot" />
+      <UserImage userHandle="Acme Agent" icon="Bot" size={32} />
+      <UserImage userHandle="Acme Agent" icon="Sparkles" size={48} />
+    </div>
+  ),
+};

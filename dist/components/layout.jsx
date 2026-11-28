@@ -13,10 +13,13 @@ export function Stack(_a) {
     var children = _a.children, _b = _a.gap, gap = _b === void 0 ? 'large' : _b, _c = _a.align, align = _c === void 0 ? 'stretch' : _c, _d = _a.className, className = _d === void 0 ? '' : _d;
     return <div className={"flex flex-col ".concat(align === 'start' ? 'items-start' : '', " ").concat(gaps[gap], " ").concat(className)}>{children}</div>;
 }
+var clusterJustify = { start: '', between: ' justify-between', end: ' justify-end' };
 // Things that sit in a row and wrap, a spacing token apart.
 export function Cluster(_a) {
-    var children = _a.children, _b = _a.gap, gap = _b === void 0 ? 'medium' : _b, _c = _a.className, className = _c === void 0 ? '' : _c;
-    return <div className={"flex flex-wrap items-center ".concat(gaps[gap], " ").concat(className)}>{children}</div>;
+    var children = _a.children, _b = _a.gap, gap = _b === void 0 ? 'medium' : _b, _c = _a.justify, justify = _c === void 0 ? 'start' : _c, _d = _a.align, align = _d === void 0 ? 'center' : _d, _e = _a.className, className = _e === void 0 ? '' : _e;
+    return (<div className={"flex flex-wrap ".concat(align === 'start' ? 'items-start' : 'items-center', " ").concat(gaps[gap]).concat(clusterJustify[justify], " ").concat(className)}>
+      {children}
+    </div>);
 }
 var mdColumns = {
     2: 'md:grid-cols-2',

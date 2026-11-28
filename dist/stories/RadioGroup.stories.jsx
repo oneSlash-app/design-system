@@ -65,3 +65,17 @@ export var Labelled = {
         direction: "vertical",
     },
 };
+// Each option is a bordered card that is the radio's label. The selected card has the accent border.
+export var Cards = {
+    render: function (args) { return <RadioGroupWrapper {...args}/>; },
+    args: {
+        "aria-label": "Plan",
+        variant: "card",
+        options: [
+            { label: "Starter", secondLabel: "For one person", value: "starter" },
+            { label: "Team", secondLabel: "Shared workspace and agents", value: "team", badge: "Recommended" },
+            { label: "Enterprise", secondLabel: "Talk to us", value: "enterprise", disabled: true },
+        ],
+        selectedValue: "team",
+    },
+};

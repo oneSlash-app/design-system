@@ -25,7 +25,7 @@ const Tag = load('tag');
 const TextField = load('textField');
 const Textarea = load('textarea');
 const UserImage = load('userImage');
-const { Center, Split } = require(path.join(dist, 'components', 'layout.jsx'));
+const { Center, Cluster, Split } = require(path.join(dist, 'components', 'layout.jsx'));
 
 const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
@@ -420,6 +420,75 @@ test('RadioGroup without aria-label renders as before; with it the radiogroup ca
   const labelled = html(h(RadioGroup, { ...radioProps, 'aria-label': 'Category' }));
   assert.match(labelled, /^<div role="radiogroup" aria-label="Category" class=/);
   assert.equal(labelled.split('aria-label').length, 2);
+});
+
+// Output captured before Cluster justify and align, UserImage icon and RadioGroup variant existed.
+// Without the new props the markup must stay byte for byte the same.
+const beforeBatch3 = {
+  cluster: "<div class=\"flex flex-wrap items-center gap-large x\"><span>a</span></div>",
+  userImage: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"text-body1 text-fg-primary\">A</span></div>",
+  userImageSized: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%);width:32px;height:32px;font-size:21.333333333333332px\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"leading-none text-fg-primary\">A</span></div>",
+};
+
+test('Cluster renders as before; justify and align add one class each', () => {
+  const kids = h('span', null, 'a');
+  assert.equal(html(h(Cluster, { gap: 'large', className: 'x' }, kids)), beforeBatch3.cluster);
+  assert.equal(html(h(Cluster, { gap: 'large', className: 'x', justify: 'start' }, kids)), beforeBatch3.cluster);
+  assert.equal(html(h(Cluster, { gap: 'large', className: 'x', align: 'center' }, kids)), beforeBatch3.cluster);
+  assert.ok(classOf(html(h(Cluster, { justify: 'between' }, kids))).includes('justify-between'));
+  assert.ok(classOf(html(h(Cluster, { justify: 'end' }, kids))).includes('justify-end'));
+  const top = classOf(html(h(Cluster, { align: 'start' }, kids)));
+  assert.ok(top.includes('items-start') && !top.includes('items-center'));
+});
+
+test('UserImage renders as before; an icon replaces the picture and the initial', () => {
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), beforeBatch3.userImage);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', size: 32 })), beforeBatch3.userImageSized);
+  const agent = html(h(UserImage, { userHandle: 'Acme Agent', icon: h(Plus), userImgUrl: 'https://example.com/a.png' }));
+  assert.match(agent, /<svg /);
+  assert.match(agent, /role="img" aria-label="Acme Agent"/);
+  assert.match(agent, /bg-background-panel/);
+  assert.doesNotMatch(agent, /<img|<span|--light-bg|hsl\(/);
+  // The icon is about half the circle
+  assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus, size: 40 })), /<svg [^>]*width="20" height="20"/);
+  assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus })), /<svg [^>]*width="12" height="12"/);
+});
+
+test('RadioGroup variant="card" draws each option as a bordered label; default is unchanged', () => {
+  const RadioGroup = load('radioGroup');
+  assert.equal(html(h(RadioGroup, radioProps)), beforeLabels.radioGroup);
+  assert.equal(html(h(RadioGroup, { ...radioProps, variant: 'default' })), beforeLabels.radioGroup);
+  const cards = html(h(RadioGroup, {
+    ...radioProps,
+    variant: 'card',
+    options: [
+      { value: 'a', label: 'A', secondLabel: 'First', badge: 'New' },
+      { value: 'b', label: 'B', disabled: true },
+    ],
+  }));
+  const labels = cards.match(/<label [^>]*>/g);
+  assert.equal(labels.length, 2);
+  for (const label of labels) assert.match(label, /border/);
+  assert.match(labels[0], /border-accent-main/);
+  assert.doesNotMatch(labels[1], /border-accent-main/);
+  assert.match(cards, />New</);
+  assert.match(cards, /bg-info-fill/);
+  assert.match(cards, /font-medium[^>]*>A</);
+  assert.match(cards, /First/);
+  assert.equal(cards.match(/<input /g).length, 2);
+  assert.doesNotMatch(cards.match(/<input [^>]*value="a"[^>]*>/)[0], /disabled/);
+  assert.match(cards.match(/<input [^>]*value="b"[^>]*>/)[0], /disabled=""/);
+});
+
+test('RadioGroup disabled applies to every option in both variants', () => {
+  const RadioGroup = load('radioGroup');
+  for (const variant of ['default', 'card']) {
+    const off = html(h(RadioGroup, { ...radioProps, variant, disabled: true }));
+    assert.equal(off.match(/disabled=""/g).length, 2);
+    assert.match(off, /cursor-not-allowed/);
+    const one = html(h(RadioGroup, { ...radioProps, variant, options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }] }));
+    assert.equal(one.match(/disabled=""/g).length, 1);
+  }
 });
 
 test('Modal renders as before without initialFocus, and the same with either value', async () => {

@@ -11,6 +11,7 @@ var __assign = (this && this.__assign) || function () {
     return __assign.apply(this, arguments);
 };
 import React from 'react';
+import IconSlot from './iconSlot';
 function getColorSeed(userHandle) {
     var words = userHandle.trim().split(/\s+/);
     var letters = words.map(function (word) { return word.charAt(0).toLowerCase(); });
@@ -33,7 +34,13 @@ function getHash(str) {
     return hash;
 }
 export default function UserImage(_a) {
-    var userHandle = _a.userHandle, userImgUrl = _a.userImgUrl, _b = _a.grayscale, grayscale = _b === void 0 ? false : _b, size = _a.size, referrerPolicy = _a.referrerPolicy;
+    var userHandle = _a.userHandle, userImgUrl = _a.userImgUrl, _b = _a.grayscale, grayscale = _b === void 0 ? false : _b, size = _a.size, referrerPolicy = _a.referrerPolicy, icon = _a.icon;
+    if (icon) {
+        var diameter = size !== null && size !== void 0 ? size : 24;
+        return (<div role="img" aria-label={userHandle} style={size !== undefined ? { width: size, height: size } : undefined} className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-background-panel text-fg-primary">
+        <IconSlot icon={icon} size={Math.round(diameter / 2)}/>
+      </div>);
+    }
     var displayInitial = userHandle.charAt(0).toUpperCase() || 'A';
     var seed = getColorSeed(userHandle);
     var hue = Math.abs(getHash(seed)) % 360;
