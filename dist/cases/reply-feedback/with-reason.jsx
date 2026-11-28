@@ -14,7 +14,7 @@ import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
 var agentName = 'Acme Agent';
 var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'What changed in the new plans?' };
-var repliedAt = new Date('2025-01-15T11:41:00Z');
+var firstRepliedAt = new Date('2025-01-15T11:41:00Z');
 // Each Regenerate writes the next version of the reply.
 var replies = [
     'Pro goes from $12 to $15 a month. There is a new Team plan at $25 per seat, and the Free plan stays the same.',
@@ -50,10 +50,12 @@ export default function ReplyFeedbackWithReason() {
     var _c = useState(true), asking = _c[0], setAsking = _c[1];
     var _d = useState(false), copied = _d[0], setCopied = _d[1];
     var _e = useState(0), version = _e[0], setVersion = _e[1];
-    var _f = useState('reply'), phase = _f[0], setPhase = _f[1];
-    var _g = useState(0), current = _g[0], setCurrent = _g[1];
-    var _h = useState(0), seconds = _h[0], setSeconds = _h[1];
-    var _j = useState(false), stopped = _j[0], setStopped = _j[1];
+    // Each version of the reply has its own time: a regenerated reply shows when it was written.
+    var _f = useState(firstRepliedAt), repliedAt = _f[0], setRepliedAt = _f[1];
+    var _g = useState('reply'), phase = _g[0], setPhase = _g[1];
+    var _h = useState(0), current = _h[0], setCurrent = _h[1];
+    var _j = useState(0), seconds = _j[0], setSeconds = _j[1];
+    var _k = useState(false), stopped = _k[0], setStopped = _k[1];
     var thanksTimer = useRef();
     var copyTimer = useRef();
     var tick = useRef();
@@ -127,6 +129,7 @@ export default function ReplyFeedbackWithReason() {
         step.current = setTimeout(function () {
             if (at === plan.length - 1) {
                 setVersion(function (v) { return (v + 1) % replies.length; });
+                setRepliedAt(new Date());
                 setThumb(null);
                 endRun();
                 return;

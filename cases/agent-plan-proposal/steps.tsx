@@ -166,7 +166,8 @@ export default function AgentPlanProposalSteps() {
     }, 1200);
   }
 
-  // A stop between steps says how far the run got, so it never says nothing changed when something did.
+  // A stop says how far the run got, so it never says nothing changed when something did.
+  // A real app takes the count from the server's answer, not from the list on screen.
   const stoppedNote = current === 0
     ? 'Stopped. Nothing was changed.'
     : `Stopped after ${current} of ${steps.length} steps. The rest of the plan was not done.`;

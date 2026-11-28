@@ -68,7 +68,7 @@ export default function MessageComposerWithTools() {
     var _b = useState(''), text = _b[0], setText = _b[1];
     var _c = useState(null), file = _c[0], setFile = _c[1];
     var _d = useState(false), mentionAgent = _d[0], setMentionAgent = _d[1];
-    // The agent's run while it works: when it started, and whether a stop has been asked for.
+    // The agent's run while it works: the id of its row in the thread, and whether a stop has been asked for.
     var _e = useState(null), run = _e[0], setRun = _e[1];
     var _f = useState(0), seconds = _f[0], setSeconds = _f[1];
     var runTimer = useRef();
@@ -81,10 +81,12 @@ export default function MessageComposerWithTools() {
         clearTimeout(cancel.current);
         clearInterval(tick.current);
     }; }, []);
-    function endRun() {
+    // The run is over: its own row, in the same place and with the same time, now holds the reply or the note.
+    function endRun(rowId, text) {
         clearTimeout(runTimer.current);
         clearInterval(tick.current);
         setRun(null);
+        setThread(function (rows) { return rows.map(function (m) { return (m.id === rowId ? __assign(__assign({}, m), { text: text, progress: false }) : m); }); });
     }
     function addRow(row) {
         setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [__assign(__assign({}, row), { id: "m".concat(rows.length + 1) })], false); });
@@ -107,17 +109,20 @@ export default function MessageComposerWithTools() {
         // One run at a time: a real app queues a second call to the agent.
         if (!mentionAgent || run)
             return;
-        setRun({ startedAt: new Date(), stopping: false });
+        // The run gets one row, added now where the reply will appear. Messages sent during the run go below it.
+        var startedAt = new Date();
+        var rowId = "run-".concat(startedAt.getTime());
+        setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: rowId, from: agentName, agent: true, at: startedAt, text: '', progress: true }], false); });
+        setRun({ rowId: rowId, stopping: false });
         setSeconds(0);
         tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
         // Stands in for the agent's run.
         runTimer.current = setTimeout(function () {
-            endRun();
-            addRow({ from: agentName, agent: true, at: new Date(), text: 'The email reads well. The pricing link in the second paragraph points to last year\'s page.' });
+            endRun(rowId, 'The email reads well. The pricing link in the second paragraph points to last year\'s page.');
         }, 3000);
     }
     // Stop asks the server to end the run, and shows loading until it has. Only then does the note that it
-    // stopped replace the progress row, in the same place. Stop is gone, so focus goes to the message box.
+    // stopped replace the progress row, in the same row. Stop is gone, so focus goes to the message box.
     function stop() {
         if (!run || run.stopping)
             return;
@@ -126,8 +131,7 @@ export default function MessageComposerWithTools() {
         // Stands in for the request to the server.
         cancel.current = setTimeout(function () {
             var _a;
-            endRun();
-            addRow({ from: agentName, agent: true, at: new Date(), text: 'Stopped. Nothing was changed.' });
+            endRun(run.rowId, 'Stopped. Nothing was changed.');
             (_a = field.current) === null || _a === void 0 ? void 0 : _a.focus();
         }, 1200);
     }
@@ -136,28 +140,29 @@ export default function MessageComposerWithTools() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m, i) { return (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} 
-        // A sent file opens when its chip is pressed. A real app links to the stored file.
-        footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} href="/files/launch-email.pdf" openInNewTab/> : undefined}>
-              {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
-            </Message>); })}
-          {run && (
-        // While the agent works, its row shows where the reply will appear: the seconds so far,
-        // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
-        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(run.startedAt)} footer={
-            // It shows loading while the run is stopping.
-            <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={run.stopping} onClickButton={stop}/>
-                </Cluster>}>
-              {/* A real app wraps this part in a polite live region, since StepList has none. */}
-              <Stack gap="medium">
-                <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
-                <StepList aria-label="Acme Agent's steps" steps={[
-                { label: 'Read the thread', status: 'done' },
-                { label: 'Checking the links in the email', status: 'running' },
-            ]}/>
-              </Stack>
-            </Message>)}
+          {thread.map(function (m, i) {
+            return m.progress && (run === null || run === void 0 ? void 0 : run.rowId) === m.id ? (
+            // While the agent works, its row shows where the reply will appear: the seconds so far,
+            // the steps, and the only Stop. The case 'Agent at work' has the full pattern.
+            <Message key={m.id} aria-label={"".concat(m.from, ", agent")} avatar={<UserImage userHandle={m.from} icon={Bot} decorative/>} name={m.from} meta={agentMeta(m.at)} footer={
+                // It shows loading while the run is stopping.
+                <Cluster>
+                    <Button size="small" type="secondary" state="enabled" label="Stop" loading={run.stopping} onClickButton={stop}/>
+                  </Cluster>}>
+                {/* A real app wraps this part in a polite live region, since StepList has none. */}
+                <Stack gap="medium">
+                  <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
+                  <StepList aria-label="Acme Agent's steps" steps={[
+                    { label: 'Read the thread', status: 'done' },
+                    { label: 'Checking the links in the email', status: 'running' },
+                ]}/>
+                </Stack>
+              </Message>) : (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} 
+            // A sent file opens when its chip is pressed. A real app links to the stored file.
+            footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} href="/files/launch-email.pdf" openInNewTab/> : undefined}>
+                {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
+              </Message>);
+        })}
         </Stack>
         {/* On a touch screen, pass submitOnEnter={false} so Return adds a line. */}
         <Composer ref={field} id="message-composer-tools-message" aria-label="Message" 

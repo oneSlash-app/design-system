@@ -36,6 +36,7 @@ module.exports = {
     'Announce the decided `Tag` politely: the app wraps it in a polite live region.',
     "Keep an approved card as the record: the steps as they were approved, none running, and no buttons.",
     "Move the run to its own progress row under the card, as the case 'Agent at work' shows, with its 'Stop'.",
+    "Say how far a stopped run got: 'Stopped after 2 of 4 steps. The rest of the plan was not done.' Take the count from the server's answer, not from the list on screen.",
     "Add one compact agent row under a cancelled card that says what was not done: 'Cancelled. Nothing was changed.'",
     'Mark the card Cancelled when the waiting time is up, with the same row on what was not done.',
     "Turn the steps into a `Textarea` on 'Edit', one step per line, with 'Discard' and 'Save'.",

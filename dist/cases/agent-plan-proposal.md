@@ -22,6 +22,7 @@ The agent is about to change shared work and needs the person to approve it firs
 - Announce the decided `Tag` politely: the app wraps it in a polite live region.
 - Keep an approved card as the record: the steps as they were approved, none running, and no buttons.
 - Move the run to its own progress row under the card, as the case 'Agent at work' shows, with its 'Stop'.
+- Say how far a stopped run got: 'Stopped after 2 of 4 steps. The rest of the plan was not done.' Take the count from the server's answer, not from the list on screen.
 - Add one compact agent row under a cancelled card that says what was not done: 'Cancelled. Nothing was changed.'
 - Mark the card Cancelled when the waiting time is up, with the same row on what was not done.
 - Turn the steps into a `Textarea` on 'Edit', one step per line, with 'Discard' and 'Save'.
@@ -218,7 +219,8 @@ export default function AgentPlanProposalSteps() {
     }, 1200);
   }
 
-  // A stop between steps says how far the run got, so it never says nothing changed when something did.
+  // A stop says how far the run got, so it never says nothing changed when something did.
+  // A real app takes the count from the server's answer, not from the list on screen.
   const stoppedNote = current === 0
     ? 'Stopped. Nothing was changed.'
     : `Stopped after ${current} of ${steps.length} steps. The rest of the plan was not done.`;
@@ -514,9 +516,12 @@ export default function AgentPlanProposalChanges() {
     }, 1200);
   }
 
+  // A real app takes the count from the server's answer. Here the file that was being changed when the run
+  // stopped may be partly changed, so the note says so and does not claim it is untouched.
+  const partFile = changedFiles[current].path;
   const stoppedNote = current === 0
-    ? 'Stopped. Nothing was changed.'
-    : `Stopped after ${current} of ${runSteps.length} files. The other files were not changed.`;
+    ? `Stopped before any file was done. ${partFile} may be partly changed. Check it.`
+    : `Stopped after ${current} of ${runSteps.length} files. ${partFile} may be partly changed. Check it.`;
 
   return (
     <Center width="page">

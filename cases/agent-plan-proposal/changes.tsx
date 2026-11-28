@@ -170,9 +170,12 @@ export default function AgentPlanProposalChanges() {
     }, 1200);
   }
 
+  // A real app takes the count from the server's answer. Here the file that was being changed when the run
+  // stopped may be partly changed, so the note says so and does not claim it is untouched.
+  const partFile = changedFiles[current].path;
   const stoppedNote = current === 0
-    ? 'Stopped. Nothing was changed.'
-    : `Stopped after ${current} of ${runSteps.length} files. The other files were not changed.`;
+    ? `Stopped before any file was done. ${partFile} may be partly changed. Check it.`
+    : `Stopped after ${current} of ${runSteps.length} files. ${partFile} may be partly changed. Check it.`;
 
   return (
     <Center width="page">

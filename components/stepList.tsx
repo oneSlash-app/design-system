@@ -46,12 +46,13 @@ const labelColors: Record<StepListStatus, string> = {
 
 // Steps with a status each: an agent's progress, a plan, an import. An ordered list.
 // A screen reader hears the status, then the label ("Done: Read file"); with `numbered` it hears
-// the position too ("Step 2, Waiting: Read file"). Each status has its own shape and word, so
+// the position too ("Step 2, Running: Read file"). Each status has its own shape and word, so
 // color is never the only cue. The mark box is as tall as the first text line (24px), so a
 // wrapped label keeps the mark at its first line. There is no line between steps in this version.
 // `numbered` draws a number column before the mark; the drawn number is hidden from assistive tech
 // and the hidden text carries the position, so it is not read twice. A waiting numbered step shows
 // its number and no circle, and its label is primary text: a plan waiting for approval is not disabled.
+// It is read as "Step 1: Read file", with no status word, since it draws none: an approved plan is not read as waiting.
 // There is no live region: a caller that updates the list while an agent works wraps it in
 // `role="status"` or `aria-live="polite"` itself.
 export default function StepList({ steps, numbered = false, 'aria-label': ariaLabel }: StepListProps) {
@@ -78,7 +79,9 @@ export default function StepList({ steps, numbered = false, 'aria-label': ariaLa
       {steps.map((step, i) => {
         const status = step.status ?? 'waiting';
         const label = labelColors[status === 'waiting' && numbered ? 'running' : status];
-        const spoken = numbered ? `Step ${i + 1}, ${words[status]}: ` : `${words[status]}: `;
+        const spoken = numbered
+          ? status === 'waiting' ? `Step ${i + 1}: ` : `Step ${i + 1}, ${words[status]}: `
+          : `${words[status]}: `;
         return (
           <li key={i} aria-current={status === 'running' ? 'step' : undefined} className="flex items-start gap-medium">
             {numbered && (

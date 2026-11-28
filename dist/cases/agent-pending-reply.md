@@ -12,7 +12,8 @@ The agent is working on a request in the thread, and its reply is not ready yet.
 - Show the steps in a `StepList`: the finished ones with a check, and the current one running, in plain words.
 - Leave out steps the agent has not started, unless it knows them.
 - Put the only 'Stop' in the row's `footer`, for the whole run, and under the reply while it is written.
-- Make 'Stop' `loading` while the run stops. Once the run has ended, replace the row in place with 'Stopped. Nothing was changed.'
+- Make 'Stop' `loading` while the run stops. Once the run has ended, replace the row in place with a note on what was and was not done.
+- Say 'Stopped. Nothing was changed.' when nothing was. When part was done, say what: 'Stopped after 2 of 4 steps. The rest of the plan was not done.'
 - Say 'Stopped. Nothing was written.' when a streaming reply is stopped before any text.
 - Keep the text and say 'Stopped before the reply was finished.' when a streaming reply is stopped after some text.
 - Show a failed run in the row: an inline error `Alert` with no close button and `autoDismiss={false}`, the failed step marked, and 'Try Again'.

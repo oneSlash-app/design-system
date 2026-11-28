@@ -758,14 +758,16 @@ test('StepList: done label is primary text, waiting and cancelled labels are sec
   assert.match(li('cancelled'), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
 });
 
-test('StepList numbered: every step keeps its number; a waiting step has no circle; the drawn number is hidden', () => {
+test('StepList numbered: every step keeps its number; a waiting step has no circle and no status word; the drawn number is hidden', () => {
   const StepList = load('stepList');
   const steps = [{ label: 'A' }, { label: 'B', status: 'running' }, { label: 'C', status: 'done' }];
   const out = html(h(StepList, { steps, numbered: true }));
   for (const n of [1, 2, 3]) assert.match(out, new RegExp(`<span aria-hidden="true"[^>]*>${n}</span>`));
   assert.equal((out.match(/lucide-circle/g) || []).length, 0);
   assert.ok(out.includes('lucide-check') && out.includes('animate-spin'));
-  assert.ok(out.includes('<span class="sr-only">Step 1, Waiting: </span>A'));
+  // A numbered waiting step draws no mark and says no status word.
+  assert.ok(out.includes('<span class="sr-only">Step 1: </span>A'));
+  assert.ok(!out.includes('Waiting'));
   assert.ok(out.includes('<span class="sr-only">Step 2, Running: </span>B'));
   assert.ok(out.includes('<span class="sr-only">Step 3, Done: </span>C'));
   const plain = html(h(StepList, { steps }));

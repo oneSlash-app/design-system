@@ -58,7 +58,7 @@ import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout
 const agentName = 'Acme Agent';
 
 const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'What changed in the new plans?' };
-const repliedAt = new Date('2025-01-15T11:41:00Z');
+const firstRepliedAt = new Date('2025-01-15T11:41:00Z');
 
 // Each Regenerate writes the next version of the reply.
 const replies = [
@@ -100,6 +100,8 @@ export default function ReplyFeedbackThumbs() {
   const [thanks, setThanks] = useState(false);
   const [copied, setCopied] = useState(false);
   const [version, setVersion] = useState(0);
+  // Each version of the reply has its own time: a regenerated reply shows when it was written.
+  const [repliedAt, setRepliedAt] = useState(firstRepliedAt);
   const [phase, setPhase] = useState<Phase>('reply');
   const [current, setCurrent] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -166,6 +168,7 @@ export default function ReplyFeedbackThumbs() {
     step.current = setTimeout(() => {
       if (at === plan.length - 1) {
         setVersion((v) => (v + 1) % replies.length);
+        setRepliedAt(new Date());
         setThumb(null);
         endRun();
         return;
@@ -295,7 +298,7 @@ import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout
 const agentName = 'Acme Agent';
 
 const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'What changed in the new plans?' };
-const repliedAt = new Date('2025-01-15T11:41:00Z');
+const firstRepliedAt = new Date('2025-01-15T11:41:00Z');
 
 // Each Regenerate writes the next version of the reply.
 const replies = [
@@ -343,6 +346,8 @@ export default function ReplyFeedbackWithReason() {
   const [asking, setAsking] = useState(true);
   const [copied, setCopied] = useState(false);
   const [version, setVersion] = useState(0);
+  // Each version of the reply has its own time: a regenerated reply shows when it was written.
+  const [repliedAt, setRepliedAt] = useState(firstRepliedAt);
   const [phase, setPhase] = useState<Phase>('reply');
   const [current, setCurrent] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -425,6 +430,7 @@ export default function ReplyFeedbackWithReason() {
     step.current = setTimeout(() => {
       if (at === plan.length - 1) {
         setVersion((v) => (v + 1) % replies.length);
+        setRepliedAt(new Date());
         setThumb(null);
         endRun();
         return;
