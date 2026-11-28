@@ -119,6 +119,292 @@
       ]
     },
     {
+      "id": "agent-options",
+      "title": "Agent options",
+      "kind": "design",
+      "level": "organism",
+      "area": "agent",
+      "situation": "The agent sees two to four ways forward and needs the person to pick one.",
+      "do": [
+        "Put the card in the agent's `Message`, in a `Surface` with the question as its heading.",
+        "Show each way forward as an option of `<RadioGroup variant=\"card\">`, with a `secondLabel` that says what it means.",
+        "Give the agent's pick the `badge` 'Recommended', on one option only.",
+        "Preselect the recommended option: the agent has a view, and the person can pick another. With no recommended option, preselect nothing.",
+        "Give the RadioGroup an `aria-label` that starts with the question.",
+        "Order the buttons 'Cancel', then 'Choose' as the primary Button, at the start of the row.",
+        "Make the pressed Button `loading` and keep its label. Disable the options and the other Button while the request runs.",
+        "Show the waiting time on the card while it waits: 'Waits until 3:40 PM, then cancels.'",
+        "Keep only the chosen option once it is decided, as text, with a 'Chosen' `Tag`. Remove the buttons.",
+        "Mark the card with a 'Cancelled' `Tag` when it is cancelled, and post one line on what was not done.",
+        "Mark the card Cancelled when the waiting time is up, with the same line on what was not done.",
+        "Move focus to the message box once the card is decided, since its buttons are gone."
+      ],
+      "dont": [
+        "Do not offer one option, or more than four.",
+        "Do not give more than one option the 'Recommended' badge.",
+        "Do not preselect an option the agent does not recommend.",
+        "Do not act on an option before the person presses Choose.",
+        "Do not change a Button's label while it is loading, such as to 'Confirming...'."
+      ],
+      "notBuiltYet": "Scindo's options card labels its button 'Confirm Selection', which reads 'Confirming...' while it loads, and marks a decided card 'Selected'. With no recommended option it preselects the first one. Scindo's Apple app shows no options card.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "cards",
+          "title": "Option cards",
+          "useWhen": "The default: each way forward is a card with a line on what it means.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Surface from 'oneslash-design-system/components/surface';\nimport RadioGroup from 'oneslash-design-system/components/radioGroup';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you add the Team plan to the pricing page?' };\nconst askedAt = new Date('2025-01-15T11:41:00Z');\n\nconst question = 'Which layout should the pricing page use?';\n\nconst options = [\n  { value: 'columns', label: 'Three columns', secondLabel: 'One card per plan, side by side. Easy to compare.', badge: 'Recommended' },\n  { value: 'table', label: 'Table', secondLabel: 'Plans as columns and features as rows.' },\n  { value: 'switch', label: 'One plan at a time', secondLabel: 'A switch moves between the plans.' },\n];\n\ntype Status = 'open' | 'chosen' | 'cancelled';\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentOptionsCards() {\n  // The recommended option starts selected: the agent has a view, and the person can pick another.\n  const [selected, setSelected] = useState('columns');\n  const [status, setStatus] = useState<Status>('open');\n  const [pending, setPending] = useState<'choose' | 'cancel' | null>(null);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // On unmount it stops the request.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Decided once: the buttons go away, so a second click cannot change it.\n  function decide(action: 'choose' | 'cancel') {\n    if (pending || status !== 'open') return;\n    setPending(action);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setPending(null);\n      setStatus(action === 'choose' ? 'chosen' : 'cancelled');\n    }, 1200);\n  }\n\n  const chosen = options.find((o) => o.value === selected);\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(askedAt)}\n          >\n            <Surface padding=\"small\">\n              <Stack gap=\"medium\">\n                <Cluster gap=\"small\">\n                  <Heading level={2} size=\"subtitle1\">{question}</Heading>\n                  {status === 'chosen' && <Tag variant=\"contained\" size=\"small\" color=\"success\" label=\"Chosen\" />}\n                  {status === 'cancelled' && <Tag variant=\"contained\" size=\"small\" label=\"Cancelled\" />}\n                </Cluster>\n                {status === 'open' && (\n                  <>\n                    <RadioGroup\n                      variant=\"card\"\n                      aria-label={question}\n                      options={options}\n                      selectedValue={selected}\n                      onChange={setSelected}\n                      disabled={pending !== null}\n                    />\n                    {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}\n                    <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Waits until 3:40 PM, then cancels.</Paragraph>\n                    <Cluster gap=\"small\">\n                      <Button size=\"small\" type=\"tertiary\" state={pending === 'choose' ? 'disabled' : 'enabled'} label=\"Cancel\" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />\n                      <Button size=\"small\" type=\"primary\" state={pending === 'cancel' ? 'disabled' : 'enabled'} label=\"Choose\" loading={pending === 'choose'} onClickButton={() => decide('choose')} />\n                    </Cluster>\n                  </>\n                )}\n                {/* Once decided, only the chosen option is left on the card. */}\n                {status === 'chosen' && chosen && <Paragraph measure=\"none\">{chosen.label}</Paragraph>}\n                {status === 'cancelled' && <Paragraph measure=\"none\">No layout was chosen. Acme Agent did not change the pricing page.</Paragraph>}\n              </Stack>\n            </Surface>\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "RadioGroup",
+            "Stack",
+            "Surface",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-pending-reply",
+      "title": "Agent at work",
+      "kind": "design",
+      "level": "organism",
+      "area": "agent",
+      "situation": "The agent is working on a request in the thread, and its reply is not ready yet.",
+      "do": [
+        "Follow the rule 'An agent shows its progress': one row in the thread, where the reply will appear.",
+        "Mark the row as the rule 'An agent says what it is' says: an icon avatar, the agent's name, an 'Agent' `Tag`, the time and the model line.",
+        "Show the seconds so far in a caption, 'Working for 12 seconds', and update it once a second.",
+        "Show the steps in a `StepList`: the finished ones with a check, and the current one running, in plain words.",
+        "Leave out steps the agent has not started, unless it knows them.",
+        "Put the only 'Stop' in the row's `footer`, for the whole run, and under the reply while it is written.",
+        "Make 'Stop' `loading` while the run stops. Say 'Stopped. Nothing was changed.' only once the run has ended.",
+        "Show a failed run in the row: an inline error `Alert` with no close button and `autoDismiss={false}`, the failed step marked, and 'Try Again'.",
+        "Turn the row into the agent's reply when the run is done, and remove 'Stop'.",
+        "Announce the changing part politely: the app wraps it in a polite live region, since `StepList` has none.",
+        "Give the list that holds the rows `role=\"log\"`."
+      ],
+      "dont": [
+        "Do not show a spinner with no words.",
+        "Do not hide 'Stop' while the agent writes its reply.",
+        "Do not put 'Stop' in the Composer of a thread that people also write in.",
+        "Do not say the agent stopped before the run has really ended.",
+        "Do not report a failed run only in a toast away from the row."
+      ],
+      "notBuiltYet": "Scindo on the web shows no 'Agent' tag on the progress row, its Stop is an icon button with a cross, and its current step is a blinking dot. Scindo's Apple app shows no progress row: while the agent works, Send turns into Stop.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "steps",
+          "title": "Steps",
+          "useWhen": "The run has steps to show.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Alert from 'oneslash-design-system/components/alert';\nimport StepList, { type Step } from 'oneslash-design-system/components/stepList';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you check the pricing page against the new plans?' };\nconst runStartedAt = new Date('2025-01-15T11:41:00Z');\n\n// Each step in plain words: what the agent is doing now, and what it did once the step is done.\nconst plan = [\n  { doing: 'Reading the thread', done: 'Read the thread' },\n  { doing: 'Finding the new plans', done: 'Found the new plans' },\n  { doing: 'Reading the pricing page', done: 'Read the pricing page' },\n  { doing: 'Comparing the prices', done: 'Compared the prices' },\n];\n\nconst reply = \"The pricing page still shows last year's prices. Pro is $12 there, and the new plans set it at $15.\";\n\ntype Phase = 'running' | 'stopping' | 'stopped' | 'failed' | 'done';\n\n// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.\nfunction stepsUpTo(current: number, failed: boolean): Step[] {\n  return plan.slice(0, current + 1).map((s, i) =>\n    i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: failed ? 'failed' : 'running' },\n  );\n}\n\nfunction secondsLine(seconds: number) {\n  return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;\n}\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentPendingReplySteps() {\n  // Opens on a still of a run in progress, 12 seconds in, so the picture in the docs does not move.\n  // 'Run Again' runs it live: the seconds tick and the steps go on.\n  const [phase, setPhase] = useState<Phase>('running');\n  const [current, setCurrent] = useState(2);\n  const [seconds, setSeconds] = useState(12);\n  const [startedAt, setStartedAt] = useState(runStartedAt);\n  const tick = useRef<ReturnType<typeof setInterval>>();\n  const step = useRef<ReturnType<typeof setTimeout>>();\n  const cancel = useRef<ReturnType<typeof setTimeout>>();\n  // The first live run fails at the pricing page, so the example shows the failed row; 'Try Again' then works.\n  const triedAgain = useRef(false);\n\n  // On unmount it stops the run, its clock and the cancel request.\n  useEffect(() => () => {\n    clearInterval(tick.current);\n    clearTimeout(step.current);\n    clearTimeout(cancel.current);\n  }, []);\n\n  function stopTimers() {\n    clearInterval(tick.current);\n    clearTimeout(step.current);\n  }\n\n  // Stands in for the agent's run: one step every 1.5 seconds.\n  function advance(at: number) {\n    step.current = setTimeout(() => {\n      if (at === 2 && !triedAgain.current) {\n        stopTimers();\n        setPhase('failed');\n        return;\n      }\n      if (at === plan.length - 1) {\n        stopTimers();\n        setPhase('done');\n        return;\n      }\n      setCurrent(at + 1);\n      advance(at + 1);\n    }, 1500);\n  }\n\n  function runLive() {\n    stopTimers();\n    setPhase('running');\n    setCurrent(0);\n    setSeconds(0);\n    setStartedAt(new Date());\n    tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);\n    advance(0);\n  }\n\n  function tryAgain() {\n    triedAgain.current = true;\n    runLive();\n  }\n\n  // Stop asks the server to end the run. The row says it stopped only once the run has ended.\n  function stop() {\n    if (phase !== 'running') return;\n    clearTimeout(step.current);\n    setPhase('stopping');\n    // Stands in for the request to the server.\n    cancel.current = setTimeout(() => {\n      clearInterval(tick.current);\n      setPhase('stopped');\n    }, 1200);\n  }\n\n  const working = phase === 'running' || phase === 'stopping';\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(startedAt)}\n            footer={\n              working ? (\n                // The only Stop, on the row for the whole run. It stays disabled while the run is stopping.\n                <Cluster>\n                  <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Stop\" loading={phase === 'stopping'} onClickButton={stop} />\n                </Cluster>\n              ) : phase === 'failed' ? (\n                <Cluster>\n                  <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Try Again\" onClickButton={tryAgain} />\n                </Cluster>\n              ) : phase === 'stopped' ? (\n                <Cluster>\n                  <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Run Again\" onClickButton={runLive} />\n                </Cluster>\n              ) : undefined\n            }\n          >\n            {phase === 'done' ? (\n              <Paragraph measure=\"none\">{reply}</Paragraph>\n            ) : phase === 'stopped' ? (\n              <Paragraph measure=\"none\">Stopped. Nothing was changed.</Paragraph>\n            ) : (\n              // A real app wraps this part in a polite live region, since StepList has none.\n              <Stack gap=\"medium\">\n                {working && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">{secondsLine(seconds)}</Paragraph>}\n                <StepList aria-label=\"Acme Agent's steps\" steps={stepsUpTo(current, phase === 'failed')} />\n                {phase === 'failed' && (\n                  // It reports where the run stands, so it has no close button and stays.\n                  <Alert type=\"error\" variant=\"inline\" autoDismiss={false} message=\"Acme Agent could not open the pricing page. Nothing was changed.\" />\n                )}\n              </Stack>\n            )}\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "StepList",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "streaming",
+          "title": "Streaming reply",
+          "useWhen": "The reply text arrives as it is written.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport StepList, { type Step } from 'oneslash-design-system/components/stepList';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you check the pricing page against the new plans?' };\nconst runStartedAt = new Date('2025-01-15T11:41:00Z');\n\n// Each step in plain words: what the agent is doing now, and what it did once the step is done.\nconst plan = [\n  { doing: 'Reading the thread', done: 'Read the thread' },\n  { doing: 'Reading the pricing page', done: 'Read the pricing page' },\n  { doing: 'Writing the reply', done: 'Wrote the reply' },\n];\nconst writing = plan.length - 1;\n\nconst words = \"The pricing page still shows last year's prices. Pro is $12 there, and the new plans set it at $15. The Team plan is missing too.\".split(' ');\n\ntype Phase = 'running' | 'stopping' | 'stopped' | 'done';\n\nfunction stepsUpTo(current: number): Step[] {\n  return plan.slice(0, current + 1).map((s, i) =>\n    i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' },\n  );\n}\n\nfunction secondsLine(seconds: number) {\n  return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;\n}\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentPendingReplyStreaming() {\n  // Opens on a still of a run that is writing its reply, 18 seconds in, so the picture in the docs does not move.\n  // 'Run Again' runs it live: the seconds tick and the reply grows word by word.\n  const [phase, setPhase] = useState<Phase>('running');\n  const [current, setCurrent] = useState(writing);\n  const [shown, setShown] = useState(10);\n  const [seconds, setSeconds] = useState(18);\n  const [startedAt, setStartedAt] = useState(runStartedAt);\n  const tick = useRef<ReturnType<typeof setInterval>>();\n  const step = useRef<ReturnType<typeof setTimeout>>();\n  const cancel = useRef<ReturnType<typeof setTimeout>>();\n\n  // On unmount it stops the run, its clock and the cancel request.\n  useEffect(() => () => {\n    clearInterval(tick.current);\n    clearTimeout(step.current);\n    clearTimeout(cancel.current);\n  }, []);\n\n  function stopTimers() {\n    clearInterval(tick.current);\n    clearTimeout(step.current);\n  }\n\n  // Stands in for the agent's run: a step every 1.5 seconds, then a word of the reply every 0.2 seconds.\n  function advance(at: number, count: number) {\n    if (at < writing) {\n      step.current = setTimeout(() => {\n        setCurrent(at + 1);\n        advance(at + 1, 0);\n      }, 1500);\n      return;\n    }\n    step.current = setTimeout(() => {\n      if (count === words.length) {\n        stopTimers();\n        setPhase('done');\n        return;\n      }\n      setShown(count + 1);\n      advance(at, count + 1);\n    }, 200);\n  }\n\n  function runLive() {\n    stopTimers();\n    setPhase('running');\n    setCurrent(0);\n    setShown(0);\n    setSeconds(0);\n    setStartedAt(new Date());\n    tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);\n    advance(0, 0);\n  }\n\n  // Stop asks the server to end the run. The row says it stopped only once the run has ended.\n  function stop() {\n    if (phase !== 'running') return;\n    clearTimeout(step.current);\n    setPhase('stopping');\n    // Stands in for the request to the server.\n    cancel.current = setTimeout(() => {\n      clearInterval(tick.current);\n      setPhase('stopped');\n    }, 1200);\n  }\n\n  const working = phase === 'running' || phase === 'stopping';\n  const text = words.slice(0, shown).join(' ');\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(startedAt)}\n            footer={\n              working ? (\n                // The only Stop, under the reply while it is written. It stays disabled while the run is stopping.\n                <Cluster>\n                  <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Stop\" loading={phase === 'stopping'} onClickButton={stop} />\n                </Cluster>\n              ) : phase === 'stopped' ? (\n                <Cluster>\n                  <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Run Again\" onClickButton={runLive} />\n                </Cluster>\n              ) : undefined\n            }\n          >\n            {phase === 'done' ? (\n              // The run is over: the row is a plain reply, and Stop is gone.\n              <Paragraph measure=\"none\">{text}</Paragraph>\n            ) : (\n              // A real app wraps this part in a polite live region, since StepList has none.\n              <Stack gap=\"medium\">\n                {working && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">{secondsLine(seconds)}</Paragraph>}\n                {working && <StepList aria-label=\"Acme Agent's steps\" steps={stepsUpTo(current)} />}\n                {text !== '' && <Paragraph measure=\"none\">{text}</Paragraph>}\n                {phase === 'stopped' && <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">Stopped before the reply was finished.</Paragraph>}\n              </Stack>\n            )}\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "StepList",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-plan-proposal",
+      "title": "Plan proposal",
+      "kind": "design",
+      "level": "organism",
+      "area": "agent",
+      "situation": "The agent is about to change shared work and needs the person to approve it first.",
+      "do": [
+        "Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve'.",
+        "Put the card in the agent's `Message`, in a `Surface` with a heading, the plan, then the buttons.",
+        "List every step in a `<StepList numbered>`, in the order the agent will do them, each one waiting.",
+        "Offer 'View Changes' when the changes are ready, so the person sees them before they approve. It opens a `Modal` that lists them.",
+        "List the changed files in that Modal. ODS has no diff part yet.",
+        "Order the buttons 'Cancel', 'Edit', then 'Approve' as the primary Button, at the start of the row under the plan.",
+        "Let the product write the label 'Approve'. The agent never writes the label of an approve or merge button.",
+        "Show the waiting time on the card while it waits: 'Waits until 3:40 PM, then cancels.'",
+        "Make the pressed Button `loading` and keep its label. Disable the others while the request runs.",
+        "Mark the card with an 'Approved' or 'Cancelled' `Tag` once it is decided, and remove its buttons.",
+        "Post one line on what was not done when it is cancelled: 'Acme Agent did not change the pricing page.'",
+        "Mark the card Cancelled when the waiting time is up, with the same line on what was not done.",
+        "Turn the steps into a `Textarea` on 'Edit', one step per line, with 'Cancel' and 'Save'. 'Save' returns to the plan, still waiting for a yes.",
+        "Show the run's progress, with its 'Stop', as the case 'Agent at work' does once the plan is approved.",
+        "Move focus to the field when 'Edit' opens it, and back to 'Edit' after 'Save' or 'Cancel'.",
+        "Move focus to the message box once the card is decided, since its buttons are gone."
+      ],
+      "dont": [
+        "Do not carry out any step before the person approves.",
+        "Do not replace the steps or the changes with a one-line summary.",
+        "Do not label the approve button 'Proceed', 'Confirm' or 'OK', or let the agent choose its label.",
+        "Do not change a Button's label while it is loading, such as to 'Proceeding...'.",
+        "Do not let a second click on a decided card approve or cancel it again.",
+        "Do not treat no answer as approval."
+      ],
+      "notBuiltYet": "Scindo's plan button reads 'Proceed' and comes first, and its buttons change label while loading, such as 'Proceeding...' and 'Cancelling...'. Its plan card has no View Changes button and shows no waiting time. Scindo's Apple app shows no plan card.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "steps",
+          "title": "Steps",
+          "useWhen": "The agent will carry out a list of steps.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Surface from 'oneslash-design-system/components/surface';\nimport StepList from 'oneslash-design-system/components/stepList';\nimport Textarea from 'oneslash-design-system/components/textarea';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };\nconst proposedAt = new Date('2025-01-15T11:41:00Z');\n\nconst firstSteps = [\n  'Change the Pro price from $12 to $15',\n  'Add the Team plan at $25 per seat',\n  'Update the plan table on the pricing page',\n  'Open a pull request for review',\n];\n\ntype Status = 'open' | 'editing' | 'approved' | 'cancelled';\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentPlanProposalSteps() {\n  const [steps, setSteps] = useState(firstSteps);\n  const [status, setStatus] = useState<Status>('open');\n  const [pending, setPending] = useState<'approve' | 'cancel' | null>(null);\n  const [draft, setDraft] = useState('');\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // On unmount it stops the request.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Decided once: the buttons go away, so a second click cannot approve or cancel it again.\n  function decide(action: 'approve' | 'cancel') {\n    if (pending || status !== 'open') return;\n    setPending(action);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setPending(null);\n      setStatus(action === 'approve' ? 'approved' : 'cancelled');\n    }, 1200);\n  }\n\n  function startEditing() {\n    setDraft(steps.join('\\n'));\n    setStatus('editing');\n  }\n\n  const draftSteps = draft.split('\\n').map((s) => s.trim()).filter((s) => s !== '');\n\n  // Back to the plan with the new steps, still waiting for a yes.\n  function save() {\n    if (draftSteps.length === 0) return;\n    setSteps(draftSteps);\n    setStatus('open');\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(proposedAt)}\n          >\n            <Surface padding=\"small\">\n              <Stack gap=\"medium\">\n                <Cluster gap=\"small\">\n                  <Heading level={2} size=\"subtitle1\">Proposed plan</Heading>\n                  {status === 'approved' && <Tag variant=\"contained\" size=\"small\" color=\"success\" label=\"Approved\" />}\n                  {status === 'cancelled' && <Tag variant=\"contained\" size=\"small\" label=\"Cancelled\" />}\n                </Cluster>\n                {status === 'editing' ? (\n                  <Textarea\n                    id=\"agent-plan-proposal-steps\"\n                    label=\"Steps, one per line\"\n                    value={draft}\n                    onChange={(e) => setDraft(e.target.value)}\n                    autoFocus\n                    maxRows={10}\n                  />\n                ) : (\n                  // Every step, in the order the agent will do them. Once approved, the first one runs;\n                  // once cancelled, every step is marked cancelled.\n                  <StepList\n                    numbered\n                    aria-label=\"Proposed plan\"\n                    steps={steps.map((label, i) => ({\n                      label,\n                      status: status === 'cancelled' ? 'cancelled' : status === 'approved' && i === 0 ? 'running' : 'waiting',\n                    }))}\n                  />\n                )}\n                {status === 'cancelled' && <Paragraph measure=\"none\">Acme Agent did not change the pricing page.</Paragraph>}\n                {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}\n                {status === 'open' && <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Waits until 3:40 PM, then cancels.</Paragraph>}\n                {status === 'open' && (\n                  <Cluster gap=\"small\">\n                    <Button size=\"small\" type=\"tertiary\" state={pending === 'approve' ? 'disabled' : 'enabled'} label=\"Cancel\" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />\n                    <Button size=\"small\" type=\"secondary\" state={pending ? 'disabled' : 'enabled'} label=\"Edit\" onClickButton={startEditing} />\n                    {/* The product writes this label, never the agent. */}\n                    <Button size=\"small\" type=\"primary\" state={pending === 'cancel' ? 'disabled' : 'enabled'} label=\"Approve\" loading={pending === 'approve'} onClickButton={() => decide('approve')} />\n                  </Cluster>\n                )}\n                {status === 'editing' && (\n                  <Cluster gap=\"small\">\n                    <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Cancel\" onClickButton={() => setStatus('open')} />\n                    <Button size=\"small\" type=\"primary\" state={draftSteps.length === 0 ? 'disabled' : 'enabled'} label=\"Save\" onClickButton={save} />\n                  </Cluster>\n                )}\n              </Stack>\n            </Surface>\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "StepList",
+            "Surface",
+            "Tag",
+            "Textarea",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes",
+          "useWhen": "The agent has changes ready to apply.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Modal from 'oneslash-design-system/components/modal';\nimport List from 'oneslash-design-system/components/list';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };\nconst proposedAt = new Date('2025-01-15T11:44:00Z');\n\n// ODS has no diff part yet, so the changes are a list of the files they touch.\nconst changedFiles = ['pages/pricing.tsx', 'data/plans.json', 'components/planTable.tsx'];\n\ntype Status = 'open' | 'approved' | 'cancelled';\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentPlanProposalChanges() {\n  const [status, setStatus] = useState<Status>('open');\n  const [pending, setPending] = useState<'approve' | 'cancel' | null>(null);\n  const [viewing, setViewing] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // On unmount it stops the request.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Decided once: the buttons go away, so a second click cannot approve or cancel it again.\n  function decide(action: 'approve' | 'cancel') {\n    if (pending || status !== 'open') return;\n    setPending(action);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setPending(null);\n      setStatus(action === 'approve' ? 'approved' : 'cancelled');\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(proposedAt)}\n          >\n            <Surface padding=\"small\">\n              <Stack gap=\"medium\">\n                <Cluster gap=\"small\">\n                  <Heading level={2} size=\"subtitle1\">Changes ready</Heading>\n                  {status === 'approved' && <Tag variant=\"contained\" size=\"small\" color=\"success\" label=\"Approved\" />}\n                  {status === 'cancelled' && <Tag variant=\"contained\" size=\"small\" label=\"Cancelled\" />}\n                </Cluster>\n                <Paragraph measure=\"none\">These changes set the Pro price to $15 and add the Team plan to the pricing page. Three files change.</Paragraph>\n                {status === 'cancelled' && <Paragraph measure=\"none\">Acme Agent did not change any files.</Paragraph>}\n                {status === 'open' && (\n                  <>\n                    <Cluster>\n                      <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"View Changes\" onClickButton={() => setViewing(true)} />\n                    </Cluster>\n                    {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}\n                    <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Waits until 3:40 PM, then cancels.</Paragraph>\n                    <Cluster gap=\"small\">\n                      <Button size=\"small\" type=\"tertiary\" state={pending === 'approve' ? 'disabled' : 'enabled'} label=\"Cancel\" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />\n                      {/* The product writes this label, never the agent. */}\n                      <Button size=\"small\" type=\"primary\" state={pending === 'cancel' ? 'disabled' : 'enabled'} label=\"Approve\" loading={pending === 'approve'} onClickButton={() => decide('approve')} />\n                    </Cluster>\n                  </>\n                )}\n              </Stack>\n            </Surface>\n          </Message>\n        </Stack>\n      </Stack>\n      <Modal\n        isOpen={viewing}\n        title=\"Changed Files\"\n        onClose={() => setViewing(false)}\n        actions={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Close\" onClickButton={() => setViewing(false)} />}\n      >\n        <Paragraph measure=\"none\">Approve changes these files.</Paragraph>\n        <List\n          marker=\"dot\"\n          size=\"body1\"\n          items={changedFiles.map((f) => <Paragraph key={f} mono measure=\"none\">{f}</Paragraph>)}\n        />\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "List",
+            "Message",
+            "Modal",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-question",
+      "title": "Agent question",
+      "kind": "design",
+      "level": "organism",
+      "area": "agent",
+      "situation": "The agent needs an answer from the person before it can go on.",
+      "do": [
+        "Put the card in the agent's `Message`, in a `Surface` with the question as its heading.",
+        "Say which question it is in a caption when there are several: 'Question 1 of 3'.",
+        "Show a few answers as `<RadioGroup variant=\"card\">`, with an `aria-label` that starts with the question.",
+        "Preselect nothing unless the agent recommends an answer. Then give it the `badge` 'Recommended' and preselect it.",
+        "Take a free answer in a `Textarea` with a visible label.",
+        "Order the buttons 'Skip', a tertiary Button that is always there, then 'Answer' as the primary Button.",
+        "Disable 'Answer' until an answer is picked or typed.",
+        "Make the pressed Button `loading` and keep its label. Disable the field and the other Button while the request runs.",
+        "Follow the rule 'An agent cancels and reports when nobody answers': show the waiting time on the card, 'Waits until 3:40 PM, then cancels.'",
+        "Show the answer as text with an 'Answered' `Tag` once it is sent, and remove the buttons.",
+        "Mark a skipped question with a 'Skipped' `Tag`, and say that the agent will list it as an open question in the plan.",
+        "Mark the card with a 'Cancelled' `Tag` when the waiting time is up, and post one line on what was not done: 'Nobody answered by 3:40 PM, so Acme Agent did not choose the plans for the pricing page.'",
+        "Notify the person who asked when the agent needs their answer.",
+        "Move focus to the message box once the question is answered or skipped, since its buttons are gone."
+      ],
+      "dont": [
+        "Do not treat no answer as a yes, or pick an answer for the person.",
+        "Do not leave a question waiting with no end, and do not cancel it without saying so in the thread.",
+        "Do not hide 'Skip'.",
+        "Do not change a Button's label while it is loading, such as to 'Submitting...'."
+      ],
+      "notBuiltYet": "A waiting question in Scindo never times out: it stays open until someone answers or skips it. Its answer button reads 'Submit', and its buttons read 'Submitting...' and 'Skipping...' while they load. With no recommended answer it preselects the first one. Scindo's Apple app shows no question card.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "choices",
+          "title": "Choices",
+          "useWhen": "The answer is one of a few.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Surface from 'oneslash-design-system/components/surface';\nimport RadioGroup from 'oneslash-design-system/components/radioGroup';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you plan the new pricing page?' };\nconst askedAt = new Date('2025-01-15T11:41:00Z');\n\nconst question = 'Which plans should the pricing page show?';\n\nconst options = [\n  { value: 'three', label: 'Free, Pro and Team' },\n  { value: 'two', label: 'Pro and Team only' },\n  { value: 'four', label: 'Free, Pro, Team and Enterprise' },\n];\n\ntype Status = 'open' | 'answered' | 'skipped';\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentQuestionChoices() {\n  // No option is recommended, so nothing starts selected.\n  const [selected, setSelected] = useState('');\n  const [status, setStatus] = useState<Status>('open');\n  const [pending, setPending] = useState<'answer' | 'skip' | null>(null);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // On unmount it stops the request.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function send(action: 'answer' | 'skip') {\n    if (pending || status !== 'open' || (action === 'answer' && selected === '')) return;\n    setPending(action);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setPending(null);\n      setStatus(action === 'answer' ? 'answered' : 'skipped');\n    }, 1200);\n  }\n\n  const answer = options.find((o) => o.value === selected);\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(askedAt)}\n          >\n            <Surface padding=\"small\">\n              <Stack gap=\"medium\">\n                {/* The agent has more than one question, so the card says which one this is. */}\n                <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Question 1 of 3</Paragraph>\n                <Cluster gap=\"small\">\n                  <Heading level={2} size=\"subtitle1\">{question}</Heading>\n                  {status === 'answered' && <Tag variant=\"contained\" size=\"small\" color=\"success\" label=\"Answered\" />}\n                  {status === 'skipped' && <Tag variant=\"contained\" size=\"small\" label=\"Skipped\" />}\n                </Cluster>\n                {status === 'open' && (\n                  <>\n                    <RadioGroup\n                      variant=\"card\"\n                      aria-label={question}\n                      options={options}\n                      selectedValue={selected}\n                      onChange={setSelected}\n                      disabled={pending !== null}\n                    />\n                    {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}\n                    <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Waits until 3:40 PM, then cancels.</Paragraph>\n                    <Cluster gap=\"small\">\n                      <Button size=\"small\" type=\"tertiary\" state={pending === 'answer' ? 'disabled' : 'enabled'} label=\"Skip\" loading={pending === 'skip'} onClickButton={() => send('skip')} />\n                      <Button\n                        size=\"small\"\n                        type=\"primary\"\n                        state={selected === '' || pending === 'skip' ? 'disabled' : 'enabled'}\n                        label=\"Answer\"\n                        loading={pending === 'answer'}\n                        onClickButton={() => send('answer')}\n                      />\n                    </Cluster>\n                  </>\n                )}\n                {status === 'answered' && answer && <Paragraph measure=\"none\">{answer.label}</Paragraph>}\n                {status === 'skipped' && <Paragraph measure=\"none\">Acme Agent will list this as an open question in the plan.</Paragraph>}\n              </Stack>\n            </Surface>\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "RadioGroup",
+            "Stack",
+            "Surface",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "free-text",
+          "title": "Free text",
+          "useWhen": "The answer is the person's own words.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Bot } from 'lucide-react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Textarea from 'oneslash-design-system/components/textarea';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\nconst request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you add the Team plan to the pricing page?' };\nconst askedAt = new Date('2025-01-15T11:41:00Z');\n\nconst question = 'What should the Team plan say under its price?';\n\ntype Status = 'open' | 'answered' | 'skipped';\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function AgentQuestionFreeText() {\n  const [text, setText] = useState('');\n  const [status, setStatus] = useState<Status>('open');\n  const [pending, setPending] = useState<'answer' | 'skip' | null>(null);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // On unmount it stops the request.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  const empty = text.trim() === '';\n\n  // Ctrl+Enter or Cmd+Enter in the field answers too.\n  function send(action: 'answer' | 'skip') {\n    if (pending || status !== 'open' || (action === 'answer' && empty)) return;\n    setPending(action);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setPending(null);\n      setStatus(action === 'answer' ? 'answered' : 'skipped');\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={request.from}\n            avatar={<UserImage userHandle={request.from} />}\n            name={request.from}\n            meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{request.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} />}\n            name={agentName}\n            meta={agentMeta(askedAt)}\n          >\n            <Surface padding=\"small\">\n              <Stack gap=\"medium\">\n                {/* One question only, so there is no 'Question 1 of 3' line. */}\n                <Cluster gap=\"small\">\n                  <Heading level={2} size=\"subtitle1\">{question}</Heading>\n                  {status === 'answered' && <Tag variant=\"contained\" size=\"small\" color=\"success\" label=\"Answered\" />}\n                  {status === 'skipped' && <Tag variant=\"contained\" size=\"small\" label=\"Skipped\" />}\n                </Cluster>\n                {status === 'open' && (\n                  <>\n                    <Textarea\n                      id=\"agent-question-answer\"\n                      label=\"Your answer\"\n                      value={text}\n                      onChange={(e) => setText(e.target.value)}\n                      onSubmit={() => send('answer')}\n                      disabled={pending !== null}\n                    />\n                    {/* The product sets the waiting time. When it is up, the card is marked Cancelled. */}\n                    <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Waits until 3:40 PM, then cancels.</Paragraph>\n                    <Cluster gap=\"small\">\n                      <Button size=\"small\" type=\"tertiary\" state={pending === 'answer' ? 'disabled' : 'enabled'} label=\"Skip\" loading={pending === 'skip'} onClickButton={() => send('skip')} />\n                      <Button\n                        size=\"small\"\n                        type=\"primary\"\n                        state={empty || pending === 'skip' ? 'disabled' : 'enabled'}\n                        label=\"Answer\"\n                        loading={pending === 'answer'}\n                        onClickButton={() => send('answer')}\n                      />\n                    </Cluster>\n                  </>\n                )}\n                {status === 'answered' && <Paragraph measure=\"none\">{text.trim()}</Paragraph>}\n                {status === 'skipped' && <Paragraph measure=\"none\">Acme Agent will list this as an open question in the plan.</Paragraph>}\n              </Stack>\n            </Surface>\n          </Message>\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "Tag",
+            "Textarea",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "agent-refuses-clearly",
       "title": "An agent refuses clearly",
       "kind": "rule",

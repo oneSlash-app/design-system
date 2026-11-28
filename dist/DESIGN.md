@@ -480,6 +480,10 @@ File: cases/success-feedback.md
 | Case | When | File |
 | --- | --- | --- |
 | Invite link page | A person opens an invite link to join a workspace. | cases/accept-invite.md |
+| Agent options | The agent sees two to four ways forward and needs the person to pick one. | cases/agent-options.md |
+| Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
+| Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
+| Agent question | The agent needs an answer from the person before it can go on. | cases/agent-question.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month. | cases/composer-limit.md |

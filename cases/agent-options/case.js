@@ -1,0 +1,42 @@
+module.exports = {
+  id: 'agent-options',
+  title: 'Agent options',
+  kind: 'design',
+  level: 'organism',
+  area: 'agent',
+  situation: 'The agent sees two to four ways forward and needs the person to pick one.',
+  options: [
+    {
+      id: 'cards',
+      title: 'Option cards',
+      useWhen: 'The default: each way forward is a card with a line on what it means.',
+      example: 'cards.tsx',
+    },
+  ],
+  do: [
+    'Put the card in the agent\'s `Message`, in a `Surface` with the question as its heading.',
+    'Show each way forward as an option of `<RadioGroup variant="card">`, with a `secondLabel` that says what it means.',
+    "Give the agent's pick the `badge` 'Recommended', on one option only.",
+    'Preselect the recommended option: the agent has a view, and the person can pick another. With no recommended option, preselect nothing.',
+    'Give the RadioGroup an `aria-label` that starts with the question.',
+    "Order the buttons 'Cancel', then 'Choose' as the primary Button, at the start of the row.",
+    "Make the pressed Button `loading` and keep its label. Disable the options and the other Button while the request runs.",
+    "Show the waiting time on the card while it waits: 'Waits until 3:40 PM, then cancels.'",
+    "Keep only the chosen option once it is decided, as text, with a 'Chosen' `Tag`. Remove the buttons.",
+    "Mark the card with a 'Cancelled' `Tag` when it is cancelled, and post one line on what was not done.",
+    'Mark the card Cancelled when the waiting time is up, with the same line on what was not done.',
+    'Move focus to the message box once the card is decided, since its buttons are gone.',
+  ],
+  dont: [
+    'Do not offer one option, or more than four.',
+    "Do not give more than one option the 'Recommended' badge.",
+    'Do not preselect an option the agent does not recommend.',
+    'Do not act on an option before the person presses Choose.',
+    "Do not change a Button's label while it is loading, such as to 'Confirming...'.",
+  ],
+  notBuiltYet: "Scindo's options card labels its button 'Confirm Selection', which reads 'Confirming...' while it loads, and marks a decided card 'Selected'. With no recommended option it preselects the first one. Scindo's Apple app shows no options card.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/OptionsPreview.tsx' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/InlineActionsView.swift' },
+  ],
+};
