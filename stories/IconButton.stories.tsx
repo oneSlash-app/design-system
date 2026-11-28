@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useRef } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Plus, Settings } from "lucide-react";
 import IconButton from "../components/iconButton";
+import Button from "../components/button";
 
 const meta: Meta<typeof IconButton> = {
   title: "Components/IconButton",
@@ -145,4 +146,22 @@ export const AsLink: Story = {
       <IconButton color="secondary" state="disabled" size="medium" iconName="Settings" href="/settings" />
     </div>
   ),
+};
+
+// For tests/interactions.spec.ts: the ref reaches the <button> and the link, so focus can be moved to them
+function FocusFromOutsideDemo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  return (
+    <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+      <IconButton ref={buttonRef} color="tertiary" state="enabled" size="small" icon={Settings} ariaLabel="Open settings" />
+      <IconButton ref={linkRef} color="tertiary" state="enabled" size="small" icon={Plus} ariaLabel="New project" href="/new" />
+      <Button size="small" type="secondary" state="enabled" label="Focus Button" onClickButton={() => buttonRef.current?.focus()} />
+      <Button size="small" type="secondary" state="enabled" label="Focus Link" onClickButton={() => linkRef.current?.focus()} />
+    </div>
+  );
+}
+
+export const FocusFromOutside: Story = {
+  render: () => <FocusFromOutsideDemo />,
 };

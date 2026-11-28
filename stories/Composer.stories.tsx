@@ -125,6 +125,9 @@ function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActio
   const [stops, setStops] = useState(0);
   const [log, setLog] = useState<string[]>([]);
   const note = (entry: string) => setLog((l) => [...l, entry]);
+  // onFocus, onBlur and onSelect, kept apart from the key log; empty until the field is used
+  const [events, setEvents] = useState<string[]>([]);
+  const noteEvent = (entry: string) => setEvents((l) => [...l, entry]);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       <Composer
@@ -148,12 +151,16 @@ function ProbeBox({ submitOnEnter, canSubmit, disabled, sending, stop, withActio
           note(`key:${e.key}`);
           if (takeEnter && e.key === "Enter") e.preventDefault();
         }}
+        onFocus={() => noteEvent("focus")}
+        onBlur={() => noteEvent("blur")}
+        onSelect={(e) => noteEvent(`select:${e.currentTarget.selectionStart}-${e.currentTarget.selectionEnd}`)}
       />
       <Paragraph>
         Submits: <output data-testid="submits">{submits}</output> Stops: <output data-testid="stops">{stops}</output>
       </Paragraph>
       <Paragraph>
         <span data-testid="log">{log.join(" ")}</span>
+        <span data-testid="events">{events.join(" ")}</span>
       </Paragraph>
       <Button
         size="small"

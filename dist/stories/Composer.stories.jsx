@@ -77,6 +77,9 @@ function ProbeBox(_a) {
     var _d = useState(0), stops = _d[0], setStops = _d[1];
     var _e = useState([]), log = _e[0], setLog = _e[1];
     var note = function (entry) { return setLog(function (l) { return __spreadArray(__spreadArray([], l, true), [entry], false); }); };
+    // onFocus, onBlur and onSelect, kept apart from the key log; empty until the field is used
+    var _f = useState([]), events = _f[0], setEvents = _f[1];
+    var noteEvent = function (entry) { return setEvents(function (l) { return __spreadArray(__spreadArray([], l, true), [entry], false); }); };
     return (<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       <Composer ref={ref} id="probe" aria-label="Probe" placeholder="Probe" value={value} onChange={setValue} onSubmit={function () {
             setSubmits(function (n) { return n + 1; });
@@ -85,12 +88,13 @@ function ProbeBox(_a) {
             note("key:".concat(e.key));
             if (takeEnter && e.key === "Enter")
                 e.preventDefault();
-        }}/>
+        }} onFocus={function () { return noteEvent("focus"); }} onBlur={function () { return noteEvent("blur"); }} onSelect={function (e) { return noteEvent("select:".concat(e.currentTarget.selectionStart, "-").concat(e.currentTarget.selectionEnd)); }}/>
       <Paragraph>
         Submits: <output data-testid="submits">{submits}</output> Stops: <output data-testid="stops">{stops}</output>
       </Paragraph>
       <Paragraph>
         <span data-testid="log">{log.join(" ")}</span>
+        <span data-testid="events">{events.join(" ")}</span>
       </Paragraph>
       <Button size="small" type="secondary" state="enabled" label="Focus End" onClickButton={function () {
             var field = ref.current;

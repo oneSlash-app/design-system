@@ -21,12 +21,13 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-import React from 'react';
+import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
 import { focusRing, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
-export default function IconButton(_a) {
+/** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
+var IconButton = forwardRef(function IconButton(_a, ref) {
     var color = _a.color, state = _a.state, size = _a.size, iconName = _a.iconName, icon = _a.icon, onClick = _a.onClick, _b = _a.loading, loading = _b === void 0 ? false : _b, // Default to false
     ariaLabel = _a.ariaLabel, href = _a.href, _c = _a.openInNewTab, openInNewTab = _c === void 0 ? false : _c, replace = _a.replace, rest = __rest(_a, ["color", "state", "size", "iconName", "icon", "onClick", "loading", "ariaLabel", "href", "openInNewTab", "replace"]);
     var isLink = href !== undefined;
@@ -108,19 +109,20 @@ export default function IconButton(_a) {
     if (isLink) {
         // A link cannot be disabled: without an href it is not focusable and does nothing
         if (isDisabled || loading) {
-            return (<a {...rest} role="link" aria-disabled="true" className={className} aria-label={loading ? 'Loading' : label}>
+            return (<a {...rest} ref={ref} role="link" aria-disabled="true" className={className} aria-label={loading ? 'Loading' : label}>
           {content}
         </a>);
         }
         var linkProps = __assign(__assign(__assign({}, rest), { className: className, onClick: onClick, 'aria-label': label }), (openInNewTab && { target: '_blank', rel: 'noopener noreferrer' }));
         // Same rule as Link: next/link for paths, a plain <a> for another site
         if (href.startsWith('http://') || href.startsWith('https://')) {
-            return <a href={href} {...linkProps}>{content}</a>;
+            return <a href={href} {...linkProps} ref={ref}>{content}</a>;
         }
-        return <NextLink href={href} replace={replace} {...linkProps}>{content}</NextLink>;
+        return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} type="button" className={className} disabled={isDisabled || loading} // Disable button during loading
+    return (<button {...rest} ref={ref} type="button" className={className} disabled={isDisabled || loading} // Disable button during loading
      onClick={onClick} aria-label={loading ? 'Loading' : label}>
       {content}
     </button>);
-}
+});
+export default IconButton;

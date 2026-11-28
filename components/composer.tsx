@@ -64,6 +64,18 @@ interface ComposerProps extends React.AriaAttributes {
    * Modal around the Composer does not close (Select does the same).
    */
   onKeyDown?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  /** On the text area, after the Composer's own focus tracking (the box's outline) */
+  onFocus?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
+  /** On the text area, after the Composer's own focus tracking. A suggestion list closes here. */
+  onBlur?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
+  /**
+   * React's `onSelect` on the text area: called while it has focus each time its caret or selection
+   * has moved, by typing, an arrow key, Home or End, a click or a drag. A key that leaves the caret
+   * where it was does not call it, and setting `value` does not call it by itself. Read
+   * `event.currentTarget.selectionStart` there: a suggestion list closes when the caret leaves the
+   * word it completes.
+   */
+  onSelect?: (event: React.SyntheticEvent<HTMLTextAreaElement>) => void;
 }
 
 // The outline the text area's focus gives the box: Textarea's focus look, on the border around everything
@@ -92,6 +104,9 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
     canSubmit,
     submitOnEnter = true,
     onKeyDown,
+    onFocus,
+    onBlur,
+    onSelect,
     ...textareaProps // role and aria-*
   },
   ref,
@@ -202,8 +217,15 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
         onChange={(e) => onChange(e.target.value)}
         onInput={adjustHeight}
         onKeyDown={handleKeyDown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        onSelect={onSelect}
         onCompositionStart={() => {
           composingRef.current = true;
         }}

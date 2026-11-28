@@ -21,6 +21,12 @@ interface TagProps {
   disabled?: boolean;
   /** The tag's name, when the label alone does not say it (a reaction: 'Thumbs up, 3 reactions'). On the button when clickable. */
   'aria-label'?: string;
+  /**
+   * A clickable tag is a toggle by default and reports `aria-pressed`: right for a filter or a reaction.
+   * `false` makes it a plain button with no `aria-pressed`, for an action such as a conversation starter.
+   * `state="selected"` still gives the selected look then, but it is only a look. No effect without `onClick`.
+   */
+  toggle?: boolean;
 }
 
 // Filled tags use the status `fill` with `onFill` text (the default tag: `secondary.main` with
@@ -81,6 +87,7 @@ export default function Tag({
   onClick,
   disabled = false,
   'aria-label': ariaLabel,
+  toggle = true,
 }: TagProps): JSX.Element {
 
   // Size and padding
@@ -155,12 +162,12 @@ export default function Tag({
   // inline-flex so a tag wraps its content instead of stretching to its container
   const baseClasses = `inline-flex items-center gap-1 rounded-full whitespace-nowrap ${stateTransition}`;
 
-  // A clickable tag is a keyboard-reachable toggle button
+  // A clickable tag is a keyboard-reachable button, a toggle unless `toggle` is false
   const interactiveProps = onClick
     ? {
         role: 'button',
         tabIndex: isDisabled ? -1 : 0,
-        'aria-pressed': isSelected,
+        'aria-pressed': toggle ? isSelected : undefined,
         'aria-disabled': isDisabled || undefined,
         onClick: isDisabled ? undefined : onClick,
         onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {

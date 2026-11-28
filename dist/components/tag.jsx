@@ -48,7 +48,7 @@ var colorConfig = {
     },
 };
 export default function Tag(_a) {
-    var variant = _a.variant, size = _a.size, _b = _a.state, state = _b === void 0 ? 'enabled' : _b, color = _a.color, label = _a.label, secondLabel = _a.secondLabel, iconName = _a.iconName, icon = _a.icon, onClick = _a.onClick, _c = _a.disabled, disabled = _c === void 0 ? false : _c, ariaLabel = _a["aria-label"];
+    var variant = _a.variant, size = _a.size, _b = _a.state, state = _b === void 0 ? 'enabled' : _b, color = _a.color, label = _a.label, secondLabel = _a.secondLabel, iconName = _a.iconName, icon = _a.icon, onClick = _a.onClick, _c = _a.disabled, disabled = _c === void 0 ? false : _c, ariaLabel = _a["aria-label"], _d = _a.toggle, toggle = _d === void 0 ? true : _d;
     // Size and padding
     var sizeClasses = {
         medium: 'text-body2 px-2 py-1',
@@ -121,12 +121,12 @@ export default function Tag(_a) {
     var cursorClass = isDisabled ? 'cursor-not-allowed opacity-50' : onClick && !isSelected ? 'cursor-pointer' : '';
     // inline-flex so a tag wraps its content instead of stretching to its container
     var baseClasses = "inline-flex items-center gap-1 rounded-full whitespace-nowrap ".concat(stateTransition);
-    // A clickable tag is a keyboard-reachable toggle button
+    // A clickable tag is a keyboard-reachable button, a toggle unless `toggle` is false
     var interactiveProps = onClick
         ? {
             role: 'button',
             tabIndex: isDisabled ? -1 : 0,
-            'aria-pressed': isSelected,
+            'aria-pressed': toggle ? isSelected : undefined,
             'aria-disabled': isDisabled || undefined,
             onClick: isDisabled ? undefined : onClick,
             onKeyDown: function (e) {

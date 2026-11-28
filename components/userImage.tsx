@@ -12,6 +12,11 @@ interface UserImageProps {
   referrerPolicy?: React.HTMLAttributeReferrerPolicy;
   /** Shows this icon on the panel background in place of a picture or an initial: an agent's avatar. `userHandle` stays its accessible name. A Lucide name, an icon component or an element. */
   icon?: IconSource;
+  /**
+   * Hides the avatar from assistive tech (`aria-hidden`, no name, an empty `alt` on a picture), for an
+   * avatar that sits beside the same name in text, so the name is not read twice. All three forms.
+   */
+  decorative?: boolean;
 }
 
 function getColorSeed(userHandle: string): string {
@@ -42,13 +47,15 @@ export default function UserImage({
   size,
   referrerPolicy,
   icon,
+  decorative = false,
 }: UserImageProps) {
   if (icon) {
     const diameter = size ?? 24;
     return (
       <div
-        role="img"
-        aria-label={userHandle}
+        role={decorative ? undefined : 'img'}
+        aria-label={decorative ? undefined : userHandle}
+        aria-hidden={decorative || undefined}
         style={size !== undefined ? { width: size, height: size } : undefined}
         className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast"
       >
@@ -74,8 +81,9 @@ export default function UserImage({
     // `dark:` exemptions, see the overlay rings in Menu/Popover/Modal). The dark: variant follows whatever dark variant the app's preset/@theme defines (class-only or OS-aware).
     <div
       // A picture is named by its alt; an initial alone is not a name, so the circle carries it
-      role={userImgUrl ? undefined : 'img'}
-      aria-label={userImgUrl ? undefined : userHandle}
+      role={userImgUrl || decorative ? undefined : 'img'}
+      aria-label={userImgUrl || decorative ? undefined : userHandle}
+      aria-hidden={decorative || undefined}
       style={{
         '--light-bg': lightBg,
         '--dark-bg': darkBg,
@@ -87,7 +95,7 @@ export default function UserImage({
       {userImgUrl ? (
         <img
           src={userImgUrl}
-          alt={userHandle}
+          alt={decorative ? '' : userHandle}
           referrerPolicy={referrerPolicy}
           className="w-full h-full object-cover rounded-full"
         />

@@ -253,3 +253,47 @@ test.describe('Menu navigable', () => {
     await expect(page.getByTestId('chosen')).toHaveText('modal closed');
   });
 });
+
+test.describe('Composer focus events', () => {
+  const events = (page: Page) => page.getByTestId('events');
+
+  test("the caller's onFocus and onBlur run, and the outline still follows focus", async ({ page }) => {
+    const field = await probe(page);
+    await field.focus();
+    await expect(events(page)).toHaveText('focus');
+    await field.blur();
+    await expect(events(page)).toHaveText(/^focus .*blur$/);
+    await expect(page.locator('#probe').locator('..')).not.toHaveClass(/outline-1/);
+  });
+
+  test('onSelect runs when the caret moves with ArrowLeft and with a click, and reports where it is', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await field.press('End');
+    await expect(events(page)).toHaveText(/select:5-5$/);
+    await field.press('ArrowLeft');
+    await expect(events(page)).toHaveText(/select:5-5 select:4-4$/);
+    // A key that leaves the caret where it is reports nothing new
+    await field.press('ArrowRight');
+    await field.press('ArrowRight');
+    await expect(events(page)).toHaveText(/select:5-5 select:4-4 select:5-5$/);
+    // A click at the start of the text puts the caret at 0
+    const box = await field.boundingBox();
+    if (!box) throw new Error('no box');
+    await page.mouse.click(box.x + 2, box.y + box.height / 2);
+    await expect(events(page)).toHaveText(/select:5-5 select:0-0$/);
+    // A selection
+    await field.press('Shift+End');
+    await expect(events(page)).toHaveText(/select:0-0 select:0-5$/);
+  });
+});
+
+test.describe('IconButton', () => {
+  test('a ref reaches the button and the link, so a page can move focus to them', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-iconbutton--focus-from-outside&viewMode=story');
+    await page.getByRole('button', { name: 'Focus Button' }).click();
+    await expect(page.getByRole('button', { name: 'Open settings' })).toBeFocused();
+    await page.getByRole('button', { name: 'Focus Link' }).click();
+    await expect(page.getByRole('link', { name: 'New project' })).toBeFocused();
+  });
+});

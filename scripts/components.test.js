@@ -1124,3 +1124,83 @@ test('Menu role and id land on the list element with the label; an explicit role
   assert.equal(list({ role: 'listbox', 'aria-label': 'People' }), list({ role: 'group', 'aria-label': 'People' }).replace('role="group"', 'role="listbox"'));
   assert.doesNotMatch(list({ role: 'listbox' }), /tabindex|aria-activedescendant/);
 });
+
+// Output captured before Tag toggle, UserImage decorative, Composer focus events, Paragraph id and the IconButton ref.
+// Without the new props the markup must stay byte for byte the same.
+const before7b = {
+  tag: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-body2 px-2 py-1 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  tagClickable: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-body2 px-2 py-1 bg-background-accent300 text-fg-primary border border-misc-divider hover:bg-background-accent200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\"><div class=\"flex flex-col text-center\"><span>Filter</span></div></div>",
+  tagSelected: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-accent-main   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" aria-label=\"Filter on\" role=\"button\" tabindex=\"0\" aria-pressed=\"true\"><div class=\"flex flex-col text-center\"><span>Filter</span></div></div>",
+  userImageInitial: "<div role=\"img\" aria-label=\"Alice Brown\" style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"text-body1 text-fg-primary\">A</span></div>",
+  userImagePicture: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><img src=\"https://example.com/a.png\" alt=\"Alice Brown\" class=\"w-full h-full object-cover rounded-full\"/></div>",
+  userImageIcon: "<div role=\"img\" aria-label=\"Acme Agent\" class=\"flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></div>",
+  paragraph: "<p class=\"text-body1 text-fg-primary max-w-measure-body  \">Text</p>",
+  paragraphFull: "<p class=\"text-caption text-fg-secondary  font-mono x\">Text</p>",
+  iconButton: "<button type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></button>",
+  iconButtonLoading: "<button id=\"b\" data-x=\"1\" type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-wait transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" disabled=\"\" aria-label=\"Loading\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div></button>",
+  iconButtonLink: "<a class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\" href=\"/new\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
+  iconButtonExternal: "<a href=\"https://example.com\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
+  iconButtonLinkDisabled: "<a role=\"link\" aria-disabled=\"true\" class=\"p-1 rounded-control leading-none relative bg-actionBackground-disabled text-fg-disabled  cursor-not-allowed transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
+  composer: "<div class=\"flex flex-col gap-small w-full p-2 border rounded-control transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none bg-background-default border-fg-disabled hover:border-fg-secondary cursor-text\"><textarea id=\"c\" rows=\"1\" class=\"block w-full px-1 bg-transparent outline-none resize-none [&amp;::-webkit-scrollbar]:hidden text-body1 leading-[22px] placeholder:text-fg-disabled text-fg-primary\" aria-label=\"Message\" autoComplete=\"off\">Hi</textarea><div class=\"flex flex-wrap items-center gap-medium justify-between \"><div class=\"flex flex-wrap items-center gap-small \"><b>T</b></div><button type=\"button\" class=\"p-1 rounded-control leading-none relative bg-accent-main text-accent-contrast enabled:hover:bg-accent-dark/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Send\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up size-5\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"></path><path d=\"M12 19V5\"></path></svg></button></div></div>",
+};
+
+const ib7b = { color: 'tertiary', state: 'enabled', size: 'small', icon: Plus, ariaLabel: 'Add' };
+
+test('Tag, UserImage, Paragraph, IconButton and Composer render as before without the new props', () => {
+  const Paragraph = load('paragraph');
+  const Composer = load('composer');
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'medium', label: 'New' })), before7b.tag);
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'medium', label: 'Filter', onClick() {} })), before7b.tagClickable);
+  assert.equal(html(h(Tag, { variant: 'textOnly', size: 'small', state: 'selected', label: 'Filter', onClick() {}, 'aria-label': 'Filter on' })), before7b.tagSelected);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), before7b.userImageInitial);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), before7b.userImagePicture);
+  assert.equal(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus })), before7b.userImageIcon);
+  assert.equal(html(h(Paragraph, null, 'Text')), before7b.paragraph);
+  assert.equal(html(h(Paragraph, { tone: 'secondary', size: 'caption', measure: 'none', mono: true, className: 'x' }, 'Text')), before7b.paragraphFull);
+  assert.equal(html(h(IconButton, ib7b)), before7b.iconButton);
+  assert.equal(html(h(IconButton, { ...ib7b, loading: true, id: 'b', 'data-x': 1 })), before7b.iconButtonLoading);
+  assert.equal(html(h(IconButton, { ...ib7b, href: '/new' })), before7b.iconButtonLink);
+  assert.equal(html(h(IconButton, { ...ib7b, href: 'https://example.com', openInNewTab: true })), before7b.iconButtonExternal);
+  assert.equal(html(h(IconButton, { ...ib7b, href: '/new', state: 'disabled' })), before7b.iconButtonLinkDisabled);
+  const composerProps = { id: 'c', value: 'Hi', onChange() {}, onSubmit() {}, 'aria-label': 'Message', tools: h('b', null, 'T') };
+  assert.equal(html(h(Composer, composerProps)), before7b.composer);
+  // Handlers add nothing to the markup
+  assert.equal(html(h(Composer, { ...composerProps, onFocus() {}, onBlur() {}, onSelect() {} })), before7b.composer);
+});
+
+test('Tag toggle={false}: a clickable Tag is a plain button, without aria-pressed', () => {
+  const props = { variant: 'contained', size: 'medium', label: 'Filter', onClick() {} };
+  assert.equal(html(h(Tag, { ...props, toggle: true })), before7b.tagClickable);
+  assert.equal(html(h(Tag, { ...props, toggle: false })), before7b.tagClickable.replace(' aria-pressed="false"', ''));
+  // The selected look stays; only the toggle semantics go
+  const selected = { variant: 'textOnly', size: 'small', state: 'selected', label: 'Filter', onClick() {}, 'aria-label': 'Filter on' };
+  assert.equal(html(h(Tag, { ...selected, toggle: false })), before7b.tagSelected.replace(' aria-pressed="true"', ''));
+  // No effect without onClick
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'medium', label: 'New', toggle: false })), before7b.tag);
+});
+
+test('UserImage decorative is hidden from assistive tech in all three forms', () => {
+  const hidden = (markup) => markup.replace('<div role="img" aria-label="Alice Brown" ', '<div aria-hidden="true" ');
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', decorative: true })), hidden(before7b.userImageInitial));
+  assert.equal(
+    html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png', decorative: true })),
+    before7b.userImagePicture.replace('<div ', '<div aria-hidden="true" ').replace('alt="Alice Brown"', 'alt=""'),
+  );
+  assert.equal(
+    html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus, decorative: true })),
+    before7b.userImageIcon.replace('<div role="img" aria-label="Acme Agent" ', '<div aria-hidden="true" '),
+  );
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', decorative: false })), before7b.userImageInitial);
+});
+
+test('Paragraph id lands on the <p>', () => {
+  const Paragraph = load('paragraph');
+  assert.equal(html(h(Paragraph, { id: 'reason' }, 'Text')), before7b.paragraph.replace('<p ', '<p id="reason" '));
+});
+
+test('IconButton forwards a ref (a forwardRef component) and still renders as before', () => {
+  assert.equal(IconButton.$$typeof, Symbol.for('react.forward_ref'));
+  const ref = React.createRef();
+  assert.equal(html(h(IconButton, { ...ib7b, ref })), before7b.iconButton);
+  assert.equal(html(h(IconButton, { ...ib7b, href: '/new', ref })), before7b.iconButtonLink);
+});

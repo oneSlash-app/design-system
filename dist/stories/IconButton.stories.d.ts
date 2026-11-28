@@ -14,3 +14,4 @@ export declare const AllSizes: Story;
 export declare const AriaExpanded: Story;
 export declare const IconComponent: Story;
 export declare const AsLink: Story;
+export declare const FocusFromOutside: Story;
