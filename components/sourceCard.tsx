@@ -1,0 +1,80 @@
+'use client';
+import React from 'react';
+import NextLink from 'next/link';
+import IconSlot, { type IconSource } from './iconSlot';
+import { focusRing, stateTransition } from './sharedStyles';
+
+interface SourceCardProps {
+  /** Shown at the left in secondary color. A Lucide icon name, an icon component or an element. */
+  icon?: IconSource;
+  /** One line; a longer title is cut with an ellipsis */
+  title: string;
+  /** One line of secondary text under the title: where the source lives, or its date */
+  meta?: string;
+  /** Makes the card a link. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
+  href?: string;
+  /** Makes the card a button. With `href`, the link wins. */
+  onClick?: () => void;
+  /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
+  openInNewTab?: boolean;
+  /** Overrides the accessible name of a link or button card, which is the title and then the meta */
+  'aria-label'?: string;
+}
+
+// The card for one thing an agent read or made. With `href` or `onClick` it is a link or a
+// button with a hover look and a focus ring; with neither it is plain static text: no role,
+// no hover, no pointer. It fills the width of its parent, so a Grid cell gives it its size.
+// Like Link, it only sets new-tab attributes and shows no extra icon.
+export default function SourceCard({
+  icon,
+  title,
+  meta,
+  href,
+  onClick,
+  openInNewTab = false,
+  'aria-label': ariaLabel,
+}: SourceCardProps) {
+  const interactive = href !== undefined || onClick !== undefined;
+  const classes = `flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left${
+    interactive ? ` cursor-pointer hover:bg-background-accent200 ${stateTransition} ${focusRing}` : ''
+  }`;
+
+  const content = (
+    <>
+      {icon && (
+        <span aria-hidden="true" className="flex shrink-0">
+          <IconSlot icon={icon} className="size-5 text-fg-secondary" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-body1 text-fg-primary">{title}</span>
+        {meta && <span className="truncate text-caption text-fg-secondary">{meta}</span>}
+      </span>
+    </>
+  );
+
+  if (href !== undefined) {
+    const isExternal = href.startsWith('http://') || href.startsWith('https://');
+    const newTab = openInNewTab || isExternal;
+    const props = {
+      className: classes,
+      onClick,
+      'aria-label': ariaLabel,
+      ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
+    };
+    if (newTab || isExternal) {
+      return <a href={href} {...props}>{content}</a>;
+    }
+    return <NextLink href={href} {...props}>{content}</NextLink>;
+  }
+
+  if (onClick) {
+    return (
+      <button type="button" className={classes} onClick={onClick} aria-label={ariaLabel}>
+        {content}
+      </button>
+    );
+  }
+
+  return <div className={classes}>{content}</div>;
+}

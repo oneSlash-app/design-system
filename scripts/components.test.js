@@ -787,3 +787,100 @@ test('StepList is not a client component: it uses no hooks', () => {
   const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
   assert.doesNotMatch(first, /use client/);
 });
+
+test('SourceCard: a path is a link, with no new-tab attributes by default', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'Pricing notes', meta: 'Docs', href: '/docs/pricing' }));
+  assert.match(out, /^<a [^>]*href="\/docs\/pricing"/);
+  assert.doesNotMatch(out, /target=/);
+  assert.match(out, /truncate[^"]*">Pricing notes</);
+  assert.match(out, /text-caption text-fg-secondary[^"]*">Docs</);
+  assert.ok(classOf(out).includes('border-fg-disabled'));
+  assert.ok(classOf(out).includes('hover:bg-background-accent200'));
+});
+
+test('SourceCard: another site and openInNewTab open in a new tab with rel noopener noreferrer', () => {
+  const SourceCard = load('sourceCard');
+  const site = html(h(SourceCard, { title: 'Repo', href: 'https://example.com/repo' }));
+  assert.match(site, /^<a [^>]*href="https:\/\/example\.com\/repo"/);
+  assert.match(site, /target="_blank"/);
+  assert.match(site, /rel="noopener noreferrer"/);
+  const path = html(h(SourceCard, { title: 'Repo', href: '/docs', openInNewTab: true }));
+  assert.match(path, /target="_blank"/);
+  assert.match(path, /rel="noopener noreferrer"/);
+});
+
+test('SourceCard: onClick makes a button; the aria-label overrides the name; the icon is hidden', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'Task', meta: 'Open', icon: Plus, onClick: () => {}, 'aria-label': 'Open task Task' }));
+  assert.match(out, /^<button type="button"/);
+  assert.match(out, /aria-label="Open task Task"/);
+  assert.match(out, /<span aria-hidden="true"[^>]*><svg[^>]*lucide-plus/);
+  assert.ok(classOf(out).includes('hover:bg-background-accent200'));
+  assert.ok(classOf(out).some((c) => c.startsWith('focus-visible:outline')));
+  assert.doesNotMatch(html(h(SourceCard, { title: 'Task', onClick: () => {} })), /aria-label/);
+});
+
+test('SourceCard: no href and no onClick is static text with no role, no hover and no pointer', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'Report', meta: 'Made today' }));
+  assert.match(out, /^<div /);
+  assert.doesNotMatch(out, /role=|tabindex|<a |<button|href=/);
+  const cls = classOf(out).join(' ');
+  assert.doesNotMatch(cls, /hover:|cursor-pointer|focus-visible/);
+  assert.ok(out.includes('Report') && out.includes('Made today'));
+});
+
+test('FileChip: the kind sits in a tinted box; the name is cut at the end; the size is secondary', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'plan.pdf', kind: 'PDF', meta: '2 MB' }));
+  assert.match(out, /bg-background-accent300[^"]*">PDF</);
+  assert.match(out, /truncate[^"]*">plan\.pdf</);
+  assert.match(out, /text-fg-secondary[^"]*">2 MB</);
+  assert.doesNotMatch(out, /aria-busy|animate-spin|<button/);
+});
+
+test('FileChip: no href and no onClick is static; href is a link; onClick is a button', () => {
+  const FileChip = load('fileChip');
+  const staticOut = html(h(FileChip, { name: 'a.txt' }));
+  assert.doesNotMatch(staticOut, /<a |<button|role=|hover:|cursor-pointer/);
+  const link = html(h(FileChip, { name: 'a.txt', href: '/files/a' }));
+  assert.match(link, /<a [^>]*href="\/files\/a"/);
+  assert.doesNotMatch(link, /target=/);
+  const site = html(h(FileChip, { name: 'a.txt', href: 'https://example.com/a' }));
+  assert.match(site, /target="_blank" rel="noopener noreferrer"|rel="noopener noreferrer"[^>]*target="_blank"/);
+  assert.match(html(h(FileChip, { name: 'a.txt', onClick: () => {} })), /<button type="button"/);
+});
+
+test('FileChip uploading: aria-busy on the chip, the spinner hidden from assistive tech, no kind box', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a.pdf', kind: 'PDF', meta: 'Uploading', state: 'uploading' }));
+  assert.match(out, /^<div aria-busy="true"/);
+  assert.match(out, /<span aria-hidden="true"[^>]*><div role="status" aria-label="Loading"/);
+  assert.ok(out.includes('animate-spin'));
+  assert.ok(!out.includes('>PDF<'));
+});
+
+test('FileChip failed: an alert icon with a name, the error look, and a readable name', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a.pdf', kind: 'PDF', meta: 'Upload failed', state: 'failed' }));
+  assert.match(out, /lucide-circle-alert|lucide-alert-circle/);
+  assert.match(out, /role="img" aria-label="Failed"/);
+  assert.match(out, /border-error-main/);
+  assert.match(out, /text-error-text[^"]*">Upload failed</);
+  assert.match(out, /text-fg-primary[^"]*">a\.pdf</);
+  assert.ok(!out.includes('aria-busy'));
+});
+
+test('FileChip: the remove button has a label and is a sibling of the link or button, not inside it', () => {
+  const FileChip = load('fileChip');
+  const noop = () => {};
+  assert.match(html(h(FileChip, { name: 'a.txt', onRemove: noop })), /<button[^>]*aria-label="Remove a\.txt"/);
+  assert.match(html(h(FileChip, { name: 'a.txt', onRemove: noop, removeLabel: 'Detach a.txt' })), /aria-label="Detach a\.txt"/);
+  assert.ok(!html(h(FileChip, { name: 'a.txt' })).includes('<button'));
+  const asLink = html(h(FileChip, { name: 'a.txt', href: '/f', onRemove: noop }));
+  assert.match(asLink, /<\/a><button/);
+  assert.equal((asLink.match(/<a /g) || []).length, 1);
+  const asButton = html(h(FileChip, { name: 'a.txt', onClick: noop, onRemove: noop }));
+  assert.match(asButton, /<\/button><button/);
+});

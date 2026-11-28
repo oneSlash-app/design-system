@@ -47,6 +47,12 @@
       "note": "In an app screen: an `Image` with a caption `Text` in the caption text style."
     },
     {
+      "ods": "fileChip",
+      "swiftui": "A capsule `Label` (`.labelStyle(.titleAndIcon)`) with the file icon, the name and size, and a `Button` with `xmark.circle.fill` to remove it",
+      "compose": "An `InputChip` with a `trailingIcon` that removes it",
+      "note": "An uploading chip gets a `ProgressView`; a failed one an alert symbol, not color alone. Say the state in the VoiceOver / TalkBack label."
+    },
+    {
       "ods": "form",
       "swiftui": "`Form`",
       "compose": "A `Column` of fields; submit from the keyboard action",
@@ -177,6 +183,12 @@
       "ods": "select",
       "swiftui": "`Picker` or `Menu`",
       "compose": "`ExposedDropdownMenuBox`"
+    },
+    {
+      "ods": "sourceCard",
+      "swiftui": "`Link` or `Button` with a `Label` (icon, title) and the meta as a secondary line",
+      "compose": "A `Card` with `onClick`, or a `ListItem` with a leading `Icon`",
+      "note": "With no destination it is a plain `Label`, not a button."
     },
     {
       "ods": "stepList",
