@@ -29,5 +29,6 @@ interface ButtonProps extends React.AriaAttributes {
     /** The `<button>`'s own `type`. Use `submit` for a form's submit button. Defaults to `button`. */
     htmlType?: 'button' | 'submit' | 'reset';
 }
-export default function Button({ size, type, color, state, label, secondLabel, decoIcon, actionIcon, onClickButton, onClickActionIcon, className, loading, href, openInNewTab, replace, htmlType, ...rest }: ButtonProps): React.JSX.Element;
-export {};
+/** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
+declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement | HTMLAnchorElement>>;
+export default Button;

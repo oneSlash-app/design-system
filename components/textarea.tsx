@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { stateTransition } from './sharedStyles';
+import { fitToContent } from '../internal/autoGrow';
 
 interface TextareaProps {
   id: string;
@@ -67,25 +68,7 @@ export default function Textarea({
   };
 
   const adjustHeight = useCallback(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-    textarea.style.height = 'auto'; // Reset height to calculate scrollHeight
-    const style = getComputedStyle(textarea);
-    const lineHeight = parseFloat(style.lineHeight);
-    // style.height is border-box, scrollHeight includes padding but not border
-    const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    const borderY = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
-    const maxContentHeight = lineHeight * maxRows + paddingY;
-    const scrollHeight = textarea.scrollHeight;
-
-    // Fit the content, capped at maxRows, but at least 1 line
-    const contentHeight = Math.max(Math.min(scrollHeight, maxContentHeight), lineHeight + paddingY);
-    textarea.style.height = `${contentHeight + borderY}px`;
-
-    // Enable vertical scroll if content exceeds maxRows (hide scrollbar)
-    textarea.style.overflowY = scrollHeight > maxContentHeight ? 'scroll' : 'hidden';
-    textarea.style.scrollbarWidth = 'none'; // Firefox
-    (textarea.style as any).msOverflowStyle = 'none'; // IE/Edge
+    if (textareaRef.current) fitToContent(textareaRef.current, maxRows);
   }, [maxRows]);
 
   // Also re-measure when the value changes from outside (e.g. cleared after submit)

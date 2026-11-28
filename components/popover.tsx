@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, isValidElement } from 'react';
+import React, { useState, useEffect, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
@@ -12,6 +12,12 @@ interface PopoverProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  /**
+   * When the Popover closes (Escape, a click outside, or `open` going false), focus goes back to
+   * `anchorEl` if it was inside the Popover or nowhere (on the body). Tab or Shift+Tab pressed inside the
+   * Popover also closes it (`onClose`) and focuses `anchorEl`. Pass the focusable trigger as `anchorEl`.
+   */
+  returnFocus?: boolean;
 }
 
 export default function Popover({
@@ -20,6 +26,7 @@ export default function Popover({
   open,
   onClose,
   children,
+  returnFocus = false,
 }: PopoverProps) {
   const [popoverElement, setPopoverElement] = useState<HTMLDivElement | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
@@ -43,7 +50,18 @@ export default function Popover({
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        // Close only the Popover: keep this Escape from reaching a Modal's window listener
+        event.stopPropagation();
+        onClose();
+      } else if (event.key === 'Tab' && returnFocus && anchorEl && popoverElement?.contains(event.target as Node)) {
+        // Tab or Shift+Tab leaves the Popover: close it and give focus back to the anchor, before a Modal's
+        // Tab trap or the browser moves it somewhere else (the Popover is portaled to the end of the body)
+        event.preventDefault();
+        event.stopPropagation();
+        anchorEl.focus();
+        onClose();
+      }
     };
 
     if (open) {
@@ -54,7 +72,21 @@ export default function Popover({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, anchorEl, popoverElement, onClose]);
+  }, [open, anchorEl, popoverElement, onClose, returnFocus]);
+
+  // On close, wait one task so a click outside has moved focus first: a click on something
+  // focusable keeps it there; a click on nothing leaves it on the body, and then the anchor takes it.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    const closed = wasOpen.current && !open;
+    wasOpen.current = open;
+    if (!closed || !returnFocus || !anchorEl) return;
+    const timer = setTimeout(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body || popoverElement?.contains(active)) anchorEl.focus();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ensure popover is only rendered after the component mounts
   useEffect(() => {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ChevronDown, ChevronRight, ExternalLink, Plus, Star } from "lucide-react";
 import Button from "../components/button";
@@ -239,4 +239,24 @@ export const FullWidth: Story = {
       <Button size="medium" type="primary" state="enabled" label="Link, fits content" href="/gallery" />
     </div>
   ),
+};
+
+// For tests/interactions.spec.ts: the ref reaches the <button> and the link, so focus can be moved to them
+function FocusFromOutsideDemo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  return (
+    <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+      <Button ref={buttonRef} size="small" type="secondary" state="enabled" label="Stop" />
+      <Button ref={linkRef} size="small" type="tertiary" state="enabled" label="New Project" href="/new" />
+      <Button size="small" type="secondary" state="enabled" label="Focus Button" onClickButton={() => buttonRef.current?.focus()} />
+      <Button size="small" type="secondary" state="enabled" label="Focus Link" onClickButton={() => linkRef.current?.focus()} />
+    </div>
+  );
+}
+
+export const FocusFromOutside: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <FocusFromOutsideDemo />,
 };

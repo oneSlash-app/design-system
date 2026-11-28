@@ -117,3 +117,27 @@ export const TwoHalves: Story = {
     </Split>
   ),
 };
+
+// `justify` moves the row's ends apart or packs it to the right; `align="start"` keeps a tall child from centering the rest.
+export const ClusterJustify: Story = {
+  render: () => (
+    <Stack gap="xxlarge">
+      <Cluster justify="between">
+        <Paragraph>Between: first child</Paragraph>
+        <Tag variant="contained" size="medium" state="enabled" label="Middle" />
+        <Paragraph>last child</Paragraph>
+      </Cluster>
+      <Cluster justify="end">
+        <Tag variant="contained" size="medium" state="enabled" label="Cancel" />
+        <Tag variant="contained" size="medium" state="enabled" label="Save" />
+      </Cluster>
+      <Cluster align="start">
+        <Paragraph>Start: the row lines up along the top.</Paragraph>
+        <Surface>
+          <Paragraph tone="secondary">A taller child sits beside it.</Paragraph>
+          <Paragraph tone="secondary">Two lines.</Paragraph>
+        </Surface>
+      </Cluster>
+    </Stack>
+  ),
+};

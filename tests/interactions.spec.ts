@@ -1,0 +1,440 @@
+// Keyboard, pointer and focus checks on the built Storybook, in Chromium. Same config as stories.spec.ts.
+// Run: npm run build-storybook, then npm run test:interactions
+import { test, expect, type Page } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// These tests run against storybook-static, so a build older than the sources would test old code
+const root = path.resolve(__dirname, '..');
+const built = path.join(root, 'storybook-static', 'index.json');
+const newest = (dir: string): number =>
+  fs.readdirSync(dir, { withFileTypes: true }).reduce((max, e) => {
+    const p = path.join(dir, e.name);
+    return Math.max(max, e.isDirectory() ? newest(p) : fs.statSync(p).mtimeMs);
+  }, 0);
+if (!fs.existsSync(built)) throw new Error(`${built} not found. Run "npm run build-storybook" first.`);
+const sources = ['components', 'internal', 'stories', 'cases', '.storybook'].map((d) => path.join(root, d));
+if (Math.max(...sources.map(newest)) > fs.statSync(built).mtimeMs) {
+  throw new Error('storybook-static is older than components/, internal/, stories/, cases/ or .storybook/. Run "npm run build-storybook" first.');
+}
+
+// Composer/Probe counts submits and stops on screen; args come from the URL (`key:!true`)
+const probe = async (page: Page, args: Record<string, boolean> = {}) => {
+  const list = Object.entries(args).map(([k, v]) => `${k}:!${v}`).join(';');
+  await page.goto(`/iframe.html?id=components-composer--probe&viewMode=story${list ? `&args=${list}` : ''}`);
+  const field = page.getByRole('textbox', { name: 'Probe' });
+  await field.waitFor();
+  return field;
+};
+const submits = (page: Page) => page.getByTestId('submits');
+
+// Dispatches composition and keydown events on the field in the order an engine sends them
+const fire = (page: Page, steps: { type: string; isComposing?: boolean; keyCode?: number }[]) =>
+  page.locator('#probe').evaluate((t, steps) => {
+    for (const s of steps) {
+      if (s.type.startsWith('composition')) t.dispatchEvent(new CompositionEvent(s.type, { bubbles: true, data: '한' }));
+      else t.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter', keyCode: s.keyCode ?? 13, isComposing: !!s.isComposing } as KeyboardEventInit));
+    }
+  }, steps);
+
+test.describe('Composer', () => {
+  test('Enter sends and adds no line', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+    await expect(field).toHaveValue('Hello');
+  });
+
+  test('Shift+Enter adds a line and does not send', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await field.press('Shift+Enter');
+    await expect(field).toHaveValue('Hello\n');
+    await expect(submits(page)).toHaveText('0');
+  });
+
+  test('Enter on whitespace does nothing', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('   ');
+    await field.press('Enter');
+    await expect(field).toHaveValue('   ');
+    await expect(submits(page)).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  test('Enter that ends an input method composition does not send, in each engine order', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('안녕');
+    // Between compositionstart and compositionend, with isComposing false and keyCode 13
+    await fire(page, [{ type: 'compositionstart' }, { type: 'keydown' }]);
+    // Chrome and Firefox: isComposing true (keyCode 229), then compositionend
+    await fire(page, [{ type: 'keydown', isComposing: true, keyCode: 229 }, { type: 'compositionend' }]);
+    // Safari: compositionend first, then Enter with isComposing false and keyCode 229
+    await fire(page, [{ type: 'compositionstart' }, { type: 'compositionend' }, { type: 'keydown', keyCode: 229 }]);
+    await expect(submits(page)).toHaveText('0');
+    // The next plain Enter sends
+    await fire(page, [{ type: 'keydown' }]);
+    await expect(submits(page)).toHaveText('1');
+  });
+
+  test("a caller's onKeyDown runs first, and its preventDefault on Enter blocks the send and the line", async ({ page }) => {
+    const field = await probe(page, { takeEnter: true });
+    await field.fill('Pick');
+    await field.press('Enter');
+    await expect(field).toHaveValue('Pick');
+    await expect(submits(page)).toHaveText('0');
+    await expect(page.getByTestId('log')).toHaveText('key:Enter');
+  });
+
+  test('submitOnEnter false: Enter adds a line, Cmd+Enter and Ctrl+Enter send', async ({ page }) => {
+    const field = await probe(page, { submitOnEnter: false });
+    await field.fill('Hello');
+    await field.press('Enter');
+    await expect(field).toHaveValue('Hello\n');
+    await expect(submits(page)).toHaveText('0');
+    await field.press('Meta+Enter');
+    await expect(submits(page)).toHaveText('1');
+    await field.press('Control+Enter');
+    await expect(submits(page)).toHaveText('2');
+    await expect(field).toHaveValue('Hello\n');
+  });
+
+  test('canSubmit true sends with empty text', async ({ page }) => {
+    const field = await probe(page, { canSubmit: true });
+    await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+  });
+
+  test('a click on send sends and gives focus back to the text area', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(submits(page)).toHaveText('1');
+    await expect(field).toBeFocused();
+  });
+
+  test('while sending the send control keeps its name', async ({ page }) => {
+    await probe(page, { sending: true });
+    await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Loading' })).toHaveCount(0);
+  });
+
+  test("a press on the box's padding or the empty part of the bottom row focuses the text area", async ({ page }) => {
+    const field = await probe(page);
+    const box = field.locator('xpath=..');
+    await box.click({ position: { x: 3, y: 3 } });
+    await expect(field).toBeFocused();
+    await field.blur();
+    const row = page.locator('#probe ~ div');
+    const r = (await row.boundingBox())!;
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+    await expect(field).toBeFocused();
+  });
+
+  test('the box shows the focus outline only while the text area has focus', async ({ page }) => {
+    const field = await probe(page, { canSubmit: true });
+    const box = field.locator('xpath=..');
+    await expect(box).not.toHaveClass(/(^|\s)outline(\s|$)/);
+    await field.focus();
+    await expect(box).toHaveClass(/(^|\s)outline(\s|$)/);
+    await page.getByRole('button', { name: 'Send' }).focus();
+    await expect(box).not.toHaveClass(/(^|\s)outline(\s|$)/);
+  });
+
+  test('Stop is enabled while disabled', async ({ page }) => {
+    const field = await probe(page, { disabled: true, stop: true });
+    await expect(field).toBeDisabled();
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toBeEnabled();
+    await stop.click();
+    await expect(page.getByTestId('stops')).toHaveText('1');
+  });
+
+  test('actions replace the send control; Enter still sends', async ({ page }) => {
+    const field = await probe(page, { withActions: true });
+    await expect(page.getByRole('button', { name: 'Send' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    await field.fill('Edited');
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+  });
+
+  test('the ref reaches the text area: focus and setSelectionRange', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello there');
+    await field.blur();
+    await page.getByRole('button', { name: 'Focus End' }).click();
+    await expect(field).toBeFocused();
+    expect(await field.evaluate((t: HTMLTextAreaElement) => t.selectionStart)).toBe(11);
+  });
+
+  test('a press on a suggestion row in above keeps focus in the text area, and the click lands', async ({ page }) => {
+    const field = await probe(page, { withAbove: true });
+    await field.focus();
+    await page.getByRole('option', { name: 'Ada Brown' }).click();
+    await expect(field).toBeFocused();
+    await expect(page.getByTestId('log')).toHaveText('picked:Ada');
+  });
+
+  test('a drag over a notice in above selects its text', async ({ page }) => {
+    await probe(page, { withAbove: true });
+    const notice = page.getByText('Acme Agent is reading the sheet.');
+    const r = (await notice.boundingBox())!;
+    await page.mouse.move(r.x + 1, r.y + r.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width - 1, r.y + r.height / 2, { steps: 5 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('reading the sheet');
+  });
+
+  test('with onStop and not sending, Enter still sends', async ({ page }) => {
+    const field = await probe(page, { stop: true });
+    await field.fill('Hello');
+    await field.press('Enter');
+    await expect(submits(page)).toHaveText('1');
+    await field.press('Alt+Enter');
+    await expect(submits(page)).toHaveText('2');
+  });
+
+  test('grows from one line to maxRows, then scrolls', async ({ page }) => {
+    const field = await probe(page);
+    const size = () => field.evaluate((t) => [t.offsetHeight, getComputedStyle(t).overflowY]);
+    expect(await size()).toEqual([22, 'hidden']);
+    await field.fill('a\nb\nc');
+    expect(await size()).toEqual([66, 'hidden']);
+    await field.fill(Array.from({ length: 12 }, (_, i) => i).join('\n'));
+    expect(await size()).toEqual([132, 'scroll']);
+  });
+});
+
+// Menu/Navigable: a Button opens a navigable Menu in a Popover with returnFocus; `inModal` puts it in an open Modal
+const navigable = async (page: Page, inModal = false) => {
+  await page.goto(`/iframe.html?id=components-menu--navigable&viewMode=story${inModal ? '&args=inModal:!true' : ''}`);
+  const trigger = page.getByRole('button', { name: 'Actions' });
+  await trigger.waitFor();
+  return trigger;
+};
+const item = (page: Page, name: string) => page.getByRole('menuitem', { name });
+
+test.describe('Menu navigable', () => {
+  test('opening focuses the first item; the list is a named menu', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
+    await expect(item(page, 'React')).toBeFocused();
+  });
+
+  test('ArrowDown and ArrowUp move and wrap; Home and End go to the ends', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(item(page, 'Copy')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(item(page, 'React')).toBeFocused();
+  });
+
+  test('a letter moves to the next item whose label starts with it', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('c');
+    await expect(item(page, 'Copy')).toBeFocused();
+    await page.keyboard.press('c');
+    await expect(item(page, 'Create Task')).toBeFocused();
+    await page.keyboard.press('c');
+    await expect(item(page, 'Copy')).toBeFocused();
+    await page.keyboard.press('x');
+    await expect(item(page, 'Copy')).toBeFocused();
+  });
+
+  test('Escape closes the menu and focus is back on the Button', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('choosing an item closes the menu and focus is back on the Button', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await item(page, 'Edit').click();
+    await expect(page.getByTestId('chosen')).toHaveText('Edit');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    // From the keyboard too
+    await trigger.press('Enter');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('chosen')).toHaveText('Delete');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('Escape in a Popover inside a Modal closes only the Popover', async ({ page }) => {
+    const trigger = await navigable(page, true);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Probe Modal' })).toBeVisible();
+    await expect(page.getByTestId('chosen')).toHaveText('');
+    await expect(trigger).toBeFocused();
+    // The next Escape reaches the Modal
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('chosen')).toHaveText('modal closed');
+  });
+
+  test('Tab from the last item closes the menu and focus is on the opener inside the Modal', async ({ page }) => {
+    const trigger = await navigable(page, true);
+    await trigger.click();
+    await page.keyboard.press('End');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Probe Modal' })).toBeVisible();
+    await expect(trigger).toBeFocused();
+    // Shift+Tab too
+    await trigger.press('Enter');
+    await expect(item(page, 'React')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId('chosen')).toHaveText('');
+  });
+
+  test('a click outside on nothing focusable closes the menu and focus is back on the Button', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await expect(item(page, 'React')).toBeFocused();
+    await page.mouse.click(900, 700);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+});
+
+test.describe('Composer focus events', () => {
+  const events = (page: Page) => page.getByTestId('events');
+
+  test("the caller's onFocus and onBlur run, and the outline still follows focus", async ({ page }) => {
+    const field = await probe(page);
+    await field.focus();
+    await expect(events(page)).toHaveText('focus');
+    await field.blur();
+    await expect(events(page)).toHaveText(/^focus .*blur$/);
+    await expect(page.locator('#probe').locator('..')).not.toHaveClass(/outline-1/);
+  });
+
+  test('onSelect runs when the caret moves with ArrowLeft and with a click, and reports where it is', async ({ page }) => {
+    const field = await probe(page);
+    await field.fill('Hello');
+    await field.press('End');
+    await expect(events(page)).toHaveText(/select:5-5$/);
+    await field.press('ArrowLeft');
+    await expect(events(page)).toHaveText(/select:5-5 select:4-4$/);
+    // A key that leaves the caret where it is reports nothing new
+    await field.press('ArrowRight');
+    await field.press('ArrowRight');
+    await expect(events(page)).toHaveText(/select:5-5 select:4-4 select:5-5$/);
+    // A click at the start of the text puts the caret at 0
+    const box = await field.boundingBox();
+    if (!box) throw new Error('no box');
+    await page.mouse.click(box.x + 2, box.y + box.height / 2);
+    await expect(events(page)).toHaveText(/select:5-5 select:0-0$/);
+    // A selection
+    await field.press('Shift+End');
+    await expect(events(page)).toHaveText(/select:0-0 select:0-5$/);
+  });
+});
+
+test.describe('IconButton', () => {
+  test('a ref reaches the button and the link, so a page can move focus to them', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-iconbutton--focus-from-outside&viewMode=story');
+    await page.getByRole('button', { name: 'Focus Button' }).click();
+    await expect(page.getByRole('button', { name: 'Open settings' })).toBeFocused();
+    await page.getByRole('button', { name: 'Focus Link' }).click();
+    await expect(page.getByRole('link', { name: 'New project' })).toBeFocused();
+  });
+});
+
+test.describe('RadioGroup card', () => {
+  const card = (page: Page, name: string) => page.locator('label', { has: page.getByRole('radio', { name }) });
+  const ring = (page: Page, name: string) => card(page, name).locator('span[aria-hidden="true"].absolute');
+
+  test('arrow keys move the selection; the selected card keeps its accent border while focused', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-radiogroup--cards&viewMode=story');
+    const team = page.getByRole('radio', { name: /Team/ });
+    await team.waitFor({ state: 'attached' });
+    const accent = await card(page, 'Team').evaluate((l) => getComputedStyle(l).borderTopColor);
+    await page.keyboard.press('Tab');
+    await expect(team).toBeFocused();
+    await expect(card(page, 'Team')).toHaveCSS('border-top-color', accent);
+    await expect(ring(page, 'Team')).toHaveCSS('outline-style', 'solid');
+    // Enterprise is disabled, so ArrowDown wraps to Starter
+    await page.keyboard.press('ArrowDown');
+    const starter = page.getByRole('radio', { name: /Starter/ });
+    await expect(starter).toBeFocused();
+    await expect(starter).toBeChecked();
+    await expect(card(page, 'Starter')).toHaveCSS('border-top-color', accent);
+    await expect(card(page, 'Team')).not.toHaveCSS('border-top-color', accent);
+    await page.keyboard.press('ArrowUp');
+    await expect(team).toBeChecked();
+  });
+
+  test('a click selects a card without the keyboard focus ring', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-radiogroup--cards&viewMode=story');
+    await card(page, 'Starter').click();
+    await expect(page.getByRole('radio', { name: /Starter/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /Starter/ })).toBeFocused();
+    await expect(ring(page, 'Starter')).toHaveCSS('outline-style', 'none');
+  });
+});
+
+test.describe('Message actions', () => {
+  test('the actions become visible when a control inside the row has focus', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-message--with-actions&viewMode=story');
+    await page.mouse.move(1000, 760);
+    const copies = page.getByRole('button', { name: 'Copy message' });
+    const actions = (i: number) => copies.nth(i).locator('xpath=..');
+    // The story focuses the first row's first action
+    await expect(copies.nth(0)).toBeFocused();
+    await expect(actions(0)).toHaveCSS('opacity', '1');
+    await expect(actions(1)).toHaveCSS('opacity', '0');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(copies.nth(1)).toBeFocused();
+    await expect(actions(1)).toHaveCSS('opacity', '1');
+    await expect(actions(0)).toHaveCSS('opacity', '0');
+  });
+});
+
+test.describe('FileChip', () => {
+  test('the remove button calls onRemove', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-filechip--remove-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Remove notes.txt' }).click();
+    await expect(page.getByText('notes.txt')).toHaveCount(0);
+    await expect(page.getByText('plan.pdf')).toBeVisible();
+  });
+});
+
+test.describe('Button', () => {
+  test('a ref reaches the button and the link, so a page can move focus to them', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--focus-from-outside&viewMode=story');
+    await page.getByRole('button', { name: 'Focus Button' }).click();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
+    await page.getByRole('button', { name: 'Focus Link' }).click();
+    await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
+  });
+});

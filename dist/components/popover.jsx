@@ -1,22 +1,22 @@
 'use client';
-import React, { useState, useEffect, isValidElement } from 'react';
+import React, { useState, useEffect, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 export default function Popover(_a) {
-    var id = _a.id, anchorEl = _a.anchorEl, open = _a.open, onClose = _a.onClose, children = _a.children;
-    var _b = useState(null), popoverElement = _b[0], setPopoverElement = _b[1];
-    var _c = useState(false), hasMounted = _c[0], setHasMounted = _c[1];
-    var _d = useOverlayTransition(open), mounted = _d.mounted, visible = _d.visible;
+    var id = _a.id, anchorEl = _a.anchorEl, open = _a.open, onClose = _a.onClose, children = _a.children, _b = _a.returnFocus, returnFocus = _b === void 0 ? false : _b;
+    var _c = useState(null), popoverElement = _c[0], setPopoverElement = _c[1];
+    var _d = useState(false), hasMounted = _d[0], setHasMounted = _d[1];
+    var _e = useOverlayTransition(open), mounted = _e.mounted, visible = _e.visible;
     // Initialize Popper.js
-    var _e = usePopper(anchorEl, popoverElement, {
+    var _f = usePopper(anchorEl, popoverElement, {
         placement: 'bottom-start', // Default placement, can be customized
         modifiers: [
             { name: 'offset', options: { offset: [0, 4] } }, // Same 4px gap as the Select menu and Tooltip
         ],
-    }), styles = _e.styles, attributes = _e.attributes;
+    }), styles = _f.styles, attributes = _f.attributes;
     // Close on outside clicks and Escape. Clicks on the anchor are left to the
     // anchor's own toggle, otherwise the popover would close and reopen.
     useEffect(function () {
@@ -27,8 +27,19 @@ export default function Popover(_a) {
             }
         };
         var handleKeyDown = function (event) {
-            if (event.key === 'Escape')
+            if (event.key === 'Escape') {
+                // Close only the Popover: keep this Escape from reaching a Modal's window listener
+                event.stopPropagation();
                 onClose();
+            }
+            else if (event.key === 'Tab' && returnFocus && anchorEl && (popoverElement === null || popoverElement === void 0 ? void 0 : popoverElement.contains(event.target))) {
+                // Tab or Shift+Tab leaves the Popover: close it and give focus back to the anchor, before a Modal's
+                // Tab trap or the browser moves it somewhere else (the Popover is portaled to the end of the body)
+                event.preventDefault();
+                event.stopPropagation();
+                anchorEl.focus();
+                onClose();
+            }
         };
         if (open) {
             document.addEventListener('mousedown', handleClickOutside);
@@ -38,7 +49,22 @@ export default function Popover(_a) {
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [open, anchorEl, popoverElement, onClose]);
+    }, [open, anchorEl, popoverElement, onClose, returnFocus]);
+    // On close, wait one task so a click outside has moved focus first: a click on something
+    // focusable keeps it there; a click on nothing leaves it on the body, and then the anchor takes it.
+    var wasOpen = useRef(open);
+    useEffect(function () {
+        var closed = wasOpen.current && !open;
+        wasOpen.current = open;
+        if (!closed || !returnFocus || !anchorEl)
+            return;
+        var timer = setTimeout(function () {
+            var active = document.activeElement;
+            if (!active || active === document.body || (popoverElement === null || popoverElement === void 0 ? void 0 : popoverElement.contains(active)))
+                anchorEl.focus();
+        }, 0);
+        return function () { return clearTimeout(timer); };
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
     // Ensure popover is only rendered after the component mounts
     useEffect(function () {
         setHasMounted(true);

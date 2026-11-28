@@ -1,6 +1,7 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import UserImage from "../components/userImage";
+import Surface from "../components/surface";
 
 const meta: Meta<typeof UserImage> = {
   title: "Components/UserImage",
@@ -68,5 +69,29 @@ export const Sizes: Story = {
       <UserImage userHandle="Alice Brown" size={48} />
       <UserImage userHandle="Jane Smith" userImgUrl="https://i.pravatar.cc/150?img=5" size={48} referrerPolicy="no-referrer" />
     </div>
+  ),
+};
+
+// An agent shows an icon on the panel background, never a photo or an initial. `userHandle` is its accessible name.
+export const Icon: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+      <UserImage userHandle="Acme Agent" icon="Bot" />
+      <UserImage userHandle="Acme Agent" icon="Bot" size={32} />
+      <UserImage userHandle="Acme Agent" icon="Sparkles" size={48} />
+    </div>
+  ),
+};
+
+// The icon circle reads on the page and on a panel, in light and dark.
+export const IconOnPanel: Story = {
+  render: () => (
+    <Surface>
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <UserImage userHandle="Acme Agent" icon="Bot" />
+        <UserImage userHandle="Acme Agent" icon="Bot" size={32} />
+        <UserImage userHandle="Acme Agent" icon="Sparkles" size={48} />
+      </div>
+    </Surface>
   ),
 };

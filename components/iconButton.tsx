@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { forwardRef } from 'react';
 import type * as LucideIcons from 'lucide-react';
 import NextLink from 'next/link';
 import IconSlot, { type IconComponent } from './iconSlot';
@@ -30,7 +30,8 @@ interface IconButtonProps extends React.AriaAttributes {
   replace?: boolean;
 }
 
-export default function IconButton({
+/** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
+const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonProps>(function IconButton({
   color,
   state,
   size,
@@ -43,7 +44,7 @@ export default function IconButton({
   openInNewTab = false,
   replace,
   ...rest
-}: IconButtonProps) {
+}, ref) {
   const isLink = href !== undefined;
   // "ChevronDown" -> "Chevron Down"
   const label = ariaLabel ?? (iconName ? String(iconName).replace(/([a-z])([A-Z0-9])/g, '$1 $2') : undefined);
@@ -139,7 +140,7 @@ export default function IconButton({
     // A link cannot be disabled: without an href it is not focusable and does nothing
     if (isDisabled || loading) {
       return (
-        <a {...rest} role="link" aria-disabled="true" className={className} aria-label={loading ? 'Loading' : label}>
+        <a {...rest} ref={ref as React.Ref<HTMLAnchorElement>} role="link" aria-disabled="true" className={className} aria-label={loading ? 'Loading' : label}>
           {content}
         </a>
       );
@@ -153,14 +154,15 @@ export default function IconButton({
     };
     // Same rule as Link: next/link for paths, a plain <a> for another site
     if (href.startsWith('http://') || href.startsWith('https://')) {
-      return <a href={href} {...linkProps}>{content}</a>;
+      return <a href={href} {...linkProps} ref={ref as React.Ref<HTMLAnchorElement>}>{content}</a>;
     }
-    return <NextLink href={href} replace={replace} {...linkProps}>{content}</NextLink>;
+    return <NextLink href={href} replace={replace} {...linkProps} ref={ref as React.Ref<HTMLAnchorElement>}>{content}</NextLink>;
   }
 
   return (
     <button
       {...rest}
+      ref={ref as React.Ref<HTMLButtonElement>}
       type="button"
       className={className}
       disabled={isDisabled || loading} // Disable button during loading
@@ -170,4 +172,6 @@ export default function IconButton({
       {content}
     </button>
   );
-}
+});
+
+export default IconButton;

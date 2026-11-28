@@ -9,6 +9,8 @@ interface ParagraphProps {
   /** Set in the mono face, for labels, numbers and dates. */
   mono?: boolean;
   className?: string;
+  /** On the `<p>`, so a field can point at this line with `aria-describedby` */
+  id?: string;
 }
 
 const tones = { primary: 'text-fg-primary', secondary: 'text-fg-secondary' };
@@ -28,9 +30,10 @@ export default function Paragraph({
   measure = 'body',
   mono = false,
   className = '',
+  id,
 }: ParagraphProps) {
   return (
-    <p className={`${sizes[size]} ${tones[tone]} ${measures[measure]} ${mono ? 'font-mono' : ''} ${className}`}>
+    <p id={id} className={`${sizes[size]} ${tones[tone]} ${measures[measure]} ${mono ? 'font-mono' : ''} ${className}`}>
       {children}
     </p>
   );

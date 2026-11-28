@@ -25,7 +25,7 @@ const Tag = load('tag');
 const TextField = load('textField');
 const Textarea = load('textarea');
 const UserImage = load('userImage');
-const { Center, Split } = require(path.join(dist, 'components', 'layout.jsx'));
+const { Center, Cluster, Split } = require(path.join(dist, 'components', 'layout.jsx'));
 
 const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
@@ -422,6 +422,79 @@ test('RadioGroup without aria-label renders as before; with it the radiogroup ca
   assert.equal(labelled.split('aria-label').length, 2);
 });
 
+// Output captured before Cluster justify and align, UserImage icon and RadioGroup variant existed.
+// Without the new props the markup must stay byte for byte the same.
+const beforeBatch3 = {
+  cluster: "<div class=\"flex flex-wrap items-center gap-large x\"><span>a</span></div>",
+  userImage: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"text-body1 text-fg-primary\">A</span></div>",
+  userImageSized: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%);width:32px;height:32px;font-size:21.333333333333332px\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"leading-none text-fg-primary\">A</span></div>",
+};
+
+test('Cluster renders as before; justify and align add one class each', () => {
+  const kids = h('span', null, 'a');
+  assert.equal(html(h(Cluster, { gap: 'large', className: 'x' }, kids)), beforeBatch3.cluster);
+  assert.equal(html(h(Cluster, { gap: 'large', className: 'x', justify: 'start' }, kids)), beforeBatch3.cluster);
+  assert.equal(html(h(Cluster, { gap: 'large', className: 'x', align: 'center' }, kids)), beforeBatch3.cluster);
+  assert.ok(classOf(html(h(Cluster, { justify: 'between' }, kids))).includes('justify-between'));
+  assert.ok(classOf(html(h(Cluster, { justify: 'end' }, kids))).includes('justify-end'));
+  const top = classOf(html(h(Cluster, { align: 'start' }, kids)));
+  assert.ok(top.includes('items-start') && !top.includes('items-center'));
+});
+
+test('UserImage renders as before; an icon replaces the picture and the initial', () => {
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), beforeBatch3.userImage);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', size: 32 })), beforeBatch3.userImageSized);
+  const agent = html(h(UserImage, { userHandle: 'Acme Agent', icon: h(Plus), userImgUrl: 'https://example.com/a.png' }));
+  assert.match(agent, /<svg /);
+  assert.match(agent, /role="img" aria-label="Acme Agent"/);
+  assert.match(agent, /bg-secondary-main/);
+  assert.doesNotMatch(agent, /<img|<span|--light-bg|hsl\(/);
+  // The icon is about half the circle
+  assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus, size: 40 })), /<svg [^>]*width="20" height="20"/);
+  assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus })), /<svg [^>]*width="12" height="12"/);
+});
+
+test('RadioGroup variant="card" draws each option as a bordered label; default is unchanged', () => {
+  const RadioGroup = load('radioGroup');
+  assert.equal(html(h(RadioGroup, radioProps)), beforeLabels.radioGroup);
+  assert.equal(html(h(RadioGroup, { ...radioProps, variant: 'default' })), beforeLabels.radioGroup);
+  const cards = html(h(RadioGroup, {
+    ...radioProps,
+    variant: 'card',
+    options: [
+      { value: 'a', label: 'A', secondLabel: 'First', badge: 'New' },
+      { value: 'b', label: 'B', disabled: true },
+    ],
+  }));
+  const labels = cards.match(/<label [^>]*>/g);
+  assert.equal(labels.length, 2);
+  for (const label of labels) assert.match(label, /border/);
+  assert.match(labels[0], /border-accent-main/);
+  // Focus never repaints the border: a ring on a span after the input shows keyboard focus only
+  for (const label of labels) assert.doesNotMatch(label, /focus-within/);
+  const rings = cards.match(/<input [^>]*\/><span aria-hidden="true" class="pointer-events-none absolute inset-0 [^"]*peer-focus-visible:outline /g);
+  assert.equal(rings.length, 2);
+  assert.doesNotMatch(labels[1], /border-accent-main/);
+  assert.match(cards, />New</);
+  assert.match(cards, /bg-info-fill/);
+  assert.match(cards, /font-medium[^>]*>A</);
+  assert.match(cards, /First/);
+  assert.equal(cards.match(/<input /g).length, 2);
+  assert.doesNotMatch(cards.match(/<input [^>]*value="a"[^>]*>/)[0], /disabled/);
+  assert.match(cards.match(/<input [^>]*value="b"[^>]*>/)[0], /disabled=""/);
+});
+
+test('RadioGroup disabled applies to every option in both variants', () => {
+  const RadioGroup = load('radioGroup');
+  for (const variant of ['default', 'card']) {
+    const off = html(h(RadioGroup, { ...radioProps, variant, disabled: true }));
+    assert.equal(off.match(/disabled=""/g).length, 2);
+    assert.match(off, /cursor-not-allowed/);
+    const one = html(h(RadioGroup, { ...radioProps, variant, options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }] }));
+    assert.equal(one.match(/disabled=""/g).length, 1);
+  }
+});
+
 test('Modal renders as before without initialFocus, and the same with either value', async () => {
   const Modal = load('modal');
   const children = h('input');
@@ -497,4 +570,713 @@ test('LoadingScreen label sits centered under the spinner inside the status elem
 test('LoadingScreen without label and LoadingSmall render as before', () => {
   assert.equal(html(h(LoadingScreen)), loadingBefore.screen);
   assert.equal(html(h(LoadingSmall)), loadingBefore.small);
+});
+
+test('Message header shows the name and then the meta, before the body', () => {
+  const Message = load('message');
+  const out = html(h(Message, { avatar: h(UserImage, { userHandle: 'Alice Brown' }), name: 'Alice Brown', meta: h('i', null, 'meta') }, 'Body'));
+  assert.match(out, /--light-bg/);
+  assert.match(out, />Alice Brown<\/span><i>meta<\/i>/);
+  assert.ok(out.indexOf('Alice Brown') < out.indexOf('Body'));
+});
+
+test('Message compact keeps the body and the avatar slot, with no avatar and no header', () => {
+  const Message = load('message');
+  const full = html(h(Message, { avatar: h(UserImage, { userHandle: 'Alice Brown' }), name: 'Alice Brown', meta: h('i', null, 'meta') }, 'Body'));
+  const out = html(h(Message, { compact: true, avatar: h(UserImage, { userHandle: 'Alice Brown' }), name: 'Alice Brown', meta: h('i', null, 'meta') }, 'Body'));
+  assert.match(out, />Body</);
+  assert.doesNotMatch(out, /Alice Brown|--light-bg|<i>/);
+  // The empty slot keeps the body at the same left offset as a full row's
+  const slot = (m) => m.match(/^<article [^>]*><div class="([^"]*)"/)[1];
+  assert.equal(slot(out), slot(full));
+  assert.ok(slot(out).split(' ').includes('w-6'));
+});
+
+test('Message actions stay in the output, revealed on hover, on focus inside the row and where there is no hover', () => {
+  const Message = load('message');
+  const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body'));
+  const wrap = out.match(/<div class="([^"]*)"><button>Copy<\/button><\/div>/)[1].split(/\s+/);
+  for (const k of ['opacity-0', 'group-hover/message:opacity-100', 'group-focus-within/message:opacity-100', '[@media(hover:none)]:opacity-100']) assert.ok(wrap.includes(k), k);
+  assert.ok(!wrap.includes('hidden'));
+  assert.doesNotMatch(html(h(Message, { name: 'A' }, 'Body')), /opacity-0/);
+});
+
+test('Message footer follows the body', () => {
+  const Message = load('message');
+  const out = html(h(Message, { name: 'A', footer: h('i', null, 'Sources') }, 'Body'));
+  assert.ok(out.indexOf('Body') < out.indexOf('Sources'));
+});
+
+test('Message is an article with the aria-label; highlight adds the accent100 background', () => {
+  const Message = load('message');
+  const out = html(h(Message, { 'aria-label': 'Alice Brown, 10:42' }, 'Body'));
+  assert.match(out, /^<article aria-label="Alice Brown, 10:42" /);
+  assert.ok(!classOf(out).includes('bg-background-accent100'));
+  assert.ok(classOf(html(h(Message, { tone: 'highlight' }, 'Body'))).includes('bg-background-accent100'));
+});
+
+test('Message is not a client component: it uses no hooks', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'message.jsx'), 'utf8').split('\n')[0];
+  assert.doesNotMatch(first, /use client/);
+});
+
+test('Message is a named group, so group-hover marks in its body ignore the row', () => {
+  const Message = load('message');
+  const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body'));
+  assert.ok(classOf(out).includes('group/message'));
+  assert.ok(!classOf(out).includes('group'));
+  assert.doesNotMatch(out, /group-(hover|focus-within):/);
+});
+
+test('Message lets a long unbroken name wrap inside the row', () => {
+  const Message = load('message');
+  const name = 'alice.brown.from.the.finance.team@acme-example-company.com.x';
+  assert.equal(name.length, 60);
+  const span = html(h(Message, { name }, 'Body')).match(new RegExp(`<span class="([^"]*)">${name.replace(/\./g, '\\.')}</span>`))[1].split(' ');
+  for (const k of ['min-w-0', 'break-words']) assert.ok(span.includes(k), k);
+});
+
+test('Message takes an id on the row', () => {
+  const Message = load('message');
+  assert.match(html(h(Message, { id: 'message-42' }, 'Body')), /^<article id="message-42" /);
+  assert.doesNotMatch(html(h(Message, {}, 'Body')), /id=/);
+});
+
+test('Textarea renders as before', () => {
+  assert.equal(
+    html(h(Textarea, { id: 't', value: 'v', onChange() {}, label: 'L', placeholder: 'P' })),
+    '<div class="flex flex-col w-full"><label for="t" class="mb-1 text-body2 text-fg-secondary">L</label><div class="relative"><textarea id="t" rows="1" class="\n    bg-background-default text-fg-primary\n    block w-full border rounded-control outline-none resize-none [&amp;::-webkit-scrollbar]:hidden transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  " placeholder="P" autoComplete="off">v</textarea></div></div>',
+  );
+  assert.equal(
+    html(h(Textarea, { id: 't', value: '', onChange() {}, disabled: true, size: 'small', error: true })),
+    '<div class="flex flex-col w-full"><div class="relative"><textarea id="t" rows="1" class="\n    bg-transparent text-fg-disabled cursor-not-allowed\n    block w-full border rounded-control outline-none resize-none [&amp;::-webkit-scrollbar]:hidden transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body2 p-2 leading-[18px]\n    border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main\n  " disabled="" autoComplete="off" aria-invalid="true" aria-describedby="t-error"></textarea></div><p id="t-error" class="mt-1 text-error-text text-body2">This field is required</p></div>',
+  );
+});
+
+const composer = { id: 'c', value: '', onChange() {}, onSubmit() {}, 'aria-label': 'Message Acme Agent' };
+
+test('Composer is a client component', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'composer.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^'use client';/);
+});
+
+test('Composer: one bordered box holds above, the text area, then tools and send', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, above: h('i', null, 'Notice'), tools: h('b', null, 'Attach') }));
+  const root = classOf(out);
+  for (const k of ['border', 'rounded-control']) assert.ok(root.includes(k), k);
+  // Everything sits inside the root element, in this order
+  assert.match(out, /^<div [^>]*>.*<\/div>$/s);
+  const at = (s) => out.indexOf(s);
+  assert.ok(at('<i>Notice</i>') < at('<textarea'));
+  assert.ok(at('<textarea') < at('<b>Attach</b>'));
+  assert.ok(at('<b>Attach</b>') < at('aria-label="Send"'));
+  // The text area has no border of its own and is named by aria-label
+  const area = out.match(/<textarea [^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(!area.includes('border'));
+  assert.match(out, /<textarea id="c" [^>]*aria-label="Message Acme Agent"/);
+  assert.match(out, /<textarea [^>]*rows="1"/);
+  // The tools row is Cluster justify="between"
+  assert.match(out, /class="flex flex-wrap items-center gap-medium justify-between /);
+});
+
+test('Composer without above or tools keeps send at the right', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, composer));
+  assert.match(out, /class="flex flex-wrap items-center gap-medium justify-end /);
+  assert.doesNotMatch(out, /justify-between/);
+});
+
+test('Composer send control is disabled with an empty or whitespace value, primary with text', () => {
+  const Composer = load('composer');
+  const send = (props) => html(h(Composer, { ...composer, ...props })).match(/<button [^>]*aria-label="Send"[^>]*>/)[0];
+  assert.match(send({ value: '' }), /disabled=""/);
+  assert.match(send({ value: '  \n ' }), /disabled=""/);
+  assert.doesNotMatch(send({ value: 'Hi' }), /disabled=""/);
+  assert.match(send({ value: 'Hi' }), /bg-accent-main/);
+  assert.match(html(h(Composer, { ...composer, value: 'Hi' })), /aria-label="Send"><svg[^>]*lucide-arrow-up/);
+});
+
+test('Composer disabled: text area and send are disabled, above still shows', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', disabled: true, above: h('i', null, 'Limit reached') }));
+  assert.match(out, /<textarea [^>]*disabled=""/);
+  assert.match(out, /<button [^>]*disabled=""[^>]*aria-label="Send"/);
+  assert.match(out, /<i>Limit reached<\/i>/);
+});
+
+test('Composer sending shows the loading send control', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', sending: true }));
+  assert.match(out, /<button [^>]*disabled=""[^>]*aria-label="Loading"/);
+});
+
+test('Composer with onStop shows an enabled stop control named by stopLabel', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, onStop() {} }));
+  assert.match(out, /<button [^>]*aria-label="Stop"[^>]*><svg[^>]*lucide-square/);
+  assert.doesNotMatch(out, /aria-label="Send"/);
+  assert.doesNotMatch(out.match(/<button [^>]*>/)[0], /disabled/);
+  assert.match(html(h(Composer, { ...composer, onStop() {}, stopLabel: 'Stop Acme Agent', sending: true })), /aria-label="Stop Acme Agent"/);
+  assert.match(html(h(Composer, { ...composer, sendLabel: 'Reply' })), /aria-label="Reply"/);
+});
+
+test('StepList: each status has its mark and a screen-reader text before the label', () => {
+  const StepList = load('stepList');
+  const marks = { waiting: 'lucide-circle', running: 'animate-spin', done: 'lucide-check', failed: 'lucide-x', cancelled: 'lucide-minus' };
+  const words = { waiting: 'Waiting', running: 'Running', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' };
+  for (const status of Object.keys(marks)) {
+    const out = html(h(StepList, { steps: [{ label: 'Read file', status }] }));
+    assert.ok(out.includes(marks[status]), `${status} mark`);
+    assert.match(out, new RegExp(`<span class="sr-only">${words[status]}: </span>Read file`), status);
+  }
+});
+
+test('StepList: the list has role="list" and the running mark is inside a div, not a span', () => {
+  const StepList = load('stepList');
+  assert.match(html(h(StepList, { steps: [{ label: 'A' }] })), /^<ol role="list"/);
+  assert.match(html(h(StepList, { steps: [{ label: 'A', status: 'running' }] })), /<span aria-hidden="true"[^>]*><div aria-hidden="true"><div role="status"/);
+});
+
+test('StepList: status defaults to waiting; only the running row is aria-current', () => {
+  const StepList = load('stepList');
+  const out = html(h(StepList, { steps: [{ label: 'A' }, { label: 'B', status: 'running' }, { label: 'C', status: 'done' }] }));
+  assert.match(out, /^<ol /);
+  assert.equal((out.match(/aria-current="step"/g) || []).length, 1);
+  assert.match(out, /<li aria-current="step"[^>]*>[\s\S]*Running: [\s\S]*B/);
+  assert.ok(out.includes('Waiting: '));
+});
+
+test('StepList: done label is primary text, waiting and cancelled labels are secondary, marks are colored', () => {
+  const StepList = load('stepList');
+  const li = (status) => html(h(StepList, { steps: [{ label: 'X', status }] }));
+  assert.match(li('done'), /text-success-text/);
+  assert.match(li('failed'), /text-error-text/);
+  assert.match(li('done'), /text-fg-primary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+  assert.match(li('failed'), /text-fg-primary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+  assert.match(li('waiting'), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+  assert.match(li('cancelled'), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>X</);
+});
+
+test('StepList numbered: every step keeps its number; a waiting step has no circle and no status word; the drawn number is hidden', () => {
+  const StepList = load('stepList');
+  const steps = [{ label: 'A' }, { label: 'B', status: 'running' }, { label: 'C', status: 'done' }];
+  const out = html(h(StepList, { steps, numbered: true }));
+  for (const n of [1, 2, 3]) assert.match(out, new RegExp(`<span aria-hidden="true"[^>]*>${n}</span>`));
+  assert.equal((out.match(/lucide-circle/g) || []).length, 0);
+  assert.ok(out.includes('lucide-check') && out.includes('animate-spin'));
+  // A numbered waiting step draws no mark and says no status word.
+  assert.ok(out.includes('<span class="sr-only">Step 1: </span>A'));
+  assert.ok(!out.includes('Waiting'));
+  assert.ok(out.includes('<span class="sr-only">Step 2, Running: </span>B'));
+  assert.ok(out.includes('<span class="sr-only">Step 3, Done: </span>C'));
+  const plain = html(h(StepList, { steps }));
+  assert.ok(!plain.includes('>1</span>') && !plain.includes('Step 1'));
+  assert.ok(plain.includes('lucide-circle'));
+});
+
+test('StepList numbered: a waiting label is primary text; without numbered it is secondary', () => {
+  const StepList = load('stepList');
+  const waiting = (numbered) => html(h(StepList, { numbered, steps: [{ label: 'W' }] }));
+  assert.match(waiting(true), /text-fg-primary[^"]*"><span class="sr-only">[^<]*<\/span>W</);
+  assert.match(waiting(false), /text-fg-secondary[^"]*"><span class="sr-only">[^<]*<\/span>W</);
+});
+
+test('StepList: detail sits under the label; aria-label goes on the list', () => {
+  const StepList = load('stepList');
+  const out = html(h(StepList, { 'aria-label': 'Progress', steps: [{ label: 'Read file', detail: 'src/app.ts' }, { label: 'No detail' }] }));
+  assert.match(out, /^<ol role="list" aria-label="Progress"/);
+  assert.match(out, /Read file<\/span><span class="[^"]*text-fg-secondary[^"]*">src\/app\.ts</);
+  assert.equal((out.match(/src\/app\.ts/g) || []).length, 1);
+});
+
+test('StepList: zero steps render nothing', () => {
+  const StepList = load('stepList');
+  assert.equal(html(h(StepList, { steps: [] })), '');
+});
+
+test('StepList: a 200-character label is unshortened and the row aligns to the start', () => {
+  const StepList = load('stepList');
+  const label = 'x'.repeat(200);
+  const out = html(h(StepList, { steps: [{ label, status: 'done' }] }));
+  assert.ok(out.includes(label));
+  const li = out.match(/<li[^>]*class="([^"]*)"/)[1].split(' ');
+  assert.ok(li.includes('items-start'));
+  assert.ok(!out.includes('truncate'));
+  assert.match(out, /class="[^"]*break-words[^"]*"><span class="sr-only">Done: <\/span>x{200}</);
+});
+
+test('StepList is not a client component: it uses no hooks', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
+  assert.doesNotMatch(first, /use client/);
+});
+
+test('SourceCard: a path is a link, with no new-tab attributes by default', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'Pricing notes', meta: 'Docs', href: '/docs/pricing' }));
+  assert.match(out, /^<a [^>]*href="\/docs\/pricing"/);
+  assert.doesNotMatch(out, /target=/);
+  assert.match(out, /truncate[^"]*">Pricing notes</);
+  assert.match(out, /text-caption text-fg-secondary[^"]*">Docs</);
+  assert.ok(classOf(out).includes('border-fg-disabled'));
+  assert.ok(classOf(out).includes('hover:bg-background-accent200'));
+});
+
+test('SourceCard: another site and openInNewTab open in a new tab with rel noopener noreferrer', () => {
+  const SourceCard = load('sourceCard');
+  const site = html(h(SourceCard, { title: 'Repo', href: 'https://example.com/repo' }));
+  assert.match(site, /^<a [^>]*href="https:\/\/example\.com\/repo"/);
+  assert.match(site, /target="_blank"/);
+  assert.match(site, /rel="noopener noreferrer"/);
+  const path = html(h(SourceCard, { title: 'Repo', href: '/docs', openInNewTab: true }));
+  assert.match(path, /target="_blank"/);
+  assert.match(path, /rel="noopener noreferrer"/);
+});
+
+test('SourceCard: onClick makes a button; the aria-label overrides the name; the icon is hidden', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'Task', meta: 'Open', icon: Plus, onClick: () => {}, 'aria-label': 'Open task Task' }));
+  assert.match(out, /^<button type="button"/);
+  assert.match(out, /aria-label="Open task Task"/);
+  assert.match(out, /<span aria-hidden="true"[^>]*><svg[^>]*lucide-plus/);
+  assert.ok(classOf(out).includes('hover:bg-background-accent200'));
+  assert.ok(classOf(out).some((c) => c.startsWith('focus-visible:outline')));
+  assert.match(html(h(SourceCard, { title: 'Task', onClick: () => {} })), /^<button [^>]*aria-label="Task"/);
+});
+
+test('SourceCard: a link or button is named title, meta, action; a static card has no name and no hidden commas', () => {
+  const SourceCard = load('sourceCard');
+  const name = (props) => html(h(SourceCard, { title: 'Pricing notes', ...props })).match(/^<[a-z]+ [^>]*?aria-label="([^"]*)"/)?.[1];
+  assert.equal(name({ meta: 'Docs', action: 'Open', href: '/docs' }), 'Pricing notes, Docs, Open');
+  assert.equal(name({ meta: 'Docs', onClick() {} }), 'Pricing notes, Docs');
+  assert.equal(name({ action: 'Open', onClick() {} }), 'Pricing notes, Open');
+  assert.equal(name({ meta: 'Docs', href: 'https://example.com', 'aria-label': 'Open pricing' }), 'Open pricing');
+  const still = html(h(SourceCard, { title: 'Report', meta: 'Made today', action: 'Open' }));
+  assert.doesNotMatch(still, /aria-label|sr-only|Open/);
+  // Title and meta are separate block-level lines inside a column
+  assert.match(still, /flex-col"><span class="truncate text-body1 text-fg-primary">Report<\/span><span class="truncate text-caption text-fg-secondary">Made today<\/span>/);
+});
+
+test('FileChip: a link or button name is failed state, name, meta; a static chip has no name and no hidden commas', () => {
+  const FileChip = load('fileChip');
+  const name = (props) => html(h(FileChip, { name: 'plan.pdf', ...props })).match(/<(?:a|button) [^>]*?aria-label="([^"]*)"/)?.[1];
+  assert.equal(name({ meta: '2 MB', href: '/f' }), 'plan.pdf, 2 MB');
+  assert.equal(name({ onClick() {} }), 'plan.pdf');
+  assert.equal(name({ meta: 'Upload failed', state: 'failed', onClick() {} }), 'Failed, plan.pdf, Upload failed');
+  const still = html(h(FileChip, { name: 'plan.pdf', meta: '2 MB' }));
+  assert.doesNotMatch(still, /aria-label|sr-only/);
+  assert.match(still, /<span class="truncate text-body2 text-fg-primary">plan\.pdf<\/span><span class="shrink-0 text-caption text-fg-secondary">2 MB<\/span>/);
+});
+
+test('SourceCard: no href and no onClick is static text with no role, no hover and no pointer', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'Report', meta: 'Made today' }));
+  assert.match(out, /^<div /);
+  assert.doesNotMatch(out, /role=|tabindex|<a |<button|href=/);
+  const cls = classOf(out).join(' ');
+  assert.doesNotMatch(cls, /hover:|cursor-pointer|focus-visible/);
+  assert.ok(out.includes('Report') && out.includes('Made today'));
+});
+
+test('FileChip: the kind sits in a tinted box; the name is cut at the end; the size is secondary', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'plan.pdf', kind: 'PDF', meta: '2 MB' }));
+  assert.match(out, /bg-background-accent300[^"]*">PDF</);
+  assert.match(out, /truncate[^"]*">plan\.pdf</);
+  assert.match(out, /text-fg-secondary[^"]*">2 MB</);
+  assert.doesNotMatch(out, /aria-busy|animate-spin|<button/);
+});
+
+test('FileChip: no href and no onClick is static; href is a link; onClick is a button', () => {
+  const FileChip = load('fileChip');
+  const staticOut = html(h(FileChip, { name: 'a.txt' }));
+  assert.doesNotMatch(staticOut, /<a |<button|role=|hover:|cursor-pointer/);
+  const link = html(h(FileChip, { name: 'a.txt', href: '/files/a' }));
+  assert.match(link, /<a [^>]*href="\/files\/a"/);
+  assert.doesNotMatch(link, /target=/);
+  const site = html(h(FileChip, { name: 'a.txt', href: 'https://example.com/a' }));
+  assert.match(site, /target="_blank" rel="noopener noreferrer"|rel="noopener noreferrer"[^>]*target="_blank"/);
+  assert.match(html(h(FileChip, { name: 'a.txt', onClick: () => {} })), /<button type="button"/);
+});
+
+test('FileChip uploading: aria-busy on the chip, the spinner hidden from assistive tech, no kind box', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a.pdf', kind: 'PDF', meta: 'Uploading', state: 'uploading' }));
+  assert.match(out, /^<div aria-busy="true"/);
+  assert.match(out, /<span aria-hidden="true"[^>]*><div role="status" aria-label="Loading"/);
+  assert.ok(out.includes('animate-spin'));
+  assert.ok(!out.includes('>PDF<'));
+});
+
+test('FileChip failed: an alert icon with a name, the error look, and a readable name', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a.pdf', kind: 'PDF', meta: 'Upload failed', state: 'failed' }));
+  assert.match(out, /lucide-circle-alert|lucide-alert-circle/);
+  assert.match(out, /role="img" aria-label="Failed"/);
+  assert.match(out, /border-error-main/);
+  assert.match(out, /text-error-text[^"]*">Upload failed</);
+  assert.match(out, /text-fg-primary[^"]*">a\.pdf</);
+  assert.ok(!out.includes('aria-busy'));
+});
+
+test('FileChip: the remove button has a label and is a sibling of the link or button, not inside it', () => {
+  const FileChip = load('fileChip');
+  const noop = () => {};
+  assert.match(html(h(FileChip, { name: 'a.txt', onRemove: noop })), /<button[^>]*aria-label="Remove a\.txt"/);
+  assert.match(html(h(FileChip, { name: 'a.txt', onRemove: noop, removeLabel: 'Detach a.txt' })), /aria-label="Detach a\.txt"/);
+  assert.ok(!html(h(FileChip, { name: 'a.txt' })).includes('<button'));
+  const asLink = html(h(FileChip, { name: 'a.txt', href: '/f', onRemove: noop }));
+  assert.match(asLink, /<\/a><button/);
+  assert.equal((asLink.match(/<a /g) || []).length, 1);
+  const asButton = html(h(FileChip, { name: 'a.txt', onClick: noop, onRemove: noop }));
+  assert.match(asButton, /<\/button><button/);
+});
+
+test('Composer forwards a ref (a forwardRef component)', () => {
+  assert.equal(load('composer').$$typeof, Symbol.for('react.forward_ref'));
+});
+
+test('Composer passes role and aria-* to the text area', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, {
+    ...composer,
+    role: 'combobox',
+    'aria-expanded': true,
+    'aria-controls': 'mentions',
+    'aria-activedescendant': 'mention-1',
+    'aria-describedby': 'limit',
+  }));
+  const area = out.match(/<textarea [^>]*>/)[0];
+  for (const a of ['role="combobox"', 'aria-expanded="true"', 'aria-controls="mentions"', 'aria-activedescendant="mention-1"', 'aria-describedby="limit"', 'aria-label="Message Acme Agent"']) {
+    assert.ok(area.includes(a), a);
+  }
+  assert.equal(out.match(/role="combobox"/g).length, 1);
+});
+
+test('Composer actions replace the send and stop controls', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', actions: h('b', null, 'Cancel Save') }));
+  assert.match(out, /<b>Cancel Save<\/b>/);
+  assert.doesNotMatch(out, /aria-label="Send"/);
+  assert.doesNotMatch(html(h(Composer, { ...composer, onStop() {}, actions: h('b', null, 'Save') })), /aria-label="Stop"/);
+});
+
+test('Composer canSubmit replaces the text check, still under disabled and sending', () => {
+  const Composer = load('composer');
+  const send = (props) => html(h(Composer, { ...composer, ...props })).match(/<button [^>]*>/)[0];
+  assert.doesNotMatch(send({ value: '', canSubmit: true }), /disabled=""/);
+  assert.match(send({ value: 'Hi', canSubmit: false }), /disabled=""/);
+  assert.match(send({ value: '', canSubmit: true, disabled: true }), /disabled=""/);
+  // Stop ignores it
+  assert.doesNotMatch(send({ value: '', canSubmit: false, onStop() {} }), /disabled=""/);
+});
+
+test('Composer sending keeps the send label as the name and shows loading', () => {
+  const Composer = load('composer');
+  const out = html(h(Composer, { ...composer, value: 'Hi', sending: true }));
+  const button = out.match(/<button [^>]*>/)[0];
+  assert.match(button, /aria-labelledby="c-send-label"/);
+  assert.match(out, /<span id="c-send-label" hidden="">Send<\/span>/);
+  assert.match(out, /<button [^>]*>(?:(?!<\/button>).)*animate-spin/s);
+  // Not sending: named by aria-label, no extra span
+  assert.doesNotMatch(html(h(Composer, { ...composer, value: 'Hi' })), /send-label/);
+});
+
+test('Composer box shows the text cursor and no outline until the text area has focus', () => {
+  const Composer = load('composer');
+  const root = classOf(html(h(Composer, composer)));
+  assert.ok(root.includes('cursor-text'));
+  assert.ok(!root.some((c) => c.startsWith('outline') || c.startsWith('focus-within:')), root.join(' '));
+});
+
+test('SourceCard: the action shows only on a link or button and is part of the name; href wins over onClick', () => {
+  const SourceCard = load('sourceCard');
+  const link = html(h(SourceCard, { title: 'T', meta: 'M', action: 'Open', href: '/x' }));
+  assert.match(link, /text-info-text[^"]*">Open</);
+  assert.match(link, /aria-label="T, M, Open"/);
+  assert.match(html(h(SourceCard, { title: 'T', action: 'Open', onClick: () => {} })), /text-info-text[^"]*">Open</);
+  assert.ok(!html(h(SourceCard, { title: 'T', action: 'Open' })).includes('Open'));
+  // renderToStaticMarkup drops handlers, so check the props the element would get
+  const SourceCardMod = load('sourceCard');
+  const el = SourceCardMod.render({ title: 'T', href: '/x', onClick: () => {} }, null);
+  assert.equal(el.props.onClick, undefined);
+});
+
+test('SourceCard: the card fills its cell and the truncating parts can shrink', () => {
+  const SourceCard = load('sourceCard');
+  const out = html(h(SourceCard, { title: 'T', meta: 'M', icon: Plus, href: '/x' }));
+  const cls = classOf(out);
+  assert.ok(cls.includes('w-full') && cls.includes('min-w-0'));
+  assert.match(out, /<span class="flex min-w-0 flex-1 flex-col">/);
+  assert.match(out, /class="truncate text-body1[^"]*">T</);
+  assert.match(out, /class="truncate text-caption[^"]*">M</);
+});
+
+test('FileChip: hover and focus classes on the interactive name part; none when static', () => {
+  const FileChip = load('fileChip');
+  for (const props of [{ href: '/f' }, { onClick: () => {} }]) {
+    const cls = classOf(html(h(FileChip, { name: 'a', ...props })).replace(/^<div[^>]*>/, ''));
+    assert.ok(cls.includes('hover:bg-background-accent200'));
+    assert.ok(cls.includes('cursor-pointer'));
+    assert.ok(cls.some((c) => c.startsWith('focus-visible:outline')));
+    assert.ok(cls.includes('min-w-0'));
+  }
+  const st = html(h(FileChip, { name: 'a' }));
+  assert.doesNotMatch(st, /hover:|focus-visible|cursor-pointer/);
+});
+
+test('FileChip: max width on the chip, truncating name, hidden kind box (absent when failed), meta its own item', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a', kind: 'PDF', meta: '2 MB' }));
+  assert.ok(classOf(out).includes('max-w-md'));
+  assert.match(out, /<span aria-hidden="true" class="[^"]*">PDF<\/span>/);
+  assert.match(out, /class="truncate text-body2[^"]*">a</);
+  assert.match(out, /">a<\/span><span class="[^"]*">2 MB</);
+  assert.ok(!html(h(FileChip, { name: 'a', kind: 'PDF', state: 'failed' })).includes('PDF'));
+});
+
+test('FileChip: the remove button is at least 24px (small IconButton)', () => {
+  const FileChip = load('fileChip');
+  const out = html(h(FileChip, { name: 'a', onRemove: () => {} }));
+  assert.match(out, /<button type="button" class="p-1 [^>]*>[\s\S]*lucide-x size-5/);
+});
+
+// Output captured before Menu navigable, MenuItem color, Message actionsVisible and Tag aria-label existed.
+// Without the new props the markup must stay byte for byte the same.
+const before6b = {
+  menu: "<div class=\"\n          bg-background-overlay\n          rounded-container\n          shadow-overlay\n          dark:ring-1 dark:ring-misc-divider\n          overflow-hidden\n          x\n        \" style=\"width:200px\"><div class=\"p-1 flex flex-col gap-0.5\"><i>Item</i></div></div>",
+  menuItem: "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-5 h-5 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-fg-primary\">Copy</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  menuItemSelected: "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Copy</span><span class=\"truncate text-body2 opacity-70 text-primary-contrast\">Two</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  message: "<article class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"flex flex-wrap items-center gap-medium\"><span class=\"min-w-0 break-words text-body1 font-medium text-fg-primary\">A</span></div><div class=\"break-words\">Body</div></div><div class=\"flex flex-shrink-0 items-center gap-small opacity-0 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\"><button>Copy</button></div></article>",
+  tag: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>👍 1</span></div></div>",
+  tagClickable: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-accent-main text-accent-contrast border border-misc-divider   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" role=\"button\" tabindex=\"0\" aria-pressed=\"true\"><div class=\"flex flex-col text-center\"><span>👍 1</span></div></div>",
+};
+
+test('Menu nextIndex: arrows wrap, Home and End, a letter finds the next label, anything else stays', () => {
+  const { nextIndex } = require(path.join(dist, 'internal', 'menu.js'));
+  const labels = ['React', 'Copy', 'Edit', 'Create Task', 'Delete'];
+  const at = (key, current) => nextIndex({ key, current, count: labels.length, labels });
+  assert.equal(at('ArrowDown', 0), 1);
+  assert.equal(at('ArrowDown', 4), 0);
+  assert.equal(at('ArrowUp', 1), 0);
+  assert.equal(at('ArrowUp', 0), 4);
+  // Focus not on an item yet: down goes to the first, up to the last
+  assert.equal(at('ArrowDown', -1), 0);
+  assert.equal(at('ArrowUp', -1), 4);
+  assert.equal(at('Home', 3), 0);
+  assert.equal(at('End', 1), 4);
+  // The next label after the current one that starts with the letter, any case, wrapping
+  assert.equal(at('c', 0), 1);
+  assert.equal(at('C', 1), 3);
+  assert.equal(at('c', 3), 1);
+  assert.equal(at('d', 0), 4);
+  assert.equal(at('e', 2), 2);
+  assert.equal(at('x', 2), 2);
+  for (const key of ['Tab', 'Enter', ' ', 'Shift', 'ArrowLeft']) assert.equal(at(key, 2), 2, key);
+  for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'a']) assert.equal(nextIndex({ key, current: -1, count: 0, labels: [] }), -1, key);
+});
+
+test('Menu renders as before; navigable gives the list role="menu" and the aria-label', () => {
+  const Menu = load('menu');
+  assert.equal(html(h(Menu, { width: 200, className: 'x' }, h('i', null, 'Item'))), before6b.menu);
+  assert.equal(html(h(Menu, { width: 200, className: 'x', 'aria-label': 'Message actions' }, h('i', null, 'Item'))), before6b.menu);
+  const out = html(h(Menu, { width: 200, className: 'x', navigable: true, 'aria-label': 'Message actions' }, h('i', null, 'Item')));
+  assert.equal(out, before6b.menu.replace('<div class="p-1', '<div role="menu" aria-label="Message actions" class="p-1'));
+  const first = fs.readFileSync(path.join(dist, 'components', 'menu.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^'use client';/);
+});
+
+test('Popover renders nothing while closed, with or without returnFocus', () => {
+  const Popover = load('popover');
+  assert.equal(html(h(Popover, { open: false, onClose() {} }, 'x')), '');
+  assert.equal(html(h(Popover, { open: false, onClose() {}, returnFocus: true }, 'x')), '');
+});
+
+test('MenuItem renders as before; color="danger" puts the error text color on the label and the icon', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), size: 'small' })), before6b.menuItem);
+  assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), size: 'small', color: 'default' })), before6b.menuItem);
+  assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), isSelected: true, secondLabel: 'Two' })), before6b.menuItemSelected);
+  const danger = html(h(MenuItem, { label: 'Delete', icon: h(Plus), size: 'small', color: 'danger' }));
+  assert.match(danger, /<span class="w-5 h-5 flex-shrink-0 flex items-center justify-center text-error-text"><svg/);
+  assert.match(danger, /<span class="truncate text-body2 text-error-text">Delete<\/span>/);
+  assert.doesNotMatch(danger, /text-fg-primary/);
+  // A named icon goes through IconSlot with the same color in place of fg-secondary
+  const named = html(h(MenuItem, { label: 'Delete', iconName: 'Trash2', color: 'danger' }));
+  assert.doesNotMatch(named, /text-fg-secondary/);
+  // Selected wins, as it does for every other color
+  assert.equal(
+    html(h(MenuItem, { label: 'Copy', icon: h(Plus), isSelected: true, secondLabel: 'Two', color: 'danger' })),
+    before6b.menuItemSelected,
+  );
+});
+
+// MenuItem as a link and as an option, captured from 2.16.0
+const menuItem216 = {
+  href: "<a class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/docs\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-5 h-5 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-fg-primary\">Docs</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a>",
+  option: "<div id=\"o1\" role=\"option\" tabindex=\"-1\" aria-selected=\"false\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 bg-background-accent200\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-5 h-5 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-fg-primary\">Ada</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+};
+
+test('MenuItem: a link keeps its 2.16 markup (no role); aria-selected wins only on an option', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);
+  const option = { label: 'Ada', icon: h(Plus), size: 'small', role: 'option', id: 'o1', tabIndex: -1, isActive: true };
+  assert.equal(html(h(MenuItem, option)), menuItem216.option);
+  assert.equal(html(h(MenuItem, { ...option, 'aria-selected': true })), menuItem216.option.replace('aria-selected="false"', 'aria-selected="true"'));
+  assert.equal(html(h(MenuItem, { ...option, isSelected: true, 'aria-selected': false })).match(/aria-selected="[a-z]+"/)[0], 'aria-selected="false"');
+  // Ignored on a menu item
+  assert.doesNotMatch(html(h(MenuItem, { label: 'Copy', 'aria-selected': true })), /aria-selected/);
+});
+
+test('Message renders as before; actionsVisible shows the actions without the reveal classes', () => {
+  const Message = load('message');
+  assert.equal(html(h(Message, { name: 'A', actions: h('button', null, 'Copy') }, 'Body')), before6b.message);
+  assert.equal(html(h(Message, { name: 'A', actions: h('button', null, 'Copy'), actionsVisible: false }, 'Body')), before6b.message);
+  const out = html(h(Message, { name: 'A', actions: h('button', null, 'Copy'), actionsVisible: true }, 'Body'));
+  const wrap = out.match(/<div class="([^"]*)"><button>Copy<\/button><\/div>/)[1];
+  assert.equal(wrap, 'flex flex-shrink-0 items-center gap-small transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none');
+});
+
+test('Tag renders as before; aria-label goes on the button when clickable and on the root when static', () => {
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'small', label: '👍 1' })), before6b.tag);
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'small', state: 'selected', label: '👍 1', onClick() {} })), before6b.tagClickable);
+  const pressed = html(h(Tag, { variant: 'contained', size: 'small', state: 'selected', label: '👍 1', onClick() {}, 'aria-label': 'Thumbs up, 1 reaction' }));
+  assert.match(pressed, /^<div [^>]*role="button" [^>]*aria-pressed="true"/);
+  assert.match(pressed, /^<div [^>]*aria-label="Thumbs up, 1 reaction"/);
+  assert.equal(pressed.split('aria-label').length, 2);
+  const still = html(h(Tag, { variant: 'contained', size: 'small', label: '👍 1', 'aria-label': 'Thumbs up, 1 reaction' }));
+  // A static tag with a name is an image, so the name is valid
+  assert.match(still, /^<div [^>]*aria-label="Thumbs up, 1 reaction" role="img"/);
+  assert.equal(still.split('role=').length, 2);
+});
+
+test('UserImage: a picture is named by its alt, an initial keeps its 2.16 markup, an icon is named', () => {
+  assert.match(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /<img src="https:\/\/example.com\/a.png" alt="Alice Brown"/);
+  assert.doesNotMatch(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), /role="img"/);
+  assert.doesNotMatch(html(h(UserImage, { userHandle: 'Alice Brown' })), /role=|aria-label/);
+  assert.match(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus })), /^<div role="img" aria-label="Acme Agent" /);
+});
+
+test('Menu role and id land on the list element with the label; an explicit role wins over navigable', () => {
+  const Menu = load('menu');
+  const list = (props) => html(h(Menu, { width: 200, className: 'x', ...props }, h('i', null, 'Item')));
+  const at = (attrs) => before6b.menu.replace('<div class="p-1', `<div ${attrs} class="p-1`);
+  assert.equal(list({}), before6b.menu);
+  assert.equal(list({ role: 'listbox', id: 'mentions', 'aria-label': 'People' }), at('id="mentions" role="listbox" aria-label="People"'));
+  assert.equal(list({ id: 'mentions' }), at('id="mentions"'));
+  assert.equal(list({ id: 'mentions', 'aria-label': 'People' }), at('id="mentions"'));
+  assert.equal(list({ role: 'listbox', navigable: true, 'aria-label': 'People' }), at('role="listbox" aria-label="People"'));
+  // A listbox without navigable is markup only: the same as with any other role, no tabindex, nothing focusable added
+  assert.equal(list({ role: 'listbox', 'aria-label': 'People' }), list({ role: 'group', 'aria-label': 'People' }).replace('role="group"', 'role="listbox"'));
+  assert.doesNotMatch(list({ role: 'listbox' }), /tabindex|aria-activedescendant/);
+});
+
+// Output captured before Tag toggle, UserImage decorative, Composer focus events, Paragraph id and the IconButton ref.
+// Without the new props the markup must stay byte for byte the same.
+const before7b = {
+  tag: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-body2 px-2 py-1 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  tagClickable: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-body2 px-2 py-1 bg-background-accent300 text-fg-primary border border-misc-divider hover:bg-background-accent200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\"><div class=\"flex flex-col text-center\"><span>Filter</span></div></div>",
+  tagSelected: "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-accent-main   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary active:scale-[0.97]\" aria-label=\"Filter on\" role=\"button\" tabindex=\"0\" aria-pressed=\"true\"><div class=\"flex flex-col text-center\"><span>Filter</span></div></div>",
+  userImageInitial: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><span class=\"text-body1 text-fg-primary\">A</span></div>",
+  userImagePicture: "<div style=\"--light-bg:hsl(225, 80%, 80%);--dark-bg:hsl(225, 80%, 30%)\" class=\"flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary\"><img src=\"https://example.com/a.png\" alt=\"Alice Brown\" class=\"w-full h-full object-cover rounded-full\"/></div>",
+  userImageIcon: "<div role=\"img\" aria-label=\"Acme Agent\" class=\"flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></div>",
+  paragraph: "<p class=\"text-body1 text-fg-primary max-w-measure-body  \">Text</p>",
+  paragraphFull: "<p class=\"text-caption text-fg-secondary  font-mono x\">Text</p>",
+  iconButton: "<button type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></button>",
+  iconButtonLoading: "<button id=\"b\" data-x=\"1\" type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-wait transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" disabled=\"\" aria-label=\"Loading\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div></button>",
+  iconButtonLink: "<a class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\" href=\"/new\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
+  iconButtonExternal: "<a href=\"https://example.com\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
+  iconButtonLinkDisabled: "<a role=\"link\" aria-disabled=\"true\" class=\"p-1 rounded-control leading-none relative bg-actionBackground-disabled text-fg-disabled  cursor-not-allowed transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
+  composer: "<div class=\"flex flex-col gap-small w-full p-2 border rounded-control transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none bg-background-default border-fg-disabled hover:border-fg-secondary cursor-text\"><textarea id=\"c\" rows=\"1\" class=\"block w-full px-1 bg-transparent outline-none resize-none [&amp;::-webkit-scrollbar]:hidden text-body1 leading-[22px] placeholder:text-fg-disabled text-fg-primary\" aria-label=\"Message\" autoComplete=\"off\">Hi</textarea><div class=\"flex flex-wrap items-center gap-medium justify-between \"><div class=\"flex flex-wrap items-center gap-small \"><b>T</b></div><button type=\"button\" class=\"p-1 rounded-control leading-none relative bg-accent-main text-accent-contrast enabled:hover:bg-accent-dark/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Send\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up size-5\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"></path><path d=\"M12 19V5\"></path></svg></button></div></div>",
+};
+
+const ib7b = { color: 'tertiary', state: 'enabled', size: 'small', icon: Plus, ariaLabel: 'Add' };
+
+test('Tag, UserImage, Paragraph, IconButton and Composer render as before without the new props', () => {
+  const Paragraph = load('paragraph');
+  const Composer = load('composer');
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'medium', label: 'New' })), before7b.tag);
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'medium', label: 'Filter', onClick() {} })), before7b.tagClickable);
+  assert.equal(html(h(Tag, { variant: 'textOnly', size: 'small', state: 'selected', label: 'Filter', onClick() {}, 'aria-label': 'Filter on' })), before7b.tagSelected);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown' })), before7b.userImageInitial);
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png' })), before7b.userImagePicture);
+  assert.equal(html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus })), before7b.userImageIcon);
+  assert.equal(html(h(Paragraph, null, 'Text')), before7b.paragraph);
+  assert.equal(html(h(Paragraph, { tone: 'secondary', size: 'caption', measure: 'none', mono: true, className: 'x' }, 'Text')), before7b.paragraphFull);
+  assert.equal(html(h(IconButton, ib7b)), before7b.iconButton);
+  assert.equal(html(h(IconButton, { ...ib7b, loading: true, id: 'b', 'data-x': 1 })), before7b.iconButtonLoading);
+  assert.equal(html(h(IconButton, { ...ib7b, href: '/new' })), before7b.iconButtonLink);
+  assert.equal(html(h(IconButton, { ...ib7b, href: 'https://example.com', openInNewTab: true })), before7b.iconButtonExternal);
+  assert.equal(html(h(IconButton, { ...ib7b, href: '/new', state: 'disabled' })), before7b.iconButtonLinkDisabled);
+  const composerProps = { id: 'c', value: 'Hi', onChange() {}, onSubmit() {}, 'aria-label': 'Message', tools: h('b', null, 'T') };
+  assert.equal(html(h(Composer, composerProps)), before7b.composer);
+  // Handlers add nothing to the markup
+  assert.equal(html(h(Composer, { ...composerProps, onFocus() {}, onBlur() {}, onSelect() {} })), before7b.composer);
+});
+
+test('Tag toggle={false}: a clickable Tag is a plain button, without aria-pressed', () => {
+  const props = { variant: 'contained', size: 'medium', label: 'Filter', onClick() {} };
+  assert.equal(html(h(Tag, { ...props, toggle: true })), before7b.tagClickable);
+  assert.equal(html(h(Tag, { ...props, toggle: false })), before7b.tagClickable.replace(' aria-pressed="false"', ''));
+  // The selected look stays; only the toggle semantics go
+  const selected = { variant: 'textOnly', size: 'small', state: 'selected', label: 'Filter', onClick() {}, 'aria-label': 'Filter on' };
+  assert.equal(html(h(Tag, { ...selected, toggle: false })), before7b.tagSelected.replace(' aria-pressed="true"', ''));
+  // No effect without onClick
+  assert.equal(html(h(Tag, { variant: 'contained', size: 'medium', label: 'New', toggle: false })), before7b.tag);
+});
+
+test('UserImage decorative is hidden from assistive tech in all three forms', () => {
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', decorative: true })), before7b.userImageInitial.replace('<div ', '<div aria-hidden="true" '));
+  assert.equal(
+    html(h(UserImage, { userHandle: 'Alice Brown', userImgUrl: 'https://example.com/a.png', decorative: true })),
+    before7b.userImagePicture.replace('<div ', '<div aria-hidden="true" ').replace('alt="Alice Brown"', 'alt=""'),
+  );
+  assert.equal(
+    html(h(UserImage, { userHandle: 'Acme Agent', icon: Plus, decorative: true })),
+    before7b.userImageIcon.replace('<div role="img" aria-label="Acme Agent" ', '<div aria-hidden="true" '),
+  );
+  assert.equal(html(h(UserImage, { userHandle: 'Alice Brown', decorative: false })), before7b.userImageInitial);
+});
+
+test('Paragraph id lands on the <p>', () => {
+  const Paragraph = load('paragraph');
+  assert.equal(html(h(Paragraph, { id: 'reason' }, 'Text')), before7b.paragraph.replace('<p ', '<p id="reason" '));
+});
+
+test('IconButton forwards a ref (a forwardRef component) and still renders as before', () => {
+  assert.equal(IconButton.$$typeof, Symbol.for('react.forward_ref'));
+  const ref = React.createRef();
+  assert.equal(html(h(IconButton, { ...ib7b, ref })), before7b.iconButton);
+  assert.equal(html(h(IconButton, { ...ib7b, href: '/new', ref })), before7b.iconButtonLink);
+});
+
+// Output captured before Button and SourceCard forwarded a ref. Without a ref the markup must stay byte for byte the same.
+const before9 = {
+  button: "<button id=\"b\" data-x=\"1\" aria-label=\"Save draft\" type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
+  buttonLoading: "<button type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-wait\n    \n    \n    \n  \" disabled=\"\" aria-busy=\"true\"><div class=\"flex items-center gap-1\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
+  buttonLink: "<a class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" href=\"/new\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
+  buttonExternal: "<a href=\"https://example.com\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" target=\"_blank\" rel=\"noopener noreferrer\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
+  buttonLinkDisabled: "<a role=\"link\" aria-disabled=\"true\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    \n    \n    cursor-not-allowed text-fg-disabled bg-actionBackground-disabled\n    \n  \"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
+  sourceLink: "<a class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left cursor-pointer hover:bg-background-accent200 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" aria-label=\"T, M, Open\" href=\"/x\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span><span class=\"truncate text-caption text-fg-secondary\">M</span></span><span class=\"shrink-0 text-body2 text-info-text\">Open</span></a>",
+  sourceExternal: "<a href=\"https://example.com\" class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left cursor-pointer hover:bg-background-accent200 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" aria-label=\"T\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span></span></a>",
+  sourceButton: "<button type=\"button\" class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left cursor-pointer hover:bg-background-accent200 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" aria-label=\"T\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span></span></button>",
+  sourceStatic: "<div class=\"flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left\"><span class=\"flex min-w-0 flex-1 flex-col\"><span class=\"truncate text-body1 text-fg-primary\">T</span><span class=\"truncate text-caption text-fg-secondary\">M</span></span></div>",
+};
+
+test('Button and SourceCard forward a ref (forwardRef components) and render as before', () => {
+  const SourceCard = load('sourceCard');
+  assert.equal(Button.$$typeof, Symbol.for('react.forward_ref'));
+  assert.equal(SourceCard.$$typeof, Symbol.for('react.forward_ref'));
+  const b = { size: 'medium', type: 'primary', state: 'enabled', label: 'Save' };
+  for (const ref of [undefined, React.createRef()]) {
+    assert.equal(html(h(Button, { ...b, id: 'b', 'data-x': 1, 'aria-label': 'Save draft', ref })), before9.button);
+    assert.equal(html(h(Button, { ...b, loading: true, ref })), before9.buttonLoading);
+    assert.equal(html(h(Button, { ...b, href: '/new', ref })), before9.buttonLink);
+    assert.equal(html(h(Button, { ...b, href: 'https://example.com', openInNewTab: true, ref })), before9.buttonExternal);
+    assert.equal(html(h(Button, { ...b, href: '/new', state: 'disabled', ref })), before9.buttonLinkDisabled);
+    assert.equal(html(h(SourceCard, { title: 'T', meta: 'M', action: 'Open', href: '/x', ref })), before9.sourceLink);
+    assert.equal(html(h(SourceCard, { title: 'T', href: 'https://example.com', ref })), before9.sourceExternal);
+    assert.equal(html(h(SourceCard, { title: 'T', onClick() {}, ref })), before9.sourceButton);
+    assert.equal(html(h(SourceCard, { title: 'T', meta: 'M', ref })), before9.sourceStatic);
+  }
 });

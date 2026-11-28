@@ -8,6 +8,7 @@ import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
 
 
 interface MenuItemProps {
+  /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. */
   href?: string;
   iconName?: string;
   icon?: React.ReactNode; // Custom left icon (e.g. a brand logo); wins over iconName
@@ -32,8 +33,15 @@ interface MenuItemProps {
   id?: string;
   /** Keyboard highlight used by Select's listbox */
   isActive?: boolean;
+  /**
+   * Only with `role="option"`: wins over the `aria-selected` computed from `isSelected`. In a suggestion
+   * list (mentions, commands) pass `aria-selected={isActive}` so it follows the highlighted row.
+   */
+  'aria-selected'?: boolean;
   /** Select keeps focus on its trigger and passes -1 */
   tabIndex?: number;
+  /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
+  color?: 'default' | 'danger';
 }
 
 export default function MenuItem({
@@ -54,7 +62,9 @@ export default function MenuItem({
   role = 'menuitem',
   id,
   isActive = false,
+  'aria-selected': ariaSelected,
   tabIndex = 0,
+  color = 'default',
 }: MenuItemProps) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
@@ -63,6 +73,7 @@ export default function MenuItem({
   // One step smaller than the row so a tag never makes its row taller
   const tagSize = { tiny: 'tiny', small: 'tiny', medium: 'small' }[size] as 'tiny' | 'small';
   const paddingClass = size === 'tiny' ? 'p-1' : 'p-2';
+  const danger = color === 'danger' && !isSelected;
 
   const content = (
     <div
@@ -70,7 +81,7 @@ export default function MenuItem({
       role={href ? undefined : role}
       // A link wrapper is already focusable; otherwise the row itself takes focus
       tabIndex={href ? undefined : tabIndex}
-      aria-selected={role === 'option' ? !!isSelected : undefined}
+      aria-selected={role === 'option' ? ariaSelected ?? !!isSelected : undefined}
       className={`
         flex items-center ${paddingClass} rounded-control cursor-pointer justify-between text-left ${stateTransition} ${pressFeedbackAny} ${focusRing}
         ${isSelected
@@ -92,15 +103,15 @@ export default function MenuItem({
         {userImgUrl ? (
           <UserImage userHandle={userHandle || ''} userImgUrl={userImgUrl} />
         ) : icon ? (
-          <span className={`${iconSize} flex-shrink-0 flex items-center justify-center`}>{icon}</span>
+          <span className={`${iconSize} flex-shrink-0 flex items-center justify-center${danger ? ' text-error-text' : ''}`}>{icon}</span>
         ) : (
           <IconSlot
             icon={iconName}
-            className={`${iconSize} flex-shrink-0 ${isSelected ? 'text-primary-contrast' : 'text-fg-secondary'}`}
+            className={`${iconSize} flex-shrink-0 ${isSelected ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}
           />
         )}
         <div className="flex flex-col min-w-0">
-          <span className={`truncate ${labelClass} ${isSelected ? 'text-primary-contrast' : 'text-fg-primary'}`}>
+          <span className={`truncate ${labelClass} ${isSelected ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-primary'}`}>
             {label}
           </span>
           {secondLabel && (

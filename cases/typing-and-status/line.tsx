@@ -1,0 +1,65 @@
+'use client';
+import { useState } from 'react';
+import Message from '../../components/message';
+import UserImage from '../../components/userImage';
+import TimeStamp from '../../components/timeStamp';
+import Heading from '../../components/heading';
+import Paragraph from '../../components/paragraph';
+import Composer from '../../components/composer';
+import { Center, Stack } from '../../components/layout';
+
+// A real app reads this from the session.
+const me = 'Dana Lee';
+
+type Row = { id: string; from: string; at: Date; text: string };
+
+const firstThread: Row[] = [
+  { id: 'm1', from: 'Omar Reyes', at: new Date('2025-01-15T11:38:00Z'), text: 'Is the launch email going out today?' },
+  { id: 'm2', from: me, at: new Date('2025-01-15T11:40:00Z'), text: 'Ben has the final copy. Ben, can you confirm?' },
+];
+
+export default function TypingAndStatusLine() {
+  const [thread, setThread] = useState(firstThread);
+  const [text, setText] = useState('');
+
+  function send() {
+    // A real app sends the message to the server here and shows it at once.
+    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim() }]);
+    setText('');
+  }
+
+  return (
+    <Center width="page">
+      <Stack gap="large">
+        <Heading level={1} size="h5">Launch plan</Heading>
+        {/* A real app gives the list that holds the rows role="log". */}
+        <Stack gap="small">
+          {thread.map((m) => (
+            <Message
+              key={m.id}
+              aria-label={m.from}
+              avatar={<UserImage userHandle={m.from} decorative />}
+              name={m.from}
+              meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
+            >
+              <Paragraph measure="none">{m.text}</Paragraph>
+            </Message>
+          ))}
+        </Stack>
+        <Stack gap="small">
+          {/* One person typing. Two: 'Ben and Omar are typing…'. Three or more: 'Ben and 2 others are typing…'.
+              A real app removes the line a few seconds after the last keystroke. It is not a live region. */}
+          <Paragraph size="caption" tone="secondary" measure="none">Ben is typing…</Paragraph>
+          <Composer
+            id="typing-and-status-message"
+            aria-label="Message"
+            placeholder="Message the team"
+            value={text}
+            onChange={setText}
+            onSubmit={send}
+          />
+        </Stack>
+      </Stack>
+    </Center>
+  );
+}

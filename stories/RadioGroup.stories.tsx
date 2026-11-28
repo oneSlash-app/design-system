@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import RadioGroup from "../components/radioGroup";
 
@@ -78,5 +78,47 @@ export const Labelled: Story = {
     ],
     selectedValue: "work",
     direction: "vertical",
+  },
+};
+
+// Each option is a bordered card that is the radio's label. The selected card has the accent border.
+export const Cards: Story = {
+  render: (args) => <RadioGroupWrapper {...args} />,
+  args: {
+    "aria-label": "Plan",
+    variant: "card",
+    options: [
+      { label: "Starter", secondLabel: "For one person", value: "starter" },
+      { label: "Team", secondLabel: "Shared workspace and agents", value: "team", badge: "Recommended" },
+      { label: "Enterprise", secondLabel: "Talk to us", value: "enterprise", disabled: true },
+    ],
+    selectedValue: "team",
+  },
+};
+
+// Keyboard focus on the selected card (where Tab lands): a ring just outside the card, and the accent border stays. The radio mark keeps its outline.
+export const CardFocused: Story = {
+  render: (args) => {
+    const Focused = () => {
+      const ref = useRef<HTMLDivElement>(null);
+      useEffect(() => {
+        ref.current?.querySelector<HTMLInputElement>('input[value="team"]')?.focus();
+      }, []);
+      return (
+        <div ref={ref}>
+          <RadioGroupWrapper {...args} />
+        </div>
+      );
+    };
+    return <Focused />;
+  },
+  args: {
+    "aria-label": "Plan",
+    variant: "card",
+    options: [
+      { label: "Starter", secondLabel: "For one person", value: "starter" },
+      { label: "Team", secondLabel: "Shared workspace and agents", value: "team", badge: "Recommended" },
+    ],
+    selectedValue: "team",
   },
 };

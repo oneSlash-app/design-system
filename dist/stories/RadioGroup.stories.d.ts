@@ -7,3 +7,5 @@ export declare const Vertical: Story;
 export declare const Horizontal: Story;
 export declare const PaymentOptions: Story;
 export declare const Labelled: Story;
+export declare const Cards: Story;
+export declare const CardFocused: Story;

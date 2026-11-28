@@ -15,6 +15,14 @@ interface TagProps {
     onClick?: React.MouseEventHandler<HTMLDivElement>;
     /** Only applies to a clickable tag: dims it, drops it from the tab order and ignores clicks */
     disabled?: boolean;
+    /** The tag's name, when the label alone does not say it (a reaction: 'Thumbs up, 3 reactions'). On the button when clickable; a static tag with a name gets `role="img"`. */
+    'aria-label'?: string;
+    /**
+     * A clickable tag is a toggle by default and reports `aria-pressed`: right for a filter or a reaction.
+     * `false` makes it a plain button with no `aria-pressed`, for an action such as a conversation starter.
+     * `state="selected"` still gives the selected look then, but it is only a look. No effect without `onClick`.
+     */
+    toggle?: boolean;
 }
-export default function Tag({ variant, size, state, color, label, secondLabel, iconName, icon, onClick, disabled, }: TagProps): JSX.Element;
+export default function Tag({ variant, size, state, color, label, secondLabel, iconName, icon, onClick, disabled, 'aria-label': ariaLabel, toggle, }: TagProps): React.JSX.Element;
 export {};

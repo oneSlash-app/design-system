@@ -24,6 +24,6 @@ interface IconButtonProps extends React.AriaAttributes {
     /** With `href` to a path: replace the current history entry instead of adding one */
     replace?: boolean;
 }
-export default function IconButton({ color, state, size, iconName, icon, onClick, loading, // Default to false
-ariaLabel, href, openInNewTab, replace, ...rest }: IconButtonProps): React.JSX.Element;
-export {};
+/** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
+declare const IconButton: React.ForwardRefExoticComponent<IconButtonProps & React.RefAttributes<HTMLButtonElement | HTMLAnchorElement>>;
+export default IconButton;

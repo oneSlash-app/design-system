@@ -11,6 +11,7 @@ var __assign = (this && this.__assign) || function () {
     return __assign.apply(this, arguments);
 };
 import React from 'react';
+import IconSlot from './iconSlot';
 function getColorSeed(userHandle) {
     var words = userHandle.trim().split(/\s+/);
     var letters = words.map(function (word) { return word.charAt(0).toLowerCase(); });
@@ -33,7 +34,13 @@ function getHash(str) {
     return hash;
 }
 export default function UserImage(_a) {
-    var userHandle = _a.userHandle, userImgUrl = _a.userImgUrl, _b = _a.grayscale, grayscale = _b === void 0 ? false : _b, size = _a.size, referrerPolicy = _a.referrerPolicy;
+    var userHandle = _a.userHandle, userImgUrl = _a.userImgUrl, _b = _a.grayscale, grayscale = _b === void 0 ? false : _b, size = _a.size, referrerPolicy = _a.referrerPolicy, icon = _a.icon, _c = _a.decorative, decorative = _c === void 0 ? false : _c;
+    if (icon) {
+        var diameter = size !== null && size !== void 0 ? size : 24;
+        return (<div role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : userHandle} aria-hidden={decorative || undefined} style={size !== undefined ? { width: size, height: size } : undefined} className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-secondary-main text-secondary-contrast">
+        <IconSlot icon={icon} size={Math.round(diameter / 2)}/>
+      </div>);
+    }
     var displayInitial = userHandle.charAt(0).toUpperCase() || 'A';
     var seed = getColorSeed(userHandle);
     var hue = Math.abs(getHash(seed)) % 360;
@@ -47,8 +54,8 @@ export default function UserImage(_a) {
     return (
     // Per-user hue computed in JS, not a theme token, so the dark: variant stays here (one of the two documented
     // `dark:` exemptions, see the overlay rings in Menu/Popover/Modal). The dark: variant follows whatever dark variant the app's preset/@theme defines (class-only or OS-aware).
-    <div style={__assign({ '--light-bg': lightBg, '--dark-bg': darkBg }, (size !== undefined && { width: size, height: size, fontSize: (size * 2) / 3 }))} className="flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary">
-      {userImgUrl ? (<img src={userImgUrl} alt={userHandle} referrerPolicy={referrerPolicy} className="w-full h-full object-cover rounded-full"/>) : (<span className={"".concat(size === undefined ? 'text-body1' : 'leading-none', " text-fg-primary")}>
+    <div aria-hidden={decorative || undefined} style={__assign({ '--light-bg': lightBg, '--dark-bg': darkBg }, (size !== undefined && { width: size, height: size, fontSize: (size * 2) / 3 }))} className="flex items-center justify-center w-6 h-6 rounded-full overflow-hidden bg-[var(--light-bg)] dark:bg-[var(--dark-bg)] text-fg-primary">
+      {userImgUrl ? (<img src={userImgUrl} alt={decorative ? '' : userHandle} referrerPolicy={referrerPolicy} className="w-full h-full object-cover rounded-full"/>) : (<span className={"".concat(size === undefined ? 'text-body1' : 'leading-none', " text-fg-primary")}>
           {displayInitial}
         </span>)}
     </div>);

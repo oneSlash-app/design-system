@@ -9,3 +9,5 @@ export declare const WithImage: Story;
 export declare const DifferentUsers: Story;
 export declare const MixedWithImages: Story;
 export declare const Sizes: Story;
+export declare const Icon: Story;
+export declare const IconOnPanel: Story;

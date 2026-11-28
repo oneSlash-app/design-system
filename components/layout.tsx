@@ -28,9 +28,22 @@ export function Stack({ children, gap = 'large', align = 'stretch', className = 
   return <div className={`flex flex-col ${align === 'start' ? 'items-start' : ''} ${gaps[gap]} ${className}`}>{children}</div>;
 }
 
+interface ClusterProps extends LayoutProps {
+  /** `between` pushes the first and last child to the ends; `end` packs the row to the right. */
+  justify?: 'start' | 'between' | 'end';
+  /** `start` lines the children up along the top edge; `center` along the middle. */
+  align?: 'center' | 'start';
+}
+
+const clusterJustify = { start: '', between: ' justify-between', end: ' justify-end' };
+
 // Things that sit in a row and wrap, a spacing token apart.
-export function Cluster({ children, gap = 'medium', className = '' }: LayoutProps) {
-  return <div className={`flex flex-wrap items-center ${gaps[gap]} ${className}`}>{children}</div>;
+export function Cluster({ children, gap = 'medium', justify = 'start', align = 'center', className = '' }: ClusterProps) {
+  return (
+    <div className={`flex flex-wrap ${align === 'start' ? 'items-start' : 'items-center'} ${gaps[gap]}${clusterJustify[justify]} ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 interface GridProps extends LayoutProps {
