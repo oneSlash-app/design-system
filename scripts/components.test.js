@@ -2465,6 +2465,12 @@ test('SiteHeader with an empty sectionLinks renders as without it', async () => 
   );
 });
 
+test('SiteHeader with no links and only sectionLinks: the bar is the 2.21.0 bar plus the md:hidden Menu', async () => {
+  const out = await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: [], nav: storyTabs(), phoneAction: storyPhoneAction(), sectionLinks: componentsSection }));
+  assert.match(out, /<div class="shrink-0 md:hidden"><button [^>]*aria-label="Menu"/);
+  assert.equal(out.replace(/<div class="shrink-0 md:hidden">.*?<\/button><\/div>/, ''), siteHeader221.sections);
+});
+
 test('SiteHeader with only sectionLinks has a Menu IconButton below md', async () => {
   const sectionLinks = {
     title: 'Components',
