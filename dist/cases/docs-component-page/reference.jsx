@@ -45,7 +45,7 @@ export default function DocsComponentPageReference() {
       <Stack gap="giant">
         <Stack gap="large">
           <Breadcrumb items={trail}/>
-          <PageHeader level={1} eyebrow="Components" title="Tag" lede="A short label that says what state something is in, such as Paid or Draft."/>
+          <PageHeader level={1} title="Tag" lede="A short label that says what state something is in, such as Paid or Draft."/>
         </Stack>
         <PageSection gap="xlarge">
           <SectionIntro id="docs-component-page-example" name="Example"/>

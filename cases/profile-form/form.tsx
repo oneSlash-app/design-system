@@ -137,7 +137,7 @@ export default function ProfileForm() {
 
         <SettingsSection title="Picture" description="Shown beside your name in Acme.">
           {/* The error shows under the picture and its Buttons, and is read with the zone. */}
-          <FormField id="profile-form-picture" label="Picture" error={pictureError}>
+          <FormField id="profile-form-picture" label="New picture" error={pictureError}>
             {(f) => (
               <Cluster gap="small">
                 <DropZone

@@ -3422,6 +3422,19 @@ test('ItemList marks a selected link row aria-current page and a selected button
   assert.match(buttons, /id="inbox-invoice" role="button" tabindex="0" aria-current="true"/);
 });
 
+test('ItemList renders on the server without a console.error', async () => {
+  const ItemList = load('itemList');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'screens', onSelect: () => {}, 'aria-label': 'Messages' }));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
 test('MenuItem puts an explicit tabIndex on its link and adds nothing when none is given', () => {
   const MenuItem = load('menuItem');
   assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);

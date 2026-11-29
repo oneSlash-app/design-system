@@ -125,7 +125,7 @@ export default function ProfileForm() {
 
         <SettingsSection title="Picture" description="Shown beside your name in Acme.">
           {/* The error shows under the picture and its Buttons, and is read with the zone. */}
-          <FormField id="profile-form-picture" label="Picture" error={pictureError}>
+          <FormField id="profile-form-picture" label="New picture" error={pictureError}>
             {function (f) { return (<Cluster gap="small">
                 <DropZone id={f.id} size="compact" label="Drop a picture here" buttonLabel="Change Picture" hint={"JPG, PNG or WebP, up to ".concat(formatBytes(maxPictureBytes))} accept={['image/jpeg', 'image/png', 'image/webp']} maxBytes={maxPictureBytes} loading={savingPicture === 'change'} disabled={savingPicture === 'remove'} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} status={pictureError || undefined} onFiles={function () { return savePicture(chosenPicture, 'change'); }} onReject={function (rejections) { return setPictureError(sayRejected(rejections)); }}>
                   <UserImage userHandle={savedName} userImgUrl={picture} size={64}/>

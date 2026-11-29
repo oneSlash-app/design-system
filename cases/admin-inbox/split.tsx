@@ -55,6 +55,7 @@ export default function AdminInboxSplit() {
       selectedId={message.id}
       onSelect={(id, how) => {
         // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
+        // With `href` rows, the link pushes; call only `replace` here.
         if (how === 'keyboard') router.replace(`/admin/messages/${id}`);
         else router.push(`/admin/messages/${id}`);
         setShowDetail(true);

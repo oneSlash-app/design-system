@@ -58,7 +58,6 @@ export default function DocsComponentPageReference() {
           <Breadcrumb items={trail} />
           <PageHeader
             level={1}
-            eyebrow="Components"
             title="Tag"
             lede="A short label that says what state something is in, such as Paid or Draft."
           />

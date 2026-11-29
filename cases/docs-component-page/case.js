@@ -14,8 +14,8 @@ module.exports = {
     },
   ],
   do: [
-    "Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with an `eyebrow` for its group and a `lede` of one sentence that says what it is for.",
-    "Put a `Breadcrumb` above the title, as the case 'Breadcrumb' says.",
+    "Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with a `lede` of one sentence that says what it is for.",
+    "Put a `Breadcrumb` above the title, as the case 'Breadcrumb' says. It names the part's group, so leave out the `eyebrow`.",
     'Show the part live first, in a `Surface` with `align="center"`, so a person sees it before reading about it.',
     "Put the code of that same example in a `CodeBlock` with a `label` such as 'Tag example', so the Copy Button and the scroll region have a name.",
     "Switch between the example and its code with `TabsContainer`, `Tab` and `TabPanel`: give each `Tab` an `id` and `controls`, and keep both panels in the page.",
