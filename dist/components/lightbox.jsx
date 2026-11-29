@@ -172,18 +172,26 @@ export function LightboxThumbnail(_a) {
             if (live)
                 setFailedSrc(src);
         };
+        var probe = null;
         img.addEventListener('error', fail);
         // An image that failed before this listener existed (server-rendered HTML) is complete with no pixels. decode()
         // rejects for it; a loaded image resolves, and one still loading is not complete and waits for the error event.
         if (img.complete) {
             img.decode().catch(function () {
-                if (img.naturalWidth === 0)
-                    fail();
+                if (!live || img.naturalWidth !== 0)
+                    return;
+                // A good image with no natural size (an SVG with only a viewBox) loads again; a broken one fails again.
+                // The probe is never put in the page.
+                probe = document.createElement('img');
+                probe.onerror = fail;
+                probe.src = src;
             });
         }
         return function () {
             live = false;
             img.removeEventListener('error', fail);
+            if (probe)
+                probe.onerror = null;
         };
     }, [image.src, broken]);
     return (<button ref={ref} type="button" aria-label={"Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ".concat(focusRing)}>

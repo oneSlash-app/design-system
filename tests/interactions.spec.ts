@@ -3082,6 +3082,27 @@ test.describe('Lightbox', () => {
     expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([]);
   });
 
+  test('a good thumbnail never shows the tile, even where decode() rejects and the image has no natural size', async ({ page }) => {
+    // Act as an engine that reports a size-less SVG as 0 wide and rejects decode() for it
+    await page.addInitScript(() => {
+      HTMLImageElement.prototype.decode = () => Promise.reject(new Error('decode'));
+      Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { get: () => 0 });
+    });
+    await page.goto('/iframe.html?id=components-lightbox--thumbnail-hydrate-good-probe&viewMode=story');
+    const thumb = page.getByRole('button', { name: /^Open image: A green hillside/ });
+    await expect(thumb.locator('img')).toBeVisible();
+    // The probe load settles well within this
+    await page.waitForTimeout(500);
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toHaveCount(0);
+    await expect(thumb.locator('img')).toBeVisible();
+    // A broken one under the same engine still shows the tile
+    await page.goto('/iframe.html?id=components-lightbox--thumbnail-hydrate-probe&viewMode=story');
+    const broken = page.getByRole('button', { name: 'Open image: The launch checklist pinned to a board' });
+    await expect(broken.getByText('Image not loaded', { exact: true })).toBeVisible();
+    // The probe image is never put in the page
+    expect(await page.locator('img').count()).toBe(0);
+  });
+
   test('at 375px the viewer is the viewport less 16px and nothing scrolls sideways', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

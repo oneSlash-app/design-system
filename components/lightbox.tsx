@@ -225,17 +225,24 @@ export function LightboxThumbnail({ image, onOpen }: { image: LightboxImage; onO
     const fail = () => {
       if (live) setFailedSrc(src);
     };
+    let probe: HTMLImageElement | null = null;
     img.addEventListener('error', fail);
     // An image that failed before this listener existed (server-rendered HTML) is complete with no pixels. decode()
     // rejects for it; a loaded image resolves, and one still loading is not complete and waits for the error event.
     if (img.complete) {
       img.decode().catch(() => {
-        if (img.naturalWidth === 0) fail();
+        if (!live || img.naturalWidth !== 0) return;
+        // A good image with no natural size (an SVG with only a viewBox) loads again; a broken one fails again.
+        // The probe is never put in the page.
+        probe = document.createElement('img');
+        probe.onerror = fail;
+        probe.src = src;
       });
     }
     return () => {
       live = false;
       img.removeEventListener('error', fail);
+      if (probe) probe.onerror = null;
     };
   }, [image.src, broken]);
 

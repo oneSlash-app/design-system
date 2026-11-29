@@ -8,3 +8,4 @@ export declare const One: Story;
 export declare const Broken: Story;
 export declare const BrokenThumbnail: Story;
 export declare const ThumbnailHydrateProbe: Story;
+export declare const ThumbnailHydrateGoodProbe: Story;

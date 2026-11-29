@@ -74,22 +74,23 @@ export const BrokenThumbnail: Story = {
   render: () => <GalleryDemo images={brokenFirst} />,
 };
 
-// Test-only: the thumbnail's server markup is put on the page, its image fails, and only then does React hydrate it.
-function HydrateProbe() {
+// Test-only: the thumbnail's server markup is put on the page, its image fails (or, with a good image, loads), and
+// only then does React hydrate it.
+function HydrateProbe({ image = brokenFirst[0], after = "error" }: { image?: LightboxImage; after?: "error" | "load" }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const thumb = <LightboxThumbnail image={brokenFirst[0]} onOpen={() => {}} />;
+    const thumb = <LightboxThumbnail image={image} onOpen={() => {}} />;
     el.innerHTML = renderToString(thumb);
     const img = el.querySelector("img");
     let root: ReturnType<typeof hydrateRoot> | null = null;
     const hydrate = () => {
       root = hydrateRoot(el, thumb);
     };
-    img?.addEventListener("error", hydrate, { once: true });
+    img?.addEventListener(after, hydrate, { once: true });
     return () => {
-      img?.removeEventListener("error", hydrate);
+      img?.removeEventListener(after, hydrate);
       const r = root;
       if (r) setTimeout(() => r.unmount());
     };
@@ -100,4 +101,10 @@ function HydrateProbe() {
 export const ThumbnailHydrateProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <HydrateProbe />,
+};
+
+// Test-only: a good thumbnail that has loaded before React hydrates it.
+export const ThumbnailHydrateGoodProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <HydrateProbe image={images[0]} after="load" />,
 };

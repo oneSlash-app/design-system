@@ -46,23 +46,25 @@ export var BrokenThumbnail = {
     tags: ["shell"],
     render: function () { return <GalleryDemo images={brokenFirst}/>; },
 };
-// Test-only: the thumbnail's server markup is put on the page, its image fails, and only then does React hydrate it.
-function HydrateProbe() {
+// Test-only: the thumbnail's server markup is put on the page, its image fails (or, with a good image, loads), and
+// only then does React hydrate it.
+function HydrateProbe(_a) {
+    var _b = _a.image, image = _b === void 0 ? brokenFirst[0] : _b, _c = _a.after, after = _c === void 0 ? "error" : _c;
     var ref = useRef(null);
     useEffect(function () {
         var el = ref.current;
         if (!el)
             return;
-        var thumb = <LightboxThumbnail image={brokenFirst[0]} onOpen={function () { }}/>;
+        var thumb = <LightboxThumbnail image={image} onOpen={function () { }}/>;
         el.innerHTML = renderToString(thumb);
         var img = el.querySelector("img");
         var root = null;
         var hydrate = function () {
             root = hydrateRoot(el, thumb);
         };
-        img === null || img === void 0 ? void 0 : img.addEventListener("error", hydrate, { once: true });
+        img === null || img === void 0 ? void 0 : img.addEventListener(after, hydrate, { once: true });
         return function () {
-            img === null || img === void 0 ? void 0 : img.removeEventListener("error", hydrate);
+            img === null || img === void 0 ? void 0 : img.removeEventListener(after, hydrate);
             var r = root;
             if (r)
                 setTimeout(function () { return r.unmount(); });
@@ -73,4 +75,9 @@ function HydrateProbe() {
 export var ThumbnailHydrateProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <HydrateProbe />; },
+};
+// Test-only: a good thumbnail that has loaded before React hydrates it.
+export var ThumbnailHydrateGoodProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <HydrateProbe image={images[0]} after="load"/>; },
 };
