@@ -2089,7 +2089,9 @@ test.describe('Shell cases', () => {
     await expect(dialog.getByRole('option', { name: /Tabs/ }).locator('mark').first()).toHaveText('Tab');
     await expect(field).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(field).toHaveAttribute('aria-activedescendant', /option-table$/);
+    const active = dialog.locator('[role="option"][aria-selected="true"]');
+    await expect(active).toHaveAttribute('href', '#table');
+    await expect(field).toHaveAttribute('aria-activedescendant', (await active.getAttribute('id'))!);
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
     expect(new URL(page.url()).hash).toBe('#table');
