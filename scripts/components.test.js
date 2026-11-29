@@ -1280,3 +1280,121 @@ test('Button and SourceCard forward a ref (forwardRef components) and render as 
     assert.equal(html(h(SourceCard, { title: 'T', meta: 'M', ref })), before9.sourceStatic);
   }
 });
+
+// Output captured before Switch and FormField: id and aria-describedby on Select, RadioGroup, Checkbox,
+// aria-describedby and aria-invalid on TextField and Textarea. Without the new props the markup stays byte for byte the same.
+const before10 = {
+  checkbox: "<label class=\"group relative flex items-start cursor-pointer\"><input type=\"checkbox\" class=\"peer sr-only\" checked=\"\"/><span class=\"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary\n          group-hover:bg-action-selected\"><span class=\"relative w-4 h-4 border-2 rounded transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none bg-fg-primary border-transparent flex items-center justify-center\"><svg class=\"w-3 h-3 text-fg-contrast transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none scale-100\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 12 12\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path stroke-width=\"2\" d=\"M1 6l4 3 6-7\"></path></svg></span></span><span class=\"flex flex-col ml-2\"><span class=\"text-body1 text-fg-primary\">A</span><span class=\"text-body2 opacity-70 text-fg-primary\">B</span></span></label>",
+  checkboxPlain: "<label class=\"group relative flex items-start cursor-pointer\"><input type=\"checkbox\" class=\"peer sr-only\"/><span class=\"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary\n          group-hover:bg-action-selected\"><span class=\"relative w-4 h-4 border-2 rounded transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none border-fg-secondary flex items-center justify-center\"><svg class=\"w-3 h-3 text-fg-contrast transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none scale-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 12 12\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path stroke-width=\"2\" d=\"M1 6l4 3 6-7\"></path></svg></span></span><span class=\"flex flex-col ml-2\"><span class=\"text-body1 text-fg-primary\">A</span></span></label>",
+  textField: "<div class=\"flex flex-col w-full\"><label for=\"t\" class=\"mb-1 text-body2 text-fg-secondary\">L</label><div class=\"relative\"><input id=\"t\" type=\"text\" class=\"\n    bg-background-default text-fg-primary\n    w-full border rounded-control outline-none transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  \" autoComplete=\"off\" aria-describedby=\"t-helper\" value=\"v\"/></div><p id=\"t-helper\" class=\"mt-1 text-fg-secondary text-body2\">H</p></div>",
+  textFieldErr: "<div class=\"flex flex-col w-full\"><div class=\"relative\"><input id=\"t\" type=\"text\" class=\"\n    bg-background-default text-fg-primary\n    w-full border rounded-control outline-none transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main\n  \" autoComplete=\"off\" aria-invalid=\"true\" aria-describedby=\"t-error\" value=\"v\"/></div><p id=\"t-error\" class=\"mt-1 text-error-text text-body2\">E</p></div>",
+  textarea: "<div class=\"flex flex-col w-full\"><label for=\"t\" class=\"mb-1 text-body2 text-fg-secondary\">L</label><div class=\"relative\"><textarea id=\"t\" rows=\"1\" class=\"\n    bg-background-default text-fg-primary\n    block w-full border rounded-control outline-none resize-none [&amp;::-webkit-scrollbar]:hidden transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  \" autoComplete=\"off\">v</textarea></div></div>",
+  textareaErr: "<div class=\"flex flex-col w-full\"><div class=\"relative\"><textarea id=\"t\" rows=\"1\" class=\"\n    bg-background-default text-fg-primary\n    block w-full border rounded-control outline-none resize-none [&amp;::-webkit-scrollbar]:hidden transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main\n  \" autoComplete=\"off\" aria-invalid=\"true\" aria-describedby=\"t-error\">v</textarea></div><p id=\"t-error\" class=\"mt-1 text-error-text text-body2\">E</p></div>",
+};
+
+test('Select, RadioGroup, Checkbox, TextField and Textarea render as before without the new props', () => {
+  const Checkbox = load('checkBox');
+  const Select = load('select');
+  const RadioGroup = load('radioGroup');
+  assert.equal(html(h(Select, selectOptions)), beforeLabels.select);
+  assert.equal(html(h(RadioGroup, radioProps)), beforeLabels.radioGroup);
+  assert.equal(html(h(Checkbox, { label: 'A', secondLabel: 'B', checked: true, onChange() {} })), before10.checkbox);
+  assert.equal(html(h(Checkbox, { label: 'A' })), before10.checkboxPlain);
+  assert.equal(html(h(TextField, { id: 't', label: 'L', value: 'v', onChange() {}, helperText: 'H' })), before10.textField);
+  assert.equal(html(h(TextField, { id: 't', value: 'v', onChange() {}, error: true, errorText: 'E' })), before10.textFieldErr);
+  assert.equal(html(h(Textarea, { id: 't', label: 'L', value: 'v', onChange() {} })), before10.textarea);
+  assert.equal(html(h(Textarea, { id: 't', value: 'v', onChange() {}, error: true, errorText: 'E' })), before10.textareaErr);
+});
+
+test('Select, RadioGroup and Checkbox put id and aria-describedby on the element that carries the role', () => {
+  const Checkbox = load('checkBox');
+  const Select = load('select');
+  const RadioGroup = load('radioGroup');
+  assert.match(html(h(Select, { ...selectOptions, id: 's', 'aria-describedby': 'd' })), /<div role="combobox" id="s" aria-describedby="d"/);
+  assert.match(html(h(RadioGroup, { ...radioProps, id: 'r', 'aria-describedby': 'd' })), /^<div role="radiogroup" id="r" aria-describedby="d"/);
+  assert.match(html(h(Checkbox, { label: 'A', id: 'c', 'aria-describedby': 'd' })), /<input type="checkbox" id="c" aria-describedby="d"/);
+});
+
+test('TextField and Textarea take aria-describedby and aria-invalid from a FormField', () => {
+  const t = html(h(TextField, { id: 't', value: '', onChange() {}, 'aria-describedby': 'x', 'aria-invalid': true }));
+  assert.match(t, /aria-invalid="true"/);
+  assert.match(t, /aria-describedby="x"/);
+  assert.match(t, /border-error-main/);
+  const a = html(h(Textarea, { id: 't', value: '', onChange() {}, 'aria-describedby': 'x', 'aria-invalid': true }));
+  assert.match(a, /aria-invalid="true"/);
+  assert.match(a, /aria-describedby="x"/);
+  assert.match(a, /border-error-main/);
+  // Its own helper text and the passed id are both read
+  const both = html(h(TextField, { id: 't', value: '', onChange() {}, helperText: 'H', 'aria-describedby': 'x' }));
+  assert.match(both, /aria-describedby="t-helper x"/);
+});
+
+test('Switch is a role=switch button with aria-checked, a label, and a description and error tied to it', () => {
+  const Switch = load('switch');
+  const on = html(h(Switch, { id: 'sw', checked: true, onChange() {}, label: 'Email alerts' }));
+  assert.match(on, /<button type="button" role="switch" id="sw" aria-checked="true"/);
+  assert.match(on, /<label for="sw"[^>]*>Email alerts<\/label>/);
+  assert.match(html(h(Switch, { id: 'sw', checked: false, onChange() {}, label: 'x' })), /aria-checked="false"/);
+  const described = html(h(Switch, { id: 'sw', checked: false, onChange() {}, label: 'Email alerts', description: 'Sent daily', error: 'Could not save' }));
+  const ids = described.match(/aria-describedby="([^"]+)"/)[1].split(' ');
+  assert.equal(ids.length, 2);
+  for (const id of ids) assert.match(described, new RegExp('<p id="' + id + '"'));
+  assert.match(described, /Sent daily/);
+  assert.match(described, /Could not save/);
+  assert.match(described, /aria-invalid="true"/);
+  assert.doesNotMatch(on, /aria-describedby|aria-invalid|aria-busy/);
+});
+
+test('Switch takes aria-label when it has no label, and disabled and busy states are marked', () => {
+  const Switch = load('switch');
+  const bare = html(h(Switch, { id: 'sw', checked: false, onChange() {}, 'aria-label': 'Dark mode' }));
+  assert.match(bare, /aria-label="Dark mode"/);
+  assert.doesNotMatch(bare, /<label/);
+  assert.match(html(h(Switch, { id: 'sw', checked: false, onChange() {}, label: 'x', disabled: true })), /<button [^>]*disabled=""/);
+  const busy = html(h(Switch, { id: 'sw', checked: true, onChange() {}, label: 'x', busy: true }));
+  assert.match(busy, /aria-busy="true"/);
+  assert.match(busy, /aria-checked="true"/);
+  assert.match(busy, /animate-spin/);
+  assert.doesNotMatch(html(h(Switch, { id: 'sw', checked: true, onChange() {}, label: 'x' })), /animate-spin/);
+});
+
+test('A Switch press asks for the opposite value, and busy or disabled ask for nothing', () => {
+  const { nextSwitchValue } = require(path.join(dist, 'internal', 'switch.js'));
+  assert.equal(nextSwitchValue({ checked: false }), true);
+  assert.equal(nextSwitchValue({ checked: true }), false);
+  assert.equal(nextSwitchValue({ checked: true, busy: true }), undefined);
+  assert.equal(nextSwitchValue({ checked: false, disabled: true }), undefined);
+});
+
+test('FormField ties the label, help and error to the control it hands its id and aria-describedby to', () => {
+  const FormField = load('formField');
+  const Select = load('select');
+  const RadioGroup = load('radioGroup');
+  const field = (control, props = {}) =>
+    html(h(FormField, { id: 'f', label: 'Name', help: 'Shown on invoices', ...props }, (f) => control(f)));
+  const text = field((f) => h(TextField, { id: f.id, value: '', onChange() {}, 'aria-describedby': f['aria-describedby'] }));
+  assert.match(text, /<label for="f"[^>]*>Name<\/label>/);
+  assert.match(text, /<input id="f"[^>]*aria-describedby="f-help"/);
+  assert.match(text, /<p id="f-help"[^>]*>Shown on invoices<\/p>/);
+  assert.doesNotMatch(text, /aria-invalid/);
+  const bad = field((f) => h(TextField, { id: f.id, value: '', onChange() {}, 'aria-describedby': f['aria-describedby'], 'aria-invalid': f['aria-invalid'] }), { error: 'Enter a name' });
+  assert.match(bad, /aria-describedby="f-error"/);
+  assert.match(bad, /aria-invalid="true"/);
+  assert.match(bad, /<p id="f-error"[^>]*>Enter a name<\/p>/);
+  assert.doesNotMatch(bad, /Shown on invoices/);
+  const area = field((f) => h(Textarea, { id: f.id, value: '', onChange() {}, 'aria-describedby': f['aria-describedby'] }));
+  assert.match(area, /<textarea id="f"[^>]*aria-describedby="f-help"/);
+  const select = field((f) => h(Select, { ...selectOptions, id: f.id, 'aria-describedby': f['aria-describedby'], 'aria-label': 'Name' }));
+  assert.match(select, /<div role="combobox" id="f" aria-label="Name" aria-describedby="f-help"/);
+  const radio = field((f) => h(RadioGroup, { ...radioProps, id: f.id, 'aria-describedby': f['aria-describedby'], 'aria-label': 'Name' }), { error: 'Pick one' });
+  assert.match(radio, /<div role="radiogroup" id="f" aria-label="Name" aria-describedby="f-error"/);
+});
+
+test('FormField marks a required field for screen readers and says nothing extra otherwise', () => {
+  const FormField = load('formField');
+  const req = html(h(FormField, { id: 'f', label: 'Name', required: true }, (f) => h('input', { id: f.id })));
+  assert.match(req, /<span aria-hidden="true"[^>]*>\*<\/span>/);
+  assert.match(req, /<span class="sr-only"> required<\/span>/);
+  const plain = html(h(FormField, { id: 'f', label: 'Name' }, (f) => h('input', { id: f.id, 'aria-describedby': f['aria-describedby'] })));
+  assert.doesNotMatch(plain, /required|aria-describedby|aria-invalid/);
+});

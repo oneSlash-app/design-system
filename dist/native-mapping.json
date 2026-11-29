@@ -53,6 +53,12 @@
       "note": "An uploading chip gets a `ProgressView`; a failed one an alert symbol, not color alone. Say the state in the VoiceOver / TalkBack label."
     },
     {
+      "ods": "formField",
+      "swiftui": "A `Section` in a `Form`: the control carries its own label, `footer:` holds the help or error text",
+      "compose": "The field's `label`, `supportingText` and `isError` on an `OutlinedTextField`; a `Column` with a supporting `Text` for other controls",
+      "note": "On Apple the system ties the label to the control; do not add one. Say the error in the VoiceOver / TalkBack text, not color alone."
+    },
+    {
       "ods": "form",
       "swiftui": "`Form`",
       "compose": "A `Column` of fields; submit from the keyboard action",
@@ -202,6 +208,12 @@
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",
       "note": "In an app screen: a `Form` section or `GroupBox` / `Card`."
+    },
+    {
+      "ods": "switch",
+      "swiftui": "`Toggle` in a `Form` row (`.toggleStyle(.switch)`); the description is the row's secondary line",
+      "compose": "`Switch` in a `ListItem` with `trailingContent`",
+      "note": "While a change saves, disable the control or show a `ProgressView` / `CircularProgressIndicator` beside it and put the value back if it fails."
     },
     {
       "ods": "tab",

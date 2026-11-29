@@ -26,6 +26,10 @@ interface TextareaProps {
     maxLength?: number;
     /** Passed to the `<textarea>`. Left to the browser's default when not set. */
     spellCheck?: boolean;
+    /** Id of the element that describes the field, e.g. a `FormField`'s help or error text. Read after the field's own error text. */
+    'aria-describedby'?: string;
+    /** Marks the field invalid and draws the error border without the built-in error text, for a `FormField` that shows its own */
+    'aria-invalid'?: boolean;
 }
-export default function Textarea({ id, label, value, onChange, onBlur, onFocus, onKeyDown, onCompositionStart, onCompositionEnd, onSubmit, autoFocus, maxRows, disabled, error, errorText, size, placeholder, name, autoComplete, tabIndex, maxLength, spellCheck, }: TextareaProps): React.JSX.Element;
+export default function Textarea({ id, label, value, onChange, onBlur, onFocus, onKeyDown, onCompositionStart, onCompositionEnd, onSubmit, autoFocus, maxRows, disabled, error, errorText, size, placeholder, name, autoComplete, tabIndex, maxLength, spellCheck, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, }: TextareaProps): React.JSX.Element;
 export {};

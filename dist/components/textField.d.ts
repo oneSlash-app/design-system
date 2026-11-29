@@ -33,6 +33,10 @@ interface TextFieldProps {
     minLength?: number;
     /** Passed to the `<input>` or `<textarea>`. Left to the browser's default when not set. */
     spellCheck?: boolean;
+    /** Id of the element that describes the field, e.g. a `FormField`'s help or error text. Read after the field's own helper text. */
+    'aria-describedby'?: string;
+    /** Marks the field invalid and draws the error border without the built-in error text, for a `FormField` that shows its own */
+    'aria-invalid'?: boolean;
 }
-export default function TextField({ id, label, value, type, onChange, onBlur, onFocus, onKeyDown, onSubmit, autoFocus, multiline, maxRows, disabled, readOnly, error, errorText, helperText, required, size, placeholder, name, autoComplete, tabIndex, maxLength, minLength, spellCheck, }: TextFieldProps): React.JSX.Element;
+export default function TextField({ id, label, value, type, onChange, onBlur, onFocus, onKeyDown, onSubmit, autoFocus, multiline, maxRows, disabled, readOnly, error, errorText, helperText, required, size, placeholder, name, autoComplete, tabIndex, maxLength, minLength, spellCheck, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, }: TextFieldProps): React.JSX.Element;
 export {};

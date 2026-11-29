@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { popTransition, stateTransition } from './sharedStyles';
 export default function Checkbox(_a) {
-    var label = _a.label, secondLabel = _a.secondLabel, _b = _a.checked, checked = _b === void 0 ? false : _b, onChange = _a.onChange, _c = _a.disabled, disabled = _c === void 0 ? false : _c;
+    var label = _a.label, secondLabel = _a.secondLabel, _b = _a.checked, checked = _b === void 0 ? false : _b, onChange = _a.onChange, _c = _a.disabled, disabled = _c === void 0 ? false : _c, id = _a.id, ariaDescribedBy = _a["aria-describedby"];
     var _d = useState(checked), isChecked = _d[0], setIsChecked = _d[1];
     // Follow the parent when it changes `checked` (e.g. resetting a form)
     useEffect(function () {
@@ -16,7 +16,7 @@ export default function Checkbox(_a) {
     };
     return (<label className={"group relative flex items-start ".concat(disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
       {/* Native input keeps keyboard focus, Space to toggle and screen-reader semantics */}
-      <input type="checkbox" className="peer sr-only" checked={isChecked} disabled={disabled} onChange={handleChange}/>
+      <input type="checkbox" id={id} aria-describedby={ariaDescribedBy} className="peer sr-only" checked={isChecked} disabled={disabled} onChange={handleChange}/>
       <span className={"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full ".concat(stateTransition, "\n          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary\n          ").concat(disabled ? '' : 'group-hover:bg-action-selected')}>
         {/* Checkbox */}
         <span className={"relative w-4 h-4 border-2 rounded ".concat(stateTransition, " ").concat(disabled

@@ -438,3 +438,49 @@ test.describe('Button', () => {
     await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
   });
 });
+
+// Switch/Probe: the parent sets busy, then keeps the new value or, with `fails`, puts it back and sets the error
+test.describe('Switch', () => {
+  const open = async (page: Page, fails = false) => {
+    await page.goto(`/iframe.html?id=components-switch--probe&viewMode=story${fails ? '&args=fails:!true' : ''}`);
+    const toggle = page.getByRole('switch', { name: 'Email alerts' });
+    await toggle.waitFor();
+    return toggle;
+  };
+
+  test('Space and Enter toggle it', async ({ page }) => {
+    const toggle = await open(page);
+    await page.keyboard.press('Tab');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle).not.toHaveAttribute('aria-busy', 'true');
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('while busy it keeps its new position and ignores presses', async ({ page }) => {
+    const toggle = await open(page);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-busy', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await toggle.click();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('calls')).toHaveText('1');
+    await expect(toggle).not.toHaveAttribute('aria-busy', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('a failed change returns to the old state and shows the error tied to the switch', async ({ page }) => {
+    const toggle = await open(page, true);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    const error = page.getByText('Could not save. Try again.');
+    await expect(error).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-invalid', 'true');
+    await expect(toggle).toHaveAccessibleDescription('Could not save. Try again.');
+    await expect(page.getByTestId('calls')).toHaveText('1');
+  });
+});

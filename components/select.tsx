@@ -26,7 +26,11 @@ interface SelectProps {
   width?: number | string;
   multiple?: boolean;
   className?: string;
+  /** On the combobox element, so a `FormField` label and help text can point at it */
+  id?: string;
   'aria-label'?: string;
+  /** Id of the element that describes the select, e.g. help or error text */
+  'aria-describedby'?: string;
 }
 
 // Module-level so the options keep one identity: react-popper re-runs on every
@@ -61,7 +65,9 @@ export default function Select({
   width,
   multiple = false,
   className = '',
+  id,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   // Option highlighted by the keyboard; focus itself stays on the trigger
@@ -244,7 +250,9 @@ export default function Select({
       <div
         ref={setTrigger}
         role="combobox"
+        id={id}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={listboxId}
