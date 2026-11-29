@@ -12,7 +12,7 @@ var cover = function (fill) {
 var fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];
 // Made-up posts, newest first. A real site loads one page of them from its own data.
 var posts = [
-    { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },
+    { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
     { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
     { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
     { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },

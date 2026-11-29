@@ -18,10 +18,10 @@ export default function FeatureGridRows() {
           <NumberedRow index={0} title="Channels and threads" proof="One place for talk and for tasks." visual={<Image src={channels} alt="A channel with three messages and a list of channels beside it" width={480} height={320}/>}>
             <Paragraph tone="secondary" measure="none">Talk in channels. Turn any message into a task with its own thread.</Paragraph>
           </NumberedRow>
-          <NumberedRow index={1} title="A knowledge base your team shares" proof="Search finds a decision, not only a message." visual={<Image src={knowledge} alt="A search box over a page of notes and two smaller notes" width={480} height={320}/>}>
-            <Paragraph tone="secondary" measure="none">Write down what the team decided. Everyone finds it in the same place.</Paragraph>
+          <NumberedRow index={1} title="Notes the whole team can search" proof="Search finds a decision, not only a message." visual={<Image src={knowledge} alt="A search box over a page of notes and two smaller notes" width={480} height={320}/>}>
+            <Paragraph tone="secondary" measure="none">Write a note once. Everyone on the team finds it in the same place.</Paragraph>
           </NumberedRow>
-          <NumberedRow index={2} title="Answers that show their source" proof="Its answers say where they came from." visual={<Image src={agent} alt="A question and an answer from the agent, with a source under it" width={480} height={320}/>}>
+          <NumberedRow index={2} title="Answers that show their source" proof="Its answers say where they came from." visual={<Image src={agent} alt="The agent's reply to a question, with the message it used linked under it" width={480} height={320}/>}>
             <Paragraph tone="secondary" measure="none">Ask a question. The agent answers and links to the message it used.</Paragraph>
           </NumberedRow>
         </Stack>

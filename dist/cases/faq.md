@@ -5,10 +5,10 @@ A marketing page answers the questions a visitor asks before signing up.
 ## Do
 
 - Put the section's name in `SectionIntro`, so the section has a level 2 heading. Write each question as the visitor would ask it, in sentence case, ending in a question mark.
-- For `accordion`, use `Accordion` with the questions as the titles and `headingLevel={3}`, one level below the section's heading.
+- Use `Accordion` for `accordion`, with the questions as the titles and `headingLevel={3}`, one level below the section's heading.
 - Add `linkable` to the Accordion, so a link such as `#faq-refunds` opens that item and scrolls it under the `SiteHeader`, also on a page that only renders in the browser.
-- Keep `multiple` on, its default, so a visitor can read two answers side by side. Use `multiple={false}` only when the answers are long.
-- For `open-list`, make each question a level 3 `Heading` with its answer in a `Paragraph` under it.
+- Keep `multiple` on, its default, so a visitor can keep two answers open to compare. Use `multiple={false}` only when two open answers push the next question off the screen.
+- Make each question a level 3 `Heading` for `open-list`, with its answer in a `Paragraph` under it.
 - Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.
 - Put a question that most visitors have first, and one that few have last.
 
@@ -36,9 +36,9 @@ import { PageSection } from 'oneslash-design-system/components/layout';
 
 // Made-up questions about Acme. A real site writes the ones its visitors ask.
 const questions = [
-  { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds up to 3 members. Pro and Business have no limit.' },
-  { id: 'agent', title: 'Does the agent see private channels?', content: 'Only the ones the person who asked belongs to. It names the notes and messages it used.' },
-  { id: 'responses', title: 'How are AI agent responses counted?', content: "Each answer the agent posts uses one of the plan's responses. They start again on the 1st of each month." },
+  { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds 3 members. Pro and Business have no limit.' },
+  { id: 'yearly', title: 'Is there a yearly price?', content: 'Not yet. Every plan bills monthly, per member on Pro and Business.' },
+  { id: 'responses', title: 'When do agent responses start again?', content: "Each answer the agent posts uses one of the plan's responses. They start again on the 1st of each month." },
   { id: 'refunds', title: 'Can I get a refund?', content: 'Yes, within 30 days of a payment. Write to help@acme.example and say which workspace it was for.' },
   { id: 'export', title: 'Can I take my notes with me?', content: 'Yes. Export a note or a whole workspace as PDF on Pro and Business. On Free, copy the text of any note.' },
   { id: 'cancel', title: 'What happens when I cancel?', content: 'The workspace stays on its plan until the end of the period you paid for, then moves to Free. Nothing is deleted.' },
@@ -79,7 +79,7 @@ import { PageSection, Stack } from 'oneslash-design-system/components/layout';
 
 // Four short answers that everyone should read, so none is hidden.
 const questions = [
-  { id: 'free', question: 'Is there a free plan?', answer: 'Yes. Free holds up to 3 members and needs no card.' },
+  { id: 'free', question: 'Is there a free plan?', answer: 'Yes. Free holds 3 members and needs no card.' },
   { id: 'members', question: 'Who can join a workspace?', answer: 'Anyone you invite by email.' },
   { id: 'refunds', question: 'Can I get a refund?', answer: 'Yes, within 30 days of a payment. Write to help@acme.example.' },
   { id: 'cancel', question: 'What happens when I cancel?', answer: 'The workspace moves to Free at the end of the period you paid for. Nothing is deleted.' },
@@ -89,7 +89,7 @@ export default function FaqOpenList() {
   return (
     <PageShell>
       <PageSection gap="xxlarge">
-        <SectionIntro id="questions" name="Questions" statement="What people ask before they sign up." />
+        <SectionIntro id="faq-open-list" name="Common questions" statement="What people ask before they sign up." />
         <Stack gap="xlarge">
           {questions.map((q) => (
             <Stack key={q.id} gap="small">

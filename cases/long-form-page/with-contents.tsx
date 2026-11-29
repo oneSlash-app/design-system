@@ -46,7 +46,7 @@ export default function LongFormPageWithContents() {
             </SectionIntro>
           </PageSection>
         ))}
-        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads" />
+        <LinkCard href="#task-threads" title="Task threads" caption="Next: Task threads" />
       </Stack>
     </PageShell>
   );

@@ -35,7 +35,7 @@ export default function LongFormPageWithContents() {
               {s.id === 'long-form-page-agent' && (<List marker="dot" size="body1" items={['Ask one question at a time.', 'Say which channel or note it is about.', 'Check the sources it names.']}/>)}
             </SectionIntro>
           </PageSection>); })}
-        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads"/>
+        <LinkCard href="#task-threads" title="Task threads" caption="Next: Task threads"/>
       </Stack>
     </PageShell>);
 }

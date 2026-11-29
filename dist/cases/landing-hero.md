@@ -7,12 +7,12 @@ A marketing page opens by saying what the product is and asking for one thing.
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.
 - Use `PageHeader` with `level={1}`, an `eyebrow` that says what kind of product it is, a title and a lede. The page has one h1.
 - Put the main action first, a primary `Button` labeled 'Sign Up', then one secondary action such as 'See How It Works'. Use `size="large"`.
-- Put a short line under the actions that removes a doubt: 'Free for up to 3 members.'
+- Put a short line under the actions that removes a doubt: 'Start on Free with 3 members. No card needed.'
 - Put the two actions in a `Cluster`. On a phone they sit side by side, and the second moves to its own line when they do not fit.
 - Keep the words left aligned, also in `centered`. A centered block of text is hard to read past two lines.
 - Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.
 - Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.
-- On a phone, show the words first and the picture under them. `Grid columns={2}` stacks the two parts in the order you write them.
+- Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them.
 
 ## Don't
 
@@ -52,7 +52,7 @@ export default function LandingHeroCentered() {
             <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
             <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
           </Cluster>
-          <Paragraph tone="secondary" size="body2" measure="none">Free for up to 3 members.</Paragraph>
+          <Paragraph tone="secondary" size="body2" measure="none">Start on Free with 3 members. No card needed.</Paragraph>
         </Stack>
       </Stack>
     </PageShell>
@@ -97,11 +97,11 @@ export default function LandingHeroSplit() {
               <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
               <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
             </Cluster>
-            <Paragraph tone="secondary" size="body2" measure="none">Free for up to 3 members.</Paragraph>
+            <Paragraph tone="secondary" size="body2" measure="none">Start on Free with 3 members. No card needed.</Paragraph>
           </Stack>
         </Stack>
         <Figure crop={4 / 3}>
-          <Image src={appPicture} alt="The Acme workspace: a list of channels on the left and a conversation with the agent on the right" width={640} height={480} />
+          <Image src={appPicture} alt="The Acme workspace: a list of channels beside a conversation with the agent" width={640} height={480} />
         </Figure>
       </Grid>
     </PageShell>

@@ -61,7 +61,7 @@ export default function PasswordGateModal() {
         <Stack gap="large" align="start">
           <Link href="#how-we-write-errors">How we write error messages</Link>
           {/* A link to private work asks for the password first. A real page keeps the link's address, so the work opens there after the check. The trigger stays, so focus has somewhere to go back to. */}
-          <Button size="medium" type="textOnly" state="enabled" label="Read the Task Threads Case Study" onClickButton={function () { if (!unlocked)
+          <Button size="medium" type="textOnly" state="enabled" label="Read the Plan Changes Case Study" onClickButton={function () { if (!unlocked)
         setOpen(true); }}/>
           {unlocked && <Paragraph>It is open for you now.</Paragraph>}
         </Stack>
@@ -73,7 +73,7 @@ export default function PasswordGateModal() {
         <Form aria-label="Private work" onSubmit={handleSubmit}>
           <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={function (e) { setPassword(e.target.value); setError(''); }}/>
           <Paragraph tone="secondary" size="body2" measure="none">
-            This case study needs a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
+            This case study needs a password, and it comes by email. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
         </Form>
       </Modal>

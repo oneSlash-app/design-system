@@ -5,14 +5,15 @@ A site has many pages, and a person wants to reach one by its name or by a word 
 ## Do
 
 - Put a 'Search' `Button` with `decoIcon="Search"` in the `SiteHeader`, in `phoneAction`, so it stays in the bar at every width. Give it `aria-haspopup="dialog"` and `aria-keyshortcuts="Meta+K Control+K"`.
+- Put Search before 'Sign Up' in `phoneAction` on a site with a main action, as an `IconButton` named 'Search', so both fit on a phone.
 - Open the same dialog with Cmd+K, or Ctrl+K on Windows, using `useHotkey('k', …)`. The shortcut does nothing while a person types in a field. Say it on the page in words, as the case 'Quick switcher' does.
 - Use `SearchDialog`. Keep the query and the results in your page and pass them in with `status`. Focus stays in the field; the arrow keys move the highlight, Enter follows the highlighted link and Escape closes it.
 - Group the results under names such as 'Components' and 'Cases', and give each a `secondLabel` that says where it is and an `excerpt` of the text around the match. The words typed are marked in the title and the excerpt, as written, so 'c++ (beta)' is not read as a pattern.
 - Set `status` to 'loading' when you ask and 'done' when the answer comes. After 300 ms the dialog says 'Searching' once and keeps the old results, marked `aria-busy`. A search that is faster than that shows no flash.
 - Number each request and drop a reply for an older query. Keep timers in a ref and clear them on unmount.
 - Show `recent` places before anything is typed, at most six, newest first.
-- When nothing matches, the dialog says what was searched and shows 'Clear Search' that puts focus back in the field, as the case 'Empty search' says. When the request fails, set `status` to 'error': it says 'Search is not working right now.' with 'Try Again'; pass `onRetry`.
-- Inside an app, with workspaces, channels and people, use the case 'Quick switcher' instead.
+- Let the dialog say what was searched when nothing matches, with 'Clear Search' that puts focus back in the field, as the case 'Empty search' says. Set `status` to 'error' when the request fails: it says 'Search is not working right now.' with 'Try Again'; pass `onRetry`.
+- Use the case 'Quick switcher' instead inside an app, with workspaces, channels and people.
 
 ## Don't
 

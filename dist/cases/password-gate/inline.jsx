@@ -56,7 +56,7 @@ export default function PasswordGateInline() {
             }
         }, 600);
     }
-    var header = (<PageHeader level={1} title="Task threads, a case study" lede="How we moved decisions out of meetings and into the thread where the work happens." facts={[
+    var header = (<PageHeader level={1} title="Plan changes, a case study" lede="How we made a plan change clear before anyone pays." facts={[
             { label: 'Role', value: 'Lead designer' },
             { label: 'Team', value: '4 people' },
             { label: 'Year', value: '2026' },
@@ -66,11 +66,11 @@ export default function PasswordGateInline() {
         {/* The summary and the facts stay readable. Only the screens are behind the gate. */}
         <Stack gap="xlarge">
           {header}
-          <Paragraph tone="secondary">Decisions were lost in meetings. We moved them into the thread, with one owner for each, and reviews got shorter.</Paragraph>
+          <Paragraph tone="secondary">People could not tell what a new plan would cost them. We showed the new price and the day it starts before the last step, and fewer people wrote to ask.</Paragraph>
         </Stack>
         {unlocked ? (<Stack gap="xlarge">
-            <Figure crop={16 / 9} caption="The thread for one decision.">
-              <Image src={screen} alt="A thread on the left and a note on the right, with the decision marked in green" width={1280} height={720}/>
+            <Figure crop={16 / 9} caption="The plan change, before the person pays.">
+              <Image src={screen} alt="A plan change screen: the current plan beside the new plan, with the new price in green" width={1280} height={720}/>
             </Figure>
             <Stack align="start">
               <Button ref={lockAgain} size="medium" type="secondary" state="enabled" label="Lock Again" onClickButton={function () { setUnlocked(false); setPassword(''); }}/>
@@ -79,7 +79,7 @@ export default function PasswordGateInline() {
             <Stack gap="large">
               <Heading level={2} size="h6">This case study needs a password</Heading>
               <Paragraph>
-                Dana sends the password for the screens on request. <Link href="#contact">Ask for the password</Link>.
+                The password comes by email. <Link href="#contact">Ask for the password</Link>.
               </Paragraph>
               <Form aria-label="Private work" onSubmit={handleSubmit}>
                 <TextField key={attempt} id="password-gate-inline-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={function (e) { setPassword(e.target.value); setError(''); }}/>

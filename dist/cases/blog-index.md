@@ -4,13 +4,13 @@ A visitor opens the blog to see what was written lately and to pick a post to re
 
 ## Do
 
-- Follow the case 'Page header': the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.
+- Use `PageHeader` with `level={1}`: the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.
 - Put the newest post first and say so nowhere. The order is the date.
-- For `list`, make each row the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.
-- For `cards`, use `LinkCard` with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=""` when the title says what the post is about, because a cover's alt text joins the link's name.
+- Make each row of `list` the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.
+- Use `LinkCard` for `cards`, with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=""` when the title says what the post is about, because a cover's alt text joins the link's name.
 - Show 12 posts to a page. Past 12, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.
-- With no posts yet, say it in one line under the title: "No posts yet. Check back soon." Do not show an empty box.
-- A search or a filter on the blog follows the cases 'Empty search' and 'Load failure'.
+- Show `EmptyBox` with `size="large"` when there are no posts yet: 'No posts yet', with `secondText` 'New posts appear here.' and no action.
+- Follow the cases 'Empty search' and 'Load failure' for a search or a filter on the blog.
 
 ## Don't
 
@@ -20,13 +20,12 @@ A visitor opens the blog to see what was written lately and to pick a post to re
 - Do not put the whole text of a post in the index. One line is enough to choose.
 - Do not use a picture of a person as a cover. A cover is a picture of the subject.
 - Do not page by infinite scroll. A person cannot reach the footer, or come back to the same place.
-- Do not use an `EmptyBox` for a blog with no posts. It is a page to read, not a screen to act on.
 
 ## Option: A list of posts, newest first
 
 Use when: The posts have no pictures, and a person scans the titles and the dates.
 
-Uses: `Link`, `PageHeader`, `PageShell`, `Pagination`, `Paragraph`, `Stack`
+Uses: `EmptyBox`, `Link`, `PageHeader`, `PageShell`, `Pagination`, `Paragraph`, `Stack`
 
 ```tsx
 'use client';
@@ -36,11 +35,12 @@ import PageHeader from 'oneslash-design-system/components/pageHeader';
 import Link from 'oneslash-design-system/components/link';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Pagination from 'oneslash-design-system/components/pagination';
+import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import { Stack } from 'oneslash-design-system/components/layout';
 
 // Made-up posts, newest first. A real site loads one page of them from its own data.
 const posts = [
-  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },
+  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
   { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
   { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
   { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },
@@ -67,7 +67,7 @@ export default function BlogIndexList() {
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why." />
         {shown.length === 0 ? (
-          <Paragraph tone="secondary">No posts yet. Check back soon.</Paragraph>
+          <EmptyBox size="large" text="No posts yet" secondText="New posts appear here." />
         ) : (
           <Stack gap="xlarge">
             {shown.map((post) => (
@@ -109,7 +109,7 @@ const fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];
 
 // Made-up posts, newest first. A real site loads one page of them from its own data.
 const posts = [
-  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },
+  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
   { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
   { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
   { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },

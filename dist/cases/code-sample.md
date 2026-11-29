@@ -4,14 +4,14 @@ A page shows code that a person reads, or copies to run.
 
 ## Do
 
-- For `block`, use `CodeBlock` with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.
+- Use `CodeBlock` for `block`, with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.
 - Pass `language` as words for the reader ('TypeScript'). It does not color the code.
 - Write the `code` as it will be copied, with its line breaks. Keep a block to about twenty lines; split a longer one under headings.
 - Let a long line scroll inside the block. The block is a region that a keyboard can focus and scroll with the arrow keys; the page never scrolls sideways.
-- Use `wrap` only for a short block whose lines are prose-like, such as a prompt, because a wrapped block still takes a Tab stop.
-- For `command`, use `CopyField` with `mono` and the `label` 'Install command'. A person sees the whole line and copies it with one Button.
+- Use `wrap` only for a short block of prose, such as a prompt, where every word should stay in view. Code keeps its lines and scrolls.
+- Use `CopyField` for `command`, with `mono` and the `label` 'Install command'. A person sees the whole line and copies it with one Button.
 - Say 'Copied' only after the clipboard took the text. `CodeBlock` and `CopyField` do this, and show a line to copy by hand when the browser refuses.
-- When a task has steps that each have code, make each step a `NumberedRow` with its title and put a `CodeBlock` or a `CopyField` under it, so the order is clear and every command copies on its own.
+- Make each step of a task a `NumberedRow` with its title when the steps have code, and put its `CodeBlock` or `CopyField` under it. The order is clear and every command copies on its own.
 
 ## Don't
 

@@ -58,10 +58,10 @@ export default function ContactPageForm() {
   return (
     <PageShell>
       <Stack gap="xxlarge">
-        <PageHeader level={1} title="Get in touch" lede="Dana reads every message and replies within two days." />
+        <PageHeader level={1} title="Contact" lede="I read every message and reply within two days." />
         <Form aria-label="Contact" onSubmit={handleSubmit}>
           {/* The confirmation stays until the next edit, so it has no close button and does not close on its own. */}
-          {sent && <Alert type="success" variant="inline" message="Message sent. Dana replies within two days." autoDismiss={false} />}
+          {sent && <Alert type="success" variant="inline" message="Message sent. I reply within two days." autoDismiss={false} />}
           <TextField id="contact-page-name" label="Name" autoComplete="name" value={name} disabled={sending} error={Boolean(errors.name)} errorText={errors.name} onChange={(e) => edit('name', setName, e.target.value)} />
           <TextField id="contact-page-email" label="Email" type="email" autoComplete="email" value={email} disabled={sending} error={Boolean(errors.email)} errorText={errors.email} onChange={(e) => edit('email', setEmail, e.target.value)} />
           <Textarea id="contact-page-message" label="Message" maxRows={8} value={message} disabled={sending} error={Boolean(errors.message)} errorText={errors.message} onChange={(e) => edit('message', setMessage, e.target.value)} />

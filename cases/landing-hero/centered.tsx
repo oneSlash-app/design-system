@@ -22,7 +22,7 @@ export default function LandingHeroCentered() {
             <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
             <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
           </Cluster>
-          <Paragraph tone="secondary" size="body2" measure="none">Free for up to 3 members.</Paragraph>
+          <Paragraph tone="secondary" size="body2" measure="none">Start on Free with 3 members. No card needed.</Paragraph>
         </Stack>
       </Stack>
     </PageShell>

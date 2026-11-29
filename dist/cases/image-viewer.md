@@ -8,11 +8,11 @@ A page shows images small, and a person wants to see one larger without leaving 
 - Render one `Lightbox` for the page with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`. Give it an `aria-label` that names the set, such as "Pictures".
 - Write alt text that says what the image shows, such as "A laptop on a wooden desk, its screen blue". It names the thumbnail and stands in for an image that fails to load.
 - Add a `caption` when the image needs words. The viewer shows it under the image and uses it as its title.
-- With two or more images the viewer shows 'Previous image' and 'Next image' and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step; the first and the last image stop there.
-- With one image the viewer shows no arrows and no count. Pass the one image in a list, so the page keeps one way to open an image.
+- Pass two or more images to get the arrows: the viewer shows 'Previous image', 'Next image' and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step; the first and the last image stop there.
+- Pass a single image in a list too, so the page keeps one way to open an image. The viewer then shows no arrows and no count.
 - Let Escape, the backdrop and 'Close' close the viewer. Focus goes back to the thumbnail that opened it.
-- When an image fails to load, the viewer shows 'This image could not be loaded.' with its alt text, and the arrows still work.
-- For images that sit in a message, follow the case 'Message attachments'.
+- Count on the viewer when an image fails to load: it shows 'This image could not be loaded.' with its alt text, and the arrows still work.
+- Follow the case 'Attachments' for images that sit in a message.
 
 ## Don't
 
@@ -48,7 +48,7 @@ const board =
 const images = [
   { src: hillside, alt: 'A green hillside under a pale sky with the sun on the right', caption: 'The hill behind the new office.' },
   { src: desk, alt: 'A laptop on a wooden desk, its screen blue', caption: 'A desk set up for the first day.' },
-  { src: board, alt: 'A thread on the left and a note on the right, with the decision marked in green', caption: 'A decision, with the notes that led to it.' },
+  { src: board, alt: 'A thread beside a note, with the decision marked in green', caption: 'A decision, with the notes that led to it.' },
 ];
 
 export default function ImageViewerGallery() {
@@ -97,7 +97,7 @@ import { Grid, PageSection } from 'oneslash-design-system/components/layout';
 const board =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3Crect x='160' y='170' width='240' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='160' y='220' width='360' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='160' y='260' width='320' height='16' rx='8' fill='%23c2cfdb'/%3E%3C/svg%3E";
 
-const image = { src: board, alt: 'A thread on the left and a note on the right, with the decision marked in green', caption: 'A decision, with the notes that led to it.' };
+const image = { src: board, alt: 'A thread beside a note, with the decision marked in green', caption: 'A decision, with the notes that led to it.' };
 
 export default function ImageViewerSingle() {
   const [open, setOpen] = useState(false);

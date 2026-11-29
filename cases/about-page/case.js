@@ -18,7 +18,7 @@ module.exports = {
     "Put the few facts a visitor asks first in the header's `facts`: role, company, where they are based, years of experience.",
     'Show a portrait in a `Figure` with a caption. Give the image an `alt` that says what it shows.',
     'Set the work history as `NumberedRow` rows, the newest first, with a plain years range in each title.',
-    'Set the skills as a `Cluster` of `Tag` with `variant="contained"`. Keep it to the tools the person uses.',
+    'Set the skills as a `Cluster` of `Tag` with `variant="contained"`. Keep it to the skills the work shows.',
     "Put further reading in a `List` of `Link`. Write each link as the name of the piece, not 'Read more'.",
     "End the page with one `LinkCard` to the next step, as the case 'Page end' says.",
     'Give each section a `SectionIntro`, so every section has a heading and an address.',

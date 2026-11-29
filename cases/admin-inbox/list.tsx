@@ -8,7 +8,7 @@ import Paragraph from '../../components/paragraph';
 import Tag from '../../components/tag';
 import IconButton from '../../components/iconButton';
 import Button from '../../components/button';
-import Alert from '../../components/alert';
+import Tooltip from '../../components/tooltip';
 import Skeleton from '../../components/skeleton';
 import EmptyBox from '../../components/emptyBox';
 import { Cluster, Stack } from '../../components/layout';
@@ -16,18 +16,18 @@ import { Cluster, Stack } from '../../components/layout';
 type Message = { id: string; from: string; date: string; text: string; read: boolean };
 
 const first: Message[] = [
-  { id: 'm1', from: 'Ben Carter', date: 'Nov 28, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
-  { id: 'm2', from: 'Omar Reyes', date: 'Nov 27, 2026', text: 'Is the Task threads case study open to everyone? I would like to share it with my team.', read: false },
-  { id: 'm3', from: 'Maya Brooks', date: 'Nov 26, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
-  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I would like to show it to my team.', read: true },
-  { id: 'm5', from: 'Sara Idris', date: 'Nov 22, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },
-  { id: 'm6', from: 'Noah Quinn', date: 'Nov 21, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },
-  { id: 'm7', from: 'Ana Silva', date: 'Nov 19, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },
-  { id: 'm8', from: 'Tom Hale', date: 'Nov 18, 2026', text: 'Can I use one of your diagrams in a talk? I will credit you.', read: true },
-  { id: 'm9', from: 'Iris Chen', date: 'Nov 16, 2026', text: 'I would like to ask about the tools you use for prototyping.', read: true },
-  { id: 'm10', from: 'Sam Ortiz', date: 'Nov 13, 2026', text: 'Congratulations on the new page. The facts row is very clear.', read: true },
-  { id: 'm11', from: 'Eve Lund', date: 'Nov 9, 2026', text: 'We met at the meetup in October. I would like to stay in touch.', read: true },
-  { id: 'm12', from: 'Raj Patel', date: 'Nov 3, 2026', text: 'Is the About page available as a printable resume?', read: true },
+  { id: 'm1', from: 'Ben Carter', date: 'Nov 16, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
+  { id: 'm2', from: 'Omar Reyes', date: 'Nov 15, 2026', text: 'Is the plan changes case study open to everyone? I would like to share it with my team.', read: false },
+  { id: 'm3', from: 'Maya Brooks', date: 'Nov 14, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
+  { id: 'm4', from: 'Leo Park', date: 'Nov 12, 2026', text: 'Could you share the password for the case studies? I would like to show it to my team.', read: true },
+  { id: 'm5', from: 'Sara Idris', date: 'Nov 10, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },
+  { id: 'm6', from: 'Noah Quinn', date: 'Nov 9, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },
+  { id: 'm7', from: 'Ana Silva', date: 'Nov 7, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },
+  { id: 'm8', from: 'Tom Hale', date: 'Nov 6, 2026', text: 'Can I use one of your diagrams in a talk? I will credit you.', read: true },
+  { id: 'm9', from: 'Iris Chen', date: 'Nov 4, 2026', text: 'I would like to ask about the tools you use for prototyping.', read: true },
+  { id: 'm10', from: 'Sam Ortiz', date: 'Nov 2, 2026', text: 'Congratulations on the new page. The facts row is very clear.', read: true },
+  { id: 'm11', from: 'Eve Lund', date: 'Oct 29, 2026', text: 'We met at the meetup in October. I would like to stay in touch.', read: true },
+  { id: 'm12', from: 'Raj Patel', date: 'Oct 22, 2026', text: 'Is the About page available as a printable resume?', read: true },
 ];
 
 export default function AdminInboxList() {
@@ -74,13 +74,18 @@ export default function AdminInboxList() {
           </Stack>
         )}
         {failed && (
-          <Stack gap="medium" align="start">
-            {/* The list stays failed until it loads, so the Alert has no close button and does not close on its own. */}
-            <Alert type="error" variant="inline" message="Could not load messages." autoDismiss={false} />
-            <Button size="small" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load} />
-          </Stack>
+          // The list fails as a region, as the case 'Load failure' shows: it stays until the list loads.
+          <Surface minHeight="tall" align="center">
+            <EmptyBox
+              size="large"
+              icon="CloudOff"
+              text="Could not load messages"
+              secondText="Check your connection and try again."
+              action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load} />}
+            />
+          </Surface>
         )}
-        {!busy && !failed && messages.length === 0 && <EmptyBox size="small" text="No messages yet" secondText="Messages from the contact form appear here." />}
+        {!busy && !failed && messages.length === 0 && <EmptyBox size="large" text="No messages yet" secondText="Messages from the contact form appear here." />}
         {!busy && !failed && (
           <Stack gap="small">
             {messages.map((m) => (
@@ -93,14 +98,17 @@ export default function AdminInboxList() {
                     </Cluster>
                     <Cluster gap="small">
                       <Paragraph tone="secondary" size="caption">{m.date}</Paragraph>
-                      <IconButton
-                        iconName="CircleCheck"
-                        ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
-                        color={m.read ? 'iconOnly' : 'primary'}
-                        state="enabled"
-                        size="medium"
-                        onClick={() => toggle(m.id)}
-                      />
+                      {/* The icon shows what the Button does: an open envelope marks the message read, a closed one marks it unread. */}
+                      <Tooltip title={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}>
+                        <IconButton
+                          iconName={m.read ? 'Mail' : 'MailOpen'}
+                          ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
+                          color={m.read ? 'iconOnly' : 'primary'}
+                          state="enabled"
+                          size="medium"
+                          onClick={() => toggle(m.id)}
+                        />
+                      </Tooltip>
                     </Cluster>
                   </Cluster>
                   <Paragraph size="body2" measure="none">{m.text}</Paragraph>

@@ -19,8 +19,8 @@ type Upload = { id: string; name: string; kind: string; size: string; state: 're
 type Row = { id: string; from: string; at: Date; text: string; files?: Upload[] };
 
 const firstThread: Row[] = [
-  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' },
-  { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Dana has the final versions.' },
+  { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T11:40:00Z'), text: 'Can someone send the launch assets?' },
+  { id: 'm2', from: 'Omar Reyes', at: new Date('2026-11-16T11:42:00Z'), text: 'Dana has the final versions.' },
 ];
 
 // Opens with one file ready, one still uploading and one the server refused.

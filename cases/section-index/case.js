@@ -20,13 +20,13 @@ module.exports = {
     },
   ],
   do: [
-    "Follow the case 'Page header': the section's name is the one level 1 heading, with a `lede` of one sentence.",
-    'For `cards`, put the places in a `Grid columns={3}`: three across from the medium breakpoint, one on a phone. Make each a `LinkCard` with a `title` and a `description` of one short line.',
+    "Use `PageHeader` with `level={1}`: the section's name is the one level 1 heading, with a `lede` of one sentence.",
+    'Put the places in a `Grid columns={3}` for `cards`: three across from the medium breakpoint, one on a phone. Make each a `LinkCard` with a `title` and a `description` of one short line.',
     'Write the title as the name of the page it goes to, and the description as what a person finds there, not as a call to action.',
     'Keep a card that leaves the site, a `LinkCard` with `external`, in a group of its own, so a person is not sent away by surprise.',
-    'For `list`, group the places under level 2 `SectionIntro`s, and put the places of each group in a `List`, each a `Link` with `size="subtitle1"` and a `Paragraph` line under it. Put the places a new person needs first.',
+    'Group the places under level 2 `SectionIntro`s for `list`, and put the places of each group in a `List`, each a `Link` with `size="subtitle1"` and a `Paragraph` line under it. Put the places a new person needs first.',
     'Order the places the way a person does the work, not alphabetically, unless there are more than about twenty.',
-    "When a place has an image, pass `image` to the `LinkCard` with alt text that says what it shows, or `alt=\"\"` when the title says it all.",
+    "Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=\"\"` when the title says it all.",
   ],
   dont: [
     'Do not put more than about nine cards in a grid. A person cannot compare more, so use `list`.',

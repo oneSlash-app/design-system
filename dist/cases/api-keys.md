@@ -12,7 +12,7 @@ A person makes keys that let a script or a service use the product as them, and 
 - Give the Modal one Button, 'Done'. Ignore Escape and a click outside while the key shows, so a stray click cannot lose it.
 - Confirm 'Revoke' in the row, as the case 'Delete confirm' does: the row asks 'Revoke CI pipeline?' and shows 'Cancel' and a danger 'Revoke'. Then show a toast: 'CI pipeline key revoked.'
 - Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the key: 'Revoke CI pipeline' and 'Cancel revoking CI pipeline'.
-- Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what is empty' says.
+- Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what will fill it' says.
 - Disable the name field while the key is made, and show `loading` on the Button without changing its label.
 
 ## Don't

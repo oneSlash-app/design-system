@@ -22,10 +22,10 @@ module.exports = {
   do: [
     "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A feature section does not add its own action. The page's one Button stays in the header, the hero and the end.",
     'Open the section with `SectionIntro`: a name and one statement. Its name is the h2.',
-    'For `cards`, use `Grid columns={3}` of `Surface`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.',
-    "For `rows`, use `NumberedRow` with `visual`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.",
+    'Use `Grid columns={3}` of `Surface` for `cards`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.',
+    "Use `NumberedRow` with `visual` for `rows`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.",
     'Keep to six cards or fewer, and four rows or fewer. A longer list is a page of its own.',
-    'Make a card a link only when it goes somewhere. Then use `LinkCard`, so the whole card is the link.',
+    'Make a card a link only when it goes somewhere. Then use `LinkCard`, and the card itself is one link.',
   ],
   dont: [
     'Do not put a Button in every card.',

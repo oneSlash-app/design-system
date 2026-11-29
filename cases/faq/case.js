@@ -21,10 +21,10 @@ module.exports = {
   ],
   do: [
     "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Write each question as the visitor would ask it, in sentence case, ending in a question mark.",
-    "For `accordion`, use `Accordion` with the questions as the titles and `headingLevel={3}`, one level below the section's heading.",
+    "Use `Accordion` for `accordion`, with the questions as the titles and `headingLevel={3}`, one level below the section's heading.",
     "Add `linkable` to the Accordion, so a link such as `#faq-refunds` opens that item and scrolls it under the `SiteHeader`, also on a page that only renders in the browser.",
-    "Keep `multiple` on, its default, so a visitor can read two answers side by side. Use `multiple={false}` only when the answers are long.",
-    "For `open-list`, make each question a level 3 `Heading` with its answer in a `Paragraph` under it.",
+    "Keep `multiple` on, its default, so a visitor can keep two answers open to compare. Use `multiple={false}` only when two open answers push the next question off the screen.",
+    "Make each question a level 3 `Heading` for `open-list`, with its answer in a `Paragraph` under it.",
     "Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.",
     "Put a question that most visitors have first, and one that few have last.",
   ],

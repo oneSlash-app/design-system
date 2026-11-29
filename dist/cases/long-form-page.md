@@ -4,14 +4,14 @@ A person reads one long piece, such as a post, a case study or a method, from th
 
 ## Do
 
-- Follow the case 'Page header': the title is the one level 1 heading. Use `PageHeader` with `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author.
+- Use `PageHeader` with `level={1}`, a `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author. The title is the one level 1 heading.
 - Write the facts as 'Published' 'Nov 12, 2026', 'Reading time' '6 minutes' and 'Author' 'Dana Lee'. A number shows its unit, as the rule 'A number shows its unit and never shows 0 for unknown' says.
 - Put one hero `Figure` after the header, with an `Image` that has alt text and a caption when it needs one.
 - Make each section a `SectionIntro`, whose name is the level 2 heading and gets an id for a link. Put the body under it as `Paragraph`s at reading width.
 - Show the decisions or steps of a case study as `NumberedRow`s, each with a short title and the reason beneath it.
 - Put further reading in a `List` of `Link`s, each named for the page it goes to.
 - End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads'.
-- For `with-contents`, put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.
+- Put `OnThisPage` in the `aside` of `PageShell` for `with-contents`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.
 - Make the page read in order without the list. Below the `xl` breakpoint the list is not shown, and a phone scrolls.
 
 ## Don't
@@ -62,7 +62,7 @@ export default function LongFormPageArticle() {
           ]}
         />
         <Figure crop={16 / 9} caption="The thread for one decision, with the notes that led to it.">
-          <Image src={hero} alt="A thread on the left and a note on the right, with the decision marked in green" width={1280} height={720} />
+          <Image src={hero} alt="A thread beside a note, with the decision marked in green" width={1280} height={720} />
         </Figure>
         <PageSection>
           <SectionIntro id="long-form-page-problem" name="The problem" statement="People remembered the decision. They did not remember why.">
@@ -73,7 +73,7 @@ export default function LongFormPageArticle() {
         <PageSection>
           <SectionIntro id="long-form-page-decisions" name="What we decided" />
           <Stack gap="xlarge">
-            <NumberedRow index={0} title="A decision lives in the thread it came from.">
+            <NumberedRow index={0} title="A decision stays with the work it decides.">
               <Paragraph>Anyone who opens the work sees the choice and the messages around it, so nobody has to ask.</Paragraph>
             </NumberedRow>
             <NumberedRow index={1} title="Each decision has one owner.">
@@ -96,7 +96,7 @@ export default function LongFormPageArticle() {
           />
         </PageSection>
         {/* A reading page ends by pointing to the next page to read. */}
-        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads" />
+        <LinkCard href="#task-threads" title="Task threads" caption="Next: Task threads" />
       </Stack>
     </PageShell>
   );
@@ -158,7 +158,7 @@ export default function LongFormPageWithContents() {
             </SectionIntro>
           </PageSection>
         ))}
-        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads" />
+        <LinkCard href="#task-threads" title="Task threads" caption="Next: Task threads" />
       </Stack>
     </PageShell>
   );

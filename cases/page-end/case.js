@@ -21,9 +21,9 @@ module.exports = {
   ],
   do: [
     "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.",
-    "For `cta-band`, use a `Surface` with a level 2 `Heading`, one line of lede and the page's actions: a primary 'Sign Up' and one secondary.",
+    "Use a `Surface` for `cta-band`, with a level 2 `Heading`, one line of lede and the page's actions: a primary 'Sign Up' and one secondary.",
     'Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.',
-    "For `next-link`, use one `LinkCard` with the next page's title and a caption that says it is next: 'Next: Task threads'.",
+    "Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.",
     'Put the block after the last section and before the `SiteFooter`.',
   ],
   dont: [

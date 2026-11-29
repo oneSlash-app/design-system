@@ -21,7 +21,7 @@ export default function LongFormPageArticle() {
             { label: 'Author', value: 'Dana Lee' },
         ]}/>
         <Figure crop={16 / 9} caption="The thread for one decision, with the notes that led to it.">
-          <Image src={hero} alt="A thread on the left and a note on the right, with the decision marked in green" width={1280} height={720}/>
+          <Image src={hero} alt="A thread beside a note, with the decision marked in green" width={1280} height={720}/>
         </Figure>
         <PageSection>
           <SectionIntro id="long-form-page-problem" name="The problem" statement="People remembered the decision. They did not remember why.">
@@ -32,7 +32,7 @@ export default function LongFormPageArticle() {
         <PageSection>
           <SectionIntro id="long-form-page-decisions" name="What we decided"/>
           <Stack gap="xlarge">
-            <NumberedRow index={0} title="A decision lives in the thread it came from.">
+            <NumberedRow index={0} title="A decision stays with the work it decides.">
               <Paragraph>Anyone who opens the work sees the choice and the messages around it, so nobody has to ask.</Paragraph>
             </NumberedRow>
             <NumberedRow index={1} title="Each decision has one owner.">
@@ -52,7 +52,7 @@ export default function LongFormPageArticle() {
         ]}/>
         </PageSection>
         {/* A reading page ends by pointing to the next page to read. */}
-        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads"/>
+        <LinkCard href="#task-threads" title="Task threads" caption="Next: Task threads"/>
       </Stack>
     </PageShell>);
 }

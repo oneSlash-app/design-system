@@ -4,12 +4,12 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
-  situation: 'Some work is private. A visitor needs the password to read it, and a visitor without it needs to know how to ask.',
+  situation: 'Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask.',
   options: [
     {
       id: 'page',
       title: 'The whole page is private',
-      useWhen: 'Nothing on the page is for a visitor without the password.',
+      useWhen: 'The whole page is private, and nothing on it is public.',
       example: 'page.tsx',
     },
     {
@@ -31,13 +31,14 @@ module.exports = {
     "Use a password `TextField` and a Button named 'View Work'. Put them in a `Form`, so Enter submits.",
     "Show a wrong password under the field: 'That password is not right.' Keep focus in the field and keep what was typed.",
     "Keep the Button's label while it checks, and make it `loading`.",
-    'When the password is right, show the work and move focus to the first control in it.',
-    "For `modal`, follow the rule 'A confirm says exactly what will happen'. Put 'Cancel' first and make the Modal title and its action the same words: 'View Work'.",
+    'Keep the field enabled while it checks. A disabled field loses focus, and after a wrong password the cursor must still be in the field.',
+    'Show the work when the password is right, and move focus to the first control in it.',
+    "Follow the rule 'A confirm says exactly what will happen' for `modal`. Put 'Cancel' first and make the Modal title and its action the same words: 'View Work'.",
     'Let the server check the password and set the cookie. The server sends the private content only to a visitor with the cookie. The page never holds the password.',
-    "For `inline`, keep the summary and the facts in the page, and leave the private part out of the HTML sent to a visitor without the cookie.",
+    "Keep the summary and the facts in the page for `inline`, and leave the private part out of the HTML sent to a visitor without the cookie.",
   ],
   dont: [
-    'Do not hide private content with a style or by not rendering it on the client. A visitor can still read it.',
+    'Do not send private content to the browser and hide it there, with a style or a check in the page. A visitor can still read it.',
     'Do not put the password in the page, in a script or in the address.',
     "Do not say which part of a password was wrong.",
     'Do not show a bare field with no word on what is behind it or how to ask.',

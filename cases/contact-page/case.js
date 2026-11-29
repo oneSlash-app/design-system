@@ -20,14 +20,14 @@ module.exports = {
     },
   ],
   do: [
-    "For `form`, use a `Form` with Name, Email and Message, and follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
+    "Use a `Form` for `form`, with Name, Email and Message, and follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
     "Show a problem with one field under that field. Say what to do: 'Enter an email address, like name@example.com.'",
     "Keep the label 'Send' while sending, and make the Button `loading`. Disable the fields.",
-    "Show success in an inline success `Alert` with `autoDismiss={false}`: 'Message sent. Dana replies within two days.' Clear it on the next edit, and clear the fields.",
+    "Show success in an inline success `Alert` with `autoDismiss={false}`: 'Message sent. I reply within two days.' Clear it on the next edit, and clear the fields.",
     'Say how long a reply takes, in the lede or in the confirmation.',
     'Add a spam-trap input named `website` in your own code, hidden from sight and from screen readers, with `tabIndex={-1}` and `autoComplete="off"`. The server drops a message that fills it. ODS has no hidden field, so the example leaves it out. Never show it as a visible `TextField`.',
     "Show a failed send above the fields in `<Alert type=\"error\" variant=\"inline\" showCloseButton>`: 'Could not send your message. Try again.' Keep what the visitor typed.",
-    'For `links`, give the address as a `Link` with `mailto:` and as a `CopyField`, so a visitor with no mail app can copy it.',
+    'Give the address in `links` as a `Link` with `mailto:` and as a `CopyField`, so a visitor with no mail app can copy it.',
     "Use one address only: 'hello@acme.example'.",
   ],
   dont: [

@@ -33,7 +33,7 @@ module.exports = {
     'Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.',
     "Show images in a sent message as thumbnails: a `Grid` of `LightboxThumbnail`s. Write `alt` text that says what the image shows.",
     "Show other files as `FileChip`s that open the file, with the kind ('PDF'), the name and the size.",
-    "Show a `FileChip` with the file's name in place of an image that fails to load, so the file can still be opened.",
+    "Keep each image's file reachable: when an image fails to load, the `Lightbox` shows 'This image could not be loaded.' with its alt text.",
     'Open an image at full size in a `Lightbox`: render one with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`, as the case \'Image viewer\' says. Closing it gives focus back to the thumbnail.',
   ],
   dont: [

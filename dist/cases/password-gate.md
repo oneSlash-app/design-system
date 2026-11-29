@@ -1,6 +1,6 @@
 # Password gate
 
-Some work is private. A visitor needs the password to read it, and a visitor without it needs to know how to ask.
+Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask.
 
 ## Do
 
@@ -9,14 +9,15 @@ Some work is private. A visitor needs the password to read it, and a visitor wit
 - Use a password `TextField` and a Button named 'View Work'. Put them in a `Form`, so Enter submits.
 - Show a wrong password under the field: 'That password is not right.' Keep focus in the field and keep what was typed.
 - Keep the Button's label while it checks, and make it `loading`.
-- When the password is right, show the work and move focus to the first control in it.
-- For `modal`, follow the rule 'A confirm says exactly what will happen'. Put 'Cancel' first and make the Modal title and its action the same words: 'View Work'.
+- Keep the field enabled while it checks. A disabled field loses focus, and after a wrong password the cursor must still be in the field.
+- Show the work when the password is right, and move focus to the first control in it.
+- Follow the rule 'A confirm says exactly what will happen' for `modal`. Put 'Cancel' first and make the Modal title and its action the same words: 'View Work'.
 - Let the server check the password and set the cookie. The server sends the private content only to a visitor with the cookie. The page never holds the password.
-- For `inline`, keep the summary and the facts in the page, and leave the private part out of the HTML sent to a visitor without the cookie.
+- Keep the summary and the facts in the page for `inline`, and leave the private part out of the HTML sent to a visitor without the cookie.
 
 ## Don't
 
-- Do not hide private content with a style or by not rendering it on the client. A visitor can still read it.
+- Do not send private content to the browser and hide it there, with a style or a check in the page. A visitor can still read it.
 - Do not put the password in the page, in a script or in the address.
 - Do not say which part of a password was wrong.
 - Do not show a bare field with no word on what is behind it or how to ask.
@@ -24,7 +25,7 @@ Some work is private. A visitor needs the password to read it, and a visitor wit
 
 ## Option: The whole page is private
 
-Use when: Nothing on the page is for a visitor without the password.
+Use when: The whole page is private, and nothing on it is public.
 
 Uses: `Button`, `Form`, `Heading`, `Link`, `PageHeader`, `PageShell`, `Paragraph`, `Stack`, `Surface`, `TextField`
 
@@ -89,7 +90,7 @@ export default function PasswordGatePage() {
     return (
       <PageShell>
         <Stack gap="xlarge">
-          <PageHeader level={1} title="Task threads, a case study" lede="How we moved decisions out of meetings and into the thread where the work happens." />
+          <PageHeader level={1} title="Plan changes, a case study" lede="How we made a plan change clear before anyone pays." />
           <Paragraph tone="secondary">The screens, the notes and the decisions for this case study are here.</Paragraph>
           <Stack align="start">
             <Button ref={lockAgain} size="medium" type="secondary" state="enabled" label="Lock Again" onClickButton={() => { setUnlocked(false); setPassword(''); }} />
@@ -105,7 +106,7 @@ export default function PasswordGatePage() {
         <Stack gap="large">
           <Heading level={1} size="h5">This case study needs a password</Heading>
           <Paragraph>
-            Dana sends the password on request. <Link href="#contact">Ask for the password</Link>.
+            The password comes by email. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
           <Form aria-label="Private work" onSubmit={handleSubmit}>
             <TextField key={attempt} id="password-gate-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
@@ -193,8 +194,8 @@ export default function PasswordGateInline() {
   const header = (
     <PageHeader
       level={1}
-      title="Task threads, a case study"
-      lede="How we moved decisions out of meetings and into the thread where the work happens."
+      title="Plan changes, a case study"
+      lede="How we made a plan change clear before anyone pays."
       facts={[
         { label: 'Role', value: 'Lead designer' },
         { label: 'Team', value: '4 people' },
@@ -209,12 +210,12 @@ export default function PasswordGateInline() {
         {/* The summary and the facts stay readable. Only the screens are behind the gate. */}
         <Stack gap="xlarge">
           {header}
-          <Paragraph tone="secondary">Decisions were lost in meetings. We moved them into the thread, with one owner for each, and reviews got shorter.</Paragraph>
+          <Paragraph tone="secondary">People could not tell what a new plan would cost them. We showed the new price and the day it starts before the last step, and fewer people wrote to ask.</Paragraph>
         </Stack>
         {unlocked ? (
           <Stack gap="xlarge">
-            <Figure crop={16 / 9} caption="The thread for one decision.">
-              <Image src={screen} alt="A thread on the left and a note on the right, with the decision marked in green" width={1280} height={720} />
+            <Figure crop={16 / 9} caption="The plan change, before the person pays.">
+              <Image src={screen} alt="A plan change screen: the current plan beside the new plan, with the new price in green" width={1280} height={720} />
             </Figure>
             <Stack align="start">
               <Button ref={lockAgain} size="medium" type="secondary" state="enabled" label="Lock Again" onClickButton={() => { setUnlocked(false); setPassword(''); }} />
@@ -225,7 +226,7 @@ export default function PasswordGateInline() {
             <Stack gap="large">
               <Heading level={2} size="h6">This case study needs a password</Heading>
               <Paragraph>
-                Dana sends the password for the screens on request. <Link href="#contact">Ask for the password</Link>.
+                The password comes by email. <Link href="#contact">Ask for the password</Link>.
               </Paragraph>
               <Form aria-label="Private work" onSubmit={handleSubmit}>
                 <TextField key={attempt} id="password-gate-inline-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
@@ -316,7 +317,7 @@ export default function PasswordGateModal() {
         <Stack gap="large" align="start">
           <Link href="#how-we-write-errors">How we write error messages</Link>
           {/* A link to private work asks for the password first. A real page keeps the link's address, so the work opens there after the check. The trigger stays, so focus has somewhere to go back to. */}
-          <Button size="medium" type="textOnly" state="enabled" label="Read the Task Threads Case Study" onClickButton={() => { if (!unlocked) setOpen(true); }} />
+          <Button size="medium" type="textOnly" state="enabled" label="Read the Plan Changes Case Study" onClickButton={() => { if (!unlocked) setOpen(true); }} />
           {unlocked && <Paragraph>It is open for you now.</Paragraph>}
         </Stack>
       </Stack>
@@ -336,7 +337,7 @@ export default function PasswordGateModal() {
         <Form aria-label="Private work" onSubmit={handleSubmit}>
           <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
           <Paragraph tone="secondary" size="body2" measure="none">
-            This case study needs a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
+            This case study needs a password, and it comes by email. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
         </Form>
       </Modal>

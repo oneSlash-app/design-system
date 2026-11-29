@@ -6,10 +6,10 @@ A marketing page lists what the product does, so a visitor can see if it fits.
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A feature section does not add its own action. The page's one Button stays in the header, the hero and the end.
 - Open the section with `SectionIntro`: a name and one statement. Its name is the h2.
-- For `cards`, use `Grid columns={3}` of `Surface`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.
-- For `rows`, use `NumberedRow` with `visual`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.
+- Use `Grid columns={3}` of `Surface` for `cards`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.
+- Use `NumberedRow` with `visual` for `rows`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.
 - Keep to six cards or fewer, and four rows or fewer. A longer list is a page of its own.
-- Make a card a link only when it goes somewhere. Then use `LinkCard`, so the whole card is the link.
+- Make a card a link only when it goes somewhere. Then use `LinkCard`, and the card itself is one link.
 
 ## Don't
 
@@ -35,9 +35,9 @@ import Paragraph from 'oneslash-design-system/components/paragraph';
 import { Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';
 
 const features = [
-  { icon: 'MessagesSquare', title: 'Channels', line: 'Talk with your team in one place.' },
-  { icon: 'ListChecks', title: 'Task threads', line: 'One thread for each task.' },
-  { icon: 'BookOpen', title: 'Shared knowledge', line: 'Notes and decisions the whole team can search.' },
+  { icon: 'MessagesSquare', title: 'Channels', line: 'A channel for each subject, open to the whole team.' },
+  { icon: 'ListChecks', title: 'Task threads', line: 'Every task keeps its own replies.' },
+  { icon: 'BookOpen', title: 'Notes', line: 'Notes and decisions the whole team can search.' },
   { icon: 'Bot', title: 'Agent answers', line: 'Ask a question and see where the answer came from.' },
   { icon: 'Paperclip', title: 'Files', line: 'Keep a file next to the talk about it.' },
   { icon: 'Search', title: 'Search', line: 'Find any message, task or file from one box.' },
@@ -106,17 +106,17 @@ export default function FeatureGridRows() {
           </NumberedRow>
           <NumberedRow
             index={1}
-            title="A knowledge base your team shares"
+            title="Notes the whole team can search"
             proof="Search finds a decision, not only a message."
             visual={<Image src={knowledge} alt="A search box over a page of notes and two smaller notes" width={480} height={320} />}
           >
-            <Paragraph tone="secondary" measure="none">Write down what the team decided. Everyone finds it in the same place.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Write a note once. Everyone on the team finds it in the same place.</Paragraph>
           </NumberedRow>
           <NumberedRow
             index={2}
             title="Answers that show their source"
             proof="Its answers say where they came from."
-            visual={<Image src={agent} alt="A question and an answer from the agent, with a source under it" width={480} height={320} />}
+            visual={<Image src={agent} alt="The agent's reply to a question, with the message it used linked under it" width={480} height={320} />}
           >
             <Paragraph tone="secondary" measure="none">Ask a question. The agent answers and links to the message it used.</Paragraph>
           </NumberedRow>

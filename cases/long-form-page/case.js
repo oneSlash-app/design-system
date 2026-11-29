@@ -20,14 +20,14 @@ module.exports = {
     },
   ],
   do: [
-    "Follow the case 'Page header': the title is the one level 1 heading. Use `PageHeader` with `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author.",
+    "Use `PageHeader` with `level={1}`, a `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author. The title is the one level 1 heading.",
     "Write the facts as 'Published' 'Nov 12, 2026', 'Reading time' '6 minutes' and 'Author' 'Dana Lee'. A number shows its unit, as the rule 'A number shows its unit and never shows 0 for unknown' says.",
     'Put one hero `Figure` after the header, with an `Image` that has alt text and a caption when it needs one.',
     'Make each section a `SectionIntro`, whose name is the level 2 heading and gets an id for a link. Put the body under it as `Paragraph`s at reading width.',
     'Show the decisions or steps of a case study as `NumberedRow`s, each with a short title and the reason beneath it.',
     'Put further reading in a `List` of `Link`s, each named for the page it goes to.',
     "End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads'.",
-    "For `with-contents`, put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.",
+    "Put `OnThisPage` in the `aside` of `PageShell` for `with-contents`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.",
     'Make the page read in order without the list. Below the `xl` breakpoint the list is not shown, and a phone scrolls.',
   ],
   dont: [

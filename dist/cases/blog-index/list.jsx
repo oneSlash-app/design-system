@@ -5,10 +5,11 @@ import PageHeader from '../../components/pageHeader';
 import Link from '../../components/link';
 import Paragraph from '../../components/paragraph';
 import Pagination from '../../components/pagination';
+import EmptyBox from '../../components/emptyBox';
 import { Stack } from '../../components/layout';
 // Made-up posts, newest first. A real site loads one page of them from its own data.
 var posts = [
-    { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },
+    { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
     { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
     { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
     { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },
@@ -31,7 +32,7 @@ export default function BlogIndexList() {
     return (<PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why."/>
-        {shown.length === 0 ? (<Paragraph tone="secondary">No posts yet. Check back soon.</Paragraph>) : (<Stack gap="xlarge">
+        {shown.length === 0 ? (<EmptyBox size="large" text="No posts yet" secondText="New posts appear here."/>) : (<Stack gap="xlarge">
             {shown.map(function (post) { return (<Stack key={post.id} gap="small">
                 <Paragraph tone="secondary" size="caption" measure="none">{post.date}</Paragraph>
                 <Link href={"#".concat(post.id)} size="subtitle1">{post.title}</Link>

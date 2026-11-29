@@ -589,7 +589,7 @@ File: cases/success-feedback.md
 | Page end | A page has said what it had to say, and its last block decides what the visitor does next. | cases/page-end.md |
 | Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |
 | Short list on a dashboard | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
-| Password gate | Some work is private. A visitor needs the password to read it, and a visitor without it needs to know how to ask. | cases/password-gate.md |
+| Password gate | Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask. | cases/password-gate.md |
 | Payment method | A workspace pays by card. The admin sees which card, changes it or removes it. | cases/payment-method.md |
 | Plan change confirm | An admin chose another plan. Before anything changes they need to know what it costs and when it starts. | cases/plan-change-confirm.md |
 | Plan picker | An admin compares the plans a workspace can be on and chooses one. | cases/plan-picker.md |

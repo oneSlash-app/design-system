@@ -12,7 +12,7 @@ export default function PageEndCtaBand() {
         <Stack gap="xlarge">
           <Stack gap="medium">
             <Heading level={2} size="h4">Bring your team and its agent together</Heading>
-            <Paragraph tone="secondary" measure="lede">Start with a workspace for up to 3 members, free. Add more people when you need them.</Paragraph>
+            <Paragraph tone="secondary" measure="lede">Start on Free with 3 members, and add people when you need them.</Paragraph>
           </Stack>
           <Cluster>
             <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>

@@ -5,7 +5,7 @@ import LinkCard from '../../components/linkCard';
 import { Grid, Stack } from '../../components/layout';
 // Six places, each with a line that says what is there. A real site lists its own pages.
 var guides = [
-    { id: 'start', title: 'Get started', line: 'Make a workspace and invite your team.' },
+    { id: 'start', title: 'Get started', line: 'Name your workspace and add the first people.' },
     { id: 'channels', title: 'Channels', line: 'One place for the talk about each subject.' },
     { id: 'tasks', title: 'Tasks', line: 'Give work an owner and a due date.' },
     { id: 'notes', title: 'Notes', line: 'Write a decision once and find it later.' },

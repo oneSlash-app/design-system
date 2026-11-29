@@ -28,11 +28,11 @@ export default function LandingHeroSplit() {
               <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
               <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
             </Cluster>
-            <Paragraph tone="secondary" size="body2" measure="none">Free for up to 3 members.</Paragraph>
+            <Paragraph tone="secondary" size="body2" measure="none">Start on Free with 3 members. No card needed.</Paragraph>
           </Stack>
         </Stack>
         <Figure crop={4 / 3}>
-          <Image src={appPicture} alt="The Acme workspace: a list of channels on the left and a conversation with the agent on the right" width={640} height={480} />
+          <Image src={appPicture} alt="The Acme workspace: a list of channels beside a conversation with the agent" width={640} height={480} />
         </Figure>
       </Grid>
     </PageShell>

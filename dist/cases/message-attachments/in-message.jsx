@@ -12,11 +12,11 @@ import { Center, Cluster, Grid, Stack } from '../../components/layout';
 var hillside = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23dfe9f2'/%3E%3Ccircle cx='120' cy='32' r='14' fill='%23f2c46d'/%3E%3Cpath d='M0 90 50 60l40 22 30-18 40 24v32H0z' fill='%232f6b4f'/%3E%3C/svg%3E";
 var desk = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23efe6da'/%3E%3Crect x='30' y='30' width='100' height='60' rx='6' fill='%23333d47'/%3E%3Crect x='38' y='38' width='84' height='44' rx='2' fill='%2389b4d9'/%3E%3Crect x='20' y='92' width='120' height='6' rx='3' fill='%238a6d4b'/%3E%3C/svg%3E";
 var photos = [
-    { src: hillside, alt: 'Hero option A: a green hillside under a pale sky with the sun on the right' },
-    { src: desk, alt: 'Hero option B: a laptop on a wooden desk, its screen blue' },
+    { src: hillside, alt: 'Hero option A, a green hillside under a pale sky with the sun on the right' },
+    { src: desk, alt: 'Hero option B, a laptop on a wooden desk, its screen blue' },
 ];
-var before = { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' };
-var withFiles = { id: 'm2', from: 'Dana Lee', at: new Date('2025-01-15T11:44:00Z'), text: 'Here are the two hero options and the brief.' };
+var before = { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T11:40:00Z'), text: 'Can someone send the launch assets?' };
+var withFiles = { id: 'm2', from: 'Dana Lee', at: new Date('2026-11-16T11:44:00Z'), text: 'Here are the two hero options and the brief.' };
 export default function MessageAttachmentsInMessage() {
     var _a = useState(false), open = _a[0], setOpen = _a[1];
     var _b = useState(0), index = _b[0], setIndex = _b[1];

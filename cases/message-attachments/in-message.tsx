@@ -16,14 +16,14 @@ const desk =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23efe6da'/%3E%3Crect x='30' y='30' width='100' height='60' rx='6' fill='%23333d47'/%3E%3Crect x='38' y='38' width='84' height='44' rx='2' fill='%2389b4d9'/%3E%3Crect x='20' y='92' width='120' height='6' rx='3' fill='%238a6d4b'/%3E%3C/svg%3E";
 
 const photos = [
-  { src: hillside, alt: 'Hero option A: a green hillside under a pale sky with the sun on the right' },
-  { src: desk, alt: 'Hero option B: a laptop on a wooden desk, its screen blue' },
+  { src: hillside, alt: 'Hero option A, a green hillside under a pale sky with the sun on the right' },
+  { src: desk, alt: 'Hero option B, a laptop on a wooden desk, its screen blue' },
 ];
 
 type Row = { id: string; from: string; at: Date; text: string };
 
-const before: Row = { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' };
-const withFiles: Row = { id: 'm2', from: 'Dana Lee', at: new Date('2025-01-15T11:44:00Z'), text: 'Here are the two hero options and the brief.' };
+const before: Row = { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T11:40:00Z'), text: 'Can someone send the launch assets?' };
+const withFiles: Row = { id: 'm2', from: 'Dana Lee', at: new Date('2026-11-16T11:44:00Z'), text: 'Here are the two hero options and the brief.' };
 
 export default function MessageAttachmentsInMessage() {
   const [open, setOpen] = useState(false);

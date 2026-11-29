@@ -1949,7 +1949,7 @@ test.describe('Shell cases', () => {
     await page.keyboard.press('ArrowRight');
     await expect(tabs.nth(1)).toBeFocused();
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('heading', { level: 3, name: 'One thread for each task' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'A task and its talk together' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'One place for each subject' })).toBeHidden();
     await page.keyboard.press('End');
     await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
@@ -2006,7 +2006,7 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.getByText('Dana Lee')).toBeVisible();
     await expect(page.getByRole('figure').getByRole('img')).toHaveAttribute('alt', /.+/);
-    const last = page.getByRole('link', { name: /How task threads work/ });
+    const last = page.getByRole('link', { name: /^Task threads/ });
     await expect(last).toContainText('Next: Task threads');
     await expect(page.locator('main a').last()).toContainText('Next: Task threads');
   });
@@ -2192,7 +2192,7 @@ test.describe('Shell cases', () => {
     // Loading keeps the label, and the Button stays focusable
     await expect(send).toHaveAttribute('aria-disabled', 'true');
     await expect(send).toHaveText('Send');
-    const confirmation = page.getByText('Message sent. Dana replies within two days.');
+    const confirmation = page.getByText('Message sent. I reply within two days.');
     await expect(confirmation).toBeVisible();
     // It stays well past the 5 seconds a toast would, until the next edit
     await page.waitForTimeout(5500);
@@ -2207,6 +2207,9 @@ test.describe('Shell cases', () => {
       const field = page.getByRole('textbox', { name: 'Password' });
       await field.fill('wrong');
       await page.getByRole('button', { name: 'View Work' }).click();
+      // The field stays enabled while it checks
+      await expect(page.getByRole('button', { name: 'View Work' })).toHaveAttribute('aria-busy', 'true');
+      await expect(field).toBeEditable();
       await expect(page.getByText('That password is not right.')).toBeVisible();
       await expect(field).toBeFocused();
       await field.fill('acme-demo');
@@ -2218,13 +2221,13 @@ test.describe('Shell cases', () => {
 
   test('password gate modal: Cancel closes it, a wrong password stays in the field, the right one closes it', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--password-gate-modal&viewMode=story');
-    await page.getByRole('button', { name: 'Read the Task Threads Case Study' }).click();
+    await page.getByRole('button', { name: 'Read the Plan Changes Case Study' }).click();
     const dialog = page.getByRole('dialog', { name: 'View Work' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('textbox', { name: 'Password' })).toBeFocused();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
-    await page.getByRole('button', { name: 'Read the Task Threads Case Study' }).click();
+    await page.getByRole('button', { name: 'Read the Plan Changes Case Study' }).click();
     const field = dialog.getByRole('textbox', { name: 'Password' });
     await field.fill('nope');
     await dialog.getByRole('button', { name: 'View Work' }).click();
@@ -2234,7 +2237,7 @@ test.describe('Shell cases', () => {
     await field.press('Enter');
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText('It is open for you now.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Read the Task Threads Case Study' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Read the Plan Changes Case Study' })).toBeFocused();
   });
 
   test('admin inbox list: marking a message read changes the count and the name, and a failed refresh offers Try Again', async ({ page }) => {
@@ -2251,7 +2254,7 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('status')).toHaveText('Loading messages');
     await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible({ timeout: 3000 });
     await page.getByRole('button', { name: 'Refresh' }).click();
-    await expect(page.getByText('Could not load messages.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Could not load messages', { exact: true })).toBeVisible({ timeout: 3000 });
     await expect(page.getByText('No messages yet')).toHaveCount(0);
     await page.getByRole('button', { name: 'Try Again' }).click();
     await expect(page.getByRole('button', { name: 'Mark message from Ben Carter as read' })).toBeVisible({ timeout: 3000 });

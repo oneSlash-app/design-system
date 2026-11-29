@@ -20,14 +20,14 @@ module.exports = {
     },
   ],
   do: [
-    "Follow the case 'Page header': the title 'Changelog' is the one level 1 heading, with a `lede` that says the order.",
+    "Use `PageHeader` with `level={1}`: the title 'Changelog' is the one level 1 heading, with a `lede` that says the order.",
     'Put the newest entry first.',
     "Make each entry a level 2 `Heading` with an `id` of its own. A link to `/changelog#pin-a-message` goes straight to it. `PageShell` gives it a scroll margin under a header only when it has an `aside`, as `one-page` does.",
     "Put the entry's kind and its date under its heading: a `Tag` ('New' in success, 'Improved' in info, 'Fixed' in the default color) and the date as 'Nov 12, 2026'. Both are plain text a screen reader reads.",
     'List what changed in a `List` with `marker="dot"`, one change to a line, in words a customer uses.',
-    "For `one-page`, put `OnThisPage` in the `aside` of `PageShell` with the entries' titles, so a long log has a list of entries beside it.",
-    "For `by-month`, show one month and use `Pagination` with `getHref`, one page for each month, so the month is in the address (`'/changelog?month=2026-10'`). Name it 'Months', and say the month in the `lede`: 'October 2026, newest first.'",
-    "In `by-month`, Next goes to the older month, as it does on the blog, so a person reads back in time.",
+    "Put `OnThisPage` in the `aside` of `PageShell` for `one-page`, with the entries' titles, so a long log has a list of entries beside it.",
+    "Show one month in `by-month`, and use `Pagination` with `getHref`, one page for each month, so the month is in the address (`'/changelog?month=2026-10'`). Name it 'Months', and say the month in the `lede`: 'October 2026, newest first.'",
+    "Make Next go to the older month in `by-month`, as it does on the blog, so a person reads back in time.",
   ],
   dont: [
     'Do not leave an entry without a date. A person needs to know how old a change is.',

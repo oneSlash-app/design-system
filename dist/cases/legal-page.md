@@ -5,12 +5,12 @@ A person reads the terms or the privacy policy to find one answer in it, or read
 ## Do
 
 - Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.
-- Follow the case 'Page header': one level 1 title, 'Terms of Service', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.
+- Use `PageHeader` with `level={1}`: one level 1 title, 'Terms of service', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.
 - Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page.
 - Put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with the same labels as the headings.
 - Write paragraphs and `List`s at reading width, one idea to a paragraph. Use `marker="dot"` for what a term covers and `marker="number"` for steps in order.
 - Name who the text is between, once, in the first section: 'Acme' and 'you'.
-- End with a Contact section that names `hello@acme.example` as the only address.
+- End with a Contact section that names `help@acme.example` as the only address.
 - Leave every section open. A person finds a word with find in page, and a closed panel hides what they look for.
 
 ## Don't
@@ -42,7 +42,7 @@ const sections = [
   { id: 'legal-page-accounts', title: '2. Your account' },
   { id: 'legal-page-content', title: '3. Your content' },
   { id: 'legal-page-rules', title: '4. Rules of use' },
-  { id: 'legal-page-ending', title: '5. Ending your account' },
+  { id: 'legal-page-ending', title: '5. Deleting your account' },
   { id: 'legal-page-contact', title: '6. Contact' },
 ];
 
@@ -53,16 +53,16 @@ export default function LegalPageSections() {
     <PageShell aside={<OnThisPage items={items} />}>
       <Stack gap="giant">
         <Alert type="info" variant="inline" message="Sample text. This is not a real agreement." autoDismiss={false} />
-        <PageHeader level={1} title="Terms of Service" facts={[{ label: 'Last updated', value: 'Nov 16, 2026' }]} />
+        <PageHeader level={1} title="Terms of service" facts={[{ label: 'Last updated', value: 'Nov 16, 2026' }]} />
         <Stack gap="xxlarge">
           <Stack gap="large">
             <Heading level={2} size="h5" id="legal-page-using">1. Using Acme</Heading>
-            <Paragraph>These terms are between Acme and you. By using the service you agree to them. If you use it for a team, you say you may agree for that team.</Paragraph>
+            <Paragraph>These terms are between Acme and you. When you use the service, you agree to them. If you use it for a team, you say you may agree for that team.</Paragraph>
             <Paragraph>We may change the service and these terms. We tell you before a change that matters to you.</Paragraph>
           </Stack>
           <Stack gap="large">
             <Heading level={2} size="h5" id="legal-page-accounts">2. Your account</Heading>
-            <Paragraph>You keep your login details to yourself and tell us when you think someone else knows them. You are responsible for what happens under your account.</Paragraph>
+            <Paragraph>You keep your login details to yourself and tell us when you think someone else knows them. You answer for what happens under your account.</Paragraph>
             <List marker="dot" size="body1" items={['Give true details when you sign up.', 'Use one account for yourself.', 'Tell us if you lose access.']} />
           </Stack>
           <Stack gap="large">
@@ -72,17 +72,17 @@ export default function LegalPageSections() {
           </Stack>
           <Stack gap="large">
             <Heading level={2} size="h5" id="legal-page-rules">4. Rules of use</Heading>
-            <Paragraph>Use the service for lawful work and treat other people with respect. Do not:</Paragraph>
+            <Paragraph>Use Acme only for lawful work, and treat other people with respect. Do not:</Paragraph>
             <List marker="dot" size="body1" items={['Break the law or ask others to.', 'Try to get into accounts that are not yours.', 'Send what harms the service or the people on it.']} />
           </Stack>
           <Stack gap="large">
-            <Heading level={2} size="h5" id="legal-page-ending">5. Ending your account</Heading>
-            <Paragraph>You can end your account at any time from your settings. We may end it if you break these terms, and we tell you why when we do.</Paragraph>
-            <List marker="number" size="body1" items={['Open Settings and choose Account.', 'Choose End Account and confirm.', 'Export your content first if you want to keep it.']} />
+            <Heading level={2} size="h5" id="legal-page-ending">5. Deleting your account</Heading>
+            <Paragraph>You can delete your account at any time from your settings. We may close it if you break these terms, and we tell you why when we do.</Paragraph>
+            <List marker="number" size="body1" items={['Open Settings and choose Delete Account.', 'Confirm, and the account is deleted.', 'Export your content first if you want to keep it.']} />
           </Stack>
           <Stack gap="large">
             <Heading level={2} size="h5" id="legal-page-contact">6. Contact</Heading>
-            <Paragraph>Write to hello@acme.example with any question about these terms.</Paragraph>
+            <Paragraph>Write to help@acme.example with any question about these terms.</Paragraph>
           </Stack>
         </Stack>
       </Stack>

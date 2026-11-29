@@ -20,7 +20,7 @@ module.exports = {
     "Keep the selected tab in state. Put the view most visitors need first.",
     "Keep two to five tabs, and four when you can: they fit on a phone. A fifth scrolls inside the row and the page does not.",
     "Give every panel the same shape: a title, a line and a short `List`, so the page does not jump when a visitor changes tab.",
-    "For more than five views, or views everyone must read, use stacked sections, each with its own level 2 heading.",
+    "Use stacked sections, each with its own level 2 heading, for more than five views or for views everyone must read.",
     "Use `SegmentedControl` instead when the choice changes a value, as the case 'Range switch' says.",
   ],
   dont: [

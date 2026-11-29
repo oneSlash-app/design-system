@@ -58,7 +58,7 @@ export default function PasswordGatePage() {
     return (
       <PageShell>
         <Stack gap="xlarge">
-          <PageHeader level={1} title="Task threads, a case study" lede="How we moved decisions out of meetings and into the thread where the work happens." />
+          <PageHeader level={1} title="Plan changes, a case study" lede="How we made a plan change clear before anyone pays." />
           <Paragraph tone="secondary">The screens, the notes and the decisions for this case study are here.</Paragraph>
           <Stack align="start">
             <Button ref={lockAgain} size="medium" type="secondary" state="enabled" label="Lock Again" onClickButton={() => { setUnlocked(false); setPassword(''); }} />
@@ -74,7 +74,7 @@ export default function PasswordGatePage() {
         <Stack gap="large">
           <Heading level={1} size="h5">This case study needs a password</Heading>
           <Paragraph>
-            Dana sends the password on request. <Link href="#contact">Ask for the password</Link>.
+            The password comes by email. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
           <Form aria-label="Private work" onSubmit={handleSubmit}>
             <TextField key={attempt} id="password-gate-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />

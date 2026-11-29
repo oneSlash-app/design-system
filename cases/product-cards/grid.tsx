@@ -20,7 +20,7 @@ export default function ProductCardsGrid() {
           <LinkCard
             href="https://notes.acme.example"
             title="Acme Notes"
-            description="Write things down and find them later."
+            description="Write a thing down once and find it again."
             caption="Notes app"
             image={{ src: notesPicture, alt: '' }}
             external

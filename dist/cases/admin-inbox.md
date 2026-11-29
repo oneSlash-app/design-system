@@ -7,11 +7,11 @@ The owner of a site reads the messages that visitors sent through its contact fo
 - Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.
 - Show the sender, the date and the first lines of each message. Write the date as plain text, such as Nov 12, 2026.
 - Mark an unread message with a `Tag` that says 'Unread', so it does not rely on color.
-- Give each row an `IconButton` that toggles read and unread. Name it for the row's message: 'Mark message from Ben Carter as read'.
-- For `split`, follow the case 'List and detail'. Name its Button 'Mark as Read' or 'Mark as Unread'.
-- While the list loads, keep the header and show `Skeleton` rows, with one label: 'Loading messages'.
-- When the list fails to load, follow the case 'Load failure': an inline error `Alert` with 'Try Again' that is `loading` while it retries.
-- When there are no messages, show `EmptyBox` with `size="small"`, as the case 'Empty list' says: 'No messages yet'.
+- Give each row an `IconButton` that toggles read and unread, in a `Tooltip` with its name. Name it for the row's message: 'Mark message from Ben Carter as read'.
+- Follow the case 'List and detail' for `split`. Name its Button 'Mark as Read' or 'Mark as Unread'.
+- Keep the header while the list loads, and show `Skeleton` rows with one label: 'Loading messages'.
+- Follow the case 'Load failure' when the list fails to load: `EmptyBox` 'Could not load messages' with a 'Try Again' Button that is `loading` while it retries.
+- Show `EmptyBox` as the case 'Empty list' says when there are no messages: `size="large"` in `list`, `size="small"` in the list column of `split`. Text 'No messages yet', `secondText` 'Messages from the contact form appear here.'
 
 ## Don't
 
@@ -25,7 +25,7 @@ The owner of a site reads the messages that visitors sent through its contact fo
 
 Use when: A few messages arrive each week, and each one is read in full in the list.
 
-Uses: `Alert`, `Button`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `PageHeader`, `PageShell`, `Paragraph`, `Skeleton`, `Stack`, `Surface`, `Tag`
+Uses: `Button`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `PageHeader`, `PageShell`, `Paragraph`, `Skeleton`, `Stack`, `Surface`, `Tag`, `Tooltip`
 
 ```tsx
 'use client';
@@ -38,7 +38,7 @@ import Paragraph from 'oneslash-design-system/components/paragraph';
 import Tag from 'oneslash-design-system/components/tag';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import Button from 'oneslash-design-system/components/button';
-import Alert from 'oneslash-design-system/components/alert';
+import Tooltip from 'oneslash-design-system/components/tooltip';
 import Skeleton from 'oneslash-design-system/components/skeleton';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import { Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -46,18 +46,18 @@ import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 type Message = { id: string; from: string; date: string; text: string; read: boolean };
 
 const first: Message[] = [
-  { id: 'm1', from: 'Ben Carter', date: 'Nov 28, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
-  { id: 'm2', from: 'Omar Reyes', date: 'Nov 27, 2026', text: 'Is the Task threads case study open to everyone? I would like to share it with my team.', read: false },
-  { id: 'm3', from: 'Maya Brooks', date: 'Nov 26, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
-  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I would like to show it to my team.', read: true },
-  { id: 'm5', from: 'Sara Idris', date: 'Nov 22, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },
-  { id: 'm6', from: 'Noah Quinn', date: 'Nov 21, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },
-  { id: 'm7', from: 'Ana Silva', date: 'Nov 19, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },
-  { id: 'm8', from: 'Tom Hale', date: 'Nov 18, 2026', text: 'Can I use one of your diagrams in a talk? I will credit you.', read: true },
-  { id: 'm9', from: 'Iris Chen', date: 'Nov 16, 2026', text: 'I would like to ask about the tools you use for prototyping.', read: true },
-  { id: 'm10', from: 'Sam Ortiz', date: 'Nov 13, 2026', text: 'Congratulations on the new page. The facts row is very clear.', read: true },
-  { id: 'm11', from: 'Eve Lund', date: 'Nov 9, 2026', text: 'We met at the meetup in October. I would like to stay in touch.', read: true },
-  { id: 'm12', from: 'Raj Patel', date: 'Nov 3, 2026', text: 'Is the About page available as a printable resume?', read: true },
+  { id: 'm1', from: 'Ben Carter', date: 'Nov 16, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
+  { id: 'm2', from: 'Omar Reyes', date: 'Nov 15, 2026', text: 'Is the plan changes case study open to everyone? I would like to share it with my team.', read: false },
+  { id: 'm3', from: 'Maya Brooks', date: 'Nov 14, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
+  { id: 'm4', from: 'Leo Park', date: 'Nov 12, 2026', text: 'Could you share the password for the case studies? I would like to show it to my team.', read: true },
+  { id: 'm5', from: 'Sara Idris', date: 'Nov 10, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },
+  { id: 'm6', from: 'Noah Quinn', date: 'Nov 9, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },
+  { id: 'm7', from: 'Ana Silva', date: 'Nov 7, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },
+  { id: 'm8', from: 'Tom Hale', date: 'Nov 6, 2026', text: 'Can I use one of your diagrams in a talk? I will credit you.', read: true },
+  { id: 'm9', from: 'Iris Chen', date: 'Nov 4, 2026', text: 'I would like to ask about the tools you use for prototyping.', read: true },
+  { id: 'm10', from: 'Sam Ortiz', date: 'Nov 2, 2026', text: 'Congratulations on the new page. The facts row is very clear.', read: true },
+  { id: 'm11', from: 'Eve Lund', date: 'Oct 29, 2026', text: 'We met at the meetup in October. I would like to stay in touch.', read: true },
+  { id: 'm12', from: 'Raj Patel', date: 'Oct 22, 2026', text: 'Is the About page available as a printable resume?', read: true },
 ];
 
 export default function AdminInboxList() {
@@ -104,13 +104,18 @@ export default function AdminInboxList() {
           </Stack>
         )}
         {failed && (
-          <Stack gap="medium" align="start">
-            {/* The list stays failed until it loads, so the Alert has no close button and does not close on its own. */}
-            <Alert type="error" variant="inline" message="Could not load messages." autoDismiss={false} />
-            <Button size="small" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load} />
-          </Stack>
+          // The list fails as a region, as the case 'Load failure' shows: it stays until the list loads.
+          <Surface minHeight="tall" align="center">
+            <EmptyBox
+              size="large"
+              icon="CloudOff"
+              text="Could not load messages"
+              secondText="Check your connection and try again."
+              action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load} />}
+            />
+          </Surface>
         )}
-        {!busy && !failed && messages.length === 0 && <EmptyBox size="small" text="No messages yet" secondText="Messages from the contact form appear here." />}
+        {!busy && !failed && messages.length === 0 && <EmptyBox size="large" text="No messages yet" secondText="Messages from the contact form appear here." />}
         {!busy && !failed && (
           <Stack gap="small">
             {messages.map((m) => (
@@ -123,14 +128,17 @@ export default function AdminInboxList() {
                     </Cluster>
                     <Cluster gap="small">
                       <Paragraph tone="secondary" size="caption">{m.date}</Paragraph>
-                      <IconButton
-                        iconName="CircleCheck"
-                        ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
-                        color={m.read ? 'iconOnly' : 'primary'}
-                        state="enabled"
-                        size="medium"
-                        onClick={() => toggle(m.id)}
-                      />
+                      {/* The icon shows what the Button does: an open envelope marks the message read, a closed one marks it unread. */}
+                      <Tooltip title={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}>
+                        <IconButton
+                          iconName={m.read ? 'Mail' : 'MailOpen'}
+                          ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
+                          color={m.read ? 'iconOnly' : 'primary'}
+                          state="enabled"
+                          size="medium"
+                          onClick={() => toggle(m.id)}
+                        />
+                      </Tooltip>
                     </Cluster>
                   </Cluster>
                   <Paragraph size="body2" measure="none">{m.text}</Paragraph>
@@ -167,12 +175,12 @@ import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 type Message = { id: string; from: string; subject: string; date: string; body: string[]; read: boolean };
 
 const first: Message[] = [
-  { id: 'talk', from: 'Ben Carter', subject: 'A talk in January?', date: 'Nov 28, 2026', body: ['I saw your page about error messages. Do you give talks?', 'We are planning a day for our design team in January.'], read: false },
-  { id: 'share', from: 'Omar Reyes', subject: 'Sharing the case study', date: 'Nov 27, 2026', body: ['Is the Task threads case study open to everyone?', 'I would like to share it with my team.'], read: false },
-  { id: 'thanks', from: 'Maya Brooks', subject: 'Thank you for the reading list', date: 'Nov 26, 2026', body: ['I read the piece on poor connections twice.'], read: false },
-  { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 24, 2026', body: ['Could you share the password for the case studies?', 'I would like to show it to my team.'], read: true },
-  { id: 'hiring', from: 'Sara Idris', subject: 'We are hiring in the spring', date: 'Nov 22, 2026', body: ['We are hiring a designer in the spring. Would you like to talk?'], read: true },
-  { id: 'newsletter', from: 'Noah Quinn', subject: 'Is there a newsletter?', date: 'Nov 21, 2026', body: ['Your design system notes helped our team.'], read: true },
+  { id: 'talk', from: 'Ben Carter', subject: 'A talk in January?', date: 'Nov 16, 2026', body: ['I saw your page about error messages. Do you give talks?', 'We are planning a day for our design team in January.'], read: false },
+  { id: 'share', from: 'Omar Reyes', subject: 'Sharing the case study', date: 'Nov 15, 2026', body: ['Is the plan changes case study open to everyone?', 'I would like to share it with my team.'], read: false },
+  { id: 'thanks', from: 'Maya Brooks', subject: 'Thank you for the reading list', date: 'Nov 14, 2026', body: ['I read the piece on poor connections twice.'], read: false },
+  { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 12, 2026', body: ['Could you share the password for the case studies?', 'I would like to show it to my team.'], read: true },
+  { id: 'hiring', from: 'Sara Idris', subject: 'We are hiring in the spring', date: 'Nov 10, 2026', body: ['We are hiring a designer in the spring. Would you like to talk?'], read: true },
+  { id: 'newsletter', from: 'Noah Quinn', subject: 'Is there a newsletter?', date: 'Nov 9, 2026', body: ['Your design system notes helped our team.'], read: true },
 ];
 
 export default function AdminInboxSplit() {
