@@ -23,6 +23,8 @@ interface ButtonProps extends React.AriaAttributes {
   onClickButton?: any;
   onClickActionIcon?: () => void;
   className?: string;
+  /** Fills the width of its container, as a `<button>` and as a link. Without it a link Button is as wide as its label. */
+  fullWidth?: boolean;
   /** Shows a spinner in the icon slot and keeps the label. The button stays focusable (`aria-disabled`) and ignores presses, so a form cannot submit twice. */
   loading?: boolean;
   /** Renders a link that looks like the button. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
@@ -48,6 +50,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
   onClickButton,
   onClickActionIcon,
   className = '',
+  fullWidth = false,
   loading = false,
   href,
   openInNewTab = false,
@@ -138,7 +141,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
     ${state === 'enabled' || state === 'hovered' ? `${baseTypeClasses} ${loading ? 'cursor-wait' : `${stateClasses.enabled} ${hoverTypeClasses}`}` : ''}
     ${state === 'focused' ? `${baseTypeClasses} ${hoverTypeClasses} ${stateClasses.focused}` : ''}
     ${state === 'disabled' ? stateClasses.disabled : ''}
-    ${className}
+    ${className}${fullWidth ? ' w-full' : ''}
   `;
 
   const content = (

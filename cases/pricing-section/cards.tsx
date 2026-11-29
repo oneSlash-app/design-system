@@ -39,6 +39,7 @@ export default function PricingSectionCards() {
                     state="enabled"
                     label={`Sign Up for ${p.name}`}
                     href={`https://acme.example/sign-up?plan=${p.id}`}
+                    fullWidth
                   />
                 </Stack>
               </Surface>

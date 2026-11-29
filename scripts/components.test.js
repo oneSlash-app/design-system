@@ -1296,6 +1296,33 @@ test('Button and SourceCard forward a ref (forwardRef components) and render as 
   }
 });
 
+test('Button fullWidth adds w-full to the button, the link, the external link and the disabled and loading link', () => {
+  const b = { size: 'medium', type: 'primary', state: 'enabled', label: 'Save' };
+  const rootClasses = (props) => {
+    const m = html(h(Button, { ...b, ...props })).match(/^<(?:button|a)[^>]*?class="([^"]*)"/);
+    return m[1].split(/\s+/).filter(Boolean);
+  };
+  const cases = [
+    [{}, before9.button.replace(' id="b" data-x="1" aria-label="Save draft"', '')],
+    [{ href: '/new' }, before9.buttonLink],
+    [{ href: 'https://example.com', openInNewTab: true }, before9.buttonExternal],
+    [{ href: '/new', state: 'disabled' }, before9.buttonLinkDisabled],
+    [{ href: '/new', loading: true }, null],
+    [{ loading: true }, before9.buttonLoading],
+  ];
+  for (const [props, captured] of cases) {
+    const on = rootClasses({ ...props, fullWidth: true, className: 'mt-2' });
+    assert.ok(on.includes('w-full'), `w-full on ${JSON.stringify(props)}`);
+    assert.ok(on.includes('mt-2'), `mt-2 kept on ${JSON.stringify(props)}`);
+    const off = html(h(Button, { ...b, ...props, fullWidth: false }));
+    assert.ok(!rootClasses({ ...props, fullWidth: false }).includes('w-full'));
+    assert.equal(off, html(h(Button, { ...b, ...props })), 'fullWidth false is the default output');
+    if (captured) {
+      assert.equal(html(h(Button, { ...b, ...props })), captured);
+    }
+  }
+});
+
 test('A loading Button and IconButton stay focusable, keep their name and hide the spinner status', () => {
   const b = html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', loading: true }));
   const button = b.match(/<button [^>]*>/)[0];

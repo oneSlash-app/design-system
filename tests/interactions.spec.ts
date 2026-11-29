@@ -438,6 +438,15 @@ test.describe('Button', () => {
     await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
   });
 
+  test('fullWidth stretches a button and a link to the column; without it a link keeps its label width', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--full-width&viewMode=story');
+    const column = (await page.getByTestId('column').boundingBox())!.width;
+    expect(column).toBe(320);
+    expect((await page.getByRole('button', { name: 'Continue' }).boundingBox())!.width).toBe(column);
+    expect((await page.getByRole('link', { name: 'Link, full width' }).boundingBox())!.width).toBe(column);
+    expect((await page.getByRole('link', { name: 'Link, fits content' }).boundingBox())!.width).toBeLessThan(column - 100);
+  });
+
   test('a loading Save keeps focus and its exact name, and the form does not submit again', async ({ page }) => {
     await page.goto('/iframe.html?id=components-button--submit-while-loading&viewMode=story');
     const save = page.getByRole('button', { name: 'Save', exact: true });

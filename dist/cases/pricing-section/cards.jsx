@@ -29,7 +29,7 @@ export default function PricingSectionCards() {
                   </Stack>
                   <List items={p.includes} size="body2" marker="dot"/>
                   {/* The one primary Button is the plan to start with. Each is a link, so it works without a script. */}
-                  <Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={"Sign Up for ".concat(p.name)} href={"https://acme.example/sign-up?plan=".concat(p.id)}/>
+                  <Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={"Sign Up for ".concat(p.name)} href={"https://acme.example/sign-up?plan=".concat(p.id)} fullWidth/>
                 </Stack>
               </Surface>); })}
           </Grid>
