@@ -913,14 +913,14 @@ test('BarChart draws no bar for a null and never writes 0', () => {
   const BarChart = load('barChart');
   const out = html(h(BarChart, barProps));
   assert.match(out, /^<figure id="comments" aria-labelledby="comments-title"/);
-  // Six bars: a 0 is a bar of no height, a null is an empty slot
+  // Five bars: a 0 and a null both leave the slot empty (the table still lists the 0)
   const bars = out.match(/<div class="w-full max-w-\[64px\] rounded-t border-2 border-transparent bg-primary-main" style="height:[^"]*"><\/div>/g) || [];
-  assert.equal(bars.length, 6);
-  assert.equal(out.split(emptySlot).length - 1, 1);
+  assert.equal(bars.length, 5);
+  assert.equal(out.split(emptySlot).length - 1, 2);
   // Heights are a percent of the top tick (80)
   assert.match(bars[0], /height:50%/);
-  assert.match(bars[3], /height:0%/);
-  assert.match(bars[5], /height:90%/);
+  assert.match(bars[3], /height:80%/);
+  assert.match(bars[4], /height:90%/);
   // The only 0 on the page is the axis tick; nothing prints a value on a bar
   assert.equal((out.match(/>0</g) || []).length, 1);
   assert.doesNotMatch(out, />(52|58|64|72)</);
@@ -931,6 +931,54 @@ test('BarChart draws no bar for a null and never writes 0', () => {
   assert.match(out, /<button aria-expanded="false" aria-controls="comments-table" type="button"[^>]*>(?:(?!<\/button>)[\s\S])*Show Table/);
   assert.match(out, /<div id="comments-table"><\/div>/);
   assert.doesNotMatch(out, /No data/);
+});
+
+test('BarChart draws nothing for a negative value and counts ticks in whole steps', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, { ...barProps, data: [{ label: 'Nov 10', value: -5 }, { label: 'Nov 11', value: 2 }] }));
+  assert.equal((out.match(/bg-primary-main/g) || []).length, 1);
+  assert.equal(out.split(emptySlot).length - 1, 1);
+  const ticks = [...out.matchAll(/<span class="flex h-0 items-center justify-end whitespace-nowrap">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(ticks, ['2', '1', '0']);
+  // Money may use fractions
+  const money = html(h(BarChart, { ...barProps, format: 'money', unit: undefined, data: [{ label: 'Nov 10', value: 10 }] }));
+  assert.ok(money.includes('>$7.50<'));
+});
+
+test('BarChart with one bar, all equal, or all zero', () => {
+  const BarChart = load('barChart');
+  const bar = /<div class="w-full max-w-\[64px\] rounded-t border-2 border-transparent bg-primary-main" style="height:([^"]*)"><\/div>/g;
+  const one = html(h(BarChart, { ...barProps, data: [{ label: 'Nov 16', value: 72 }] }));
+  assert.deepEqual([...one.matchAll(bar)].map((m) => m[1]), ['90%']);
+  // The one label is centered across the whole plot
+  assert.match(one, /<span title="Nov 16" class="absolute top-0 truncate text-center" style="left:50%;max-width:min\(100%, calc\(100% \+ 32px\)\);transform:translateX\(-50%\)">Nov 16<\/span>/);
+  const equal = html(h(BarChart, { ...barProps, data: ['Nov 14', 'Nov 15', 'Nov 16'].map((label) => ({ label, value: 5 })) }));
+  assert.deepEqual([...equal.matchAll(bar)].map((m) => m[1]), ['83.33%', '83.33%', '83.33%']);
+  // All zero is data, not empty: no bars, the 0 to 1 axis and the table button
+  const zero = html(h(BarChart, { ...barProps, data: ['Nov 14', 'Nov 15'].map((label) => ({ label, value: 0 })) }));
+  assert.equal((zero.match(/bg-primary-main/g) || []).length, 0);
+  assert.doesNotMatch(zero, /No data for this range yet/);
+  assert.match(zero, /Show Table/);
+  assert.equal((zero.match(/border-t border-misc-divider/g) || []).length, 2);
+});
+
+test('BarChart table header names the labels: Date by default, else the caller\'s', () => {
+  const BarChart = load('barChart');
+  // The table renders only when opened, so read the columns BarChart hands its frame
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const real = frame.default;
+  const seen = [];
+  frame.default = (props) => { seen.push(props.table); return null; };
+  try {
+    html(h(BarChart, barProps));
+    html(h(BarChart, { ...barProps, labelHeader: 'Team', unit: undefined, data: [{ label: 'Support', value: 3 }, { label: 'Sales', value: null }] }));
+  } finally {
+    frame.default = real;
+  }
+  assert.deepEqual(seen[0].columns, ['Date', 'Comments']);
+  assert.deepEqual(seen[0].rows[2], ['Nov 12', 'No data']);
+  assert.deepEqual(seen[0].rows[4], ['Nov 14', '0']);
+  assert.deepEqual(seen[1], { columns: ['Team', 'Value'], rows: [['Support', '3'], ['Sales', 'No data']] });
 });
 
 test('BarChart with all null shows the empty text and no table button', () => {

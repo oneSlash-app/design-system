@@ -9,6 +9,11 @@ import TableHeader from '../components/tableHeader';
 import TableHeaderCell from '../components/tableHeaderCell';
 import TableRow from '../components/tableRow';
 import TableCell from '../components/tableCell';
+// The plot's frame around its drawing, shared so a chart and its loading Skeleton are the same height:
+// room above for the top tick, which hangs half a line over its gridline, and the x label row below,
+// clear of the 0 tick that hangs half a line under the plot.
+export var plotTop = 'pt-3';
+export var labelRow = 'relative mt-3 h-[18px]';
 // The frame both charts share: the title, the summary, the legend, a polite readout line, the plot,
 // and 'Show Table' with the exact values. Not exported from the package; BarChart and LineChart use it.
 export default function ChartFrame(_a) {
@@ -24,11 +29,12 @@ export default function ChartFrame(_a) {
       {/* Kept mounted so each change is announced; it holds a line's height so the plot does not move */}
       <p role="status" aria-live="polite" className="min-h-[21px] break-words text-body2 text-fg-primary">{ready ? readout : ''}</p>
       {loading ? (
-        // The plot's top padding, its height and its x label row (see BarChart), so nothing moves when it loads
-        <div className="pt-3 pb-[30px]">
+        // The plot's frame with the Skeleton in the drawing's place, so nothing moves when it loads
+        <div className={plotTop}>
           <div className="[&>div]:h-full" style={{ height: height }}>
             <Skeleton variant="block" label={"Loading ".concat(title)}/>
           </div>
+          <div className={labelRow}/>
         </div>) : empty ? (<EmptyBox size="small" text={emptyText}/>) : (plot)}
       {ready && (<>
           <div className="flex">

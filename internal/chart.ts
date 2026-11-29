@@ -11,20 +11,23 @@ const clean = (n: number) => Number(n.toPrecision(12));
 
 /**
  * The y ticks from 0: round steps of 1, 2, 2.5 or 5 × 10ⁿ, the last tick at or above `max`, 3 to 5 ticks.
- * `max` 0 (or below, or not a number) gives `[0, 1]`.
+ * `max` 0 (or below, or not a number) gives `[0, 1]`. With `integer` (counts) the step is a whole number of
+ * at least 1, so max 1 gives `[0, 1]`, max 2 `[0, 1, 2]` and max 10 `[0, 5, 10]`.
  */
-export function niceTicks(max: number, count = 4): number[] {
+export function niceTicks(max: number, count = 4, { integer = false }: { integer?: boolean } = {}): number[] {
   if (!Number.isFinite(max) || max <= 0) return [0, 1];
   const raw = max / count;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = clean(power * MANTISSAS.find((m) => power * m >= raw - 1e-12)!);
+  const fits = (m: number) => power * m >= raw - 1e-12 && (!integer || Number.isInteger(clean(power * m)));
+  const step = integer && raw <= 1 ? 1 : clean(power * MANTISSAS.find(fits)!);
   const last = Math.ceil(clean(max / step));
   return Array.from({ length: last + 1 }, (_, i) => clean(i * step));
 }
 
 /**
- * The indexes of the x labels to print: the first, the last and every `ceil(n / most)`th. When the last
- * would touch the one before it, that neighbour is dropped and the last is kept.
+ * The indexes of the x labels to print: the first, the last and every `ceil(n / most)`th. When the run
+ * misses the last, the last replaces the run's final label: it is right-aligned and takes up to a step of
+ * room, so beside a label less than a step away it would always overlap.
  */
 export function labelEvery(n: number, most = 6): number[] {
   if (n <= 0) return [];
@@ -32,10 +35,8 @@ export function labelEvery(n: number, most = 6): number[] {
   const out: number[] = [];
   for (let i = 0; i < n; i += step) out.push(i);
   const last = n - 1;
-  if (out[out.length - 1] !== last) {
-    if (out.length > 1 && last - out[out.length - 1] < step) out.pop();
-    out.push(last);
-  }
+  // The run starts at 0, so it can only miss the last when it has more than one label
+  if (out[out.length - 1] !== last) out[out.length - 1] = last;
   return out;
 }
 

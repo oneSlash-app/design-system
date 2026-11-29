@@ -1,12 +1,16 @@
 export type ChartFormat = 'count' | 'money';
 /**
  * The y ticks from 0: round steps of 1, 2, 2.5 or 5 × 10ⁿ, the last tick at or above `max`, 3 to 5 ticks.
- * `max` 0 (or below, or not a number) gives `[0, 1]`.
+ * `max` 0 (or below, or not a number) gives `[0, 1]`. With `integer` (counts) the step is a whole number of
+ * at least 1, so max 1 gives `[0, 1]`, max 2 `[0, 1, 2]` and max 10 `[0, 5, 10]`.
  */
-export declare function niceTicks(max: number, count?: number): number[];
+export declare function niceTicks(max: number, count?: number, { integer }?: {
+    integer?: boolean;
+}): number[];
 /**
- * The indexes of the x labels to print: the first, the last and every `ceil(n / most)`th. When the last
- * would touch the one before it, that neighbour is dropped and the last is kept.
+ * The indexes of the x labels to print: the first, the last and every `ceil(n / most)`th. When the run
+ * misses the last, the last replaces the run's final label: it is right-aligned and takes up to a step of
+ * room, so beside a label less than a step away it would always overlap.
  */
 export declare function labelEvery(n: number, most?: number): number[];
 /**

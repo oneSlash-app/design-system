@@ -1,6 +1,6 @@
 'use client';
 import React, { useId, useRef, useState } from 'react';
-import ChartFrame from '../internal/chartFrame';
+import ChartFrame, { labelRow, plotTop } from '../internal/chartFrame';
 import { axisText, exactText, labelEvery, nextPoint, niceTicks, type ChartFormat } from '../internal/chart';
 import { focusRing } from './sharedStyles';
 
@@ -19,6 +19,8 @@ export interface BarChartProps {
   data: BarChartPoint[];
   /** What is counted, after the number in the readout ('58 comments') and as the table's value column */
   unit?: string;
+  /** The table's first column, naming the labels. 'Date' fits days and weeks; name it for anything else ('Team'). */
+  labelHeader?: string;
   format?: ChartFormat;
   /** The plot's height in px */
   height?: number;
@@ -36,7 +38,7 @@ const pct = (n: number) => `${Math.round(n * 10000) / 100}%`;
  * and the browser render the same markup. The y axis starts at 0 with round ticks, short on the axis and
  * exact in the readout and the table. The plot is one tab stop: Left, Right, Home and End move the
  * highlighted bar, and the readout line under the title says its value. 'Show Table' gives the exact values.
- * A bar below 0 is not drawn (the axis starts at 0); its readout and table row give the value.
+ * A 0 or a value below 0 draws no bar (the axis starts at 0); its readout and table row give the value.
  */
 export default function BarChart({
   id,
@@ -44,6 +46,7 @@ export default function BarChart({
   summary,
   data,
   unit,
+  labelHeader = 'Date',
   format = 'count',
   height = 200,
   loading = false,
@@ -57,14 +60,15 @@ export default function BarChart({
 
   const values = data.map((d) => d.value).filter((v): v is number => v !== null && Number.isFinite(v));
   const empty = values.length === 0;
-  const ticks = niceTicks(Math.max(0, ...values));
+  // A count never gets a fractional tick
+  const ticks = niceTicks(Math.max(0, ...values), 4, { integer: format === 'count' });
   const top = ticks[ticks.length - 1];
   const labels = new Set(labelEvery(data.length));
   const step = data.length > 0 ? Math.ceil(data.length / 6) : 1;
   const point = data[active];
   const readout = point ? `${point.label}: ${exactText(point.value, format, unit)}` : '';
   const table = {
-    columns: ['Date', unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : 'Value'],
+    columns: [labelHeader, unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : 'Value'],
     rows: data.map((d) => [d.label, exactText(d.value, format)]),
   };
 
@@ -93,7 +97,7 @@ export default function BarChart({
       onBlur={() => setActive(-1)}
       className={`rounded-control ${focusRing}`}
     >
-      <div aria-hidden="true" className="flex pt-3">
+      <div aria-hidden="true" className={`flex ${plotTop}`}>
         {/* Each tick is a line of no height, so justify-between puts it on its gridline */}
         <div className="flex min-w-[16px] flex-col justify-between pr-medium text-caption text-fg-secondary" style={{ height }}>
           {[...ticks].reverse().map((t) => (
@@ -108,18 +112,17 @@ export default function BarChart({
             <div className="absolute inset-0 flex items-end gap-0.5">
               {data.map((d, i) => (
                 <div key={i} className="flex h-full min-w-0 flex-1 items-end justify-center" onPointerEnter={() => setActive(i)}>
-                  {d.value !== null && Number.isFinite(d.value) && (
+                  {d.value !== null && d.value > 0 && Number.isFinite(d.value) && (
                     <div
                       className={`w-full max-w-[64px] rounded-t border-2 border-transparent ${i === active ? 'bg-fg-primary outline outline-2 outline-offset-1 outline-fg-primary' : 'bg-primary-main'}`}
-                      style={{ height: pct(Math.max(0, d.value) / top) }}
+                      style={{ height: pct(d.value / top) }}
                     />
                   )}
                 </div>
               ))}
             </div>
           </div>
-          {/* Clear of the 0 tick, which hangs half a line below the plot */}
-          <div className="relative mt-3 h-[18px] text-caption text-fg-secondary">
+          <div className={`${labelRow} text-caption text-fg-secondary`}>
             {data.map((d, i) => {
               if (!labels.has(i)) return null;
               const slot = 1 / data.length;

@@ -27,6 +27,25 @@ test('niceTicks starts at 0 and covers the max in 3 to 5 round steps', () => {
   }
 });
 
+test('niceTicks with integer never gives a count a fractional tick', () => {
+  assert.deepEqual(niceTicks(1, 4, { integer: true }), [0, 1]);
+  assert.deepEqual(niceTicks(2, 4, { integer: true }), [0, 1, 2]);
+  assert.deepEqual(niceTicks(3, 4, { integer: true }), [0, 1, 2, 3]);
+  assert.deepEqual(niceTicks(9, 4, { integer: true }), [0, 5, 10]);
+  assert.deepEqual(niceTicks(10, 4, { integer: true }), [0, 5, 10]);
+  assert.deepEqual(niceTicks(7, 4, { integer: true }), [0, 2, 4, 6, 8]);
+  assert.deepEqual(niceTicks(72, 4, { integer: true }), [0, 20, 40, 60, 80]);
+  assert.deepEqual(niceTicks(0, 4, { integer: true }), [0, 1]);
+  for (let max = 1; max <= 2000; max++) {
+    const ticks = niceTicks(max, 4, { integer: true });
+    assert.ok(ticks.every(Number.isInteger), `${max}: ${ticks}`);
+    assert.ok(ticks.at(-1) >= max, `${max}: ${ticks}`);
+    assert.ok(ticks.length <= 5 && (ticks.length >= 3 || max === 1), `${max}: ${ticks}`);
+  }
+  // Money may still step in fractions
+  assert.deepEqual(niceTicks(10), [0, 2.5, 5, 7.5, 10]);
+});
+
 test('labelEvery keeps first and last and at most six labels', () => {
   const thirty = labelEvery(30);
   assert.equal(thirty.length, 6);
