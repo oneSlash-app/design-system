@@ -12,7 +12,7 @@ export default function BreadcrumbBackLink() {
         <Stack gap="large">
           {/* One level up: a link named for the index it goes to */}
           <Cluster>
-            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="All Posts" href="/blog" />
+            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Blog" href="/blog" />
           </Cluster>
           <PageHeader
             level={1}

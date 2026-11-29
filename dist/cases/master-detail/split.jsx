@@ -29,7 +29,7 @@ export default function MasterDetailSplit() {
     // From md, Up and Down open the next message and focus follows. On a phone they move focus, and Enter opens.
     var list = (<ItemList id="master-detail-split" aria-label="Messages" items={messages.map(function (m) { return ({ id: m.id, label: m.from, secondLabel: m.subject }); })} selectedId={message.id} onSelect={function (id, how) {
             // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
-            // With `href` rows, the link pushes; call only `replace` here.
+            // With `href` rows, the link itself pushes on a click, so call only `replace`, on a keyboard move.
             if (how === 'keyboard')
                 router.replace("/inbox/".concat(id));
             else

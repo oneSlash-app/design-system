@@ -8,7 +8,7 @@ A page on a site sits under other pages, and the person needs to see where it is
 - Name each level by its page's title: 'Docs', 'Components', 'Code Block'.
 - Put the current page last. It is not a link, and it is marked as the current page.
 - Link every other level to its page.
-- Use a tertiary `Button` with `decoIcon="ChevronLeft"` and `href` for a page one level down, named for the index: 'All Posts'.
+- Use a tertiary `Button` with `decoIcon="ChevronLeft"` and `href` for a page one level down, named for the index: 'Back to Blog'.
 - Let a long trail wrap on a phone. Never cut a level short.
 
 ## Don't
@@ -17,7 +17,7 @@ A page on a site sits under other pages, and the person needs to see where it is
 - Do not repeat the page's title as a link in the trail. The last level is the page itself, as text.
 - Do not show more than four levels. A trail that long says the site has too many levels.
 - Do not name a level by its address or a code, such as 'docs' or 'cmp-12'.
-- Do not use a breadcrumb for a page one level down. One link back is enough.
+- Do not use a breadcrumb for a page two levels deep. One link back to its index is enough.
 
 ## Option: A linked trail above the title
 
@@ -62,7 +62,7 @@ export default function BreadcrumbTrail() {
 
 ## Option: One link back to the index
 
-Use when: The page is one level under an index, such as a post under the blog.
+Use when: The page is two levels deep, one under its index, such as a post under the blog.
 
 Uses: `Button`, `Cluster`, `PageHeader`, `PageShell`, `Paragraph`, `Stack`
 
@@ -81,7 +81,7 @@ export default function BreadcrumbBackLink() {
         <Stack gap="large">
           {/* One level up: a link named for the index it goes to */}
           <Cluster>
-            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="All Posts" href="/blog" />
+            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Blog" href="/blog" />
           </Cluster>
           <PageHeader
             level={1}

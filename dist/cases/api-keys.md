@@ -6,7 +6,7 @@ A person makes keys that let a script or a service use the product as them, and 
 
 - List each key with its name, the start of the key in the mono face, when it was created and when it was last used. Say 'Never used' when it was not.
 - Show only a prefix of 14 characters in the list, with an ellipsis. Never show a whole key again once the Modal is closed.
-- Open a Modal titled 'Create Key' from a 'Create Key' Button, with one field, 'Name', and 'Cancel' then 'Create'.
+- Open a Modal titled 'Create Key' from a 'Create Key' Button, with 'Name', and 'Expires on' when keys can expire, as the case 'Date field' says. Then 'Cancel' and 'Create'.
 - Say under the name what to put in it: 'Say what will use it, such as CI pipeline.'
 - Keep the Modal open when the key is made, change its title to 'Key Created' and show the key in a `CopyField` with `reveal="once"` and `mono`. The field says 'Copy it now. You will not see it again.'
 - Give the Modal one Button, 'Done'. Ignore Escape and a click outside while the key shows, so a stray click cannot lose it.

@@ -10,7 +10,7 @@ export default function BreadcrumbBackLink() {
         <Stack gap="large">
           {/* One level up: a link named for the index it goes to */}
           <Cluster>
-            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="All Posts" href="/blog"/>
+            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Blog" href="/blog"/>
           </Cluster>
           <PageHeader level={1} title="How task threads work" lede="One piece of work and all of its talk, in one thread." facts={[{ label: 'Published', value: 'Nov 12, 2026' }]}/>
         </Stack>

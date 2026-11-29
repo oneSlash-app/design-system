@@ -8,12 +8,13 @@ A page shows images small, and a person wants to see one larger without leaving 
 - Render one `Lightbox` for the page with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`. Give it an `aria-label` that names the set, such as "Pictures".
 - Write alt text that says what the image shows, such as "A laptop on a wooden desk, its screen blue". It names the thumbnail and stands in for an image that fails to load.
 - Add a `caption` when the image needs words. The viewer shows it under the image and uses it as its title.
-- Pass two or more images to get the arrows: the viewer shows 'Previous image', 'Next image' and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step; the first and the last image stop there.
+- Pass two or more images to get the arrows: the viewer shows 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that item is a video) and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step; the first and the last item stop there.
 - Pass a single image in a list too, so the page keeps one way to open an image. The viewer then shows no arrows and no count.
 - Let Escape, the backdrop and 'Close' close the viewer. Focus goes back to the thumbnail that opened it.
-- Count on the viewer when an image fails to load: it shows 'This image could not be loaded.' with its alt text, and the arrows still work.
+- Count on the viewer when an image or a video fails to load: it shows 'This image could not be loaded.' or 'This video could not be loaded.' with its alt text, and the arrows still work.
 - Follow the case 'Attachments' for images that sit in a message.
 - Give every video a captions file. The viewer shows the captions by default.
+- Let the arrow keys seek a video while it has focus. The viewer steps with them from its buttons, and pauses a video when it steps away or closes.
 
 ## Don't
 
@@ -122,7 +123,7 @@ export default function ImageViewerSingle() {
 
 ## Option: Images and a video
 
-Use when: A gallery that holds a short video, such as a screen recording.
+Use when: A gallery that holds a short video, such as a clip from a walk or a screen recording.
 
 Uses: `Grid`, `Lightbox`, `LightboxThumbnail`, `PageSection`, `PageShell`, `SectionIntro`
 

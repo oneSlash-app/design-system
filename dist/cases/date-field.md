@@ -7,7 +7,7 @@ A person gives one day, such as when a token expires or their date of birth.
 - Use `DateField`. The person types the date as MM/DD/YYYY, such as '11/16/2026', or picks it from the calendar.
 - Store the value as an ISO day, such as '2026-11-16'. Write it in text as 'Nov 16, 2026'.
 - Pass `min` or `max` as an ISO day when only some days can be chosen. Days outside them cannot be picked in the calendar.
-- Let the field say why a date cannot be used: 'Choose Nov 16, 2026 or later.' before `min`, and 'Choose Nov 16, 2026 or earlier.' after `max`.
+- Let the field say why a date cannot be used: 'Choose Nov 16, 2026 or later.' for a day before `min`, and 'Choose Dec 31, 2026 or earlier.' for a day after `max`.
 - Let the field say how to fix a date that is not real, such as '02/30/2026': 'Enter a real date as MM/DD/YYYY.' A two-digit year says 'Enter the year in four digits, like 2026.'
 - Name the format in the helper text, and say what an empty field means: 'MM/DD/YYYY. Leave empty for no end date.'
 - Pass `calendar={false}` for a date years away, such as a date of birth. Paging a calendar back 30 years takes too long.
@@ -15,6 +15,7 @@ A person gives one day, such as when a token expires or their date of birth.
 - Treat an empty optional date as no date, such as no end date for a token.
 - Show a problem from the form, such as a required date left empty, through `errorText`, as the rule 'A form error shows next to the problem' says: 'Enter your date of birth as MM/DD/YYYY.'
 - Save a date in a group of fields with one Save Button, as the rule 'A setting saves in place, or with one Save Button' says.
+- Put an expiry date in the create Modal of the case 'API keys', under 'Name'. The example shows the fields on a page to keep it short.
 
 ## Don't
 
@@ -22,6 +23,7 @@ A person gives one day, such as when a token expires or their date of birth.
 - Do not make the calendar the only way in. A person who knows the date types it.
 - Do not use the browser's own date input. It looks different in each browser and cannot follow the theme.
 - Do not show the stored ISO day to the person. Show '11/16/2026' in the field and 'Nov 16, 2026' in text.
+- Do not build a date range from two `DateField`s in a filter. Use the presets of the case 'Filter menu'.
 
 ## Option: Typed or picked from a calendar
 
@@ -42,6 +44,7 @@ import CopyField from 'oneslash-design-system/components/copyField';
 import Button from 'oneslash-design-system/components/button';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
+// In an app, these fields sit in the 'Create Key' Modal of the case 'API keys'.
 // "Today" in this example. A real app passes its own today as `min`, as 'YYYY-MM-DD'.
 const today = '2026-11-16';
 // The token the server made. A real app gets it once, in the reply to the create request.

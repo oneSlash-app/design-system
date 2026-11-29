@@ -9,6 +9,7 @@ import DateField from '../../components/dateField';
 import CopyField from '../../components/copyField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
+// In an app, these fields sit in the 'Create Key' Modal of the case 'API keys'.
 // "Today" in this example. A real app passes its own today as `min`, as 'YYYY-MM-DD'.
 var today = '2026-11-16';
 // The token the server made. A real app gets it once, in the reply to the create request.

@@ -53,7 +53,7 @@ export default function AdminInboxSplit() {
             tag: m.read ? undefined : { label: 'Unread', color: 'info' },
         }); })} selectedId={message.id} onSelect={function (id, how) {
             // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
-            // With `href` rows, the link pushes; call only `replace` here.
+            // With `href` rows, the link itself pushes on a click, so call only `replace`, on a keyboard move.
             if (how === 'keyboard')
                 router.replace("/admin/messages/".concat(id));
             else

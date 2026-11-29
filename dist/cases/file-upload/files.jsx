@@ -85,6 +85,7 @@ export default function FileUploadFiles() {
         if (saving)
             return;
         setSaving(true);
+        setError('');
         // Stands in for the upload and the request to the server.
         timers.current.push(setTimeout(function () {
             setSaving(false);

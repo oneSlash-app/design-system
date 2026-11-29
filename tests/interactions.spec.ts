@@ -4435,7 +4435,7 @@ test.describe('Batch 8 new cases', () => {
 
   test('the back link: one link named for the index', async ({ page }) => {
     await page.goto(story('breadcrumb-back-link'));
-    await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog');
+    await expect(page.getByRole('link', { name: 'Back to Blog' })).toHaveAttribute('href', '/blog');
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
   });
 });

@@ -5,9 +5,8 @@ A person opens an item from a list, such as a message or a report, and reads or 
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.
-- Use `SettingsLayout` with `navWidth="wide"` for a list beside its detail.
-- Use `ItemList` for the list beside the detail. From `md`, Up and Down open the next item; on a phone they move focus and Enter opens.
-- Give the open item an address that can be shared and reloaded. Pass it to `ItemList` as `selectedId`, which marks its row as the current one.
+- Use `SettingsLayout` with `navWidth="wide"` and an `ItemList` for the list. From `md`, Up and Down open the next item; on a phone they move focus and Enter opens.
+- Give the open item an address that can be shared and reloaded, and pass its id to `ItemList` as `selectedId`. That marks its row as the current one.
 - Replace the address on a move with the arrows, so Back leaves the list instead of stepping through every item.
 - Keep one item open at all times from `md` up, the first at the start.
 - Name the row with the sender or the title, and put the subject or the summary in `secondLabel`.
@@ -75,7 +74,7 @@ export default function MasterDetailSplit() {
       selectedId={message.id}
       onSelect={(id, how) => {
         // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
-        // With `href` rows, the link pushes; call only `replace` here.
+        // With `href` rows, the link itself pushes on a click, so call only `replace`, on a keyboard move.
         if (how === 'keyboard') router.replace(`/inbox/${id}`);
         else router.push(`/inbox/${id}`);
         setShowDetail(true);
