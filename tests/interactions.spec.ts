@@ -2039,6 +2039,27 @@ test.describe('Shell cases', () => {
     await expect(page.getByText('Prices in USD. Pro and Business bill each member monthly.')).toBeVisible();
   });
 
+  test('the pricing section: every plan label stays inside its Button, with its padding, at 375, 768 and 1024', async ({ page }) => {
+    for (const width of [375, 768, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/iframe.html?id=cases--pricing-section-cards&viewMode=story');
+      for (const name of ['Sign Up for Free', 'Sign Up for Pro', 'Sign Up for Business']) {
+        const room = await page.getByRole('link', { name }).evaluate((a) => {
+          const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node && !node.textContent!.trim()) node = walker.nextNode();
+          const range = document.createRange();
+          range.selectNodeContents(node!);
+          const text = range.getBoundingClientRect();
+          const box = a.getBoundingClientRect();
+          return Math.min(text.left - box.left, box.right - text.right);
+        });
+        // The Button's own side padding is 8px
+        expect(room, `${name} at ${width}`).toBeGreaterThanOrEqual(8);
+      }
+    }
+  });
+
   test('the FAQ: an item opens by keyboard', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--faq-accordion&viewMode=story');
     const members = page.getByRole('heading', { level: 3 }).getByRole('button', { name: 'Who can join a workspace?' });
