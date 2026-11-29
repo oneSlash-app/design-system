@@ -3527,3 +3527,74 @@ test('EmojiPicker names each emoji and marks the selected ones pressed', () => {
   assert.match(own, />1 emoji<\/p>/);
   assert.doesNotMatch(own, /Frequently used/);
 });
+
+// DropZone and its file check
+const dropLib = () => require(path.join(dist, 'internal', 'dropZone.js'));
+const file = (name, type, size = 100) => ({ name, type, size });
+
+test('checkFiles accepts by MIME type, wildcard and extension', () => {
+  const { checkFiles } = dropLib();
+  const files = [file('a.png', 'image/png'), file('b.jpg', 'image/jpeg'), file('c.pdf', 'application/pdf'), file('D.PDF', ''), file('e.txt', 'text/plain'), file('f.png', '')];
+  const run = (accept) => checkFiles(files, { accept, multiple: true });
+  assert.deepEqual(run(['image/png']).accepted, [0]);
+  assert.deepEqual(run(['image/*']).accepted, [0, 1]);
+  assert.deepEqual(run(['.pdf']).accepted, [2, 3]);
+  // A file with no type is matched by extension only
+  assert.deepEqual(run(['image/png']).accepted, [0]);
+  assert.deepEqual(run(['image/*', '.png']).accepted, [0, 1, 5]);
+  assert.deepEqual(run(undefined).accepted, [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(run([]).accepted, [0, 1, 2, 3, 4, 5]);
+});
+
+test('checkFiles rejects a wrong type and a large file with their reasons', () => {
+  const { checkFiles } = dropLib();
+  const out = checkFiles([file('notes.txt', 'text/plain'), file('big.png', 'image/png', 6000), file('ok.png', 'image/png', 5000)], { accept: ['image/*'], maxBytes: 5000, multiple: true });
+  assert.deepEqual(out.accepted, [2]);
+  assert.deepEqual(out.rejected, [{ name: 'notes.txt', reason: 'type' }, { name: 'big.png', reason: 'size' }]);
+});
+
+test('checkFiles rejects extra files with count when multiple is off or maxFiles is passed', () => {
+  const { checkFiles } = dropLib();
+  const three = [file('1.png', 'image/png'), file('2.png', 'image/png'), file('3.png', 'image/png')];
+  const single = checkFiles(three, { multiple: false });
+  assert.deepEqual(single.accepted, [0]);
+  assert.deepEqual(single.rejected, [{ name: '2.png', reason: 'count' }, { name: '3.png', reason: 'count' }]);
+  const capped = checkFiles(three, { multiple: true, maxFiles: 2 });
+  assert.deepEqual(capped.accepted, [0, 1]);
+  assert.deepEqual(capped.rejected, [{ name: '3.png', reason: 'count' }]);
+  // maxFiles is ignored without multiple, and a bad file does not use up a place
+  assert.deepEqual(checkFiles(three, { multiple: false, maxFiles: 3 }).accepted, [0]);
+  assert.deepEqual(checkFiles([file('x.txt', 'text/plain'), ...three], { accept: ['image/*'], multiple: false }).accepted, [1]);
+  assert.deepEqual(checkFiles(three, { multiple: true }).accepted, [0, 1, 2]);
+});
+
+test('DropZone large names its group by the label and has one Choose File button', () => {
+  const DropZone = load('dropZone');
+  const out = html(h(DropZone, { id: 'photo', label: 'Drop a picture here', hint: 'JPG, PNG or WebP, up to 5 MB', accept: ['image/*'], onFiles: () => {} }));
+  assert.match(out, /<div id="photo" role="group" aria-labelledby="photo-label"/);
+  assert.match(out, /<span id="photo-label"[^>]*>Drop a picture here<\/span>/);
+  assert.equal((out.match(/<button/g) || []).length, 1);
+  assert.match(out, /<button[^>]*aria-describedby="photo-hint"[^>]*>.*Choose File/);
+  assert.deepEqual(['border-2', 'border-dashed', 'border-misc-divider', 'rounded-control'].filter((c) => !classOf(out).includes(c)), []);
+  assert.match(out, /<input id="photo-input" type="file"[^>]*accept="image\/\*"/);
+  assert.doesNotMatch(out, /<input[^>]*\bmultiple\b/);
+  assert.match(out, /<span id="photo-hint"[^>]*>JPG, PNG or WebP, up to 5 MB<\/span>/);
+  assert.match(html(h(DropZone, { id: 'd', label: 'Drop', disabled: true, onFiles: () => {} })), /<button[^>]*disabled/);
+});
+
+test('DropZone compact renders its children before the button', () => {
+  const DropZone = load('dropZone');
+  const out = html(h(DropZone, { id: 'avatar', label: 'Profile picture', size: 'compact', hint: 'Up to 5 MB', multiple: true, onFiles: () => {} }, h('span', { id: 'face' }, 'Face')));
+  assert.ok(out.indexOf('id="face"') > 0 && out.indexOf('id="face"') < out.indexOf('<button'));
+  assert.match(out, /role="group" aria-labelledby="avatar-label"/);
+  assert.match(out, /<span id="avatar-label" class="sr-only">Profile picture<\/span>/);
+  assert.match(out, /<input[^>]*\bmultiple=""/);
+  assert.doesNotMatch(out, /border-dashed border-misc-divider/);
+});
+
+test('DropZone drag border uses the primary text color, which the gate already checks', () => {
+  const DropZone = load('dropZone');
+  assert.doesNotMatch(html(h(DropZone, { id: 'd', label: 'Drop', onFiles: () => {} })), /border-accent-main|border-fg-primary/);
+  assert.match(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-fg-primary/);
+  assert.doesNotMatch(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-accent-main/);
+});

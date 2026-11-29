@@ -1,0 +1,12 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import DropZone from "../components/dropZone";
+declare const meta: Meta<typeof DropZone>;
+export default meta;
+type Story = StoryObj<typeof DropZone>;
+export declare const Picture: Story;
+export declare const Files: Story;
+export declare const Compact: Story;
+export declare const Disabled: Story;
+export declare const Dragging: Story;
+export declare const DraggingCompact: Story;
+export declare const DropZoneProbe: Story;

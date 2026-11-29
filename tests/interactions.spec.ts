@@ -3863,3 +3863,127 @@ test.describe('EmojiPicker', () => {
     expect(doc.scroll).toBeLessThanOrEqual(doc.client);
   });
 });
+
+test.describe('DropZone', () => {
+  type Spec = { name: string; type: string; size: number };
+  const open = async (page: Page, args = '') => {
+    await page.goto(`/iframe.html?id=components-dropzone--drop-zone-probe&viewMode=story${args ? `&args=${args}` : ''}`);
+    await page.locator('#probe').waitFor();
+  };
+  const zone = (page: Page) => page.getByRole('group', { name: /Drop/ });
+  // Fires the events a drag from the desktop fires, on the element matching `selector`
+  const drag = (page: Page, type: 'dragenter' | 'dragleave' | 'drop', files: Spec[], selector = '#probe') =>
+    page.evaluate(
+      ({ type, files, selector }) => {
+        const transfer = new DataTransfer();
+        for (const f of files) transfer.items.add(new File([new Uint8Array(f.size)], f.name, { type: f.type }));
+        document.querySelector(selector)!.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }));
+      },
+      { type, files, selector },
+    );
+  const png = (name: string, size = 100): Spec => ({ name, type: 'image/png', size });
+
+  // Review Focus 4
+  test('a drop of a wrong type and a large file rejects both with reasons', async ({ page }) => {
+    await open(page);
+    await drag(page, 'drop', [{ name: 'notes.txt', type: 'text/plain', size: 10 }, png('big.png', 5000)]);
+    await expect(page.getByTestId('rejected')).toHaveText('notes.txt:type, big.png:size');
+    await expect(page.getByTestId('calls')).toHaveText('0');
+    await expect(page.getByTestId('files')).toHaveText('(none)');
+  });
+
+  test('a good file and a bad one call both callbacks', async ({ page }) => {
+    await open(page);
+    await drag(page, 'drop', [png('good.png'), png('big.png', 5000)]);
+    await expect(page.getByTestId('files')).toHaveText('good.png');
+    await expect(page.getByTestId('rejected')).toHaveText('big.png:size');
+  });
+
+  test('two good files on a single-file zone reject with count', async ({ page }) => {
+    await open(page);
+    await drag(page, 'drop', [png('one.png'), png('two.png')]);
+    await expect(page.getByTestId('files')).toHaveText('one.png');
+    await expect(page.getByTestId('rejected')).toHaveText('two.png:count');
+  });
+
+  test('a multiple zone takes up to five files and rejects the sixth with count', async ({ page }) => {
+    await open(page, 'multiple:!true');
+    await drag(page, 'drop', ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => png(`${n}.png`)));
+    await expect(page.getByTestId('files')).toHaveText('a.png, b.png, c.png, d.png, e.png');
+    await expect(page.getByTestId('rejected')).toHaveText('f.png:count');
+  });
+
+  test('choosing the same file twice fires twice', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#probe-input');
+    const file = { name: 'same.png', mimeType: 'image/png', buffer: Buffer.alloc(50) };
+    await input.setInputFiles(file);
+    await expect(page.getByTestId('calls')).toHaveText('1');
+    await expect(input).toHaveValue('');
+    await input.setInputFiles(file);
+    await expect(page.getByTestId('calls')).toHaveText('2');
+    await expect(page.getByTestId('files')).toHaveText('same.png');
+  });
+
+  test('the drag state holds over child elements and clears on leave', async ({ page }) => {
+    await open(page);
+    const box = zone(page);
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop a picture here');
+    // Into the zone, then into a child, then out of the zone to the child: the zone never flickers
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop to upload');
+    await drag(page, 'dragenter', [png('a.png')], '#probe-label');
+    await drag(page, 'dragleave', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop to upload');
+    // Out of the child, then the pointer leaves for good
+    await drag(page, 'dragleave', [png('a.png')], '#probe-label');
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop a picture here');
+  });
+
+  test('the drag state clears on drop and when the drag is cancelled with Escape', async ({ page }) => {
+    await open(page);
+    const box = zone(page);
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await drag(page, 'drop', [png('a.png')]);
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await page.keyboard.press('Escape');
+    await expect(box).toHaveClass(/border-misc-divider/);
+    // A drag over the page, outside the zone, does nothing
+    await drag(page, 'dragenter', [png('a.png')], 'body');
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await drag(page, 'drop', [png('stray.png')], '#storybook-root');
+    await expect(page.getByTestId('calls')).toHaveText('1');
+  });
+
+  test('a disabled zone ignores a drop', async ({ page }) => {
+    await open(page, 'disabled:!true');
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(zone(page)).toHaveClass(/border-misc-divider/);
+    await drag(page, 'drop', [png('a.png')]);
+    await expect(page.getByTestId('calls')).toHaveText('0');
+    await expect(page.getByTestId('rejected')).toHaveText('(none)');
+    await expect(page.getByRole('button', { name: 'Choose File' })).toBeDisabled();
+  });
+
+  test('Choose File is reached by Tab and opens the file chooser', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('Tab');
+    const button = page.getByRole('button', { name: 'Choose File' });
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAccessibleDescription('PNG, up to 1 KB');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+    await chooser.setFiles({ name: 'kb.png', mimeType: 'image/png', buffer: Buffer.alloc(20) });
+    await expect(page.getByTestId('files')).toHaveText('kb.png');
+    // Space opens it too
+    await button.focus();
+    const [again] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Space')]);
+    expect(again.isMultiple()).toBe(false);
+  });
+});
