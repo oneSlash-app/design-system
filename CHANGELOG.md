@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.24.0] - 2026-11-29
+
+Design cases, batch 9: the last of the inventory, and charts. Web only.
+
+### Added
+
+- `BarChart` and `LineChart`, drawn from ODS with no chart library: a title, a summary, a polite readout line moved with the keyboard, and 'Show Table' with a real table. Count axes show whole numbers. A second series is a dashed line. In high contrast mode the lines take the system text colour.
+- `Timeline` for history and activity: who, what and when, in time order, with an optional selected entry.
+- `TitleBar` `meta`, a line under the title. `Heading` forwards its ref, so a page can move focus to it.
+- Cases `onboarding`, `task-header`, `plan-sign-off`, `comment-thread`, `activity-timeline`, `ask-page`, `chart` and `leaderboard`.
+
+### Changed
+
+- `dashboard` allows a chart for a trend and shows one, with a failed state; `stat-row`, `number-format` and `agent-plan-proposal` lines changed to match `chart` and `plan-sign-off`.
+
+### Notes
+
+- Released parts render as on 2.23.1 when the new props are not used; captures pin `TitleBar` and `Heading`.
+- No new dependency and no new colour token; two gated contrast pairs for chart marks.
+- No sparkline, pie, stacked bar or third series.
+
 ## [2.23.1] - 2026-11-29
 
 ### Fixed
