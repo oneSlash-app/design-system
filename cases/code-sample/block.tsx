@@ -3,10 +3,12 @@ import PageShell from '../../components/pageShell';
 import SectionIntro from '../../components/sectionIntro';
 import Paragraph from '../../components/paragraph';
 import CodeBlock from '../../components/codeBlock';
-import { PageSection, Stack } from '../../components/layout';
+import { PageSection } from '../../components/layout';
 
 // Made-up code for a made-up client. A real page shows code that runs.
-const code = `const acme = createClient({ workspace: 'design' });
+const code = `import { createClient } from '@acme/sdk';
+
+const acme = createClient({ workspace: 'design' });
 
 const answer = await acme.agent.ask({
   channel: 'launch-plan',
@@ -22,10 +24,8 @@ export default function CodeSampleBlock() {
         <SectionIntro id="code-sample-block-intro" name="Ask the agent" statement="Make a client, then ask a question in a channel.">
           <Paragraph tone="secondary">The answer comes back with the notes and messages it used.</Paragraph>
         </SectionIntro>
-        <Stack gap="medium">
-          {/* The label names the block, its scroll region and its Copy Button. A long line scrolls inside the block, never the page. */}
-          <CodeBlock id="code-sample-block" label="ask.ts" language="TypeScript" code={code} />
-        </Stack>
+        {/* The label names the block, its scroll region and its Copy Button. A long line scrolls inside the block, never the page. */}
+        <CodeBlock id="code-sample-block" label="ask.ts" language="TypeScript" code={code} />
       </PageSection>
     </PageShell>
   );

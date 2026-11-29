@@ -9,14 +9,14 @@ A site has many pages, and a person wants to reach one by its name or by a word 
 - Use `SearchDialog`. Keep the query and the results in your page and pass them in with `status`. Focus stays in the field; the arrow keys move the highlight, Enter follows the highlighted link and Escape closes it.
 - Group the results under names such as 'Components' and 'Cases', and give each a `secondLabel` that says where it is and an `excerpt` of the text around the match. The words typed are marked in the title and the excerpt, as written, so 'c++ (beta)' is not read as a pattern.
 - Set `status` to 'loading' when you ask and 'done' when the answer comes. After 300 ms the dialog says 'Searching' once and keeps the old results, marked `aria-busy`. A search that is faster than that shows no flash.
-- Number each request and drop an answer that comes for an older query, or one that comes after the page went away. Keep timers in a ref and clear them on unmount.
+- Number each request and drop a reply for an older query. Keep timers in a ref and clear them on unmount.
 - Show `recent` places before anything is typed, at most six, newest first.
 - When nothing matches, the dialog says what was searched and shows 'Clear Search' that puts focus back in the field, as the case 'Empty search' says. When the request fails, set `status` to 'error': it says 'Search is not working right now.' with 'Try Again'; pass `onRetry`.
 - Inside an app, with workspaces, channels and people, use the case 'Quick switcher' instead.
 
 ## Don't
 
-- Do not put the Search Button in `actions`. It moves into the Menu below the medium breakpoint and the dialog would close with it.
+- Do not put the Search Button in `actions`. On a phone it moves into the menu, which closes when it is chosen, so the dialog has no Button to give focus back to.
 - Do not search on every key with no wait for the answer. Drop an answer that is out of date instead.
 - Do not build the dialog, the list and the keys by hand. `SearchDialog` does the roles, the focus and the status.
 - Do not write the match as a pattern. A person may type brackets or a plus sign.
@@ -57,16 +57,16 @@ const entries: Entry[] = [
 const SEARCH_MS = 300;
 
 // A stand-in for the request. A real site calls its server here and may fail.
-function searchPages(query: string): Promise<SearchGroup[]> {
+function searchPages(query: string, keep: (t: ReturnType<typeof setTimeout>) => void): Promise<SearchGroup[]> {
   return new Promise((resolve) => {
-    setTimeout(() => {
+    keep(setTimeout(() => {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const found = entries.filter((e) => words.every((w) => `${e.title} ${e.text}`.toLowerCase().includes(w)));
       const groups = (['Components', 'Cases'] as const)
         .map((label) => ({ label, items: found.filter((e) => e.group === label).map(({ group, text, ...item }) => ({ ...item, excerpt: text })) }))
         .filter((g) => g.items.length > 0);
       resolve(groups);
-    }, SEARCH_MS);
+    }, SEARCH_MS));
   });
 }
 
@@ -80,10 +80,8 @@ export default function SiteSearchDialog() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   // Each request has a number; only the newest one may answer.
   const latest = useRef(0);
-  const mounted = useRef(true);
-  useEffect(() => () => {
-    mounted.current = false;
-  }, []);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   function run(next: string) {
     const id = ++latest.current;
@@ -93,15 +91,17 @@ export default function SiteSearchDialog() {
       return;
     }
     setStatus('loading');
-    searchPages(next)
+    searchPages(next, (t) => {
+      timer.current = t;
+    })
       .then((found) => {
-        // A reply for an older query is dropped, as is one that comes after the page went away
-        if (!mounted.current || id !== latest.current) return;
+        // A reply for an older query is dropped
+        if (id !== latest.current) return;
         setGroups(found);
         setStatus('done');
       })
       .catch(() => {
-        if (!mounted.current || id !== latest.current) return;
+        if (id !== latest.current) return;
         setStatus('error');
       });
   }

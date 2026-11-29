@@ -44,9 +44,9 @@ var entries = [
 ];
 var SEARCH_MS = 300;
 // A stand-in for the request. A real site calls its server here and may fail.
-function searchPages(query) {
+function searchPages(query, keep) {
     return new Promise(function (resolve) {
-        setTimeout(function () {
+        keep(setTimeout(function () {
             var words = query.toLowerCase().split(/\s+/).filter(Boolean);
             var found = entries.filter(function (e) { return words.every(function (w) { return "".concat(e.title, " ").concat(e.text).toLowerCase().includes(w); }); });
             var groups = ['Components', 'Cases']
@@ -56,7 +56,7 @@ function searchPages(query) {
                 }) }); })
                 .filter(function (g) { return g.items.length > 0; });
             resolve(groups);
-        }, SEARCH_MS);
+        }, SEARCH_MS));
     });
 }
 // Visited pages, most recent first. A real site keeps them for the person.
@@ -71,10 +71,8 @@ export default function SiteSearchDialog() {
     var _d = useState('idle'), status = _d[0], setStatus = _d[1];
     // Each request has a number; only the newest one may answer.
     var latest = useRef(0);
-    var mounted = useRef(true);
-    useEffect(function () { return function () {
-        mounted.current = false;
-    }; }, []);
+    var timer = useRef();
+    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
     function run(next) {
         var id = ++latest.current;
         if (next.trim() === '') {
@@ -83,16 +81,18 @@ export default function SiteSearchDialog() {
             return;
         }
         setStatus('loading');
-        searchPages(next)
+        searchPages(next, function (t) {
+            timer.current = t;
+        })
             .then(function (found) {
-            // A reply for an older query is dropped, as is one that comes after the page went away
-            if (!mounted.current || id !== latest.current)
+            // A reply for an older query is dropped
+            if (id !== latest.current)
                 return;
             setGroups(found);
             setStatus('done');
         })
             .catch(function () {
-            if (!mounted.current || id !== latest.current)
+            if (id !== latest.current)
                 return;
             setStatus('error');
         });

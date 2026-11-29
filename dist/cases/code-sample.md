@@ -4,7 +4,7 @@ A page shows code that a person reads, or copies to run.
 
 ## Do
 
-- For `block`, use `CodeBlock` with a `label` that names what the code is, such as 'ask.ts' or 'Install command'. The label names the block, its scroll region and its Copy Button.
+- For `block`, use `CodeBlock` with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.
 - Pass `language` as words for the reader ('TypeScript'). It does not color the code.
 - Write the `code` as it will be copied, with its line breaks. Keep a block to about twenty lines; split a longer one under headings.
 - Let a long line scroll inside the block. The block is a region that a keyboard can focus and scroll with the arrow keys; the page never scrolls sideways.
@@ -25,7 +25,7 @@ A page shows code that a person reads, or copies to run.
 
 Use when: Several lines that a person reads or copies.
 
-Uses: `CodeBlock`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`
+Uses: `CodeBlock`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`
 
 ```tsx
 'use client';
@@ -33,10 +33,12 @@ import PageShell from 'oneslash-design-system/components/pageShell';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import CodeBlock from 'oneslash-design-system/components/codeBlock';
-import { PageSection, Stack } from 'oneslash-design-system/components/layout';
+import { PageSection } from 'oneslash-design-system/components/layout';
 
 // Made-up code for a made-up client. A real page shows code that runs.
-const code = `const acme = createClient({ workspace: 'design' });
+const code = `import { createClient } from '@acme/sdk';
+
+const acme = createClient({ workspace: 'design' });
 
 const answer = await acme.agent.ask({
   channel: 'launch-plan',
@@ -52,10 +54,8 @@ export default function CodeSampleBlock() {
         <SectionIntro id="code-sample-block-intro" name="Ask the agent" statement="Make a client, then ask a question in a channel.">
           <Paragraph tone="secondary">The answer comes back with the notes and messages it used.</Paragraph>
         </SectionIntro>
-        <Stack gap="medium">
-          {/* The label names the block, its scroll region and its Copy Button. A long line scrolls inside the block, never the page. */}
-          <CodeBlock id="code-sample-block" label="ask.ts" language="TypeScript" code={code} />
-        </Stack>
+        {/* The label names the block, its scroll region and its Copy Button. A long line scrolls inside the block, never the page. */}
+        <CodeBlock id="code-sample-block" label="ask.ts" language="TypeScript" code={code} />
       </PageSection>
     </PageShell>
   );
@@ -84,7 +84,7 @@ export default function CodeSampleCommand() {
           <Paragraph tone="secondary">Run this in the folder of your project.</Paragraph>
         </SectionIntro>
         {/* One line to paste. The field shows it whole, the Button copies it, and 'Copied' shows only once the clipboard took it. */}
-        <CopyField id="code-sample-command" label="Install command" value="npm install acme-sdk" mono />
+        <CopyField id="code-sample-command" label="Install command" value="npm install @acme/sdk" mono />
       </PageSection>
     </PageShell>
   );

@@ -25,7 +25,7 @@ module.exports = {
   ],
   dont: [
     'Do not draw the example from a picture. A person must be able to click and tab it.',
-    'Do not hide the code behind a tab that removes it from the page. Both panels stay in the page, so find in page reaches the code.',
+    'Do not mount only the selected view. Keep both panels in the page with `TabPanel`, so the code is in the server HTML before scripts run.',
     'Do not let a wide props table scroll the page. Name the table so it scrolls inside its region.',
     'Do not leave a Default cell empty or write a dash.',
     'Do not copy the look or the wording of another documentation site. Use the parts and the words of this one.',

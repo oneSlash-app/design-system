@@ -20,7 +20,7 @@ module.exports = {
     },
   ],
   do: [
-    "For `block`, use `CodeBlock` with a `label` that names what the code is, such as 'ask.ts' or 'Install command'. The label names the block, its scroll region and its Copy Button.",
+    "For `block`, use `CodeBlock` with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.",
     "Pass `language` as words for the reader ('TypeScript'). It does not color the code.",
     'Write the `code` as it will be copied, with its line breaks. Keep a block to about twenty lines; split a longer one under headings.',
     'Let a long line scroll inside the block. The block is a region that a keyboard can focus and scroll with the arrow keys; the page never scrolls sideways.',

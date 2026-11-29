@@ -27,16 +27,16 @@ const entries: Entry[] = [
 const SEARCH_MS = 300;
 
 // A stand-in for the request. A real site calls its server here and may fail.
-function searchPages(query: string): Promise<SearchGroup[]> {
+function searchPages(query: string, keep: (t: ReturnType<typeof setTimeout>) => void): Promise<SearchGroup[]> {
   return new Promise((resolve) => {
-    setTimeout(() => {
+    keep(setTimeout(() => {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const found = entries.filter((e) => words.every((w) => `${e.title} ${e.text}`.toLowerCase().includes(w)));
       const groups = (['Components', 'Cases'] as const)
         .map((label) => ({ label, items: found.filter((e) => e.group === label).map(({ group, text, ...item }) => ({ ...item, excerpt: text })) }))
         .filter((g) => g.items.length > 0);
       resolve(groups);
-    }, SEARCH_MS);
+    }, SEARCH_MS));
   });
 }
 
@@ -50,10 +50,8 @@ export default function SiteSearchDialog() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   // Each request has a number; only the newest one may answer.
   const latest = useRef(0);
-  const mounted = useRef(true);
-  useEffect(() => () => {
-    mounted.current = false;
-  }, []);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   function run(next: string) {
     const id = ++latest.current;
@@ -63,15 +61,17 @@ export default function SiteSearchDialog() {
       return;
     }
     setStatus('loading');
-    searchPages(next)
+    searchPages(next, (t) => {
+      timer.current = t;
+    })
       .then((found) => {
-        // A reply for an older query is dropped, as is one that comes after the page went away
-        if (!mounted.current || id !== latest.current) return;
+        // A reply for an older query is dropped
+        if (id !== latest.current) return;
         setGroups(found);
         setStatus('done');
       })
       .catch(() => {
-        if (!mounted.current || id !== latest.current) return;
+        if (id !== latest.current) return;
         setStatus('error');
       });
   }

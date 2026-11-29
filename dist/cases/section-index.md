@@ -8,7 +8,7 @@ A section of a site, such as the guides, has its own first page that shows the p
 - For `cards`, put the places in a `Grid columns={3}`: three across from the medium breakpoint, one on a phone. Make each a `LinkCard` with a `title` and a `description` of one short line.
 - Write the title as the name of the page it goes to, and the description as what a person finds there, not as a call to action.
 - Keep a card that leaves the site, a `LinkCard` with `external`, in a group of its own, so a person is not sent away by surprise.
-- For `list`, group the places under level 2 `SectionIntro`s, and make each place a `Link` with `size="subtitle1"` and a `Paragraph` line under it. Put the places a new person needs first.
+- For `list`, group the places under level 2 `SectionIntro`s, and put the places of each group in a `List`, each a `Link` with `size="subtitle1"` and a `Paragraph` line under it. Put the places a new person needs first.
 - Order the places the way a person does the work, not alphabetically, unless there are more than about twenty.
 - When a place has an image, pass `image` to the `LinkCard` with alt text that says what it shows, or `alt=""` when the title says it all.
 
@@ -64,7 +64,7 @@ export default function SectionIndexCards() {
 
 Use when: More places than nine, or names that say enough without a line of their own.
 
-Uses: `Link`, `PageHeader`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`
+Uses: `Link`, `List`, `PageHeader`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`
 
 ```tsx
 'use client';
@@ -72,6 +72,7 @@ import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 import Link from 'oneslash-design-system/components/link';
+import List from 'oneslash-design-system/components/list';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import { PageSection, Stack } from 'oneslash-design-system/components/layout';
 
@@ -118,14 +119,14 @@ export default function SectionIndexList() {
           <PageSection key={group.id} gap="xlarge">
             {/* The group's name is the level 2 heading. Each link has its line under it. */}
             <SectionIntro id={group.id} name={group.name} />
-            <Stack gap="xlarge">
-              {group.pages.map((p) => (
+            <List
+              items={group.pages.map((p) => (
                 <Stack key={p.id} gap="small">
                   <Link href={`#${p.id}`} size="subtitle1">{p.title}</Link>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.line}</Paragraph>
                 </Stack>
               ))}
-            </Stack>
+            />
           </PageSection>
         ))}
       </Stack>

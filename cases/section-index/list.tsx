@@ -3,6 +3,7 @@ import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import SectionIntro from '../../components/sectionIntro';
 import Link from '../../components/link';
+import List from '../../components/list';
 import Paragraph from '../../components/paragraph';
 import { PageSection, Stack } from '../../components/layout';
 
@@ -49,14 +50,14 @@ export default function SectionIndexList() {
           <PageSection key={group.id} gap="xlarge">
             {/* The group's name is the level 2 heading. Each link has its line under it. */}
             <SectionIntro id={group.id} name={group.name} />
-            <Stack gap="xlarge">
-              {group.pages.map((p) => (
+            <List
+              items={group.pages.map((p) => (
                 <Stack key={p.id} gap="small">
                   <Link href={`#${p.id}`} size="subtitle1">{p.title}</Link>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.line}</Paragraph>
                 </Stack>
               ))}
-            </Stack>
+            />
           </PageSection>
         ))}
       </Stack>

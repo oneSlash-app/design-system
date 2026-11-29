@@ -13,7 +13,7 @@ export default function CodeSampleCommand() {
           <Paragraph tone="secondary">Run this in the folder of your project.</Paragraph>
         </SectionIntro>
         {/* One line to paste. The field shows it whole, the Button copies it, and 'Copied' shows only once the clipboard took it. */}
-        <CopyField id="code-sample-command" label="Install command" value="npm install acme-sdk" mono />
+        <CopyField id="code-sample-command" label="Install command" value="npm install @acme/sdk" mono />
       </PageSection>
     </PageShell>
   );

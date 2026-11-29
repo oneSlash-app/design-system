@@ -3,6 +3,7 @@ import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import SectionIntro from '../../components/sectionIntro';
 import Link from '../../components/link';
+import List from '../../components/list';
 import Paragraph from '../../components/paragraph';
 import { PageSection, Stack } from '../../components/layout';
 // Many places, in groups. A real site builds this from its own list of pages.
@@ -45,12 +46,10 @@ export default function SectionIndexList() {
         {groups.map(function (group) { return (<PageSection key={group.id} gap="xlarge">
             {/* The group's name is the level 2 heading. Each link has its line under it. */}
             <SectionIntro id={group.id} name={group.name}/>
-            <Stack gap="xlarge">
-              {group.pages.map(function (p) { return (<Stack key={p.id} gap="small">
+            <List items={group.pages.map(function (p) { return (<Stack key={p.id} gap="small">
                   <Link href={"#".concat(p.id)} size="subtitle1">{p.title}</Link>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.line}</Paragraph>
-                </Stack>); })}
-            </Stack>
+                </Stack>); })}/>
           </PageSection>); })}
       </Stack>
     </PageShell>);

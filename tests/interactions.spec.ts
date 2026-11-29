@@ -2146,7 +2146,7 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('region', { name: 'ask.ts' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Copy ask.ts' })).toBeVisible();
     await page.goto('/iframe.html?id=cases--code-sample-command&viewMode=story');
-    await expect(page.getByRole('textbox', { name: 'Install command' })).toHaveValue('npm install acme-sdk');
+    await expect(page.getByRole('textbox', { name: 'Install command' })).toHaveValue('npm install @acme/sdk');
   });
 
   test('docs component page: the Code tab shows the code and keeps both panels in the page', async ({ page }) => {
@@ -2159,6 +2159,21 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('region', { name: 'Tag example' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Tag props' })).toBeVisible();
     await expect(page.getByRole('columnheader')).toHaveText(['Prop', 'Type', 'Default', 'Description']);
+  });
+
+  test('at 375px site search with results and the docs page Code tab do not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    await page.goto('/iframe.html?id=cases--site-search-dialog&viewMode=story');
+    await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    await dialog.getByRole('combobox').fill('tab');
+    await expect(dialog.getByRole('group', { name: 'Components' })).toBeVisible();
+    expect(await wide()).toBe(false);
+    await page.goto('/iframe.html?id=cases--docs-component-page-reference&viewMode=story');
+    await page.getByRole('tab', { name: 'Code' }).click();
+    await expect(page.getByRole('region', { name: 'Tag example' })).toBeVisible();
+    expect(await wide()).toBe(false);
   });
 
   test('a hero with a long headline at 375px: one h1, every word inside the column, nothing scrolls sideways', async ({ page }) => {

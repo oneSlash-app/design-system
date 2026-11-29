@@ -37,7 +37,7 @@ const code = `<Tag
 const props = [
   { name: 'variant', type: "'contained' | 'textOnly' | 'dot'", initial: 'None, required', text: 'How it is drawn: a filled pill, text only, or a dot before the text.' },
   { name: 'size', type: "'medium' | 'small' | 'tiny'", initial: 'None, required', text: 'How large it is set.' },
-  { name: 'color', type: "'default' | 'success' | 'warning' | 'error' | 'info'", initial: "'default'", text: 'What the tag says about its subject. Never the only way to say it.' },
+  { name: 'state', type: "'enabled' | 'selected'", initial: "'enabled'", text: 'Selected draws the tag as chosen, such as an active filter.' },
   { name: 'label', type: 'ReactNode', initial: 'None, required', text: 'The words in the tag.' },
 ];
 
@@ -55,7 +55,7 @@ export default function DocsComponentPageReference() {
         <PageSection gap="xlarge">
           <SectionIntro id="docs-component-page-example" name="Example" />
           <Stack gap="large">
-            {/* The tabs only switch what is shown. Both panels are in the page, so find in page reads the code too. */}
+            {/* The tabs only switch what is shown. Both panels are in the server HTML. */}
             <TabsContainer aria-label="Example views">
               <Tab id="docs-component-page-tab-example" controls="docs-component-page-panel-example" size="small" label="Example" isSelected={view === 'example'} onClickTab={() => setView('example')} />
               <Tab id="docs-component-page-tab-code" controls="docs-component-page-panel-code" size="small" label="Code" isSelected={view === 'code'} onClickTab={() => setView('code')} />
@@ -66,7 +66,7 @@ export default function DocsComponentPageReference() {
               </Surface>
             </TabPanel>
             <TabPanel id="docs-component-page-panel-code" labelledBy="docs-component-page-tab-code" selected={view === 'code'}>
-              <CodeBlock id="docs-component-page-code" label="Tag example" language="tsx" code={code} />
+              <CodeBlock id="docs-component-page-code" label="Tag example" language="TypeScript" code={code} />
             </TabPanel>
           </Stack>
         </PageSection>
