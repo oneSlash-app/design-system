@@ -106,7 +106,7 @@ export default function CommentThreadCard() {
           {comments.map(function (c) { return (<Message key={c.id} aria-label={c.unread ? "Unread comment from ".concat(c.from) : "Comment from ".concat(c.from)} avatar={<UserImage userHandle={c.from} decorative/>} name={c.from} meta={<>
                   {/* Cards span days, so each says its date and time in full, written by the app. */}
                   <Paragraph size="caption" tone="secondary" measure="none">{c.when}</Paragraph>
-                  {c.unread && <Tag variant="textOnly" size="small" label="Unread"/>}
+                  {c.unread && <Tag variant="dot" size="small" color="info" label="Unread"/>}
                   {c.done && <Tag variant="textOnly" size="small" label="Done"/>}
                   {c.saved && <Tag variant="textOnly" size="small" label="Saved"/>}
                 </>} footer={<Stack gap="small">

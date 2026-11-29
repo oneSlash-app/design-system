@@ -9,12 +9,13 @@ The agent wrote a plan for a task, and people approve it before the agent starts
 - Write the plan as headed sections: a `Heading`, then a `Paragraph` or a `List` for each.
 - Say who wrote the plan and when: 'Written by Acme Agent, Nov 16, 2026, 2:40 PM'.
 - Put the sign-off at the end of the pane, after the whole plan.
-- Give one approver 'Request Changes' and 'Approve' as the primary Button. 'Request Changes' opens a `Textarea` labelled 'What should change?' with 'Discard' and 'Send', as the case 'Plan proposal' says, with the same focus rules.
+- Give one approver 'Cancel', 'Request Changes', then 'Approve' as the primary Button, as the changes card of the case 'Plan proposal' does. 'Cancel' marks the plan Cancelled, and the agent does nothing. 'Request Changes' opens a `Textarea` labelled 'What should change?' with 'Discard' and 'Send', with the same focus rules.
 - Show a team's count as `<Progress kind="share" label="Signed off">` with `valueText` such as '2 of 3 people'.
 - List who signed and when in a `List`: 'Ben Carter, Nov 16, 2026'. Keep the list as the record once all have signed.
 - Say by name who has not signed: 'Waiting for Dana Lee.'
-- Give a person who has not signed 'Sign Off' as the primary Button. Give one who has a tertiary 'Withdraw Sign-Off'.
-- Give a person who has not signed 'Request Changes' beside 'Sign Off', as one approver has. The rewritten plan clears the sign-offs, and the warning `Alert` says so.
+- Show how long the plan waits, as the rule 'An agent cancels and reports when nobody answers' says: 'Waits until Nov 19, 2026, then cancels.' Notify each person who has not signed.
+- Give a person who has not signed 'Request Changes' and 'Sign Off' as the primary Button. Give one who has signed a tertiary 'Withdraw Sign-Off'.
+- Clear the sign-offs when the agent rewrites the plan after a request, and say so in the warning `Alert`.
 - Show the gaps in an inline warning `Alert` when the agent finds some before a sign-off, with 'Review Plan' and 'Sign Off Anyway'. 'Review Plan' moves focus to the plan's first heading.
 - Make the pressed Button `loading` and keep its label while the request runs.
 - Remove the sign-offs when the plan changes, and say so in an inline warning `Alert`: 'The plan changed, so the 2 sign-offs were removed. Each person signs off again.'
@@ -26,7 +27,7 @@ The agent wrote a plan for a task, and people approve it before the agent starts
 
 - Do not let the agent start before every required person has signed off.
 - Do not offer an override that skips the sign-offs, such as a commit for an admin.
-- Do not change a Button's label while it is loading, such as to 'Analyzing...'.
+- Do not change a Button's label while it is loading, such as to 'Checking...'.
 - Do not title a confirm 'Sure?'. Name the action, as the rule 'A confirm says exactly what will happen' says.
 - Do not show only faces for who signed. Write the names and the dates.
 
@@ -55,7 +56,7 @@ import Textarea from 'oneslash-design-system/components/textarea';
 import Alert from 'oneslash-design-system/components/alert';
 import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-type Status = 'open' | 'requesting' | 'redoing' | 'approved';
+type Status = 'open' | 'requesting' | 'redoing' | 'approved' | 'cancelled';
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 const task = 'Launch checklist';
@@ -88,7 +89,7 @@ export default function PlanSignOffOneApprover() {
   // The person opened the plan from the task header. The example starts with the pane open.
   const [open, setOpen] = useState(true);
   const [status, setStatus] = useState<Status>('open');
-  const [pending, setPending] = useState<'approve' | 'send' | null>(null);
+  const [pending, setPending] = useState<'approve' | 'cancel' | 'send' | null>(null);
   const [draft, setDraft] = useState('');
   const pane = useRef<SidePaneHandle>(null);
   const requestButton = useRef<Focusable>(null);
@@ -105,14 +106,15 @@ export default function PlanSignOffOneApprover() {
     move?.();
   });
 
-  // Acme Agent starts only after 'Approve'. The Buttons go, and nothing takes their place, so focus goes to the pane's title.
-  function approve() {
+  // Acme Agent starts only after 'Approve'. 'Cancel' marks the plan Cancelled, and the agent does nothing.
+  // Either way the Buttons go, and nothing takes their place, so focus goes to the pane's title.
+  function decide(action: 'approve' | 'cancel') {
     if (pending || status !== 'open') return;
-    setPending('approve');
+    setPending(action);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
       setPending(null);
-      setStatus('approved');
+      setStatus(action === 'cancel' ? 'cancelled' : 'approved');
       focusNext.current = () => pane.current?.focus();
     }, 1200);
   }
@@ -173,6 +175,8 @@ export default function PlanSignOffOneApprover() {
                 {status === 'approved' ? (
                   // An inline Alert is a polite status, so a screen reader hears it.
                   <Alert variant="inline" type="success" autoDismiss={false} message="Approved by Dana Lee, Nov 16, 2026, 2:52 PM. Acme Agent starts the work." />
+                ) : status === 'cancelled' ? (
+                  <Alert variant="inline" type="info" autoDismiss={false} message="Cancelled. Nothing was changed." />
                 ) : status === 'redoing' ? (
                   <Alert variant="inline" type="info" autoDismiss={false} message="Acme Agent is rewriting the plan. The new plan shows here when it is ready." />
                 ) : (
@@ -191,9 +195,10 @@ export default function PlanSignOffOneApprover() {
                 )}
                 {status === 'open' && (
                   <Cluster gap="small">
+                    <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest} />
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state="enabled" label="Approve" loading={pending === 'approve'} onClickButton={approve} />
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Approve" loading={pending === 'approve'} onClickButton={() => decide('approve')} />
                   </Cluster>
                 )}
                 {status === 'requesting' && (

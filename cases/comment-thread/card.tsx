@@ -123,7 +123,7 @@ export default function CommentThreadCard() {
                 <>
                   {/* Cards span days, so each says its date and time in full, written by the app. */}
                   <Paragraph size="caption" tone="secondary" measure="none">{c.when}</Paragraph>
-                  {c.unread && <Tag variant="textOnly" size="small" label="Unread" />}
+                  {c.unread && <Tag variant="dot" size="small" color="info" label="Unread" />}
                   {c.done && <Tag variant="textOnly" size="small" label="Done" />}
                   {c.saved && <Tag variant="textOnly" size="small" label="Saved" />}
                 </>

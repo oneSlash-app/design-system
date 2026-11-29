@@ -27,7 +27,7 @@ module.exports = {
     'Cut a long comment to about three lines in the text you pass, and show it in full in the thread.',
     "Open the thread from a link in the card, named for whose it is: 'Open thread from Ben Carter'. Say how many replies it has beside it.",
     "Put the card's actions in a More menu, as the case 'Message actions' says: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Comment actions\">`. The More button is in the tab order, so a keyboard always reaches it.",
-    "Mark an unread comment with a text `Tag` 'Unread', and say it in the row's `aria-label`: 'Unread comment from Ben Carter'.",
+    "Mark an unread comment with a dot `Tag` 'Unread' in `info`, as the case 'Admin inbox' does, and say it in the row's `aria-label`: 'Unread comment from Ben Carter'.",
     "Title the open thread with `TitleBar level={2}` 'Thread' under the page's level 1 heading. On a phone, where it takes the screen, pass `back` 'Back to Comments'.",
     "Give the thread a secondary 'Mark Done'. Once done it reads 'Reopen', and a text `Tag` 'Done' shows in the `meta` line.",
     "Announce the change politely: the app says 'Marked done.' or 'Reopened.' in a polite live region, since a screen reader may not read a Button's new name while it has focus. Do the same when the change comes from the card's menu. Show no toast, since the change is in view.",

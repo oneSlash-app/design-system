@@ -22,7 +22,7 @@ module.exports = {
   do: [
     "Show the history in a `SidePane` titled 'History' beside the page, as the case 'Side pane' says.",
     'Use `Timeline`, newest first. It draws one dot per row and a line to the next.',
-    "Write each event as who did what: 'Plan approved by Dana Lee', 'Acme Agent opened a pull request'.",
+    "Write each event as who did what: 'Dana Lee approved the plan', 'Acme Agent opened a pull request'.",
     "Write each time in full in `when`, such as 'Nov 16, 2026, 2:40 PM', and the ISO value in `dateTime`.",
     "Pass `actor` with `agent: true` for the agent, so its row shows the agent face and no picture.",
     "Pass `href` when an event has a page of its own, such as a pull request. The title becomes the link.",
@@ -30,7 +30,8 @@ module.exports = {
     "Pass `onSelect` and `selectedId` for versions. Each row is one button, and the chosen one has `aria-current`.",
     "Give the newest version the `tag` 'Current'.",
     'Show the chosen version under the list, with who saved it and when, and a secondary Button \'Restore This Version\'. The current version has no Restore.',
-    "Confirm a restore in a small Modal, as the rule 'A confirm says exactly what will happen' says: 'Restore Version?', 'Your current plan is kept as a version, so you can go back.', then 'Cancel' and 'Restore'.",
+    "Confirm a restore in a small Modal, as the rule 'A confirm says exactly what will happen' says. Title it 'Restore Version', with 'Cancel' and then 'Restore'.",
+    "Say in the body what changes and what is kept: 'This makes the version from Nov 15, 2026, 5:45 PM the current plan, and everyone signs it off again. Your current plan is kept as a version.'",
     "Make 'Restore' `loading` with its label, disable 'Cancel' and ignore `onClose` while the request runs.",
     'Add the restore as the newest version once it works, marked Current, and say so in an inline success `Alert`.',
     "Show `Skeleton` rows while the history loads, then the list as soon as it loads.",

@@ -24,7 +24,7 @@ module.exports = {
     "Put the state, the people and the due date in the `meta` line under the title: a `Tag variant=\"dot\" size=\"small\"` such as 'In progress', an `AvatarStack`, then 'Due Nov 20, 2026'.",
     "Write the state in sentence case, as the case 'Status in a row' says: 'In progress', not 'IN PROGRESS'.",
     "Show the people as the case 'People on an item' says: one `AvatarStack` that opens a list of every name and role.",
-    "Let people change the state from a secondary small Button that names it: 'Status: In Progress'. Give it `aria-haspopup=\"menu\"` and `aria-expanded`.",
+    "Let people change the state from a secondary small Button that names it: 'Status: In Progress'. Give it `aria-haspopup=\"menu\"` and `aria-expanded`. A row keeps the change in its More menu, as the case 'Status in a row' says. A task page has room for the Button.",
     "Open `<Popover returnFocus>` around `<Menu navigable aria-label=\"Task status\">` from that Button, with the current state `isSelected`.",
     'Show a new state in the `meta` Tag and on the Button at once, and close the menu. Focus goes back to the Button.',
     "Show the Tag alone when the agent or a check sets the state. Say who sets it near the header, such as 'Acme Agent sets the status as the work moves.'",
@@ -42,7 +42,7 @@ module.exports = {
     "Do not write the state in the Tag in upper case or Title Case. The Button and the menu items use Title Case: 'Status: In Progress'.",
     'Do not use a small heading size for the task name. It is the page\'s level 1 heading in `TitleBar`.',
   ],
-  native: 'On Apple put the name in the navigation title, the state and the people in a subtitle row, the status in a `Menu` with a `Picker`, and the panes as an inspector. On Android use a `TopAppBar` with a dropdown menu for the status and the rest.',
+  native: 'On Apple put the name in the navigation title, the state and the people in a `.navigationSubtitle` on Mac and a toolbar `principal` item on iPhone, the status in a `Menu` with a `Picker`, and the panes as an inspector. On Android use a `TopAppBar` with a dropdown menu for the status and the rest.',
   notBuiltYet: "Verified at origin/main. Scindo's task header shows the task's name as an h1 in body2 size. The status is an upper-case dot `Tag` that opens a `Menu` placed by hand and closed by a `mousedown` listener, with no keyboard focus moved into it. Rename, Archive and 'Delete forever' are three icon buttons in Tooltips in the row. The Timeline and Plan pane buttons show `color=\"primary\"` while open and have no `aria-expanded`.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/TaskHeader.tsx' },

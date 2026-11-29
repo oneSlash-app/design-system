@@ -163,7 +163,7 @@ export default function ActivityTimelineVersions() {
       <Modal
         isOpen={confirming}
         size="small"
-        title="Restore Version?"
+        title="Restore Version"
         onClose={keepCurrent}
         actions={
           <>
@@ -172,7 +172,7 @@ export default function ActivityTimelineVersions() {
           </>
         }
       >
-        <Paragraph measure="none">This makes the version from {chosen.when} the current plan. Your current plan is kept as a version, so you can go back.</Paragraph>
+        <Paragraph measure="none">This makes the version from {chosen.when} the current plan, and everyone signs it off again. Your current plan is kept as a version.</Paragraph>
       </Modal>
     </AppShell>
   );

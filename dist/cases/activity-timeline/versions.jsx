@@ -120,11 +120,11 @@ export default function ActivityTimelineVersions() {
             </Tooltip>}/>
         <Paragraph tone="secondary" measure="none">The plan for this task has {versions.length} saved versions.</Paragraph>
       </Stack>
-      <Modal isOpen={confirming} size="small" title="Restore Version?" onClose={keepCurrent} actions={<>
+      <Modal isOpen={confirming} size="small" title="Restore Version" onClose={keepCurrent} actions={<>
             <Button size="small" type="tertiary" state={restoring ? 'disabled' : 'enabled'} label="Cancel" onClickButton={keepCurrent}/>
             <Button size="small" type="primary" state="enabled" label="Restore" loading={restoring} onClickButton={restore}/>
           </>}>
-        <Paragraph measure="none">This makes the version from {chosen.when} the current plan. Your current plan is kept as a version, so you can go back.</Paragraph>
+        <Paragraph measure="none">This makes the version from {chosen.when} the current plan, and everyone signs it off again. Your current plan is kept as a version.</Paragraph>
       </Modal>
     </AppShell>);
 }

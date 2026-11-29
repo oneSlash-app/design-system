@@ -134,14 +134,19 @@ export default function DashboardNumbersFirst() {
   // The projects section fails first, so the rest of the page shows that one section can fail alone.
   const [projectsFailed, setProjectsFailed] = useState(true);
   const [retrying, setRetrying] = useState(false);
+  // The chart starts loaded. A real app sets this when the chart's request fails.
+  const [trendFailed, setTrendFailed] = useState(false);
+  const [trendRetrying, setTrendRetrying] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const retryTimer = useRef<ReturnType<typeof setTimeout>>();
+  const trendTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops the requests if the example goes away before they end.
   useEffect(() => () => {
     clearTimeout(timer.current);
     clearTimeout(retryTimer.current);
+    clearTimeout(trendTimer.current);
   }, []);
 
   function changeRange(next: string) {
@@ -158,6 +163,15 @@ export default function DashboardNumbersFirst() {
     retryTimer.current = setTimeout(() => {
       setRetrying(false);
       setProjectsFailed(false);
+    }, 1200);
+  }
+
+  function tryTrendAgain() {
+    if (trendRetrying) return;
+    setTrendRetrying(true);
+    trendTimer.current = setTimeout(() => {
+      setTrendRetrying(false);
+      setTrendFailed(false);
     }, 1200);
   }
 
@@ -205,16 +219,26 @@ export default function DashboardNumbersFirst() {
   // A trend over the range goes under the stat row, over the same range.
   const trend = (
     <SettingsSection key="trend" title={`Comments ${noun[range]}`} id="dashboard-trend">
-      <BarChart
-        id="dashboard-comments-per-day"
-        title={range === 'quarter' ? 'Comments per week' : 'Comments per day'}
-        summary={summary(range)}
-        data={perDay[range]}
-        unit="comments"
-        labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
-        loading={loading}
-        emptyText={`No comments ${noun[range]}`}
-      />
+      {trendFailed ? (
+        <>
+          {/* Only the chart failed, as the case 'Load failure' says. The rest of the page still shows. */}
+          <Alert type="error" variant="inline" message="Could not load comments." autoDismiss={false} />
+          <Cluster>
+            <Button size="small" type="primary" state="enabled" label="Try Again" loading={trendRetrying} onClickButton={tryTrendAgain} />
+          </Cluster>
+        </>
+      ) : (
+        <BarChart
+          id="dashboard-comments-per-day"
+          title={range === 'quarter' ? 'Comments per week' : 'Comments per day'}
+          summary={summary(range)}
+          data={perDay[range]}
+          unit="comments"
+          labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
+          loading={loading}
+          emptyText={`No comments ${noun[range]}`}
+        />
+      )}
     </SettingsSection>
   );
 
@@ -552,4 +576,4 @@ export default function DashboardWorkFirst() {
 
 ## Native
 
-On Apple use a `List` of `Section`s in a `NavigationStack`, with a `Picker` in the `.segmented` style in the toolbar. On Android use a `LazyColumn` with a `SingleChoiceSegmentedButtonRow` in the top bar.
+On Apple use a `List` of `Section`s in a `NavigationStack`, with a `Picker` in the `.segmented` style in the toolbar. On Android use a `LazyColumn` with a `SingleChoiceSegmentedButtonRow` in the top bar. Draw a trend over the range with Swift Charts as the case 'Chart' says; on Android draw it on a `Canvas` or show the table.

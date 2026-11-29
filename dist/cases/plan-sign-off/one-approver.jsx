@@ -46,15 +46,16 @@ export default function PlanSignOffOneApprover() {
         focusNext.current = undefined;
         move === null || move === void 0 ? void 0 : move();
     });
-    // Acme Agent starts only after 'Approve'. The Buttons go, and nothing takes their place, so focus goes to the pane's title.
-    function approve() {
+    // Acme Agent starts only after 'Approve'. 'Cancel' marks the plan Cancelled, and the agent does nothing.
+    // Either way the Buttons go, and nothing takes their place, so focus goes to the pane's title.
+    function decide(action) {
         if (pending || status !== 'open')
             return;
-        setPending('approve');
+        setPending(action);
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
             setPending(null);
-            setStatus('approved');
+            setStatus(action === 'cancel' ? 'cancelled' : 'approved');
             focusNext.current = function () { var _a; return (_a = pane.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200);
     }
@@ -103,12 +104,13 @@ export default function PlanSignOffOneApprover() {
                 <Heading level={3} size="subtitle1">Approval</Heading>
                 {status === 'approved' ? (
             // An inline Alert is a polite status, so a screen reader hears it.
-            <Alert variant="inline" type="success" autoDismiss={false} message="Approved by Dana Lee, Nov 16, 2026, 2:52 PM. Acme Agent starts the work."/>) : status === 'redoing' ? (<Alert variant="inline" type="info" autoDismiss={false} message="Acme Agent is rewriting the plan. The new plan shows here when it is ready."/>) : (<Paragraph measure="none">Acme Agent starts once Dana Lee approves this plan.</Paragraph>)}
+            <Alert variant="inline" type="success" autoDismiss={false} message="Approved by Dana Lee, Nov 16, 2026, 2:52 PM. Acme Agent starts the work."/>) : status === 'cancelled' ? (<Alert variant="inline" type="info" autoDismiss={false} message="Cancelled. Nothing was changed."/>) : status === 'redoing' ? (<Alert variant="inline" type="info" autoDismiss={false} message="Acme Agent is rewriting the plan. The new plan shows here when it is ready."/>) : (<Paragraph measure="none">Acme Agent starts once Dana Lee approves this plan.</Paragraph>)}
                 {status === 'requesting' && (<Textarea id="plan-sign-off-change-request" label="What should change?" value={draft} onChange={function (e) { return setDraft(e.target.value); }} onSubmit={send} autoFocus disabled={pending === 'send'}/>)}
                 {status === 'open' && (<Cluster gap="small">
+                    <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={function () { return decide('cancel'); }}/>
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest}/>
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state="enabled" label="Approve" loading={pending === 'approve'} onClickButton={approve}/>
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Approve" loading={pending === 'approve'} onClickButton={function () { return decide('approve'); }}/>
                   </Cluster>)}
                 {status === 'requesting' && (<Cluster gap="small">
                     <Button size="small" type="tertiary" state={pending === 'send' ? 'disabled' : 'enabled'} label="Discard" onClickButton={discard}/>

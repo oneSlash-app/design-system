@@ -101,13 +101,18 @@ export default function DashboardNumbersFirst() {
     // The projects section fails first, so the rest of the page shows that one section can fail alone.
     var _c = useState(true), projectsFailed = _c[0], setProjectsFailed = _c[1];
     var _d = useState(false), retrying = _d[0], setRetrying = _d[1];
-    var _e = useState(false), navOpen = _e[0], setNavOpen = _e[1];
+    // The chart starts loaded. A real app sets this when the chart's request fails.
+    var _e = useState(false), trendFailed = _e[0], setTrendFailed = _e[1];
+    var _f = useState(false), trendRetrying = _f[0], setTrendRetrying = _f[1];
+    var _g = useState(false), navOpen = _g[0], setNavOpen = _g[1];
     var timer = useRef();
     var retryTimer = useRef();
+    var trendTimer = useRef();
     // Stops the requests if the example goes away before they end.
     useEffect(function () { return function () {
         clearTimeout(timer.current);
         clearTimeout(retryTimer.current);
+        clearTimeout(trendTimer.current);
     }; }, []);
     function changeRange(next) {
         clearTimeout(timer.current);
@@ -123,6 +128,15 @@ export default function DashboardNumbersFirst() {
         retryTimer.current = setTimeout(function () {
             setRetrying(false);
             setProjectsFailed(false);
+        }, 1200);
+    }
+    function tryTrendAgain() {
+        if (trendRetrying)
+            return;
+        setTrendRetrying(true);
+        trendTimer.current = setTimeout(function () {
+            setTrendRetrying(false);
+            setTrendFailed(false);
         }, 1200);
     }
     var d = data[range];
@@ -153,7 +167,13 @@ export default function DashboardNumbersFirst() {
     </SettingsSection>);
     // A trend over the range goes under the stat row, over the same range.
     var trend = (<SettingsSection key="trend" title={"Comments ".concat(noun[range])} id="dashboard-trend">
-      <BarChart id="dashboard-comments-per-day" title={range === 'quarter' ? 'Comments per week' : 'Comments per day'} summary={summary(range)} data={perDay[range]} unit="comments" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading} emptyText={"No comments ".concat(noun[range])}/>
+      {trendFailed ? (<>
+          {/* Only the chart failed, as the case 'Load failure' says. The rest of the page still shows. */}
+          <Alert type="error" variant="inline" message="Could not load comments." autoDismiss={false}/>
+          <Cluster>
+            <Button size="small" type="primary" state="enabled" label="Try Again" loading={trendRetrying} onClickButton={tryTrendAgain}/>
+          </Cluster>
+        </>) : (<BarChart id="dashboard-comments-per-day" title={range === 'quarter' ? 'Comments per week' : 'Comments per day'} summary={summary(range)} data={perDay[range]} unit="comments" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading} emptyText={"No comments ".concat(noun[range])}/>)}
     </SettingsSection>);
     var projects = (<SettingsSection key="projects" title="Projects" description={"".concat(formatCount(projectTotal), " comments ").concat(noun[range], ", by project")} id="dashboard-projects">
       {projectsFailed ? (<>

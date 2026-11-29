@@ -6,7 +6,7 @@ A person reads what happened on a task, or opens an older version of a document 
 
 - Show the history in a `SidePane` titled 'History' beside the page, as the case 'Side pane' says.
 - Use `Timeline`, newest first. It draws one dot per row and a line to the next.
-- Write each event as who did what: 'Plan approved by Dana Lee', 'Acme Agent opened a pull request'.
+- Write each event as who did what: 'Dana Lee approved the plan', 'Acme Agent opened a pull request'.
 - Write each time in full in `when`, such as 'Nov 16, 2026, 2:40 PM', and the ISO value in `dateTime`.
 - Pass `actor` with `agent: true` for the agent, so its row shows the agent face and no picture.
 - Pass `href` when an event has a page of its own, such as a pull request. The title becomes the link.
@@ -14,7 +14,8 @@ A person reads what happened on a task, or opens an older version of a document 
 - Pass `onSelect` and `selectedId` for versions. Each row is one button, and the chosen one has `aria-current`.
 - Give the newest version the `tag` 'Current'.
 - Show the chosen version under the list, with who saved it and when, and a secondary Button 'Restore This Version'. The current version has no Restore.
-- Confirm a restore in a small Modal, as the rule 'A confirm says exactly what will happen' says: 'Restore Version?', 'Your current plan is kept as a version, so you can go back.', then 'Cancel' and 'Restore'.
+- Confirm a restore in a small Modal, as the rule 'A confirm says exactly what will happen' says. Title it 'Restore Version', with 'Cancel' and then 'Restore'.
+- Say in the body what changes and what is kept: 'This makes the version from Nov 15, 2026, 5:45 PM the current plan, and everyone signs it off again. Your current plan is kept as a version.'
 - Make 'Restore' `loading` with its label, disable 'Cancel' and ignore `onClose` while the request runs.
 - Add the restore as the newest version once it works, marked Current, and say so in an inline success `Alert`.
 - Show `Skeleton` rows while the history loads, then the list as soon as it loads.
@@ -55,7 +56,7 @@ const task = 'Launch checklist';
 const events: TimelineItem[] = [
   { id: 'e6', title: 'Check failed', when: 'Nov 16, 2026, 3:05 PM', dateTime: '2026-11-16T15:05', detail: 'The sign-up form test failed on a phone.', tag: { label: 'Needs fixing', color: 'warning' } },
   { id: 'e5', title: 'Acme Agent opened a pull request', when: 'Nov 16, 2026, 2:58 PM', dateTime: '2026-11-16T14:58', actor: { name: 'Acme Agent', agent: true }, detail: 'Updates the home page and its tests', href: '/pulls/42' },
-  { id: 'e4', title: 'Plan approved by Dana Lee', when: 'Nov 16, 2026, 2:52 PM', dateTime: '2026-11-16T14:52', actor: { name: 'Dana Lee' } },
+  { id: 'e4', title: 'Dana Lee approved the plan', when: 'Nov 16, 2026, 2:52 PM', dateTime: '2026-11-16T14:52', actor: { name: 'Dana Lee' } },
   { id: 'e3', title: 'Acme Agent wrote the plan', when: 'Nov 16, 2026, 2:40 PM', dateTime: '2026-11-16T14:40', actor: { name: 'Acme Agent', agent: true } },
   { id: 'e2', title: 'Ben Carter added Omar Reyes to the task', when: 'Nov 15, 2026, 4:10 PM', dateTime: '2026-11-15T16:10', actor: { name: 'Ben Carter' } },
   { id: 'e1', title: 'Ben Carter created the task', when: 'Nov 15, 2026, 4:02 PM', dateTime: '2026-11-15T16:02', actor: { name: 'Ben Carter' } },
@@ -293,7 +294,7 @@ export default function ActivityTimelineVersions() {
       <Modal
         isOpen={confirming}
         size="small"
-        title="Restore Version?"
+        title="Restore Version"
         onClose={keepCurrent}
         actions={
           <>
@@ -302,7 +303,7 @@ export default function ActivityTimelineVersions() {
           </>
         }
       >
-        <Paragraph measure="none">This makes the version from {chosen.when} the current plan. Your current plan is kept as a version, so you can go back.</Paragraph>
+        <Paragraph measure="none">This makes the version from {chosen.when} the current plan, and everyone signs it off again. Your current plan is kept as a version.</Paragraph>
       </Modal>
     </AppShell>
   );

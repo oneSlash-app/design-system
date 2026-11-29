@@ -120,8 +120,8 @@ export default function AskPageFirstVisit() {
           <EmptyBox
             size="large"
             icon="MessageCircle"
-            text="Ask anything about your work"
-            secondText={`${agentName} answers from your docs, chats and tasks, and shows where each answer came from.`}
+            text="No questions yet"
+            secondText={`Ask ${agentName} anything about your work. It shows where each answer came from.`}
             action={
               <Cluster gap="small">
                 {starters.map((s) => (

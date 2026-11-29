@@ -2068,6 +2068,45 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('article', { name: 'Comment from Mia Park' }).getByText('Done', { exact: true })).toBeVisible();
   });
 
+  test('versions: the current version offers no Restore, and Restore keeps the current plan as a version', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--activity-timeline-versions&viewMode=story');
+    const list = page.getByRole('list', { name: 'Versions of the plan for Launch checklist' });
+    const rows = list.getByRole('button');
+    await expect(rows).toHaveCount(5);
+    const current = rows.filter({ hasText: 'Moved the launch to Nov 20, 2026' });
+    await current.click();
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('button', { name: 'Restore This Version' })).toHaveCount(0);
+
+    const older = rows.filter({ hasText: 'Gave the copy to Omar Reyes' });
+    await older.click();
+    await expect(older).toHaveAttribute('aria-current', 'true');
+    await expect(older).toBeFocused();
+
+    const restoreThis = page.getByRole('button', { name: 'Restore This Version' });
+    await restoreThis.click();
+    const dialog = page.getByRole('dialog', { name: 'Restore Version' });
+    await expect(dialog).toContainText('everyone signs it off again');
+    await dialog.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(rows).toHaveCount(6);
+    await expect(rows.first()).toContainText('Restored the version from Nov 15, 2026, 5:45 PM');
+    await expect(rows.first()).toContainText('Current');
+    await expect(rows.nth(1)).toContainText('Moved the launch to Nov 20, 2026');
+    await expect(rows.nth(1)).not.toContainText('Current');
+    await expect(restoreThis).toBeFocused();
+  });
+
+  test('one approver: Cancel marks the plan cancelled and moves focus to the pane', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-sign-off-one-approver&viewMode=story');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Cancelled. Nothing was changed.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Request Changes' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Plan', level: 2 })).toBeFocused();
+  });
+
   test('team sign-off: Request Changes rewrites the plan, clears the sign-offs and says so', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--plan-sign-off-team&viewMode=story');
     await page.getByRole('button', { name: 'Request Changes' }).click();

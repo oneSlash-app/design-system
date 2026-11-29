@@ -11,7 +11,7 @@ A person reads comments left on a piece of work, opens one, and reads and answer
 - Cut a long comment to about three lines in the text you pass, and show it in full in the thread.
 - Open the thread from a link in the card, named for whose it is: 'Open thread from Ben Carter'. Say how many replies it has beside it.
 - Put the card's actions in a More menu, as the case 'Message actions' says: `<Popover returnFocus>` around `<Menu navigable aria-label="Comment actions">`. The More button is in the tab order, so a keyboard always reaches it.
-- Mark an unread comment with a text `Tag` 'Unread', and say it in the row's `aria-label`: 'Unread comment from Ben Carter'.
+- Mark an unread comment with a dot `Tag` 'Unread' in `info`, as the case 'Admin inbox' does, and say it in the row's `aria-label`: 'Unread comment from Ben Carter'.
 - Title the open thread with `TitleBar level={2}` 'Thread' under the page's level 1 heading. On a phone, where it takes the screen, pass `back` 'Back to Comments'.
 - Give the thread a secondary 'Mark Done'. Once done it reads 'Reopen', and a text `Tag` 'Done' shows in the `meta` line.
 - Announce the change politely: the app says 'Marked done.' or 'Reopened.' in a polite live region, since a screen reader may not read a Button's new name while it has focus. Do the same when the change comes from the card's menu. Show no toast, since the change is in view.
@@ -158,7 +158,7 @@ export default function CommentThreadCard() {
                 <>
                   {/* Cards span days, so each says its date and time in full, written by the app. */}
                   <Paragraph size="caption" tone="secondary" measure="none">{c.when}</Paragraph>
-                  {c.unread && <Tag variant="textOnly" size="small" label="Unread" />}
+                  {c.unread && <Tag variant="dot" size="small" color="info" label="Unread" />}
                   {c.done && <Tag variant="textOnly" size="small" label="Done" />}
                   {c.saved && <Tag variant="textOnly" size="small" label="Saved" />}
                 </>
@@ -248,7 +248,7 @@ const comment = {
 };
 
 const firstReplies: Reply[] = [
-  { id: 'r1', from: 'Omar Reyes', at: new Date('2026-11-16T14:52:00Z'), text: 'I can cut it to "Plan your launch in one place." That fits on one line at 375.' },
+  { id: 'r1', from: 'Omar Reyes', at: new Date('2026-11-16T14:52:00Z'), text: 'I can cut it to "Plan your launch in one place." That fits on one line on a phone.' },
   { id: 'r2', from: 'Ben Carter', at: new Date('2026-11-16T15:01:00Z'), text: 'That works for me.' },
   { id: 'r3', from: 'Ben Carter', at: new Date('2026-11-16T15:02:00Z'), text: 'Keep the type size as it is, then.' },
 ];

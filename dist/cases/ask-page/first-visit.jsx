@@ -90,7 +90,7 @@ export default function AskPageFirstVisit() {
                 setAnchor(e.currentTarget);
                 setOpen(function (o) { return !o; });
             }}/>}/>
-        {thread.length === 0 ? (<EmptyBox size="large" icon="MessageCircle" text="Ask anything about your work" secondText={"".concat(agentName, " answers from your docs, chats and tasks, and shows where each answer came from.")} action={<Cluster gap="small">
+        {thread.length === 0 ? (<EmptyBox size="large" icon="MessageCircle" text="No questions yet" secondText={"Ask ".concat(agentName, " anything about your work. It shows where each answer came from.")} action={<Cluster gap="small">
                 {starters.map(function (s) { return (<Tag key={s} variant="contained" size="small" label={s} toggle={false} onClick={function () { return fillWith(s); }}/>); })}
               </Cluster>}/>) : (
         // A real app gives the list that holds the rows role="log".

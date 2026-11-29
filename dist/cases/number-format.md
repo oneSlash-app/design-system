@@ -14,7 +14,7 @@ One page that rounds a cost to four decimals and another that rounds it to two m
 
 - Show a count whole and grouped: '1,240'. In a tile, show a count or an amount from 10,000 up in its short form: '12.4K', '$12.4K'.
 - Show the exact number in a table, right-aligned.
-- On a chart's axis, a number from 10,000 up shows its short form too: '12.4K'. The chart's readout and its table show the exact number.
+- Show a number from 10,000 up on a chart's axis in its short form too: '12.4K'. Show the exact number in the chart's readout and its table.
 - Show money with its symbol and two decimals, and a cost under a cent as '< $0.01'.
 - Show a time as '340 ms', '1.2 s' or '2 h 24 min'. Show a share as a whole percent, and a small one as '< 1%'. Show a size in base 1024: '52 MB', '1.2 GB'.
 - Put the unit in the label or after the number in words: 'Responses', '7 of 8 seats', '340 responses, no limit'.
@@ -35,4 +35,4 @@ One page that rounds a cost to four decimals and another that rounds it to two m
 
 ## Native
 
-On Apple use `FormatStyle` for numbers, money and percents, and `ByteCountFormatStyle` with the `.memory` style for sizes, which is base 1024. On Android use `NumberFormat`.
+On Apple use `FormatStyle` for numbers, money and percents, and `ByteCountFormatStyle` with the `.memory` style for sizes, which is base 1024. On Android use `NumberFormat`. On a chart's axis use `.notation(.compactName)` on Apple and `CompactDecimalFormat` on Android.
