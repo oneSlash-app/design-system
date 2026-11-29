@@ -21,7 +21,7 @@ module.exports = {
   ],
   do: [
     "Show each member in a row: `UserImage` with `decorative`, the name, the email and the role. The avatar sits beside the same name, so it is hidden from a screen reader.",
-    "Give an admin a `Select` for the role in each row. It saves as soon as it changes, as the rule 'A setting saves in place, or with one Save Button' says. Show no toast, and put the old role back with a line when the save fails.",
+    "Give an admin a `Select` for the role in each row. It saves as soon as it changes, as the rule 'A setting saves in place, or with one Save Button' says. Show no toast. When the save fails, put the old role back and show an inline `Alert` with `type=\"error\"` under the Select, which a screen reader announces.",
     "Give each role `Select` an `aria-label` that names the person: 'Role for Ben Carter'.",
     "Show a person who is not an admin the role as plain text, with one line at the top: 'Only admins can change this.' They get no Select, Remove or invites.",
     "Keep the person using the product out of the controls. Show the role of Dana Lee, who is you, as text with a 'You' Tag, and give her row no Remove.",
@@ -40,6 +40,7 @@ module.exports = {
     "Do not ask 'Are you sure?'. Name the person in the question.",
     "Do not disable 'Invite Member' at the seat limit. Let the person press it and learn why.",
     'Do not leave a Select without a name that says whose role it sets.',
+    'Do not show a failed role save as red text written by hand. Use an inline `Alert`, or the error line of `FormField` when the control has a visible label.',
     "Do not label a running Button 'Removing...'. It keeps its label and shows `loading`.",
   ],
   native: "On Apple use a `Table` with a `Picker` for the role, and a `.destructive` Button that asks in a `confirmationDialog`. On Android use a list with a menu for the role and a confirm for Remove.",

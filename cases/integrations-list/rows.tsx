@@ -111,12 +111,12 @@ export default function IntegrationsListRows() {
                   {isConnected ? (
                     <Cluster gap="small" justify="end">
                       <Paragraph size="body2" measure="none">{p.account}</Paragraph>
-                      {attention && <Button size="small" type="primary" state="enabled" label="Reconnect" aria-label={`Reconnect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />}
+                      {attention && <Button size="small" type="primary" state={working && !busy ? 'disabled' : 'enabled'} label="Reconnect" aria-label={`Reconnect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />}
                       <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${p.name}`} onClickButton={() => setConfirming(p)} />
                     </Cluster>
                   ) : (
                     <Cluster gap="small" justify="end">
-                      <Button size="small" type="secondary" state="enabled" label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />
+                      <Button size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />
                     </Cluster>
                   )}
                 </TableCell>

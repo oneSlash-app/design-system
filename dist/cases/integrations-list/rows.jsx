@@ -114,10 +114,10 @@ export default function IntegrationsListRows() {
                 <TableCell width="340px">
                   {isConnected ? (<Cluster gap="small" justify="end">
                       <Paragraph size="body2" measure="none">{p.account}</Paragraph>
-                      {attention && <Button size="small" type="primary" state="enabled" label="Reconnect" aria-label={"Reconnect ".concat(p.name)} loading={busy} onClickButton={function () { return handleConnect(p); }}/>}
+                      {attention && <Button size="small" type="primary" state={working && !busy ? 'disabled' : 'enabled'} label="Reconnect" aria-label={"Reconnect ".concat(p.name)} loading={busy} onClickButton={function () { return handleConnect(p); }}/>}
                       <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={"Disconnect ".concat(p.name)} onClickButton={function () { return setConfirming(p); }}/>
                     </Cluster>) : (<Cluster gap="small" justify="end">
-                      <Button size="small" type="secondary" state="enabled" label="Connect" aria-label={"Connect ".concat(p.name)} loading={busy} onClickButton={function () { return handleConnect(p); }}/>
+                      <Button size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={"Connect ".concat(p.name)} loading={busy} onClickButton={function () { return handleConnect(p); }}/>
                     </Cluster>)}
                 </TableCell>
               </TableRow>);

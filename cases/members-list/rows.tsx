@@ -10,6 +10,7 @@ import TableCell from '../../components/tableCell';
 import Form from '../../components/form';
 import TextField from '../../components/textField';
 import Select from '../../components/select';
+import Alert from '../../components/alert';
 import Tag from '../../components/tag';
 import Button from '../../components/button';
 import UserImage from '../../components/userImage';
@@ -244,7 +245,7 @@ export default function MembersListRows() {
                         disabled={savingRole === m.id || busyRow === m.id}
                         onChange={(v) => handleRoleChange(m, typeof v === 'string' ? v : v[0])}
                       />
-                      {roleErrors[m.id] && <Tag variant="textOnly" size="small" color="error" label={roleErrors[m.id]} />}
+                      {roleErrors[m.id] && <Alert type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]} />}
                     </Stack>
                   ) : (
                     roles[m.id]

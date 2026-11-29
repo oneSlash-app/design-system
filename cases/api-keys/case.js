@@ -34,7 +34,7 @@ module.exports = {
     'Do not use an icon-only Button for Revoke. It names no key.',
   ],
   native: "On Apple use a `Table` with a monospaced prefix, a `.destructive` Button that asks in a `confirmationDialog`, and a sheet that shows the new key once with a Copy Button.",
-  notBuiltYet: "Scindo on the web revokes a key on the first click of an icon-only Button that names no key. It logs a failed revoke to the console instead of saying so. It shows the new key inside the list row, with an icon-only Copy, and labels the Modal's Button 'Create'. Scindo's Apple app confirms Revoke in a dialog, but its Copy reads 'Copied!'.",
+  notBuiltYet: "Scindo on the web revokes a key on the first click of an icon-only Button that names no key. It logs a failed revoke to the console instead of saying so. It shows the new key inside the list row, with an icon-only Copy, and opens the Create Modal from an icon-only Plus Button with no label. Scindo's Apple app confirms Revoke in a dialog, but its Copy reads 'Copied!'.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/settings/ApiKeysSettings.tsx' },
     { product: 'Scindo', path: 'apps/apple/macOS/Settings/APIKeysPane.swift' },

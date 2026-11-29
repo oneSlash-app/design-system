@@ -7,7 +7,7 @@ An admin sees who is in the workspace, changes their roles, removes people and i
 ## Do
 
 - Show each member in a row: `UserImage` with `decorative`, the name, the email and the role. The avatar sits beside the same name, so it is hidden from a screen reader.
-- Give an admin a `Select` for the role in each row. It saves as soon as it changes, as the rule 'A setting saves in place, or with one Save Button' says. Show no toast, and put the old role back with a line when the save fails.
+- Give an admin a `Select` for the role in each row. It saves as soon as it changes, as the rule 'A setting saves in place, or with one Save Button' says. Show no toast. When the save fails, put the old role back and show an inline `Alert` with `type="error"` under the Select, which a screen reader announces.
 - Give each role `Select` an `aria-label` that names the person: 'Role for Ben Carter'.
 - Show a person who is not an admin the role as plain text, with one line at the top: 'Only admins can change this.' They get no Select, Remove or invites.
 - Keep the person using the product out of the controls. Show the role of Dana Lee, who is you, as text with a 'You' Tag, and give her row no Remove.
@@ -27,13 +27,14 @@ An admin sees who is in the workspace, changes their roles, removes people and i
 - Do not ask 'Are you sure?'. Name the person in the question.
 - Do not disable 'Invite Member' at the seat limit. Let the person press it and learn why.
 - Do not leave a Select without a name that says whose role it sets.
+- Do not show a failed role save as red text written by hand. Use an inline `Alert`, or the error line of `FormField` when the control has a visible label.
 - Do not label a running Button 'Removing...'. It keeps its label and shows `loading`.
 
 ## Option: A list of rows
 
 Use when: A workspace of a few dozen people, so the whole list fits and a person finds someone by looking.
 
-Uses: `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
@@ -48,6 +49,7 @@ import TableCell from 'oneslash-design-system/components/tableCell';
 import Form from 'oneslash-design-system/components/form';
 import TextField from 'oneslash-design-system/components/textField';
 import Select from 'oneslash-design-system/components/select';
+import Alert from 'oneslash-design-system/components/alert';
 import Tag from 'oneslash-design-system/components/tag';
 import Button from 'oneslash-design-system/components/button';
 import UserImage from 'oneslash-design-system/components/userImage';
@@ -282,7 +284,7 @@ export default function MembersListRows() {
                         disabled={savingRole === m.id || busyRow === m.id}
                         onChange={(v) => handleRoleChange(m, typeof v === 'string' ? v : v[0])}
                       />
-                      {roleErrors[m.id] && <Tag variant="textOnly" size="small" color="error" label={roleErrors[m.id]} />}
+                      {roleErrors[m.id] && <Alert type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]} />}
                     </Stack>
                   ) : (
                     roles[m.id]
@@ -386,7 +388,7 @@ export default function MembersListRows() {
 
 Use when: More people than a person can scan. The columns Name and Role sort.
 
-Uses: `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
@@ -403,6 +405,7 @@ import TableCell from 'oneslash-design-system/components/tableCell';
 import Form from 'oneslash-design-system/components/form';
 import TextField from 'oneslash-design-system/components/textField';
 import Select from 'oneslash-design-system/components/select';
+import Alert from 'oneslash-design-system/components/alert';
 import Tag from 'oneslash-design-system/components/tag';
 import Button from 'oneslash-design-system/components/button';
 import UserImage from 'oneslash-design-system/components/userImage';
@@ -681,7 +684,7 @@ export default function MembersListTable() {
                         disabled={savingRole === m.id || busyRow === m.id}
                         onChange={(v) => handleRoleChange(m, typeof v === 'string' ? v : v[0])}
                       />
-                      {roleErrors[m.id] && <Tag variant="textOnly" size="small" color="error" label={roleErrors[m.id]} />}
+                      {roleErrors[m.id] && <Alert type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]} />}
                     </Stack>
                   ) : (
                     roles[m.id]
