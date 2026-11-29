@@ -197,6 +197,8 @@ First, so every later task's checks can be trusted.
 - [ ] **Step 4: Implement.** Update the JSDoc of both functions. Add a story `StatTile/Percent` (a percent tile with `previous`). Run: PASS. Shoot the new story (light and dark), and check that no other StatTile shot changed. Run the full checks.
 - [ ] **Step 5: Commit** `fix: money in a currency's own decimals, a percent change in points`.
 
+- [ ] **Extra (added by the controller): month BarChart labels at 375.** On the docs site the `components-barchart--month` story's x labels are cut short and nearly touch at 375px. Apply the same rule LineChart got in batch 9 (`labelEvery` by point count, no DOM measuring) to BarChart, with a unit test and a 375 interaction check that labels do not overlap or truncate; re-shoot only what changes.
+
 ### Task 3: Four tiles inside an AppShell (item 11)
 
 **Files:** modify `components/layout.tsx` (`Grid`), `stories/StatTile.stories.tsx`, `scripts/components.test.js`, `tests/interactions.spec.ts`, `cases/stat-row/tiles.tsx`, `cases/stat-row/case.js`, `cases/dashboard/numbers-first.tsx`, `cases/dashboard/work-first.tsx` (only if it has a four-tile Grid), `native/mapping.js` (the `grid` row, if it names breakpoints).
