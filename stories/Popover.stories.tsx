@@ -79,3 +79,24 @@ const PopoverWithMenuWrapper = () => {
 export const WithMenu: Story = {
   render: () => <PopoverWithMenuWrapper />,
 };
+
+// The caller clears the anchor as it closes: `open` and `anchorEl` change in the same render
+const ClearAnchorProbeBox = () => {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  return (
+    <div style={{ padding: "100px" }}>
+      <button type="button" onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}>
+        Open probe
+      </button>
+      <Popover open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} returnFocus>
+        <input aria-label="Inside" />
+      </Popover>
+    </div>
+  );
+};
+
+export const ClearAnchorProbe: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ClearAnchorProbeBox />,
+};

@@ -5,3 +5,4 @@ export default meta;
 type Story = StoryObj<typeof Popover>;
 export declare const Default: Story;
 export declare const WithMenu: Story;
+export declare const ClearAnchorProbe: Story;

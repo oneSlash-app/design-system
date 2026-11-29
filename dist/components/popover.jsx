@@ -56,16 +56,21 @@ export default function Popover(_a) {
     }, [open, anchorEl, popoverElement, onClose, returnFocus]);
     // On close, wait one task so a click outside has moved focus first: a click on something
     // focusable keeps it there; a click on nothing leaves it on the body, and then the anchor takes it.
+    // A caller may clear `anchorEl` in the same render that closes it, so the last one set is kept.
     var wasOpen = useRef(open);
+    var lastAnchor = useRef(anchorEl);
+    if (anchorEl)
+        lastAnchor.current = anchorEl;
     useEffect(function () {
         var closed = wasOpen.current && !open;
         wasOpen.current = open;
-        if (!closed || !returnFocus || !anchorEl)
+        var target = lastAnchor.current;
+        if (!closed || !returnFocus || !target)
             return;
         var timer = setTimeout(function () {
             var active = document.activeElement;
             if (!active || active === document.body || (popoverElement === null || popoverElement === void 0 ? void 0 : popoverElement.contains(active)))
-                anchorEl.focus();
+                target.focus();
         }, 0);
         return function () { return clearTimeout(timer); };
     }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
