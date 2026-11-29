@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'paged-card',
+  title: 'Card with a short list',
+  kind: 'design',
+  level: 'organism',
+  area: 'dashboard',
+  situation: 'A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section.',
+  options: [
+    {
+      id: 'pager',
+      title: 'Pager in the title row',
+      useWhen: 'The list is short and stays on the dashboard, a few rows a page.',
+      example: 'pager.tsx',
+    },
+    {
+      id: 'see-all',
+      title: 'Five rows and See All',
+      useWhen: 'The list is long, so the dashboard shows the newest five and a link to the full page.',
+      example: 'see-all.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+    "Say the total in the title, as a number and its unit: '8 waiting on you'.",
+    'Make every row a link to the thing it names, with a second line for when it was asked.',
+    "With the pager, put `Pagination variant=\"compact\"` in the title row, named for the card: 'Unanswered questions pages'.",
+    'Keep the page length the same on every page. `Pagination` shows nothing when there is one page.',
+    "Without the pager, show five rows and a 'See All' `Link` after them, to a full page with a table.",
+    "Show one line when the list is empty, such as 'No questions waiting on you.' Do not show an empty card.",
+    'Show the card as a hairline, a title and rows. Do not box it.',
+  ],
+  dont: [
+    'Do not page a long list on the dashboard. Show five rows and a link.',
+    'Do not name the pager buttons only Previous and Next. The page text names the card.',
+    "Do not write the page as '1/3'. Write 'Page 1 of 3'.",
+    'Do not make a row that is not a link, or a link with no name.',
+    'Do not scroll a list inside the card.',
+  ],
+  native: 'On Apple use a `Section` of a `List` with a `NavigationLink` for each row, and a `NavigationLink` named See All for the footer. On Android use a `LazyColumn` of clickable rows.',
+  notBuiltYet: "Verified at origin/main. Commentify's DashboardCard (src/components/dashboard/DashboardCard.tsx) is a hairline, a title and a fixed 480px body, and its title says the total ('3 unanswered agent questions'), which is right. Its pager (AgentQuestionsCard.tsx) is two tiny IconButtons named only 'Previous' and 'Next', with '1/3' between them, and the questions it lists are not links. Its trend card (TrendCard.tsx) lists seven rows as links and has no pager and no See All. No product at origin/main has a 'See All' link on a dashboard card.",
+  seenIn: [
+    { product: 'Commentify', path: 'src/components/dashboard/DashboardCard.tsx' },
+    { product: 'Commentify', path: 'src/components/dashboard/AgentQuestionsCard.tsx' },
+    { product: 'Commentify', path: 'src/components/dashboard/TrendCard.tsx' },
+  ],
+};

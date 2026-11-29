@@ -516,6 +516,7 @@ File: cases/success-feedback.md
 | App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
+| Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
 | Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month. | cases/composer-limit.md |
@@ -523,6 +524,7 @@ File: cases/success-feedback.md
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
 | Danger zone | A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one. | cases/danger-zone.md |
+| Dashboard | A page that opens an app and says how things are going and what waits on the person. | cases/dashboard.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
 | Empty list | A list has loaded, and there is nothing in it yet. | cases/empty-list.md |
@@ -556,6 +558,7 @@ File: cases/success-feedback.md
 | On this page | A person reads a long page and wants to see its sections, jump to one and know which one they are in. | cases/on-this-page.md |
 | More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
 | Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |
+| Card with a short list | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of a chart or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
@@ -572,6 +575,7 @@ File: cases/success-feedback.md
 | Site footer | A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site. | cases/site-footer.md |
 | Site header | A site's pages name the site at the top and show the person where to go and what to do next. | cases/site-header.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
+| Stat row | A page opens with the few numbers that say how things are going, counted over one range. | cases/stat-row.md |
 | Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |
 | Theme switcher | A person chooses between a light page, a dark page, or the one their device uses. | cases/theme-switcher.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |

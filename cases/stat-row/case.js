@@ -1,0 +1,48 @@
+module.exports = {
+  id: 'stat-row',
+  title: 'Stat row',
+  kind: 'design',
+  level: 'organism',
+  area: 'dashboard',
+  situation: 'A page opens with the few numbers that say how things are going, counted over one range.',
+  options: [
+    {
+      id: 'tiles',
+      title: 'Tiles of equal weight',
+      useWhen: 'Two to four numbers matter about the same, over one range.',
+      example: 'tiles.tsx',
+    },
+    {
+      id: 'featured',
+      title: 'One number first',
+      useWhen: 'One number matters most and the others support it.',
+      example: 'featured.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A number shows its unit and never shows 0 for unknown'. Use `StatTile`, which does.",
+    'Put the tiles in `<Grid compact columns={4}>`: two across on a phone, up to four from md up.',
+    'Use four tiles at most. A fifth number goes in a table.',
+    "Make each tile count one thing, with its unit in the label or the `unit` prop: 'New comments', 'Responses'.",
+    'Count every tile over the same range, and say the range in the heading above the row: "This week".',
+    "Pass `previous` and `period` to get the change line, such as 'Up 12% from last week'. Leave `previous` out when there is nothing to compare with.",
+    "Pass `loading` while the numbers load, so a `Skeleton` holds each place. Pass `value={null}` when there is no data: the tile says 'No data yet'.",
+    "Pass `format` for money, a percent, a size or a time, such as `format=\"money\"`. Do not format a number by hand.",
+    "For one number that matters most, give it `size=\"large\"` and a row of its own, with the others under it.",
+  ],
+  dont: [
+    'Do not show 0 while a number loads or when it is missing.',
+    'Do not color a change green or red. More is not good or bad by itself.',
+    'Do not put more than four tiles in a row, or two things in one tile.',
+    'Do not draw a chart or a sparkline in a tile. A trend is the change line.',
+    'Do not box each tile in a card. The row sits on the page.',
+  ],
+  native: 'On Apple use a `LabeledContent` or a `Grid` of `VStack`s with the number in `.title2` and `monospacedDigit()`. On Android use a `Row` of `Column`s with `headlineMedium` text.',
+  notBuiltYet: "Verified at origin/main. Commentify's overview builds its own StatTile (src/components/dashboard/StatTile.tsx): it shows 0 while loading with 'Loading…' as the caption, writes the change as an arrow and a bare percent with no period, and colors nothing, which is right. Scindo's usage dashboard (UsageDashboard.tsx) draws four boxed tiles by hand and prints tokens as '1.2K' in them. Scindo's agent analytics (AgentAnalytics.tsx) prints P50 and other values as plain paragraphs, with 'ms' and 's' written by its own function. Commentify admin's Key Statistics (KeyStatistics.tsx) draws four fixed 256px boxes with no change line, and prints the number the server sends with no grouping.",
+  seenIn: [
+    { product: 'Commentify', path: 'src/components/dashboard/StatTile.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/AgentAnalytics.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/billing/UsageDashboard.tsx' },
+    { product: 'Commentify admin', path: 'src/app/dashboard/(view)/statistics/KeyStatistics.tsx' },
+  ],
+};

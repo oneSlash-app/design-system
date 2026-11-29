@@ -818,6 +818,71 @@
       ]
     },
     {
+      "id": "breakdown-list",
+      "title": "Breakdown of a total",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A page shows how a total splits into parts, such as responses by model or comments by project.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Say the total and its range above the list: '1,240 responses this week.'",
+        "Sort by the main number, largest first, in both options.",
+        "In the bars, use one `Progress` for each part, with `max` the total and the value text as the share and the exact count: '42%, 1,240 responses'. Put them in a `List`.",
+        "Set `warnAt` above 1 on a bar that shows a share. A share is not a limit, so it never turns to a warning.",
+        "Show the largest seven parts and fold the rest into 'Other', so the list is never longer than eight rows.",
+        "In the table, give a `TableContainer` an `aria-label` and a `minWidth`, mark the sorted column with `sort`, and right-align the numbers.",
+        "Show the exact number in a table, a share column from `formatPercent` and a cost from `formatMoney`. A cost under a cent reads '< $0.01'.",
+        "End the table with a Total row."
+      ],
+      "dont": [
+        "Do not use a donut or a stacked bar. Color carries nothing here, so no legend is needed.",
+        "Do not give each part its own color.",
+        "Do not show a part with no name, or a share with no count.",
+        "Do not list more than eight bars. Use the table.",
+        "Do not show a share of 0 for a part that has data. A small share reads '< 1%'."
+      ],
+      "native": "On Apple use a `List` of rows with a `Gauge` or a `ProgressView(value:total:)`, or a `Table` for the table. On Android use a `LazyColumn` of rows with a `LinearProgressIndicator`.",
+      "options": [
+        {
+          "id": "bars",
+          "title": "Ranked bars",
+          "useWhen": "There are up to about eight parts of one total, and the person reads them in order.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Progress from 'oneslash-design-system/components/progress';\nimport List from 'oneslash-design-system/components/list';\nimport { formatCount, formatPercent } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app counts these on the server.\nconst models = [\n  { name: 'Atlas Large', count: 512 },\n  { name: 'Atlas Medium', count: 301 },\n  { name: 'Birch 4', count: 168 },\n  { name: 'Birch 4 Mini', count: 96 },\n  { name: 'Cedar Pro', count: 62 },\n  { name: 'Cedar Lite', count: 41 },\n  { name: 'Delta 2', count: 28 },\n  { name: 'Delta 1', count: 17 },\n  { name: 'Elm', count: 9 },\n  { name: 'Fern', count: 6 },\n];\n\n// The largest seven are listed and the rest fold into 'Other', so the list is never longer than eight rows.\nconst sorted = [...models].sort((a, b) => b.count - a.count);\nconst total = sorted.reduce((sum, m) => sum + m.count, 0);\nconst rest = sorted.slice(7).reduce((sum, m) => sum + m.count, 0);\nconst parts = [...sorted.slice(0, 7), ...(rest > 0 ? [{ name: 'Other', count: rest }] : [])];\n\nexport default function BreakdownListBars() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading level={2} size=\"h6\">Responses by model</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{formatCount(total)} responses this week.</Paragraph>\n        </Stack>\n        <List\n          size=\"body2\"\n          items={parts.map((p) => (\n            // `max` is the total, so each bar is the part's share. A share is not a limit, so it never turns to a warning.\n            <Progress\n              key={p.name}\n              label={p.name}\n              value={p.count}\n              max={total}\n              warnAt={1.01}\n              valueText={`${formatPercent(p.count / total)}, ${formatCount(p.count)} responses`}\n            />\n          ))}\n        />\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "List",
+            "Paragraph",
+            "Progress",
+            "Stack",
+            "formatCount",
+            "formatPercent"
+          ]
+        },
+        {
+          "id": "table",
+          "title": "Table with a share column",
+          "useWhen": "There are more parts, or the parts are compared on two numbers, such as responses and cost.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatCount, formatMoney, formatPercent } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app counts these on the server.\nconst models = [\n  { name: 'Atlas Large', responses: 5120, cost: 61.4 },\n  { name: 'Atlas Medium', responses: 3010, cost: 18.06 },\n  { name: 'Birch 4', responses: 1680, cost: 12.3 },\n  { name: 'Birch 4 Mini', responses: 960, cost: 1.92 },\n  { name: 'Cedar Pro', responses: 620, cost: 4.65 },\n  { name: 'Cedar Lite', responses: 410, cost: 0.41 },\n  { name: 'Delta 2', responses: 280, cost: 0.84 },\n  { name: 'Delta 1', responses: 170, cost: 0.17 },\n  { name: 'Elm', responses: 90, cost: 0.004 },\n  { name: 'Fern', responses: 60, cost: 0 },\n];\n\n// Largest first: the table is sorted by its main number.\nconst rows = [...models].sort((a, b) => b.responses - a.responses);\nconst total = rows.reduce((sum, m) => sum + m.responses, 0);\nconst totalCost = rows.reduce((sum, m) => sum + m.cost, 0);\n\nexport default function BreakdownListTable() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading level={2} size=\"h6\">Responses and cost by model</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">This month, largest first.</Paragraph>\n        </Stack>\n        {/* A named table sits in a region that scrolls sideways by itself, so the page never does. */}\n        <TableContainer aria-label=\"Responses and cost by model\" minWidth=\"520px\">\n          <TableHeader>\n            <TableRow>\n              <TableHeaderCell>Model</TableHeaderCell>\n              <TableHeaderCell align=\"right\" width=\"120px\" sort=\"descending\">Responses</TableHeaderCell>\n              <TableHeaderCell align=\"right\" width=\"90px\">Share</TableHeaderCell>\n              <TableHeaderCell align=\"right\" width=\"110px\">Cost</TableHeaderCell>\n            </TableRow>\n          </TableHeader>\n          {rows.map((m) => (\n            <TableRow key={m.name}>\n              <TableCell>{m.name}</TableCell>\n              <TableCell align=\"right\" width=\"120px\">{formatCount(m.responses)}</TableCell>\n              <TableCell align=\"right\" width=\"90px\">{formatPercent(m.responses / total)}</TableCell>\n              <TableCell align=\"right\" width=\"110px\">{formatMoney(m.cost)}</TableCell>\n            </TableRow>\n          ))}\n          <TableRow>\n            <TableCell>Total</TableCell>\n            <TableCell align=\"right\" width=\"120px\">{formatCount(total)}</TableCell>\n            <TableCell align=\"right\" width=\"90px\">{formatPercent(1)}</TableCell>\n            <TableCell align=\"right\" width=\"110px\">{formatMoney(totalCost)}</TableCell>\n          </TableRow>\n        </TableContainer>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "formatCount",
+            "formatMoney",
+            "formatPercent"
+          ]
+        }
+      ]
+    },
+    {
       "id": "check-your-email",
       "title": "Check your email",
       "kind": "design",
@@ -1277,6 +1342,88 @@
             "SettingsSection",
             "Stack",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "kind": "design",
+      "level": "page",
+      "area": "dashboard",
+      "situation": "A page that opens an app and says how things are going and what waits on the person.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Put the page in `AppShell`, with a `TitleBar` and a 'Range' `SegmentedControl` beside the title, as the case 'Range switch' says.",
+        "Let the one range drive every number on the page, and name it in every heading and caption: 'this week'.",
+        "Show the stat row as the case 'Stat row' says, and a share of a total as the case 'Breakdown of a total' says.",
+        "Make each section a `SettingsSection`: a hairline, a title and its content. Do not put a section in a box.",
+        "Put the list of what waits on the person in a section titled with its count: '3 waiting on you'. Make each row a link.",
+        "Show one line in a section with nothing, such as 'No questions from your agents this week.' Do not show an empty box.",
+        "Show a failed section as the case 'Load failure' says, inline with 'Try Again', and keep the rest of the page.",
+        "Show a `Skeleton` or the tile's own loading state while the range changes. Do not show 0."
+      ],
+      "dont": [
+        "Do not draw a chart. A trend is the change line on a tile, and a share is a ranked list.",
+        "Do not count different sections over different ranges.",
+        "Do not replace the whole page when one section failed.",
+        "Do not put more than four tiles in the stat row.",
+        "Do not hide a section that has nothing. Say so in one line.",
+        "Do not box the sections in cards."
+      ],
+      "native": "On Apple use a `List` of `Section`s in a `NavigationStack`, with a `Picker` in the `.segmented` style in the toolbar. On Android use a `LazyColumn` with a `SingleChoiceSegmentedButtonRow` in the top bar.",
+      "options": [
+        {
+          "id": "numbers-first",
+          "title": "Numbers first",
+          "useWhen": "The page reports how things went, for a lead who checks on a team.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport StatTile from 'oneslash-design-system/components/statTile';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Skeleton from 'oneslash-design-system/components/skeleton';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport { formatCount, formatPercent } from 'oneslash-design-system/components/formatNumber';\nimport { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\ntype Range = 'week' | 'month' | 'quarter';\nconst ranges = [\n  { value: 'week', label: 'Week' },\n  { value: 'month', label: 'Month' },\n  { value: 'quarter', label: 'Quarter' },\n];\n\n// A real app counts these on the server. One range drives every number on the page.\nconst data = {\n  week: {\n    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },\n    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],\n    waiting: [\n      ['Ben Carter asked for the new screens', '/comments/1'],\n      ['Omar Reyes mentioned you in Launch plan', '/comments/2'],\n      ['Review the pricing copy', '/comments/3'],\n    ],\n    questions: [],\n  },\n  month: {\n    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7_800_000, 8_100_000] },\n    projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],\n    waiting: [\n      ['Ben Carter asked for the new screens', '/comments/1'],\n      ['Omar Reyes mentioned you in Launch plan', '/comments/2'],\n      ['Review the pricing copy', '/comments/3'],\n      ['Confirm the release date', '/comments/4'],\n      ['Approve the new onboarding text', '/comments/5'],\n    ],\n    questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],\n  },\n  quarter: {\n    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [7_200_000, 7_900_000] },\n    projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],\n    waiting: [\n      ['Ben Carter asked for the new screens', '/comments/1'],\n      ['Omar Reyes mentioned you in Launch plan', '/comments/2'],\n      ['Review the pricing copy', '/comments/3'],\n      ['Confirm the release date', '/comments/4'],\n    ],\n    questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2'], ['Which logo should the launch page use?', '/questions/3']],\n  },\n} as const;\n\nconst noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };\n\nexport default function DashboardNumbersFirst() {\n  const [range, setRange] = useState<Range>('week');\n  // The numbers load again when the range changes.\n  const [loading, setLoading] = useState(false);\n  // The projects section fails first, so the rest of the page shows that one section can fail alone.\n  const [projectsFailed, setProjectsFailed] = useState(true);\n  const [retrying, setRetrying] = useState(false);\n  const [navOpen, setNavOpen] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const retryTimer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the requests if the example goes away before they end.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    clearTimeout(retryTimer.current);\n  }, []);\n\n  function changeRange(next: string) {\n    clearTimeout(timer.current);\n    setRange(next as Range);\n    setLoading(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => setLoading(false), 600);\n  }\n\n  function tryAgain() {\n    if (retrying) return;\n    setRetrying(true);\n    retryTimer.current = setTimeout(() => {\n      setRetrying(false);\n      setProjectsFailed(false);\n    }, 1200);\n  }\n\n  const d = data[range];\n  const period = range;\n  const projectTotal = d.projects.reduce((sum, p) => sum + p[1], 0);\n\n  const sidebar = (\n    <Navigation aria-label=\"Main\">\n      <Paragraph size=\"body1\" measure=\"none\">Acme</Paragraph>\n      {[\n        ['Dashboard', 'LayoutDashboard', '/dashboard'],\n        ['Comments', 'MessageSquare', '/comments'],\n        ['Projects', 'FolderKanban', '/projects'],\n      ].map(([label, icon, href]) => (\n        <MenuItem\n          key={href}\n          size=\"small\"\n          label={label}\n          iconName={icon}\n          href={href}\n          isSelected={href === '/dashboard'}\n          aria-current={href === '/dashboard' ? 'page' : undefined}\n          onClick={(event: { preventDefault: () => void }) => {\n            // A real app lets the link go to its page. The example stays here.\n            event.preventDefault();\n          }}\n        />\n      ))}\n    </Navigation>\n  );\n\n  const statRow = (\n    <SettingsSection key=\"stats\" title={`Numbers ${noun[range]}`} id=\"dashboard-stats\">\n      <Grid compact columns={4}>\n        <StatTile label=\"New comments\" value={d.stats.comments[0]} previous={d.stats.comments[1]} period={period} loading={loading} />\n        <StatTile label=\"Marked done\" value={d.stats.done[0]} previous={d.stats.done[1]} period={period} loading={loading} />\n        <StatTile label=\"People engaged\" value={d.stats.people[0]} previous={d.stats.people[1]} period={period} loading={loading} />\n        <StatTile label=\"Average reply time\" value={d.stats.reply[0]} format=\"duration\" previous={d.stats.reply[1]} period={period} loading={loading} />\n      </Grid>\n    </SettingsSection>\n  );\n\n  const projects = (\n    <SettingsSection key=\"projects\" title=\"Projects\" description={`Comments by project ${noun[range]}`} id=\"dashboard-projects\">\n      {projectsFailed ? (\n        <>\n          {/* Only this section failed. The rest of the page still shows. */}\n          <Alert type=\"error\" variant=\"inline\" message=\"Could not load projects.\" autoDismiss={false} />\n          <Cluster>\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Try Again\" loading={retrying} onClickButton={tryAgain} />\n          </Cluster>\n        </>\n      ) : loading ? (\n        <Skeleton variant=\"text\" lines={3} label=\"Loading projects\" />\n      ) : (\n        <List\n          size=\"body2\"\n          items={d.projects.map(([name, count]) => (\n            <Progress\n              key={name}\n              label={name}\n              value={count}\n              max={projectTotal}\n              warnAt={1.01}\n              valueText={`${formatPercent(count / projectTotal)}, ${formatCount(count)} comments`}\n            />\n          ))}\n        />\n      )}\n    </SettingsSection>\n  );\n\n  const waiting = (\n    <SettingsSection key=\"waiting\" title={`${formatCount(d.waiting.length)} waiting on you`} description={`Asked of you ${noun[range]}`} id=\"dashboard-waiting\">\n      <Navigation aria-label=\"Waiting on you\">\n        {d.waiting.map(([text, href]) => (\n          <MenuItem\n            key={href}\n            size=\"medium\"\n            label={text}\n            href={href}\n            onClick={(event: { preventDefault: () => void }) => {\n              // A real app lets the link go to its page. The example stays here.\n              event.preventDefault();\n            }}\n          />\n        ))}\n      </Navigation>\n    </SettingsSection>\n  );\n\n  const questions = (\n    <SettingsSection key=\"questions\" title=\"Questions from your agents\" id=\"dashboard-questions\">\n      {d.questions.length === 0 ? (\n        // A section with nothing shows one line, never an empty box.\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{`No questions from your agents ${noun[range]}.`}</Paragraph>\n      ) : (\n        <Navigation aria-label=\"Questions from your agents\">\n          {d.questions.map(([text, href]) => (\n            <MenuItem\n              key={href}\n              size=\"medium\"\n              label={text}\n              href={href}\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to its page. The example stays here.\n                event.preventDefault();\n              }}\n            />\n          ))}\n        </Navigation>\n      )}\n    </SettingsSection>\n  );\n\n  return (\n    <AppShell title=\"Dashboard\" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>\n      <Stack gap=\"xlarge\">\n        {/* One range drives every number below, and each heading says which one. */}\n        {/* The top bar on a phone names the place, so the page's own title says something else. */}\n        <TitleBar\n          title=\"Home\"\n          actions={<SegmentedControl size=\"small\" width=\"fit\" aria-label=\"Range\" options={ranges} value={range} onChange={changeRange} />}\n        />\n        {statRow}\n        {projects}\n        {waiting}\n        {questions}\n      </Stack>\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "AppShell",
+            "Button",
+            "Cluster",
+            "Grid",
+            "List",
+            "MenuItem",
+            "Navigation",
+            "Paragraph",
+            "Progress",
+            "SegmentedControl",
+            "SettingsSection",
+            "Skeleton",
+            "Stack",
+            "StatTile",
+            "TitleBar",
+            "formatCount",
+            "formatPercent"
+          ]
+        },
+        {
+          "id": "work-first",
+          "title": "Work first",
+          "useWhen": "The person starts their day here, so what waits on them comes before the numbers.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport StatTile from 'oneslash-design-system/components/statTile';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Skeleton from 'oneslash-design-system/components/skeleton';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport { formatCount, formatPercent } from 'oneslash-design-system/components/formatNumber';\nimport { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\ntype Range = 'week' | 'month' | 'quarter';\nconst ranges = [\n  { value: 'week', label: 'Week' },\n  { value: 'month', label: 'Month' },\n  { value: 'quarter', label: 'Quarter' },\n];\n\n// A real app counts these on the server. One range drives every number on the page.\nconst data = {\n  week: {\n    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },\n    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],\n    waiting: [\n      ['Ben Carter asked for the new screens', '/comments/1'],\n      ['Omar Reyes mentioned you in Launch plan', '/comments/2'],\n      ['Review the pricing copy', '/comments/3'],\n    ],\n    questions: [],\n  },\n  month: {\n    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7_800_000, 8_100_000] },\n    projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],\n    waiting: [\n      ['Ben Carter asked for the new screens', '/comments/1'],\n      ['Omar Reyes mentioned you in Launch plan', '/comments/2'],\n      ['Review the pricing copy', '/comments/3'],\n      ['Confirm the release date', '/comments/4'],\n      ['Approve the new onboarding text', '/comments/5'],\n    ],\n    questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],\n  },\n  quarter: {\n    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [7_200_000, 7_900_000] },\n    projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],\n    waiting: [\n      ['Ben Carter asked for the new screens', '/comments/1'],\n      ['Omar Reyes mentioned you in Launch plan', '/comments/2'],\n      ['Review the pricing copy', '/comments/3'],\n      ['Confirm the release date', '/comments/4'],\n    ],\n    questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2'], ['Which logo should the launch page use?', '/questions/3']],\n  },\n} as const;\n\nconst noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };\n\nexport default function DashboardWorkFirst() {\n  const [range, setRange] = useState<Range>('week');\n  // The numbers load again when the range changes.\n  const [loading, setLoading] = useState(false);\n  // The projects section fails first, so the rest of the page shows that one section can fail alone.\n  const [projectsFailed, setProjectsFailed] = useState(true);\n  const [retrying, setRetrying] = useState(false);\n  const [navOpen, setNavOpen] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const retryTimer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the requests if the example goes away before they end.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    clearTimeout(retryTimer.current);\n  }, []);\n\n  function changeRange(next: string) {\n    clearTimeout(timer.current);\n    setRange(next as Range);\n    setLoading(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => setLoading(false), 600);\n  }\n\n  function tryAgain() {\n    if (retrying) return;\n    setRetrying(true);\n    retryTimer.current = setTimeout(() => {\n      setRetrying(false);\n      setProjectsFailed(false);\n    }, 1200);\n  }\n\n  const d = data[range];\n  const period = range;\n  const projectTotal = d.projects.reduce((sum, p) => sum + p[1], 0);\n\n  const sidebar = (\n    <Navigation aria-label=\"Main\">\n      <Paragraph size=\"body1\" measure=\"none\">Acme</Paragraph>\n      {[\n        ['Dashboard', 'LayoutDashboard', '/dashboard'],\n        ['Comments', 'MessageSquare', '/comments'],\n        ['Projects', 'FolderKanban', '/projects'],\n      ].map(([label, icon, href]) => (\n        <MenuItem\n          key={href}\n          size=\"small\"\n          label={label}\n          iconName={icon}\n          href={href}\n          isSelected={href === '/dashboard'}\n          aria-current={href === '/dashboard' ? 'page' : undefined}\n          onClick={(event: { preventDefault: () => void }) => {\n            // A real app lets the link go to its page. The example stays here.\n            event.preventDefault();\n          }}\n        />\n      ))}\n    </Navigation>\n  );\n\n  const statRow = (\n    <SettingsSection key=\"stats\" title={`Numbers ${noun[range]}`} id=\"dashboard-stats\">\n      <Grid compact columns={4}>\n        <StatTile label=\"New comments\" value={d.stats.comments[0]} previous={d.stats.comments[1]} period={period} loading={loading} />\n        <StatTile label=\"Marked done\" value={d.stats.done[0]} previous={d.stats.done[1]} period={period} loading={loading} />\n        <StatTile label=\"People engaged\" value={d.stats.people[0]} previous={d.stats.people[1]} period={period} loading={loading} />\n        <StatTile label=\"Average reply time\" value={d.stats.reply[0]} format=\"duration\" previous={d.stats.reply[1]} period={period} loading={loading} />\n      </Grid>\n    </SettingsSection>\n  );\n\n  const projects = (\n    <SettingsSection key=\"projects\" title=\"Projects\" description={`Comments by project ${noun[range]}`} id=\"dashboard-projects\">\n      {projectsFailed ? (\n        <>\n          {/* Only this section failed. The rest of the page still shows. */}\n          <Alert type=\"error\" variant=\"inline\" message=\"Could not load projects.\" autoDismiss={false} />\n          <Cluster>\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Try Again\" loading={retrying} onClickButton={tryAgain} />\n          </Cluster>\n        </>\n      ) : loading ? (\n        <Skeleton variant=\"text\" lines={3} label=\"Loading projects\" />\n      ) : (\n        <List\n          size=\"body2\"\n          items={d.projects.map(([name, count]) => (\n            <Progress\n              key={name}\n              label={name}\n              value={count}\n              max={projectTotal}\n              warnAt={1.01}\n              valueText={`${formatPercent(count / projectTotal)}, ${formatCount(count)} comments`}\n            />\n          ))}\n        />\n      )}\n    </SettingsSection>\n  );\n\n  const waiting = (\n    <SettingsSection key=\"waiting\" title={`${formatCount(d.waiting.length)} waiting on you`} description={`Asked of you ${noun[range]}`} id=\"dashboard-waiting\">\n      <Navigation aria-label=\"Waiting on you\">\n        {d.waiting.map(([text, href]) => (\n          <MenuItem\n            key={href}\n            size=\"medium\"\n            label={text}\n            href={href}\n            onClick={(event: { preventDefault: () => void }) => {\n              // A real app lets the link go to its page. The example stays here.\n              event.preventDefault();\n            }}\n          />\n        ))}\n      </Navigation>\n    </SettingsSection>\n  );\n\n  const questions = (\n    <SettingsSection key=\"questions\" title=\"Questions from your agents\" id=\"dashboard-questions\">\n      {d.questions.length === 0 ? (\n        // A section with nothing shows one line, never an empty box.\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{`No questions from your agents ${noun[range]}.`}</Paragraph>\n      ) : (\n        <Navigation aria-label=\"Questions from your agents\">\n          {d.questions.map(([text, href]) => (\n            <MenuItem\n              key={href}\n              size=\"medium\"\n              label={text}\n              href={href}\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to its page. The example stays here.\n                event.preventDefault();\n              }}\n            />\n          ))}\n        </Navigation>\n      )}\n    </SettingsSection>\n  );\n\n  return (\n    <AppShell title=\"Dashboard\" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>\n      <Stack gap=\"xlarge\">\n        {/* One range drives every number below, and each heading says which one. */}\n        {/* The top bar on a phone names the place, so the page's own title says something else. */}\n        <TitleBar\n          title=\"Home\"\n          actions={<SegmentedControl size=\"small\" width=\"fit\" aria-label=\"Range\" options={ranges} value={range} onChange={changeRange} />}\n        />\n        {waiting}\n        {questions}\n        {statRow}\n        {projects}\n      </Stack>\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "AppShell",
+            "Button",
+            "Cluster",
+            "Grid",
+            "List",
+            "MenuItem",
+            "Navigation",
+            "Paragraph",
+            "Progress",
+            "SegmentedControl",
+            "SettingsSection",
+            "Skeleton",
+            "Stack",
+            "StatTile",
+            "TitleBar",
+            "formatCount",
+            "formatPercent"
           ]
         }
       ]
@@ -3391,6 +3538,68 @@
       ]
     },
     {
+      "id": "paged-card",
+      "title": "Card with a short list",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Say the total in the title, as a number and its unit: '8 waiting on you'.",
+        "Make every row a link to the thing it names, with a second line for when it was asked.",
+        "With the pager, put `Pagination variant=\"compact\"` in the title row, named for the card: 'Unanswered questions pages'.",
+        "Keep the page length the same on every page. `Pagination` shows nothing when there is one page.",
+        "Without the pager, show five rows and a 'See All' `Link` after them, to a full page with a table.",
+        "Show one line when the list is empty, such as 'No questions waiting on you.' Do not show an empty card.",
+        "Show the card as a hairline, a title and rows. Do not box it."
+      ],
+      "dont": [
+        "Do not page a long list on the dashboard. Show five rows and a link.",
+        "Do not name the pager buttons only Previous and Next. The page text names the card.",
+        "Do not write the page as '1/3'. Write 'Page 1 of 3'.",
+        "Do not make a row that is not a link, or a link with no name.",
+        "Do not scroll a list inside the card."
+      ],
+      "native": "On Apple use a `Section` of a `List` with a `NavigationLink` for each row, and a `NavigationLink` named See All for the footer. On Android use a `LazyColumn` of clickable rows.",
+      "options": [
+        {
+          "id": "pager",
+          "title": "Pager in the title row",
+          "useWhen": "The list is short and stays on the dashboard, a few rows a page.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport { formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server.\nconst questions = [\n  { id: 'q1', text: 'Which logo file should the launch page use?', when: 'Asked 2 hours ago' },\n  { id: 'q2', text: 'Is the new pricing public before Friday?', when: 'Asked 4 times, 5 hours ago' },\n  { id: 'q3', text: 'Who approves the final copy for the home page?', when: 'Asked yesterday' },\n  { id: 'q4', text: 'Should the export include archived projects?', when: 'Asked yesterday' },\n  { id: 'q5', text: 'What is the limit for a free workspace?', when: 'Asked 2 times, 2 days ago' },\n  { id: 'q6', text: 'Can a guest see the activity log?', when: 'Asked 3 days ago' },\n  { id: 'q7', text: 'Which time zone do the reports use?', when: 'Asked 4 days ago' },\n  { id: 'q8', text: 'Does a deleted comment count as marked done?', when: 'Asked 5 days ago' },\n];\n\nconst PER_PAGE = 4;\n\nexport default function PagedCardPager() {\n  const [page, setPage] = useState(1);\n  const pageCount = Math.ceil(questions.length / PER_PAGE);\n  const rows = questions.slice((page - 1) * PER_PAGE, page * PER_PAGE);\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"medium\">\n        <Line />\n        {/* The total is in the title, and the pager is in the title row, named for the card. */}\n        <Cluster justify=\"between\">\n          <Heading level={2} size=\"h6\">{formatCount(questions.length)} waiting on you</Heading>\n          <Pagination variant=\"compact\" aria-label=\"Unanswered questions pages\" page={page} pageCount={pageCount} onPageChange={setPage} />\n        </Cluster>\n        <Navigation aria-label=\"Unanswered questions\">\n          {rows.map((q) => (\n            <MenuItem\n              key={q.id}\n              size=\"medium\"\n              label={q.text}\n              secondLabel={q.when}\n              href={`/questions/${q.id}`}\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to the question's page. The example stays here.\n                event.preventDefault();\n              }}\n            />\n          ))}\n        </Navigation>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Heading",
+            "Line",
+            "MenuItem",
+            "Navigation",
+            "Pagination",
+            "Stack",
+            "formatCount"
+          ]
+        },
+        {
+          "id": "see-all",
+          "title": "Five rows and See All",
+          "useWhen": "The list is long, so the dashboard shows the newest five and a link to the full page.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Link from 'oneslash-design-system/components/link';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport { formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server: the newest five, and how many there are in all.\nconst total = 142;\nconst questions = [\n  { id: 'q1', text: 'Which logo file should the launch page use?', when: 'Asked 2 hours ago' },\n  { id: 'q2', text: 'Is the new pricing public before Friday?', when: 'Asked 4 times, 5 hours ago' },\n  { id: 'q3', text: 'Who approves the final copy for the home page?', when: 'Asked yesterday' },\n  { id: 'q4', text: 'Should the export include archived projects?', when: 'Asked yesterday' },\n  { id: 'q5', text: 'What is the limit for a free workspace?', when: 'Asked 2 times, 2 days ago' },\n];\n\nexport default function PagedCardSeeAll() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"medium\">\n        <Line />\n        <Heading level={2} size=\"h6\">{formatCount(total)} waiting on you</Heading>\n        <Navigation aria-label=\"Newest unanswered questions\">\n          {questions.map((q) => (\n            <MenuItem\n              key={q.id}\n              size=\"medium\"\n              label={q.text}\n              secondLabel={q.when}\n              href={`/questions/${q.id}`}\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to the question's page. The example stays here.\n                event.preventDefault();\n              }}\n            />\n          ))}\n        </Navigation>\n        {/* The full list, with its search and sorting, is its own page. */}\n        <Cluster>\n          <Link href=\"/questions\" size=\"body2\">See All</Link>\n        </Cluster>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Heading",
+            "Line",
+            "Link",
+            "MenuItem",
+            "Navigation",
+            "Stack",
+            "formatCount"
+          ]
+        }
+      ]
+    },
+    {
       "id": "phone-navigation",
       "title": "On a phone, a sidebar opens as a drawer and a list opens its detail",
       "kind": "rule",
@@ -4410,6 +4619,63 @@
             "Stack",
             "TimeStamp",
             "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stat-row",
+      "title": "Stat row",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A page opens with the few numbers that say how things are going, counted over one range.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'. Use `StatTile`, which does.",
+        "Put the tiles in `<Grid compact columns={4}>`: two across on a phone, up to four from md up.",
+        "Use four tiles at most. A fifth number goes in a table.",
+        "Make each tile count one thing, with its unit in the label or the `unit` prop: 'New comments', 'Responses'.",
+        "Count every tile over the same range, and say the range in the heading above the row: \"This week\".",
+        "Pass `previous` and `period` to get the change line, such as 'Up 12% from last week'. Leave `previous` out when there is nothing to compare with.",
+        "Pass `loading` while the numbers load, so a `Skeleton` holds each place. Pass `value={null}` when there is no data: the tile says 'No data yet'.",
+        "Pass `format` for money, a percent, a size or a time, such as `format=\"money\"`. Do not format a number by hand.",
+        "For one number that matters most, give it `size=\"large\"` and a row of its own, with the others under it."
+      ],
+      "dont": [
+        "Do not show 0 while a number loads or when it is missing.",
+        "Do not color a change green or red. More is not good or bad by itself.",
+        "Do not put more than four tiles in a row, or two things in one tile.",
+        "Do not draw a chart or a sparkline in a tile. A trend is the change line.",
+        "Do not box each tile in a card. The row sits on the page."
+      ],
+      "native": "On Apple use a `LabeledContent` or a `Grid` of `VStack`s with the number in `.title2` and `monospacedDigit()`. On Android use a `Row` of `Column`s with `headlineMedium` text.",
+      "options": [
+        {
+          "id": "tiles",
+          "title": "Tiles of equal weight",
+          "useWhen": "Two to four numbers matter about the same, over one range.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport StatTile from 'oneslash-design-system/components/statTile';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function StatRowTiles() {\n  const [loading, setLoading] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function reload() {\n    if (loading) return;\n    setLoading(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => setLoading(false), 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Cluster justify=\"between\">\n          <Heading level={2} size=\"h6\">This week</Heading>\n          <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Reload\" decoIcon=\"RefreshCw\" onClickButton={reload} />\n        </Cluster>\n        {/* Four tiles at most. Two across on a phone, four from md up. Each counts one thing over the same range. */}\n        <Grid compact columns={4}>\n          <StatTile label=\"New comments\" value={1240} previous={1106} loading={loading} />\n          <StatTile label=\"Marked done\" value={312} previous={280} loading={loading} />\n          <StatTile label=\"People engaged\" value={18} previous={18} loading={loading} />\n          <StatTile label=\"Average reply time\" value={8_640_000} format=\"duration\" previous={9_200_000} loading={loading} />\n        </Grid>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Grid",
+            "Heading",
+            "Stack",
+            "StatTile"
+          ]
+        },
+        {
+          "id": "featured",
+          "title": "One number first",
+          "useWhen": "One number matters most and the others support it.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport StatTile from 'oneslash-design-system/components/statTile';\nimport { Center, Grid, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function StatRowFeatured() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={2} size=\"h6\">This month</Heading>\n        {/* The number that matters most is one step larger and has the row to itself. */}\n        <StatTile label=\"Responses\" value={48210} previous={41980} period=\"month\" size=\"large\" />\n        <Grid compact columns={2}>\n          <StatTile label=\"Estimated cost\" value={96.4} format=\"money\" previous={88.2} period=\"month\" />\n          <StatTile label=\"Data stored\" value={1_288_490_188} format=\"bytes\" previous={1_073_741_824} period=\"month\" />\n        </Grid>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Grid",
+            "Heading",
+            "Stack",
+            "StatTile"
           ]
         }
       ]

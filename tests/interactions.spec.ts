@@ -1720,6 +1720,16 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('no dashboard case scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
   test('document card: Open opens the pane and focuses its title, again brings it forward, Close returns focus to the card', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--artifact-card-card&viewMode=story');
     const card = page.getByRole('button', { name: /^Launch plan for March 3, Document/ });

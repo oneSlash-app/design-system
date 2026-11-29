@@ -1,0 +1,163 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import AppShell from '../../components/appShell';
+import TitleBar from '../../components/titleBar';
+import SegmentedControl from '../../components/segmentedControl';
+import SettingsSection from '../../components/settingsSection';
+import Navigation from '../../components/navigation';
+import MenuItem from '../../components/menuItem';
+import StatTile from '../../components/statTile';
+import Progress from '../../components/progress';
+import Skeleton from '../../components/skeleton';
+import Alert from '../../components/alert';
+import Button from '../../components/button';
+import Paragraph from '../../components/paragraph';
+import List from '../../components/list';
+import { formatCount, formatPercent } from '../../components/formatNumber';
+import { Cluster, Grid, Stack } from '../../components/layout';
+var ranges = [
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' },
+    { value: 'quarter', label: 'Quarter' },
+];
+// A real app counts these on the server. One range drives every number on the page.
+var data = {
+    week: {
+        stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8640000, 9200000] },
+        projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
+        waiting: [
+            ['Ben Carter asked for the new screens', '/comments/1'],
+            ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
+            ['Review the pricing copy', '/comments/3'],
+        ],
+        questions: [],
+    },
+    month: {
+        stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7800000, 8100000] },
+        projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],
+        waiting: [
+            ['Ben Carter asked for the new screens', '/comments/1'],
+            ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
+            ['Review the pricing copy', '/comments/3'],
+            ['Confirm the release date', '/comments/4'],
+            ['Approve the new onboarding text', '/comments/5'],
+        ],
+        questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],
+    },
+    quarter: {
+        stats: { comments: [15880, 12410], done: [3950, 3210], people: [44, 36], reply: [7200000, 7900000] },
+        projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],
+        waiting: [
+            ['Ben Carter asked for the new screens', '/comments/1'],
+            ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
+            ['Review the pricing copy', '/comments/3'],
+            ['Confirm the release date', '/comments/4'],
+        ],
+        questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2'], ['Which logo should the launch page use?', '/questions/3']],
+    },
+};
+var noun = { week: 'this week', month: 'this month', quarter: 'this quarter' };
+export default function DashboardNumbersFirst() {
+    var _a = useState('week'), range = _a[0], setRange = _a[1];
+    // The numbers load again when the range changes.
+    var _b = useState(false), loading = _b[0], setLoading = _b[1];
+    // The projects section fails first, so the rest of the page shows that one section can fail alone.
+    var _c = useState(true), projectsFailed = _c[0], setProjectsFailed = _c[1];
+    var _d = useState(false), retrying = _d[0], setRetrying = _d[1];
+    var _e = useState(false), navOpen = _e[0], setNavOpen = _e[1];
+    var timer = useRef();
+    var retryTimer = useRef();
+    // Stops the requests if the example goes away before they end.
+    useEffect(function () { return function () {
+        clearTimeout(timer.current);
+        clearTimeout(retryTimer.current);
+    }; }, []);
+    function changeRange(next) {
+        clearTimeout(timer.current);
+        setRange(next);
+        setLoading(true);
+        // Stands in for the request to the server.
+        timer.current = setTimeout(function () { return setLoading(false); }, 600);
+    }
+    function tryAgain() {
+        if (retrying)
+            return;
+        setRetrying(true);
+        retryTimer.current = setTimeout(function () {
+            setRetrying(false);
+            setProjectsFailed(false);
+        }, 1200);
+    }
+    var d = data[range];
+    var period = range;
+    var projectTotal = d.projects.reduce(function (sum, p) { return sum + p[1]; }, 0);
+    var sidebar = (<Navigation aria-label="Main">
+      <Paragraph size="body1" measure="none">Acme</Paragraph>
+      {[
+            ['Dashboard', 'LayoutDashboard', '/dashboard'],
+            ['Comments', 'MessageSquare', '/comments'],
+            ['Projects', 'FolderKanban', '/projects'],
+        ].map(function (_a) {
+            var label = _a[0], icon = _a[1], href = _a[2];
+            return (<MenuItem key={href} size="small" label={label} iconName={icon} href={href} isSelected={href === '/dashboard'} aria-current={href === '/dashboard' ? 'page' : undefined} onClick={function (event) {
+                    // A real app lets the link go to its page. The example stays here.
+                    event.preventDefault();
+                }}/>);
+        })}
+    </Navigation>);
+    var statRow = (<SettingsSection key="stats" title={"Numbers ".concat(noun[range])} id="dashboard-stats">
+      <Grid compact columns={4}>
+        <StatTile label="New comments" value={d.stats.comments[0]} previous={d.stats.comments[1]} period={period} loading={loading}/>
+        <StatTile label="Marked done" value={d.stats.done[0]} previous={d.stats.done[1]} period={period} loading={loading}/>
+        <StatTile label="People engaged" value={d.stats.people[0]} previous={d.stats.people[1]} period={period} loading={loading}/>
+        <StatTile label="Average reply time" value={d.stats.reply[0]} format="duration" previous={d.stats.reply[1]} period={period} loading={loading}/>
+      </Grid>
+    </SettingsSection>);
+    var projects = (<SettingsSection key="projects" title="Projects" description={"Comments by project ".concat(noun[range])} id="dashboard-projects">
+      {projectsFailed ? (<>
+          {/* Only this section failed. The rest of the page still shows. */}
+          <Alert type="error" variant="inline" message="Could not load projects." autoDismiss={false}/>
+          <Cluster>
+            <Button size="small" type="primary" state="enabled" label="Try Again" loading={retrying} onClickButton={tryAgain}/>
+          </Cluster>
+        </>) : loading ? (<Skeleton variant="text" lines={3} label="Loading projects"/>) : (<List size="body2" items={d.projects.map(function (_a) {
+                var name = _a[0], count = _a[1];
+                return (<Progress key={name} label={name} value={count} max={projectTotal} warnAt={1.01} valueText={"".concat(formatPercent(count / projectTotal), ", ").concat(formatCount(count), " comments")}/>);
+            })}/>)}
+    </SettingsSection>);
+    var waiting = (<SettingsSection key="waiting" title={"".concat(formatCount(d.waiting.length), " waiting on you")} description={"Asked of you ".concat(noun[range])} id="dashboard-waiting">
+      <Navigation aria-label="Waiting on you">
+        {d.waiting.map(function (_a) {
+            var text = _a[0], href = _a[1];
+            return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
+                    // A real app lets the link go to its page. The example stays here.
+                    event.preventDefault();
+                }}/>);
+        })}
+      </Navigation>
+    </SettingsSection>);
+    var questions = (<SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
+      {d.questions.length === 0 ? (
+        // A section with nothing shows one line, never an empty box.
+        <Paragraph tone="secondary" size="body2" measure="none">{"No questions from your agents ".concat(noun[range], ".")}</Paragraph>) : (<Navigation aria-label="Questions from your agents">
+          {d.questions.map(function (_a) {
+                var text = _a[0], href = _a[1];
+                return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
+                        // A real app lets the link go to its page. The example stays here.
+                        event.preventDefault();
+                    }}/>);
+            })}
+        </Navigation>)}
+    </SettingsSection>);
+    return (<AppShell title="Dashboard" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
+      <Stack gap="xlarge">
+        {/* One range drives every number below, and each heading says which one. */}
+        {/* The top bar on a phone names the place, so the page's own title says something else. */}
+        <TitleBar title="Home" actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange}/>}/>
+        {statRow}
+        {projects}
+        {waiting}
+        {questions}
+      </Stack>
+    </AppShell>);
+}
