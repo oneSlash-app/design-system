@@ -86,7 +86,7 @@ const components = [
     compose: 'A `Row` with `OdsAvatar` and a `Column` of the header and the body',
     note: 'SwiftUI and Compose have no message row. Mark an agent with `ODSTag` / `OdsTag` after its name.' },
   { ods: 'modal', swiftui: '`.sheet` or `.alert`', compose: '`ModalBottomSheet` or `AlertDialog`',
-    note: '`ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`.' },
+    note: '`ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`. `size="fill"` is the full-screen cover: `.fullScreenCover` / a full-width `Dialog` (`usePlatformDefaultWidth = false`).' },
   { ods: 'navigation', swiftui: '`NavigationSplitView` with a sidebar `List`',
     compose: '`NavigationRail` or `ModalNavigationDrawer` with `NavigationDrawerItem`' },
   { ods: 'numberedRow', swiftui: NA, compose: NA,

@@ -58,7 +58,7 @@ function Frame({ image, broken, onBroken, onSwipe }: {
   return (
     <div
       ref={ref}
-      className="relative min-h-0 flex-1 touch-pan-y [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full"
+      className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full"
       onPointerDown={(e) => {
         start.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
       }}
@@ -175,7 +175,7 @@ export default function Lightbox({
             onBroken={() => setBroken((b) => ({ ...b, [image.src]: true }))}
             onSwipe={(direction) => (direction === 'next' ? go(at + 1, 'next') : go(at - 1, 'prev'))}
           />
-          {image.caption && <figcaption className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
+          {image.caption && <figcaption aria-hidden="true" className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
         </figure>
         {many && (
           <div className="flex shrink-0 items-center justify-between gap-medium">
@@ -189,7 +189,7 @@ export default function Lightbox({
               onClick={() => go(at - 1, 'prev')}
             />
             {/* The count is in the title; say it when it changes, as the title is not read again */}
-            <span className="sr-only" aria-live="polite" aria-atomic="true">{`${title}, ${of}`}</span>
+            <span className="sr-only" aria-live="polite" aria-atomic="true">{image.caption ? `${image.caption}. ${image.alt}, ${of}` : `${image.alt}, ${of}`}</span>
             <IconButton
               ref={nextRef}
               color="tertiary"

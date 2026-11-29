@@ -81,7 +81,9 @@ export default function SiteSearchDialog() {
             return;
         }
         setStatus('loading');
+        // An older request's timer is cleared, so only one is ever pending and unmount clears it
         searchPages(next, function (t) {
+            clearTimeout(timer.current);
             timer.current = t;
         })
             .then(function (found) {

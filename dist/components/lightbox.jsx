@@ -40,7 +40,7 @@ function Frame(_a) {
         img.addEventListener('error', fail);
         return function () { return img.removeEventListener('error', fail); };
     }, []);
-    return (<div ref={ref} className="relative min-h-0 flex-1 touch-pan-y [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full" onPointerDown={function (e) {
+    return (<div ref={ref} className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full" onPointerDown={function (e) {
             start.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
         }} onPointerUp={function (e) {
             var s = start.current;
@@ -138,12 +138,12 @@ export default function Lightbox(_a) {
         var _a;
         return (__assign(__assign({}, b), (_a = {}, _a[image.src] = true, _a)));
     }); }} onSwipe={function (direction) { return (direction === 'next' ? go(at + 1, 'next') : go(at - 1, 'prev')); }}/>
-          {image.caption && <figcaption className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
+          {image.caption && <figcaption aria-hidden="true" className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
         </figure>
         {many && (<div className="flex shrink-0 items-center justify-between gap-medium">
             <IconButton ref={prevRef} color="tertiary" size="large" state={atFirst ? 'disabled' : 'enabled'} icon={ChevronLeft} ariaLabel="Previous image" onClick={function () { return go(at - 1, 'prev'); }}/>
             {/* The count is in the title; say it when it changes, as the title is not read again */}
-            <span className="sr-only" aria-live="polite" aria-atomic="true">{"".concat(title, ", ").concat(of)}</span>
+            <span className="sr-only" aria-live="polite" aria-atomic="true">{image.caption ? "".concat(image.caption, ". ").concat(image.alt, ", ").concat(of) : "".concat(image.alt, ", ").concat(of)}</span>
             <IconButton ref={nextRef} color="tertiary" size="large" state={atLast ? 'disabled' : 'enabled'} icon={ChevronRight} ariaLabel="Next image" onClick={function () { return go(at + 1, 'next'); }}/>
           </div>)}
       </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { focusRing } from './sharedStyles';
 
 interface TabPanelProps {
   /** The panel's id: the `controls` of its `Tab` */
@@ -22,7 +23,7 @@ export default function TabPanel({ id, labelledBy, selected, children }: TabPane
       aria-labelledby={labelledBy}
       hidden={!selected}
       tabIndex={0}
-      className="rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary"
+      className={`rounded-control ${focusRing}`}
     >
       {children}
     </div>

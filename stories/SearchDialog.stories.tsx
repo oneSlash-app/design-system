@@ -19,7 +19,8 @@ const entries: Entry[] = [
   { group: "Docs", id: "cpp-client", title: "C++ (beta) client", excerpt: "Install the C++ (beta) client and sign in with an API key.", href: "#cpp-client", iconName: "FileText", secondLabel: "Acme Engineering" },
   { group: "Tasks", id: "press-kit", title: "Update the press kit", excerpt: "New screenshots for the launch plan.", href: "#press-kit", iconName: "SquareCheck", secondLabel: "Acme Design" },
   { group: "Tasks", id: "design-review", title: "Plan the design review", href: "#design-review", iconName: "SquareCheck", secondLabel: "Acme Design" },
-  { group: "Channels", id: "launch-channel", title: "launch-plan", href: "#launch-channel", iconName: "Hash", secondLabel: "Acme Design" },
+  // Ids are unique within a group only: this channel shares its id with the doc above
+  { group: "Channels", id: "launch-plan", title: "launch-plan", href: "#launch-channel", iconName: "Hash", secondLabel: "Acme Design" },
 ];
 
 // Every word typed must appear in the title or the excerpt

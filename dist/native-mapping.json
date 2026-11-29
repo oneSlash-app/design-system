@@ -174,7 +174,7 @@
       "ods": "modal",
       "swiftui": "`.sheet` or `.alert`",
       "compose": "`ModalBottomSheet` or `AlertDialog`",
-      "note": "`ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`."
+      "note": "`ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`. `size=\"fill\"` is the full-screen cover: `.fullScreenCover` / a full-width `Dialog` (`usePlatformDefaultWidth = false`)."
     },
     {
       "ods": "navigation",

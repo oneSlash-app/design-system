@@ -88,7 +88,7 @@ export default function SearchDialog({
   const uid = useId();
   const fieldId = `${uid}-field`;
   const listId = `${uid}-results`;
-  const optionId = (item: SearchResult) => `${uid}-option-${item.id}`;
+  const optionId = (i: number) => `${uid}-option-${i}`;
   const words = query.trim();
   const typed = words !== '';
 
@@ -141,9 +141,14 @@ export default function SearchDialog({
             : `${formatCount(count)} ${count === 1 ? 'result' : 'results'}`;
   }
   lastStatus.current = statusText;
+  // The status keeps its old visibility with its old words, so the old words never show
+  const lastHidden = useRef(true);
+  let hideStatus = lastHidden.current;
+  if (!(status === 'loading' && !slow)) hideStatus = failed || empty || !statusText;
+  lastHidden.current = hideStatus;
 
   // Keep the highlighted row in view as the arrows move it
-  const activeId = listOpen ? optionId(options[at]) : undefined;
+  const activeId = listOpen ? optionId(at) : undefined;
   useEffect(() => {
     if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
   }, [activeId]);
@@ -155,7 +160,7 @@ export default function SearchDialog({
     if (!action) return;
     e.preventDefault();
     if ('move' in action) setActive(action.move);
-    else document.getElementById(optionId(options[action.pick]))?.click();
+    else document.getElementById(optionId(action.pick))?.click();
   }
 
   let index = -1;
@@ -173,7 +178,7 @@ export default function SearchDialog({
           {...comboboxProps({ listId, open: listOpen, activeId })}
         />
         {/* The empty and error boxes show their own words, so the status is read but not shown twice */}
-        <p role="status" className={failed || empty || !statusText ? 'sr-only' : 'text-caption text-fg-secondary'}>
+        <p role="status" className={hideStatus ? 'sr-only' : 'text-caption text-fg-secondary'}>
           {statusText}
         </p>
         {failed ? (
@@ -220,7 +225,7 @@ export default function SearchDialog({
             <div aria-busy={status === 'loading' || undefined} className="max-h-[60dvh] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
               <Menu role="listbox" id={listId} aria-label={typed ? 'Results' : 'Recent'} width="100%">
                 {shown.map((group, gi) => (
-                  <div key={group.label} role="group" aria-labelledby={`${uid}-group-${gi}`}>
+                  <div key={gi} role="group" aria-labelledby={`${uid}-group-${gi}`}>
                     <div id={`${uid}-group-${gi}`} className="px-2 pb-1 pt-2 text-caption text-fg-secondary">
                       {group.label}
                     </div>
@@ -230,7 +235,7 @@ export default function SearchDialog({
                       return (
                         <NextLink
                           key={item.id}
-                          id={optionId(item)}
+                          id={optionId(i)}
                           role="option"
                           aria-selected={i === at}
                           tabIndex={-1}

@@ -31,7 +31,7 @@ export default function SearchDialog(_a) {
     var uid = useId();
     var fieldId = "".concat(uid, "-field");
     var listId = "".concat(uid, "-results");
-    var optionId = function (item) { return "".concat(uid, "-option-").concat(item.id); };
+    var optionId = function (i) { return "".concat(uid, "-option-").concat(i); };
     var words = query.trim();
     var typed = words !== '';
     // The last results stay on screen while the next ones load
@@ -80,8 +80,14 @@ export default function SearchDialog(_a) {
                         : "".concat(formatCount(count), " ").concat(count === 1 ? 'result' : 'results');
     }
     lastStatus.current = statusText;
+    // The status keeps its old visibility with its old words, so the old words never show
+    var lastHidden = useRef(true);
+    var hideStatus = lastHidden.current;
+    if (!(status === 'loading' && !slow))
+        hideStatus = failed || empty || !statusText;
+    lastHidden.current = hideStatus;
     // Keep the highlighted row in view as the arrows move it
-    var activeId = listOpen ? optionId(options[at]) : undefined;
+    var activeId = listOpen ? optionId(at) : undefined;
     useEffect(function () {
         var _a, _b;
         if (activeId)
@@ -97,14 +103,14 @@ export default function SearchDialog(_a) {
         if ('move' in action)
             setActive(action.move);
         else
-            (_a = document.getElementById(optionId(options[action.pick]))) === null || _a === void 0 ? void 0 : _a.click();
+            (_a = document.getElementById(optionId(action.pick))) === null || _a === void 0 ? void 0 : _a.click();
     }
     var index = -1;
     return (<Modal isOpen={isOpen} onClose={onClose} size="medium" initialFocus="body" aria-label={ariaLabel} placement="top">
       <div className="flex flex-col gap-medium">
         <TextField id={fieldId} type="search" aria-label={ariaLabel} placeholder={placeholder} value={query} onChange={function (e) { return onQueryChange(e.target.value); }} onKeyDown={keyDown} {...comboboxProps({ listId: listId, open: listOpen, activeId: activeId })}/>
         {/* The empty and error boxes show their own words, so the status is read but not shown twice */}
-        <p role="status" className={failed || empty || !statusText ? 'sr-only' : 'text-caption text-fg-secondary'}>
+        <p role="status" className={hideStatus ? 'sr-only' : 'text-caption text-fg-secondary'}>
           {statusText}
         </p>
         {failed ? (<EmptyBox size="small" icon="SearchX" text="Search is not working right now." secondText="Check your connection, then try again." action={<Button size="medium" type="secondary" state="enabled" label="Try Again" onClickButton={function () {
@@ -117,14 +123,14 @@ export default function SearchDialog(_a) {
         // On a phone the list scrolls under the field, which stays put
         <div aria-busy={status === 'loading' || undefined} className="max-h-[60dvh] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
               <Menu role="listbox" id={listId} aria-label={typed ? 'Results' : 'Recent'} width="100%">
-                {shown.map(function (group, gi) { return (<div key={group.label} role="group" aria-labelledby={"".concat(uid, "-group-").concat(gi)}>
+                {shown.map(function (group, gi) { return (<div key={gi} role="group" aria-labelledby={"".concat(uid, "-group-").concat(gi)}>
                     <div id={"".concat(uid, "-group-").concat(gi)} className="px-2 pb-1 pt-2 text-caption text-fg-secondary">
                       {group.label}
                     </div>
                     {group.items.map(function (item) {
                     index += 1;
                     var i = index;
-                    return (<NextLink key={item.id} id={optionId(item)} role="option" aria-selected={i === at} tabIndex={-1} onClick={onClose} onMouseMove={function () { return setActive(i); }} className={"flex items-start gap-2 rounded-control p-2 text-left ".concat(stateTransition, " ").concat(focusRing, " hover:bg-background-accent200 ").concat(i === at ? 'bg-background-accent200' : '')} href={item.href}>
+                    return (<NextLink key={item.id} id={optionId(i)} role="option" aria-selected={i === at} tabIndex={-1} onClick={onClose} onMouseMove={function () { return setActive(i); }} className={"flex items-start gap-2 rounded-control p-2 text-left ".concat(stateTransition, " ").concat(focusRing, " hover:bg-background-accent200 ").concat(i === at ? 'bg-background-accent200' : '')} href={item.href}>
                           <IconSlot icon={item.iconName} className="size-5 shrink-0 text-fg-secondary"/>
                           <span className="flex min-w-0 flex-col">
                             <span className="text-body2 text-fg-primary">

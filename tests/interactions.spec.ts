@@ -2994,6 +2994,44 @@ test.describe('SearchDialog', () => {
     await expect(dialog.getByRole('option', { name: /Hiring plan/ })).toHaveCount(0);
   });
 
+  test('two groups may share an item id: Enter follows the highlighted one', async ({ page }) => {
+    const { dialog, field } = await open(page);
+    await field.fill('plan');
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+    const options = dialog.getByRole('option');
+    const ids = await options.evaluateAll((els) => els.map((el) => el.id));
+    expect(new Set(ids).size).toBe(6);
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowDown');
+    const last = dialog.getByRole('group', { name: 'Channels' }).getByRole('option');
+    await expect(last).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toHaveAttribute('aria-activedescendant', (await last.getAttribute('id'))!);
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('#launch-channel');
+  });
+
+  test('from no results, typing never shows the old words while the next reply is due', async ({ page }) => {
+    const { dialog, field } = await open(page, 'initialQuery:roadmap;delay:1500');
+    const status = dialog.getByRole('status');
+    await expect(status).toHaveText('No results for "roadmap"');
+    await expect(status).toHaveClass(/sr-only/);
+    // Record every moment the status shows words it held before 'Searching'
+    await status.evaluate((el) => {
+      const w = window as unknown as { shownOld: string[] };
+      w.shownOld = [];
+      const check = () => {
+        if (!el.classList.contains('sr-only') && el.textContent !== 'Searching') w.shownOld.push(el.textContent ?? '');
+      };
+      new MutationObserver(check).observe(el, { attributes: true, childList: true, characterData: true, subtree: true });
+    });
+    await field.press('End');
+    await page.keyboard.type('s');
+    await expect(status).toHaveText('Searching');
+    await expect(status).not.toHaveClass(/sr-only/);
+    await expect(status).toHaveText('No results for "roadmaps"', { timeout: 3000 });
+    expect(await page.evaluate(() => (window as unknown as { shownOld: string[] }).shownOld)).toEqual([]);
+  });
+
   test('a reply for an older query is ignored', async ({ page }) => {
     const { dialog, field } = await open(page);
     // 'slow' takes 2000 ms and finds nothing; 'plan' answers in 50 ms

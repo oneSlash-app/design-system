@@ -3008,7 +3008,10 @@ test('Lightbox is a fill Modal named Image viewer, titled by the caption or the 
   assert.match(markup, /aria-label="Close"/);
   const first = await htmlWhenReady(h(Lightbox, { images: viewerImages, index: 0, onIndexChange() {}, isOpen: true, onClose() {} }));
   assert.match(first, /<h2 [^>]*>Hero option A<\/h2>/);
-  assert.match(first, /<figcaption[^>]*>Hero option A<\/figcaption>/);
+  // The caption is the title already, so the figcaption is hidden; the live line says the caption and the alt text
+  assert.match(first, /<figcaption aria-hidden="true"[^>]*>Hero option A<\/figcaption>/);
+  assert.match(first, /<span class="sr-only" aria-live="polite" aria-atomic="true">Hero option A\. A green hillside under a pale sky, 1 of 2<\/span>/);
+  assert.match(markup, /<span class="sr-only" aria-live="polite" aria-atomic="true">A laptop on a wooden desk, 2 of 2<\/span>/);
 });
 
 test('Lightbox with one image has no arrows and no 1 of 1, and a closed one renders nothing', async () => {
@@ -3041,7 +3044,9 @@ test('SearchDialog: a combobox field first, a listbox of named groups, highlight
   const field = markup.match(/<input [^>]*>/)[0];
   assert.match(field, /role="combobox"/);
   assert.match(field, /aria-expanded="true"/);
-  assert.match(field, /aria-activedescendant="[^"]+-option-launch"/);
+  // Options are named by their place in the whole list, so two groups may share an item id
+  assert.match(field, /aria-activedescendant="([^"]+-option-0)"/);
+  assert.match(markup, new RegExp(`<a [^>]*id="${field.match(/aria-activedescendant="([^"]+)"/)[1]}"[^>]*href="/docs/launch"`));
   assert.match(field, /aria-label="Search"/);
   assert.ok(markup.indexOf('<input') < markup.indexOf('role="listbox"'));
   assert.match(markup, /role="listbox"[^>]*aria-label="Results"/);
