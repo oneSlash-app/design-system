@@ -77,7 +77,8 @@ export default function AskPageFirstVisit() {
         setFilled(function (n) { return n + 1; });
     }
     function send() {
-        // A real app sends the question to the agent here and shows it at once. The answer follows, with its sources.
+        // A real app sends the question to the agent here and shows it at once. The agent's progress row follows,
+        // with Stop, then the answer with its sources. The 'answered' example shows both.
         setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: "m".concat(rows.length + 1), from: me, at: new Date('2026-11-16T14:40:00Z'), text: text.trim() }], false); });
         setText('');
     }

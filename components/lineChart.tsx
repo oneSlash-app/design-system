@@ -76,9 +76,11 @@ export default function LineChart({
   const empty = n === 0 || values.length === 0;
   const ticks = niceTicks(Math.max(0, ...values), 4, { integer: format === 'count' });
   const top = ticks[ticks.length - 1];
-  const shown = labelEvery(n);
+  // Past 24 points six labels leave too little room for 'Oct 18' on a phone, so a month gets four
+  const most = n > 24 ? 4 : 6;
+  const shown = labelEvery(n, most);
   // Labels sit a step apart or more: each may take two thirds of a step, so a centered one and its neighbour never touch
-  const room = n > 1 ? (Math.ceil(n / 6) / (n - 1)) * (2 / 3) : 1;
+  const room = n > 1 ? (Math.ceil(n / most) / (n - 1)) * (2 / 3) : 1;
   const readout = active >= 0 && active < n
     ? seriesReadout(labels[active], series.map((s) => ({ name: s.name, value: s.values[active] ?? null })), format, unit)
     : '';

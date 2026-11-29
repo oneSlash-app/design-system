@@ -2779,6 +2779,56 @@ test.describe('Onboarding case', () => {
     await expect(page.getByText('The workspace was not created. Try again.')).toHaveCount(0);
   });
 
+  test('Back and Continue again do not repeat a done step: no second workspace, no second invite', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    // The workspace exists: Back, then Continue with the same name goes on at once, with no request
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 300 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    // The same addresses again send nothing
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 300 });
+    await expect(page.getByText('Invites went to 2 people.')).toBeVisible();
+    // A new address is the only one sent
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example, mia@acme.example');
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await cont.click();
+    await expect(cont).toHaveAttribute('aria-busy', 'true');
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Invites went to 3 people.')).toBeVisible();
+    // A changed name is a rename, sent as a request
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByLabel('Workspace name').fill('Acme Studio');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('button', { name: 'Continue' })).toHaveAttribute('aria-busy', 'true');
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Invite the people you work with to Acme Studio.')).toBeVisible();
+  });
+
+  test('Skip for Now after Back keeps the invites already sent', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Skip for Now' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 300 });
+    await expect(page.getByText('Invites went to 2 people.')).toBeVisible();
+    await expect(page.getByText(/No invites were sent/)).toHaveCount(0);
+  });
+
   test('Skip for Now goes on without sending', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
     await page.getByLabel('Workspace name').fill('Acme Design');
@@ -2791,6 +2841,37 @@ test.describe('Onboarding case', () => {
     await expect(heading(page, 'You are set')).toBeFocused({ timeout: 500 });
     await expect(page.getByText('No invites were sent. You can invite your team later in Settings, under Members.')).toBeVisible();
     await expect(page.getByText(/Invites went to/)).toHaveCount(0);
+  });
+});
+
+test.describe('Ask page case', () => {
+  test('the next question shows the progress row with Stop, then an answer that found nothing; Stop says it stopped', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--ask-page-answered&viewMode=story');
+    const box = page.getByRole('textbox', { name: 'Ask Acme Agent' });
+    await box.fill('What is the launch budget?');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Looking in the docs, chats and tasks of all 3 of your workspaces')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await expect(page.getByText('I found nothing about this in the docs, chats and tasks of all 3 of your workspaces. Try other words, or change where I look.')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'Stop' })).toHaveCount(0);
+
+    await box.fill('Who signs off the launch?');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByText('Stopped. Nothing was changed.')).toBeVisible({ timeout: 3000 });
+    await expect(box).toBeFocused();
+  });
+});
+
+test.describe('Chart case', () => {
+  test('a month of lines at 375px labels four days, none of them cut', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--chart-lines&viewMode=story');
+    const plot = page.getByRole('group', { name: 'Opened and done this month' });
+    await plot.waitFor();
+    const labels = await plot.locator('span[title]').evaluateAll((els) => els.map((el) => ({ text: el.textContent, cut: el.scrollWidth > el.clientWidth })));
+    expect(labels.map((l) => l.text)).toEqual(['Oct 18', 'Oct 26', 'Nov 3', 'Nov 16']);
+    expect(labels.filter((l) => l.cut)).toEqual([]);
   });
 });
 

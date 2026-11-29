@@ -29,6 +29,9 @@ module.exports = {
     "Show the question as the person's `Message`, and the answer as the agent's, with its sources as cards under it, as the case 'Reply sources' says.",
     "Offer 'Save to Docs' under an answer when the product keeps answers as docs. While it saves it is `loading`. Then a toast says 'Answer saved to Docs.', a link 'Open in Docs' takes its place, and focus goes to the link.",
     'Keep the conversation when the person leaves the page, and show it again when they come back.',
+    "While the agent works, show its progress row where the answer will appear, with a Stop Button, as the rule 'An agent shows its progress' says. Once the run has ended, Stop gives way to 'Stopped. Nothing was changed.' and focus goes back to the `Composer`.",
+    "When the agent found nothing in the scope, say so in one plain sentence that names the scope, and show no sources: 'I found nothing about this in the docs, chats and tasks of Acme Design.'",
+    "When a limit stops the agent, say which limit and who can change it or when to try again, as the rule 'An agent refuses clearly' says.",
   ],
   dont: [
     'Do not offer more than four starters.',

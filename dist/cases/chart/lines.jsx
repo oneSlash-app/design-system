@@ -64,7 +64,7 @@ export default function ChartLines() {
           <LineChart id="chart-lines-opened-done" title={"Opened and done ".concat(noun[range])} summary={summary(counts, range)} labels={counts.labels} series={[
             { name: 'opened', values: counts.opened },
             { name: 'done', values: counts.done },
-        ]} unit="threads" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading}/>
+        ]} unit="threads" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading} emptyText={"No threads opened or done ".concat(noun[range])}/>
         </SettingsSection>
       </Stack>
     </Center>);

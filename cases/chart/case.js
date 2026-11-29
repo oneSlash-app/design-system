@@ -29,6 +29,9 @@ module.exports = {
     "Keep one unit per chart. Two series share it, such as 'opened' and 'done' threads.",
     "Pass `loading` while the range changes, so the plot holds its place. Pass `null` for a day with no data: it draws nothing and reads 'No data'.",
     "Keep 'Show Table' under every chart, so the exact values are one press away.",
+    "Pass `emptyText` in the person's words when the range has no data at all, such as 'No comments this week'. Keep the section.",
+    "Show a chart that could not load as the case 'Load failure' says: an inline error `Alert` 'Could not load comments' with 'Try Again' in its place. Keep the rest of the dashboard.",
+    'Write the summary from the days with data. Leave out a day with no data, and never read it as 0.',
   ],
   dont: [
     "Do not draw a pie, a donut, or a stacked or grouped bar. Show a split as the case 'Breakdown of a total' says.",

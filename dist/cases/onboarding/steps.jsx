@@ -1,4 +1,13 @@
 'use client';
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 import { useEffect, useRef, useState } from 'react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -16,6 +25,8 @@ function addresses(text) {
     return text.split(',').map(function (a) { return a.trim(); }).filter(Boolean);
 }
 // `failOn` makes the workspace request fail once, so a test can see the error. A real app leaves it out.
+// A real app saves each step on Continue. A person who leaves comes back to the first step not done,
+// with what they entered, and the steps before it show what was saved.
 export default function OnboardingSteps(_a) {
     var _b = _a === void 0 ? {} : _a, failOn = _b.failOn;
     var _c = useState(0), step = _c[0], setStep = _c[1];
@@ -26,8 +37,10 @@ export default function OnboardingSteps(_a) {
     var _g = useState(''), emailError = _g[0], setEmailError = _g[1];
     var _h = useState(''), error = _h[0], setError = _h[1];
     var _j = useState(false), loading = _j[0], setLoading = _j[1];
-    // How many invites went out. null when the person skipped the step.
-    var _k = useState(null), invited = _k[0], setInvited = _k[1];
+    // What was saved: the workspace's name once it exists, and the addresses already invited.
+    // Back and Continue again never make the workspace twice or send an invite twice.
+    var _k = useState(null), created = _k[0], setCreated = _k[1];
+    var _l = useState([]), sent = _l[0], setSent = _l[1];
     var heading = useRef(null);
     var failed = useRef(false);
     var timer = useRef();
@@ -59,19 +72,27 @@ export default function OnboardingSteps(_a) {
             return;
         setError('');
         setNameError('');
-        if (!name.trim()) {
+        var wanted = name.trim();
+        if (!wanted) {
             setNameError('Enter a name for your workspace.');
             return;
         }
+        // Already saved with this name: go on with no request.
+        if (wanted === created) {
+            go(1);
+            return;
+        }
         setLoading(true);
-        // Stands in for the request to the server. The step and its Buttons stay while it runs.
+        // Stands in for the request to the server: it creates the workspace, or renames it when it exists.
+        // The step and its Buttons stay while it runs.
         timer.current = setTimeout(function () {
             setLoading(false);
             if (failOn === 'workspace' && !failed.current) {
                 failed.current = true;
-                setError('The workspace was not created. Try again.');
+                setError(created === null ? 'The workspace was not created. Try again.' : 'The workspace was not renamed. Try again.');
                 return;
             }
+            setCreated(wanted);
             go(1);
         }, 1200);
     }
@@ -81,7 +102,7 @@ export default function OnboardingSteps(_a) {
         setError('');
         setEmailError('');
         var list = addresses(emails);
-        if (list.length === 0) {
+        if (list.length === 0 && sent.length === 0) {
             setEmailError('Enter an email address, or choose Skip for Now.');
             return;
         }
@@ -90,22 +111,27 @@ export default function OnboardingSteps(_a) {
             setEmailError("Check ".concat(wrong, ". Enter an address like name@example.com."));
             return;
         }
+        // Only addresses not yet invited are sent. With none, the step goes on at once.
+        var fresh = list.filter(function (a) { return !sent.includes(a); });
+        if (fresh.length === 0) {
+            go(2);
+            return;
+        }
         setLoading(true);
         // Stands in for the request to the server. A failed request shows an inline error Alert, as on the first step.
         timer.current = setTimeout(function () {
             setLoading(false);
-            setInvited(list.length);
+            setSent(function (s) { return __spreadArray(__spreadArray([], s, true), fresh, true); });
             go(2);
         }, 1200);
     }
-    // Skip sends nothing and goes on at once.
+    // Skip sends nothing and goes on at once. Invites already sent stay sent.
     function skip() {
         if (loading)
             return;
-        setInvited(null);
         go(2);
     }
-    var workspace = name.trim();
+    var workspace = created !== null && created !== void 0 ? created : name.trim();
     return (<Center width="form">
       <Stack gap="small">
         {/* The count of steps is said up front, in words. */}
@@ -137,9 +163,9 @@ export default function OnboardingSteps(_a) {
 
       {step === 2 && (<Stack gap="large">
           <Paragraph measure="none">
-            {invited === null
+            {sent.length === 0
                 ? "".concat(workspace, " is ready. No invites were sent. You can invite your team later in Settings, under Members.")
-                : "".concat(workspace, " is ready. Invites went to ").concat(invited, " ").concat(invited === 1 ? 'person' : 'people', ".")}
+                : "".concat(workspace, " is ready. Invites went to ").concat(sent.length, " ").concat(sent.length === 1 ? 'person' : 'people', ".")}
           </Paragraph>
           <Cluster gap="small" justify="between">
             <Button size="medium" type="tertiary" state="enabled" label="Back" decoIcon="ChevronLeft" onClickButton={back}/>

@@ -20,6 +20,8 @@ function addresses(text: string) {
 }
 
 // `failOn` makes the workspace request fail once, so a test can see the error. A real app leaves it out.
+// A real app saves each step on Continue. A person who leaves comes back to the first step not done,
+// with what they entered, and the steps before it show what was saved.
 export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {}) {
   const [step, setStep] = useState(0);
   // What the person typed stays in state, so Back shows it again.
@@ -29,8 +31,10 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
   const [emailError, setEmailError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  // How many invites went out. null when the person skipped the step.
-  const [invited, setInvited] = useState<number | null>(null);
+  // What was saved: the workspace's name once it exists, and the addresses already invited.
+  // Back and Continue again never make the workspace twice or send an invite twice.
+  const [created, setCreated] = useState<string | null>(null);
+  const [sent, setSent] = useState<string[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const failed = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -65,19 +69,27 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
     if (loading) return;
     setError('');
     setNameError('');
-    if (!name.trim()) {
+    const wanted = name.trim();
+    if (!wanted) {
       setNameError('Enter a name for your workspace.');
       return;
     }
+    // Already saved with this name: go on with no request.
+    if (wanted === created) {
+      go(1);
+      return;
+    }
     setLoading(true);
-    // Stands in for the request to the server. The step and its Buttons stay while it runs.
+    // Stands in for the request to the server: it creates the workspace, or renames it when it exists.
+    // The step and its Buttons stay while it runs.
     timer.current = setTimeout(() => {
       setLoading(false);
       if (failOn === 'workspace' && !failed.current) {
         failed.current = true;
-        setError('The workspace was not created. Try again.');
+        setError(created === null ? 'The workspace was not created. Try again.' : 'The workspace was not renamed. Try again.');
         return;
       }
+      setCreated(wanted);
       go(1);
     }, 1200);
   }
@@ -87,7 +99,7 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
     setError('');
     setEmailError('');
     const list = addresses(emails);
-    if (list.length === 0) {
+    if (list.length === 0 && sent.length === 0) {
       setEmailError('Enter an email address, or choose Skip for Now.');
       return;
     }
@@ -96,23 +108,28 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
       setEmailError(`Check ${wrong}. Enter an address like name@example.com.`);
       return;
     }
+    // Only addresses not yet invited are sent. With none, the step goes on at once.
+    const fresh = list.filter((a) => !sent.includes(a));
+    if (fresh.length === 0) {
+      go(2);
+      return;
+    }
     setLoading(true);
     // Stands in for the request to the server. A failed request shows an inline error Alert, as on the first step.
     timer.current = setTimeout(() => {
       setLoading(false);
-      setInvited(list.length);
+      setSent((s) => [...s, ...fresh]);
       go(2);
     }, 1200);
   }
 
-  // Skip sends nothing and goes on at once.
+  // Skip sends nothing and goes on at once. Invites already sent stay sent.
   function skip() {
     if (loading) return;
-    setInvited(null);
     go(2);
   }
 
-  const workspace = name.trim();
+  const workspace = created ?? name.trim();
 
   return (
     <Center width="form">
@@ -170,9 +187,9 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
       {step === 2 && (
         <Stack gap="large">
           <Paragraph measure="none">
-            {invited === null
+            {sent.length === 0
               ? `${workspace} is ready. No invites were sent. You can invite your team later in Settings, under Members.`
-              : `${workspace} is ready. Invites went to ${invited} ${invited === 1 ? 'person' : 'people'}.`}
+              : `${workspace} is ready. Invites went to ${sent.length} ${sent.length === 1 ? 'person' : 'people'}.`}
           </Paragraph>
           <Cluster gap="small" justify="between">
             <Button size="medium" type="tertiary" state="enabled" label="Back" decoIcon="ChevronLeft" onClickButton={back} />

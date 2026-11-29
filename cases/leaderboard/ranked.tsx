@@ -9,6 +9,7 @@ import { formatChange, formatCount } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 // A real app counts these on the server, largest first. `previous` is last week's count.
+// The table example has a tie for second; this list has none, since its numbers are the ranks.
 const people = [
   { name: 'Omar Reyes', comments: 58, previous: 52 },
   { name: 'Ben Carter', comments: 42, previous: 0 },

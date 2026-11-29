@@ -13,6 +13,9 @@ A page where a person asks the agent about their work across one or more workspa
 - Show the question as the person's `Message`, and the answer as the agent's, with its sources as cards under it, as the case 'Reply sources' says.
 - Offer 'Save to Docs' under an answer when the product keeps answers as docs. While it saves it is `loading`. Then a toast says 'Answer saved to Docs.', a link 'Open in Docs' takes its place, and focus goes to the link.
 - Keep the conversation when the person leaves the page, and show it again when they come back.
+- While the agent works, show its progress row where the answer will appear, with a Stop Button, as the rule 'An agent shows its progress' says. Once the run has ended, Stop gives way to 'Stopped. Nothing was changed.' and focus goes back to the `Composer`.
+- When the agent found nothing in the scope, say so in one plain sentence that names the scope, and show no sources: 'I found nothing about this in the docs, chats and tasks of Acme Design.'
+- When a limit stops the agent, say which limit and who can change it or when to try again, as the rule 'An agent refuses clearly' says.
 
 ## Don't
 
@@ -117,7 +120,8 @@ export default function AskPageFirstVisit() {
   }
 
   function send() {
-    // A real app sends the question to the agent here and shows it at once. The answer follows, with its sources.
+    // A real app sends the question to the agent here and shows it at once. The agent's progress row follows,
+    // with Stop, then the answer with its sources. The 'answered' example shows both.
     setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date('2026-11-16T14:40:00Z'), text: text.trim() }]);
     setText('');
   }
@@ -209,7 +213,7 @@ export default function AskPageFirstVisit() {
 
 Use when: A question has its answer and sources, and the person can ask the next one.
 
-Uses: `AppShell`, `Button`, `Cluster`, `Composer`, `Grid`, `Line`, `Menu`, `MenuItem`, `Message`, `Navigation`, `Paragraph`, `Popover`, `SourceCard`, `Stack`, `Tag`, `TimeStamp`, `TitleBar`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `AppShell`, `Button`, `Cluster`, `Composer`, `Grid`, `Line`, `Menu`, `MenuItem`, `Message`, `Navigation`, `Paragraph`, `Popover`, `SourceCard`, `Stack`, `StepList`, `Tag`, `TimeStamp`, `TitleBar`, `Toaster`, `UserImage`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
@@ -231,6 +235,7 @@ import Tag from 'oneslash-design-system/components/tag';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import SourceCard from 'oneslash-design-system/components/sourceCard';
 import Composer from 'oneslash-design-system/components/composer';
+import StepList from 'oneslash-design-system/components/stepList';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads these from the session.
@@ -260,7 +265,9 @@ const sources: { kind: Kind; title: string; where: string; href: string }[] = [
 // 'From Chat · Docs · Tasks': each kind once, in the order it first appears.
 const kindsTag = `From ${sources.map((s) => kinds[s.kind].label).filter((l, i, list) => list.indexOf(l) === i).join(' · ')}`;
 
-type Row = { id: string; from: string; at: Date; text: string };
+// The next question and the agent's run on it. 'nothing' is the end of a run that found nothing in the scope.
+type Phase = 'running' | 'stopping' | 'stopped' | 'nothing';
+type Turn = { id: string; text: string; scope: string | null; phase: Phase; seconds: number };
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 // The places. A real app lets each link go to its page.
@@ -291,12 +298,15 @@ export default function AskPageAnswered() {
   const [scope, setScope] = useState<string | null>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
-  const [later, setLater] = useState<Row[]>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const openButton = useRef<Focusable>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const run = useRef<ReturnType<typeof setTimeout>>();
+  const tick = useRef<ReturnType<typeof setInterval>>();
+  const field = useRef<HTMLTextAreaElement>(null);
   const toastIds = useRef<string[]>([]);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
@@ -305,6 +315,8 @@ export default function AskPageAnswered() {
   // On unmount it stops the request and closes every toast it opened.
   useEffect(() => () => {
     clearTimeout(timer.current);
+    clearTimeout(run.current);
+    clearInterval(tick.current);
     toastIds.current.forEach((id) => dismissToast(id));
     toastIds.current = [];
   }, []);
@@ -334,10 +346,42 @@ export default function AskPageAnswered() {
     }, 1200);
   }
 
+  const running = turns.some((t) => t.phase === 'running' || t.phase === 'stopping');
+
+  // Changes the last turn, the one the agent is working on.
+  function setLast(change: Partial<Turn>) {
+    setTurns((list) => list.map((t, i) => (i === list.length - 1 ? { ...t, ...change } : t)));
+  }
+
+  function endRun() {
+    clearTimeout(run.current);
+    clearInterval(tick.current);
+  }
+
+  // The question shows at once, and the agent's progress row takes the place of its answer while it works.
+  // This run finds nothing in the scope, so its answer says so in one plain sentence and shows no sources.
   function send() {
-    // A real app sends the next question to the agent here and shows it at once. The answer follows, with its sources.
-    setLater((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date('2026-11-16T14:45:00Z'), text: text.trim() }]);
+    if (running) return;
+    setTurns((list) => [...list, { id: `t${list.length + 1}`, text: text.trim(), scope, phase: 'running', seconds: 0 }]);
     setText('');
+    tick.current = setInterval(() => setTurns((list) => list.map((t, i) => (i === list.length - 1 ? { ...t, seconds: t.seconds + 1 } : t))), 1000);
+    // Stands in for the agent's run.
+    run.current = setTimeout(() => {
+      endRun();
+      setLast({ phase: 'nothing' });
+    }, 3000);
+  }
+
+  // Stop asks the server to end the run. The row says it stopped only once the run has ended,
+  // then focus goes back to the question box, since Stop is gone.
+  function stop() {
+    clearTimeout(run.current);
+    setLast({ phase: 'stopping' });
+    run.current = setTimeout(() => {
+      endRun();
+      setLast({ phase: 'stopped' });
+      focusNext.current = () => field.current?.focus({ preventScroll: true });
+    }, 1200);
   }
 
   return (
@@ -407,17 +451,59 @@ export default function AskPageAnswered() {
           >
             <Paragraph measure="none">{answer}</Paragraph>
           </Message>
-          {later.map((m) => (
-            <Message
-              key={m.id}
-              aria-label={m.from}
-              avatar={<UserImage userHandle={m.from} decorative />}
-              name={m.from}
-              meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" />}
-            >
-              <Paragraph measure="none">{m.text}</Paragraph>
-            </Message>
-          ))}
+          {turns.map((t) => {
+            const place = t.scope ?? `all ${workspaces.length} of your workspaces`;
+            const working = t.phase === 'running' || t.phase === 'stopping';
+            return (
+              <Stack key={t.id} gap="small">
+                <Message
+                  aria-label={me}
+                  avatar={<UserImage userHandle={me} decorative />}
+                  name={me}
+                  meta={<TimeStamp createdAt={new Date('2026-11-16T14:45:00Z')} dateFormat="absolute" data="time" />}
+                >
+                  <Paragraph measure="none">{t.text}</Paragraph>
+                </Message>
+                <Message
+                  aria-label={`${agentName}, agent`}
+                  avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}
+                  name={agentName}
+                  meta={
+                    <>
+                      <Tag variant="contained" size="small" label="Agent" />
+                      <TimeStamp createdAt={new Date('2026-11-16T14:45:00Z')} dateFormat="absolute" data="time" />
+                      <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
+                    </>
+                  }
+                  // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
+                  footer={working ? (
+                    <Cluster>
+                      <Button size="small" type="secondary" state="enabled" label="Stop" loading={t.phase === 'stopping'} onClickButton={stop} />
+                    </Cluster>
+                  ) : undefined}
+                >
+                  {working ? (
+                    // A real app wraps this part in a polite live region, since StepList has none.
+                    <Stack gap="medium">
+                      <Paragraph size="caption" tone="secondary" measure="none">{`Working for ${t.seconds} ${t.seconds === 1 ? 'second' : 'seconds'}`}</Paragraph>
+                      <StepList
+                        aria-label={`${agentName}'s steps`}
+                        steps={[
+                          { label: 'Read your question', status: 'done' },
+                          { label: `Looking in the docs, chats and tasks of ${place}`, status: 'running' },
+                        ]}
+                      />
+                    </Stack>
+                  ) : t.phase === 'stopped' ? (
+                    <Paragraph measure="none">Stopped. Nothing was changed.</Paragraph>
+                  ) : (
+                    // It read nothing it could use, so the answer has no sources section.
+                    <Paragraph measure="none">{`I found nothing about this in the docs, chats and tasks of ${place}. Try other words, or change where I look.`}</Paragraph>
+                  )}
+                </Message>
+              </Stack>
+            );
+          })}
         </Stack>
         <Stack gap="small">
           {/* Where the agent looks, said above the box it is asked in. */}
@@ -425,6 +511,7 @@ export default function AskPageAnswered() {
             {scope ? `${agentName} looks in the docs, chats and tasks of ${scope}.` : `${agentName} looks in the docs, chats and tasks of all ${workspaces.length} of your workspaces.`}
           </Paragraph>
           <Composer
+            ref={field}
             id="ask-page-answered-question"
             aria-label={`Ask ${agentName}`}
             placeholder={`Ask ${agentName}`}

@@ -1084,6 +1084,18 @@ test('LineChart with two series shows a legend with a dashed swatch; with one, n
   assert.match(two, /<div role="group" tabindex="0" aria-labelledby="flow-title" aria-describedby="flow-summary"/i);
 });
 
+test('LineChart labels four days past 24 points, with room for each', () => {
+  const LineChart = load('lineChart');
+  const days = Array.from({ length: 30 }, (_, i) => `Day ${i + 1}`);
+  const out = html(h(LineChart, { ...lineProps, labels: days, series: [{ name: 'opened', values: days.map((_, i) => i) }] }));
+  assert.deepEqual([...out.matchAll(/title="(Day [0-9]+)"/g)].map((m) => m[1]), ['Day 1', 'Day 9', 'Day 17', 'Day 30']);
+  // Each label may take two thirds of an 8-point step: 8 / 29 * 2 / 3 of the plot
+  assert.match(out, /max-width:18\.39%/);
+  // 24 points keep six labels
+  const twentyFour = html(h(LineChart, { ...lineProps, labels: days.slice(0, 24), series: [{ name: 'opened', values: days.slice(0, 24).map((_, i) => i) }] }));
+  assert.equal([...twentyFour.matchAll(/title="(Day [0-9]+)"/g)].length, 6);
+});
+
 test('LineChart readout names both series', () => {
   const { seriesReadout } = require(path.join(dist, 'internal', 'chart.js'));
   const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));

@@ -66,6 +66,10 @@ test('labelEvery keeps first and last and at most six labels', () => {
   }
 });
 
+test('labelEvery with four labels spaces thirty points 8 apart', () => {
+  assert.deepEqual(labelEvery(30, 4), [0, 8, 16, 29]);
+});
+
 test('nextPoint moves without wrapping', () => {
   assert.equal(nextPoint('ArrowRight', 2, 7), 3);
   assert.equal(nextPoint('ArrowLeft', 2, 7), 1);

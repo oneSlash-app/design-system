@@ -13,6 +13,9 @@ A dashboard shows how a count moved over its range, day by day or week by week.
 - Keep one unit per chart. Two series share it, such as 'opened' and 'done' threads.
 - Pass `loading` while the range changes, so the plot holds its place. Pass `null` for a day with no data: it draws nothing and reads 'No data'.
 - Keep 'Show Table' under every chart, so the exact values are one press away.
+- Pass `emptyText` in the person's words when the range has no data at all, such as 'No comments this week'. Keep the section.
+- Show a chart that could not load as the case 'Load failure' says: an inline error `Alert` 'Could not load comments' with 'Try Again' in its place. Keep the rest of the dashboard.
+- Write the summary from the days with data. Leave out a day with no data, and never read it as 0.
 
 ## Don't
 
@@ -69,17 +72,19 @@ const data: Record<Range, Point[]> = {
 
 const noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };
 
-// The summary says what changed, written from the same data the chart draws.
+// The summary says what changed, written from the same data the chart draws. A day with no data (null)
+// is left out, never read as 0: the summary runs from the first day with data to the last.
 function summary(points: Point[], range: Range) {
-  const first = points[0];
-  const last = points[points.length - 1];
+  const known = points.filter((p): p is { label: string; value: number } => p.value !== null);
+  if (known.length === 0) return `No comments were counted ${noun[range]}.`;
+  const first = known[0];
+  const last = known[known.length - 1];
   const when = (p: Point) => (range === 'quarter' ? `in the week of ${p.label}` : `on ${p.label}`);
-  const a = first.value ?? 0;
-  const b = last.value ?? 0;
-  const move = b > a ? 'rose' : b < a ? 'fell' : 'stayed';
+  if (known.length === 1) return `Comments were counted only ${when(first)}: ${formatCount(first.value)}.`;
+  const move = last.value > first.value ? 'rose' : last.value < first.value ? 'fell' : 'stayed';
   return move === 'stayed'
-    ? `Comments stayed at ${formatCount(a)} from ${first.label} to ${last.label}.`
-    : `Comments ${move} from ${formatCount(a)} ${when(first)} to ${formatCount(b)} ${when(last)}.`;
+    ? `Comments stayed at ${formatCount(first.value)} from ${first.label} to ${last.label}.`
+    : `Comments ${move} from ${formatCount(first.value)} ${when(first)} to ${formatCount(last.value)} ${when(last)}.`;
 }
 
 export default function ChartBars() {
@@ -100,7 +105,9 @@ export default function ChartBars() {
   }
 
   const points = data[range];
+  // The total adds the days with data, and says so when a day has none.
   const total = points.reduce((sum, p) => sum + (p.value ?? 0), 0);
+  const gap = points.some((p) => p.value === null);
 
   return (
     <Center width="page">
@@ -113,7 +120,7 @@ export default function ChartBars() {
         />
         <SettingsSection
           title={`Comments ${noun[range]}`}
-          description={`${formatCount(total)} comments from ${points[0].label} to Nov 16, 2026`}
+          description={`${formatCount(total)} comments ${gap ? 'on the days with data ' : ''}from ${points[0].label} to Nov 16, 2026`}
           id="chart-bars-comments"
         >
           <BarChart
@@ -124,6 +131,7 @@ export default function ChartBars() {
             unit="comments"
             labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
             loading={loading}
+            emptyText={`No comments ${noun[range]}`}
           />
         </SettingsSection>
       </Stack>
@@ -236,6 +244,7 @@ export default function ChartLines() {
             unit="threads"
             labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
             loading={loading}
+            emptyText={`No threads opened or done ${noun[range]}`}
           />
         </SettingsSection>
       </Stack>

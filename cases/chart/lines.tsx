@@ -95,6 +95,7 @@ export default function ChartLines() {
             unit="threads"
             labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
             loading={loading}
+            emptyText={`No threads opened or done ${noun[range]}`}
           />
         </SettingsSection>
       </Stack>

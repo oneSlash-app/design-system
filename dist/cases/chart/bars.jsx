@@ -37,18 +37,21 @@ var data = {
     quarter: quarter.map(function (value, i) { return ({ label: day(6 + (12 - i) * 7), value: value }); }),
 };
 var noun = { week: 'this week', month: 'this month', quarter: 'this quarter' };
-// The summary says what changed, written from the same data the chart draws.
+// The summary says what changed, written from the same data the chart draws. A day with no data (null)
+// is left out, never read as 0: the summary runs from the first day with data to the last.
 function summary(points, range) {
-    var _a, _b;
-    var first = points[0];
-    var last = points[points.length - 1];
+    var known = points.filter(function (p) { return p.value !== null; });
+    if (known.length === 0)
+        return "No comments were counted ".concat(noun[range], ".");
+    var first = known[0];
+    var last = known[known.length - 1];
     var when = function (p) { return (range === 'quarter' ? "in the week of ".concat(p.label) : "on ".concat(p.label)); };
-    var a = (_a = first.value) !== null && _a !== void 0 ? _a : 0;
-    var b = (_b = last.value) !== null && _b !== void 0 ? _b : 0;
-    var move = b > a ? 'rose' : b < a ? 'fell' : 'stayed';
+    if (known.length === 1)
+        return "Comments were counted only ".concat(when(first), ": ").concat(formatCount(first.value), ".");
+    var move = last.value > first.value ? 'rose' : last.value < first.value ? 'fell' : 'stayed';
     return move === 'stayed'
-        ? "Comments stayed at ".concat(formatCount(a), " from ").concat(first.label, " to ").concat(last.label, ".")
-        : "Comments ".concat(move, " from ").concat(formatCount(a), " ").concat(when(first), " to ").concat(formatCount(b), " ").concat(when(last), ".");
+        ? "Comments stayed at ".concat(formatCount(first.value), " from ").concat(first.label, " to ").concat(last.label, ".")
+        : "Comments ".concat(move, " from ").concat(formatCount(first.value), " ").concat(when(first), " to ").concat(formatCount(last.value), " ").concat(when(last), ".");
 }
 export default function ChartBars() {
     var _a = useState('week'), range = _a[0], setRange = _a[1];
@@ -65,13 +68,15 @@ export default function ChartBars() {
         timer.current = setTimeout(function () { return setLoading(false); }, 600);
     }
     var points = data[range];
+    // The total adds the days with data, and says so when a day has none.
     var total = points.reduce(function (sum, p) { var _a; return sum + ((_a = p.value) !== null && _a !== void 0 ? _a : 0); }, 0);
+    var gap = points.some(function (p) { return p.value === null; });
     return (<Center width="page">
       <Stack gap="xlarge">
         {/* The dashboard's one range drives the chart too. Below md the switch takes its own line under the title. */}
         <TitleBar title="Dashboard" actionsBelow actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange}/>}/>
-        <SettingsSection title={"Comments ".concat(noun[range])} description={"".concat(formatCount(total), " comments from ").concat(points[0].label, " to Nov 16, 2026")} id="chart-bars-comments">
-          <BarChart id="chart-bars-per-day" title={range === 'quarter' ? 'Comments per week' : 'Comments per day'} summary={summary(points, range)} data={points} unit="comments" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading}/>
+        <SettingsSection title={"Comments ".concat(noun[range])} description={"".concat(formatCount(total), " comments ").concat(gap ? 'on the days with data ' : '', "from ").concat(points[0].label, " to Nov 16, 2026")} id="chart-bars-comments">
+          <BarChart id="chart-bars-per-day" title={range === 'quarter' ? 'Comments per week' : 'Comments per day'} summary={summary(points, range)} data={points} unit="comments" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading} emptyText={"No comments ".concat(noun[range])}/>
         </SettingsSection>
       </Stack>
     </Center>);
