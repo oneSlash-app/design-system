@@ -10,5 +10,5 @@ export declare const Level1: Story;
 export declare const Level2: Story;
 /** Renders an h3, two type steps smaller than level 1. */
 export declare const Level3: Story;
-/** A hero with a 14-word title that has one very long word, and its two actions. For tests/interactions.spec.ts: nothing may scroll sideways at 375px. */
+/** A hero with a long title that has one very long word, and its two actions. For tests/interactions.spec.ts: nothing may scroll sideways at 375px. */
 export declare const LongHeadlineHero: Story;

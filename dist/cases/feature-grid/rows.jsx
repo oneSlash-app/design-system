@@ -21,8 +21,8 @@ export default function FeatureGridRows() {
           <NumberedRow index={1} title="A knowledge base your team shares" proof="Search finds a decision, not only a message." visual={<Image src={knowledge} alt="A search box over a page of notes and two smaller notes" width={480} height={320}/>}>
             <Paragraph tone="secondary" measure="none">Write down what the team decided. Everyone finds it in the same place.</Paragraph>
           </NumberedRow>
-          <NumberedRow index={2} title="An agent that reads all of it" proof="Its answers say where they came from." visual={<Image src={agent} alt="A question and an answer from the agent, with a source under it" width={480} height={320}/>}>
-            <Paragraph tone="secondary" measure="none">Ask a question. The agent answers from your channels, threads and notes.</Paragraph>
+          <NumberedRow index={2} title="Answers that show their source" proof="Its answers say where they came from." visual={<Image src={agent} alt="A question and an answer from the agent, with a source under it" width={480} height={320}/>}>
+            <Paragraph tone="secondary" measure="none">Ask a question. The agent answers and links to the message it used.</Paragraph>
           </NumberedRow>
         </Stack>
       </PageSection>

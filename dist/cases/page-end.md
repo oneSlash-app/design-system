@@ -7,7 +7,7 @@ A page has said what it had to say, and its last block decides what the visitor 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.
 - For `cta-band`, use a `Surface` with a level 2 `Heading`, one line of lede and the page's actions: a primary 'Sign Up' and one secondary.
 - Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.
-- For `next-link`, use one `LinkCard` with the next page's title and a caption that says it is next: 'Next: Pricing'.
+- For `next-link`, use one `LinkCard` with the next page's title and a caption that says it is next: 'Next: Task threads'.
 - Put the block after the last section and before the `SiteFooter`.
 
 ## Don't
@@ -76,7 +76,7 @@ export default function PageEndNextLink() {
           <Paragraph tone="secondary">Make a channel for each team or project. Pin the messages people need to find again. Turn a message into a task when it needs an owner.</Paragraph>
         </Stack>
         {/* A reading page ends by pointing to the next page to read, and not to a sign-up. */}
-        <LinkCard href="#pricing" title="Plans for teams of every size" caption="Next: Pricing" />
+        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads" />
       </Stack>
     </PageShell>
   );

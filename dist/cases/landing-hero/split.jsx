@@ -13,7 +13,7 @@ export default function LandingHeroSplit() {
       {/* Two columns from md. On a phone the words come first and the picture sits under them. */}
       <Grid columns={2} gap="giant">
         <Stack gap="xxlarge">
-          <PageHeader level={1} eyebrow="Team workspace with an AI agent" title="Your team and its agent, in one place" lede="Talk in channels, follow each task in its own thread, and let the agent answer from what your team already decided."/>
+          <PageHeader level={1} eyebrow="Team workspace with an AI agent" title="A shared workspace for your team and its agent" lede="Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer."/>
           <Stack gap="medium">
             <Cluster>
               <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>

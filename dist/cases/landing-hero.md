@@ -8,13 +8,15 @@ A marketing page opens by saying what the product is and asking for one thing.
 - Use `PageHeader` with `level={1}`, an `eyebrow` that says what kind of product it is, a title and a lede. The page has one h1.
 - Put the main action first, a primary `Button` labeled 'Sign Up', then one secondary action such as 'See How It Works'. Use `size="large"`.
 - Put a short line under the actions that removes a doubt: 'Free for up to 3 members.'
+- Put the two actions in a `Cluster`. On a phone they sit side by side, and the second moves to its own line when they do not fit.
+- Keep the words left aligned, also in `centered`. A centered block of text is hard to read past two lines.
 - Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.
 - Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.
 - On a phone, show the words first and the picture under them. `Grid columns={2}` stacks the two parts in the order you write them.
 
 ## Don't
 
-- Do not show two primary Buttons, or three actions.
+- Do not add a second primary Button to the hero, or a third action.
 - Do not put a second h1 on the page.
 - Do not move the title or swap its words with a timer.
 - Do not hide the main action under the picture on a phone.
@@ -41,8 +43,8 @@ export default function LandingHeroCentered() {
         <PageHeader
           level={1}
           eyebrow="Team workspace with an AI agent"
-          title="Your team and its agent, in one place"
-          lede="Talk in channels, follow each task in its own thread, and let the agent answer from what your team already decided."
+          title="A shared workspace for your team and its agent"
+          lede="Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer."
         />
         {/* The rule's one main action first, then one secondary. They wrap on a phone. */}
         <Stack gap="medium">
@@ -87,8 +89,8 @@ export default function LandingHeroSplit() {
           <PageHeader
             level={1}
             eyebrow="Team workspace with an AI agent"
-            title="Your team and its agent, in one place"
-            lede="Talk in channels, follow each task in its own thread, and let the agent answer from what your team already decided."
+            title="A shared workspace for your team and its agent"
+            lede="Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer."
           />
           <Stack gap="medium">
             <Cluster>

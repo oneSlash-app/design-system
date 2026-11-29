@@ -39,11 +39,11 @@ export default function FeatureGridRows() {
           </NumberedRow>
           <NumberedRow
             index={2}
-            title="An agent that reads all of it"
+            title="Answers that show their source"
             proof="Its answers say where they came from."
             visual={<Image src={agent} alt="A question and an answer from the agent, with a source under it" width={480} height={320} />}
           >
-            <Paragraph tone="secondary" measure="none">Ask a question. The agent answers from your channels, threads and notes.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Ask a question. The agent answers and links to the message it used.</Paragraph>
           </NumberedRow>
         </Stack>
       </PageSection>

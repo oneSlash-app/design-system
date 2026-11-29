@@ -14,13 +14,13 @@ export default function ProductCardsGrid() {
   return (
     <PageShell>
       <PageSection gap="xxlarge">
-        <SectionIntro id="products" name="Products" statement="Small apps that each do one job." />
+        <SectionIntro id="products" name="Products" statement="Apps from Acme, each with its own site." />
         {/* Two across from md, one on a phone. Each card is one link to the product's own site, in a new tab, and says so to a screen reader. */}
         <Grid columns={2}>
           <LinkCard
             href="https://notes.acme.example"
             title="Acme Notes"
-            description="Save a thought with its context and find it again."
+            description="Write things down and find them later."
             caption="Notes app"
             image={{ src: notesPicture, alt: '' }}
             external

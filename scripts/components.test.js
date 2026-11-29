@@ -20,6 +20,7 @@ const LoadingScreen = load('loadingScreen');
 const { LoadingSmall } = require(path.join(dist, 'components', 'loadingScreen.jsx'));
 const ImageEl = load('image');
 const Line = load('line');
+const PageHeader = load('pageHeader');
 const Icon = load('icon');
 const Tag = load('tag');
 const TextField = load('textField');
@@ -3064,4 +3065,12 @@ test('SearchDialog shows the recent items before typing, at most 6, and the empt
   const failed = await htmlWhenReady(h(SearchDialog, { isOpen: true, onClose() {}, query: 'plan', onQueryChange() {}, groups: [], status: 'error', onRetry() {} }));
   assert.match(failed, /Search is not working right now\./);
   assert.match(failed, />Try Again</);
+});
+
+test('PageHeader renders its default markup exactly', () => {
+  // changed in 2.21.0: the title breaks a long word (break-words)
+  assert.equal(
+    html(h(PageHeader, { title: 'T' })),
+    '<div class="flex flex-col gap-huge"><div class="flex flex-col gap-large"><h1 class="text-h3 md:text-h2 break-words text-fg-primary">T</h1></div></div>',
+  );
 });

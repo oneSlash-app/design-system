@@ -36,9 +36,9 @@ import { Grid, PageSection, Stack } from 'oneslash-design-system/components/layo
 
 const features = [
   { icon: 'MessagesSquare', title: 'Channels', line: 'Talk with your team in one place.' },
-  { icon: 'ListChecks', title: 'Task threads', line: 'Every task has its own thread.' },
+  { icon: 'ListChecks', title: 'Task threads', line: 'One thread for each task.' },
   { icon: 'BookOpen', title: 'Shared knowledge', line: 'Notes and decisions the whole team can search.' },
-  { icon: 'Bot', title: 'An agent that reads it', line: 'It answers from what the team decided.' },
+  { icon: 'Bot', title: 'Agent answers', line: 'Ask a question and see where the answer came from.' },
   { icon: 'Paperclip', title: 'Files', line: 'Keep a file next to the talk about it.' },
   { icon: 'Search', title: 'Search', line: 'Find any message, task or file from one box.' },
 ] as const;
@@ -114,11 +114,11 @@ export default function FeatureGridRows() {
           </NumberedRow>
           <NumberedRow
             index={2}
-            title="An agent that reads all of it"
+            title="Answers that show their source"
             proof="Its answers say where they came from."
             visual={<Image src={agent} alt="A question and an answer from the agent, with a source under it" width={480} height={320} />}
           >
-            <Paragraph tone="secondary" measure="none">Ask a question. The agent answers from your channels, threads and notes.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Ask a question. The agent answers and links to the message it used.</Paragraph>
           </NumberedRow>
         </Stack>
       </PageSection>

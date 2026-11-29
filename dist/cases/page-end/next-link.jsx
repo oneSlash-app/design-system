@@ -12,7 +12,7 @@ export default function PageEndNextLink() {
           <Paragraph tone="secondary">Make a channel for each team or project. Pin the messages people need to find again. Turn a message into a task when it needs an owner.</Paragraph>
         </Stack>
         {/* A reading page ends by pointing to the next page to read, and not to a sign-up. */}
-        <LinkCard href="#pricing" title="Plans for teams of every size" caption="Next: Pricing"/>
+        <LinkCard href="#task-threads" title="How task threads work" caption="Next: Task threads"/>
       </Stack>
     </PageShell>);
 }

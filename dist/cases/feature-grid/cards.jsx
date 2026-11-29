@@ -8,9 +8,9 @@ import Paragraph from '../../components/paragraph';
 import { Grid, PageSection, Stack } from '../../components/layout';
 var features = [
     { icon: 'MessagesSquare', title: 'Channels', line: 'Talk with your team in one place.' },
-    { icon: 'ListChecks', title: 'Task threads', line: 'Every task has its own thread.' },
+    { icon: 'ListChecks', title: 'Task threads', line: 'One thread for each task.' },
     { icon: 'BookOpen', title: 'Shared knowledge', line: 'Notes and decisions the whole team can search.' },
-    { icon: 'Bot', title: 'An agent that reads it', line: 'It answers from what the team decided.' },
+    { icon: 'Bot', title: 'Agent answers', line: 'Ask a question and see where the answer came from.' },
     { icon: 'Paperclip', title: 'Files', line: 'Keep a file next to the talk about it.' },
     { icon: 'Search', title: 'Search', line: 'Find any message, task or file from one box.' },
 ];
