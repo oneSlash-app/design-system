@@ -193,6 +193,12 @@
       "compose": "`Text` with `MaterialTheme.typography.bodyLarge`"
     },
     {
+      "ods": "pagination",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A list loads more as it scrolls: a `List` with `.onAppear` on the last row on Apple, Paging with a `LazyColumn` on Android. No page buttons in an app."
+    },
+    {
       "ods": "popover",
       "swiftui": "`.popover`",
       "compose": "`DropdownMenu`",
@@ -282,6 +288,12 @@
       "note": "While a change saves, disable the control or show a `ProgressView` / `CircularProgressIndicator` beside it and put the value back if it fails."
     },
     {
+      "ods": "statTile",
+      "swiftui": "A `VStack` of `Text`s with `.accessibilityElement(children: .combine)`",
+      "compose": "A `Column` with `Modifier.semantics(mergeDescendants = true)`",
+      "note": "Not colored by good or bad. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`."
+    },
+    {
       "ods": "tab",
       "swiftui": "`TabView` or segmented `Picker`",
       "compose": "`PrimaryTabRow`",
@@ -297,7 +309,7 @@
       "ods": "tableContainer",
       "swiftui": "`Table`",
       "compose": "`LazyColumn` of `Row`s",
-      "note": "Material 3 has no table. A compact-width iPhone `Table` shows only its first column."
+      "note": "Material 3 has no table. A compact-width iPhone `Table` shows only its first column. Name it with `.accessibilityLabel`; a sorted column uses `TableColumn(…, sortUsing:)` / `semantics { stateDescription }`."
     },
     {
       "ods": "tableHeader",

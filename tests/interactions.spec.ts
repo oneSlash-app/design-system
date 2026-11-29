@@ -1866,3 +1866,117 @@ test.describe('Skeleton and Progress motion', () => {
     await expect(page.getByRole('meter')).toHaveCount(0);
   });
 });
+
+test.describe('StatTile, Pagination and named tables', () => {
+  const noSideways = (page: Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+  test('four tiles at their widest numbers sit two across at 375px and do not overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-stattile--row-phone&viewMode=story');
+    const tiles = page.locator('dl');
+    await expect(tiles).toHaveCount(4);
+    expect(await noSideways(page)).toBe(true);
+    const boxes = await tiles.evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, scroll: el.scrollWidth, client: el.clientWidth };
+    }));
+    for (const b of boxes) {
+      expect(b.right).toBeLessThanOrEqual(375);
+      expect(b.scroll).toBeLessThanOrEqual(b.client);
+    }
+    // Two across: the first two share a row, the third starts a new one
+    expect(boxes[1].top).toBe(boxes[0].top);
+    expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
+  });
+
+  test('a tile reads its exact number to a screen reader and is not colored', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-stattile--states&viewMode=story');
+    const huge = page.locator('#stattile-states-huge');
+    await expect(huge).toContainText('1,234,567');
+    await expect(huge.locator('[aria-hidden="true"]').first()).toHaveText('1.2M');
+    await expect(page.locator('#stattile-states-loading')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#stattile-states-nodata')).toContainText('No data yet');
+    await expect(page.locator('#stattile-states-new')).toContainText('New this week');
+  });
+
+  test('a data table at 375px scrolls inside its named region, by keyboard, with one sorted column', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-table--scrolls&viewMode=story');
+    const region = page.getByRole('region', { name: 'Team members' });
+    await expect(region).toBeVisible();
+    expect(await noSideways(page)).toBe(true);
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    // Tab reaches the region, and the arrow keys scroll it
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    expect(await region.evaluate((el) => el.scrollLeft)).toBe(0);
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await noSideways(page)).toBe(true);
+    // The table has the same name; exactly one header carries aria-sort; the sort Button is named by its label alone
+    await expect(page.getByRole('table', { name: 'Team members' })).toHaveCount(1);
+    await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
+    const header = page.getByRole('columnheader', { name: 'Name' });
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    const sortButton = page.getByRole('button', { name: 'Name', exact: true });
+    await expect(sortButton).toHaveCount(1);
+    await sortButton.click();
+    await expect(header).toHaveAttribute('aria-sort', 'descending');
+    await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
+  });
+
+  const paginationProbe = async (page: Page, args: string) => {
+    await page.goto(`/iframe.html?id=components-pagination--probe&viewMode=story&args=${args}`);
+    await page.getByRole('navigation', { name: 'Pages' }).waitFor();
+  };
+
+  test('Pagination with 500 pages says Page 1 of 500 in a polite live region, and one page renders nothing', async ({ page }) => {
+    await paginationProbe(page, 'page:1;pageCount:500');
+    await expect(page.getByText('Page 1 of 500')).toHaveAttribute('aria-live', 'polite');
+    await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    await page.goto('/iframe.html?id=components-pagination--probe&viewMode=story&args=page:1;pageCount:1');
+    await expect(page.getByRole('button', { name: 'Before' })).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+  });
+
+  test('reaching the last page with Next moves focus to Previous, and the first with Previous moves it to Next', async ({ page }) => {
+    await paginationProbe(page, 'page:2;pageCount:3');
+    const next = page.getByRole('button', { name: 'Next page' });
+    const previous = page.getByRole('button', { name: 'Previous page' });
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 3 of 3')).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(previous).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 2 of 3')).toBeVisible();
+    await expect(previous).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 1 of 3')).toBeVisible();
+    await expect(previous).toBeDisabled();
+    await expect(next).toBeFocused();
+  });
+
+  test('a filter that leaves 3 pages while on page 7 asks for page 3', async ({ page }) => {
+    await paginationProbe(page, 'page:7;pageCount:3');
+    await expect(page.getByTestId('calls')).toHaveText('3');
+    await expect(page.getByText('Page 3 of 3')).toBeVisible();
+  });
+
+  test('a page change scrolls the target into view, instantly under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Next page' }).click();
+    // 'instant' ignores any smooth scrolling: the heading is at the top at once
+    await expect.poll(() => page.locator('#pagination-probe-table').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(5);
+  });
+
+  test('the compact Pagination is tiny named arrows and 2 of 5', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-pagination--compact&viewMode=story');
+    await expect(page.getByRole('navigation', { name: 'Invoice pages' })).toBeVisible();
+    await expect(page.getByText('2 of 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page.getByText('3 of 5')).toBeVisible();
+  });
+});

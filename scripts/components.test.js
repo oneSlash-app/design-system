@@ -2527,3 +2527,148 @@ test('formatBytes at its edges', () => {
   assert.equal(fmt.formatBytes(-1536), '-1.5 KB');
   assert.equal(fmt.formatBytes(-512), '-512 B');
 });
+
+// Batch 6: StatTile, Pagination, named and sortable tables
+const StatTile = load('statTile');
+const Pagination = load('pagination');
+const TableContainer = load('tableContainer');
+const TableHeaderCell = load('tableHeaderCell');
+
+test('TableContainer and TableHeaderCell render byte-identical output by default', () => {
+  assert.equal(
+    html(h(TableContainer, null, 'x')),
+    '<div role="table" class="w-full overflow-x-auto bg-background-default">x</div>',
+  );
+  assert.equal(
+    html(h(TableHeaderCell, null, 'x')),
+    '<div role="columnheader" class="flex-1 p-2 text-body2 text-fg-secondary text-left">x</div>',
+  );
+  assert.equal(
+    html(h(TableHeaderCell, { width: '200px', align: 'right' }, 'x')),
+    '<div role="columnheader" class=" p-2 text-body2 text-fg-secondary text-right" style="width:200px;min-width:200px">x</div>',
+  );
+  // minWidth alone, without a name, changes nothing
+  assert.equal(html(h(TableContainer, { minWidth: '640px' }, 'x')), html(h(TableContainer, null, 'x')));
+});
+
+test('a named TableContainer is a focusable region around the same named table, with the min width', () => {
+  const out = html(h(TableContainer, { 'aria-label': 'Team members', minWidth: '640px' }, 'x'));
+  assert.match(out, /^<div role="region" aria-label="Team members" tabindex="0" class="[^"]*overflow-x-auto[^"]*focus-visible:outline/);
+  assert.match(out, /<div role="table" aria-label="Team members" class="w-full bg-background-default" style="min-width:640px">x<\/div><\/div>$/);
+  assert.doesNotMatch(html(h(TableContainer, { 'aria-label': 'T' }, 'x')), /style=/);
+});
+
+test('TableHeaderCell sort renders aria-sort on the columnheader, and nothing without it', () => {
+  for (const sort of ['ascending', 'descending', 'none']) {
+    assert.match(html(h(TableHeaderCell, { sort }, 'x')), new RegExp(`^<div role="columnheader" aria-sort="${sort}"`));
+  }
+  assert.doesNotMatch(html(h(TableHeaderCell, null, 'x')), /aria-sort/);
+});
+
+test('StatTile loading shows a skeleton and busy, never 0', () => {
+  const out = html(h(StatTile, { label: 'Responses', value: null, loading: true, previous: 5 }));
+  assert.match(out, /aria-busy="true"/);
+  assert.match(out, /animate-pulse/);
+  assert.match(out, /Loading Responses/);
+  // Only the words: no 0, no percent, no change line
+  assert.equal(out.replace(/<[^>]+>/g, '|').split('|').filter(Boolean).join(' / '), 'Responses / Loading Responses');
+});
+
+test('StatTile with value null says No data yet in secondary text, and has no change line', () => {
+  const out = html(h(StatTile, { label: 'Revenue', value: null, format: 'money', previous: 10 }));
+  assert.match(out, /<span class="text-body1 text-fg-secondary">No data yet<\/span>/);
+  assert.equal((out.match(/<dd/g) || []).length, 1);
+});
+
+test('StatTile: previous 0 is New this week, never a percent; no previous has no change line', () => {
+  const fresh = html(h(StatTile, { label: 'Signups', value: 40, previous: 0 }));
+  assert.match(fresh, /New this week/);
+  assert.doesNotMatch(fresh, /%|svg/);
+  const none = html(h(StatTile, { label: 'Signups', value: 40 }));
+  assert.equal((none.match(/<dd/g) || []).length, 1);
+  assert.doesNotMatch(none, /week/);
+  assert.match(html(h(StatTile, { label: 'Signups', value: 40, previous: 0, period: 'day' })), /New today/);
+});
+
+test('StatTile change line has a hidden arrow, words, and no color', () => {
+  const up = html(h(StatTile, { label: 'Responses', value: 112, previous: 100 }));
+  assert.match(up, /<svg[^>]*lucide-arrow-up[^>]*aria-hidden="true"/);
+  assert.match(up, /Up 12% from last week/);
+  const down = html(h(StatTile, { label: 'Responses', value: 90, previous: 100 }));
+  assert.match(down, /lucide-arrow-down/);
+  assert.match(down, /Down 10% from last week/);
+  for (const out of [up, down]) assert.doesNotMatch(out, /text-(success|error|warning)/);
+});
+
+test('StatTile shows the short form from 10,000 up with the exact number in hidden text', () => {
+  const big = html(h(StatTile, { label: 'Responses', value: 1234567 }));
+  assert.match(big, /<span aria-hidden="true">1\.2M<\/span><span class="sr-only">1,234,567<\/span>/);
+  assert.match(html(h(StatTile, { label: 'Responses', value: 12400 })), /aria-hidden="true">12\.4K</);
+  assert.match(html(h(StatTile, { label: 'Events', value: 1e10 })), /aria-hidden="true">10B</);
+  // Below 10,000 it is exact and has no hidden copy
+  const small = html(h(StatTile, { label: 'Seats', value: 9999 }));
+  assert.match(small, />9,999</);
+  assert.doesNotMatch(small, /sr-only/);
+  const money = html(h(StatTile, { label: 'Revenue', value: 9999999, format: 'money' }));
+  assert.match(money, /aria-hidden="true">\$10M<\/span><span class="sr-only">\$9,999,999\.00</);
+  assert.match(html(h(StatTile, { label: 'Cost', value: 0.004, format: 'money' })), /&lt; \$0\.01/);
+  assert.match(html(h(StatTile, { label: 'Storage', value: 1.5 * 1024, format: 'bytes' })), /1\.5 KB/);
+  assert.match(html(h(StatTile, { label: 'Rate', value: 0.124, format: 'percent' })), />12%</);
+  assert.match(html(h(StatTile, { label: 'Time', value: 1200, format: 'duration' })), /1\.2 s/);
+});
+
+test('StatTile is a dl: label, number, change, caption; large is one step bigger', () => {
+  const out = html(h(StatTile, { id: 't', label: 'Seats', value: 7, previous: 7, caption: '7 of 8 seats used', unit: 'seats' }));
+  assert.match(out, /^<dl id="t" class="[^"]*"><dt class="text-caption text-fg-secondary">Seats<\/dt><dd/);
+  assert.equal((out.match(/<dd/g) || []).length, 3);
+  assert.match(out, /No change from last week/);
+  assert.match(out, /7 of 8 seats used<\/dd><\/dl>$/);
+  assert.match(out, /font-mono tabular-nums/);
+  assert.match(html(h(StatTile, { label: 'a', value: 1, size: 'large' })), /text-h4 md:text-h3/);
+  assert.match(html(h(StatTile, { label: 'a', value: 1 })), /text-h5 md:text-h4/);
+});
+
+test('Pagination renders nothing at one page or none', async () => {
+  assert.equal(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 1 })), '');
+  assert.equal(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 0 })), '');
+});
+
+test('Pagination default: a nav named Pages, Previous, polite page text, Next', async () => {
+  const out = await htmlWhenReady(h(Pagination, { page: 3, pageCount: 12, onPageChange() {} }));
+  assert.match(out, /^<nav aria-label="Pages"/);
+  assert.match(out, /aria-label="Previous page"/);
+  assert.match(out, /aria-label="Next page"/);
+  assert.match(out, /<span aria-live="polite" aria-atomic="true"[^>]*>Page 3 of 12<\/span>/);
+  assert.doesNotMatch(out, /disabled/);
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 500 })), />Page 1 of 500</);
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 3, 'aria-label': 'Invoice pages' })), /aria-label="Invoice pages"/);
+});
+
+test('Pagination disables Previous on the first page and Next on the last', async () => {
+  const buttons = (out) => out.match(/<button[^>]*>/g);
+  const first = buttons(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 3 })));
+  assert.match(first[0], /disabled=""/);
+  assert.doesNotMatch(first[1], /disabled/);
+  const last = buttons(await htmlWhenReady(h(Pagination, { page: 3, pageCount: 3 })));
+  assert.doesNotMatch(last[0], /disabled/);
+  assert.match(last[1], /disabled=""/);
+});
+
+test('Pagination compact is two small icon buttons and "2 of 5"', async () => {
+  const out = await htmlWhenReady(h(Pagination, { page: 2, pageCount: 5, variant: 'compact' }));
+  assert.match(out, />2 of 5</);
+  assert.match(out, /aria-label="Previous page"/);
+  assert.doesNotMatch(out, /Page 2 of 5|>Previous<|>Next</);
+});
+
+test('Pagination with getHref makes links with rel prev and next', async () => {
+  const links = (out) => out.match(/<a [^>]*>/g);
+  const out = links(await htmlWhenReady(h(Pagination, { page: 3, pageCount: 12, getHref: (p) => `/log?page=${p}` })));
+  assert.match(out[0], /href="\/log\?page=2"/);
+  assert.match(out[0], /rel="prev"/);
+  assert.match(out[1], /href="\/log\?page=4"/);
+  assert.match(out[1], /rel="next"/);
+  const compact = links(await htmlWhenReady(h(Pagination, { page: 3, pageCount: 12, variant: 'compact', getHref: (p) => `/log?page=${p}` })));
+  assert.match(compact[0], /rel="prev"/);
+  assert.match(compact[1], /rel="next"/);
+});
