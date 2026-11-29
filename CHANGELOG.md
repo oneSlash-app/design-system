@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.23.1] - 2026-11-29
+
+### Fixed
+
+- `Popover` with `returnFocus` gives focus back to its button when the caller clears `anchorEl` as it closes (`open={anchor !== null}`). Before, focus fell to the page.
+
 ## [2.23.0] - 2026-11-29
 
 Design cases, batch 8: seven new parts and the cases they make possible. Web only.

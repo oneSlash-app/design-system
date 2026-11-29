@@ -4301,6 +4301,17 @@ test.describe('Batch 8 new cases', () => {
     await expect(list).toHaveCount(0);
   });
 
+  test('the people row: Escape returns focus to the stack even when focus was on the page', async ({ page }) => {
+    await page.goto(story('people-row-stack'));
+    const stack = page.getByRole('button', { name: 'Show the 6 people in this thread' });
+    await stack.click();
+    await expect(page.locator('#people-row-people li')).toHaveCount(6);
+    await stack.evaluate((el) => (el as HTMLElement).blur());
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#people-row-people li')).toHaveCount(0);
+    await expect(stack).toBeFocused();
+  });
+
   test('the people row with names: decorative faces and the names in text', async ({ page }) => {
     await page.goto(story('people-row-names'));
     await expect(page.getByText('Dana Lee, Ben Carter and Omar Reyes')).toBeVisible();
@@ -4529,5 +4540,37 @@ test.describe('Batch 8 updated cases', () => {
     const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
     await expect(trail.getByRole('link')).toHaveText(['Docs', 'Components']);
     await expect(trail.locator('[aria-current="page"]')).toHaveText('Tag');
+  });
+});
+
+test.describe('Popover returnFocus when the caller clears the anchor', () => {
+  const open = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-popover--clear-anchor-probe&viewMode=story');
+    const button = page.getByRole('button', { name: 'Open probe' });
+    await button.click();
+    const inside = page.getByRole('textbox', { name: 'Inside' });
+    await inside.focus();
+    return { button, inside };
+  };
+
+  test('Escape from inside returns focus to the button', async ({ page }) => {
+    const { button, inside } = await open(page);
+    await inside.press('Escape');
+    await expect(inside).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+
+  test('a click on nothing returns focus to the button', async ({ page }) => {
+    const { button, inside } = await open(page);
+    await page.mouse.click(600, 500);
+    await expect(inside).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+
+  test('Tab out returns focus to the button', async ({ page }) => {
+    const { button, inside } = await open(page);
+    await inside.press('Tab');
+    await expect(inside).toHaveCount(0);
+    await expect(button).toBeFocused();
   });
 });

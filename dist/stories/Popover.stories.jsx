@@ -45,3 +45,20 @@ var PopoverWithMenuWrapper = function () {
 export var WithMenu = {
     render: function () { return <PopoverWithMenuWrapper />; },
 };
+// The caller clears the anchor as it closes: `open` and `anchorEl` change in the same render
+var ClearAnchorProbeBox = function () {
+    var _a = useState(null), anchor = _a[0], setAnchor = _a[1];
+    return (<div style={{ padding: "100px" }}>
+      <button type="button" onClick={function (event) { return setAnchor(anchor ? null : event.currentTarget); }}>
+        Open probe
+      </button>
+      <Popover open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} returnFocus>
+        <input aria-label="Inside"/>
+      </Popover>
+    </div>);
+};
+export var ClearAnchorProbe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <ClearAnchorProbeBox />; },
+};
