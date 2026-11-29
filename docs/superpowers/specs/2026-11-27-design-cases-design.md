@@ -111,7 +111,8 @@ and `native/parts.js`:
 | `do`, `dont` | Short lines. Required for a rule, optional for a design case |
 | `options` | For a design case: two to four, each with `id`, `title`, `useWhen`, `example` (a file name), and optional `do` and `dont` |
 | `native` | Optional. One line naming the system control or pattern on Apple and Android |
-| `seenIn` | Where the case was seen: product and file path. The package is public on npm and most product repos are private, so the build publishes the product names only; the paths stay in the source |
+| `notBuiltYet` | Optional. Where the products do not follow the case yet. Kept in the repo for tracking and never published |
+| `seenIn` | Where the case was seen: product and file path. Kept in the repo for tracking and never published (decided 2026-11-28). The build also fails when any published field or example names a product (Scindo, Commentify, jinhwankim.com, oneSlash homepage, ODS docs) |
 
 The components a case uses are not typed by hand. The build reads them from
 the example's imports.

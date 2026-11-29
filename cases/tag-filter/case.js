@@ -1,0 +1,41 @@
+module.exports = {
+  id: 'tag-filter',
+  title: 'Tag filter',
+  kind: 'design',
+  level: 'organism',
+  area: 'menu',
+  situation: 'A person filters a list by a tag, and adds, renames and deletes the tags themselves.',
+  options: [
+    {
+      id: 'tags',
+      title: 'Row of toggle Tags',
+      useWhen: 'The tags are made by the person, so the set is not fixed or short.',
+      example: 'tags.tsx',
+    },
+  ],
+  do: [
+    "Use a row of `Tag` with `variant=\"contained\"` and `size=\"medium\"` in a `Cluster`. Put 'All' first, then each tag. The row wraps.",
+    'Mark the chosen one with `state="selected"`. A clickable `Tag` is a toggle and reports `aria-pressed`.',
+    "Choose Tags over a `SegmentedControl`. A `SegmentedControl` is for a fixed set of two to four, as in the case 'Range switch'. It cannot grow, wrap or hold a field.",
+    "Show one More `IconButton` after the selected tag: `ariaLabel=\"More actions for tag Design\"`. The row gets one extra stop, not one for each tag.",
+    "Open a navigable menu from it: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Tag actions\">` with 'Rename', then a danger 'Delete'.",
+    "Rename in place, as the case 'Rename' says. The row becomes a field with `aria-label=\"Rename tag Design\"`. Enter and a click away save, and Escape cancels.",
+    "Add a tag with an 'Add Tag' Button that turns the row into the same field, with `aria-label=\"New tag name\"`. The new tag is chosen once it is added.",
+    "Show a name that is taken under the field with `error` and `errorText`, and keep what the person typed.",
+    "Confirm Delete in a small Modal, as the case 'Delete confirm' says: 'Cancel' first, then a danger 'Delete'.",
+    "Say where the items go: 'Its 3 items stay in All, with no tag.' Name the tag in a toast when it is gone.",
+    "Put focus on the More button after Rename or Cancel, and on 'Add Tag' after a delete, since the tag and its More button are gone.",
+  ],
+  dont: [
+    'Do not use a `SegmentedControl` for tags that people add and delete.',
+    "Do not delete the items with their tag.",
+    "Do not say 'Are you sure?' in the confirm. Say what is deleted and where the items go.",
+    "Do not add a 'Delete' that has no confirm. A tag may be on many items.",
+    'Do not leave the row on a tag that was just deleted. It goes back to All.',
+  ],
+  native: 'On Apple use a horizontal `ScrollView` of toggle `Button`s, with a `.contextMenu` on each tag: Rename, then Delete in the `.destructive` role, which asks in a `confirmationDialog`. On Android use `FilterChip`s in a `LazyRow`.',
+  notBuiltYet: "Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. Escape does nothing in its rename field, and the Check and X buttons beside it have no names. A new tag is called 'Untitled' with no field to name it.",
+  seenIn: [
+    { product: 'Commentify', path: 'src/app/(main)/saved/ScrapSection.tsx' },
+  ],
+};

@@ -30,6 +30,10 @@ interface TextareaProps {
   maxLength?: number;
   /** Passed to the `<textarea>`. Left to the browser's default when not set. */
   spellCheck?: boolean;
+  /** Id of the element that describes the field, e.g. a `FormField`'s help or error text. Read after the field's own error text. */
+  'aria-describedby'?: string;
+  /** Marks the field invalid and draws the error border without the built-in error text, for a `FormField` that shows its own */
+  'aria-invalid'?: boolean;
 }
 
 export default function Textarea({
@@ -55,6 +59,8 @@ export default function Textarea({
   tabIndex,
   maxLength,
   spellCheck,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid = false,
 }: TextareaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -93,7 +99,7 @@ export default function Textarea({
 
   // Border: error > focus (1px offset outline, the same weight as the border) > hover > default
   const getBorderColor = () => {
-    if (error) {
+    if (error || ariaInvalid) {
       return 'border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main';
     }
     if (disabled) {
@@ -142,8 +148,8 @@ export default function Textarea({
           tabIndex={tabIndex}
           maxLength={maxLength}
           spellCheck={spellCheck}
-          aria-invalid={error || undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-invalid={error || ariaInvalid || undefined}
+          aria-describedby={[error ? errorId : undefined, ariaDescribedBy].filter(Boolean).join(' ') || undefined}
         />
       </div>
       {error && (

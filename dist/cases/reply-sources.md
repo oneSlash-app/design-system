@@ -2,8 +2,6 @@
 
 The agent answered from things it read, and the person may want to check them.
 
-**Not built yet:** Scindo cannot hide the sources again once they are all shown, and its button reads 'Show N more', in sentence case. The meta of a card that cannot be opened does not say why.
-
 ## Do
 
 - Follow the rule 'An agent shows its sources': put the sources in the reply's `footer`, directly under the reply.
@@ -243,5 +241,3 @@ export default function ReplySourcesTagOnly() {
 ## Native
 
 On Apple the cards fill as many columns as fit. A card with a link opens it in the browser, and a card with nothing to open cannot be tapped.
-
-Seen in: Scindo.

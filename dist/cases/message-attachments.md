@@ -2,8 +2,6 @@
 
 A person adds files to a message, and people open the files in a message that was sent.
 
-**Not built yet:** No product shows upload progress or a failed upload on the file itself. Scindo on the web shows a rejected file in an error Alert above the field, and its images use the file name as `alt` text.
-
 ## Do
 
 - Show each waiting file as a `FileChip` in the Composer's `above` slot, with `onRemove`.
@@ -306,5 +304,3 @@ export default function MessageAttachmentsInMessage() {
 ## Native
 
 On Apple the attach button opens a menu with Photo Library and Files on iPhone, and opens Files on a Mac. Waiting files show as chips with a remove button. Sent images open full screen.
-
-Seen in: Scindo.

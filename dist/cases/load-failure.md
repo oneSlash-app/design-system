@@ -2,8 +2,6 @@
 
 A list or a section could not load.
 
-**Not built yet:** Scindo on the web shows its empty list, with no Try Again, when its API keys or its members fail to load. Commentify puts its 'Try again' Button under `EmptyBox`, not in its `action`.
-
 ## Do
 
 - Say what could not load: 'Could not load projects'.
@@ -151,5 +149,3 @@ export default function LoadFailureInline() {
 ## Native
 
 On Apple use `ContentUnavailableView`, with a 'Try Again' Button in its `actions`.
-
-Seen in: Commentify, Scindo.

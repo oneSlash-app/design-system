@@ -2,8 +2,6 @@
 
 A person types @ in the message box to name someone, or the agent.
 
-**Not built yet:** Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which name is highlighted. It shows no 'Agent' tag on the agent's row.
-
 ## Do
 
 - Open the list when the person types @ at the start of the text or after a space. A bare @ opens it, and each letter after it narrows it.
@@ -248,5 +246,3 @@ export default function MentionListInComposer() {
 ## Native
 
 On Apple the list shows above the field, the agent with a sparkles icon and people with a person icon. A name is picked with a click or a tap.
-
-Seen in: Scindo.

@@ -2,8 +2,6 @@
 
 A person cannot remember their password and asks for a link to set a new one.
 
-**Not built yet:** Commentify and Scindo on the web replace the form with a spinner while sending the link. Both then say 'We sent a password reset link to' the address, even when it has no account.
-
 ## Do
 
 - Name the page 'Reset password' in a `Heading` with `level={1}`, and say in one line what happens next.
@@ -324,5 +322,3 @@ export default function ForgotPasswordOwnPage() {
 ## Native
 
 On Apple, put 'Forgot Password?' under the 'Log In' Button and open the web reset form from it.
-
-Seen in: Commentify, Scindo.

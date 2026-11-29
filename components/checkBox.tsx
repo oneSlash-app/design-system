@@ -8,6 +8,10 @@ interface CheckboxProps {
   checked?: boolean;
   onChange?: (checked: boolean) => void;
   disabled?: boolean;
+  /** On the `<input>`, so a `FormField` label can point at it */
+  id?: string;
+  /** Id of the element that describes the checkbox, e.g. help or error text */
+  'aria-describedby'?: string;
 }
 
 export default function Checkbox({
@@ -15,7 +19,9 @@ export default function Checkbox({
   secondLabel,
   checked = false,
   onChange,
-  disabled = false
+  disabled = false,
+  id,
+  'aria-describedby': ariaDescribedBy,
 }: CheckboxProps) {
   const [isChecked, setIsChecked] = useState(checked);
 
@@ -35,6 +41,8 @@ export default function Checkbox({
       {/* Native input keeps keyboard focus, Space to toggle and screen-reader semantics */}
       <input
         type="checkbox"
+        id={id}
+        aria-describedby={ariaDescribedBy}
         className="peer sr-only"
         checked={isChecked}
         disabled={disabled}

@@ -26,12 +26,14 @@ const design = {
 };
 const cases = [rule, design];
 
-test('cases.json keeps product names and drops paths', () => {
-  const out = emitCasesJson(cases);
-  assert.doesNotMatch(out, /SECRET\/PATH/);
+test('cases.json has no seenIn, no notBuiltYet and no product name or path', () => {
+  const out = emitCasesJson(cases.map((c) => ({ ...c, notBuiltYet: 'Scindo does not do this yet.' })));
+  assert.doesNotMatch(out, /SECRET\/PATH|Scindo|Commentify|seenIn|notBuiltYet/);
   const data = JSON.parse(out);
-  assert.deepEqual(data.cases[0].seenIn, ['Scindo']);
-  assert.deepEqual(data.cases[1].seenIn, ['Commentify', 'Scindo']);
+  for (const c of data.cases) {
+    assert.equal('seenIn' in c, false);
+    assert.equal('notBuiltYet' in c, false);
+  }
   assert.equal(data.cases[1].options[1].source, design.options[1].source);
   assert.deepEqual(data.cases[1].options[1].uses, ['Button', 'TextField']);
   assert.ok(out.endsWith('}\n'));
@@ -40,7 +42,7 @@ test('cases.json keeps product names and drops paths', () => {
 test('a case file and the DESIGN.md section never contain a seenIn path', () => {
   for (const c of cases) assert.doesNotMatch(emitCaseMd(c), /SECRET\/PATH/);
   assert.doesNotMatch(emitCasesSection(cases), /SECRET\/PATH/);
-  assert.match(emitCaseMd(design), /Seen in: Commentify, Scindo\./);
+  assert.doesNotMatch(emitCaseMd(design), /Seen in|Scindo|Commentify/);
 });
 
 test('a rule in the DESIGN.md section is its answer and file; a design case is one table row', () => {
@@ -105,7 +107,6 @@ test('a two-option design case file is unchanged (login-page snapshot)', () => {
     'Uses: `Button`, `TextField`',
     '```tsx\nexport default function B() { return null; }\n```',
     '## Native\n\nSystem sign in sheet',
-    'Seen in: Commentify, Scindo.',
   ].join('\n\n') + '\n');
 });
 
@@ -209,25 +210,21 @@ test('a build into a temp dir removes stale case files and keeps current ones', 
   execFileSync('node', [...args, '--check']);
 });
 
-test('notBuiltYet prints right after the Answer in a rule file and the DESIGN.md block; why, do and don\'t stay in the file', () => {
-  const r = { ...rule, notBuiltYet: 'No product asks yet.' };
-  const md = emitCaseMd(r);
-  assert.match(md, /## Answer\n\nAsk first\.\n\n\*\*Not built yet:\*\* No product asks yet\.\n\n## Why/);
+test('notBuiltYet and seenIn never reach a rule file, a design file or the DESIGN.md Cases index', () => {
+  const r = { ...rule, notBuiltYet: 'Scindo has no confirm yet.' };
+  const d = { ...design, notBuiltYet: 'Nobody ships it.' };
+  for (const out of [emitCaseMd(r), emitCaseMd(d), emitCasesSection([r, d])]) {
+    assert.doesNotMatch(out, /Not built yet|Seen in|Scindo|Commentify|has no confirm yet|Nobody ships it/i);
+  }
   const section = emitCasesSection([r]);
-  assert.match(section, /Answer: Ask first\.\n\n\*\*Not built yet:\*\* No product asks yet\.\n\nFile: cases\/confirm-delete\.md$/);
-  assert.doesNotMatch(section, /Why:|It is permanent|Name the item|Use a generic title/);
-  assert.doesNotMatch(emitCaseMd(rule), /Not built yet/);
-  assert.doesNotMatch(emitCasesSection([rule]), /Not built yet/);
+  assert.match(section, /Answer: Ask first\.\n\nFile: cases\/confirm-delete\.md$/);
+  assert.match(emitCaseMd(r), /## Answer\n\nAsk first\.\n\n## Why/);
+  assert.match(emitCaseMd(d), /Second line\.\n\n## Option: Provider first/);
 });
 
-test('notBuiltYet prints right after the situation in a design case file', () => {
-  const md = emitCaseMd({ ...design, notBuiltYet: 'Nobody ships it.' });
-  assert.match(md, /Second line\.\n\n\*\*Not built yet:\*\* Nobody ships it\.\n\n## Option: Provider first/);
-});
-
-test('cases.json keeps notBuiltYet as a field', () => {
-  const data = JSON.parse(emitCasesJson([{ ...rule, notBuiltYet: 'No product asks yet.' }]));
-  assert.equal(data.cases[0].notBuiltYet, 'No product asks yet.');
+test('the generated stories file carries nothing from notBuiltYet or seenIn', () => {
+  const out = emitCaseStories([{ ...design, notBuiltYet: 'Nobody ships it.' }]);
+  assert.doesNotMatch(out, /Nobody ships it|Scindo|Commentify|seenIn|notBuiltYet/);
 });
 
 const importing = {
@@ -256,11 +253,46 @@ test('cases.json emits only the allowed fields and no example file name', () => 
   assert.equal(data.cases[0].options[0].extra, undefined);
   assert.equal(data.cases[0].options[0].example, undefined);
   assert.deepEqual(Object.keys(data.cases[0].options[0]).sort(), ['do', 'id', 'source', 'title', 'useWhen', 'uses']);
-  assert.deepEqual(Object.keys(data.cases[0]).sort(), ['area', 'id', 'kind', 'level', 'native', 'options', 'seenIn', 'situation', 'title']);
+  assert.deepEqual(Object.keys(data.cases[0]).sort(), ['area', 'id', 'kind', 'level', 'native', 'options', 'situation', 'title']);
 });
 
 test('the stories file says it is generated from cases/', () => {
   const src = emitCaseStories(cases);
   assert.match(src, /^\/\/ Generated from cases\/ by npm run build\. Do not edit\./);
   assert.doesNotMatch(src, /designTokens/);
+});
+
+// Every import in a published example must resolve through the package's exports map to a file that exists.
+test('every import in every published example resolves through package exports', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..', '..');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const { cases } = JSON.parse(fs.readFileSync(path.join(root, 'dist', 'cases.json'), 'utf8'));
+  const resolve = (spec) => {
+    const sub = `.${spec.slice(pkg.name.length)}`;
+    let target = pkg.exports[sub];
+    if (!target) {
+      for (const [key, value] of Object.entries(pkg.exports)) {
+        const star = key.indexOf('*');
+        if (star === -1 || !sub.startsWith(key.slice(0, star))) continue;
+        target = { default: (value.default || value).replace('*', sub.slice(star)) };
+        break;
+      }
+    }
+    const file = target && (typeof target === 'string' ? target : target.default);
+    return file ? path.join(root, file) : null;
+  };
+  const bad = [];
+  for (const c of cases) {
+    for (const o of c.options || []) {
+      for (const m of (o.source || '').matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+        const spec = m[1];
+        if (spec === 'react' || spec === 'lucide-react') continue;
+        const file = spec.startsWith(pkg.name) ? resolve(spec) : null;
+        if (!file || !fs.existsSync(file)) bad.push(`${c.id}/${o.id}: ${spec}`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
 });

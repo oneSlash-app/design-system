@@ -6,8 +6,6 @@ The product will not let the agent answer a request, for example because the wor
 
 The refusal says in one plain sentence which limit was reached, and either who can change it or when to try again. A person who can lift the limit gets the one button that does it, such as Upgrade or Change Budget Cap. When an admin can lift the limit, everyone else is told to ask a workspace admin. A limit that passes with time says when to try again instead.
 
-**Not built yet:** Scindo on the web does not follow this yet: it shows the Upgrade button to everyone. Scindo's Apple app shows it only to admins.
-
 ## Why
 
 A person who is refused needs to know why and what to do next, or they will just send the request again.
@@ -27,5 +25,3 @@ A person who is refused needs to know why and what to do next, or they will just
 ## Native
 
 On Apple the refusal is a row above the composer, with an Upgrade or Change Budget Cap button for admins and never a link to a web page.
-
-Seen in: Scindo.

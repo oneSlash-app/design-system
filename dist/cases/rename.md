@@ -2,8 +2,6 @@
 
 A person renames something, such as a project or a channel.
 
-**Not built yet:** Commentify's two renames disagree on what leaving the field does: a project name cancels, a tag name saves. Scindo on the web labels its rename Modals' action 'Save', shows 'Saving...' while it runs, and writes a taken name as a red caption by hand.
-
 ## Do
 
 - Title the Modal 'Rename' and the thing, such as 'Rename Project', and give its action the same verb: 'Rename'.
@@ -201,5 +199,3 @@ export default function RenameInline() {
 ## Native
 
 On Apple rename in place in a list with a `TextField` and `.onSubmit`. Use an `.alert` with a `TextField` when the name is not on screen.
-
-Seen in: Commentify, Scindo.

@@ -2,8 +2,6 @@
 
 A person creates something new, such as a project or a task, and it needs a name before it exists.
 
-**Not built yet:** Scindo on the web replaces the fields with a spinner while it creates a workspace or a task, and makes Cancel a secondary Button. Scindo's Apple app labels the Button 'Creating...' while it runs.
-
 ## Do
 
 - Title the Modal 'Create' and the thing, such as 'Create Project', and give its action the same verb: 'Create'.
@@ -240,5 +238,3 @@ export default function CreateModalWithSettings() {
 ## Native
 
 On Apple use a sheet with a `Form`. Put 'Cancel' in the `.cancellationAction` placement and 'Create' in `.confirmationAction`, and create on `.onSubmit` from the name field.
-
-Seen in: Scindo.

@@ -2,8 +2,6 @@
 
 A person opens an invite link to join a workspace.
 
-**Not built yet:** Scindo on the web labels its Buttons 'Log in' and 'Create account' in sentence case, and shows 'Please wait' under its spinner. Its wrong-account Button reads 'Sign out and switch accounts'.
-
 ## Do
 
 - Name the workspace in a `Heading` with `level={1}`: "You're invited to Acme Design".
@@ -156,6 +154,4 @@ export default function AcceptInviteSignedIn() {
 
 ## Native
 
-On Apple, Scindo joins from a sheet with the invite link or code in a field. 'Cancel' and 'Join' sit in the toolbar. While it checks the invite, a small `ProgressView` sits beside a line naming the step.
-
-Seen in: Scindo.
+On Apple, joining works from a sheet with the invite link or code in a field. 'Cancel' and 'Join' sit in the toolbar. While it checks the invite, a small `ProgressView` sits beside a line naming the step.

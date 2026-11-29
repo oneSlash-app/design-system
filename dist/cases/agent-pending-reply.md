@@ -2,8 +2,6 @@
 
 The agent is working on a request in the thread, and its reply is not ready yet.
 
-**Not built yet:** Scindo on the web shows no 'Agent' tag on the progress row, its Stop is an icon button with a cross, and its current step is a blinking dot. Scindo's Apple app shows no progress row: while the agent works, Send turns into Stop.
-
 ## Do
 
 - Follow the rule 'An agent shows its progress': one row in the thread, where the reply will appear.
@@ -428,5 +426,3 @@ export default function AgentPendingReplyStreaming() {
   );
 }
 ```
-
-Seen in: Scindo.

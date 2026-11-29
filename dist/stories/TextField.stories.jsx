@@ -191,3 +191,16 @@ export var ReadOnly = {
         size: "medium",
     },
 };
+// A search field has no visible label, so `aria-label` names it. `role="combobox"` with `aria-expanded`,
+// `aria-controls` and `aria-activedescendant` points it at a list under it, as in a quick switcher.
+export var SearchWithName = {
+    render: function (args) { return <TextFieldWrapper {...args}/>; },
+    args: {
+        id: "search-textfield",
+        type: "search",
+        "aria-label": "Search invoices",
+        placeholder: "Search invoices",
+        value: "",
+        size: "medium",
+    },
+};

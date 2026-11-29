@@ -3,10 +3,10 @@ import React, { useId } from 'react';
 import { popTransition, stateTransition } from './sharedStyles';
 import Tag from './tag';
 export default function RadioGroup(_a) {
-    var options = _a.options, selectedValue = _a.selectedValue, onChange = _a.onChange, _b = _a.direction, direction = _b === void 0 ? 'vertical' : _b, ariaLabel = _a["aria-label"], _c = _a.variant, variant = _c === void 0 ? 'default' : _c, _d = _a.disabled, disabled = _d === void 0 ? false : _d;
+    var options = _a.options, selectedValue = _a.selectedValue, onChange = _a.onChange, _b = _a.direction, direction = _b === void 0 ? 'vertical' : _b, id = _a.id, ariaLabel = _a["aria-label"], ariaDescribedBy = _a["aria-describedby"], _c = _a.variant, variant = _c === void 0 ? 'default' : _c, _d = _a.disabled, disabled = _d === void 0 ? false : _d;
     // One shared name gives native arrow-key movement between the options
     var groupName = useId();
-    return (<div role="radiogroup" aria-label={ariaLabel} className={"flex ".concat(direction === 'horizontal' ? 'gap-4' : 'flex-col gap-2')}>
+    return (<div role="radiogroup" id={id} aria-label={ariaLabel} aria-describedby={ariaDescribedBy} className={"flex ".concat(direction === 'horizontal' ? 'gap-4' : 'flex-col gap-2')}>
       {options.map(function (option) {
             var isSelected = selectedValue === option.value;
             var isDisabled = disabled || !!option.disabled;

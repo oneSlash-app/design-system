@@ -40,7 +40,7 @@ module.exports = {
     'Do not remember the invite before the person chooses to log in or sign up, so an old link does not take over a later login.',
   ],
   notBuiltYet: "Scindo on the web labels its Buttons 'Log in' and 'Create account' in sentence case, and shows 'Please wait' under its spinner. Its wrong-account Button reads 'Sign out and switch accounts'.",
-  native: "On Apple, Scindo joins from a sheet with the invite link or code in a field. 'Cancel' and 'Join' sit in the toolbar. While it checks the invite, a small `ProgressView` sits beside a line naming the step.",
+  native: "On Apple, joining works from a sheet with the invite link or code in a field. 'Cancel' and 'Join' sit in the toolbar. While it checks the invite, a small `ProgressView` sits beside a line naming the step.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/app/(auth)/invite/[token]/page.tsx' },
     { product: 'Scindo', path: 'apps/web/src/app/onboarding/page.tsx' },

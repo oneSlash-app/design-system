@@ -70,13 +70,13 @@ import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 
 ## Design cases
 
-A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.17.0 has 56: ten rules and 46 design cases for auth pages, confirms and modals, states, chat and agent interfaces.
+A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.18.0 has 74: eleven rules and 63 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus.
 
 - `oneslash-design-system/cases.json` lists every case with its rule text, options, Do and Don't lines, and the source of each example.
 - `oneslash-design-system/cases/<id>.md` is one case as text, and `oneslash-design-system/cases/<id>/<option>.jsx` is the example itself.
 - The Cases section of [DESIGN.md](./dist/DESIGN.md) is the same list for an agent to read.
 
-The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run build` checks each example uses only ODS parts and writes the files above.
+The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run build` checks each example uses only ODS parts and writes the files above. Which products follow a case (`notBuiltYet`, `seenIn`) stays in the repo and is not published; a published field or example that names a product fails the build.
 
 ## Releasing
 

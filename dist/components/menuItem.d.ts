@@ -20,7 +20,7 @@ interface MenuItemProps {
     };
     iconRight?: string;
     rightAction?: React.ReactNode;
-    /** ARIA role; Select passes 'option'. Defaults to 'menuitem'. */
+    /** ARIA role; Select passes 'option'. Defaults to 'menuitem'. Pass 'menuitemradio' for one current choice among several: `isSelected` then sets `aria-checked`. */
     role?: string;
     id?: string;
     /** Keyboard highlight used by Select's listbox */
@@ -34,6 +34,8 @@ interface MenuItemProps {
     tabIndex?: number;
     /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
     color?: 'default' | 'danger';
+    /** Marks the current page in a side nav so a screen reader announces it. On a link it goes on the `<a>`, otherwise on the row. */
+    'aria-current'?: 'page' | boolean;
 }
-export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, }: MenuItemProps): React.JSX.Element;
+export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, 'aria-current': ariaCurrent, }: MenuItemProps): React.JSX.Element;
 export {};

@@ -2,8 +2,6 @@
 
 The agent made a document for the person, such as a plan or a report.
 
-**Not built yet:** Scindo's card shows the kind, the title and 'Open' on one line, with no icon and no length. Its reply is not short: it is cut to its first lines.
-
 ## Do
 
 - Keep the reply to one sentence on what the agent made. Then put the card in the reply's `footer`.
@@ -99,5 +97,3 @@ export default function ArtifactCardCard() {
 ## Native
 
 On Mac the card opens the document in the canvas beside the thread. On iPhone it opens the document in a read-only sheet.
-
-Seen in: Scindo.

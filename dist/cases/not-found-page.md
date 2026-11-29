@@ -2,8 +2,6 @@
 
 A person opens a link to a page that does not exist.
 
-**Not built yet:** Commentify's page not found is one line of bare text, 'Page not found.', with no way home. Scindo on the web shows '404' as its heading, then bare text and a text link home. jinhwankim.com has no heading: it puts '404:' at the start of its `EmptyBox` text and labels its Button 'Go to Home'.
-
 ## Do
 
 - Say 'Page not found' in a `Heading` with `level={1}`.
@@ -94,5 +92,3 @@ export default function NotFoundPageInShell() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo, jinhwankim.com.

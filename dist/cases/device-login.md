@@ -2,8 +2,6 @@
 
 A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app.
 
-**Not built yet:** Scindo's CLI login shows 'Login successful!' as soon as its request to the CLI gets any reply. It sends that request in a way that leaves the page unable to read the CLI's reply, so it cannot tell whether the CLI took the login. Its provider Buttons read 'GitHub' and 'Google'. Commentify's popup shows nothing while it finishes.
-
 ## Do
 
 - Say in one line what the login connects: 'This connects Acme CLI on your computer to your account.'
@@ -167,5 +165,3 @@ export default function DeviceLoginPopup() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo.

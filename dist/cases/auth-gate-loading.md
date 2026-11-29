@@ -2,8 +2,6 @@
 
 The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show.
 
-**Not built yet:** Scindo on the web shows 'Please wait' under the step while it checks an invite, and a small spinner instead of `LoadingScreen` while onboarding checks for a workspace.
-
 ## Do
 
 - Show the spinner from the first render, before anything else, as `LoadingScreen` in `Center` with `fill`.
@@ -66,5 +64,3 @@ export default function AuthGateLoadingSpinnerWithLine() {
 ## Native
 
 On Apple use `ProgressView()` centered in the window, with a label only for a named step that can take longer.
-
-Seen in: Commentify admin, Scindo.

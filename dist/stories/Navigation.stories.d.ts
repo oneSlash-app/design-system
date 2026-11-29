@@ -5,3 +5,4 @@ export default meta;
 type Story = StoryObj<typeof Navigation>;
 export declare const Default: Story;
 export declare const WithNestedItems: Story;
+export declare const Groups: Story;

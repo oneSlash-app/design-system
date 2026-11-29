@@ -1,5 +1,7 @@
 import React from 'react';
 interface AlertProps {
+    /** Lets a control point at the alert with `aria-describedby`, such as a Select whose save failed. */
+    id?: string;
     open?: boolean;
     type: 'success' | 'warning' | 'error' | 'info' | 'default';
     message: string;
@@ -10,5 +12,5 @@ interface AlertProps {
     /** Not set: the alert dismisses itself after 5 seconds unless it has a close button. `false` keeps it open; `true` dismisses it even with a close button. */
     autoDismiss?: boolean;
 }
-export default function Alert({ open, type, message, secondMessage, onClose, showCloseButton, variant, autoDismiss, }: AlertProps): React.JSX.Element | null;
+export default function Alert({ id, open, type, message, secondMessage, onClose, showCloseButton, variant, autoDismiss, }: AlertProps): React.JSX.Element | null;
 export {};

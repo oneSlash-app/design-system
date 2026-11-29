@@ -2,8 +2,6 @@
 
 A person changes the text of a message they sent.
 
-**Not built yet:** Scindo on the web saves and cancels with two icon buttons, a check and a cross, under the field. Scindo's Apple app shows 'Saving...' on its Save button while it saves.
-
 ## Do
 
 - Replace the row's body with a `Composer` that holds the text, and focus it with the caret after the text.
@@ -175,5 +173,3 @@ export default function MessageEditInPlace() {
 ## Native
 
 On Apple the text becomes a field in the row, with 'Cancel' and 'Save', and the row shows '(edited)' after.
-
-Seen in: Scindo.

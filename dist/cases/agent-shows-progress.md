@@ -26,5 +26,3 @@ A person waiting on an agent needs to know it is still working, what it is doing
 ## Native
 
 On Apple the Send button turns into Stop while the agent works, and the note reads 'Stopped.' only once the run has really ended.
-
-Seen in: Scindo.

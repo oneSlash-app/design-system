@@ -1,7 +1,7 @@
 'use client';
 import React, { forwardRef, useEffect, useRef } from 'react';
 import { nextIndex } from '../internal/menu';
-var ITEMS = '[role="menuitem"]:not([aria-disabled="true"])';
+var ITEMS = '[role="menuitem"]:not([aria-disabled="true"]), [role="menuitemradio"]:not([aria-disabled="true"])';
 var Menu = forwardRef(function (_a, ref) {
     var children = _a.children, width = _a.width, _b = _a.className, className = _b === void 0 ? '' : _b, _c = _a.navigable, navigable = _c === void 0 ? false : _c, role = _a.role, id = _a.id, ariaLabel = _a["aria-label"];
     var listRole = role !== null && role !== void 0 ? role : (navigable ? 'menu' : undefined);
@@ -17,7 +17,7 @@ var Menu = forwardRef(function (_a, ref) {
         if (e.altKey || e.ctrlKey || e.metaKey)
             return;
         var list = items();
-        var item = e.target.closest('[role="menuitem"]');
+        var item = e.target.closest('[role="menuitem"], [role="menuitemradio"]');
         var current = item ? list.indexOf(item) : -1;
         var labels = list.map(function (el) { var _a; return (_a = el.textContent) !== null && _a !== void 0 ? _a : ''; });
         var next = nextIndex({ key: e.key, current: current, count: list.length, labels: labels });

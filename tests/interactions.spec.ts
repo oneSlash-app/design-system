@@ -438,3 +438,541 @@ test.describe('Button', () => {
     await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
   });
 });
+
+// Switch/Probe: the parent sets busy, then keeps the new value or, with `fails`, puts it back and sets the error
+test.describe('Switch', () => {
+  const open = async (page: Page, fails = false) => {
+    await page.goto(`/iframe.html?id=components-switch--probe&viewMode=story${fails ? '&args=fails:!true' : ''}`);
+    const toggle = page.getByRole('switch', { name: 'Email alerts' });
+    await toggle.waitFor();
+    return toggle;
+  };
+
+  test('Space and Enter toggle it', async ({ page }) => {
+    const toggle = await open(page);
+    await page.keyboard.press('Tab');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle).not.toHaveAttribute('aria-busy', 'true');
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('while busy it keeps its new position and ignores presses', async ({ page }) => {
+    const toggle = await open(page);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-busy', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await toggle.click();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('calls')).toHaveText('1');
+    await expect(toggle).not.toHaveAttribute('aria-busy', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('a failed change returns to the old state and shows the error tied to the switch', async ({ page }) => {
+    const toggle = await open(page, true);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    const error = page.getByText('Could not save. Try again.');
+    await expect(error).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-invalid', 'true');
+    await expect(toggle).toHaveAccessibleDescription('Could not save. Try again.');
+    await expect(page.getByTestId('calls')).toHaveText('1');
+  });
+});
+
+test.describe('SegmentedControl', () => {
+  test('arrow keys move and select; only the selected option is in the tab order', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-segmentedcontrol--default&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Range' });
+    await group.waitFor();
+    const week = page.getByRole('radio', { name: 'Week' });
+    const month = page.getByRole('radio', { name: 'Month' });
+    const year = page.getByRole('radio', { name: 'Year' });
+    await expect(month).toHaveAttribute('aria-checked', 'true');
+    await expect(week).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Tab');
+    await expect(month).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(year).toBeFocused();
+    await expect(year).toHaveAttribute('aria-checked', 'true');
+    await expect(month).toHaveAttribute('aria-checked', 'false');
+    await expect(year).toHaveAttribute('tabindex', '0');
+    await expect(month).toHaveAttribute('tabindex', '-1');
+    // Wraps from the last to the first, and Home and End jump
+    await page.keyboard.press('ArrowRight');
+    await expect(week).toBeFocused();
+    await expect(week).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('End');
+    await expect(year).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(month).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(week).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('clicking an option selects it', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-segmentedcontrol--default&viewMode=story');
+    await page.getByRole('radio', { name: 'Year' }).click();
+    await expect(page.getByRole('radio', { name: 'Year' })).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+// CopyField/Probe stubs navigator.clipboard: `refuse` rejects, `missing` removes it, `accept` resolves
+test.describe('CopyField', () => {
+  const open = async (page: Page, clipboard: string) => {
+    await page.goto(`/iframe.html?id=components-copyfield--probe&viewMode=story&args=clipboard:${clipboard}`);
+    const button = page.getByRole('button', { name: 'Copy API key' });
+    await button.waitFor();
+    return button;
+  };
+  const blocked = (page: Page) => page.getByText('Copying is blocked here. Select the text and copy it.');
+
+  test('a refused clipboard shows the blocked line and never "Copied"', async ({ page }) => {
+    const button = await open(page, 'refuse');
+    await button.click();
+    await expect(blocked(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Copied/ })).toHaveCount(0);
+    await expect(button).toContainText('Copy');
+    await expect(page.getByTestId('writes')).toHaveText('0');
+  });
+
+  test('a missing clipboard shows the blocked line and never "Copied"', async ({ page }) => {
+    const button = await open(page, 'missing');
+    await button.click();
+    await expect(blocked(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Copied/ })).toHaveCount(0);
+  });
+
+  test('a write that works says Copied for 2 seconds, then Copy again', async ({ page }) => {
+    const button = await open(page, 'accept');
+    await button.click();
+    await expect(page.getByRole('button', { name: 'Copied API key' })).toBeVisible();
+    await expect(blocked(page)).toHaveCount(0);
+    await expect(page.getByTestId('writes')).toHaveText('1');
+    await expect(page.getByRole('button', { name: 'Copy API key' })).toBeVisible({ timeout: 4000 });
+  });
+
+  test('focusing the read-only field selects its text', async ({ page }) => {
+    await open(page, 'accept');
+    const field = page.getByLabel('API key', { exact: true });
+    await field.focus();
+    const selected = await field.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0));
+    expect(selected).toBe('ak_live_7Hq2xW9mT4vB');
+  });
+});
+
+test.describe('SettingsLayout', () => {
+  // The same drill-in is checked on the component's story and on the settings page case that uses it
+  for (const id of ['components-settingssection--layout', 'cases--settings-page-side-nav']) {
+    test(`${id}: at 375px the nav is the page and an item opens its area alone`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      const nav = page.getByRole('navigation', { name: 'Settings' });
+      const back = page.getByRole('button', { name: 'Back to Settings' });
+      await expect(nav).toBeVisible();
+      await expect(back).toBeHidden();
+      await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeHidden();
+      await nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('button', { name: 'Profile' })).click();
+      await expect(nav).toBeHidden();
+      await expect(back).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
+      // Focus follows: to the back Button on open, to the open item on return
+      await expect(back).toBeFocused();
+      await back.click();
+      await expect(nav).toBeVisible();
+      await expect(back).toBeHidden();
+      await expect(nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('button', { name: 'Profile' }))).toBeFocused();
+    });
+
+    test(`${id}: from 768px the nav and the area sit side by side with no back Button`, async ({ page }) => {
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Back to Settings' })).toBeHidden();
+      // At this width nothing hides, so focus stays on the item that was chosen
+      const nav = page.getByRole('navigation', { name: 'Settings' });
+      const item = id === 'cases--settings-page-side-nav' ? nav.getByRole('link', { name: 'Notifications' }) : nav.getByRole('button', { name: 'Profile' });
+      await item.click();
+      await expect(item).toBeFocused();
+    });
+  }
+
+  test('the settings page tabs fit at 375px without scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--settings-page-top-tabs&viewMode=story');
+    const list = page.getByRole('tablist');
+    await expect(list.getByRole('tab')).toHaveCount(3);
+    const { scroll, client } = await list.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+
+  // StrictMode runs the mount effect twice; a load must still leave focus alone, on the nav and on a deep link
+  for (const open of [false, true]) {
+    test(`under StrictMode at 375px nothing is focused after load (${open ? 'content' : 'nav'} showing)`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`/iframe.html?id=components-settingssection--layout-strict-mode&viewMode=story${open ? '&args=initialOpen:!true' : ''}`);
+      const shown = open ? page.getByRole('button', { name: 'Back to Settings' }) : page.getByRole('navigation', { name: 'Settings' });
+      await expect(shown).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    });
+  }
+});
+
+test.describe('Settings cases', () => {
+  test('a switch that fails to save goes back and says why next to itself', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--on-off-settings-list&viewMode=story');
+    const slack = page.getByRole('switch', { name: 'Slack digest' });
+    await expect(slack).toHaveAttribute('aria-checked', 'false');
+    await slack.click();
+    await expect(slack).toHaveAttribute('aria-checked', 'true');
+    await expect(slack).toHaveAttribute('aria-busy', 'true');
+    await expect(slack).toHaveAttribute('aria-checked', 'false', { timeout: 3000 });
+    await expect(page.getByText('Could not save. Try again.')).toBeVisible();
+    // A switch that works keeps its new value and shows nothing
+    const digest = page.getByRole('switch', { name: 'Weekly digest' });
+    await digest.click();
+    await expect(digest).toHaveAttribute('aria-checked', 'true');
+    await expect(digest).not.toHaveAttribute('aria-busy', 'true', { timeout: 3000 });
+    await expect(digest).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('the name Save Button is disabled until the name changes, then reads Saved for 2 seconds', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--profile-form-form&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Name' }).fill('Dana L. Lee');
+    await expect(save).toBeEnabled();
+    await save.click();
+    // While it saves the Button is loading and keeps its label. Then 'Saved', disabled because nothing has changed.
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeDisabled({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled({ timeout: 4000 });
+  });
+
+  test('a role that failed to save is described by its error Alert', async ({ page }) => {
+    // The rows example opens with Omar Reyes's role save failed
+    await page.goto('/iframe.html?id=cases--members-list-rows&viewMode=story');
+    await expect(page.getByRole('combobox', { name: 'Role for Omar Reyes' })).toHaveAccessibleDescription('Could not save. Try again.');
+    await expect(page.getByRole('combobox', { name: 'Role for Ben Carter' })).not.toHaveAttribute('aria-describedby');
+  });
+});
+
+test.describe('Menu cases', () => {
+  test('a filter menu marks the current choice, names it on the button and gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--filter-menu-presets&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'Filter by date: Last 7 days' });
+    await trigger.click();
+    const menu = page.getByRole('menu', { name: 'Filter by date' });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitemradio', { name: 'Last 7 Days' })).toHaveAttribute('aria-checked', 'true');
+    await expect(menu.getByRole('menuitemradio', { name: 'Last 30 Days' })).toHaveAttribute('aria-checked', 'false');
+    await expect(menu.getByRole('menuitemradio', { name: 'Last 24 Hours' })).toBeFocused();
+    // Arrow keys reach menuitemradio items: ArrowDown twice from the first, End goes to the last, Home back
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitemradio', { name: 'All Time' })).toBeFocused();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeHidden();
+    const next = page.getByRole('button', { name: 'Filter by date: Last 30 days' });
+    await expect(next).toBeFocused();
+  });
+
+  test('Clear Filter shows only while a filter is on and turns it off', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--filter-menu-with-clear&viewMode=story');
+    await page.getByRole('button', { name: 'Filter messages: Unread' }).click();
+    await page.getByRole('menuitem', { name: 'Clear Filter' }).click();
+    const trigger = page.getByRole('button', { name: 'Filter messages', exact: true });
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(page.getByRole('menuitem', { name: 'Clear Filter' })).toHaveCount(0);
+  });
+
+  test('a click on the scope picker chevron opens the menu', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--scope-picker-menu&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'All Workspaces, change where to search' });
+    // The chevron is the Button's action icon, the span after the label
+    await trigger.locator(':scope > span.cursor-pointer').click();
+    await expect(page.getByRole('menu')).toBeVisible();
+  });
+
+  test('the scope picker button says the scope and the menu has a line after All Workspaces', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--scope-picker-menu&viewMode=story');
+    await page.getByRole('button', { name: 'All Workspaces, change where to search' }).click();
+    await page.getByRole('menuitemradio', { name: 'Acme Design' }).click();
+    await expect(page.getByRole('button', { name: 'Acme Design, change where to search' })).toBeFocused();
+    await expect(page.getByText('Answers use only Acme Design.')).toBeVisible();
+  });
+
+  test('a notification choice that fails to save goes back and says so in a toast', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--notification-menu-menu&viewMode=story');
+    const bell = page.getByRole('button', { name: 'Notifications: All messages' });
+    await bell.click();
+    // A choice that works keeps its value and shows nothing
+    await page.getByRole('menuitemradio', { name: 'Mentions Only' }).click();
+    await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toHaveAttribute('aria-busy', 'false', { timeout: 3000 });
+    await expect(page.getByText('Could not save your notification setting. Try again.')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Notifications: Mentions only' }).click();
+    await page.getByRole('menuitemradio', { name: 'Muted' }).click();
+    await expect(page.getByText('Could not save your notification setting. Try again.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toBeVisible();
+  });
+
+  test('the range switch changes the numbers with the arrow keys', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--range-switch-segmented&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Range' });
+    await group.getByRole('radio', { name: 'Week' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(group.getByRole('radio', { name: 'Month' })).toBeChecked();
+    // Fit width: the control sits beside the heading on one row
+    const heading = await page.getByRole('heading', { name: 'Overview' }).boundingBox();
+    const box = await group.boundingBox();
+    expect(Math.abs((heading!.y + heading!.height / 2) - (box!.y + box!.height / 2))).toBeLessThan(20);
+    await expect(page.getByText('64 comments this month.')).toBeVisible();
+  });
+});
+
+test.describe('Menu cases, part 2', () => {
+  test('Cmd or Ctrl+K opens the quick switcher, the arrows and Enter go to a place, and Escape gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--quick-switcher-modal&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Go to' });
+    await expect(dialog).toBeVisible();
+    const field = dialog.getByRole('combobox', { name: 'Go to' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    // The first match is highlighted; the field keeps focus and points at it.
+    await expect(field).toHaveAttribute('aria-activedescendant', 'quick-switcher-option-launch-plan');
+    await page.keyboard.press('ArrowDown');
+    await expect(field).toHaveAttribute('aria-activedescendant', 'quick-switcher-option-launch-checklist');
+    await expect(dialog.getByRole('option', { name: /Launch checklist/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Launch checklist' })).toBeVisible();
+    // Escape closes it, and focus returns to the Button it was opened from.
+    const goTo = page.getByRole('button', { name: 'Go to' });
+    await goTo.click();
+    await expect(dialog).toBeVisible();
+    await expect(field).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(goTo).toBeFocused();
+    // The shortcut opens it from the Button's place, with Ctrl or Cmd.
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(goTo).toBeFocused();
+    await page.keyboard.press('Meta+k');
+    await expect(dialog).toBeVisible();
+    // The shortcut leaves a text field alone: inside the switcher's own field it does nothing
+    await field.fill('hir');
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toHaveCount(1);
+    await expect(field).toHaveValue('hir');
+    await expect(field).toBeFocused();
+  });
+
+  test('a quick switcher search with no match shows the words and Clear Search puts focus back in the field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--quick-switcher-modal&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Go to' });
+    const field = dialog.getByRole('combobox', { name: 'Go to' });
+    await field.fill('zzz');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await expect(dialog.getByText('No places match "zzz"')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Clear Search' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await expect(dialog.getByRole('option').first()).toBeVisible();
+  });
+
+  test('collapsible search: Escape clears and closes, any other close keeps the filter and the button says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--collapsible-search-popover&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'Search: north' });
+    await expect(trigger).toBeVisible();
+    await expect(page.getByText('2 of 5 invoices match "north".')).toBeVisible();
+    await trigger.click();
+    const field = page.getByRole('searchbox', { name: 'Search invoices' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('north');
+    // Enter closes and keeps the filter
+    await page.keyboard.press('Enter');
+    await expect(field).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.getByText('2 of 5 invoices match "north".')).toBeVisible();
+    // A click outside closes and keeps it too
+    await trigger.click();
+    await page.getByRole('heading', { name: 'Invoices' }).click();
+    await expect(field).toBeHidden();
+    await expect(trigger).toBeVisible();
+    // Escape clears the search and closes
+    await trigger.click();
+    await page.keyboard.press('Escape');
+    await expect(field).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
+    await expect(page.getByText('All 5 invoices.')).toBeVisible();
+  });
+
+  test('tag filter: rename in place, then a delete says where the items go', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tag-filter-tags&viewMode=story');
+    await expect(page.getByRole('button', { name: 'Design', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const more = page.getByRole('button', { name: 'More actions for tag Design' });
+    await more.click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    const field = page.getByRole('textbox', { name: 'Rename tag Design' });
+    await expect(field).toBeFocused();
+    // A taken name stays in the field with the error
+    await field.fill('Research');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('A tag with this name already exists.')).toBeVisible();
+    await field.fill('Visual');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Visual', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'More actions for tag Visual' })).toBeFocused();
+    // Escape cancels a rename
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    await page.getByRole('textbox', { name: 'Rename tag Visual' }).fill('Other');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Visual', exact: true })).toBeVisible();
+    // Delete asks first and says where the items go
+    await page.getByRole('button', { name: 'More actions for tag Visual' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete Tag' });
+    await expect(dialog.getByText('Its 2 items stay in All, with no tag.')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('Visual tag deleted.')).toBeVisible({ timeout: 4000 });
+    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
+    await expect(page.getByText('Color tokens for dark mode')).toBeVisible();
+  });
+
+  test('tag filter: Add Tag turns the row into a field and chooses the new tag', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tag-filter-tags&viewMode=story');
+    await page.getByRole('button', { name: 'Add Tag' }).click();
+    await page.keyboard.type('Reading');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Reading', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText("No items tagged 'Reading'")).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
+  });
+
+  test('the account menu button shows the avatar and name, opens a menu and Log Out asks first', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--account-menu-menu&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'Dana Lee, account menu' });
+    await trigger.click();
+    const menu = page.getByRole('menu', { name: 'Account' });
+    await expect(menu.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitem', { name: 'Log Out' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Log Out' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('a More menu on a row names its row, confirms a delete in the row and moves focus on', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--overflow-menu-on-a-row&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    const menu = page.getByRole('menu', { name: 'Actions for Q3 report' });
+    await expect(menu.getByRole('menuitem', { name: 'Duplicate' })).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Cancel deleting Q3 report' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'More actions for Q3 report' })).toBeFocused();
+    // Wait for the first menu to finish fading before opening it again
+    await expect(menu).toBeHidden();
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    await expect(menu.getByRole('menuitem', { name: 'Duplicate' })).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Delete Q3 report' }).click();
+    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+    await expect(page.getByRole('button', { name: 'More actions for Budget review' })).toBeFocused();
+  });
+
+  test('a More menu in a header confirms a delete in a small Modal', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
+    const more = page.getByRole('button', { name: 'More actions for Q3 report' });
+    await more.click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Delete Report' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(more).toBeFocused();
+    await more.click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await dialog.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+  });
+});
+
+test.describe('Menu cases, review fixes', () => {
+  test('Add Tag refuses a name that is taken, even while a tag is selected', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tag-filter-tags&viewMode=story');
+    await page.getByRole('button', { name: 'Add Tag' }).click();
+    await page.keyboard.type('design');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('A tag with this name already exists.')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'New tag name' })).toHaveValue('design');
+  });
+
+  test('Copy Link says to copy by hand when the clipboard is missing', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }));
+    await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    await page.getByRole('menuitem', { name: 'Copy Link' }).click();
+    await expect(page.getByText('Copying is blocked here. Select the link and copy it: https://example.com/reports/q3')).toBeVisible();
+  });
+
+  test('Duplicate on a row shows the copy under it, with no toast, and focuses its More button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--overflow-menu-on-a-row&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+    await expect(page.getByRole('button', { name: 'More actions for Q3 report copy' })).toBeFocused();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('button', { name: 'More actions for Q3 report copy' })).toBeFocused();
+    await expect(page.getByText('Q3 report duplicated.')).toHaveCount(0);
+  });
+});
+
+test.describe('Profile password', () => {
+  test('Update Password needs both fields, and a wrong current password shows under that field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--profile-form-form&viewMode=story');
+    const update = page.getByRole('button', { name: 'Update Password' });
+    const current = page.getByLabel('Current password');
+    const next = page.getByLabel('New password');
+    await expect(update).toBeDisabled();
+    await next.fill('a-long-new-one');
+    await expect(update).toBeDisabled();
+    await current.fill('incorrect');
+    await expect(update).toBeEnabled();
+    await update.click();
+    await expect(current).toHaveAccessibleDescription('This is not your current password. Enter it again.', { timeout: 3000 });
+    await expect(next).toHaveValue('a-long-new-one');
+    await current.fill('the-right-one');
+    await update.click();
+    await expect(page.getByRole('button', { name: 'Saved' }).last()).toBeVisible({ timeout: 3000 });
+    await expect(current).toHaveValue('');
+    await expect(next).toHaveValue('');
+  });
+});

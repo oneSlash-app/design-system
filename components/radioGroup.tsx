@@ -17,7 +17,11 @@ interface RadioGroupProps {
   selectedValue: string;
   onChange: (value: string) => void;
   direction?: 'horizontal' | 'vertical';
+  /** On the `radiogroup` element, so a `FormField` label and help text can point at it */
+  id?: string;
   'aria-label'?: string;
+  /** Id of the element that describes the group, e.g. help or error text */
+  'aria-describedby'?: string;
   /** `card` draws each option as a bordered card that is the radio's label, with the selected one in the accent border */
   variant?: 'default' | 'card';
   /** Disables every option */
@@ -29,7 +33,9 @@ export default function RadioGroup({
   selectedValue,
   onChange,
   direction = 'vertical',
+  id,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   variant = 'default',
   disabled = false,
 }: RadioGroupProps) {
@@ -39,7 +45,9 @@ export default function RadioGroup({
   return (
     <div
       role="radiogroup"
+      id={id}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       className={`flex ${ direction === 'horizontal' ? 'gap-4' : 'flex-col gap-2' }`}
     >
       {options.map((option) => {

@@ -45,7 +45,7 @@ module.exports = {
     'Do not say on the page whether an address already has an account.',
   ],
   notBuiltYet: "Commentify and Scindo on the web replace the form with a spinner while creating the account. Neither says a password rule on its sign-up page. Their reset pages accept 6 characters and say 'Password must be at least 6 characters.' only after it is broken. Commentify asks for the first and last name in two fields.",
-  native: 'On Apple, Scindo opens the web sign-up page with a `Link`. A sign-up built in the app uses `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.',
+  native: 'On Apple, the app opens the web sign-up page with a `Link`. A sign-up built in the app uses `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.',
   seenIn: [
     { product: 'Commentify', path: 'src/app/(auth)/signup/[[...signup]]/page.tsx' },
     { product: 'Commentify', path: 'src/app/(auth)/reset-password/page.tsx' },

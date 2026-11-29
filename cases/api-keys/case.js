@@ -1,0 +1,42 @@
+module.exports = {
+  id: 'api-keys',
+  title: 'API keys',
+  kind: 'design',
+  level: 'organism',
+  area: 'settings',
+  situation: 'A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use.',
+  options: [
+    {
+      id: 'list',
+      title: 'A list of keys with a create Modal',
+      useWhen: 'Scripts or services act as the person with a key they paste.',
+      example: 'list.tsx',
+    },
+  ],
+  do: [
+    "List each key with its name, the start of the key in the mono face, when it was created and when it was last used. Say 'Never used' when it was not.",
+    'Show only a prefix of 14 characters in the list, with an ellipsis. Never show a whole key again once the Modal is closed.',
+    "Open a Modal titled 'Create Key' from a 'Create Key' Button, with one field, 'Name', and 'Cancel' then 'Create'.",
+    "Say under the name what to put in it: 'Say what will use it, such as CI pipeline.'",
+    "Keep the Modal open when the key is made, change its title to 'Key Created' and show the key in a `CopyField` with `reveal=\"once\"` and `mono`. The field says 'Copy it now. You will not see it again.'",
+    "Give the Modal one Button, 'Done'. Ignore Escape and a click outside while the key shows, so a stray click cannot lose it.",
+    "Confirm 'Revoke' in the row, as the case 'Delete confirm' does: the row asks 'Revoke CI pipeline?' and shows 'Cancel' and a danger 'Revoke'. Then show a toast: 'CI pipeline key revoked.'",
+    "Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the key: 'Revoke CI pipeline' and 'Cancel revoking CI pipeline'.",
+    "Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what is empty' says.",
+    'Disable the name field while the key is made, and show `loading` on the Button without changing its label.',
+  ],
+  dont: [
+    'Do not show a whole key in the list, in a toast or in a URL.',
+    'Do not revoke a key on the first click.',
+    "Do not label the Button 'Create' on the page. Name the thing: 'Create Key'.",
+    "Do not close the Modal when the key is made, because the person has not copied it yet.",
+    'Do not put the key in a plain field the person has to select by hand. Use `CopyField`.',
+    'Do not use an icon-only Button for Revoke. It names no key.',
+  ],
+  native: "On Apple use a `Table` with a monospaced prefix, a `.destructive` Button that asks in a `confirmationDialog`, and a sheet that shows the new key once with a Copy Button.",
+  notBuiltYet: "Scindo on the web revokes a key on the first click of an icon-only Button that names no key. It logs a failed revoke to the console instead of saying so. It shows the new key inside the list row, with an icon-only Copy, and opens the Create Modal from an icon-only Plus Button with no label. Scindo's Apple app confirms Revoke in a dialog, but its Copy reads 'Copied!'.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/settings/ApiKeysSettings.tsx' },
+    { product: 'Scindo', path: 'apps/apple/macOS/Settings/APIKeysPane.swift' },
+  ],
+};

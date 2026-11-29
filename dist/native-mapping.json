@@ -29,6 +29,12 @@
       "note": "On iPhone and Android, Return adds a line and the send button sends. While an agent works, send becomes Stop."
     },
     {
+      "ods": "copyField",
+      "swiftui": "A `LabeledContent` row with the value in a `Text` (`.textSelection(.enabled)`) and a `Button` that sets `UIPasteboard` / `NSPasteboard`",
+      "compose": "An `OutlinedTextField` with `readOnly = true` and a `trailingIcon` `TextButton` that calls `LocalClipboard`",
+      "note": "Show \"Copied\" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it."
+    },
+    {
       "ods": "emptyBox",
       "swiftui": "`ContentUnavailableView`",
       "compose": "`OdsEmptyState`",
@@ -51,6 +57,12 @@
       "swiftui": "A capsule `Label` (`.labelStyle(.titleAndIcon)`) with the file icon, the name and size, and a `Button` with `xmark.circle.fill` to remove it",
       "compose": "An `InputChip` with a `trailingIcon` that removes it",
       "note": "An uploading chip gets a `ProgressView`; a failed one an alert symbol, not color alone. Say the state in the VoiceOver / TalkBack label."
+    },
+    {
+      "ods": "formField",
+      "swiftui": "A `Section` in a `Form`: the control carries its own label, `footer:` holds the help or error text",
+      "compose": "The field's `label`, `supportingText` and `isError` on an `OutlinedTextField`; a `Column` with a supporting `Text` for other controls",
+      "note": "On Apple the system ties the label to the control; do not add one. Say the error in the VoiceOver / TalkBack text, not color alone."
     },
     {
       "ods": "form",
@@ -181,9 +193,21 @@
       "note": "In an app screen: a `Section` header in a `List` or `Form` / a heading `Text`."
     },
     {
+      "ods": "segmentedControl",
+      "swiftui": "`Picker` with `.pickerStyle(.segmented)`",
+      "compose": "`SingleChoiceSegmentedButtonRow` with `SegmentedButton`",
+      "note": "It sets a value on the same screen. To switch panels use `TabView` / `PrimaryTabRow`. Give the picker an accessibility label."
+    },
+    {
       "ods": "select",
       "swiftui": "`Picker` or `Menu`",
       "compose": "`ExposedDropdownMenuBox`"
+    },
+    {
+      "ods": "settingsSection",
+      "swiftui": "A `Section` with a header `Text` and footer `Text` in a grouped `Form`",
+      "compose": "A `Column` with a title `Text`, a supporting `Text` and the controls under a `HorizontalDivider`",
+      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`."
     },
     {
       "ods": "sourceCard",
@@ -202,6 +226,12 @@
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",
       "note": "In an app screen: a `Form` section or `GroupBox` / `Card`."
+    },
+    {
+      "ods": "switch",
+      "swiftui": "`Toggle` in a `Form` row (`.toggleStyle(.switch)`); the description is the row's secondary line",
+      "compose": "`Switch` in a `ListItem` with `trailingContent`",
+      "note": "While a change saves, disable the control or show a `ProgressView` / `CircularProgressIndicator` beside it and put the value back if it fails."
     },
     {
       "ods": "tab",

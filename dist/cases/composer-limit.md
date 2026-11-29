@@ -2,8 +2,6 @@
 
 The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month.
 
-**Not built yet:** Scindo on the web shows the monthly limit in an overlay over the thread, and shows its Upgrade button to everyone. Its other limits show as an error Alert that the person closes.
-
 ## Do
 
 - Follow the rule 'An agent refuses clearly' word for word: "You've used all 50 AI agent responses this month."
@@ -282,5 +280,3 @@ export default function ComposerLimitNoticeWithAction() {
 ## Native
 
 On Apple the notice is a row above the composer, with an Upgrade or Change Budget Cap button for admins and never a link to a web page.
-
-Seen in: Scindo.

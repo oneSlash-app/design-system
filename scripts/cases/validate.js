@@ -8,6 +8,19 @@ const CASE_KEYS = ['id', 'title', 'kind', 'level', 'area', 'situation', 'answer'
 // source and uses are added by the loader.
 const OPTION_KEYS = ['id', 'title', 'useWhen', 'example', 'do', 'dont', 'source', 'uses'];
 
+// Published text must not name a oneSlash product. notBuiltYet and seenIn are not published, so they are exempt.
+const PRODUCT_NAME = /\b(Scindo|Commentify|jinhwankim|oneSlash homepage|ODS docs)\b/i;
+const strings = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
+
+function checkProductNames(problems, at, fields) {
+  for (const [field, value] of fields) {
+    for (const s of strings(value)) {
+      const m = PRODUCT_NAME.exec(s);
+      if (m) problems.push(`${at}: ${field} names a product (${m[1]}); reword it without the product name`);
+    }
+  }
+}
+
 const text = (v) => typeof v === 'string' && v.trim() !== '';
 const list = (v) => Array.isArray(v) && v.length > 0 && v.every(text);
 
@@ -24,6 +37,8 @@ function checkOption(problems, caseId, option) {
   if (text(option.example) && text(option.id) && option.example !== `${option.id}.tsx`) {
     problems.push(`${at}: example must be ${option.id}.tsx`);
   }
+  checkProductNames(problems, at, ['title', 'useWhen', 'do', 'dont'].map((k) => [k, option[k]])
+    .concat([[`example ${option.example}`, option.source]]));
   for (const key of Object.keys(option)) {
     if (!OPTION_KEYS.includes(key)) problems.push(`${at}: unknown key ${key}`);
   }
@@ -44,6 +59,7 @@ function checkCase(problems, c) {
   for (const key of ['title', 'situation']) {
     if (!text(c[key])) problems.push(`${at} needs ${key}`);
   }
+  checkProductNames(problems, at, ['title', 'situation', 'answer', 'why', 'do', 'dont', 'native'].map((k) => [k, c[k]]));
   if (c.notBuiltYet !== undefined && !text(c.notBuiltYet)) problems.push(`${at}: notBuiltYet must be a non-empty string`);
   if (!Array.isArray(c.seenIn) || c.seenIn.length === 0) {
     problems.push(`${at}: seenIn needs at least one entry`);

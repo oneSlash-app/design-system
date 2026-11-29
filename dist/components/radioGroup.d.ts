@@ -12,11 +12,15 @@ interface RadioGroupProps {
     selectedValue: string;
     onChange: (value: string) => void;
     direction?: 'horizontal' | 'vertical';
+    /** On the `radiogroup` element, so a `FormField` label and help text can point at it */
+    id?: string;
     'aria-label'?: string;
+    /** Id of the element that describes the group, e.g. help or error text */
+    'aria-describedby'?: string;
     /** `card` draws each option as a bordered card that is the radio's label, with the selected one in the accent border */
     variant?: 'default' | 'card';
     /** Disables every option */
     disabled?: boolean;
 }
-export default function RadioGroup({ options, selectedValue, onChange, direction, 'aria-label': ariaLabel, variant, disabled, }: RadioGroupProps): React.JSX.Element;
+export default function RadioGroup({ options, selectedValue, onChange, direction, id, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy, variant, disabled, }: RadioGroupProps): React.JSX.Element;
 export {};

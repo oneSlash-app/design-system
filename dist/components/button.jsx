@@ -105,11 +105,14 @@ var Button = forwardRef(function Button(_a, ref) {
         </div>
       </div>
       {actionIcon && (<span onClick={function (e) {
+                // With no handler of its own, the icon is part of the button and the click goes through
+                if (!onClickActionIcon)
+                    return;
                 // Don't also trigger the button's own click, or follow the link
                 e.stopPropagation();
-                if (isLink && onClickActionIcon)
+                if (isLink)
                     e.preventDefault();
-                onClickActionIcon === null || onClickActionIcon === void 0 ? void 0 : onClickActionIcon();
+                onClickActionIcon();
             }} className="cursor-pointer">
           <IconSlot icon={actionIcon} className={"".concat(sizeIcon, " flex-shrink-0")}/>
         </span>)}

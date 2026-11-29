@@ -2,8 +2,6 @@
 
 A person opened the link that confirms their email.
 
-**Not built yet:** Scindo on the web shows its success Alert above the login form with a close button. Commentify has no confirmed page and no Alert for it: the link goes straight to the dashboard.
-
 ## Do
 
 - Name the page 'Email confirmed' in a `Heading` with `level={1}`.
@@ -147,5 +145,3 @@ export default function EmailConfirmedAlertOnLogin() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo.

@@ -1,0 +1,41 @@
+module.exports = {
+  id: 'on-off-settings',
+  title: 'On and off settings',
+  kind: 'design',
+  level: 'organism',
+  area: 'settings',
+  situation: 'A person turns things on and off, such as which notifications they get.',
+  options: [
+    {
+      id: 'list',
+      title: 'A list of switches',
+      useWhen: 'Each setting is on or off and stands alone. Every switch saves as soon as it changes.',
+      example: 'list.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A setting saves in place, or with one Save Button'. Every `Switch` saves as soon as it changes, and the page has no Save Button.",
+    'Give each `Switch` a visible `label` and a `description` that says what happens when it is on.',
+    'Group the switches in `SettingsSection`s with a title and one line under it.',
+    'Set `busy` on the switch while its request runs. It keeps its position and ignores presses. Show nothing when the save works.',
+    "Put the switch back to its old value when the save fails, and set `error` to a short line: 'Could not save. Try again.'",
+    'Clear the `error` when the person presses the switch again.',
+    'Use a `Checkbox` for an on/off choice only inside a form that has a Save Button, such as a consent line above a Submit Button.',
+    'Give each switch a unique `id`.',
+  ],
+  dont: [
+    'Do not use a `Checkbox` for an on/off setting that saves on change. Use a `Switch`.',
+    'Do not add a Save Button to a list of switches.',
+    'Do not show a toast when a switch saves.',
+    'Do not leave a switch in its new position when the save failed.',
+    "Do not put 'On' or 'Off' in the label. The switch shows it.",
+  ],
+  native: 'On Apple use a `Toggle` in a grouped `Form`, and on Android a `Switch`. Both save as they change.',
+  notBuiltYet: "Scindo on the web shows its on/off setting 'Let the agent learn how I work' as a Checkbox, with no Switch, and shows a failed save in a red caption written by hand.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/settings/TeamDnaOptOut.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/settings/WebhooksSettings.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/settings/ApiKeysSettings.tsx' },
+    { product: 'Scindo', path: 'apps/apple/macOS/Settings/ProfilePane.swift' },
+  ],
+};

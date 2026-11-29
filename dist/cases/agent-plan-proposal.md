@@ -2,8 +2,6 @@
 
 The agent is about to change shared work and needs the person to approve it first.
 
-**Not built yet:** Scindo's plan button reads 'Proceed' and comes first, and its buttons change label while loading, such as 'Proceeding...' and 'Cancelling...'. Its plan card has no View Changes button and shows no waiting time. Scindo's Apple app shows no plan card.
-
 ## Do
 
 - Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve'.
@@ -652,5 +650,3 @@ export default function AgentPlanProposalChanges() {
   );
 }
 ```
-
-Seen in: Scindo.

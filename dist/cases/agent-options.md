@@ -2,8 +2,6 @@
 
 The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'.
 
-**Not built yet:** Scindo's options card labels its button 'Confirm Selection', which reads 'Confirming...' while it loads, and marks a decided card 'Selected'. With no recommended option it preselects the first one. Scindo's Apple app shows no options card.
-
 ## Do
 
 - Put the card in the agent's `Message`, in a `Surface` with the question as its heading.
@@ -164,5 +162,3 @@ export default function AgentOptionsCards() {
   );
 }
 ```
-
-Seen in: Scindo.

@@ -2,8 +2,6 @@
 
 A person writes a message at the bottom of a thread.
 
-**Not built yet:** Scindo's Apple app shows only 'Message' as its placeholder when the agent is not called, so it does not say who will read the message.
-
 ## Do
 
 - Use `Composer` under the thread, with an `aria-label`, since it has no visible label.
@@ -352,5 +350,3 @@ export default function MessageComposerWithTools() {
 ## Native
 
 On Apple use a `TextField` with `axis: .vertical`. On a Mac, Return sends and Shift-Return adds a line. On an iPhone, Return adds a line. While the agent works, Send becomes Stop.
-
-Seen in: Commentify, Scindo.

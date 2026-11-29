@@ -2,8 +2,6 @@
 
 A pane is empty because something it needs is not set up yet, such as a connected account.
 
-**Not built yet:** Commentify puts its 'Open Settings' Button under `EmptyBox`, not in its `action`, and writes the text in Title Case: 'No App, Team, or User Connected'.
-
 ## Do
 
 - Say what is missing: 'No calendar connected'.
@@ -84,5 +82,3 @@ export default function EmptyNotSetUpPointer() {
 ## Native
 
 On Apple use `ContentUnavailableView`, with the Button in its `actions`.
-
-Seen in: Commentify, Scindo.

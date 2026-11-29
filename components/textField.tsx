@@ -2,7 +2,7 @@
 import React from 'react';
 import { stateTransition } from './sharedStyles';
 
-interface TextFieldProps {
+interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria-expanded' | 'aria-controls' | 'aria-activedescendant' | 'aria-autocomplete'> {
   id: string;
   label?: string;
   value: string;
@@ -36,6 +36,16 @@ interface TextFieldProps {
   minLength?: number;
   /** Passed to the `<input>` or `<textarea>`. Left to the browser's default when not set. */
   spellCheck?: boolean;
+  /** Id of the element that describes the field, e.g. a `FormField`'s help or error text. Read after the field's own helper text. */
+  'aria-describedby'?: string;
+  /** Marks the field invalid and draws the error border without the built-in error text, for a `FormField` that shows its own */
+  'aria-invalid'?: boolean;
+  /**
+   * Passed to the `<input>` or `<textarea>`. `role="combobox"` with `aria-expanded`, `aria-controls`,
+   * `aria-activedescendant` and `aria-autocomplete` makes a search field that drives a list below it, as in a quick
+   * switcher. `aria-label` names a field that has no visible `label`, such as a search field.
+   */
+  role?: React.AriaRole;
 }
 
 export default function TextField({
@@ -65,6 +75,14 @@ export default function TextField({
   maxLength,
   minLength,
   spellCheck,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid = false,
+  role,
+  'aria-label': ariaLabel,
+  'aria-expanded': ariaExpanded,
+  'aria-controls': ariaControls,
+  'aria-activedescendant': ariaActiveDescendant,
+  'aria-autocomplete': ariaAutocomplete,
 }: TextFieldProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     // Ctrl+Enter or Cmd+Enter to submit
@@ -93,7 +111,7 @@ export default function TextField({
 
   // Border: error > focus (1px offset outline, the same weight as the border) > hover > default
   const getBorderColor = () => {
-    if (error) {
+    if (error || ariaInvalid) {
       return 'border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main';
     }
     if (disabled) {
@@ -132,9 +150,16 @@ export default function TextField({
     ${getBorderColor()}
   `;
 
+  const ownDescription = error ? errorId : helperText ? helperId : undefined;
   const errorProps = {
-    'aria-invalid': error || undefined,
-    'aria-describedby': error ? errorId : helperText ? helperId : undefined,
+    'aria-invalid': error || ariaInvalid || undefined,
+    'aria-describedby': [ownDescription, ariaDescribedBy].filter(Boolean).join(' ') || undefined,
+    role,
+    'aria-label': ariaLabel,
+    'aria-expanded': ariaExpanded,
+    'aria-controls': ariaControls,
+    'aria-activedescendant': ariaActiveDescendant,
+    'aria-autocomplete': ariaAutocomplete,
   };
 
   return (

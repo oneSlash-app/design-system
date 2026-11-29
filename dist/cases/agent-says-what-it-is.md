@@ -25,5 +25,3 @@ People must see at a glance whether a person or an agent wrote what they are rea
 ## Native
 
 On Apple an 'Agent' label with a sparkles icon sits next to a named agent's name, and the app draws the agent's avatar itself.
-
-Seen in: Scindo.

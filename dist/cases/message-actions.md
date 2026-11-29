@@ -2,8 +2,6 @@
 
 A person acts on one message: reacts to it, copies it, edits or deletes it.
 
-**Not built yet:** Scindo on the web deletes a message with no confirm and has no Copy. Its row actions show only while the pointer is on the row, so a keyboard or a phone cannot reach them.
-
 ## Do
 
 - Put the actions in the Message's `actions`. They show while the pointer is on the row or focus is in it.
@@ -647,5 +645,3 @@ export default function MessageActionsMenu() {
 ## Native
 
 On Apple put the actions in the row's `contextMenu`: Copy, Edit, Add Reaction, Create Task and Report, with Delete last in the `.destructive` role. Delete asks in a system `confirmationDialog`, not in the row.
-
-Seen in: Scindo.

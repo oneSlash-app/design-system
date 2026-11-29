@@ -2,8 +2,6 @@
 
 People answer a message with an emoji instead of a reply.
 
-**Not built yet:** Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from a full emoji picker.
-
 ## Do
 
 - Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.
@@ -367,5 +365,3 @@ export default function MessageReactionsQuickPick() {
 ## Native
 
 On Apple a reaction is added from the row's `contextMenu`, with Add Reaction.
-
-Seen in: Commentify, Scindo.
