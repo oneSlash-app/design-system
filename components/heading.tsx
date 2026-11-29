@@ -6,6 +6,8 @@ interface HeadingProps {
   level?: 1 | 2 | 3 | 4;
   /** How large it is set. */
   size?: 'h4' | 'h5' | 'h6' | 'subtitle1';
+  /** `danger` gives the heading the error text color, for a danger zone. */
+  color?: 'default' | 'danger';
   id?: string;
   className?: string;
 }
@@ -17,10 +19,10 @@ const sizes = {
   subtitle1: 'text-subtitle1',
 };
 
-export default function Heading({ children, level = 3, size = 'h6', id, className = '' }: HeadingProps) {
+export default function Heading({ children, level = 3, size = 'h6', color = 'default', id, className = '' }: HeadingProps) {
   const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4';
   return (
-    <Tag id={id} className={`${sizes[size]} text-fg-primary ${className}`}>
+    <Tag id={id} className={`${sizes[size]} ${color === 'danger' ? 'text-error-text' : 'text-fg-primary'} ${className}`}>
       {children}
     </Tag>
   );

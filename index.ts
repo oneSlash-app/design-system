@@ -18,6 +18,7 @@ export * from './components/radioGroup';
 export * from './components/sectionIntro';
 export * from './components/segmentedControl';
 export * from './components/select';
+export * from './components/settingsSection';
 export * from './components/switch';
 export * from './components/tab';
 export * from './components/tableCell';

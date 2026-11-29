@@ -1515,3 +1515,74 @@ test('copyText says whether the clipboard write went through', async () => {
   assert.equal(await copyText({ writeText: () => Promise.reject(new Error('denied')) }, 'abc'), false);
   assert.equal(await copyText({ writeText: () => { throw new Error('denied'); } }, 'abc'), false);
 });
+
+// Output captured from 2.17.0 before Navigation took aria-label and MenuItem took aria-current.
+const before12 = {
+ "navigation": "<nav class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        \n      \"><i>x</i></nav>",
+ "navigationClass": "<nav class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        w-64\n      \"><i>x</i></nav>",
+ "menuItemHref": "<a class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/d\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><b>i</b></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Docs</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a>"
+};
+
+test('Navigation and MenuItem render byte for byte as before the new props', () => {
+  const Navigation = load('navigation');
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(Navigation, null, h('i', null, 'x'))), before12.navigation);
+  assert.equal(html(h(Navigation, { className: 'w-64' }, h('i', null, 'x'))), before12.navigationClass);
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h('b', null, 'i'), href: '/d' })), before12.menuItemHref);
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h('b', null, 'i'), href: '/d', 'aria-current': undefined })), before12.menuItemHref);
+});
+
+test('Navigation takes an aria-label; NavigationGroup ties its label to the group', () => {
+  const Navigation = load('navigation');
+  const { NavigationGroup } = require(path.join(dist, 'components', 'navigation.jsx'));
+  const MenuItem = load('menuItem');
+  const markup = html(h(Navigation, { 'aria-label': 'Settings' }, h(NavigationGroup, { label: 'Account' }, h(MenuItem, { label: 'Profile' })), h(NavigationGroup, { label: 'Workspace' }, h(MenuItem, { label: 'Billing' }))));
+  assert.match(markup, /^<nav aria-label="Settings"/);
+  const groups = [...markup.matchAll(/<div role="group" aria-labelledby="([^"]+)"[^>]*><div id="([^"]+)"[^>]*>([^<]+)<\/div>/g)];
+  assert.deepEqual(groups.map((g) => g[3]), ['Account', 'Workspace']);
+  for (const g of groups) assert.equal(g[1], g[2]);
+  assert.notEqual(groups[0][1], groups[1][1]);
+});
+
+test('MenuItem aria-current goes on the row, or on the link when it is a link', () => {
+  const MenuItem = load('menuItem');
+  const row = html(h(MenuItem, { label: 'Profile', 'aria-current': 'page' }));
+  assert.match(row, /^<div role="menuitem" tabindex="0" aria-current="page"/);
+  const link = html(h(MenuItem, { label: 'Profile', href: '/p', 'aria-current': 'page' }));
+  assert.match(link, /^<a aria-current="page"/);
+  assert.equal((link.match(/aria-current/g) || []).length, 1);
+  assert.doesNotMatch(html(h(MenuItem, { label: 'Profile' })), /aria-current/);
+});
+
+test('Heading danger takes the error text color; the default is unchanged', () => {
+  const Heading = load('heading');
+  assert.match(html(h(Heading, null, 'A')), /^<h3 class="text-h6 text-fg-primary ">A<\/h3>$/);
+  assert.match(html(h(Heading, { color: 'danger', level: 2 }, 'A')), /^<h2 class="text-h6 text-error-text ">A<\/h2>$/);
+});
+
+test('SettingsSection is a labelled section: hairline, heading, description, then the controls', () => {
+  const SettingsSection = load('settingsSection');
+  const markup = html(h(SettingsSection, { id: 'profile', title: 'Profile', description: 'How others see you.' }, h('i', null, 'c')));
+  assert.match(markup, /^<section id="profile" aria-labelledby="profile-title" class="[^"]*border-t[^"]*border-misc-divider/);
+  assert.match(markup, /<h2 id="profile-title"[^>]*>Profile<\/h2><p class="[^"]*text-fg-secondary">How others see you\.<\/p>/);
+  assert.match(markup, /<\/div><div class="flex flex-col gap-medium"><i>c<\/i><\/div><\/section>$/);
+  assert.doesNotMatch(markup, /error/);
+  assert.doesNotMatch(html(h(SettingsSection, { title: 'T' }, 'c')), /<p /);
+  assert.match(html(h(SettingsSection, { title: 'T', level: 3 }, 'c')), /<h3 /);
+});
+
+test('SettingsSection tone="danger" uses the error text and the error border; ids tie without an id prop', () => {
+  const SettingsSection = load('settingsSection');
+  const markup = html(h(SettingsSection, { title: 'Danger zone', tone: 'danger' }, 'c'));
+  assert.match(markup, /border-t[^"]*border-error-main/);
+  assert.doesNotMatch(markup, /border-misc-divider/);
+  assert.match(markup, /<h2 id="([^"]+)"[^>]*text-error-text/);
+  const id = markup.match(/<h2 id="([^"]+)"/)[1];
+  assert.match(markup, new RegExp('aria-labelledby="' + id.replace(/[:]/g, '\\$&') + '"'));
+});
+
+test('SettingsColumns is a grid: one column, two from md', () => {
+  const { SettingsColumns } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const markup = html(h(SettingsColumns, null, h('i', null, 'a')));
+  assert.match(markup, /grid-cols-1[^"]*md:grid-cols-2/);
+});

@@ -1,0 +1,7 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import SettingsSection from "../components/settingsSection";
+declare const meta: Meta<typeof SettingsSection>;
+export default meta;
+type Story = StoryObj<typeof SettingsSection>;
+export declare const Sections: Story;
+export declare const Danger: Story;

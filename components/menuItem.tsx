@@ -42,6 +42,8 @@ interface MenuItemProps {
   tabIndex?: number;
   /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
   color?: 'default' | 'danger';
+  /** Marks the current page in a side nav so a screen reader announces it. On a link it goes on the `<a>`, otherwise on the row. */
+  'aria-current'?: 'page' | boolean;
 }
 
 export default function MenuItem({
@@ -65,6 +67,7 @@ export default function MenuItem({
   'aria-selected': ariaSelected,
   tabIndex = 0,
   color = 'default',
+  'aria-current': ariaCurrent,
 }: MenuItemProps) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
@@ -82,6 +85,7 @@ export default function MenuItem({
       // A link wrapper is already focusable; otherwise the row itself takes focus
       tabIndex={href ? undefined : tabIndex}
       aria-selected={role === 'option' ? ariaSelected ?? !!isSelected : undefined}
+      aria-current={href ? undefined : ariaCurrent}
       className={`
         flex items-center ${paddingClass} rounded-control cursor-pointer justify-between text-left ${stateTransition} ${pressFeedbackAny} ${focusRing}
         ${isSelected
@@ -147,5 +151,5 @@ export default function MenuItem({
     </div>
   );
 
-  return href ? <NextLink href={href} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
+  return href ? <NextLink href={href} aria-current={ariaCurrent} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
 }
