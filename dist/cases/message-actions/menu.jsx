@@ -70,13 +70,16 @@ export default function MessageActionsMenu() {
     // The clipboard answers later; by then the example may be gone.
     var mounted = useRef(true);
     // On unmount it stops the timers and closes every toast it opened.
-    useEffect(function () { return function () {
-        mounted.current = false;
-        clearTimeout(saveTimer.current);
-        clearTimeout(deleteTimer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
-        toastIds.current = [];
-    }; }, []);
+    useEffect(function () {
+        mounted.current = true;
+        return function () {
+            mounted.current = false;
+            clearTimeout(saveTimer.current);
+            clearTimeout(deleteTimer.current);
+            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current = [];
+        };
+    }, []);
     useEffect(function () {
         var move = focusNext.current;
         focusNext.current = undefined;

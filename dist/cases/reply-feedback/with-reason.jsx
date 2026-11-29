@@ -69,14 +69,17 @@ export default function ReplyFeedbackWithReason() {
     // The clipboard answers later; by then the example may be gone.
     var mounted = useRef(true);
     // On unmount it stops every timer and the run.
-    useEffect(function () { return function () {
-        mounted.current = false;
-        clearTimeout(thanksTimer.current);
-        clearTimeout(copyTimer.current);
-        clearInterval(tick.current);
-        clearTimeout(step.current);
-        clearTimeout(cancel.current);
-    }; }, []);
+    useEffect(function () {
+        mounted.current = true;
+        return function () {
+            mounted.current = false;
+            clearTimeout(thanksTimer.current);
+            clearTimeout(copyTimer.current);
+            clearInterval(tick.current);
+            clearTimeout(step.current);
+            clearTimeout(cancel.current);
+        };
+    }, []);
     useEffect(function () {
         var move = focusNext.current;
         focusNext.current = undefined;

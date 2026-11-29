@@ -32,11 +32,14 @@ export default function OverflowMenuInAHeader() {
   const mounted = useRef(true);
 
   // On unmount it stops the request and closes every toast it opened.
-  useEffect(() => () => {
-    mounted.current = false;
-    clearTimeout(timer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+      toastIds.current.forEach((id) => dismissToast(id));
+      toastIds.current = [];
+    };
   }, []);
 
   useEffect(() => {

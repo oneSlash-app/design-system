@@ -77,13 +77,16 @@ export default function ReplyFeedbackThumbs() {
   const mounted = useRef(true);
 
   // On unmount it stops every timer and the run.
-  useEffect(() => () => {
-    mounted.current = false;
-    clearTimeout(thanksTimer.current);
-    clearTimeout(copyTimer.current);
-    clearInterval(tick.current);
-    clearTimeout(step.current);
-    clearTimeout(cancel.current);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(thanksTimer.current);
+      clearTimeout(copyTimer.current);
+      clearInterval(tick.current);
+      clearTimeout(step.current);
+      clearTimeout(cancel.current);
+    };
   }, []);
 
   useEffect(() => {
