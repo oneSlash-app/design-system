@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import TitleBar from '../../components/titleBar';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
+import TabPanel from '../../components/tabPanel';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -82,11 +83,16 @@ export default function AppShellTopTabs() {
             setAccountOpen(function (o) { return !o; });
         }}/>
         </Cluster>
-        <TabsContainer fill>
-          {places.map(function (p) { return (<Tab key={p.id} label={p.label} href={"/".concat(p.id)} router={router} isSelected={p.id === place.id} onClickTab={function () { return setPlaceId(p.id); }}/>); })}
+        <TabsContainer fill aria-label="Main">
+          {places.map(function (p) { return (<Tab key={p.id} id={"app-shell-tab-".concat(p.id)} controls={"app-shell-panel-".concat(p.id)} label={p.label} href={"/".concat(p.id)} router={router} isSelected={p.id === place.id} onClickTab={function () { return setPlaceId(p.id); }}/>); })}
         </TabsContainer>
-        <TitleBar title={place.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus"/>}/>
-        <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
+        {/* Every place is in the page. Only the open one shows. */}
+        {places.map(function (p) { return (<TabPanel key={p.id} id={"app-shell-panel-".concat(p.id)} labelledBy={"app-shell-tab-".concat(p.id)} selected={p.id === place.id}>
+            <Stack gap="large">
+              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus"/>}/>
+              <Paragraph tone="secondary" measure="none">{p.text}</Paragraph>
+            </Stack>
+          </TabPanel>); })}
       </Stack>
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={function () { return setAccountOpen(false); }} returnFocus>
         <Menu navigable aria-label="Account" width={200}>

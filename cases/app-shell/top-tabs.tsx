@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import TitleBar from '../../components/titleBar';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
+import TabPanel from '../../components/tabPanel';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -105,13 +106,20 @@ export default function AppShellTopTabs() {
             }}
           />
         </Cluster>
-        <TabsContainer fill>
+        <TabsContainer fill aria-label="Main">
           {places.map((p) => (
-            <Tab key={p.id} label={p.label} href={`/${p.id}`} router={router} isSelected={p.id === place.id} onClickTab={() => setPlaceId(p.id)} />
+            <Tab key={p.id} id={`app-shell-tab-${p.id}`} controls={`app-shell-panel-${p.id}`} label={p.label} href={`/${p.id}`} router={router} isSelected={p.id === place.id} onClickTab={() => setPlaceId(p.id)} />
           ))}
         </TabsContainer>
-        <TitleBar title={place.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />} />
-        <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
+        {/* Every place is in the page. Only the open one shows. */}
+        {places.map((p) => (
+          <TabPanel key={p.id} id={`app-shell-panel-${p.id}`} labelledBy={`app-shell-tab-${p.id}`} selected={p.id === place.id}>
+            <Stack gap="large">
+              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />} />
+              <Paragraph tone="secondary" measure="none">{p.text}</Paragraph>
+            </Stack>
+          </TabPanel>
+        ))}
       </Stack>
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>

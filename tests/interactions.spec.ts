@@ -798,6 +798,31 @@ test.describe('SettingsLayout', () => {
 });
 
 test.describe('Settings cases', () => {
+  test('settings top tabs: each tab controls a panel named by it, and only the selected panel shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--settings-page-top-tabs&viewMode=story');
+    await expect(page.getByRole('tab').first()).toBeVisible();
+    const tabs = await page.getByRole('tab').all();
+    expect(tabs.length).toBeGreaterThan(1);
+    for (const tab of tabs) {
+      const id = await tab.getAttribute('aria-controls');
+      expect(id).toBeTruthy();
+      const panel = page.locator(`[id="${id}"]`);
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveAttribute('role', 'tabpanel');
+      await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+    }
+    await expect(page.getByRole('tabpanel', { includeHidden: true })).toHaveCount(tabs.length);
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await expect(page.locator('#settings-page-tabs-panel-profile')).toBeVisible();
+    await page.getByRole('tab', { name: 'Billing' }).click();
+    await expect(page.locator('#settings-page-tabs-panel-billing')).toBeVisible();
+    await expect(page.locator('#settings-page-tabs-panel-profile')).toBeHidden();
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await page.getByRole('tab', { name: 'Billing' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#settings-page-tabs-panel-billing')).toBeFocused();
+  });
+
   test('a switch that fails to save goes back and says why next to itself', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--on-off-settings-list&viewMode=story');
     const slack = page.getByRole('switch', { name: 'Slack digest' });
@@ -1762,6 +1787,31 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
 });
 
 test.describe('Shell cases', () => {
+  test('app-shell top tabs: each tab controls a panel named by it, and only the selected panel shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--app-shell-top-tabs&viewMode=story');
+    await expect(page.getByRole('tab').first()).toBeVisible();
+    const tabs = await page.getByRole('tab').all();
+    expect(tabs.length).toBeGreaterThan(1);
+    for (const tab of tabs) {
+      const id = await tab.getAttribute('aria-controls');
+      expect(id).toBeTruthy();
+      const panel = page.locator(`[id="${id}"]`);
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveAttribute('role', 'tabpanel');
+      await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+    }
+    await expect(page.getByRole('tabpanel', { includeHidden: true })).toHaveCount(tabs.length);
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await expect(page.locator('#app-shell-panel-inbox')).toBeVisible();
+    await page.getByRole('tab', { name: 'Tasks' }).click();
+    await expect(page.locator('#app-shell-panel-tasks')).toBeVisible();
+    await expect(page.locator('#app-shell-panel-inbox')).toBeHidden();
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await page.getByRole('tab', { name: 'Tasks' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#app-shell-panel-tasks')).toBeFocused();
+  });
+
   test('app shell: Cmd or Ctrl+B and the Hide sidebar button hide the column, and focus goes to the twin button', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
     const nav = page.getByRole('navigation', { name: 'Main' });
