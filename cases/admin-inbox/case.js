@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'admin-inbox',
+  title: 'Admin inbox',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  situation: 'The owner of a site reads the messages that visitors sent through its contact form.',
+  options: [
+    {
+      id: 'list',
+      title: 'One column of messages',
+      useWhen: 'A few messages arrive each week, and each one is read in full in the list.',
+      example: 'list.tsx',
+    },
+    {
+      id: 'split',
+      title: 'List beside the message',
+      useWhen: 'Many messages arrive, and the owner works down them one after another.',
+      example: 'split.tsx',
+    },
+  ],
+  do: [
+    "Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.",
+    'Show the sender, the date and the first lines of each message. Write the date as plain text, such as Nov 12, 2026.',
+    "Mark an unread message with a `Tag` that says 'Unread', so it does not rely on color.",
+    "Give each row an `IconButton` that toggles read and unread. Name it for the sender: 'Mark as read, Ben Carter'.",
+    "For `split`, follow the case 'List and detail'. Name its Button 'Mark as Read' or 'Mark as Unread'.",
+    "While the list loads, keep the header and show `Skeleton` rows, with one label: 'Loading messages'.",
+    "When the list fails to load, follow the case 'Load failure': an inline error `Alert` with 'Try Again' that is `loading` while it retries.",
+    "When there are no messages, show `EmptyBox` with `size=\"small\"`, as the case 'Empty list' says: 'No messages yet'.",
+  ],
+  dont: [
+    'Do not replace the whole page with a loading screen while the list loads.',
+    "Do not show 'No messages yet' when the list failed to load.",
+    "Do not name every IconButton 'Mark as read'. Name the sender.",
+    'Do not mark a message read only by opening it, with no way to undo.',
+    'Do not leave a failed read or unread change with no message.',
+  ],
+  native: 'On Apple use a `List` with a swipe action to mark a message read or unread, and a `NavigationSplitView` for many messages.',
+  notBuiltYet: "Verified at main. jinhwankim.com swaps the whole page for `LoadingScreen` while the messages load. A failed load shows 'Failed to load messages' (or 'Error loading messages' when the request throws) in an inline Alert, with no Try Again and no close button. The page then also shows 'No messages yet' under it, because the list is empty. Its read toggle is an IconButton named 'Mark as read' or 'Mark as unread' on every row, with no sender in the name, and a failed toggle only writes to the console.",
+  seenIn: [
+    { product: 'jinhwankim.com', path: 'app/admin/messages/page.js' },
+    { product: 'jinhwankim.com', path: 'app/admin/page.js' },
+    { product: 'jinhwankim.com', path: 'components/AdminChrome.js' },
+  ],
+};

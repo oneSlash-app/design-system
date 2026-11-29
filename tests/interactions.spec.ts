@@ -1896,7 +1896,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -2159,6 +2159,97 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('region', { name: 'Tag example' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Tag props' })).toBeVisible();
     await expect(page.getByRole('columnheader')).toHaveText(['Prop', 'Type', 'Default', 'Description']);
+  });
+
+  test('contact form: empty fields show an error under each, Send keeps its label while sending, the confirmation stays until the next edit', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--contact-page-form&viewMode=story');
+    const send = page.getByRole('button', { name: 'Send', exact: true });
+    await send.click();
+    await expect(page.getByText('Enter your name.')).toBeVisible();
+    await expect(page.getByText('Enter your email.')).toBeVisible();
+    await expect(page.getByText('Write a message.')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Email' }).fill('dana');
+    await page.getByRole('textbox', { name: 'Name' }).fill('Ben Carter');
+    await page.getByRole('textbox', { name: 'Message' }).fill('Do you give talks?');
+    await send.click();
+    await expect(page.getByText('Enter an email address, like name@example.com.')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Email' }).fill('ben@example.com');
+    await send.click();
+    // Loading keeps the label, and the Button stays focusable
+    await expect(send).toHaveAttribute('aria-disabled', 'true');
+    await expect(send).toHaveText('Send');
+    const confirmation = page.getByText('Message sent. Dana replies within two days.');
+    await expect(confirmation).toBeVisible();
+    // It stays well past the 5 seconds a toast would, until the next edit
+    await page.waitForTimeout(5500);
+    await expect(confirmation).toBeVisible();
+    await page.getByRole('textbox', { name: 'Name' }).fill('B');
+    await expect(confirmation).toHaveCount(0);
+  });
+
+  test('password gate: a wrong password shows the error next to the field and keeps focus in it, the right one shows the work and moves focus to it', async ({ page }) => {
+    for (const id of ['password-gate-page', 'password-gate-inline']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      const field = page.getByRole('textbox', { name: 'Password' });
+      await field.fill('wrong');
+      await page.getByRole('button', { name: 'View Work' }).click();
+      await expect(page.getByText('That password is not right.')).toBeVisible();
+      await expect(field).toBeFocused();
+      await field.fill('acme-demo');
+      await page.getByRole('button', { name: 'View Work' }).click();
+      await expect(page.getByRole('button', { name: 'Lock Again' })).toBeFocused();
+      await expect(field).toHaveCount(0);
+    }
+  });
+
+  test('password gate modal: Cancel closes it, a wrong password stays in the field, the right one closes it', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--password-gate-modal&viewMode=story');
+    await page.getByRole('button', { name: 'Read the Task Threads Case Study' }).click();
+    const dialog = page.getByRole('dialog', { name: 'View Work' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole('button', { name: 'Read the Task Threads Case Study' }).click();
+    const field = dialog.getByRole('textbox', { name: 'Password' });
+    await field.fill('nope');
+    await dialog.getByRole('button', { name: 'View Work' }).click();
+    await expect(dialog.getByText('That password is not right.')).toBeVisible();
+    await expect(field).toBeFocused();
+    await field.fill('acme-demo');
+    await field.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText('It is open for you now.')).toBeVisible();
+  });
+
+  test('admin inbox list: marking a message read changes the count and the name, and a failed refresh offers Try Again', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--admin-inbox-list&viewMode=story');
+    await expect(page.getByText('3 of 12 unread', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Mark as read, Ben Carter' }).click();
+    await expect(page.getByText('2 of 12 unread', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mark as unread, Ben Carter' })).toBeVisible();
+    await page.getByRole('button', { name: 'Mark as unread, Ben Carter' }).click();
+    await expect(page.getByText('3 of 12 unread', { exact: true })).toBeVisible();
+    // The header stays while the list loads; the second refresh fails
+    await page.getByRole('button', { name: 'Refresh' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Loading messages');
+    await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible({ timeout: 3000 });
+    await page.getByRole('button', { name: 'Refresh' }).click();
+    await expect(page.getByText('Could not load messages.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('No messages yet')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Try Again' }).click();
+    await expect(page.getByRole('button', { name: 'Mark as read, Ben Carter' })).toBeVisible({ timeout: 3000 });
+  });
+
+  test('admin inbox split: a message opens and is marked read', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/iframe.html?id=cases--admin-inbox-split&viewMode=story');
+    await expect(page.getByText('3 of 6 unread', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: /Omar Reyes/ }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Sharing the case study' })).toBeVisible();
+    await page.getByRole('button', { name: 'Mark as Read' }).click();
+    await expect(page.getByText('2 of 6 unread', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mark as Unread' })).toBeVisible();
   });
 
   test('at 375px site search with results and the docs page Code tab do not scroll sideways', async ({ page }) => {

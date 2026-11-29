@@ -518,8 +518,10 @@ File: cases/success-feedback.md
 
 | Case | When | File |
 | --- | --- | --- |
+| About page | A visitor wants to know who is behind the work and whether to get in touch. | cases/about-page.md |
 | Invite link page | A person opens an invite link to join a workspace. | cases/accept-invite.md |
 | Account menu | A person opens a menu for their own account to change settings, get help or log out. | cases/account-menu.md |
+| Admin inbox | The owner of a site reads the messages that visitors sent through its contact form. | cases/admin-inbox.md |
 | Agent options | The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'. | cases/agent-options.md |
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
 | Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
@@ -538,6 +540,7 @@ File: cases/success-feedback.md
 | Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
+| Contact page | A visitor wants to reach the person behind a site. | cases/contact-page.md |
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
 | Danger zone | A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one. | cases/danger-zone.md |
@@ -586,6 +589,7 @@ File: cases/success-feedback.md
 | Page end | A page has said what it had to say, and its last block decides what the visitor does next. | cases/page-end.md |
 | Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |
 | Short list on a dashboard | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
+| Password gate | Some work is private. A visitor needs the password to read it, and a visitor without it needs to know how to ask. | cases/password-gate.md |
 | Payment method | A workspace pays by card. The admin sees which card, changes it or removes it. | cases/payment-method.md |
 | Plan change confirm | An admin chose another plan. Before anything changes they need to know what it costs and when it starts. | cases/plan-change-confirm.md |
 | Plan picker | An admin compares the plans a workspace can be on and chooses one. | cases/plan-picker.md |

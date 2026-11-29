@@ -1,0 +1,40 @@
+module.exports = {
+  id: 'about-page',
+  title: 'About page',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  situation: 'A visitor wants to know who is behind the work and whether to get in touch.',
+  options: [
+    {
+      id: 'profile',
+      title: 'One person introduces their work',
+      useWhen: 'One person, such as a designer, writes about their work in their own voice.',
+      example: 'profile.tsx',
+    },
+  ],
+  do: [
+    "Open with a `PageHeader` whose title is the person's name and whose lede says what they do in one sentence.",
+    "Put the few facts a visitor asks first in the header's `facts`: role, company, where they are based, years of experience.",
+    'Show a portrait in a `Figure` with a caption. Give the image an `alt` that says what it shows.',
+    'Set the work history as `NumberedRow` rows, the newest first, with a plain years range in each title.',
+    'Set the skills as a `Cluster` of `Tag` with `variant="contained"`. Keep it to the tools the person uses.',
+    "Put further reading in a `List` of `Link`. Write each link as the name of the piece, not 'Read more'.",
+    "End the page with one `LinkCard` to the next step, as the case 'Page end' says.",
+    'Give each section a `SectionIntro`, so every section has a heading and an address.',
+  ],
+  dont: [
+    'Do not write the page in the third person when one person owns the work.',
+    'Do not list every job. Keep the ones that explain the work.',
+    'Do not rate skills with bars or stars.',
+    'Do not add social links that the person does not use.',
+    'Do not put a resume in a modal that a keyboard cannot reach.',
+  ],
+  native: 'On Apple a profile is a grouped list with the name in a large title. Use a `NavigationLink` for further reading.',
+  notBuiltYet: "Verified at main. jinhwankim.com already builds its About page this way: a `PageHeader` with a facts row, a `Figure` for the portrait, `NumberedRow` rows, `Tag` skills and a `List` of reading. The portrait shows only to a visitor with the password. The page reads data/resume.md with `fs` once, when its module loads, not on each request, and the resume page reads it at build time. The page has no closing link.",
+  seenIn: [
+    { product: 'jinhwankim.com', path: 'app/about/page.js' },
+    { product: 'jinhwankim.com', path: 'data/profile.js' },
+    { product: 'jinhwankim.com', path: 'app/resume/page.js' },
+  ],
+};

@@ -1,6 +1,56 @@
 {
   "cases": [
     {
+      "id": "about-page",
+      "title": "About page",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A visitor wants to know who is behind the work and whether to get in touch.",
+      "do": [
+        "Open with a `PageHeader` whose title is the person's name and whose lede says what they do in one sentence.",
+        "Put the few facts a visitor asks first in the header's `facts`: role, company, where they are based, years of experience.",
+        "Show a portrait in a `Figure` with a caption. Give the image an `alt` that says what it shows.",
+        "Set the work history as `NumberedRow` rows, the newest first, with a plain years range in each title.",
+        "Set the skills as a `Cluster` of `Tag` with `variant=\"contained\"`. Keep it to the tools the person uses.",
+        "Put further reading in a `List` of `Link`. Write each link as the name of the piece, not 'Read more'.",
+        "End the page with one `LinkCard` to the next step, as the case 'Page end' says.",
+        "Give each section a `SectionIntro`, so every section has a heading and an address."
+      ],
+      "dont": [
+        "Do not write the page in the third person when one person owns the work.",
+        "Do not list every job. Keep the ones that explain the work.",
+        "Do not rate skills with bars or stars.",
+        "Do not add social links that the person does not use.",
+        "Do not put a resume in a modal that a keyboard cannot reach."
+      ],
+      "native": "On Apple a profile is a grouped list with the name in a large title. Use a `NavigationLink` for further reading.",
+      "options": [
+        {
+          "id": "profile",
+          "title": "One person introduces their work",
+          "useWhen": "One person, such as a designer, writes about their work in their own voice.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport NumberedRow from 'oneslash-design-system/components/numberedRow';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport List from 'oneslash-design-system/components/list';\nimport Link from 'oneslash-design-system/components/link';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { Cluster, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// A stand-in for the portrait. A real page passes its own picture.\nconst portrait =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Crect width='1200' height='800' fill='%23eef2f6'/%3E%3Ccircle cx='600' cy='330' r='110' fill='%23c2cfdb'/%3E%3Cpath d='M380 700c0-130 100-220 220-220s220 90 220 220z' fill='%23aab8c6'/%3E%3C/svg%3E\";\n\nconst skills = ['Figma', 'Prototyping', 'Design systems', 'Accessibility', 'Content design', 'Information architecture', 'React'];\n\nexport default function AboutPageProfile() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageSection>\n          <PageHeader\n            level={1}\n            eyebrow=\"About\"\n            title=\"Dana Lee\"\n            lede=\"Designer at Acme, working on how people and AI agents share a workspace.\"\n            facts={[\n              { label: 'Role', value: 'Designer' },\n              { label: 'Company', value: 'Acme' },\n              { label: 'Based', value: 'Denver' },\n              { label: 'Experience', value: '9 years' },\n            ]}\n          />\n          {/* A placeholder, never a photo in the design system. A real page gives the picture a caption. */}\n          <Figure crop={3 / 2} caption=\"Dana at the Acme studio.\">\n            <Image src={portrait} alt=\"A portrait of Dana Lee\" width={1200} height={800} />\n          </Figure>\n        </PageSection>\n        <PageSection>\n          <SectionIntro id=\"about-page-work\" name=\"Work\" statement=\"I design the parts of a product that people have to trust.\" />\n          <Stack gap=\"xlarge\">\n            <NumberedRow index={0} title=\"Designer, Acme, 2023 to now\">\n              <Paragraph tone=\"secondary\" measure=\"none\">I lead the design of threads and tasks, and of how an agent asks before it acts.</Paragraph>\n            </NumberedRow>\n            <NumberedRow index={1} title=\"Product designer, Lantern Studio, 2019 to 2023\">\n              <Paragraph tone=\"secondary\" measure=\"none\">I built a design system for six teams and wrote the rules for forms and errors.</Paragraph>\n            </NumberedRow>\n            <NumberedRow index={2} title=\"Interface designer, Pine Street Labs, 2017 to 2019\">\n              <Paragraph tone=\"secondary\" measure=\"none\">I designed tools for field crews that worked with a poor connection.</Paragraph>\n            </NumberedRow>\n          </Stack>\n        </PageSection>\n        <PageSection>\n          <SectionIntro id=\"about-page-skills\" name=\"Tools and skills\" />\n          <Cluster>\n            {skills.map((skill) => (\n              <Tag key={skill} variant=\"contained\" size=\"medium\" state=\"enabled\" label={skill} />\n            ))}\n          </Cluster>\n        </PageSection>\n        <PageSection>\n          <SectionIntro id=\"about-page-reading\" name=\"Further reading\" />\n          <List\n            size=\"body1\"\n            items={[\n              <Link key=\"a\" href=\"#how-we-write-errors\">How we write error messages</Link>,\n              <Link key=\"b\" href=\"#a-design-system-for-six-teams\">A design system for six teams</Link>,\n              <Link key=\"c\" href=\"#designing-for-a-poor-connection\">Designing for a poor connection</Link>,\n            ]}\n          />\n        </PageSection>\n        {/* The page ends by pointing to one next step. */}\n        <LinkCard href=\"#contact\" title=\"Get in touch\" caption=\"Next: Contact\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Figure",
+            "Image",
+            "Link",
+            "LinkCard",
+            "List",
+            "NumberedRow",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "Tag"
+          ]
+        }
+      ]
+    },
+    {
       "id": "accept-invite",
       "title": "Invite link page",
       "kind": "design",
@@ -108,6 +158,73 @@
             "Popover",
             "Stack",
             "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-inbox",
+      "title": "Admin inbox",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "The owner of a site reads the messages that visitors sent through its contact form.",
+      "do": [
+        "Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.",
+        "Show the sender, the date and the first lines of each message. Write the date as plain text, such as Nov 12, 2026.",
+        "Mark an unread message with a `Tag` that says 'Unread', so it does not rely on color.",
+        "Give each row an `IconButton` that toggles read and unread. Name it for the sender: 'Mark as read, Ben Carter'.",
+        "For `split`, follow the case 'List and detail'. Name its Button 'Mark as Read' or 'Mark as Unread'.",
+        "While the list loads, keep the header and show `Skeleton` rows, with one label: 'Loading messages'.",
+        "When the list fails to load, follow the case 'Load failure': an inline error `Alert` with 'Try Again' that is `loading` while it retries.",
+        "When there are no messages, show `EmptyBox` with `size=\"small\"`, as the case 'Empty list' says: 'No messages yet'."
+      ],
+      "dont": [
+        "Do not replace the whole page with a loading screen while the list loads.",
+        "Do not show 'No messages yet' when the list failed to load.",
+        "Do not name every IconButton 'Mark as read'. Name the sender.",
+        "Do not mark a message read only by opening it, with no way to undo.",
+        "Do not leave a failed read or unread change with no message."
+      ],
+      "native": "On Apple use a `List` with a swipe action to mark a message read or unread, and a `NavigationSplitView` for many messages.",
+      "options": [
+        {
+          "id": "list",
+          "title": "One column of messages",
+          "useWhen": "A few messages arrive each week, and each one is read in full in the list.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Button from 'oneslash-design-system/components/button';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Skeleton from 'oneslash-design-system/components/skeleton';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Message = { id: string; from: string; date: string; text: string; read: boolean };\n\nconst first: Message[] = [\n  { id: 'm1', from: 'Ben Carter', date: 'Nov 28, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },\n  { id: 'm2', from: 'Omar Reyes', date: 'Nov 27, 2026', text: 'Is the Task threads case study open to everyone? I would like to share it with my team.', read: false },\n  { id: 'm3', from: 'Maya Brooks', date: 'Nov 26, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },\n  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I am preparing for an interview.', read: true },\n  { id: 'm5', from: 'Sara Idris', date: 'Nov 22, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },\n  { id: 'm6', from: 'Noah Quinn', date: 'Nov 21, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },\n  { id: 'm7', from: 'Ana Silva', date: 'Nov 19, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },\n  { id: 'm8', from: 'Tom Hale', date: 'Nov 18, 2026', text: 'Can I use one of your diagrams in a talk? I will credit you.', read: true },\n  { id: 'm9', from: 'Iris Chen', date: 'Nov 16, 2026', text: 'I would like to ask about the tools you use for prototyping.', read: true },\n  { id: 'm10', from: 'Sam Ortiz', date: 'Nov 13, 2026', text: 'Congratulations on the new page. The facts row is very clear.', read: true },\n  { id: 'm11', from: 'Eve Lund', date: 'Nov 9, 2026', text: 'We met at the meetup in October. I would like to stay in touch.', read: true },\n  { id: 'm12', from: 'Raj Patel', date: 'Nov 3, 2026', text: 'Is the About page available as a printable resume?', read: true },\n];\n\nexport default function AdminInboxList() {\n  const [messages, setMessages] = useState(first);\n  const [failed, setFailed] = useState(false);\n  const [busy, setBusy] = useState(false);\n  const [refreshes, setRefreshes] = useState(0);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  const unread = messages.filter((m) => !m.read).length;\n\n  function toggle(id: string) {\n    setMessages((list) => list.map((m) => (m.id === id ? { ...m, read: !m.read } : m)));\n  }\n\n  function load() {\n    if (busy) return;\n    const attempt = refreshes + 1;\n    setRefreshes(attempt);\n    setBusy(true);\n    // Stands in for the request to the server. The second refresh fails, so you can see Try Again.\n    timer.current = setTimeout(() => {\n      setBusy(false);\n      setFailed(attempt === 2);\n    }, 1000);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"xlarge\">\n        {/* The header stays while the list loads or fails. */}\n        <PageHeader level={1} title=\"Messages\" lede={`${unread} of ${messages.length} unread`} />\n        <Cluster>\n          <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Refresh\" decoIcon=\"RefreshCw\" loading={busy && !failed} onClickButton={load} />\n        </Cluster>\n        {busy && !failed && (\n          <Stack gap=\"small\">\n            <Skeleton variant=\"block\" height=\"large\" label=\"Loading messages\" />\n            <Skeleton variant=\"block\" height=\"large\" />\n            <Skeleton variant=\"block\" height=\"large\" />\n          </Stack>\n        )}\n        {failed && (\n          <Stack gap=\"medium\" align=\"start\">\n            {/* The list stays failed until it loads, so the Alert has no close button and does not close on its own. */}\n            <Alert type=\"error\" variant=\"inline\" message=\"Could not load messages.\" autoDismiss={false} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Try Again\" loading={busy} onClickButton={load} />\n          </Stack>\n        )}\n        {!busy && !failed && messages.length === 0 && <EmptyBox size=\"small\" text=\"No messages yet\" secondText=\"Messages from the contact form appear here.\" />}\n        {!busy && !failed && (\n          <Stack gap=\"small\">\n            {messages.map((m) => (\n              <Surface key={m.id} padding=\"small\" align=\"start\">\n                <Stack gap=\"small\">\n                  <Cluster justify=\"between\">\n                    <Cluster gap=\"small\">\n                      <Heading level={2} size=\"subtitle1\">{m.from}</Heading>\n                      {!m.read && <Tag variant=\"dot\" size=\"small\" color=\"info\" label=\"Unread\" />}\n                    </Cluster>\n                    <Cluster gap=\"small\">\n                      <Paragraph tone=\"secondary\" size=\"caption\">{m.date}</Paragraph>\n                      <IconButton\n                        iconName=\"CircleCheck\"\n                        ariaLabel={`${m.read ? 'Mark as unread' : 'Mark as read'}, ${m.from}`}\n                        color={m.read ? 'iconOnly' : 'primary'}\n                        state=\"enabled\"\n                        size=\"medium\"\n                        onClick={() => toggle(m.id)}\n                      />\n                    </Cluster>\n                  </Cluster>\n                  <Paragraph size=\"body2\" measure=\"none\">{m.text}</Paragraph>\n                </Stack>\n              </Surface>\n            ))}\n          </Stack>\n        )}\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Cluster",
+            "EmptyBox",
+            "Heading",
+            "IconButton",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Skeleton",
+            "Stack",
+            "Surface",
+            "Tag"
+          ]
+        },
+        {
+          "id": "split",
+          "title": "List beside the message",
+          "useWhen": "Many messages arrive, and the owner works down them one after another.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport { SettingsLayout } from 'oneslash-design-system/components/settingsSection';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Message = { id: string; from: string; subject: string; date: string; body: string[]; read: boolean };\n\nconst first: Message[] = [\n  { id: 'talk', from: 'Ben Carter', subject: 'A talk in January?', date: 'Nov 28, 2026', body: ['I saw your page about error messages. Do you give talks?', 'We are planning a day for our design team in January.'], read: false },\n  { id: 'share', from: 'Omar Reyes', subject: 'Sharing the case study', date: 'Nov 27, 2026', body: ['Is the Task threads case study open to everyone?', 'I would like to share it with my team.'], read: false },\n  { id: 'thanks', from: 'Maya Brooks', subject: 'Thank you for the reading list', date: 'Nov 26, 2026', body: ['I read the piece on poor connections twice.'], read: false },\n  { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 24, 2026', body: ['Could you share the password for the case studies?', 'I am preparing for an interview.'], read: true },\n  { id: 'hiring', from: 'Sara Idris', subject: 'We are hiring in the spring', date: 'Nov 22, 2026', body: ['We are hiring a designer in the spring. Would you like to talk?'], read: true },\n  { id: 'newsletter', from: 'Noah Quinn', subject: 'Is there a newsletter?', date: 'Nov 21, 2026', body: ['Your design system notes helped our team.'], read: true },\n];\n\nexport default function AdminInboxSplit() {\n  const [messages, setMessages] = useState(first);\n  // One message is always open, the first at the start.\n  const [openId, setOpenId] = useState(first[0].id);\n  // On a phone the list is the screen until a message is chosen, and Back returns to it.\n  const [showDetail, setShowDetail] = useState(false);\n\n  const message = messages.find((m) => m.id === openId) ?? messages[0];\n  const unread = messages.filter((m) => !m.read).length;\n\n  function toggle(id: string) {\n    setMessages((list) => list.map((m) => (m.id === id ? { ...m, read: !m.read } : m)));\n  }\n\n  const list = (\n    <Navigation aria-label=\"Messages\">\n      {messages.map((m) => (\n        <MenuItem\n          key={m.id}\n          size=\"medium\"\n          label={m.from}\n          secondLabel={m.subject}\n          tag={m.read ? undefined : { label: 'Unread', variant: 'dot', color: 'info' }}\n          href={`/admin/messages/${m.id}`}\n          isSelected={m.id === message.id}\n          aria-current={m.id === message.id ? 'page' : undefined}\n          onClick={(event: { preventDefault: () => void }) => {\n            // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.\n            event.preventDefault();\n            setOpenId(m.id);\n            setShowDetail(true);\n          }}\n        />\n      ))}\n    </Navigation>\n  );\n\n  return (\n    <PageShell>\n      <Stack gap=\"xlarge\">\n        <PageHeader level={1} title=\"Messages\" lede={`${unread} of ${messages.length} unread`} />\n        <SettingsLayout\n          navWidth=\"wide\"\n          nav={list}\n          showContent={showDetail}\n          back={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" decoIcon=\"ChevronLeft\" label=\"Back to Messages\" onClickButton={() => setShowDetail(false)} />}\n        >\n          <Stack gap=\"small\">\n            <Heading level={2} size=\"h6\">{message.subject}</Heading>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{message.from}, {message.date}</Paragraph>\n          </Stack>\n          <Stack gap=\"medium\">\n            {message.body.map((paragraph) => (\n              <Paragraph key={paragraph} measure=\"none\">{paragraph}</Paragraph>\n            ))}\n          </Stack>\n          <Cluster>\n            <Button size=\"medium\" type=\"secondary\" state=\"enabled\" decoIcon=\"CircleCheck\" label={message.read ? 'Mark as Unread' : 'Mark as Read'} onClickButton={() => toggle(message.id)} />\n          </Cluster>\n        </SettingsLayout>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "MenuItem",
+            "Navigation",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "SettingsLayout",
+            "Stack"
           ]
         }
       ]
@@ -1401,6 +1518,63 @@
         "Do not ask for a confirm when the action is easy to undo."
       ],
       "native": "On Apple use a system `confirmationDialog` or `.alert`, with the action in the `.destructive` role when it destroys or removes something. Never build a sheet by hand for a confirm."
+    },
+    {
+      "id": "contact-page",
+      "title": "Contact page",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A visitor wants to reach the person behind a site.",
+      "do": [
+        "For `form`, use a `Form` with Name, Email and Message, and follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
+        "Show a problem with one field under that field. Say what to do: 'Enter an email address, like name@example.com.'",
+        "Keep the label 'Send' while sending, and make the Button `loading`. Disable the fields.",
+        "Show success in an inline success `Alert` with `autoDismiss={false}`: 'Message sent. Dana replies within two days.' Clear it on the next edit, and clear the fields.",
+        "Say how long a reply takes, in the lede or in the confirmation.",
+        "Add a hidden spam-trap field named `website`, out of the tab order with `tabIndex={-1}` and hidden from screen readers. The server drops a message that fills it. Hide it in a part, never with a style in the page.",
+        "For `links`, give the address as a `Link` with `mailto:` and as a `CopyField`, so a visitor with no mail app can copy it.",
+        "Use one address only: 'hello@acme.example'."
+      ],
+      "dont": [
+        "Do not change the Send label to Sending while it runs.",
+        "Do not clear what the visitor typed after a failed send.",
+        "Do not open the mail app from a Button with `window.open`. Use a link with `mailto:`.",
+        "Do not close the confirmation on a timer. It stays until the next edit.",
+        "Do not show both options on one page. Pick one."
+      ],
+      "native": "On Apple a message form is a grouped `Form` with a Send button in the toolbar. For an address only, use a `Link` with a `mailto:` address.",
+      "options": [
+        {
+          "id": "form",
+          "title": "A message form",
+          "useWhen": "A visitor writes a message here, and the person reads and answers it.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Textarea from 'oneslash-design-system/components/textarea';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// A small check: some text, an @, then some text.\nfunction looksLikeEmail(value: string) {\n  return /^[^@\\s]+@[^@\\s]+$/.test(value);\n}\n\nexport default function ContactPageForm() {\n  const [name, setName] = useState('');\n  const [email, setEmail] = useState('');\n  const [message, setMessage] = useState('');\n  const [errors, setErrors] = useState({ name: '', email: '', message: '' });\n  const [sent, setSent] = useState(false);\n  const [sending, setSending] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Any edit clears the confirmation and the problem with that field.\n  function edit(field: 'name' | 'email' | 'message', set: (value: string) => void, value: string) {\n    set(value);\n    setSent(false);\n    setErrors((current) => ({ ...current, [field]: '' }));\n  }\n\n  function handleSubmit() {\n    if (sending) return;\n    setSent(false);\n    const next = {\n      name: name.trim() ? '' : 'Enter your name.',\n      email: !email.trim() ? 'Enter your email.' : looksLikeEmail(email.trim()) ? '' : 'Enter an email address, like name@example.com.',\n      message: message.trim() ? '' : 'Write a message.',\n    };\n    setErrors(next);\n    if (next.name || next.email || next.message) return;\n    setSending(true);\n    // The real page also has a hidden field named `website`, out of the tab order. A bot fills it in, and the server drops the message.\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setSending(false);\n      setSent(true);\n      setName('');\n      setEmail('');\n      setMessage('');\n    }, 1200);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"xxlarge\">\n        <PageHeader level={1} title=\"Get in touch\" lede=\"For a role, a project or a question, send Dana a message.\" />\n        <Form aria-label=\"Contact\" onSubmit={handleSubmit}>\n          {/* The confirmation stays until the next edit, so it has no close button and does not close on its own. */}\n          {sent && <Alert type=\"success\" variant=\"inline\" message=\"Message sent. Dana replies within two days.\" autoDismiss={false} />}\n          <TextField id=\"contact-page-name\" label=\"Name\" autoComplete=\"name\" value={name} disabled={sending} error={Boolean(errors.name)} errorText={errors.name} onChange={(e) => edit('name', setName, e.target.value)} />\n          <TextField id=\"contact-page-email\" label=\"Email\" type=\"email\" autoComplete=\"email\" value={email} disabled={sending} error={Boolean(errors.email)} errorText={errors.email} onChange={(e) => edit('email', setEmail, e.target.value)} />\n          <Textarea id=\"contact-page-message\" label=\"Message\" maxRows={8} value={message} disabled={sending} error={Boolean(errors.message)} errorText={errors.message} onChange={(e) => edit('message', setMessage, e.target.value)} />\n          <Stack align=\"start\">\n            <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Send\" htmlType=\"submit\" loading={sending} />\n          </Stack>\n        </Form>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Form",
+            "PageHeader",
+            "PageShell",
+            "Stack",
+            "TextField",
+            "Textarea"
+          ]
+        },
+        {
+          "id": "links",
+          "title": "An address only",
+          "useWhen": "There is no inbox to read. The page gives an address and nothing else.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Link from 'oneslash-design-system/components/link';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nexport default function ContactPageLinks() {\n  return (\n    <PageShell>\n      <Stack gap=\"xxlarge\">\n        <PageHeader level={1} title=\"Get in touch\" lede=\"For a role, a project or a question, write to Dana by email. Replies come within two days.\" />\n        <Stack gap=\"large\">\n          {/* A mailto link opens the visitor's own mail app. */}\n          <Link href=\"mailto:hello@acme.example\">hello@acme.example</Link>\n          {/* For a visitor with no mail app: copy the address. */}\n          <CopyField id=\"contact-page-address\" label=\"Email address\" value=\"hello@acme.example\" />\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "CopyField",
+            "Link",
+            "PageHeader",
+            "PageShell",
+            "Stack"
+          ]
+        }
+      ]
     },
     {
       "id": "conversation-starters",
@@ -4508,6 +4682,90 @@
             "MenuItem",
             "Stack",
             "formatCount"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "password-gate",
+      "title": "Password gate",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "situation": "Some work is private. A visitor needs the password to read it, and a visitor without it needs to know how to ask.",
+      "do": [
+        "Put the gate in a `Surface` with a heading that says what is behind it: 'This work is behind a password'. It is the h1 on a whole page and an h2 inside a page.",
+        "Say in one line how to get access, with a `Link` to the contact page.",
+        "Use a password `TextField` and a Button named 'View Work'. Put them in a `Form`, so Enter submits.",
+        "Show a wrong password under the field: 'That password is not right.' Keep focus in the field and keep what was typed.",
+        "Keep the Button's label while it checks, and make it `loading`.",
+        "When the password is right, show the work and move focus to the first control in it.",
+        "For `modal`, follow the rule 'A confirm says exactly what will happen'. Put 'Cancel' first and make the Modal title and its action the same words: 'View Work'.",
+        "Let the server check the password and set the cookie. The server sends the private content only to a visitor with the cookie. The page never holds the password.",
+        "For `inline`, keep the summary and the facts in the page, and leave the private part out of the HTML sent to a visitor without the cookie."
+      ],
+      "dont": [
+        "Do not hide private content with a style or by not rendering it on the client. A visitor can still read it.",
+        "Do not put the password in the page, in a script or in the address.",
+        "Do not say which part of a password was wrong.",
+        "Do not show a bare field with no word on what is behind it or how to ask.",
+        "Do not change the Button's label while it checks."
+      ],
+      "native": "On Apple use a `SecureField` in a grouped form, and let the server check it. A locked item opens a sheet with the field and Cancel first.",
+      "options": [
+        {
+          "id": "page",
+          "title": "The whole page is private",
+          "useWhen": "Nothing on the page is for a visitor without the password.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// The example checks nothing real and sends nothing. It accepts one made-up passphrase, 'acme-demo', so you can see both outcomes.\n// A real page asks its server. The server checks the password and sets a cookie, and it sends the private content only to a visitor with that cookie. The page never holds the secret.\nconst PASSPHRASE = 'acme-demo';\n\nexport default function PasswordGatePage() {\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const [checking, setChecking] = useState(false);\n  const [unlocked, setUnlocked] = useState(false);\n  // A new key remounts the field with focus, so a wrong password leaves the cursor in the field, even after a click on the Button.\n  const [attempt, setAttempt] = useState(0);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const lockAgain = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // The field is gone once the work shows, so focus moves to the first control in it.\n  useEffect(() => {\n    if (unlocked) lockAgain.current?.focus();\n  }, [unlocked]);\n\n  function handleSubmit() {\n    if (checking) return;\n    if (!password.trim()) {\n      setError('Enter the password.');\n      setAttempt((n) => n + 1);\n      return;\n    }\n    setError('');\n    setChecking(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setChecking(false);\n      if (password === PASSPHRASE) {\n        setUnlocked(true);\n      } else {\n        setError('That password is not right.');\n        setAttempt((n) => n + 1);\n      }\n    }, 600);\n  }\n\n  if (unlocked) {\n    return (\n      <PageShell>\n        <Stack gap=\"xlarge\">\n          <PageHeader level={1} title=\"Task threads, a case study\" lede=\"How we moved decisions out of meetings and into the thread where the work happens.\" />\n          <Paragraph tone=\"secondary\">The screens, the notes and the decisions are here. Dana shares them with the people she is talking to.</Paragraph>\n          <Stack align=\"start\">\n            <Button ref={lockAgain} size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Lock Again\" onClickButton={() => { setUnlocked(false); setPassword(''); }} />\n          </Stack>\n        </Stack>\n      </PageShell>\n    );\n  }\n\n  return (\n    <PageShell>\n      <Surface padding=\"xlarge\" minHeight=\"tall\" align=\"center\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">This work is behind a password</Heading>\n          <Paragraph>\n            Dana shares it with the people she is talking to. If you do not have the password, <Link href=\"#contact\">ask for it</Link>.\n          </Paragraph>\n          <Form aria-label=\"Private work\" onSubmit={handleSubmit}>\n            <TextField key={attempt} id=\"password-gate-password\" label=\"Password\" type=\"password\" autoComplete=\"current-password\" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />\n            <Stack align=\"start\">\n              <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"View Work\" htmlType=\"submit\" loading={checking} />\n            </Stack>\n          </Form>\n        </Stack>\n      </Surface>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Form",
+            "Heading",
+            "Link",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "TextField"
+          ]
+        },
+        {
+          "id": "inline",
+          "title": "Part of the page is private",
+          "useWhen": "The summary and the facts stay readable, and the rest is behind the gate.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// The example checks nothing real and sends nothing. It accepts one made-up passphrase, 'acme-demo', so you can see both outcomes.\n// A real page asks its server. The server checks the password and sets a cookie, and it sends the private content only to a visitor with that cookie. The page never holds the secret.\n\n// A stand-in for a screen. A real page passes its own picture.\nconst screen =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3C/svg%3E\";\n\nconst PASSPHRASE = 'acme-demo';\n\nexport default function PasswordGateInline() {\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const [checking, setChecking] = useState(false);\n  const [unlocked, setUnlocked] = useState(false);\n  // A new key remounts the field with focus, so a wrong password leaves the cursor in the field, even after a click on the Button.\n  const [attempt, setAttempt] = useState(0);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const lockAgain = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // The field is gone once the work shows, so focus moves to the first control in it.\n  useEffect(() => {\n    if (unlocked) lockAgain.current?.focus();\n  }, [unlocked]);\n\n  function handleSubmit() {\n    if (checking) return;\n    if (!password.trim()) {\n      setError('Enter the password.');\n      setAttempt((n) => n + 1);\n      return;\n    }\n    setError('');\n    setChecking(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setChecking(false);\n      if (password === PASSPHRASE) {\n        setUnlocked(true);\n      } else {\n        setError('That password is not right.');\n        setAttempt((n) => n + 1);\n      }\n    }, 600);\n  }\n\n  const header = (\n    <PageHeader\n      level={1}\n      title=\"Task threads, a case study\"\n      lede=\"How we moved decisions out of meetings and into the thread where the work happens.\"\n      facts={[\n        { label: 'Role', value: 'Lead designer' },\n        { label: 'Team', value: '4 people' },\n        { label: 'Year', value: '2026' },\n      ]}\n    />\n  );\n\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        {/* The summary and the facts stay readable. Only the screens are behind the gate. */}\n        <Stack gap=\"xlarge\">\n          {header}\n          <Paragraph tone=\"secondary\">Decisions were lost in meetings. We moved them into the thread, with one owner for each, and reviews got shorter.</Paragraph>\n        </Stack>\n        {unlocked ? (\n          <Stack gap=\"xlarge\">\n            <Figure crop={16 / 9} caption=\"The thread for one decision.\">\n              <Image src={screen} alt=\"A thread on the left and a note on the right, with the decision marked in green\" width={1280} height={720} />\n            </Figure>\n            <Stack align=\"start\">\n              <Button ref={lockAgain} size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Lock Again\" onClickButton={() => { setUnlocked(false); setPassword(''); }} />\n            </Stack>\n          </Stack>\n        ) : (\n          <Surface padding=\"large\">\n            <Stack gap=\"large\">\n              <Heading level={2} size=\"h6\">This work is behind a password</Heading>\n              <Paragraph>\n                The screens are shared with the people Dana is talking to. If you do not have the password, <Link href=\"#contact\">ask for it</Link>.\n              </Paragraph>\n              <Form aria-label=\"Private work\" onSubmit={handleSubmit}>\n                <TextField key={attempt} id=\"password-gate-inline-password\" label=\"Password\" type=\"password\" autoComplete=\"current-password\" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />\n                <Stack align=\"start\">\n                  <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"View Work\" htmlType=\"submit\" loading={checking} />\n                </Stack>\n              </Form>\n            </Stack>\n          </Surface>\n        )}\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Figure",
+            "Form",
+            "Heading",
+            "Image",
+            "Link",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "TextField"
+          ]
+        },
+        {
+          "id": "modal",
+          "title": "A link to private work asks first",
+          "useWhen": "A list links to private work, and the gate should not leave the list.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport Button from 'oneslash-design-system/components/button';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// The example checks nothing real and sends nothing. It accepts one made-up passphrase, 'acme-demo', so you can see both outcomes.\n// A real page asks its server. The server checks the password and sets a cookie, and it sends the private content only to a visitor with that cookie. The page never holds the secret.\nconst PASSPHRASE = 'acme-demo';\n\nexport default function PasswordGateModal() {\n  const [open, setOpen] = useState(false);\n  const [unlocked, setUnlocked] = useState(false);\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const [checking, setChecking] = useState(false);\n  // A new key remounts the field with focus, so a wrong password leaves the cursor in the field, even after a click on the Button.\n  const [attempt, setAttempt] = useState(0);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleClose() {\n    if (checking) return;\n    setOpen(false);\n    setPassword('');\n    setError('');\n  }\n\n  function handleSubmit() {\n    if (checking) return;\n    if (!password.trim()) {\n      setError('Enter the password.');\n      setAttempt((n) => n + 1);\n      return;\n    }\n    setError('');\n    setChecking(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setChecking(false);\n      if (password === PASSPHRASE) {\n        setUnlocked(true);\n        setOpen(false);\n        setPassword('');\n      } else {\n        setError('That password is not right.');\n        setAttempt((n) => n + 1);\n      }\n    }, 600);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"xlarge\">\n        <PageHeader level={1} title=\"Selected work\" lede=\"Three case studies. The first is open. The others are shared with the people Dana is talking to.\" />\n        <Stack gap=\"large\" align=\"start\">\n          <Link href=\"#how-we-write-errors\">How we write error messages</Link>\n          {unlocked ? (\n            <Paragraph>Task threads, a case study. It is open for you now.</Paragraph>\n          ) : (\n            // A link to private work asks for the password first. A real page keeps the link's address, so the work opens there after the check.\n            <Button size=\"medium\" type=\"textOnly\" state=\"enabled\" label=\"Read the Task Threads Case Study\" onClickButton={() => setOpen(true)} />\n          )}\n        </Stack>\n      </Stack>\n      <Modal\n        isOpen={open}\n        size=\"small\"\n        initialFocus=\"body\"\n        title=\"View Work\"\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={checking ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"View Work\" loading={checking} onClickButton={handleSubmit} />\n          </>\n        }\n      >\n        <Form aria-label=\"Private work\" onSubmit={handleSubmit}>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">\n            This work is behind a password. If you do not have it, <Link href=\"#contact\">ask for it</Link>.\n          </Paragraph>\n          <TextField key={attempt} id=\"password-gate-modal-password\" label=\"Password\" type=\"password\" autoComplete=\"current-password\" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />\n        </Form>\n      </Modal>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Form",
+            "Link",
+            "Modal",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "TextField"
           ]
         }
       ]

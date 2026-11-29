@@ -1,0 +1,45 @@
+module.exports = {
+  id: 'contact-page',
+  title: 'Contact page',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  situation: 'A visitor wants to reach the person behind a site.',
+  options: [
+    {
+      id: 'form',
+      title: 'A message form',
+      useWhen: 'A visitor writes a message here, and the person reads and answers it.',
+      example: 'form.tsx',
+    },
+    {
+      id: 'links',
+      title: 'An address only',
+      useWhen: 'There is no inbox to read. The page gives an address and nothing else.',
+      example: 'links.tsx',
+    },
+  ],
+  do: [
+    "For `form`, use a `Form` with Name, Email and Message, and follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
+    "Show a problem with one field under that field. Say what to do: 'Enter an email address, like name@example.com.'",
+    "Keep the label 'Send' while sending, and make the Button `loading`. Disable the fields.",
+    "Show success in an inline success `Alert` with `autoDismiss={false}`: 'Message sent. Dana replies within two days.' Clear it on the next edit, and clear the fields.",
+    'Say how long a reply takes, in the lede or in the confirmation.',
+    'Add a hidden spam-trap field named `website`, out of the tab order with `tabIndex={-1}` and hidden from screen readers. The server drops a message that fills it. Hide it in a part, never with a style in the page.',
+    'For `links`, give the address as a `Link` with `mailto:` and as a `CopyField`, so a visitor with no mail app can copy it.',
+    "Use one address only: 'hello@acme.example'.",
+  ],
+  dont: [
+    'Do not change the Send label to Sending while it runs.',
+    'Do not clear what the visitor typed after a failed send.',
+    "Do not open the mail app from a Button with `window.open`. Use a link with `mailto:`.",
+    'Do not close the confirmation on a timer. It stays until the next edit.',
+    'Do not show both options on one page. Pick one.',
+  ],
+  native: 'On Apple a message form is a grouped `Form` with a Send button in the toolbar. For an address only, use a `Link` with a `mailto:` address.',
+  notBuiltYet: "Verified at main. jinhwankim.com opens the mail app from an Email Button through `window.open('mailto:…', '_self')`. Its form changes the Send label to 'Sending...' and disables the Button. Its status Alert clears itself after 5 seconds with a timer, and its success line reads 'Thank you for your message!'. A single error line above the Send Button covers every field problem, such as 'Please fill in all fields.'. Its spam-trap field is moved off screen with a style.",
+  seenIn: [
+    { product: 'jinhwankim.com', path: 'app/contact/page.js' },
+    { product: 'jinhwankim.com', path: 'components/ContactForm.js' },
+  ],
+};
