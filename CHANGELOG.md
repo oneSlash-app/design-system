@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.18.0] - 2026-11-29
+
+Design cases, batch 4: settings and menus. Web only.
+
+### Added
+
+- A rule for saving settings: a control that stands alone saves on change, a group of fields has one Save, and a failed save goes back and says why next to the control.
+- 17 design cases with working examples built only from this package. Settings: settings page, profile, danger zone, on and off settings, members, API keys, integrations, agent settings. Menus and pickers: filter menu, scope picker, notification setting, range switch, quick switcher, collapsible search, tag filter, account menu, More menu.
+- `Switch` (`components/switch`): on and off with a `label`, a `description`, `busy` while it saves and an `error`. A button with `role="switch"`; Space and Enter toggle it.
+- `FormField` (`components/formField`): ties a label, `help` and an `error` to a field through a render prop that gives `id`, `aria-describedby` and `aria-invalid`. Type `FormFieldControlProps`. Its label names a TextField, Textarea or Checkbox; give a Select or RadioGroup an `aria-label` with the same text. Use FormField's `error`, not the field's own.
+- `SegmentedControl` (`components/segmentedControl`): two to four short choices on the same page, as a radio group with arrow keys. `width="fit"` sizes it to its choices. Same look as `TabsContainer fill`.
+- `CopyField` (`components/copyField`): a read-only value with a Copy button that reads 'Copied' for 2 seconds only after the copy worked. When the clipboard is missing or refuses, a line says to select and copy by hand. `mono`, `copyLabel`, `copiedLabel`, and `reveal="once"` for a value shown one time.
+- `SettingsSection`, `SettingsColumns` and `SettingsLayout` (`components/settingsSection`): a titled group of settings (`tone="danger"` for a danger zone), one or two columns, and a side nav beside its area that becomes its own screen on a phone.
+- `NavigationGroup` and `aria-label` on `Navigation`.
+- `useHotkey` (`components/useHotkey`, also exported from the package): runs a callback on Cmd or Ctrl plus a letter, ignored while typing in a field, and on non-Latin keyboard layouts too.
+- `id` and `aria-describedby` on `Select`, `RadioGroup` and `Checkbox`. `aria-describedby` and `aria-invalid` on `TextField` and `Textarea`. `role`, `aria-label`, `aria-expanded`, `aria-controls`, `aria-activedescendant` and `aria-autocomplete` on `TextField`.
+- `Heading`: `color="danger"`. `Alert`: `id`. `MenuItem`: `aria-current`.
+
+### Changed
+
+- `MenuItem` with `role="menuitemradio"` sets `aria-checked` from `isSelected`, and a `navigable` Menu moves through those items.
+- The published cases no longer include "not built yet" notes or the products a case was seen in. `dist/cases.json` drops `notBuiltYet` and `seenIn`, and the case pages and the Cases section of DESIGN.md drop both lines.
+- The internals of `TabsContainer` and `Tab` moved to a shared file. Their output is unchanged.
+
+### Fixed
+
+- A `Button` with `actionIcon` and no `onClickActionIcon` now handles a click on the icon like a click on the button.
+
+---
+
 ## [2.17.0] - 2026-11-28
 
 Design cases, batch 3: chat and agent interfaces. Web only.
