@@ -17,6 +17,7 @@ A person changes how they appear and how they sign in: their picture, their name
 - Show a problem with a field under it, as the rule 'A form error shows next to the problem' says: 'Enter your name.' and 'Use at least 8 characters.'
 - Disable the field while its request runs, and keep what the person typed when the save fails.
 - Use `UserImage` with the person's name as `userHandle`, so a person with no picture sees their initial.
+- Follow the case 'File upload' for the picture.
 
 ## Don't
 
@@ -28,7 +29,7 @@ A person changes how they appear and how they sign in: their picture, their name
 
 ## Example: Picture, name and password
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `SettingsSection`, `Stack`, `TextField`, `UserImage`
+Uses: `Button`, `Center`, `Cluster`, `DropZone`, `Form`, `FormField`, `Heading`, `SettingsSection`, `Stack`, `TextField`, `UserImage`, `formatBytes`
 
 ```tsx
 'use client';
@@ -38,14 +39,26 @@ import Form from 'oneslash-design-system/components/form';
 import FormField from 'oneslash-design-system/components/formField';
 import TextField from 'oneslash-design-system/components/textField';
 import Button from 'oneslash-design-system/components/button';
-import Alert from 'oneslash-design-system/components/alert';
 import UserImage from 'oneslash-design-system/components/userImage';
+import DropZone, { type FileRejection } from 'oneslash-design-system/components/dropZone';
+import { formatBytes } from 'oneslash-design-system/components/formatNumber';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 // A picture the person chose. A real app uploads the file and gets a URL back.
 const chosenPicture =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232f6b4f'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23fff'/%3E%3Cpath d='M10 64c2-15 11-22 22-22s20 7 22 22z' fill='%23fff'/%3E%3C/svg%3E";
+
+// 5 MB as formatBytes counts it (base 1024), so the words and the check agree
+const maxPictureBytes = 5 * 1024 * 1024;
+
+// The zone reports a reason. The words are this page's, shown under the picture.
+function sayRejected(rejections: FileRejection[]) {
+  const reason = rejections[0].reason;
+  if (reason === 'type') return 'Choose a JPG, PNG or WebP picture.';
+  if (reason === 'size') return `Choose a picture under ${formatBytes(maxPictureBytes)}.`;
+  return 'Choose one picture.';
+}
 
 const minPasswordLength = 8;
 // Stands in for the server's check. In this example every current password is right except this one.
@@ -157,16 +170,32 @@ export default function ProfileForm() {
         <Heading level={1} size="h5">Profile</Heading>
 
         <SettingsSection title="Picture" description="Shown beside your name in Acme.">
-          <Cluster gap="large">
-            <UserImage userHandle={savedName} userImgUrl={picture} size={64} />
-            <Stack gap="small">
+          {/* The error shows under the picture and its Buttons, and is read with the zone. */}
+          <FormField id="profile-form-picture" label="New picture" error={pictureError}>
+            {(f) => (
               <Cluster gap="small">
-                <Button size="small" type="secondary" state={savingPicture === 'remove' ? 'disabled' : 'enabled'} label="Change Picture" loading={savingPicture === 'change'} onClickButton={() => savePicture(chosenPicture, 'change')} />
+                <DropZone
+                  id={f.id}
+                  size="compact"
+                  label="Drop a picture here"
+                  buttonLabel="Change Picture"
+                  hint={`JPG, PNG or WebP, up to ${formatBytes(maxPictureBytes)}`}
+                  accept={['image/jpeg', 'image/png', 'image/webp']}
+                  maxBytes={maxPictureBytes}
+                  loading={savingPicture === 'change'}
+                  disabled={savingPicture === 'remove'}
+                  aria-describedby={f['aria-describedby']}
+                  aria-invalid={f['aria-invalid']}
+                  status={pictureError || undefined}
+                  onFiles={() => savePicture(chosenPicture, 'change')}
+                  onReject={(rejections) => setPictureError(sayRejected(rejections))}
+                >
+                  <UserImage userHandle={savedName} userImgUrl={picture} size={64} />
+                </DropZone>
                 {picture && <Button size="small" type="tertiary" state={savingPicture === 'change' ? 'disabled' : 'enabled'} label="Remove" aria-label="Remove picture" loading={savingPicture === 'remove'} onClickButton={() => savePicture(undefined, 'remove')} />}
               </Cluster>
-              {pictureError && <Alert type="error" variant="inline" autoDismiss={false} message={pictureError} />}
-            </Stack>
-          </Cluster>
+            )}
+          </FormField>
         </SettingsSection>
 
         <SettingsSection title="Name" description="How people see you in messages and on tasks.">

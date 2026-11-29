@@ -4,7 +4,8 @@ A person opens the page of one part of a design system or a code library to see 
 
 ## Do
 
-- Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with an `eyebrow` for its group and a `lede` of one sentence that says what it is for.
+- Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with a `lede` of one sentence that says what it is for.
+- Put a `Breadcrumb` above the title, as the case 'Breadcrumb' says. It names the part's group, so leave out the `eyebrow`.
 - Show the part live first, in a `Surface` with `align="center"`, so a person sees it before reading about it.
 - Put the code of that same example in a `CodeBlock` with a `label` such as 'Tag example', so the Copy Button and the scroll region have a name.
 - Switch between the example and its code with `TabsContainer`, `Tab` and `TabPanel`: give each `Tab` an `id` and `controls`, and keep both panels in the page.
@@ -23,13 +24,14 @@ A person opens the page of one part of a design system or a code library to see 
 
 ## Example: A page that documents one part
 
-Uses: `CodeBlock`, `Grid`, `Heading`, `List`, `OnThisPage`, `PageHeader`, `PageSection`, `PageShell`, `SectionIntro`, `Stack`, `Surface`, `Tab`, `TabPanel`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `TabsContainer`, `Tag`
+Uses: `Breadcrumb`, `CodeBlock`, `Grid`, `Heading`, `List`, `OnThisPage`, `PageHeader`, `PageSection`, `PageShell`, `SectionIntro`, `Stack`, `Surface`, `Tab`, `TabPanel`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `TabsContainer`, `Tag`
 
 ```tsx
 'use client';
 import { useState } from 'react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
+import Breadcrumb from 'oneslash-design-system/components/breadcrumb';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 import OnThisPage from 'oneslash-design-system/components/onThisPage';
 import Surface from 'oneslash-design-system/components/surface';
@@ -61,6 +63,13 @@ const code = `<Tag
   label="Paid"
 />`;
 
+// The page's place, from the top level down. The last level is this page, so it is not a link.
+const trail = [
+  { label: 'Docs', href: '/docs' },
+  { label: 'Components', href: '/docs/components' },
+  { label: 'Tag' },
+];
+
 // Prop, Type, Default, Description
 const props = [
   { name: 'variant', type: "'contained' | 'textOnly' | 'dot'", initial: 'None, required', text: 'How it is drawn: a filled pill, text only, or a dot before the text.' },
@@ -74,12 +83,14 @@ export default function DocsComponentPageReference() {
   return (
     <PageShell aside={<OnThisPage items={sections} />}>
       <Stack gap="giant">
-        <PageHeader
-          level={1}
-          eyebrow="Components"
-          title="Tag"
-          lede="A short label that says what state something is in, such as Paid or Draft."
-        />
+        <Stack gap="large">
+          <Breadcrumb items={trail} />
+          <PageHeader
+            level={1}
+            title="Tag"
+            lede="A short label that says what state something is in, such as Paid or Draft."
+          />
+        </Stack>
         <PageSection gap="xlarge">
           <SectionIntro id="docs-component-page-example" name="Example" />
           <Stack gap="large">

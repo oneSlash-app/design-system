@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageOff, Play, VideoOff, X } from 'lucide-react';
 import Modal from './modal';
 import IconButton from './iconButton';
 import Icon from './icon';
@@ -13,6 +13,7 @@ import { focusRing } from './sharedStyles';
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface LightboxImage {
+  kind?: 'image';
   src: string;
   /** Required: it names the thumbnail, titles the viewer when there is no caption, and stands in for an image that fails. */
   alt: string;
@@ -20,24 +21,41 @@ export interface LightboxImage {
   caption?: string;
 }
 
+/** A video played with the browser's own controls. It never starts by itself and its captions are on by default. */
+export type LightboxVideo = {
+  kind: 'video';
+  src: string;
+  /** Shown before it plays, and as its thumbnail. */
+  poster: string;
+  /** Required: it names the video and its thumbnail, titles the viewer when there is no caption, and stands in for a video that fails. */
+  alt: string;
+  /** Shown under the video, and as the viewer's title. */
+  caption?: string;
+  /** Required: a WebVTT file, shown by default. */
+  captions: { src: string; srclang: string; label: string };
+};
+
+export type LightboxItem = LightboxImage | LightboxVideo;
+
 interface LightboxProps {
-  images: LightboxImage[];
-  /** The image shown, counted from 0. */
+  /** Images and videos, in order. */
+  images: LightboxItem[];
+  /** The item shown, counted from 0. */
   index: number;
   onIndexChange: (index: number) => void;
   isOpen: boolean;
   onClose: () => void;
-  /** Names the dialog. Defaults to 'Image viewer'. The visible title is the image's caption or alt text. */
+  /** Names the dialog. Defaults to 'Image viewer'. The visible title is the item's caption or alt text. */
   'aria-label'?: string;
 }
 
-// A horizontal move this long on touch steps to the next or previous image
+// A horizontal move this long on touch steps to the next or previous item
 const SWIPE_PX = 40;
 
-// The image in its frame, or the words that stand in for it when it fails. Mounted per image (keyed by src), so its
-// layout effect attaches the error listener before the browser can report a failure.
+// The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
+// its layout effect attaches the error listener before the browser can report a failure.
 function Frame({ image, broken, onBroken, onSwipe }: {
-  image: LightboxImage;
+  image: LightboxItem;
   broken: boolean;
   onBroken: () => void;
   onSwipe: (direction: 'prev' | 'next') => void;
@@ -48,19 +66,27 @@ function Frame({ image, broken, onBroken, onSwipe }: {
   onBrokenRef.current = onBroken;
 
   useIsomorphicLayoutEffect(() => {
-    const img = ref.current?.querySelector('img');
-    if (!img) return;
+    const media = ref.current?.querySelector('img, video');
+    if (!media) return;
     const fail = () => onBrokenRef.current();
-    img.addEventListener('error', fail);
-    return () => img.removeEventListener('error', fail);
+    media.addEventListener('error', fail);
+    if (media instanceof HTMLVideoElement && media.error) fail();
+    return () => {
+      media.removeEventListener('error', fail);
+      // A video stops when the viewer steps to another item
+      if (media instanceof HTMLVideoElement) media.pause();
+    };
   }, []);
+
+  const video = image.kind === 'video';
 
   return (
     <div
       ref={ref}
       className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full"
       onPointerDown={(e) => {
-        start.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
+        // A swipe that starts on a video is left to the video's controls
+        start.current = e.pointerType === 'touch' && !(e.target instanceof HTMLVideoElement) ? { x: e.clientX, y: e.clientY } : null;
       }}
       onPointerUp={(e) => {
         const s = start.current;
@@ -76,10 +102,22 @@ function Frame({ image, broken, onBroken, onSwipe }: {
     >
       {broken ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-small rounded-control bg-background-panel p-large text-center">
-          <Icon icon={ImageOff} size="medium" color="disabled" />
-          <p className="text-body1 text-fg-primary">This image could not be loaded.</p>
+          <Icon icon={video ? VideoOff : ImageOff} size="medium" color="disabled" />
+          <p className="text-body1 text-fg-primary">{video ? 'This video could not be loaded.' : 'This image could not be loaded.'}</p>
           <p className="text-body2 text-fg-secondary">{image.alt}</p>
         </div>
+      ) : image.kind === 'video' ? (
+        <video
+          src={image.src}
+          poster={image.poster}
+          aria-label={image.alt}
+          controls
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 m-auto max-h-full max-w-full object-contain"
+        >
+          <track kind="captions" src={image.captions.src} srcLang={image.captions.srclang} label={image.captions.label} default />
+        </video>
       ) : (
         <Image src={image.src} alt={image.alt} fit="contain" />
       )}
@@ -88,10 +126,13 @@ function Frame({ image, broken, onBroken, onSwipe }: {
 }
 
 /**
- * Images in a full-size Modal: the image fits the viewport, its caption under it, and '2 of 5' after the title.
- * 'Previous image' and 'Next image', ArrowLeft and ArrowRight, and a 40px swipe on touch step one image and stop at
+ * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
+ * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
+ * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
  * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
- * backdrop and Close close it, and the Modal gives focus back to what opened it. Images only: no video.
+ * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
+ * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses
+ * when the viewer steps away or closes.
  */
 export default function Lightbox({
   images,
@@ -136,12 +177,19 @@ export default function Lightbox({
     (p.focus === 'prev' ? prevRef : nextRef).current?.focus();
   }, [at]);
 
-  // ArrowLeft and ArrowRight step while focus is in this viewer, wherever it is in the dialog
+  // A playing video stops as the viewer starts to close, not when it has faded out
+  useEffect(() => {
+    if (!isOpen) viewRef.current?.querySelector('video')?.pause();
+  }, [isOpen]);
+
+  // ArrowLeft and ArrowRight step while focus is in this viewer, wherever it is in the dialog, except on a video, where
+  // they seek
   useEffect(() => {
     if (!isOpen || !many) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.target instanceof HTMLVideoElement) return;
       const dialog = viewRef.current?.closest('[role="dialog"]');
       if (!dialog || !(e.target instanceof Node) || !dialog.contains(e.target)) return;
       e.preventDefault();
@@ -185,7 +233,7 @@ export default function Lightbox({
               size="large"
               state={atFirst ? 'disabled' : 'enabled'}
               icon={ChevronLeft}
-              ariaLabel="Previous image"
+              ariaLabel={images[at - 1]?.kind === 'video' ? 'Previous video' : 'Previous image'}
               onClick={() => go(at - 1, 'prev')}
             />
             {/* The count is in the title; say it when it changes, as the title is not read again */}
@@ -196,7 +244,7 @@ export default function Lightbox({
               size="large"
               state={atLast ? 'disabled' : 'enabled'}
               icon={ChevronRight}
-              ariaLabel="Next image"
+              ariaLabel={images[at + 1]?.kind === 'video' ? 'Next video' : 'Next image'}
               onClick={() => go(at + 1, 'next')}
             />
           </div>
@@ -207,20 +255,22 @@ export default function Lightbox({
 }
 
 /**
- * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. When its image
- * fails, a tile with 'Image not loaded' takes its place in the same box, and it still opens the viewer.
+ * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. A video's thumbnail
+ * is its poster with a Play circle, named 'Play video: <alt>'. When the image or poster fails, a tile with 'Image not
+ * loaded' takes its place in the same box, and it still opens the viewer.
  */
-export function LightboxThumbnail({ image, onOpen }: { image: LightboxImage; onOpen: () => void }) {
+export function LightboxThumbnail({ image, onOpen }: { image: LightboxItem; onOpen: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
+  const video = image.kind === 'video';
+  const src = image.kind === 'video' ? image.poster : image.src;
   // The src that failed, so a new src starts over and a late result for an old one changes nothing
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const broken = failedSrc === image.src;
+  const broken = failedSrc === src;
 
   useIsomorphicLayoutEffect(() => {
     if (broken) return;
     const img = ref.current?.querySelector('img');
     if (!img) return;
-    const src = image.src;
     let live = true;
     const fail = () => {
       if (live) setFailedSrc(src);
@@ -244,15 +294,15 @@ export function LightboxThumbnail({ image, onOpen }: { image: LightboxImage; onO
       img.removeEventListener('error', fail);
       if (probe) probe.onerror = null;
     };
-  }, [image.src, broken]);
+  }, [src, broken]);
 
   return (
     <button
       ref={ref}
       type="button"
-      aria-label={`Open image: ${image.alt}`}
+      aria-label={video ? `Play video: ${image.alt}` : `Open image: ${image.alt}`}
       onClick={onOpen}
-      className={`block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ${focusRing}`}
+      className={`block w-full ${video ? 'cursor-pointer' : 'cursor-zoom-in'} rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ${focusRing}`}
     >
       <Figure crop={4 / 3}>
         {broken ? (
@@ -261,7 +311,14 @@ export function LightboxThumbnail({ image, onOpen }: { image: LightboxImage; onO
             <span className="text-caption text-fg-secondary">Image not loaded</span>
           </div>
         ) : (
-          <Image src={image.src} alt="" />
+          <Image src={src} alt="" />
+        )}
+        {video && !broken && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full border-2 border-fg-primary bg-background-default p-small">
+              <Icon icon={Play} size="medium" />
+            </span>
+          </span>
         )}
       </Figure>
     </button>

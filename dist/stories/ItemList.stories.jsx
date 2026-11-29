@@ -1,0 +1,86 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+import React from "react";
+import ItemList from "../components/itemList";
+import { SettingsLayout } from "../components/settingsSection";
+import Button from "../components/button";
+import Paragraph from "../components/paragraph";
+import TitleBar from "../components/titleBar";
+import TextField from "../components/textField";
+var meta = {
+    title: "Components/ItemList",
+    component: ItemList,
+};
+export default meta;
+var mail = [
+    { id: "launch", label: "Ben Carter", secondLabel: "Launch plan is ready" },
+    { id: "screens", label: "Omar Reyes", secondLabel: "New screens for Friday" },
+    { id: "invoice", label: "Mia Park", secondLabel: "Invoice for October" },
+    { id: "offsite", label: "Ana Silva", secondLabel: "Team offsite in March" },
+    { id: "pricing", label: "Ben Carter", secondLabel: "Pricing table copy" },
+    { id: "hiring", label: "Omar Reyes", secondLabel: "Two new designers" },
+    { id: "budget", label: "Mia Park", secondLabel: "Budget for next year" },
+    { id: "survey", label: "Leo Grant", secondLabel: "Survey results are in" },
+    { id: "travel", label: "Ana Silva", secondLabel: "Travel for the offsite" },
+    { id: "logo", label: "Ben Carter", secondLabel: "Logo files" },
+    { id: "notes", label: "Omar Reyes", secondLabel: "Notes from Monday" },
+    { id: "review", label: "Mia Park", secondLabel: "Review of the new home page" },
+];
+function InboxBox(_a) {
+    var rows = _a.rows, _b = _a.field, field = _b === void 0 ? false : _b, _c = _a.archive, archive = _c === void 0 ? false : _c, _d = _a.links, links = _d === void 0 ? false : _d;
+    var _e = React.useState(rows), list = _e[0], setList = _e[1];
+    var _f = React.useState(rows[0].id), current = _f[0], setCurrent = _f[1];
+    var _g = React.useState(false), open = _g[0], setOpen = _g[1];
+    var _h = React.useState(""), reply = _h[0], setReply = _h[1];
+    var item = list.find(function (m) { return m.id === current; });
+    var onArchive = function () {
+        var at = list.findIndex(function (m) { return m.id === current; });
+        var next = list.filter(function (m) { return m.id !== current; });
+        setList(next);
+        if (next.length)
+            setCurrent(next[Math.min(at, next.length - 1)].id);
+    };
+    return (<SettingsLayout navWidth="wide" showContent={open} back={<Button type="tertiary" size="small" state="enabled" label="Back to Inbox" decoIcon="ChevronLeft" onClickButton={function () { return setOpen(false); }}/>} nav={<ItemList id="inbox" aria-label="Inbox" items={links ? list.map(function (m) { return (__assign(__assign({}, m), { href: "#".concat(m.id) })); }) : list} selectedId={current} onSelect={function (id, how) {
+                setCurrent(id);
+                setOpen(true);
+                // An app replaces the address on a keyboard move, so Back does not step through each row. A click's link pushes it.
+                if (links && how === "keyboard")
+                    window.history.replaceState(null, "", "#".concat(id));
+            }}/>}>
+      {item && (<>
+          <TitleBar title={item.secondLabel}/>
+          <Paragraph>{item.label}: the details are in the brief. Reply here when you have read it.</Paragraph>
+          {field && <TextField id="inbox-reply" label="Reply" value={reply} onChange={function (e) { return setReply(e.target.value); }}/>}
+          {archive && <Button type="secondary" size="small" state="enabled" label="Archive" decoIcon="Archive" onClickButton={onArchive}/>}
+        </>)}
+    </SettingsLayout>);
+}
+// Also shot at 375px, where the list is the whole screen until a row is opened
+export var Inbox = {
+    tags: ["shell"],
+    render: function () { return <InboxBox rows={mail.slice(0, 5)}/>; },
+};
+// Test-only: twelve rows and a field in the detail.
+export var InboxProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <InboxBox rows={mail} field/>; },
+};
+// Test-only: an Archive Button removes the open row.
+export var RemoveProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <InboxBox rows={mail.slice(0, 4)} archive/>; },
+};
+// Test-only: link rows, as an app with an address per item has.
+export var LinkProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <InboxBox rows={mail.slice(0, 5)} links/>; },
+};

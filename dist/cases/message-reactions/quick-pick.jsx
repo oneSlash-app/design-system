@@ -34,7 +34,7 @@ import MenuItem from '../../components/menuItem';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads this from the session.
 var me = 'Dana Lee';
-// The six emoji people use most, each named in words. ODS has no full emoji picker yet.
+// The six emoji people use most, each named in words.
 var quickEmoji = [
     { emoji: '👍', name: 'Thumbs up' },
     { emoji: '❤️', name: 'Heart' },

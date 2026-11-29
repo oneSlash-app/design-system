@@ -20,7 +20,7 @@ A person narrows a list by one choice, such as a date range, or turns the filter
 - Do not use a Tooltip as the only place that names the current filter.
 - Do not mark the current choice with color only.
 - Do not keep the menu open after a choice.
-- Do not add a custom date range in a menu. ODS has no date picker yet.
+- Do not add a custom date range in a menu. ODS has no date range picker.
 - Do not put a destructive item in a filter menu.
 
 ## Option: Presets

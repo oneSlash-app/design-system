@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.23.0] - 2026-11-29
+
+Design cases, batch 8: seven new parts and the cases they make possible. Web only.
+
+### Added
+
+- `Breadcrumb`: the trail to a page, the current page last with `aria-current="page"`. It wraps on a phone.
+- `AvatarStack`: overlapping faces and a '+N' count, named as one group. It can open the full list in a Popover.
+- `ItemList`: a list the arrow keys move through, with one tab stop. From md a move opens the item and replaces the address; on a phone Enter opens it.
+- `DateField` and `Calendar`: a typed MM/DD/YYYY field with a calendar in a Popover. The value is an ISO day. `onChange(value, { text, error })` tells an empty field from a wrong date. `calendar={false}` for dates far away, such as a date of birth.
+- `EmojiPicker`: 96 built-in emoji in six groups, with search. The types and data are exported.
+- `DropZone`: choose or drop files. It reports why a file was refused and the caller writes the words. `loading` keeps its Button focusable and busy, and a polite status line says what was added.
+- `Lightbox` plays video (`LightboxVideo`, `LightboxItem`): the browser's controls, captions on by default, no autoplay, and it pauses when the viewer steps or closes. A video thumbnail shows a Play badge.
+- Cases `date-field`, `file-upload`, `breadcrumb` and `people-row`; the `picker` option of `message-reactions` and the `with-video` option of `image-viewer`.
+
+### Changed
+
+- `master-detail` and `admin-inbox` use `ItemList`; `profile-form` uses `DropZone`; `docs-component-page` shows a `Breadcrumb` in place of the eyebrow; `page-header`, `filter-menu` and `api-keys` lines narrowed to match.
+- `MenuItem` passes `tabIndex` to its link when given.
+- Overlays (Modal, Drawer, Popover, SidePane, Lightbox) let Tab reach a video or audio player with controls.
+
+### Notes
+
+- Released parts render as on 2.22.0 when the new props are not used; capture tests pin `MenuItem` and `Lightbox` with images.
+- No new dependency and no new colour token.
+- No date range, no emoji button in the composer and no drop onto the composer yet.
+
 ## [2.22.0] - 2026-11-29
 
 Part fixes: a tag on a selected menu row, full-width Buttons, a failure tile for thumbnails, a section's pages in the phone menu, and top tabs that control their panels.

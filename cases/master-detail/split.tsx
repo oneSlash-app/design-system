@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Navigation from '../../components/navigation';
-import MenuItem from '../../components/menuItem';
+import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -24,28 +23,30 @@ export default function MasterDetailSplit() {
   // On a phone the list is the screen until a message is chosen, and Back returns to it.
   const [showDetail, setShowDetail] = useState(false);
 
+  // A real app passes the router from its framework, such as Next's useRouter(), and reads the open message from its
+  // address, so it can be shared and reloaded. Here both set the open message.
+  const router = {
+    push: (url: string) => setOpenId(url.split('/').pop() ?? messages[0].id),
+    replace: (url: string) => setOpenId(url.split('/').pop() ?? messages[0].id),
+  };
+
   const message = messages.find((m) => m.id === openId) ?? messages[0];
 
+  // From md, Up and Down open the next message and focus follows. On a phone they move focus, and Enter opens.
   const list = (
-    <Navigation aria-label="Messages">
-      {messages.map((m) => (
-        <MenuItem
-          key={m.id}
-          size="medium"
-          label={m.from}
-          secondLabel={m.subject}
-          href={`/inbox/${m.id}`}
-          isSelected={m.id === message.id}
-          aria-current={m.id === message.id ? 'page' : undefined}
-          onClick={(event: { preventDefault: () => void }) => {
-            // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.
-            event.preventDefault();
-            setOpenId(m.id);
-            setShowDetail(true);
-          }}
-        />
-      ))}
-    </Navigation>
+    <ItemList
+      id="master-detail-split"
+      aria-label="Messages"
+      items={messages.map((m) => ({ id: m.id, label: m.from, secondLabel: m.subject }))}
+      selectedId={message.id}
+      onSelect={(id, how) => {
+        // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
+        // With `href` rows, the link itself pushes on a click, so call only `replace`, on a keyboard move.
+        if (how === 'keyboard') router.replace(`/inbox/${id}`);
+        else router.push(`/inbox/${id}`);
+        setShowDetail(true);
+      }}
+    />
   );
 
   return (

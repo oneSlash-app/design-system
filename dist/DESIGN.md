@@ -294,13 +294,19 @@ For each web component, the table gives the native control to use. System contro
 | accordion | `DisclosureGroup` per item, with the title as its label | A `Column` of rows with `AnimatedVisibility` for the panel and `semantics { stateDescription }` on the row | One-open is app state (a selection the groups bind to). Deep links and the heading level are web only. |
 | alert | `ODSBanner` for an inline message; `.alert` for one that needs a decision | `OdsBanner` for an inline message; `AlertDialog` for one that needs a decision | ODS has no native toast: on Android use `Snackbar` in a `SnackbarHost`. |
 | appShell | `NavigationSplitView` with the sidebar, the content and an `.inspector`; on iPhone a `NavigationStack`, or a `TabView` of five places or fewer | `NavigationSuiteScaffold`; on a phone a `ModalNavigationDrawer` around a `Scaffold` | The split view collapses to a stack on iPhone and shows and hides the sidebar itself. The skip link is web only. |
+| avatarStack | An `HStack(spacing: -8)` of avatars, each with a ring in the background color and a count `Text` in a circle past the limit, with `.accessibilityElement(children: .combine)` and a label naming the people | A `Row` with `Arrangement.spacedBy((-8).dp)` of avatars and a count circle, with `semantics(mergeDescendants = true)` and a label naming the people | To list everyone, make the stack a `Button` that opens a popover (iPad, Mac) or a sheet (iPhone) / a `DropdownMenu` or `ModalBottomSheet`. |
 | button | `Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary | `Button`, `OutlinedButton` | Tertiary and text-only: `.borderless` / `TextButton`. On Apple, apply `.odsProminentButton()` to every prominent button. Under `odsTheme` the label of a `.borderedProminent` or `.glassProminent` button takes `text.primary`, not the system white, which is below 4.5:1 on the accent in default dark, forest light, forest dark, clay dark, indigo light, indigo dark, wine light, wine dark. In forest light it is the same color as the fill, so the label cannot be seen. The modifier keeps the system style and sets the label to `accent.contrast`. Compose needs nothing: `onPrimary` is `accent.contrast`. |
 | brandIcon | the provider's own button where one exists (`SignInWithAppleButton`), else an asset in the app | an asset in the app |  |
+| breadcrumb | Not applicable: web page pattern | Not applicable: web page pattern | The system back button and the navigation title say where the person is. |
+| calendar | `DatePicker` with `.datePickerStyle(.graphical)` and `in:` for the range | `DatePicker` with a `DatePickerState` whose `selectableDates` holds the range | The system calendar draws the month, today and the chosen day, and moves with the keyboard. Inside a field, use `dateField`. |
 | checkBox | `Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS) | `Checkbox` |  |
 | codeBlock | `ScrollView(.horizontal)` with `Text(code).monospaced().textSelection(.enabled)` and a Copy `Button` | `SelectionContainer` around a `Text` in the code family with `horizontalScroll`, and a Copy `TextButton` | Show "Copied" for 2 seconds only after the write succeeds. No highlighting and no line numbers. One line to paste is a `copyField`. |
 | composer | `TextField(_:text:axis: .vertical)` with `.lineLimit(1...6)` over a toolbar `HStack` of the tool `Button`s and a send `Button` | `OutlinedTextField` with `maxLines = 6` over a `Row` of the tool `IconButton`s and a send `IconButton` | On iPhone and Android, Return adds a line and the send button sends. While an agent works, send becomes Stop. |
 | copyField | A `LabeledContent` row with the value in a `Text` (`.textSelection(.enabled)`) and a `Button` that sets `UIPasteboard` / `NSPasteboard` | An `OutlinedTextField` with `readOnly = true` and a `trailingIcon` `TextButton` that calls `LocalClipboard` | Show "Copied" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it. |
+| dateField | `DatePicker` with `.datePickerStyle(.compact)` and `in:` for the range | `DatePicker` in a `DatePickerDialog`, opened from a read-only `OutlinedTextField`, with `selectableDates` for the range | The system picker cannot hold a day outside the range, so there is no out-of-range message. Store the day as `YYYY-MM-DD`, not a time. |
 | drawer | `.sheet` with `.presentationDetents` on iPhone; `.inspector` on iPad and Mac | `ModalNavigationDrawer` for `side="start"`; `ModalBottomSheet` for `side="end"` | The system sheet, inspector and drawer handle the scrim, swipe to close and focus. `ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`. |
+| dropZone | `PhotosPicker` for pictures, or `.fileImporter` for files, behind a `Button`; add `.dropDestination(for:)` on macOS and iPad | `rememberLauncherForActivityResult` with `PickVisualMedia()` for pictures, or `OpenDocument()` for files, started from a `Button` | iPhone and Android have no drop target: the Button is the whole control. Check the type and size when the system hands the file back, and report the reason so the screen can write the error. |
+| emojiPicker | No system picker control: a reaction offers a few presets in a `contextMenu`, and text takes emoji from the system emoji keyboard | `EmojiPickerView` from `androidx.emoji2:emoji2-emojipicker`, in an `AndroidView` inside a `ModalBottomSheet` | The system keyboard and `EmojiPickerView` bring the full set, skin tones and search, so the built-in 96 are web only. |
 | emptyBox | `ContentUnavailableView` | `OdsEmptyState` | The system has this control on Apple, so ODS adds no part there. Material has none, so ODS does. |
 | factsRow | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `LabeledContent` rows in a `Form` / `ListItem` rows. |
 | figure | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: an `Image` with a caption `Text` in the caption text style. |
@@ -311,8 +317,9 @@ For each web component, the table gives the native control to use. System contro
 | icon | `Image(systemName:)` (SF Symbols) | Material Symbols |  |
 | iconButton | `Button` with a `Label` and `.labelStyle(.iconOnly)` | `IconButton` |  |
 | image | `Image` / `AsyncImage` | `Image` with the app's image loader |  |
+| itemList | `List(selection:)` inside a `NavigationSplitView` | A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows | The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. |
 | layout | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `VStack` / `HStack` / `Grid`; Compose `Column` / `Row` / `LazyVerticalGrid`. `Center` and `Split` are for web pages; a native screen is already one column. |
-| lightbox | `.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image | A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager` | Images only. The system pager gives the swipe; keep a Close button and say "2 of 5" in the title. |
+| lightbox | `.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image; a `VideoPlayer` (AVKit) on a video page | A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager`; a Media3 `PlayerView` with subtitles on a video page | The system pager gives the swipe; keep a Close button and say "2 of 5" in the title. A video uses the system player and its captions, never starts by itself, and pauses when its page is left or the viewer closes. |
 | line | `Divider` | `HorizontalDivider`, `VerticalDivider` |  |
 | link | `Link` | `Text` with a `LinkAnnotation.Url` in its `AnnotatedString` |  |
 | linkCard | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`. |
@@ -533,6 +540,7 @@ File: cases/success-feedback.md
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Billing page | A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid. | cases/billing-page.md |
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
+| Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -546,6 +554,7 @@ File: cases/success-feedback.md
 | Danger zone | A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one. | cases/danger-zone.md |
 | Dashboard | A page that opens an app and says how things are going and what waits on the person. | cases/dashboard.md |
 | Data table page | A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on. | cases/data-table-page.md |
+| Date field | A person gives one day, such as when a token expires or their date of birth. | cases/date-field.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Docs component page | A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes. | cases/docs-component-page.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
@@ -556,6 +565,7 @@ File: cases/success-feedback.md
 | FAQ | A marketing page answers the questions a visitor asks before signing up. | cases/faq.md |
 | Feature grid | A marketing page lists what the product does, so a visitor can see if it fits. | cases/feature-grid.md |
 | Feedback form | A person sends feedback about the product from inside it. | cases/feedback-form.md |
+| File upload | A person adds a file from their device, such as a new profile picture or the receipts for a report. | cases/file-upload.md |
 | Filter menu | A person narrows a list by one choice, such as a date range, or turns the filter off. | cases/filter-menu.md |
 | Forgot password | A person cannot remember their password and asks for a link to set a new one. | cases/forgot-password.md |
 | Image viewer | A page shows images small, and a person wants to see one larger without leaving the page. | cases/image-viewer.md |
@@ -591,6 +601,7 @@ File: cases/success-feedback.md
 | Short list on a dashboard | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
 | Password gate | Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask. | cases/password-gate.md |
 | Payment method | A workspace pays by card. The admin sees which card, changes it or removes it. | cases/payment-method.md |
+| People on an item | A thread or a task shows who is on it, and the person can find out who they all are. | cases/people-row.md |
 | Plan change confirm | An admin chose another plan. Before anything changes they need to know what it costs and when it starts. | cases/plan-change-confirm.md |
 | Plan picker | An admin compares the plans a workspace can be on and chooses one. | cases/plan-picker.md |
 | Pricing section | A visitor to the public site compares the plans and signs up for one. | cases/pricing-section.md |

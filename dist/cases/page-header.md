@@ -16,7 +16,7 @@ A page names itself at the top and offers what the person can do with it.
 
 ## Don't
 
-- Do not add a breadcrumb. Back goes one step up, and the title says where the person is.
+- Do not add a breadcrumb to an app page. Back goes one step up. A docs or help page three levels deep follows the case 'Breadcrumb'.
 - Do not show two primary Buttons.
 - Do not name an icon button only by its icon, or More only by the word.
 - Do not leave an action out on a phone without a way to reach it.

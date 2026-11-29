@@ -1961,6 +1961,24 @@ test('scroll lock is counted: the first lock saves body overflow, the last unloc
   }
 });
 
+test('PICKABLE takes a video or an audio with controls, and not one without', () => {
+  const { PICKABLE } = stack();
+  const parts = PICKABLE.split(', ');
+  assert.ok(parts.includes('video[controls]'));
+  assert.ok(parts.includes('audio[controls]'));
+  assert.ok(!parts.includes('video'));
+  assert.ok(!parts.includes('audio'));
+});
+
+test('emojiPicker re-exports the emoji types and data for apps that pass their own groups', () => {
+  const dts = fs.readFileSync(path.join(dist, 'components', 'emojiPicker.d.ts'), 'utf8');
+  assert.match(dts, /export type \{ EmojiEntry, EmojiGroup \}/);
+  assert.match(dts, /export \{ emojiGroups, quickEmoji \}/);
+  const mod = require(path.join(dist, 'components', 'emojiPicker.jsx'));
+  assert.equal(mod.emojiGroups.length, 6);
+  assert.ok(Array.isArray(mod.quickEmoji));
+});
+
 test('trapTab wraps Tab and Shift+Tab inside the panel and holds focus when nothing in it can take it', () => {
   const { trapTab } = stack();
   const focused = [];
@@ -3138,6 +3156,58 @@ test('LightboxThumbnail renders as on 2.21.0', async () => {
   assert.equal(await htmlWhenReady(h(LightboxThumbnail, { image: viewerImages[0], onOpen() {} })), thumb221);
 });
 
+// Captured on 2.22.0, before video: an open viewer of images renders the same on the server
+const lightbox222 =
+  '<div class="fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0" style="top:0;left:0;right:0;bottom:0"><div role="dialog" aria-modal="true" aria-label="Image viewer" tabindex="-1" class="bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[calc(100vw-16px)] h-[calc(100dvh-16px)] md:w-[calc(100vw-32px)] md:h-[calc(100dvh-32px)] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]" style="overflow:hidden"><div class="px-6 py-3 border-b border-misc-divider flex justify-between items-start flex-wrap gap-y-2 sm:flex-nowrap sm:gap-y-0" style="flex-shrink:0"><div class="flex flex-col"><h2 id=":R0:" class="text-h5 text-fg-primary">A laptop on a wooden desk</h2><span class="text-body2 opacity-70 text-fg-primary">2 of 2</span></div><div class="flex space-x-2 basis-full justify-end sm:basis-auto sm:justify-start"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-6" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div><div class="text-body1 space-y-4 text-fg-primary p-6" style="overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin"><div class="flex h-full min-h-0 flex-col gap-medium"><figure class="flex min-h-0 flex-1 flex-col gap-medium"><div class="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&amp;_img]:absolute [&amp;_img]:inset-0 [&amp;_img]:h-full [&amp;_img]:w-full"><img src="/desk.svg" alt="A laptop on a wooden desk" class="object-contain"/></div></figure><div class="flex shrink-0 items-center justify-between gap-medium"><button type="button" class="p-2 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Previous image"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left size-6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><span class="sr-only" aria-live="polite" aria-atomic="true">A laptop on a wooden desk, 2 of 2</span><button type="button" class="p-2 rounded-control leading-none relative bg-actionBackground-disabled text-fg-disabled enabled:hover:bg-background-accent200/75 cursor-not-allowed transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" disabled="" aria-label="Next image"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right size-6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div></div></div>';
+
+test('Lightbox renders images as on 2.22.0', async () => {
+  const Lightbox = load('lightbox');
+  assert.equal(await htmlWhenReady(h(Lightbox, { images: viewerImages, index: 1, onIndexChange() {}, isOpen: true, onClose() {} })), lightbox222);
+});
+
+const viewerVideo = {
+  kind: 'video',
+  src: '/walk.webm',
+  poster: '/walk.svg',
+  alt: 'A walk along the river at noon',
+  captions: { src: '/walk.vtt', srclang: 'en', label: 'English' },
+};
+
+test('a video slide has controls, a default captions track, no autoplay or loop', async () => {
+  const Lightbox = load('lightbox');
+  const markup = await htmlWhenReady(h(Lightbox, { images: [viewerImages[0], viewerVideo], index: 1, onIndexChange() {}, isOpen: true, onClose() {} }));
+  const video = markup.match(/<video [^>]*>.*?<\/video>/)?.[0];
+  assert.ok(video, 'a video element');
+  assert.match(video, /^<video [^>]*controls=""/);
+  assert.match(video, /^<video [^>]*playsinline=""/i);
+  assert.match(video, /^<video [^>]*preload="metadata"/);
+  assert.match(video, /^<video [^>]*poster="\/walk\.svg"/);
+  assert.match(video, /^<video [^>]*aria-label="A walk along the river at noon"/);
+  assert.match(video, /^<video [^>]*src="\/walk\.webm"/);
+  assert.match(video, /^<video [^>]*class="[^"]*max-h-full max-w-full object-contain/);
+  assert.doesNotMatch(video, /autoplay|loop|muted/i);
+  // React writes srcLang; HTML attribute names ignore case
+  assert.match(video, /<track kind="captions" src="\/walk\.vtt" srclang="en" label="English" default=""\/>/i);
+  assert.match(markup, /<h2 [^>]*>A walk along the river at noon<\/h2><span [^>]*>2 of 2<\/span>/);
+  // The step button is named after the item it steps to
+  const first = await htmlWhenReady(h(Lightbox, { images: [viewerImages[0], viewerVideo], index: 0, onIndexChange() {}, isOpen: true, onClose() {} }));
+  assert.match(first, /aria-label="Next video"/);
+  assert.match(markup, /aria-label="Previous image"/);
+  assert.doesNotMatch(markup, /<img [^>]*src="\/walk/);
+});
+
+test('a video thumbnail is named Play video and shows the poster', async () => {
+  const { LightboxThumbnail } = require(path.join(dist, 'components', 'lightbox.jsx'));
+  const markup = await htmlWhenReady(h(LightboxThumbnail, { image: viewerVideo, onOpen() {} }));
+  assert.match(markup, /^<button type="button" aria-label="Play video: A walk along the river at noon" class="[^"]*">/);
+  assert.match(markup, /<div class="relative overflow-hidden [^"]*" style="aspect-ratio:1.3333333333333333"><img src="\/walk\.svg" alt=""\/>/);
+  // A ring and a fill of the gated pair text.primary on background.default, so the badge shows on any poster
+  assert.match(markup, /<span class="rounded-full border-2 border-fg-primary bg-background-default p-small"><svg [^>]*class="lucide lucide-play [^"]*text-fg-primary"/);
+  // A video promises play, not zoom
+  assert.match(markup, /class="block w-full cursor-pointer rounded-container /);
+  assert.doesNotMatch(markup, /<video/);
+});
+
 const searchGroups = [
   { label: 'Docs', items: [
     { id: 'launch', title: 'Launch plan', excerpt: 'The plan for the Acme launch', href: '/docs/launch', iconName: 'FileText' },
@@ -3263,4 +3333,375 @@ test('a dot or textOnly tag on a selected MenuItem row uses primary-contrast', (
   assert.ok(!status.includes('border-success-fill'));
   assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
   assert.ok(html(h(Tag, { size: 'small', label: 'New', variant: 'textOnly', state: 'selected', onSelectedRow: true })).includes('border-primary-contrast'));
+});
+
+// Breadcrumb and AvatarStack
+const { peopleLabel } = require(path.join(dist, 'internal', 'people.js'));
+const names6 = ['Dana Lee', 'Ben Carter', 'Omar Reyes', 'Mia Park', 'Leo Grant', 'Ana Silva'];
+const crowd = (n) => names6.slice(0, n).map((name) => ({ name }));
+
+test('peopleLabel names up to three people, then two and a count', () => {
+  assert.equal(peopleLabel(['Dana Lee']), 'Dana Lee');
+  assert.equal(peopleLabel(['Dana Lee', 'Ben Carter']), 'Dana Lee and Ben Carter');
+  assert.equal(peopleLabel(['Dana Lee', 'Ben Carter', 'Omar Reyes']), 'Dana Lee, Ben Carter and Omar Reyes');
+  assert.equal(peopleLabel(names6.slice(0, 6)), 'Dana Lee, Ben Carter and 4 others');
+  assert.equal(peopleLabel(names6.slice(0, 5)), 'Dana Lee, Ben Carter and 3 others');
+  assert.equal(peopleLabel([]), '');
+});
+
+test('Breadcrumb marks the last item as the current page and links the others', () => {
+  const Breadcrumb = load('breadcrumb');
+  const out = html(h(Breadcrumb, { items: [{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Code Block', href: '/docs/components/code-block' }] }));
+  assert.match(out, /^<nav aria-label="Breadcrumb"><ol /);
+  assert.equal((out.match(/<a /g) || []).length, 2);
+  assert.match(out, /<a [^>]*href="\/docs"[^>]*>Docs<\/a>/);
+  assert.match(out, /<a [^>]*href="\/docs\/components"[^>]*>Components<\/a>/);
+  assert.match(out, /<span aria-current="page" class="[^"]*text-fg-primary[^"]*">Code Block<\/span>/);
+  assert.doesNotMatch(out, /code-block"/);
+  assert.equal((out.match(/<svg [^>]*aria-hidden="true"/g) || []).length, 2);
+  assert.match(html(h(Breadcrumb, { 'aria-label': 'You are here', items: [{ label: 'A', href: '/a' }, { label: 'B' }] })), /aria-label="You are here"/);
+});
+
+test('Breadcrumb with one item renders nothing', () => {
+  const Breadcrumb = load('breadcrumb');
+  assert.equal(html(h(Breadcrumb, { items: [{ label: 'Docs', href: '/docs' }] })), '');
+  assert.equal(html(h(Breadcrumb, { items: [] })), '');
+});
+
+test('AvatarStack shows max - 1 faces and +N past max', () => {
+  const AvatarStack = load('avatarStack');
+  const out = html(h(AvatarStack, { people: crowd(6) }));
+  assert.match(out, /^<span role="img" aria-label="Dana Lee, Ben Carter and 4 others"/);
+  assert.equal((out.match(/rounded-full border-2 border-background-default/g) || []).length, 4);
+  assert.equal((out.match(/--light-bg/g) || []).length, 3 * 2);
+  assert.match(out, /<span aria-hidden="true"[^>]*>\+3<\/span>/);
+  assert.equal((out.match(/ -ml-2/g) || []).length, 3);
+});
+
+test('AvatarStack with onClick is one button with the same name', () => {
+  const AvatarStack = load('avatarStack');
+  const out = html(h(AvatarStack, { people: crowd(6), onClick: () => {} }));
+  assert.match(out, /^<button type="button" aria-label="Dana Lee, Ben Carter and 4 others"/);
+  assert.equal((out.match(/<button /g) || []).length, 1);
+  assert.doesNotMatch(out, /role="img"/);
+  assert.match(html(h(AvatarStack, { people: crowd(2), 'aria-label': 'Reviewers' })), /aria-label="Reviewers"/);
+});
+
+test('AvatarStack with a popover says so on its button', () => {
+  const AvatarStack = load('avatarStack');
+  const closed = html(h(AvatarStack, { people: crowd(6), onClick: () => {}, 'aria-haspopup': 'dialog', 'aria-expanded': false }));
+  assert.match(closed, /^<button type="button" aria-label="[^"]*" aria-haspopup="dialog" aria-expanded="false"/);
+  assert.match(html(h(AvatarStack, { people: crowd(6), onClick: () => {}, 'aria-haspopup': 'dialog', 'aria-expanded': true })), /aria-expanded="true"/);
+  // Left out, the button has neither
+  assert.doesNotMatch(html(h(AvatarStack, { people: crowd(6), onClick: () => {} })), /aria-haspopup|aria-expanded/);
+});
+
+test('AvatarStack shows everyone at or under max', () => {
+  const AvatarStack = load('avatarStack');
+  const out = html(h(AvatarStack, { people: crowd(4) }));
+  assert.equal((out.match(/--light-bg/g) || []).length, 4 * 2);
+  assert.doesNotMatch(out, /\+/);
+  assert.equal(html(h(AvatarStack, { people: [] })), '');
+});
+
+// ItemList
+const inboxItems = [
+  { id: 'launch', label: 'Ben Carter', secondLabel: 'Launch plan is ready' },
+  { id: 'screens', label: 'Omar Reyes', secondLabel: 'New screens for Friday' },
+  { id: 'invoice', label: 'Mia Park', secondLabel: 'Invoice for October' },
+];
+
+test('ItemList puts only the selected row in the tab order', () => {
+  const ItemList = load('itemList');
+  const tabStops = (out) => (out.match(/tabindex="(-1|0)"/g) || []).map((m) => m.match(/-?\d+/)[0]);
+  const buttons = html(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'screens', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.match(buttons, /^<nav aria-label="Messages"/);
+  assert.deepEqual(tabStops(buttons), ['-1', '0', '-1']);
+  assert.match(buttons, /id="inbox-screens" role="button" tabindex="0"/);
+  assert.match(buttons, /id="inbox-launch" role="button" tabindex="-1"/);
+  // With no selectedId the first row is the tab stop
+  assert.deepEqual(tabStops(html(h(ItemList, { id: 'inbox', items: inboxItems, onSelect: () => {}, 'aria-label': 'Messages' }))), ['0', '-1', '-1']);
+  // Link rows: the tab stop is on the link
+  const links = html(h(ItemList, { id: 'inbox', items: inboxItems.map((i) => ({ ...i, href: `/inbox/${i.id}` })), selectedId: 'invoice', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.equal((links.match(/<a [^>]*tabindex="-1"/g) || []).length, 2);
+  assert.match(links, /<a [^>]*href="\/inbox\/invoice"[^>]*tabindex="0"|<a [^>]*tabindex="0"[^>]*href="\/inbox\/invoice"/);
+  assert.equal((links.match(/tabindex=/g) || []).length, 3);
+});
+
+test('ItemList marks a selected link row aria-current page and a selected button row aria-current true', () => {
+  const ItemList = load('itemList');
+  const links = html(h(ItemList, { id: 'inbox', items: inboxItems.map((i) => ({ ...i, href: `/inbox/${i.id}` })), selectedId: 'launch', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.equal((links.match(/aria-current=/g) || []).length, 1);
+  assert.match(links, /<a [^>]*aria-current="page"[^>]*>/);
+  assert.match(links.match(/<a [^>]*aria-current="page"[^>]*>/)[0], /href="\/inbox\/launch"/);
+  assert.match(links, /bg-primary-dark/);
+  const buttons = html(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'invoice', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.equal((buttons.match(/aria-current=/g) || []).length, 1);
+  assert.match(buttons, /id="inbox-invoice" role="button" tabindex="0" aria-current="true"/);
+});
+
+test('ItemList renders on the server without a console.error', async () => {
+  const ItemList = load('itemList');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'screens', onSelect: () => {}, 'aria-label': 'Messages' }));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('MenuItem puts an explicit tabIndex on its link and adds nothing when none is given', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs', tabIndex: -1 })), menuItem216.href.replace('<a class=', '<a tabindex="-1" class='));
+  assert.match(html(h(MenuItem, { label: 'Copy' })), /role="menuitem" tabindex="0"/);
+});
+
+// Calendar and DateField
+const { todayIso: dateToday, addDays: dateAddDays } = require(path.join(dist, 'internal', 'date.js'));
+
+test('Calendar marks the chosen day, today and the days outside the range, with one tab stop', () => {
+  const Calendar = load('calendar');
+  const out = html(h(Calendar, { id: 'cal', value: '2026-11-16', min: '2026-11-10', max: '2026-11-20', onChange: () => {}, 'aria-label': 'Expiry date' }));
+  assert.match(out, /^<div id="cal" role="group" aria-label="Expiry date"/);
+  assert.match(out, /<div id="cal-heading" aria-live="polite"[^>]*>November 2026<\/div>/);
+  assert.match(out, /<table role="grid" aria-labelledby="cal-heading"/);
+  assert.match(out, /<th scope="col" abbr="Sunday"[^>]*>Su<\/th>/);
+  assert.match(out, /aria-label="Previous month"/);
+  assert.match(out, /aria-label="Next month"/);
+  // 30 days, the 16th selected and the only tab stop
+  assert.equal((out.match(/<button type="button" id="cal-2026-11-/g) || []).length, 30);
+  assert.equal((out.match(/tabindex="0"/g) || []).length, 1);
+  assert.match(out, /<td role="gridcell" aria-selected="true" class="p-0"><button type="button" id="cal-2026-11-16" tabindex="0" aria-label="Nov 16, 2026"[^>]*class="[^"]*bg-primary-dark text-primary-contrast/);
+  assert.equal((out.match(/aria-selected="true"/g) || []).length, 1);
+  // The 9th is before min and the 21st after max: disabled but still a button focus can land on
+  assert.match(out, /id="cal-2026-11-09" tabindex="-1" aria-label="Nov 9, 2026" aria-disabled="true"/);
+  assert.match(out, /id="cal-2026-11-21" tabindex="-1" aria-label="Nov 21, 2026" aria-disabled="true"/);
+  assert.doesNotMatch(out, /id="cal-2026-11-10"[^>]*aria-disabled/);
+  assert.doesNotMatch(out, /disabled=""/);
+  // Every day button is 40px square, so seven fit at 375px
+  assert.equal((out.match(/class="w-10 h-10 /g) || []).length, 30);
+});
+
+test('Calendar puts the tab stop on today with no value, and marks it aria-current date', () => {
+  const Calendar = load('calendar');
+  const today = dateToday();
+  const out = html(h(Calendar, { id: 'cal', value: '', onChange: () => {}, 'aria-label': 'Date' }));
+  assert.match(out, new RegExp(`id="cal-${today}" tabindex="0" aria-label="[^"]+" aria-current="date"[^>]*class="[^"]*border border-fg-primary`));
+  assert.equal((out.match(/aria-current="date"/g) || []).length, 1);
+  assert.doesNotMatch(out, /aria-selected="true"/);
+  // Today before min: the tab stop starts on min
+  const later = dateAddDays(today, 40);
+  const withMin = html(h(Calendar, { id: 'cal', value: '', min: later, onChange: () => {}, 'aria-label': 'Date' }));
+  assert.match(withMin, new RegExp(`id="cal-${later}" tabindex="0"`));
+});
+
+test('DateField shows MM/DD/YYYY under the field and names its button after the chosen day', () => {
+  const DateField = load('dateField');
+  const empty = html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '', onChange: () => {} }));
+  assert.match(empty, /<label for="expiry" class="mb-1 text-body2 text-fg-secondary">Expiry date<\/label>/);
+  assert.match(empty, /<input id="expiry" type="text"[^>]*value=""[^>]*autoComplete="off"|<input id="expiry" type="text"[^>]*autocomplete="off"/i);
+  assert.match(empty, /aria-describedby="expiry-helper"/);
+  assert.match(empty, /<p id="expiry-helper" class="mt-1 text-fg-secondary text-body2">MM\/DD\/YYYY<\/p>/);
+  assert.match(empty, /<button[^>]*id="expiry-choose"[^>]*aria-label="Choose date"/);
+  assert.match(empty, /aria-haspopup="dialog" aria-expanded="false"/);
+  const chosen = html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '2026-11-16', onChange: () => {} }));
+  assert.match(chosen, /value="11\/16\/2026"/);
+  assert.match(chosen, /aria-label="Choose date, Nov 16, 2026"/);
+  // Without the calendar it is one TextField with its own label, and no button
+  const typed = html(h(DateField, { id: 'birth', label: 'Date of birth', value: '1990-04-12', calendar: false, helperText: 'For example, 04/12/1990', onChange: () => {} }));
+  assert.match(typed, /^<div class="flex flex-col w-full"><label for="birth"/);
+  assert.match(typed, /value="04\/12\/1990"/);
+  assert.match(typed, />For example, 04\/12\/1990<\/p>/);
+  assert.doesNotMatch(typed, /<button/);
+  // An errorText from the form replaces the helper
+  const required = html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '', required: true, errorText: 'Enter an expiry date.', onChange: () => {} }));
+  assert.match(required, /aria-invalid="true"/);
+  assert.match(required, /<p id="expiry-error" class="mt-1 text-error-text text-body2">Enter an expiry date.<\/p>/);
+  assert.doesNotMatch(required, /MM\/DD\/YYYY<\/p>/);
+});
+
+// EmojiPicker and its built-in set
+const emojiLib = () => require(path.join(dist, 'internal', 'emoji.js'));
+
+test('the built-in set has 96 emoji in six groups of 16, each with a name, all unique', () => {
+  const { emojiGroups } = emojiLib();
+  assert.deepEqual(emojiGroups.map((g) => g.label), ['Faces', 'Hands', 'Hearts and symbols', 'Work', 'Celebration', 'Nature and food']);
+  assert.deepEqual(emojiGroups.map((g) => g.emojis.length), [16, 16, 16, 16, 16, 16]);
+  const all = emojiGroups.flatMap((g) => g.emojis);
+  assert.equal(all.length, 96);
+  assert.equal(new Set(all.map((e) => e.char)).size, 96);
+  assert.equal(new Set(all.map((e) => e.name.toLowerCase())).size, 96);
+  assert.equal(new Set(emojiGroups.map((g) => g.id)).size, 6);
+  for (const e of all) {
+    // A name in sentence case: a capital first letter, no trailing period
+    assert.match(e.name, /^[A-Z][A-Za-z' -]*[a-z]$/, e.char);
+    assert.ok(Array.isArray(e.keywords), e.name);
+  }
+});
+
+test('every built-in emoji is a single code point or one followed by U+FE0F', () => {
+  const { emojiGroups, quickEmoji } = emojiLib();
+  for (const e of [...emojiGroups.flatMap((g) => g.emojis), ...quickEmoji]) {
+    const points = [...e.char];
+    assert.ok(points.length === 1 || (points.length === 2 && points[1] === '️'), `${e.name} has ${points.length} code points`);
+    assert.doesNotMatch(e.char, /‍/, `${e.name} has a joiner`);
+    assert.doesNotMatch(e.char, /[\u{1F3FB}-\u{1F3FF}]/u, `${e.name} has a skin tone`);
+    // Drawn as an emoji by default, or made one by U+FE0F
+    if (points.length === 1) assert.match(e.char, /^\p{Emoji_Presentation}$/u, `${e.name} needs U+FE0F`);
+    else assert.doesNotMatch(points[0], /\p{Emoji_Presentation}/u, `${e.name} does not need U+FE0F`);
+  }
+});
+
+test('quickEmoji matches the six of the reactions case', () => {
+  const { quickEmoji, emojiGroups } = emojiLib();
+  assert.deepEqual(quickEmoji.map((e) => [e.char, e.name]), [
+    ['👍', 'Thumbs up'], ['❤️', 'Heart'], ['😂', 'Tears of joy'], ['🎉', 'Party popper'], ['👀', 'Eyes'], ['🚀', 'Rocket'],
+  ]);
+  // The case's own list, so the two never drift apart
+  const caseSource = fs.readFileSync(path.join(__dirname, '..', 'cases', 'message-reactions', 'quick-pick.tsx'), 'utf8');
+  for (const e of quickEmoji) assert.ok(caseSource.includes(`{ emoji: '${e.char}', name: '${e.name}' }`), e.name);
+  // Each is in a group too, with the same name, so a search finds it
+  const all = emojiGroups.flatMap((g) => g.emojis);
+  for (const e of quickEmoji) assert.equal(all.find((a) => a.char === e.char)?.name, e.name);
+});
+
+test('searchEmoji finds by name and keyword, case-insensitive', () => {
+  const { emojiGroups, searchEmoji } = emojiLib();
+  const chars = (q) => searchEmoji(emojiGroups, q).map((e) => e.char);
+  assert.ok(chars('PARTY').includes('🎉'));
+  assert.ok(chars('thumb').includes('👍'));
+  assert.ok(chars('thumb').includes('👎'));
+  assert.deepEqual(chars('zzz'), []);
+  // A keyword: 'Party popper' is also 'congrats'
+  assert.deepEqual(chars('congrat'), ['🎉']);
+  // The start of a word only, not the middle
+  assert.ok(!chars('opper').includes('🎉'));
+  assert.ok(chars('popper').includes('🎉'));
+  assert.ok(chars('  Party ').includes('🎉'));
+  // Each emoji once, even when two groups hold it
+  const twice = [{ id: 'a', label: 'A', emojis: [emojiGroups[0].emojis[0]] }, { id: 'b', label: 'B', emojis: [emojiGroups[0].emojis[0]] }];
+  assert.equal(searchEmoji(twice, emojiGroups[0].emojis[0].name).length, 1);
+});
+
+test('EmojiPicker names each emoji and marks the selected ones pressed', () => {
+  const EmojiPicker = load('emojiPicker');
+  const out = html(h(EmojiPicker, { id: 'react', onPick: () => {}, selected: ['🎉', '👍'] }));
+  assert.match(out, /^<div id="react" role="group" aria-label="Emoji"/);
+  assert.match(out, /<input id="react-search" type="search"[^>]*aria-label="Search emoji"/);
+  assert.match(out, /<p id="react-status" role="status" aria-live="polite"[^>]*>96 emoji<\/p>/);
+  // 'Frequently used' and the six groups, each a group named by its h3
+  const headings = [...out.matchAll(/<h3 id="([^"]+)"[^>]*>([^<]+)<\/h3>/g)].map((m) => m[2]);
+  assert.deepEqual(headings, ['Frequently used', 'Faces', 'Hands', 'Hearts and symbols', 'Work', 'Celebration', 'Nature and food']);
+  assert.equal((out.match(/role="group" aria-labelledby="react-group-/g) || []).length, 7);
+  // 6 + 96 buttons, 40px square, each named by its emoji's name; the glyph is hidden
+  const buttons = out.match(/<button [^>]*>/g) || [];
+  assert.equal(buttons.length, 102);
+  for (const b of buttons) assert.match(b, /class="w-10 h-10 /);
+  assert.match(out, /<button type="button" tabindex="-1" aria-label="Rocket"[^>]*><span aria-hidden="true"[^>]*>🚀<\/span><\/button>/);
+  // One tab stop in the grid: the first emoji
+  assert.equal((out.match(/<button [^>]*tabindex="0"/g) || []).length, 1);
+  assert.match(buttons[0], /tabindex="0" aria-label="Thumbs up"/);
+  // The selected ones, in 'Frequently used' and in their group
+  assert.equal((out.match(/aria-pressed="true"/g) || []).length, 4);
+  assert.equal((out.match(/aria-label="Party popper" aria-pressed="true"[^>]*class="[^"]*bg-background-accent200/g) || []).length, 2);
+  // Given selected, every emoji is a toggle; without it, none is
+  assert.equal((out.match(/aria-pressed="false"/g) || []).length, 98);
+  assert.match(out, /aria-label="Rocket" aria-pressed="false"/);
+  assert.match(out, /<input id="react-search" type="search"[^>]*aria-describedby="react-status"/);
+  assert.doesNotMatch(html(h(EmojiPicker, { id: 'plain', onPick: () => {} })), /aria-pressed/);
+  // An app's own set and name
+  const own = html(h(EmojiPicker, { id: 'own', onPick: () => {}, frequent: [], groups: [{ id: 'team', label: 'Team', emojis: [{ char: '🦄', name: 'Unicorn', keywords: [] }] }], 'aria-label': 'Team emoji' }));
+  assert.match(own, /aria-label="Team emoji"/);
+  assert.match(own, />1 emoji<\/p>/);
+  assert.doesNotMatch(own, /Frequently used/);
+});
+
+// DropZone and its file check
+const dropLib = () => require(path.join(dist, 'internal', 'dropZone.js'));
+const file = (name, type, size = 100) => ({ name, type, size });
+
+test('checkFiles accepts by MIME type, wildcard and extension', () => {
+  const { checkFiles } = dropLib();
+  const files = [file('a.png', 'image/png'), file('b.jpg', 'image/jpeg'), file('c.pdf', 'application/pdf'), file('D.PDF', ''), file('e.txt', 'text/plain'), file('f.png', '')];
+  const run = (accept) => checkFiles(files, { accept, multiple: true });
+  assert.deepEqual(run(['image/png']).accepted, [0]);
+  assert.deepEqual(run(['image/*']).accepted, [0, 1]);
+  assert.deepEqual(run(['.pdf']).accepted, [2, 3]);
+  // A file with no type is matched by extension only
+  assert.deepEqual(run(['image/png']).accepted, [0]);
+  assert.deepEqual(run(['image/*', '.png']).accepted, [0, 1, 5]);
+  assert.deepEqual(run(undefined).accepted, [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(run([]).accepted, [0, 1, 2, 3, 4, 5]);
+});
+
+test('checkFiles rejects a wrong type and a large file with their reasons', () => {
+  const { checkFiles } = dropLib();
+  const out = checkFiles([file('notes.txt', 'text/plain'), file('big.png', 'image/png', 6000), file('ok.png', 'image/png', 5000)], { accept: ['image/*'], maxBytes: 5000, multiple: true });
+  assert.deepEqual(out.accepted, [2]);
+  assert.deepEqual(out.rejected, [{ name: 'notes.txt', reason: 'type' }, { name: 'big.png', reason: 'size' }]);
+});
+
+test('checkFiles rejects extra files with count when multiple is off or maxFiles is passed', () => {
+  const { checkFiles } = dropLib();
+  const three = [file('1.png', 'image/png'), file('2.png', 'image/png'), file('3.png', 'image/png')];
+  const single = checkFiles(three, { multiple: false });
+  assert.deepEqual(single.accepted, [0]);
+  assert.deepEqual(single.rejected, [{ name: '2.png', reason: 'count' }, { name: '3.png', reason: 'count' }]);
+  const capped = checkFiles(three, { multiple: true, maxFiles: 2 });
+  assert.deepEqual(capped.accepted, [0, 1]);
+  assert.deepEqual(capped.rejected, [{ name: '3.png', reason: 'count' }]);
+  // maxFiles is ignored without multiple, and a bad file does not use up a place
+  assert.deepEqual(checkFiles(three, { multiple: false, maxFiles: 3 }).accepted, [0]);
+  assert.deepEqual(checkFiles([file('x.txt', 'text/plain'), ...three], { accept: ['image/*'], multiple: false }).accepted, [1]);
+  assert.deepEqual(checkFiles(three, { multiple: true }).accepted, [0, 1, 2]);
+});
+
+test('DropZone large names its group by the label and has one Choose File button', () => {
+  const DropZone = load('dropZone');
+  const out = html(h(DropZone, { id: 'photo', label: 'Drop a picture here', hint: 'JPG, PNG or WebP, up to 5 MB', accept: ['image/*'], onFiles: () => {} }));
+  assert.match(out, /<div id="photo" role="group" aria-labelledby="photo-label"/);
+  assert.match(out, /<span id="photo-label"[^>]*>Drop a picture here<\/span>/);
+  assert.equal((out.match(/<button/g) || []).length, 1);
+  assert.match(out, /<button[^>]*aria-describedby="photo-hint"[^>]*>.*Choose File/);
+  assert.deepEqual(['border-2', 'border-dashed', 'border-misc-divider', 'rounded-control'].filter((c) => !classOf(out).includes(c)), []);
+  assert.match(out, /<input id="photo-input" type="file"[^>]*accept="image\/\*"/);
+  assert.doesNotMatch(out, /<input[^>]*\bmultiple\b/);
+  assert.match(out, /<span id="photo-hint"[^>]*>JPG, PNG or WebP, up to 5 MB<\/span>/);
+  assert.match(html(h(DropZone, { id: 'd', label: 'Drop', disabled: true, onFiles: () => {} })), /<button[^>]*disabled/);
+});
+
+test('DropZone loading keeps its Button focusable and busy, with its label', () => {
+  const DropZone = load('dropZone');
+  const props = { id: 'avatar', label: 'Profile picture', size: 'compact', buttonLabel: 'Change Picture', onFiles: () => {} };
+  const out = html(h(DropZone, { ...props, loading: true }));
+  assert.match(out, /<button[^>]*aria-disabled="true"[^>]*aria-busy="true"/);
+  assert.doesNotMatch(out, /<button[^>]*\sdisabled=""/);
+  assert.match(out, /Change Picture/);
+  // Not loading: the same markup as before the prop existed
+  assert.equal(html(h(DropZone, { ...props, loading: false })), html(h(DropZone, props)));
+  assert.doesNotMatch(html(h(DropZone, props)), /aria-busy/);
+});
+
+test('DropZone compact renders its children before the button', () => {
+  const DropZone = load('dropZone');
+  const out = html(h(DropZone, { id: 'avatar', label: 'Profile picture', size: 'compact', hint: 'Up to 5 MB', multiple: true, onFiles: () => {} }, h('span', { id: 'face' }, 'Face')));
+  assert.ok(out.indexOf('id="face"') > 0 && out.indexOf('id="face"') < out.indexOf('<button'));
+  assert.match(out, /role="group" aria-labelledby="avatar-label"/);
+  assert.match(out, /<span id="avatar-label" class="sr-only">Profile picture<\/span>/);
+  assert.match(out, /<input[^>]*\bmultiple=""/);
+  assert.doesNotMatch(out, /border-dashed border-misc-divider/);
+});
+
+test('DropZone drag border uses the primary text color, which the gate already checks', () => {
+  const { pairsFor } = require(path.join(__dirname, 'tokens', 'contrast-pairs.js'));
+  const pair = pairsFor(require(path.join(__dirname, '..', 'designTokens.js')).colors.light).find((p) => p.pair === 'text.primary on background.default');
+  assert.ok(pair && pair.gated && pair.min === 4.5);
+  const DropZone = load('dropZone');
+  assert.doesNotMatch(html(h(DropZone, { id: 'd', label: 'Drop', onFiles: () => {} })), /border-accent-main|border-fg-primary/);
+  assert.match(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-fg-primary/);
+  assert.doesNotMatch(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-accent-main/);
 });

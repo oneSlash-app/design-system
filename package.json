@@ -1,7 +1,7 @@
 {
   "name": "oneslash-design-system",
   "description": "A design system for the Oneslash projects",
-  "version": "2.22.0",
+  "version": "2.23.0",
   "license": "MIT",
   "private": false,
   "main": "./dist/index.js",
@@ -53,7 +53,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "pretest": "npm run build",
-    "test": "node --test scripts/*.test.js scripts/tokens/*.test.js scripts/cases/*.test.js",
+    "test": "node --test scripts/*.test.js scripts/tokens/*.test.js scripts/cases/*.test.js && npm run test:dates",
+    "test:dates": "TZ=America/New_York node --test scripts/date.test.js && TZ=Pacific/Auckland node --test scripts/date.test.js",
     "check:contrast": "node scripts/check-contrast.js",
     "test:visual": "playwright test tests/stories.spec.ts",
     "test:visual:update": "playwright test tests/stories.spec.ts --update-snapshots",

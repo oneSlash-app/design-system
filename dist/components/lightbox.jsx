@@ -11,7 +11,7 @@ var __assign = (this && this.__assign) || function () {
     return __assign.apply(this, arguments);
 };
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageOff, Play, VideoOff, X } from 'lucide-react';
 import Modal from './modal';
 import IconButton from './iconButton';
 import Icon from './icon';
@@ -21,10 +21,10 @@ import { formatCount } from './formatNumber';
 import { focusRing } from './sharedStyles';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-// A horizontal move this long on touch steps to the next or previous image
+// A horizontal move this long on touch steps to the next or previous item
 var SWIPE_PX = 40;
-// The image in its frame, or the words that stand in for it when it fails. Mounted per image (keyed by src), so its
-// layout effect attaches the error listener before the browser can report a failure.
+// The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
+// its layout effect attaches the error listener before the browser can report a failure.
 function Frame(_a) {
     var image = _a.image, broken = _a.broken, onBroken = _a.onBroken, onSwipe = _a.onSwipe;
     var ref = useRef(null);
@@ -33,15 +33,24 @@ function Frame(_a) {
     onBrokenRef.current = onBroken;
     useIsomorphicLayoutEffect(function () {
         var _a;
-        var img = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('img');
-        if (!img)
+        var media = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('img, video');
+        if (!media)
             return;
         var fail = function () { return onBrokenRef.current(); };
-        img.addEventListener('error', fail);
-        return function () { return img.removeEventListener('error', fail); };
+        media.addEventListener('error', fail);
+        if (media instanceof HTMLVideoElement && media.error)
+            fail();
+        return function () {
+            media.removeEventListener('error', fail);
+            // A video stops when the viewer steps to another item
+            if (media instanceof HTMLVideoElement)
+                media.pause();
+        };
     }, []);
+    var video = image.kind === 'video';
     return (<div ref={ref} className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full" onPointerDown={function (e) {
-            start.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
+            // A swipe that starts on a video is left to the video's controls
+            start.current = e.pointerType === 'touch' && !(e.target instanceof HTMLVideoElement) ? { x: e.clientX, y: e.clientY } : null;
         }} onPointerUp={function (e) {
             var s = start.current;
             start.current = null;
@@ -55,20 +64,26 @@ function Frame(_a) {
             start.current = null;
         }}>
       {broken ? (<div className="absolute inset-0 flex flex-col items-center justify-center gap-small rounded-control bg-background-panel p-large text-center">
-          <Icon icon={ImageOff} size="medium" color="disabled"/>
-          <p className="text-body1 text-fg-primary">This image could not be loaded.</p>
+          <Icon icon={video ? VideoOff : ImageOff} size="medium" color="disabled"/>
+          <p className="text-body1 text-fg-primary">{video ? 'This video could not be loaded.' : 'This image could not be loaded.'}</p>
           <p className="text-body2 text-fg-secondary">{image.alt}</p>
-        </div>) : (<Image src={image.src} alt={image.alt} fit="contain"/>)}
+        </div>) : image.kind === 'video' ? (<video src={image.src} poster={image.poster} aria-label={image.alt} controls playsInline preload="metadata" className="absolute inset-0 m-auto max-h-full max-w-full object-contain">
+          <track kind="captions" src={image.captions.src} srcLang={image.captions.srclang} label={image.captions.label} default/>
+        </video>) : (<Image src={image.src} alt={image.alt} fit="contain"/>)}
     </div>);
 }
 /**
- * Images in a full-size Modal: the image fits the viewport, its caption under it, and '2 of 5' after the title.
- * 'Previous image' and 'Next image', ArrowLeft and ArrowRight, and a 40px swipe on touch step one image and stop at
+ * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
+ * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
+ * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
  * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
- * backdrop and Close close it, and the Modal gives focus back to what opened it. Images only: no video.
+ * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
+ * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses
+ * when the viewer steps away or closes.
  */
 export default function Lightbox(_a) {
-    var images = _a.images, index = _a.index, onIndexChange = _a.onIndexChange, isOpen = _a.isOpen, onClose = _a.onClose, _b = _a["aria-label"], ariaLabel = _b === void 0 ? 'Image viewer' : _b;
+    var _b, _c;
+    var images = _a.images, index = _a.index, onIndexChange = _a.onIndexChange, isOpen = _a.isOpen, onClose = _a.onClose, _d = _a["aria-label"], ariaLabel = _d === void 0 ? 'Image viewer' : _d;
     var count = images.length;
     var at = Math.min(Math.max(index, 0), Math.max(count - 1, 0));
     var image = images[at];
@@ -81,7 +96,7 @@ export default function Lightbox(_a) {
     var pending = useRef(null);
     var onChange = useRef(onIndexChange);
     onChange.current = onIndexChange;
-    var _c = useState({}), broken = _c[0], setBroken = _c[1];
+    var _e = useState({}), broken = _e[0], setBroken = _e[1];
     var go = function (to, from) {
         if (to < 0 || to > count - 1 || to === at)
             return;
@@ -105,7 +120,14 @@ export default function Lightbox(_a) {
             return;
         (_b = (p.focus === 'prev' ? prevRef : nextRef).current) === null || _b === void 0 ? void 0 : _b.focus();
     }, [at]);
-    // ArrowLeft and ArrowRight step while focus is in this viewer, wherever it is in the dialog
+    // A playing video stops as the viewer starts to close, not when it has faded out
+    useEffect(function () {
+        var _a, _b;
+        if (!isOpen)
+            (_b = (_a = viewRef.current) === null || _a === void 0 ? void 0 : _a.querySelector('video')) === null || _b === void 0 ? void 0 : _b.pause();
+    }, [isOpen]);
+    // ArrowLeft and ArrowRight step while focus is in this viewer, wherever it is in the dialog, except on a video, where
+    // they seek
     useEffect(function () {
         if (!isOpen || !many)
             return;
@@ -114,6 +136,8 @@ export default function Lightbox(_a) {
             if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
                 return;
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')
+                return;
+            if (e.target instanceof HTMLVideoElement)
                 return;
             var dialog = (_a = viewRef.current) === null || _a === void 0 ? void 0 : _a.closest('[role="dialog"]');
             if (!dialog || !(e.target instanceof Node) || !dialog.contains(e.target))
@@ -141,24 +165,27 @@ export default function Lightbox(_a) {
           {image.caption && <figcaption aria-hidden="true" className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
         </figure>
         {many && (<div className="flex shrink-0 items-center justify-between gap-medium">
-            <IconButton ref={prevRef} color="tertiary" size="large" state={atFirst ? 'disabled' : 'enabled'} icon={ChevronLeft} ariaLabel="Previous image" onClick={function () { return go(at - 1, 'prev'); }}/>
+            <IconButton ref={prevRef} color="tertiary" size="large" state={atFirst ? 'disabled' : 'enabled'} icon={ChevronLeft} ariaLabel={((_b = images[at - 1]) === null || _b === void 0 ? void 0 : _b.kind) === 'video' ? 'Previous video' : 'Previous image'} onClick={function () { return go(at - 1, 'prev'); }}/>
             {/* The count is in the title; say it when it changes, as the title is not read again */}
             <span className="sr-only" aria-live="polite" aria-atomic="true">{image.caption ? "".concat(image.caption, ". ").concat(image.alt, ", ").concat(of) : "".concat(image.alt, ", ").concat(of)}</span>
-            <IconButton ref={nextRef} color="tertiary" size="large" state={atLast ? 'disabled' : 'enabled'} icon={ChevronRight} ariaLabel="Next image" onClick={function () { return go(at + 1, 'next'); }}/>
+            <IconButton ref={nextRef} color="tertiary" size="large" state={atLast ? 'disabled' : 'enabled'} icon={ChevronRight} ariaLabel={((_c = images[at + 1]) === null || _c === void 0 ? void 0 : _c.kind) === 'video' ? 'Next video' : 'Next image'} onClick={function () { return go(at + 1, 'next'); }}/>
           </div>)}
       </div>
     </Modal>);
 }
 /**
- * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. When its image
- * fails, a tile with 'Image not loaded' takes its place in the same box, and it still opens the viewer.
+ * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. A video's thumbnail
+ * is its poster with a Play circle, named 'Play video: <alt>'. When the image or poster fails, a tile with 'Image not
+ * loaded' takes its place in the same box, and it still opens the viewer.
  */
 export function LightboxThumbnail(_a) {
     var image = _a.image, onOpen = _a.onOpen;
     var ref = useRef(null);
+    var video = image.kind === 'video';
+    var src = image.kind === 'video' ? image.poster : image.src;
     // The src that failed, so a new src starts over and a late result for an old one changes nothing
     var _b = useState(null), failedSrc = _b[0], setFailedSrc = _b[1];
-    var broken = failedSrc === image.src;
+    var broken = failedSrc === src;
     useIsomorphicLayoutEffect(function () {
         var _a;
         if (broken)
@@ -166,7 +193,6 @@ export function LightboxThumbnail(_a) {
         var img = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('img');
         if (!img)
             return;
-        var src = image.src;
         var live = true;
         var fail = function () {
             if (live)
@@ -193,13 +219,18 @@ export function LightboxThumbnail(_a) {
             if (probe)
                 probe.onerror = null;
         };
-    }, [image.src, broken]);
-    return (<button ref={ref} type="button" aria-label={"Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ".concat(focusRing)}>
+    }, [src, broken]);
+    return (<button ref={ref} type="button" aria-label={video ? "Play video: ".concat(image.alt) : "Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full ".concat(video ? 'cursor-pointer' : 'cursor-zoom-in', " rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ").concat(focusRing)}>
       <Figure crop={4 / 3}>
         {broken ? (<div className="absolute inset-0 flex flex-col items-center justify-center gap-small bg-background-panel p-small text-center">
             <Icon icon={ImageOff} size="small" color="disabled"/>
             <span className="text-caption text-fg-secondary">Image not loaded</span>
-          </div>) : (<Image src={image.src} alt=""/>)}
+          </div>) : (<Image src={src} alt=""/>)}
+        {video && !broken && (<span className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full border-2 border-fg-primary bg-background-default p-small">
+              <Icon icon={Play} size="medium"/>
+            </span>
+          </span>)}
       </Figure>
     </button>);
 }

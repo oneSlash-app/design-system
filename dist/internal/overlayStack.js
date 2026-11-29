@@ -46,7 +46,7 @@ export function unlockScroll() {
     if (--locks === 0)
         document.body.style.overflow = savedOverflow;
 }
-var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], audio[controls], [tabindex]:not([tabindex="-1"])';
 // For the first focus and the Tab trap: the same, minus a hidden input, which matches but cannot take focus
 export var PICKABLE = FOCUSABLE.replace('input:not([disabled])', 'input:not([disabled]):not([type="hidden"])');
 // Keeps Tab and Shift+Tab inside the panel: from the last element to the first and back.

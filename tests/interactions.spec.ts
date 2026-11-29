@@ -1976,11 +1976,11 @@ test.describe('Shell cases', () => {
     const list = page.getByRole('navigation', { name: 'Messages' });
     await expect(list).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeHidden();
-    await list.getByRole('link', { name: /New screens for Friday/ }).click();
+    await list.getByRole('button', { name: /New screens for Friday/ }).click();
     await expect(list).toBeHidden();
     await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeFocused();
     await page.getByRole('button', { name: 'Back to Inbox' }).click();
-    await expect(list.getByRole('link', { name: /New screens for Friday/ })).toBeFocused();
+    await expect(list.getByRole('button', { name: /New screens for Friday/ })).toBeFocused();
   });
 
   test('page header: the phone More menu holds Search and Filter, the wide one does not', async ({ page }) => {
@@ -2018,8 +2018,20 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('no settings or chat case of batch 8 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['date-field-calendar', 'date-field-typed', 'file-upload-picture', 'file-upload-files', 'people-row-stack', 'people-row-names', 'message-reactions-picker']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(wide, id).toBe(false);
@@ -2409,7 +2421,7 @@ test.describe('Shell cases', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/iframe.html?id=cases--admin-inbox-split&viewMode=story');
     await expect(page.getByText('3 of 6 unread', { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: /Omar Reyes/ }).click();
+    await page.getByRole('navigation', { name: 'Messages' }).getByRole('button', { name: /Omar Reyes/ }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Sharing the case study' })).toBeVisible();
     await page.getByRole('button', { name: 'Mark as Read' }).click();
     await expect(page.getByText('2 of 6 unread', { exact: true })).toBeVisible();
@@ -3124,6 +3136,166 @@ test.describe('Lightbox', () => {
     expect(await page.locator('img').count()).toBe(0);
   });
 
+  const videoName = 'A ball rolls along the foot of a green hillside';
+  // Opens the WithVideo story on the video, the second of three items
+  const openVideo = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-lightbox--with-video&viewMode=story');
+    const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
+    await thumb.click();
+    const dialog = viewer(page);
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    const video = dialog.locator('video');
+    await expect(video).toBeVisible();
+    return { thumb, dialog, video };
+  };
+  // Counts pause() calls on any video, so a test can tell the viewer paused it and not only the browser
+  const countPauses = (page: Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { pauses: number };
+      w.pauses = 0;
+      const pause = HTMLMediaElement.prototype.pause;
+      HTMLMediaElement.prototype.pause = function () {
+        w.pauses++;
+        return pause.call(this);
+      };
+    });
+  const play = (video: ReturnType<Page['locator']>) =>
+    video.evaluate(async (v: HTMLVideoElement) => {
+      await v.play();
+      return v.paused;
+    });
+
+  test('arrow keys on the video are left to the video; on the buttons they step', async ({ page }) => {
+    const { dialog, video } = await openVideo(page);
+    await video.focus();
+    await expect(video).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(video).toBeFocused();
+    // A swipe that starts on the video is left to the video too
+    await video.evaluate((el) => {
+      const opts = { bubbles: true, pointerType: 'touch', isPrimary: true, clientY: 300 };
+      el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: 300 }));
+      el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 200 }));
+    });
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Next image' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    // Each step button is named after the item it steps to
+    await expect(dialog.getByRole('button', { name: 'Next video' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Next image' })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Previous image' })).toBeDisabled();
+  });
+
+  test('a lone video is reached by Tab and Shift+Tab from Close', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--one-video-probe&viewMode=story');
+    const dialog = viewer(page);
+    const close = dialog.getByRole('button', { name: 'Close' });
+    const video = dialog.locator('video');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(video).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(video).toBeFocused();
+  });
+
+  test('a video thumbnail whose poster fails shows the tile without the Play badge', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken-poster-probe&viewMode=story');
+    const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    await expect(thumb.locator('svg.lucide-play')).toHaveCount(0);
+    await thumb.click();
+    await expect(viewer(page).locator('video')).toBeVisible();
+  });
+
+  test('stepping away from or closing a playing video pauses it', async ({ page }) => {
+    await countPauses(page);
+    const { thumb, dialog, video } = await openVideo(page);
+    expect(await play(video)).toBe(false);
+    const handle = await video.elementHandle();
+    await page.evaluate(() => ((window as unknown as { pauses: number }).pauses = 0));
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    expect(await handle!.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBeGreaterThan(0);
+
+    // The step button is named after its neighbour, here the video
+    await dialog.getByRole('button', { name: 'Previous video' }).click();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    expect(await play(video)).toBe(false);
+    const again = await video.elementHandle();
+    await page.evaluate(() => ((window as unknown as { pauses: number }).pauses = 0));
+    // Paused at once, while the viewer is still fading out and the video is still in the page
+    const closing = await again!.evaluate(async (v: HTMLVideoElement) => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise((r) => requestAnimationFrame(r));
+      return { paused: v.paused, inPage: v.isConnected, pauses: (window as unknown as { pauses: number }).pauses };
+    });
+    expect(closing.inPage).toBe(true);
+    expect(closing.paused).toBe(true);
+    expect(closing.pauses).toBeGreaterThan(0);
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+  });
+
+  test('the video does not start by itself and captions are on', async ({ page }) => {
+    const { video } = await openVideo(page);
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0]?.mode)).toBe('showing');
+    await page.waitForTimeout(500);
+    const state = await video.evaluate((v: HTMLVideoElement) => ({
+      paused: v.paused,
+      time: v.currentTime,
+      autoplay: v.autoplay,
+      loop: v.loop,
+      muted: v.muted,
+      controls: v.controls,
+      kind: v.textTracks[0]?.kind,
+      tracks: v.textTracks.length,
+    }));
+    expect(state).toEqual({ paused: true, time: 0, autoplay: false, loop: false, muted: false, controls: true, kind: 'captions', tracks: 1 });
+    await expect(page.getByLabel(videoName, { exact: true })).toBeVisible();
+  });
+
+  test('a video that fails says so and the arrows still work', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken-video-probe&viewMode=story');
+    const dialog = viewer(page);
+    await expect(dialog.getByText('This video could not be loaded.')).toBeVisible();
+    await expect(dialog.locator('p', { hasText: videoName })).toBeVisible();
+    await expect(dialog.locator('video')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('This video could not be loaded.')).toHaveCount(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('This video could not be loaded.')).toBeVisible();
+  });
+
+  test('Play video opens the viewer on the video and Escape gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--with-video&viewMode=story');
+    const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
+    await expect(thumb.locator('img')).toBeVisible();
+    await thumb.focus();
+    await page.keyboard.press('Enter');
+    const dialog = viewer(page);
+    await expect(dialog.getByRole('heading', { name: videoName })).toBeVisible();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByLabel(videoName, { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+  });
+
   test('at 375px the viewer is the viewport less 16px and nothing scrolls sideways', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -3282,5 +3454,1080 @@ test.describe('SearchDialog', () => {
     expect(box.y).toBeLessThan(16);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+});
+
+test.describe('Breadcrumb and AvatarStack', () => {
+  test('a long breadcrumb wraps at 375px and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-breadcrumb--long-labels&viewMode=story');
+    const current = page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]');
+    await expect(current).toBeVisible();
+    const box = (await current.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(375);
+    expect(box.height).toBeGreaterThan(30);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('the AvatarStack button opens its list and Escape gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-avatarstack--with-popover&viewMode=story');
+    const button = page.getByRole('button', { name: 'Dana Lee, Ben Carter and 4 others' });
+    await button.click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Ana Silva' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listitem').filter({ hasText: 'Ana Silva' })).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+  test('the AvatarStack button opens its list with Enter and with Space', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-avatarstack--with-popover&viewMode=story');
+    const button = page.getByRole('button', { name: 'Dana Lee, Ben Carter and 4 others' });
+    const item = page.getByRole('listitem').filter({ hasText: 'Ana Silva' });
+    await button.waitFor();
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(item).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(item).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(item).toBeVisible();
+  });
+});
+
+test.describe('ItemList', () => {
+  const probe = '/iframe.html?id=components-itemlist--inbox-probe&viewMode=story';
+  const row = (page: Page, id: string) => page.locator(`#inbox-${id}`);
+  const title = (page: Page) => page.getByRole('heading', { level: 1 });
+
+  test('from md the arrows open the next item and focus follows', async ({ page }) => {
+    await page.goto(probe);
+    await row(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, 'offsite')).toBeFocused();
+    await expect(row(page, 'offsite')).toHaveAttribute('aria-current', 'true');
+    await expect(row(page, 'offsite')).toHaveAttribute('tabindex', '0');
+    await expect(row(page, 'launch')).toHaveAttribute('tabindex', '-1');
+    await expect(title(page)).toHaveText('Team offsite in March');
+    await page.keyboard.press('ArrowUp');
+    await expect(row(page, 'invoice')).toBeFocused();
+    await expect(title(page)).toHaveText('Invoice for October');
+  });
+
+  test('below md the arrows move focus only and Enter opens', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(probe);
+    await row(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, 'screens')).toBeFocused();
+    await expect(row(page, 'launch')).toHaveAttribute('aria-current', 'true');
+    await expect(row(page, 'screens')).not.toHaveAttribute('aria-current', /.*/);
+    await expect(title(page)).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(title(page)).toBeVisible();
+    await expect(title(page)).toHaveText('New screens for Friday');
+    await expect(row(page, 'screens')).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('arrows in a detail field do not move the list', async ({ page }) => {
+    await page.goto(probe);
+    const field = page.getByLabel('Reply');
+    await field.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('End');
+    await expect(field).toBeFocused();
+    await expect(row(page, 'launch')).toHaveAttribute('aria-current', 'true');
+    await expect(title(page)).toHaveText('Launch plan is ready');
+  });
+
+  test('Home and End go to the first and the last row, and type-ahead finds a row', async ({ page }) => {
+    await page.goto(probe);
+    await row(page, 'screens').focus();
+    await page.keyboard.press('End');
+    await expect(row(page, 'review')).toBeFocused();
+    await expect(title(page)).toHaveText('Review of the new home page');
+    // No wrap at the ends
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, 'review')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(row(page, 'launch')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(row(page, 'launch')).toBeFocused();
+    await page.keyboard.press('l');
+    await expect(row(page, 'survey')).toBeFocused();
+    await expect(title(page)).toHaveText('Survey results are in');
+  });
+
+  test('removing the open row moves focus to the row that took its place', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-itemlist--remove-probe&viewMode=story');
+    const archive = page.getByRole('button', { name: 'Archive' });
+    await row(page, 'screens').click();
+    await expect(row(page, 'screens')).toBeFocused();
+    // As a shortcut would: the row keeps focus while it is archived
+    await archive.dispatchEvent('click');
+    await expect(row(page, 'screens')).toHaveCount(0);
+    await expect(row(page, 'invoice')).toBeFocused();
+    await expect(row(page, 'invoice')).toHaveAttribute('aria-current', 'true');
+    // The last row: focus goes to the one before
+    await page.keyboard.press('End');
+    await expect(row(page, 'offsite')).toBeFocused();
+    await archive.dispatchEvent('click');
+    await expect(row(page, 'offsite')).toHaveCount(0);
+    await expect(row(page, 'invoice')).toBeFocused();
+    // Archived from the Button itself, focus stays on the Button
+    await archive.click();
+    await expect(row(page, 'invoice')).toHaveCount(0);
+    await expect(archive).toBeFocused();
+  });
+
+  const linkProbe = '/iframe.html?id=components-itemlist--link-probe&viewMode=story';
+  const link = (page: Page, id: string) => page.locator(`a:has(#inbox-${id})`);
+  const hash = (page: Page) => page.evaluate(() => location.hash);
+  const entries = (page: Page) => page.evaluate(() => history.length);
+
+  test('link rows from md: the arrows move between links, open each one and replace the address', async ({ page }) => {
+    await page.goto(linkProbe);
+    await expect(page.locator('a[tabindex="0"]')).toHaveCount(1);
+    await expect(link(page, 'launch')).toHaveAttribute('tabindex', '0');
+    const before = await entries(page);
+    await link(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(link(page, 'invoice')).toBeFocused();
+    await expect(link(page, 'invoice')).toHaveAttribute('aria-current', 'page');
+    await expect(title(page)).toHaveText('Invoice for October');
+    expect(await hash(page)).toBe('#invoice');
+    expect(await entries(page)).toBe(before);
+    // Still one tab stop, now on the open link
+    await expect(page.locator('a[tabindex="0"]')).toHaveCount(1);
+    await expect(link(page, 'invoice')).toHaveAttribute('tabindex', '0');
+  });
+
+  test('link rows below md: the arrows move focus only, Enter and Space follow the link', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(linkProbe);
+    const before = await entries(page);
+    await link(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(link(page, 'screens')).toBeFocused();
+    await expect(link(page, 'launch')).toHaveAttribute('aria-current', 'page');
+    expect(await hash(page)).toBe('');
+    await page.keyboard.press('Enter');
+    await expect(title(page)).toHaveText('New screens for Friday');
+    await expect(title(page)).toBeVisible();
+    expect(await hash(page)).toBe('#screens');
+    expect(await entries(page)).toBe(before + 1);
+    await page.getByRole('button', { name: 'Back to Inbox' }).click();
+    await expect(link(page, 'screens')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(link(page, 'invoice')).toBeFocused();
+    await page.keyboard.press(' ');
+    await expect(title(page)).toHaveText('Invoice for October');
+    expect(await hash(page)).toBe('#invoice');
+    expect(await entries(page)).toBe(before + 2);
+  });
+
+  test('Tab from the list goes to the detail, Shift+Tab comes back to the selected row', async ({ page }) => {
+    await page.goto(probe);
+    await row(page, 'invoice').click();
+    await expect(row(page, 'invoice')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Reply')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(row(page, 'invoice')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('[id^="inbox-"]:focus')).toHaveCount(0);
+  });
+});
+
+test.describe('DateField and Calendar', () => {
+  const probe = '/iframe.html?id=components-datefield--date-field-probe&viewMode=story';
+  // "Today" is Nov 16, 2026 at noon on the test machine's own clock
+  const open = async (page: Page) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
+    await page.goto(probe);
+    const field = page.locator('#probe');
+    await field.waitFor();
+    return field;
+  };
+  const last = (page: Page) => page.getByTestId('last');
+  const choose = (page: Page) => page.locator('#probe-choose');
+  const day = (page: Page, iso: string) => page.locator(`#probe-calendar-${iso}`);
+  const grid = (page: Page) => page.getByRole('grid');
+
+  test('typing a date and Tab commits it', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('1/5/2027');
+    // Kept as typed until the field is left
+    await expect(last(page)).toHaveText('(none)');
+    await page.keyboard.press('Tab');
+    await expect(field).toHaveValue('01/05/2027');
+    await expect(last(page)).toHaveText('2027-01-05');
+    await expect(choose(page)).toBeFocused();
+    await expect(choose(page)).toHaveAccessibleName('Choose date, Jan 5, 2027');
+    await expect(page.locator('#probe-helper')).toHaveText('MM/DD/YYYY');
+  });
+
+  test('a bad or out-of-range date keeps the text and says why', async ({ page }) => {
+    const field = await open(page);
+    const error = page.locator('#probe-error');
+    for (const typed of ['02/30/2026', '2/29/2027']) {
+      await field.fill(typed);
+      await field.blur();
+      await expect(field).toHaveValue(typed);
+      await expect(error).toHaveText('Enter a real date as MM/DD/YYYY.');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAttribute('aria-describedby', 'probe-error');
+      await expect(last(page)).toHaveText('(empty)');
+    }
+    // Enter reads the text too
+    await field.fill('11/15/2026');
+    await field.press('Enter');
+    await expect(field).toHaveValue('11/15/2026');
+    await expect(error).toHaveText('Choose Nov 16, 2026 or later.');
+    await expect(last(page)).toHaveText('(empty)');
+    // A leap day that exists is accepted and the error goes
+    await field.fill('2/29/2028');
+    await field.blur();
+    await expect(field).toHaveValue('02/29/2028');
+    await expect(last(page)).toHaveText('2028-02-29');
+    await expect(error).toHaveCount(0);
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('the calendar opens on the chosen day, arrows move, Enter picks and focus returns to Choose date', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('11/20/2026');
+    await page.keyboard.press('Tab');
+    await expect(choose(page)).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(choose(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(day(page, '2026-11-20')).toBeFocused();
+    await expect(page.locator('td[aria-selected="true"] button')).toHaveId('probe-calendar-2026-11-20');
+    await page.keyboard.press('ArrowRight');
+    await expect(day(page, '2026-11-21')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(day(page, '2026-11-28')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(day(page, '2026-11-22')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(day(page, '2026-11-28')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(day(page, '2026-11-21')).toBeFocused();
+    await expect(day(page, '2026-11-21')).toHaveAttribute('tabindex', '0');
+    await expect(day(page, '2026-11-20')).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Enter');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(field).toHaveValue('11/21/2026');
+    await expect(last(page)).toHaveText('2026-11-21');
+    await expect(choose(page)).toBeFocused();
+    await expect(choose(page)).toHaveAccessibleName('Choose date, Nov 21, 2026');
+    // Space picks too, and Escape closes without a change
+    await page.keyboard.press('Enter');
+    await expect(day(page, '2026-11-21')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(last(page)).toHaveText('2026-11-22');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Escape');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(choose(page)).toBeFocused();
+    await expect(last(page)).toHaveText('2026-11-22');
+  });
+
+  test('inside the Popover, Shift+Tab from a day reaches Next month then Previous month, Tab comes back, and Tab from the day closes', async ({ page }) => {
+    await open(page);
+    await choose(page).click();
+    const prev = page.getByRole('button', { name: 'Previous month' });
+    const next = page.getByRole('button', { name: 'Next month' });
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(prev).toBeFocused();
+    await expect(grid(page)).toBeVisible();
+    // The month buttons work from the keyboard, and the tab stop moves with the month
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#probe-calendar-heading')).toHaveText('October 2026');
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#probe-calendar-heading')).toHaveText('November 2026');
+    await page.keyboard.press('Tab');
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    // Tab from the day and Shift+Tab from Previous month leave, as in any returnFocus Popover
+    await page.keyboard.press('Tab');
+    await expect(grid(page)).toHaveCount(0);
+    await choose(page).click();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(prev).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(last(page)).toHaveText('(none)');
+  });
+
+  test('PageDown and Shift+PageDown change month and year, and the heading is announced', async ({ page }) => {
+    await open(page);
+    await choose(page).click();
+    const heading = page.locator('#probe-calendar-heading');
+    await expect(heading).toHaveAttribute('aria-live', 'polite');
+    await expect(heading).toHaveText('November 2026');
+    await expect(grid(page)).toHaveAttribute('aria-labelledby', 'probe-calendar-heading');
+    // No value: the tab stop starts on today
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    await expect(day(page, '2026-11-16')).toHaveAttribute('aria-current', 'date');
+    await page.keyboard.press('PageDown');
+    await expect(heading).toHaveText('December 2026');
+    await expect(day(page, '2026-12-16')).toBeFocused();
+    await page.keyboard.press('Shift+PageDown');
+    await expect(heading).toHaveText('December 2027');
+    await expect(day(page, '2027-12-16')).toBeFocused();
+    await page.keyboard.press('PageUp');
+    await expect(heading).toHaveText('November 2027');
+    await page.keyboard.press('Shift+PageUp');
+    await expect(heading).toHaveText('November 2026');
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    // The month buttons move the month and leave focus on themselves
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(heading).toHaveText('December 2026');
+    await expect(page.getByRole('button', { name: 'Next month' })).toBeFocused();
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await expect(heading).toHaveText('October 2026');
+  });
+
+  test('a day before min cannot be picked', async ({ page }) => {
+    await open(page);
+    await choose(page).click();
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    // Focus can land on it, but Enter, Space and a click do nothing
+    await expect(day(page, '2026-11-15')).toBeFocused();
+    await expect(day(page, '2026-11-15')).toHaveAttribute('aria-disabled', 'true');
+    await expect(day(page, '2026-11-16')).not.toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    // Playwright treats aria-disabled as disabled and would wait; a real pointer still clicks it
+    await day(page, '2026-11-10').click({ force: true });
+    await expect(grid(page)).toBeVisible();
+    await expect(last(page)).toHaveText('(none)');
+    await day(page, '2026-11-16').click();
+    await expect(grid(page)).toHaveCount(0);
+    await expect(last(page)).toHaveText('2026-11-16');
+  });
+
+  test('the open calendar fits at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page);
+    await choose(page).click();
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    // Measure once the Popover has finished scaling in
+    await expect.poll(async () => (await day(page, '2026-11-18').boundingBox())!.width).toBe(40);
+    const panel = (await page.locator('#probe-popover').boundingBox())!;
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(375);
+    const box = (await day(page, '2026-11-18').boundingBox())!;
+    expect(box.width).toBe(40);
+    expect(box.height).toBe(40);
+    const saturday = (await day(page, '2026-11-21').boundingBox())!;
+    expect(saturday.x + saturday.width).toBeLessThanOrEqual(375);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('a two-digit year says to type four digits', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('11/16/26');
+    await field.blur();
+    await expect(field).toHaveValue('11/16/26');
+    await expect(page.locator('#probe-error')).toHaveText('Enter the year in four digits, like 2026.');
+    await expect(last(page)).toHaveText('(empty)');
+  });
+
+  test('onChange tells an empty field from a date typed wrong', async ({ page }) => {
+    const field = await open(page);
+    const error = page.getByTestId('error');
+    // Empty: no day and no error
+    await field.fill('');
+    await field.blur();
+    await expect(last(page)).toHaveText('(empty)');
+    await expect(error).toHaveText('(null)');
+    // Not a real date: no day, and the reason
+    await field.fill('02/30/2026');
+    await field.blur();
+    await expect(last(page)).toHaveText('(empty)');
+    await expect(error).toHaveText('Enter a real date as MM/DD/YYYY.');
+    // A two-digit year: no day, and the four-digit reason
+    await field.fill('11/16/26');
+    await field.blur();
+    await expect(error).toHaveText('Enter the year in four digits, like 2026.');
+    // A good date: the ISO day and no error
+    await field.fill('12/1/2026');
+    await field.blur();
+    await expect(last(page)).toHaveText('2026-12-01');
+    await expect(error).toHaveText('(null)');
+    // A picked day: no error either
+    await field.fill('02/30/2026');
+    await field.blur();
+    await choose(page).click();
+    await page.keyboard.press('Enter');
+    await expect(last(page)).toHaveText('2026-11-16');
+    await expect(error).toHaveText('(null)');
+  });
+
+  test('Enter in the field submits its form with the date just typed', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
+    await page.goto('/iframe.html?id=components-datefield--date-field-form-probe&viewMode=story');
+    const field = page.locator('#form-date');
+    await field.fill('11/20/2026');
+    await field.press('Enter');
+    await expect(page.getByTestId('submitted')).toHaveText('2026-11-20');
+    await expect(field).toHaveValue('11/20/2026');
+    // A changed date and Enter again submits the new one, not the old
+    await field.fill('1/2/2027');
+    await field.press('Enter');
+    await expect(page.getByTestId('submitted')).toHaveText('2027-01-02');
+  });
+
+  test('opening the calendar low on a long page does not scroll the page', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
+    await page.goto('/iframe.html?id=components-datefield--date-field-low-probe&viewMode=story');
+    const button = page.locator('#low-choose');
+    await button.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(500);
+    await button.click();
+    await expect(page.locator('#low-calendar-2026-11-16')).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await page.keyboard.press('PageDown');
+    await expect(page.locator('#low-calendar-2026-12-16')).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  // Review Focus 1: the arrows step whole days across a daylight-saving change in any time zone
+  for (const timezoneId of ['America/New_York', 'Pacific/Auckland']) {
+    test.describe(timezoneId, () => {
+      test.use({ timezoneId });
+      test(`ArrowDown from Mar 1, 2026 lands on Mar 8 and ArrowRight from Nov 1 on Nov 2 (${timezoneId})`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date('2026-11-16T12:00:00Z'));
+        await page.goto('/iframe.html?id=components-calendar--inline&viewMode=story');
+        const cal = (iso: string) => page.locator(`#start-${iso}`);
+        await cal('2026-11-16').focus();
+        // Nov 16, 2026 is a Monday: up two weeks to Nov 2, left to Sunday Nov 1
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowLeft');
+        await expect(cal('2026-11-01')).toBeFocused();
+        await page.keyboard.press('ArrowRight');
+        await expect(cal('2026-11-02')).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        for (let i = 0; i < 8; i++) await page.keyboard.press('PageUp');
+        await expect(page.locator('#start-heading')).toHaveText('March 2026');
+        await expect(cal('2026-03-01')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(cal('2026-03-08')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(cal('2026-03-15')).toBeFocused();
+        // Auckland's change, Apr 5
+        await page.keyboard.press('PageDown');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowLeft');
+        await expect(cal('2026-04-11')).toBeFocused();
+      });
+    });
+  }
+});
+
+test.describe('EmojiPicker', () => {
+  // The story's play opens the picker, as a click on 'Add reaction' would
+  const open = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-emojipicker--in-popover&viewMode=story');
+    const field = page.getByRole('searchbox', { name: 'Search emoji' });
+    await expect(field).toBeFocused();
+    return field;
+  };
+  const addReaction = (page: Page) => page.getByRole('button', { name: 'Add reaction' });
+  const status = (page: Page) => page.locator('#reaction-status');
+  const emoji = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('button', { name, exact: true });
+
+  // Review Focus 3
+  test('search with no match, keyword search, and the arrows across a group edge', async ({ page }) => {
+    const field = await open(page);
+    await expect(status(page)).toHaveText('96 emoji');
+    await expect(status(page)).toHaveAttribute('role', 'status');
+    await expect(status(page)).toHaveAttribute('aria-live', 'polite');
+    // No match: the status says so, there is no grid, and focus stays in the field
+    await field.fill('zzz');
+    await expect(status(page)).toHaveText('No emoji match "zzz"');
+    await expect(page.locator('#reaction button')).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await field.press('ArrowDown');
+    await expect(field).toBeFocused();
+    // A keyword, any case: 'PARTY' finds the party popper in one 'Results' group
+    await field.fill('PARTY');
+    await expect(emoji(page, 'Results', 'Party popper')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Results']);
+    await expect(status(page)).toHaveText(/^\d+ emoji$/);
+    await expect(field).toBeFocused();
+    await field.press('ArrowDown');
+    await expect(emoji(page, 'Results', 'Party popper')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(field).toBeFocused();
+    // Back to every group: ArrowDown goes to the first emoji
+    await field.fill('');
+    await expect(status(page)).toHaveText('96 emoji');
+    await field.press('ArrowDown');
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toBeFocused();
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toHaveAttribute('aria-pressed', 'true');
+    // Down into 'Faces', across, and down out of its last row into 'Hands' in the same column
+    await page.keyboard.press('ArrowDown');
+    await expect(emoji(page, 'Faces', 'Grinning face')).toBeFocused();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Faces', 'Slight smile')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(emoji(page, 'Faces', 'Surprised')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(emoji(page, 'Hands', 'Raised hands')).toBeFocused();
+    // One tab stop in the grid, on the focused emoji
+    await expect(page.locator('#reaction button[tabindex="0"]')).toHaveCount(1);
+    await expect(emoji(page, 'Hands', 'Raised hands')).toHaveAttribute('tabindex', '0');
+    await page.keyboard.press('ArrowUp');
+    await expect(emoji(page, 'Faces', 'Surprised')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(emoji(page, 'Frequently used', 'Party popper')).toBeFocused();
+    // Up from the first row goes back to the field
+    await page.keyboard.press('ArrowUp');
+    await expect(field).toBeFocused();
+    // Up into a short row lands on its last emoji
+    await field.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Faces', 'Smiling face with hearts')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(emoji(page, 'Frequently used', 'Rocket')).toBeFocused();
+    // Home and End, and the last emoji shows in the scrolled grid
+    await page.keyboard.press('End');
+    await expect(emoji(page, 'Nature and food', 'Cookie')).toBeFocused();
+    await expect(emoji(page, 'Nature and food', 'Cookie')).toBeInViewport();
+    // The grid scrolled, not the page
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.locator('#reaction .overflow-y-auto').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press('Home');
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toBeFocused();
+    await expect(page.getByText('Picks: 0')).toBeVisible();
+  });
+
+  test('Escape closes the picker and focus returns to Add reaction', async ({ page }) => {
+    const field = await open(page);
+    await field.press('Escape');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await expect(addReaction(page)).toHaveAttribute('aria-expanded', 'false');
+    // From the grid too
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox', { name: 'Search emoji' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Frequently used', 'Heart')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await expect(page.getByTestId('picks')).toHaveText('0');
+  });
+
+  test('inside a returnFocus Popover, Tab reaches the grid and Shift+Tab returns, and Escape closes', async ({ page }) => {
+    const field = await open(page);
+    await expect(field).toHaveAccessibleDescription('96 emoji');
+    // Tab goes to the emoji that holds the tab stop, and the picker stays open
+    await field.press('Tab');
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Frequently used', 'Tears of joy')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(emoji(page, 'Frequently used', 'Tears of joy')).toBeFocused();
+    await expect(addReaction(page)).toHaveAttribute('aria-expanded', 'true');
+    // Escape from the grid closes it and focus returns to the button
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    // Tab from the grid and Shift+Tab from the field leave, as in any returnFocus Popover
+    await page.keyboard.press('Enter');
+    await page.getByRole('searchbox', { name: 'Search emoji' }).press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.getByRole('searchbox', { name: 'Search emoji' }).press('Shift+Tab');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await expect(page.getByTestId('picks')).toHaveText('0');
+  });
+
+  test('a pick calls onPick once and closes', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('rocket');
+    await field.press('ArrowDown');
+    await expect(emoji(page, 'Results', 'Rocket')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(page.getByTestId('picks')).toHaveText('1');
+    await expect(page.getByTestId('last')).toHaveText('Rocket');
+    await expect(addReaction(page)).toBeFocused();
+    // Opened again, the search is empty; Space picks, and a click picks
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox', { name: 'Search emoji' })).toHaveValue('');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('picks')).toHaveText('2');
+    await expect(page.getByTestId('last')).toHaveText('Thumbs up');
+    await addReaction(page).click();
+    await emoji(page, 'Celebration', 'Trophy').click();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(page.getByTestId('picks')).toHaveText('3');
+    await expect(page.getByTestId('last')).toHaveText('Trophy');
+  });
+
+  test('at 375px the picker fits and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page);
+    const dialog = page.getByRole('dialog');
+    const box = await dialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+    // Eight 40px emoji to a row
+    const row = await page.getByRole('group', { name: 'Faces' }).getByRole('button').evaluateAll((els) => els.slice(0, 9).map((el) => el.getBoundingClientRect()));
+    expect(row.slice(0, 8).every((r) => r.width === 40 && r.height === 40 && r.top === row[0].top)).toBe(true);
+    expect(row[8].top).toBeGreaterThan(row[0].top);
+    expect(row[7].right).toBeLessThanOrEqual(375);
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+  });
+});
+
+test.describe('DropZone', () => {
+  type Spec = { name: string; type: string; size: number };
+  const open = async (page: Page, args = '') => {
+    await page.goto(`/iframe.html?id=components-dropzone--drop-zone-probe&viewMode=story${args ? `&args=${args}` : ''}`);
+    await page.locator('#probe').waitFor();
+  };
+  const zone = (page: Page) => page.getByRole('group', { name: /Drop/ });
+  // Fires the events a drag from the desktop fires, on the element matching `selector`
+  const drag = (page: Page, type: 'dragenter' | 'dragleave' | 'drop', files: Spec[], selector = '#probe') =>
+    page.evaluate(
+      ({ type, files, selector }) => {
+        const transfer = new DataTransfer();
+        for (const f of files) transfer.items.add(new File([new Uint8Array(f.size)], f.name, { type: f.type }));
+        document.querySelector(selector)!.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }));
+      },
+      { type, files, selector },
+    );
+  const png = (name: string, size = 100): Spec => ({ name, type: 'image/png', size });
+
+  // Review Focus 4
+  test('a drop of a wrong type and a large file rejects both with reasons', async ({ page }) => {
+    await open(page);
+    await drag(page, 'drop', [{ name: 'notes.txt', type: 'text/plain', size: 10 }, png('big.png', 5000)]);
+    await expect(page.getByTestId('rejected')).toHaveText('notes.txt:type, big.png:size');
+    await expect(page.getByTestId('calls')).toHaveText('0');
+    await expect(page.getByTestId('files')).toHaveText('(none)');
+  });
+
+  test('a good file and a bad one call both callbacks', async ({ page }) => {
+    await open(page);
+    await drag(page, 'drop', [png('good.png'), png('big.png', 5000)]);
+    await expect(page.getByTestId('files')).toHaveText('good.png');
+    await expect(page.getByTestId('rejected')).toHaveText('big.png:size');
+  });
+
+  test('two good files on a single-file zone reject with count', async ({ page }) => {
+    await open(page);
+    await drag(page, 'drop', [png('one.png'), png('two.png')]);
+    await expect(page.getByTestId('files')).toHaveText('one.png');
+    await expect(page.getByTestId('rejected')).toHaveText('two.png:count');
+  });
+
+  test('a multiple zone takes up to five files and rejects the sixth with count', async ({ page }) => {
+    await open(page, 'multiple:!true');
+    await drag(page, 'drop', ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => png(`${n}.png`)));
+    await expect(page.getByTestId('files')).toHaveText('a.png, b.png, c.png, d.png, e.png');
+    await expect(page.getByTestId('rejected')).toHaveText('f.png:count');
+  });
+
+  test('choosing the same file twice fires twice', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#probe-input');
+    const file = { name: 'same.png', mimeType: 'image/png', buffer: Buffer.alloc(50) };
+    await input.setInputFiles(file);
+    await expect(page.getByTestId('calls')).toHaveText('1');
+    await expect(input).toHaveValue('');
+    await input.setInputFiles(file);
+    await expect(page.getByTestId('calls')).toHaveText('2');
+    await expect(page.getByTestId('files')).toHaveText('same.png');
+  });
+
+  test('the drag state holds over child elements and clears on leave', async ({ page }) => {
+    await open(page);
+    const box = zone(page);
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop a picture here');
+    // Into the zone, then into a child, then out of the zone to the child: the zone never flickers
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop to upload');
+    await drag(page, 'dragenter', [png('a.png')], '#probe-label');
+    await drag(page, 'dragleave', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop to upload');
+    // Out of the child, then the pointer leaves for good
+    await drag(page, 'dragleave', [png('a.png')], '#probe-label');
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await expect(page.locator('#probe-label')).toHaveText('Drop a picture here');
+  });
+
+  test('the drag state clears on drop and when the drag is cancelled with Escape', async ({ page }) => {
+    await open(page);
+    const box = zone(page);
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await drag(page, 'drop', [png('a.png')]);
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(box).toHaveClass(/border-fg-primary/);
+    await page.keyboard.press('Escape');
+    await expect(box).toHaveClass(/border-misc-divider/);
+    // A drag over the page, outside the zone, does nothing
+    await drag(page, 'dragenter', [png('a.png')], 'body');
+    await expect(box).toHaveClass(/border-misc-divider/);
+    await drag(page, 'drop', [png('stray.png')], '#storybook-root');
+    await expect(page.getByTestId('calls')).toHaveText('1');
+  });
+
+  test('a disabled zone ignores a drop', async ({ page }) => {
+    await open(page, 'disabled:!true');
+    await drag(page, 'dragenter', [png('a.png')]);
+    await expect(zone(page)).toHaveClass(/border-misc-divider/);
+    await drag(page, 'drop', [png('a.png')]);
+    await expect(page.getByTestId('calls')).toHaveText('0');
+    await expect(page.getByTestId('rejected')).toHaveText('(none)');
+    await expect(page.getByRole('button', { name: 'Choose File' })).toBeDisabled();
+  });
+
+  test('Choose File is reached by Tab and opens the file chooser', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('Tab');
+    const button = page.getByRole('button', { name: 'Choose File' });
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAccessibleDescription('PNG, up to 1 KB');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+    await chooser.setFiles({ name: 'kb.png', mimeType: 'image/png', buffer: Buffer.alloc(20) });
+    await expect(page.getByTestId('files')).toHaveText('kb.png');
+    // Space opens it too
+    await button.focus();
+    const [again] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Space')]);
+    expect(again.isMultiple()).toBe(false);
+  });
+});
+
+test.describe('DropZone announcements', () => {
+  const drop = (page: Page, selector: string, files: { name: string; type: string; size: number }[]) =>
+    page.evaluate(
+      ({ selector, files }) => {
+        const transfer = new DataTransfer();
+        for (const f of files) transfer.items.add(new File([new Uint8Array(f.size)], f.name, { type: f.type }));
+        document.querySelector(selector)!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+      },
+      { selector, files },
+    );
+
+  test('a drop is announced in a polite status line', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-dropzone--drop-zone-probe&viewMode=story&args=multiple:!true');
+    const status = page.locator('#probe [role="status"]');
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(status).toHaveText('');
+    await drop(page, '#probe', [{ name: 'a.png', type: 'image/png', size: 10 }]);
+    await expect(status).toHaveText('a.png added');
+    await drop(page, '#probe', [{ name: 'b.png', type: 'image/png', size: 10 }, { name: 'c.png', type: 'image/png', size: 10 }]);
+    await expect(status).toHaveText('2 files added');
+    await drop(page, '#probe', [{ name: 'x.txt', type: 'text/plain', size: 10 }]);
+    await expect(status).toHaveText('File not added');
+  });
+
+  test('the caller error is tied to the group and the Button, and is announced', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-dropzone--picture&viewMode=story');
+    const group = page.locator('#picture-zone');
+    await expect(group).not.toHaveAttribute('aria-describedby', /./);
+    await drop(page, '#picture-zone', [{ name: 'notes.txt', type: 'text/plain', size: 10 }]);
+    const error = page.locator('#picture-error');
+    await expect(error).toHaveText('notes.txt is not a JPG, PNG or WebP picture.');
+    await expect(group).toHaveAttribute('aria-describedby', 'picture-error');
+    await expect(group).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByRole('button', { name: 'Choose File' })).toHaveAccessibleDescription(/JPG, PNG or WebP, up to 5 MB notes\.txt is not a JPG, PNG or WebP picture\./);
+    // The caller's words are the live text
+    await expect(page.locator('#picture-zone [role="status"]')).toHaveText('notes.txt is not a JPG, PNG or WebP picture.');
+  });
+});
+
+test.describe('Batch 8 new cases', () => {
+  const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
+
+  test('the people row: the stack names the count, lists every name and role, and Escape returns focus', async ({ page }) => {
+    await page.goto(story('people-row-stack'));
+    const stack = page.getByRole('button', { name: 'Show the 6 people in this thread' });
+    await expect(stack).toContainText('+3');
+    await expect(stack).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(stack).toHaveAttribute('aria-expanded', 'false');
+    await stack.click();
+    await expect(stack).toHaveAttribute('aria-expanded', 'true');
+    const list = page.locator('#people-row-people li');
+    await expect(list).toHaveText(['Ben Carter, Admin', 'Dana Lee, Member', 'Omar Reyes, Member', 'Mia Park, Member', 'Leo Grant, Guest', 'Ana Silva, Guest']);
+    await page.keyboard.press('Escape');
+    await expect(list).toHaveCount(0);
+    await expect(stack).toBeFocused();
+    await expect(stack).toHaveAttribute('aria-expanded', 'false');
+    // A click outside closes it too
+    await stack.press('Enter');
+    await expect(list).toHaveCount(6);
+    await page.mouse.click(300, 400);
+    await expect(list).toHaveCount(0);
+  });
+
+  test('the people row with names: decorative faces and the names in text', async ({ page }) => {
+    await page.goto(story('people-row-names'));
+    await expect(page.getByText('Dana Lee, Ben Carter and Omar Reyes')).toBeVisible();
+    await expect(page.getByRole('img')).toHaveCount(0);
+  });
+
+  test('the date field: a date typed wrong blocks Create, an empty date means no end date', async ({ page }) => {
+    await page.goto(story('date-field-calendar'));
+    await expect(page.locator('#date-field-expires-helper')).toHaveText('MM/DD/YYYY. Leave empty for no end date.');
+    const field = page.locator('#date-field-expires');
+    const create = page.getByRole('button', { name: 'Create Token' });
+    const error = page.locator('#date-field-expires-error');
+    await field.fill('11/15/2026');
+    await field.blur();
+    await expect(error).toHaveText('Choose Nov 16, 2026 or later.');
+    await create.click();
+    await expect(page.getByText('Enter a name for the token.')).toBeVisible();
+    // A name and a date that is not real: the date's message stays under the field and no token is made
+    await page.getByLabel('Name').fill('Deploy script');
+    await field.fill('02/30/2026');
+    await create.click();
+    await expect(error).toHaveText('Enter a real date as MM/DD/YYYY.');
+    await page.waitForTimeout(1500);
+    await expect(page.getByText('Never expires.')).toHaveCount(0);
+    await expect(create).toBeVisible();
+    // A good date makes the token, clicked straight from the field
+    await field.fill('12/16/2026');
+    await create.click();
+    await expect(page.getByText('Expires Dec 16, 2026.')).toBeVisible();
+    // An empty date makes a token with no end date
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByLabel('Name').fill('Reporting script');
+    await create.click();
+    await expect(page.getByText('Never expires.')).toBeVisible();
+  });
+
+  test('at 375px Create Token does not move when the date error clears, so a click straight from the field lands', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(story('date-field-calendar'));
+    const field = page.locator('#date-field-expires');
+    const create = page.getByRole('button', { name: 'Create Token' });
+    const top = async () => (await create.boundingBox())!.y;
+    const before = await top();
+    await field.fill('02/30/2026');
+    await field.blur();
+    await expect(page.locator('#date-field-expires-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    expect(await top()).toBe(before);
+    await page.getByLabel('Name').fill('Deploy script');
+    await field.fill('12/16/2026');
+    // Near the top edge, where a Button that moved down would be missed
+    const box = (await create.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + 4);
+    await expect(page.getByText('Expires Dec 16, 2026.')).toBeVisible();
+  });
+
+  test('the typed date of birth: after today says why, a date typed wrong is not saved, an empty one is asked for, and a new date saves', async ({ page }) => {
+    await page.goto(story('date-field-typed'));
+    const field = page.locator('#date-field-birth');
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(field).toHaveValue('04/12/1990');
+    await expect(page.getByRole('button', { name: 'Choose date' })).toHaveCount(0);
+    await field.fill('11/17/2026');
+    await field.blur();
+    await expect(page.locator('#date-field-birth-error')).toHaveText('Choose Nov 16, 2026 or earlier.');
+    // A date typed wrong keeps its message and is not saved
+    await field.fill('02/30/1990');
+    await save.click();
+    await expect(page.locator('#date-field-birth-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('button', { name: 'Saved' })).toHaveCount(0);
+    // An empty field is asked for by the form
+    await field.fill('');
+    await save.click();
+    await expect(page.locator('#date-field-birth-error')).toHaveText('Enter your date of birth as MM/DD/YYYY.');
+    // Typed and then Save at once: leaving the field reads the date before the Button is pressed
+    await field.fill('05/01/1991');
+    await save.click();
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+    await expect(field).toHaveValue('05/01/1991');
+  });
+
+  test('the picture: a wrong type and a large picture say why under the zone, read with its Button', async ({ page }) => {
+    await page.goto(story('file-upload-picture'));
+    const input = page.locator('#file-upload-picture-input');
+    const error = page.locator('#file-upload-picture-error');
+    await input.setInputFiles({ name: 'cat.gif', mimeType: 'image/gif', buffer: Buffer.from('x') });
+    await expect(error).toHaveText('Choose a JPG, PNG or WebP picture.');
+    await expect(page.getByRole('button', { name: 'Change Picture' })).toHaveAccessibleDescription(/Choose a JPG, PNG or WebP picture\./);
+    await input.setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+    await expect(error).toHaveText('Choose a picture under 5 MB.');
+    // While it saves, focus stays on Change Picture, which is busy and keeps its label
+    const change = page.getByRole('button', { name: 'Change Picture' });
+    await change.focus();
+    await input.setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(error).toHaveCount(0);
+    await expect(change).toHaveAttribute('aria-busy', 'true');
+    await expect(change).toBeFocused();
+    expect(await change.evaluate((b) => (b as HTMLButtonElement).disabled)).toBe(false);
+    await expect(change).not.toHaveAttribute('aria-busy', 'true');
+    await expect(change).toBeFocused();
+  });
+
+  test('the files: a wrong file is named, the list stops at five, and Save reads Saved', async ({ page }) => {
+    await page.goto(story('file-upload-files'));
+    const input = page.locator('#file-upload-files-input');
+    const error = page.locator('#file-upload-files-error');
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(save).toBeDisabled();
+    await input.setInputFiles({ name: 'Hotel invoice.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('x') });
+    await expect(error).toHaveText('Hotel invoice.docx is not a PDF, PNG or JPG file.');
+    const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('x') });
+    await input.setInputFiles([pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf'), pdf('d.pdf')]);
+    await expect(error).toHaveText('Add up to 5 files.');
+    await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(5);
+    await page.getByRole('button', { name: 'Remove Hotel receipt.pdf' }).click();
+    await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(4);
+    // One choice with a refused file and more than the list has room for: both are said
+    await input.setInputFiles([pdf('e.pdf'), pdf('f.pdf'), { name: 'notes.docx', mimeType: 'application/msword', buffer: Buffer.from('x') }]);
+    await expect(error).toHaveText('notes.docx is not a PDF, PNG or JPG file. Add up to 5 files.');
+    await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(5);
+    await save.click();
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+  });
+
+  test('the trail: every level but the last is a link, the last is the current page', async ({ page }) => {
+    await page.goto(story('breadcrumb-trail'));
+    const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(nav.getByRole('link')).toHaveText(['Docs', 'Components']);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText('Code Block');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Code Block');
+  });
+
+  test('the back link: one link named for the index', async ({ page }) => {
+    await page.goto(story('breadcrumb-back-link'));
+    await expect(page.getByRole('link', { name: 'Back to Blog' })).toHaveAttribute('href', '/blog');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  });
+});
+
+test.describe('Batch 8 updated cases', () => {
+  const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
+
+  test('reactions picker: a pick adds the reaction, the picked emoji shows pressed, and picking it again removes it', async ({ page }) => {
+    await page.goto(story('message-reactions-picker'));
+    const add = page.getByRole('button', { name: 'Add reaction to message from Omar Reyes' });
+    await add.click();
+    const picker = page.getByRole('group', { name: 'Add reaction' });
+    await expect(page.getByRole('searchbox', { name: 'Search emoji' })).toBeFocused();
+    await page.keyboard.type('fire');
+    await picker.getByRole('button', { name: 'Fire' }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(add).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Fire, 1 reaction' })).toHaveAttribute('aria-pressed', 'true');
+    await add.click();
+    await expect(page.getByRole('group', { name: 'Add reaction' }).getByRole('button', { name: 'Fire' }).first()).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('group', { name: 'Add reaction' }).getByRole('button', { name: 'Fire' }).first().click();
+    await expect(page.getByRole('button', { name: 'Fire, 1 reaction' })).toHaveCount(0);
+    await expect(add).toBeFocused();
+  });
+
+  test('image viewer with a video: the video opens from Play video with its captions on, and the arrows name the item they go to', async ({ page }) => {
+    await page.goto(story('image-viewer-with-video'));
+    await expect(page.getByRole('button', { name: /^Open image: / })).toHaveCount(2);
+    const play = page.getByRole('button', { name: 'Play video: A ball rolls along the foot of a green hillside' });
+    await play.click();
+    const dialog = page.getByRole('dialog', { name: 'Pictures' });
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    const video = dialog.locator('video');
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0]?.mode)).toBe('showing');
+    expect(await video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, autoplay: v.autoplay, loop: v.loop }))).toEqual({ paused: true, autoplay: false, loop: false });
+    // Each arrow is named for the item it goes to
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Previous video' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(play).toBeFocused();
+  });
+
+  for (const [id, first, second, heading] of [
+    ['master-detail-split', 'Ben Carter', 'Omar Reyes', 'New screens for Friday'],
+    ['admin-inbox-split', 'Ben Carter', 'Omar Reyes', 'Sharing the case study'],
+  ]) {
+    test(`${id} from md: ArrowDown opens the next item and focus follows`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(story(id));
+      const list = page.getByRole('navigation', { name: 'Messages' });
+      const top = list.getByRole('button', { name: new RegExp(first) }).first();
+      await expect(top).toHaveAttribute('aria-current', 'true');
+      await top.focus();
+      await page.keyboard.press('ArrowDown');
+      const next = list.getByRole('button', { name: new RegExp(second) }).first();
+      await expect(next).toBeFocused();
+      await expect(next).toHaveAttribute('aria-current', 'true');
+      await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+    });
+  }
+
+  test('master-detail split at 375px: ArrowDown moves focus only, and Enter opens', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(story('master-detail-split'));
+    const list = page.getByRole('navigation', { name: 'Messages' });
+    await list.getByRole('button', { name: /Ben Carter/ }).first().focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(list.getByRole('button', { name: /New screens for Friday/ })).toBeFocused();
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(list).toBeHidden();
+    await expect(page.getByRole('heading', { level: 2, name: 'New screens for Friday' })).toBeVisible();
+  });
+
+  test('profile picture: a wrong file shows its error under the picture, read with the zone', async ({ page }) => {
+    await page.goto(story('profile-form-form'));
+    await page.locator('#profile-form-picture-input').setInputFiles({ name: 'cat.gif', mimeType: 'image/gif', buffer: Buffer.from('x') });
+    await expect(page.locator('#profile-form-picture-error')).toHaveText('Choose a JPG, PNG or WebP picture.');
+    await expect(page.getByRole('button', { name: 'Change Picture' })).toHaveAccessibleDescription(/Choose a JPG, PNG or WebP picture\./);
+    // The first save fails and says so under the picture; the second works and shows Remove
+    await page.locator('#profile-form-picture-input').setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(page.locator('#profile-form-picture-error')).toHaveText('Could not save. Try again.', { timeout: 3000 });
+    await page.locator('#profile-form-picture-input').setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(page.getByRole('button', { name: 'Remove picture' })).toBeVisible({ timeout: 3000 });
+    await expect(page.locator('#profile-form-picture-error')).toHaveCount(0);
+  });
+
+  test('docs component page: the breadcrumb links Docs and Components and marks Tag as the current page', async ({ page }) => {
+    await page.goto(story('docs-component-page-reference'));
+    const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(trail.getByRole('link')).toHaveText(['Docs', 'Components']);
+    await expect(trail.locator('[aria-current="page"]')).toHaveText('Tag');
   });
 });
