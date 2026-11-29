@@ -57,7 +57,7 @@ export default function FileUploadPicture() {
               hint={`JPG, PNG or WebP, up to ${formatBytes(maxBytes)}`}
               accept={['image/jpeg', 'image/png', 'image/webp']}
               maxBytes={maxBytes}
-              disabled={saving}
+              loading={saving}
               aria-describedby={f['aria-describedby']}
               aria-invalid={f['aria-invalid']}
               status={error || undefined}

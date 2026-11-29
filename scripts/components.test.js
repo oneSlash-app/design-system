@@ -3369,6 +3369,15 @@ test('AvatarStack with onClick is one button with the same name', () => {
   assert.match(html(h(AvatarStack, { people: crowd(2), 'aria-label': 'Reviewers' })), /aria-label="Reviewers"/);
 });
 
+test('AvatarStack with a popover says so on its button', () => {
+  const AvatarStack = load('avatarStack');
+  const closed = html(h(AvatarStack, { people: crowd(6), onClick: () => {}, 'aria-haspopup': 'dialog', 'aria-expanded': false }));
+  assert.match(closed, /^<button type="button" aria-label="[^"]*" aria-haspopup="dialog" aria-expanded="false"/);
+  assert.match(html(h(AvatarStack, { people: crowd(6), onClick: () => {}, 'aria-haspopup': 'dialog', 'aria-expanded': true })), /aria-expanded="true"/);
+  // Left out, the button has neither
+  assert.doesNotMatch(html(h(AvatarStack, { people: crowd(6), onClick: () => {} })), /aria-haspopup|aria-expanded/);
+});
+
 test('AvatarStack shows everyone at or under max', () => {
   const AvatarStack = load('avatarStack');
   const out = html(h(AvatarStack, { people: crowd(4) }));
@@ -3632,6 +3641,18 @@ test('DropZone large names its group by the label and has one Choose File button
   assert.doesNotMatch(out, /<input[^>]*\bmultiple\b/);
   assert.match(out, /<span id="photo-hint"[^>]*>JPG, PNG or WebP, up to 5 MB<\/span>/);
   assert.match(html(h(DropZone, { id: 'd', label: 'Drop', disabled: true, onFiles: () => {} })), /<button[^>]*disabled/);
+});
+
+test('DropZone loading keeps its Button focusable and busy, with its label', () => {
+  const DropZone = load('dropZone');
+  const props = { id: 'avatar', label: 'Profile picture', size: 'compact', buttonLabel: 'Change Picture', onFiles: () => {} };
+  const out = html(h(DropZone, { ...props, loading: true }));
+  assert.match(out, /<button[^>]*aria-disabled="true"[^>]*aria-busy="true"/);
+  assert.doesNotMatch(out, /<button[^>]*\sdisabled=""/);
+  assert.match(out, /Change Picture/);
+  // Not loading: the same markup as before the prop existed
+  assert.equal(html(h(DropZone, { ...props, loading: false })), html(h(DropZone, props)));
+  assert.doesNotMatch(html(h(DropZone, props)), /aria-busy/);
 });
 
 test('DropZone compact renders its children before the button', () => {

@@ -27,7 +27,7 @@ module.exports = {
     "Turn each reason into words under the zone, through `FormField`, as the rule 'A form error shows next to the problem' says: 'Choose a JPG, PNG or WebP picture.' and 'Choose a picture under 5 MB.'",
     "Name the file when several are added at once: 'Hotel invoice.docx is not a PDF, PNG or JPG file.'",
     "Pass the `FormField`'s `aria-describedby` and `aria-invalid` to the zone, and the same error words as `status`, so the error is read with the control.",
-    "Save a picture as soon as it is chosen, as the rule 'A setting saves in place, or with one Save Button' says. Disable the zone while it saves, and show nothing when it works.",
+    "Save a picture as soon as it is chosen, as the rule 'A setting saves in place, or with one Save Button' says. Show `loading` on 'Change Picture' while it saves, by passing `loading` to the zone, and nothing when it works.",
     "Show each file in a list as a `FileChip` with its type, its size and a remove button: 'Remove Hotel receipt.pdf'.",
     "Keep the list to the limit the hint names, across every choice: 'Add up to 5 files.'",
     "Save a list with one Save Button. It is disabled while nothing changed, shows `loading` while it saves, and reads 'Saved' for 2 seconds.",

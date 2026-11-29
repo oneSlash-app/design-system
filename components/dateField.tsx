@@ -96,10 +96,29 @@ export default function DateField({
 
   const shownError = errorText || ownError;
 
-  const field = (
+  const errorId = `${id}-error`;
+  const helperId = `${id}-helper`;
+  // With the calendar button, the helper or error line is drawn under the whole row, not under the input. It then has
+  // the row's width, so a helper that fits on one line where the error does keeps the Buttons below from moving.
+  const ownDescription = shownError ? errorId : helperText ? helperId : undefined;
+
+  const field = calendar ? (
     <TextField
       id={id}
-      label={calendar ? undefined : label}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
+      required={required}
+      disabled={disabled}
+      autoComplete="off"
+      aria-invalid={!!shownError}
+      aria-describedby={[ownDescription, ariaDescribedBy].filter(Boolean).join(' ') || undefined}
+    />
+  ) : (
+    <TextField
+      id={id}
+      label={label}
       value={text}
       onChange={(e) => setText(e.target.value)}
       onBlur={commit}
@@ -123,7 +142,7 @@ export default function DateField({
           {label}{required && <span className="text-error-text ml-0.5">*</span>}
         </label>
       )}
-      {/* The button lines up with the input (both 40px); the helper or error text sits under the input only */}
+      {/* The button lines up with the input (both 40px); the helper or error text sits under the whole row */}
       <Cluster gap="small" align="start">
         <div className="flex-1 min-w-0">{field}</div>
         <IconButton
@@ -139,6 +158,17 @@ export default function DateField({
           onClick={() => setOpen((o) => !o)}
         />
       </Cluster>
+      {shownError ? (
+        <p id={errorId} className="mt-1 text-error-text text-body2">
+          {shownError}
+        </p>
+      ) : (
+        helperText && (
+          <p id={helperId} className="mt-1 text-fg-secondary text-body2">
+            {helperText}
+          </p>
+        )
+      )}
       <Popover id={`${id}-popover`} anchorEl={button} open={open} onClose={() => setOpen(false)} returnFocus>
         <Calendar id={`${id}-calendar`} value={value} min={min} max={max} aria-label={label || 'Choose date'} autoFocus onChange={pick} />
       </Popover>

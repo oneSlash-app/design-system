@@ -4223,12 +4223,21 @@ test.describe('Batch 8 new cases', () => {
     await page.goto(story('people-row-stack'));
     const stack = page.getByRole('button', { name: 'Show the 6 people in this thread' });
     await expect(stack).toContainText('+3');
+    await expect(stack).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(stack).toHaveAttribute('aria-expanded', 'false');
     await stack.click();
+    await expect(stack).toHaveAttribute('aria-expanded', 'true');
     const list = page.locator('#people-row-people li');
     await expect(list).toHaveText(['Ben Carter, Admin', 'Dana Lee, Member', 'Omar Reyes, Member', 'Mia Park, Member', 'Leo Grant, Guest', 'Ana Silva, Guest']);
     await page.keyboard.press('Escape');
     await expect(list).toHaveCount(0);
     await expect(stack).toBeFocused();
+    await expect(stack).toHaveAttribute('aria-expanded', 'false');
+    // A click outside closes it too
+    await stack.press('Enter');
+    await expect(list).toHaveCount(6);
+    await page.mouse.click(300, 400);
+    await expect(list).toHaveCount(0);
   });
 
   test('the people row with names: decorative faces and the names in text', async ({ page }) => {
@@ -4256,10 +4265,8 @@ test.describe('Batch 8 new cases', () => {
     await page.waitForTimeout(1500);
     await expect(page.getByText('Never expires.')).toHaveCount(0);
     await expect(create).toBeVisible();
-    // A good date makes the token. Leave the field first: the error line gives way to the two-line helper, which moves the Button.
+    // A good date makes the token, clicked straight from the field
     await field.fill('12/16/2026');
-    await field.blur();
-    await expect(error).toHaveCount(0);
     await create.click();
     await expect(page.getByText('Expires Dec 16, 2026.')).toBeVisible();
     // An empty date makes a token with no end date
@@ -4267,6 +4274,25 @@ test.describe('Batch 8 new cases', () => {
     await page.getByLabel('Name').fill('Reporting script');
     await create.click();
     await expect(page.getByText('Never expires.')).toBeVisible();
+  });
+
+  test('at 375px Create Token does not move when the date error clears, so a click straight from the field lands', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(story('date-field-calendar'));
+    const field = page.locator('#date-field-expires');
+    const create = page.getByRole('button', { name: 'Create Token' });
+    const top = async () => (await create.boundingBox())!.y;
+    const before = await top();
+    await field.fill('02/30/2026');
+    await field.blur();
+    await expect(page.locator('#date-field-expires-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    expect(await top()).toBe(before);
+    await page.getByLabel('Name').fill('Deploy script');
+    await field.fill('12/16/2026');
+    // Near the top edge, where a Button that moved down would be missed
+    const box = (await create.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + 4);
+    await expect(page.getByText('Expires Dec 16, 2026.')).toBeVisible();
   });
 
   test('the typed date of birth: after today says why, a date typed wrong is not saved, an empty one is asked for, and a new date saves', async ({ page }) => {
@@ -4304,8 +4330,16 @@ test.describe('Batch 8 new cases', () => {
     await expect(page.getByRole('button', { name: 'Change Picture' })).toHaveAccessibleDescription(/Choose a JPG, PNG or WebP picture\./);
     await input.setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
     await expect(error).toHaveText('Choose a picture under 5 MB.');
+    // While it saves, focus stays on Change Picture, which is busy and keeps its label
+    const change = page.getByRole('button', { name: 'Change Picture' });
+    await change.focus();
     await input.setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
     await expect(error).toHaveCount(0);
+    await expect(change).toHaveAttribute('aria-busy', 'true');
+    await expect(change).toBeFocused();
+    expect(await change.evaluate((b) => (b as HTMLButtonElement).disabled)).toBe(false);
+    await expect(change).not.toHaveAttribute('aria-busy', 'true');
+    await expect(change).toBeFocused();
   });
 
   test('the files: a wrong file is named, the list stops at five, and Save reads Saved', async ({ page }) => {
@@ -4322,6 +4356,10 @@ test.describe('Batch 8 new cases', () => {
     await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(5);
     await page.getByRole('button', { name: 'Remove Hotel receipt.pdf' }).click();
     await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(4);
+    // One choice with a refused file and more than the list has room for: both are said
+    await input.setInputFiles([pdf('e.pdf'), pdf('f.pdf'), { name: 'notes.docx', mimeType: 'application/msword', buffer: Buffer.from('x') }]);
+    await expect(error).toHaveText('notes.docx is not a PDF, PNG or JPG file. Add up to 5 files.');
+    await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(5);
     await save.click();
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
   });

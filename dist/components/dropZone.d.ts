@@ -20,6 +20,11 @@ interface DropZoneProps {
     maxFiles?: number;
     /** Ignores drops and disables the Button */
     disabled?: boolean;
+    /**
+     * While the caller saves what was chosen: the Button shows `loading` (it keeps its label and focus and is announced
+     * busy) and ignores presses, and a drop is taken from the page and ignored. Unlike `disabled`, focus stays on the Button.
+     */
+    loading?: boolean;
     /** `large` is a dashed box with an icon; `compact` is a row for `children` (such as a picture), the Button and the hint. Default `large`. */
     size?: 'large' | 'compact';
     /** The files that passed, from a drop or from the file chooser */
@@ -45,4 +50,4 @@ interface DropZoneProps {
      */
     status?: string;
 }
-export default function DropZone({ id, label, buttonLabel, hint, accept, maxBytes, multiple, maxFiles, disabled, size, onFiles, onReject, children, 'aria-describedby': describedBy, 'aria-invalid': invalid, status, }: DropZoneProps): React.JSX.Element;
+export default function DropZone({ id, label, buttonLabel, hint, accept, maxBytes, multiple, maxFiles, disabled, loading, size, onFiles, onReject, children, 'aria-describedby': describedBy, 'aria-invalid': invalid, status, }: DropZoneProps): React.JSX.Element;

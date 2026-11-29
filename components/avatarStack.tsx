@@ -19,12 +19,24 @@ interface AvatarStackProps {
   'aria-label'?: string;
   /** Makes the stack one button. The caller anchors a Popover on `event.currentTarget` to list everyone. */
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  /** With `onClick`: what the button opens, such as `'dialog'` for a Popover */
+  'aria-haspopup'?: 'dialog' | 'menu' | 'listbox' | 'true';
+  /** With `onClick`: whether what it opens is open now */
+  'aria-expanded'?: boolean;
 }
 
 const ring = 'rounded-full border-2 border-background-default';
 
 // Overlapping faces for the people on a thing. Past `max` the last circle counts the rest.
-export default function AvatarStack({ people, max = 4, size = 24, 'aria-label': ariaLabel, onClick }: AvatarStackProps) {
+export default function AvatarStack({
+  people,
+  max = 4,
+  size = 24,
+  'aria-label': ariaLabel,
+  onClick,
+  'aria-haspopup': ariaHasPopup,
+  'aria-expanded': ariaExpanded,
+}: AvatarStackProps) {
   if (people.length === 0) return null;
   const over = people.length > max;
   const shown = over ? people.slice(0, Math.max(0, max - 1)) : people;
@@ -52,7 +64,7 @@ export default function AvatarStack({ people, max = 4, size = 24, 'aria-label': 
 
   if (onClick) {
     return (
-      <button type="button" aria-label={label} onClick={onClick} className={`inline-flex items-center rounded-full ${focusRing}`}>
+      <button type="button" aria-label={label} aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded} onClick={onClick} className={`inline-flex items-center rounded-full ${focusRing}`}>
         {faces}
       </button>
     );

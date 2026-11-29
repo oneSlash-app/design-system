@@ -6,7 +6,7 @@ A thread or a task shows who is on it, and the person can find out who they all 
 
 - Use `AvatarStack` for four or more people. Past `max` its last circle counts the rest, such as '+3'.
 - Make the stack one button with `onClick`, and name it for what it opens: 'Show the 6 people in this thread'.
-- Open a `<Popover returnFocus>` from the stack with a `List` of every name and role, such as 'Ben Carter, Admin'. Close it with Escape, a click outside or Tab, and focus goes back to the stack.
+- Open a `<Popover returnFocus>` from the stack with a `List` of every name and role, such as 'Ben Carter, Admin'. Escape or a click outside closes it, and Escape puts focus back on the stack.
 - Show one to three people as faces and their names: 'Dana Lee, Ben Carter and Omar Reyes'. Make each face `UserImage decorative`, because the names say who is there.
 - Keep the same order everywhere, the person who started the item first.
 - Use the person's name as `userHandle`, so a person with no picture shows their initial.
@@ -57,6 +57,8 @@ export default function PeopleRowStack() {
         <AvatarStack
           people={people}
           aria-label={`Show the ${people.length} people in this thread`}
+          aria-haspopup="dialog"
+          aria-expanded={anchor !== null}
           onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
         />
       </Cluster>
@@ -95,6 +97,7 @@ export default function PeopleRowNames() {
             <UserImage key={name} userHandle={name} size={24} decorative />
           ))}
         </Cluster>
+        {/* The same words as the people in the array, in the wording AvatarStack names a group with: 'A, B and C' */}
         <Paragraph tone="secondary" size="body2" measure="none">Dana Lee, Ben Carter and Omar Reyes</Paragraph>
       </Cluster>
     </Stack>

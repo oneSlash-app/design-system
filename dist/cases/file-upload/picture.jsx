@@ -41,7 +41,7 @@ export default function FileUploadPicture() {
       <Stack gap="large">
         <Heading level={1} size="h5">Profile</Heading>
         <FormField id="file-upload-picture" label="Picture" error={error}>
-          {function (f) { return (<DropZone id={f.id} size="compact" label="Drop a picture here" buttonLabel="Change Picture" hint={"JPG, PNG or WebP, up to ".concat(formatBytes(maxBytes))} accept={['image/jpeg', 'image/png', 'image/webp']} maxBytes={maxBytes} disabled={saving} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} status={error || undefined} onFiles={handleFiles} onReject={function (rejections) { return setError(say(rejections)); }}>
+          {function (f) { return (<DropZone id={f.id} size="compact" label="Drop a picture here" buttonLabel="Change Picture" hint={"JPG, PNG or WebP, up to ".concat(formatBytes(maxBytes))} accept={['image/jpeg', 'image/png', 'image/webp']} maxBytes={maxBytes} loading={saving} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} status={error || undefined} onFiles={handleFiles} onReject={function (rejections) { return setError(say(rejections)); }}>
               <UserImage userHandle="Dana Lee" userImgUrl={picture} size={64}/>
             </DropZone>); }}
         </FormField>

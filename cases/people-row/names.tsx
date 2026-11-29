@@ -18,6 +18,7 @@ export default function PeopleRowNames() {
             <UserImage key={name} userHandle={name} size={24} decorative />
           ))}
         </Cluster>
+        {/* The same words as the people in the array, in the wording AvatarStack names a group with: 'A, B and C' */}
         <Paragraph tone="secondary" size="body2" measure="none">Dana Lee, Ben Carter and Omar Reyes</Paragraph>
       </Cluster>
     </Stack>

@@ -27,8 +27,9 @@ var savedFiles = [
     { id: 'f2', name: 'Taxi receipt.png', size: 1820000 },
 ];
 var kindOf = function (name) { var _a; return ((_a = name.split('.').pop()) !== null && _a !== void 0 ? _a : '').toUpperCase(); };
-// The zone reports reasons. The words are this page's, one line per file, shown under the zone.
-function say(rejections) {
+// The zone reports reasons. The words are this page's, one line per file, shown under the zone,
+// with the limit line when the same choice also had more files than the list has room for.
+function say(rejections, limit) {
     return rejections
         .map(function (r) {
         return r.reason === 'type'
@@ -37,6 +38,7 @@ function say(rejections) {
                 ? "".concat(r.name, " is over ").concat(formatBytes(maxBytes), ".")
                 : "Add up to ".concat(maxFiles, " files.");
     })
+        .concat(limit ? [limit] : [])
         .filter(function (line, i, all) { return all.indexOf(line) === i; })
         .join(' ');
 }
@@ -50,6 +52,9 @@ export default function FileUploadFiles() {
     var savedTimer = useRef();
     // Gives each chosen file its own id, so two files with one name are two rows.
     var count = useRef(0);
+    // The limit line from the choice being handled. The zone calls onFiles, then onReject, for one choice,
+    // so onReject can keep it beside the reasons. It is cleared once that choice is done.
+    var limitLine = useRef('');
     // Stops the request and the 'Saved' if the example goes away before they end.
     useEffect(function () { return function () {
         timers.current.forEach(clearTimeout);
@@ -63,7 +68,9 @@ export default function FileUploadFiles() {
             return { id: "new-".concat(count.current), name: file.name, size: file.size };
         });
         setFiles(function (list) { return __spreadArray(__spreadArray([], list, true), added, true); });
-        setError(chosen.length > room ? "Add up to ".concat(maxFiles, " files.") : '');
+        limitLine.current = chosen.length > room ? "Add up to ".concat(maxFiles, " files.") : '';
+        Promise.resolve().then(function () { limitLine.current = ''; });
+        setError(limitLine.current);
         setJustSaved(false);
     }
     function handleRemove(id) {
@@ -96,7 +103,7 @@ export default function FileUploadFiles() {
         </Stack>
         <Form aria-label="Receipts" gap="large" onSubmit={handleSave}>
           <FormField id="file-upload-files" label="Receipts" error={error}>
-            {function (f) { return (<DropZone id={f.id} label="Drop receipts here" buttonLabel="Choose Files" hint={"PDF, PNG or JPG, up to ".concat(formatBytes(maxBytes), " each. Add up to ").concat(maxFiles, " files.")} accept={['application/pdf', 'image/png', 'image/jpeg']} maxBytes={maxBytes} multiple maxFiles={maxFiles} disabled={saving} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} status={error || undefined} onFiles={handleFiles} onReject={function (rejections) { return setError(say(rejections)); }}/>); }}
+            {function (f) { return (<DropZone id={f.id} label="Drop receipts here" buttonLabel="Choose Files" hint={"PDF, PNG or JPG, up to ".concat(formatBytes(maxBytes), " each. Add up to ").concat(maxFiles, " files.")} accept={['application/pdf', 'image/png', 'image/jpeg']} maxBytes={maxBytes} multiple maxFiles={maxFiles} disabled={saving} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} status={error || undefined} onFiles={handleFiles} onReject={function (rejections) { return setError(say(rejections, limitLine.current)); }}/>); }}
           </FormField>
           {files.length > 0 && (<Stack gap="small" align="start">
               {files.map(function (file) { return (<FileChip key={file.id} name={file.name} kind={kindOf(file.name)} meta={formatBytes(file.size)} onRemove={function () { return handleRemove(file.id); }}/>); })}

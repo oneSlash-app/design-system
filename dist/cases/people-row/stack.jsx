@@ -24,7 +24,7 @@ export default function PeopleRowStack() {
           <Heading level={1} size="h5">Launch checklist</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">Started by Ben Carter on Nov 12, 2026</Paragraph>
         </Stack>
-        <AvatarStack people={people} aria-label={"Show the ".concat(people.length, " people in this thread")} onClick={function (event) { return setAnchor(anchor ? null : event.currentTarget); }}/>
+        <AvatarStack people={people} aria-label={"Show the ".concat(people.length, " people in this thread")} aria-haspopup="dialog" aria-expanded={anchor !== null} onClick={function (event) { return setAnchor(anchor ? null : event.currentTarget); }}/>
       </Cluster>
       <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} returnFocus>
         <List items={people.map(function (p) { return "".concat(p.name, ", ").concat(p.role); })}/>

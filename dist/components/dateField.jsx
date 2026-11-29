@@ -45,7 +45,13 @@ export default function DateField(_a) {
         button === null || button === void 0 ? void 0 : button.focus();
     };
     var shownError = errorText || ownError;
-    var field = (<TextField id={id} label={calendar ? undefined : label} value={text} onChange={function (e) { return setText(e.target.value); }} onBlur={commit} onKeyDown={function (e) { if (e.key === 'Enter')
+    var errorId = "".concat(id, "-error");
+    var helperId = "".concat(id, "-helper");
+    // With the calendar button, the helper or error line is drawn under the whole row, not under the input. It then has
+    // the row's width, so a helper that fits on one line where the error does keeps the Buttons below from moving.
+    var ownDescription = shownError ? errorId : helperText ? helperId : undefined;
+    var field = calendar ? (<TextField id={id} value={text} onChange={function (e) { return setText(e.target.value); }} onBlur={commit} onKeyDown={function (e) { if (e.key === 'Enter')
+        commit(); }} required={required} disabled={disabled} autoComplete="off" aria-invalid={!!shownError} aria-describedby={[ownDescription, ariaDescribedBy].filter(Boolean).join(' ') || undefined}/>) : (<TextField id={id} label={label} value={text} onChange={function (e) { return setText(e.target.value); }} onBlur={commit} onKeyDown={function (e) { if (e.key === 'Enter')
         commit(); }} required={required} disabled={disabled} error={!!shownError} errorText={shownError} helperText={helperText} autoComplete="off" aria-describedby={ariaDescribedBy}/>);
     if (!calendar)
         return field;
@@ -53,11 +59,16 @@ export default function DateField(_a) {
       {label && (<label htmlFor={id} className={labelClass}>
           {label}{required && <span className="text-error-text ml-0.5">*</span>}
         </label>)}
-      {/* The button lines up with the input (both 40px); the helper or error text sits under the input only */}
+      {/* The button lines up with the input (both 40px); the helper or error text sits under the whole row */}
       <Cluster gap="small" align="start">
         <div className="flex-1 min-w-0">{field}</div>
         <IconButton ref={setButton} id={"".concat(id, "-choose")} color="iconOnly" state={disabled ? 'disabled' : 'enabled'} size="large" icon={CalendarDays} ariaLabel={value ? "Choose date, ".concat(formatLong(value)) : 'Choose date'} aria-haspopup="dialog" aria-expanded={open} onClick={function () { return setOpen(function (o) { return !o; }); }}/>
       </Cluster>
+      {shownError ? (<p id={errorId} className="mt-1 text-error-text text-body2">
+          {shownError}
+        </p>) : (helperText && (<p id={helperId} className="mt-1 text-fg-secondary text-body2">
+            {helperText}
+          </p>))}
       <Popover id={"".concat(id, "-popover")} anchorEl={button} open={open} onClose={function () { return setOpen(false); }} returnFocus>
         <Calendar id={"".concat(id, "-calendar")} value={value} min={min} max={max} aria-label={label || 'Choose date'} autoFocus onChange={pick}/>
       </Popover>

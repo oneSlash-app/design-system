@@ -6,7 +6,7 @@ import { peopleLabel } from '../internal/people';
 var ring = 'rounded-full border-2 border-background-default';
 // Overlapping faces for the people on a thing. Past `max` the last circle counts the rest.
 export default function AvatarStack(_a) {
-    var people = _a.people, _b = _a.max, max = _b === void 0 ? 4 : _b, _c = _a.size, size = _c === void 0 ? 24 : _c, ariaLabel = _a["aria-label"], onClick = _a.onClick;
+    var people = _a.people, _b = _a.max, max = _b === void 0 ? 4 : _b, _c = _a.size, size = _c === void 0 ? 24 : _c, ariaLabel = _a["aria-label"], onClick = _a.onClick, ariaHasPopup = _a["aria-haspopup"], ariaExpanded = _a["aria-expanded"];
     if (people.length === 0)
         return null;
     var over = people.length > max;
@@ -22,7 +22,7 @@ export default function AvatarStack(_a) {
         </span>)}
     </>);
     if (onClick) {
-        return (<button type="button" aria-label={label} onClick={onClick} className={"inline-flex items-center rounded-full ".concat(focusRing)}>
+        return (<button type="button" aria-label={label} aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded} onClick={onClick} className={"inline-flex items-center rounded-full ".concat(focusRing)}>
         {faces}
       </button>);
     }

@@ -30,6 +30,8 @@ export default function PeopleRowStack() {
         <AvatarStack
           people={people}
           aria-label={`Show the ${people.length} people in this thread`}
+          aria-haspopup="dialog"
+          aria-expanded={anchor !== null}
           onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
         />
       </Cluster>

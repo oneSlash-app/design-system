@@ -25,6 +25,11 @@ interface DropZoneProps {
   maxFiles?: number;
   /** Ignores drops and disables the Button */
   disabled?: boolean;
+  /**
+   * While the caller saves what was chosen: the Button shows `loading` (it keeps its label and focus and is announced
+   * busy) and ignores presses, and a drop is taken from the page and ignored. Unlike `disabled`, focus stays on the Button.
+   */
+  loading?: boolean;
   /** `large` is a dashed box with an icon; `compact` is a row for `children` (such as a picture), the Button and the hint. Default `large`. */
   size?: 'large' | 'compact';
   /** The files that passed, from a drop or from the file chooser */
@@ -67,6 +72,7 @@ export default function DropZone({
   multiple = false,
   maxFiles,
   disabled = false,
+  loading = false,
   size = 'large',
   onFiles,
   onReject,
@@ -105,8 +111,8 @@ export default function DropZone({
   }, [dragging]);
 
   useEffect(() => {
-    if (disabled) stop();
-  }, [disabled]);
+    if (disabled || loading) stop();
+  }, [disabled, loading]);
 
   const handle = (list: File[]) => {
     if (list.length === 0) return;
@@ -123,6 +129,7 @@ export default function DropZone({
   const onDragEnter = (e: React.DragEvent) => {
     if (disabled || !hasFiles(e)) return;
     e.preventDefault();
+    if (loading) return;
     depth.current += 1;
     setDragging(true);
   };
@@ -137,8 +144,10 @@ export default function DropZone({
   };
   const onDrop = (e: React.DragEvent) => {
     if (disabled || !hasFiles(e)) return;
+    // Taken from the page while loading, so the browser does not open the file, then ignored
     e.preventDefault();
     stop();
+    if (loading) return;
     handle(Array.from(e.dataTransfer.files));
   };
 
@@ -148,6 +157,7 @@ export default function DropZone({
       size="small"
       type="secondary"
       state={disabled ? 'disabled' : 'enabled'}
+      loading={loading}
       label={buttonLabel}
       aria-describedby={[hint ? hintId : '', describedBy ?? ''].filter(Boolean).join(' ') || undefined}
       onClickButton={() => inputRef.current?.click()}

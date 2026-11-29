@@ -24,8 +24,9 @@ const savedFiles: Chosen[] = [
 
 const kindOf = (name: string) => (name.split('.').pop() ?? '').toUpperCase();
 
-// The zone reports reasons. The words are this page's, one line per file, shown under the zone.
-function say(rejections: FileRejection[]) {
+// The zone reports reasons. The words are this page's, one line per file, shown under the zone,
+// with the limit line when the same choice also had more files than the list has room for.
+function say(rejections: FileRejection[], limit: string) {
   return rejections
     .map((r) =>
       r.reason === 'type'
@@ -34,6 +35,7 @@ function say(rejections: FileRejection[]) {
           ? `${r.name} is over ${formatBytes(maxBytes)}.`
           : `Add up to ${maxFiles} files.`,
     )
+    .concat(limit ? [limit] : [])
     .filter((line, i, all) => all.indexOf(line) === i)
     .join(' ');
 }
@@ -48,6 +50,9 @@ export default function FileUploadFiles() {
   const savedTimer = useRef<ReturnType<typeof setTimeout>>();
   // Gives each chosen file its own id, so two files with one name are two rows.
   const count = useRef(0);
+  // The limit line from the choice being handled. The zone calls onFiles, then onReject, for one choice,
+  // so onReject can keep it beside the reasons. It is cleared once that choice is done.
+  const limitLine = useRef('');
 
   // Stops the request and the 'Saved' if the example goes away before they end.
   useEffect(() => () => {
@@ -63,7 +68,9 @@ export default function FileUploadFiles() {
       return { id: `new-${count.current}`, name: file.name, size: file.size };
     });
     setFiles((list) => [...list, ...added]);
-    setError(chosen.length > room ? `Add up to ${maxFiles} files.` : '');
+    limitLine.current = chosen.length > room ? `Add up to ${maxFiles} files.` : '';
+    Promise.resolve().then(() => { limitLine.current = ''; });
+    setError(limitLine.current);
     setJustSaved(false);
   }
 
@@ -114,7 +121,7 @@ export default function FileUploadFiles() {
                 aria-invalid={f['aria-invalid']}
                 status={error || undefined}
                 onFiles={handleFiles}
-                onReject={(rejections) => setError(say(rejections))}
+                onReject={(rejections) => setError(say(rejections, limitLine.current))}
               />
             )}
           </FormField>
