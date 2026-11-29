@@ -2141,6 +2141,20 @@ test.describe('Shell cases', () => {
     await expect(thumb).toBeFocused();
   });
 
+  test('message attachments: a thumbnail opens the Lightbox, Escape closes it and gives focus back to the thumbnail', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--message-attachments-in-message&viewMode=story');
+    const thumbs = page.getByRole('button', { name: /^Open image: / });
+    await expect(thumbs).toHaveCount(2);
+    const second = thumbs.nth(1);
+    await second.click();
+    const dialog = page.getByRole('dialog', { name: 'Launch images' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('2 of 2', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(second).toBeFocused();
+  });
+
   test('code sample: the block is a named region with its Copy Button, the command is a read-only field', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--code-sample-block&viewMode=story');
     await expect(page.getByRole('region', { name: 'ask.ts' })).toBeVisible();

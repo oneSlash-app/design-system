@@ -31,10 +31,10 @@ module.exports = {
     'Pass `canSubmit` so a message with files and no text can be sent.',
     "Keep the files and the text when a send fails. Show an inline error Alert above the message box, as the rule 'A form error shows next to the problem' says.",
     'Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.',
-    "Show images in a sent message as thumbnails: a `Grid` of `<Figure crop>` with an `Image` each. Write `alt` text that says what the image shows.",
+    "Show images in a sent message as thumbnails: a `Grid` of `LightboxThumbnail`s. Write `alt` text that says what the image shows.",
     "Show other files as `FileChip`s that open the file, with the kind ('PDF'), the name and the size.",
     "Show a `FileChip` with the file's name in place of an image that fails to load, so the file can still be opened.",
-    'Let the person open an image at full size. The example shows the thumbnails only.',
+    'Open an image at full size in a `Lightbox`: render one with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`, as the case \'Image viewer\' says. Closing it gives focus back to the thumbnail.',
   ],
   dont: [
     'Do not show a failed upload only in an Alert away from the file.',
