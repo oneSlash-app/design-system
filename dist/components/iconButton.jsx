@@ -111,7 +111,7 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
     if (isLink) {
         // A link cannot be disabled: without an href it is not focusable and does nothing
         if (isDisabled || loading) {
-            return (<a {...rest} ref={ref} role="link" aria-disabled="true" aria-busy={loading || undefined} className={className} aria-label={label}>
+            return (<a {...rest} ref={ref} role="link" aria-disabled="true" {...(loading ? { 'aria-busy': true } : {})} className={className} aria-label={label}>
           {content}
         </a>);
         }
@@ -122,7 +122,9 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
         }
         return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} ref={ref} type="button" className={className} disabled={isDisabled} {...(loading ? { 'aria-disabled': true } : {})} aria-busy={loading || undefined} 
+    return (<button {...rest} ref={ref} type="button" className={className} disabled={isDisabled} 
+    // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
+    {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})} 
     // While loading the button stays focusable but ignores presses
     onClick={loading ? function (e) { return e.preventDefault(); } : onClick} aria-label={label}>
       {content}

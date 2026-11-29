@@ -1302,6 +1302,7 @@ test('A loading Button and IconButton stay focusable, keep their name and hide t
   // A disabled one is still really disabled, and a consumer's own aria-disabled survives when not loading
   assert.match(html(h(Button, { size: 'medium', type: 'primary', state: 'disabled', label: 'Save' })), /<button [^>]* disabled=""/);
   assert.match(html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', 'aria-disabled': true })), /<button aria-disabled="true"/);
+  assert.match(html(h(IconButton, { color: 'primary', state: 'enabled', size: 'small', icon: Plus, ariaLabel: 'Bell', 'aria-busy': false })), /<button aria-busy="false"/);
 });
 
 // Output captured before Switch and FormField: id and aria-describedby on Select, RadioGroup, Checkbox,
