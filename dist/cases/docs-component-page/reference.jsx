@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
+import Breadcrumb from '../../components/breadcrumb';
 import SectionIntro from '../../components/sectionIntro';
 import OnThisPage from '../../components/onThisPage';
 import Surface from '../../components/surface';
@@ -25,6 +26,12 @@ var sections = [
     { id: 'docs-component-page-use', label: 'When to use it' },
 ];
 var code = "<Tag\n  variant=\"contained\"\n  size=\"medium\"\n  color=\"success\"\n  label=\"Paid\"\n/>";
+// The page's place, from the top level down. The last level is this page, so it is not a link.
+var trail = [
+    { label: 'Docs', href: '/docs' },
+    { label: 'Components', href: '/docs/components' },
+    { label: 'Tag' },
+];
 // Prop, Type, Default, Description
 var props = [
     { name: 'variant', type: "'contained' | 'textOnly' | 'dot'", initial: 'None, required', text: 'How it is drawn: a filled pill, text only, or a dot before the text.' },
@@ -36,7 +43,10 @@ export default function DocsComponentPageReference() {
     var _a = useState('example'), view = _a[0], setView = _a[1];
     return (<PageShell aside={<OnThisPage items={sections}/>}>
       <Stack gap="giant">
-        <PageHeader level={1} eyebrow="Components" title="Tag" lede="A short label that says what state something is in, such as Paid or Draft."/>
+        <Stack gap="large">
+          <Breadcrumb items={trail}/>
+          <PageHeader level={1} eyebrow="Components" title="Tag" lede="A short label that says what state something is in, such as Paid or Draft."/>
+        </Stack>
         <PageSection gap="xlarge">
           <SectionIntro id="docs-component-page-example" name="Example"/>
           <Stack gap="large">

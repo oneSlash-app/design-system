@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Navigation from '../../components/navigation';
-import MenuItem from '../../components/menuItem';
+import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -20,15 +19,22 @@ export default function MasterDetailSplit() {
     var _b = useState(messages[0].id), openId = _b[0], setOpenId = _b[1];
     // On a phone the list is the screen until a message is chosen, and Back returns to it.
     var _c = useState(false), showDetail = _c[0], setShowDetail = _c[1];
+    // A real app passes the router from its framework, such as Next's useRouter(), and reads the open message from its
+    // address, so it can be shared and reloaded. Here both set the open message.
+    var router = {
+        push: function (url) { var _a; return setOpenId((_a = url.split('/').pop()) !== null && _a !== void 0 ? _a : messages[0].id); },
+        replace: function (url) { var _a; return setOpenId((_a = url.split('/').pop()) !== null && _a !== void 0 ? _a : messages[0].id); },
+    };
     var message = (_a = messages.find(function (m) { return m.id === openId; })) !== null && _a !== void 0 ? _a : messages[0];
-    var list = (<Navigation aria-label="Messages">
-      {messages.map(function (m) { return (<MenuItem key={m.id} size="medium" label={m.from} secondLabel={m.subject} href={"/inbox/".concat(m.id)} isSelected={m.id === message.id} aria-current={m.id === message.id ? 'page' : undefined} onClick={function (event) {
-                // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.
-                event.preventDefault();
-                setOpenId(m.id);
-                setShowDetail(true);
-            }}/>); })}
-    </Navigation>);
+    // From md, Up and Down open the next message and focus follows. On a phone they move focus, and Enter opens.
+    var list = (<ItemList id="master-detail-split" aria-label="Messages" items={messages.map(function (m) { return ({ id: m.id, label: m.from, secondLabel: m.subject }); })} selectedId={message.id} onSelect={function (id, how) {
+            // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
+            if (how === 'keyboard')
+                router.replace("/inbox/".concat(id));
+            else
+                router.push("/inbox/".concat(id));
+            setShowDetail(true);
+        }}/>);
     return (<PageShell>
       <Stack gap="xlarge">
         <Heading level={1} size="h5">Inbox</Heading>

@@ -157,15 +157,14 @@ export default function AdminInboxList() {
 
 Use when: Many messages arrive, and the owner works down them one after another.
 
-Uses: `Button`, `Cluster`, `Heading`, `MenuItem`, `Navigation`, `PageHeader`, `PageShell`, `Paragraph`, `SettingsLayout`, `Stack`
+Uses: `Button`, `Cluster`, `Heading`, `ItemList`, `PageHeader`, `PageShell`, `Paragraph`, `SettingsLayout`, `Stack`
 
 ```tsx
 'use client';
 import { useState } from 'react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
-import Navigation from 'oneslash-design-system/components/navigation';
-import MenuItem from 'oneslash-design-system/components/menuItem';
+import ItemList from 'oneslash-design-system/components/itemList';
 import { SettingsLayout } from 'oneslash-design-system/components/settingsSection';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -190,6 +189,13 @@ export default function AdminInboxSplit() {
   // On a phone the list is the screen until a message is chosen, and Back returns to it.
   const [showDetail, setShowDetail] = useState(false);
 
+  // A real app passes the router from its framework, such as Next's useRouter(), and reads the open message from its
+  // address, so it can be shared and reloaded. Here both set the open message.
+  const router = {
+    push: (url: string) => setOpenId(url.split('/').pop() ?? first[0].id),
+    replace: (url: string) => setOpenId(url.split('/').pop() ?? first[0].id),
+  };
+
   const message = messages.find((m) => m.id === openId) ?? messages[0];
   const unread = messages.filter((m) => !m.read).length;
 
@@ -197,27 +203,25 @@ export default function AdminInboxSplit() {
     setMessages((list) => list.map((m) => (m.id === id ? { ...m, read: !m.read } : m)));
   }
 
+  // From md, Up and Down open the next message and focus follows. On a phone they move focus, and Enter opens.
   const list = (
-    <Navigation aria-label="Messages">
-      {messages.map((m) => (
-        <MenuItem
-          key={m.id}
-          size="medium"
-          label={m.from}
-          secondLabel={m.subject}
-          tag={m.read ? undefined : { label: 'Unread', color: 'info' }}
-          href={`/admin/messages/${m.id}`}
-          isSelected={m.id === message.id}
-          aria-current={m.id === message.id ? 'page' : undefined}
-          onClick={(event: { preventDefault: () => void }) => {
-            // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.
-            event.preventDefault();
-            setOpenId(m.id);
-            setShowDetail(true);
-          }}
-        />
-      ))}
-    </Navigation>
+    <ItemList
+      id="admin-inbox-split"
+      aria-label="Messages"
+      items={messages.map((m) => ({
+        id: m.id,
+        label: m.from,
+        secondLabel: m.subject,
+        tag: m.read ? undefined : { label: 'Unread', color: 'info' },
+      }))}
+      selectedId={message.id}
+      onSelect={(id, how) => {
+        // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
+        if (how === 'keyboard') router.replace(`/admin/messages/${id}`);
+        else router.push(`/admin/messages/${id}`);
+        setShowDetail(true);
+      }}
+    />
   );
 
   return (

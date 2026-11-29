@@ -21,8 +21,10 @@ module.exports = {
   ],
   do: [
     "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
-    'Use `SettingsLayout` with `navWidth="wide"` for a list beside its detail. The list is a `Navigation` of `MenuItem` rows.',
-    "Make each row a link with an `href`, so the open item has an address that can be shared and reloaded. Mark the open row with `isSelected` and `aria-current=\"page\"`.",
+    'Use `SettingsLayout` with `navWidth="wide"` for a list beside its detail.',
+    'Use `ItemList` for the list beside the detail. From `md`, Up and Down open the next item; on a phone they move focus and Enter opens.',
+    "Give the open item an address that can be shared and reloaded. Pass it to `ItemList` as `selectedId`, which marks its row as the current one.",
+    'Replace the address on a move with the arrows, so Back leaves the list instead of stepping through every item.',
     'Keep one item open at all times from `md` up, the first at the start.',
     "Name the row with the sender or the title, and put the subject or the summary in `secondLabel`.",
     "Show the list first on a phone, then the detail alone with a Back Button named for the list: 'Back to Inbox'. Pass it as `back` of `SettingsLayout`.",
@@ -39,7 +41,7 @@ module.exports = {
     'Do not use a split for long items that need the whole width.',
   ],
   native: 'On Apple use a `NavigationSplitView` with a list and a detail. On iPhone it shows the list, then pushes the detail with the system back button. On Android use a list-detail layout that shows one pane on a phone.',
-  notBuiltYet: "Verified at origin/main. Commentify splits its comments and the open thread side by side, and on a narrow screen shows the thread over the list with a Back (CommentSection.tsx, ThreadPanel.tsx). The open thread is kept in a store, not in an address. Nothing is open at the start: the thread panel says 'Please select comment'. The Back is an `IconButton` with a Tooltip and no name of its own, beside the word 'Comments'. Neither the list nor the rows are links, and no arrow key moves the open item. The brief also asked for Up and Down to move the open item. ODS has no list part that does it, so the case does not claim it.",
+  notBuiltYet: "Verified at origin/main. Commentify splits its comments and the open thread side by side, and on a narrow screen shows the thread over the list with a Back (CommentSection.tsx, ThreadPanel.tsx). One thread is always open, the newest at the start. The open thread is kept in a store, not in an address: a link with `?thread=` opens one, then the address drops it. The Back is an `IconButton` with a Tooltip and no name of its own, beside the word 'Comments'. Neither the list nor the rows are links. Up and Down move the open thread from a `window` listener that skips fields (CommentPanel.tsx), so they take the arrows from the whole page, not only from the list.",
   seenIn: [
     { product: 'Commentify', path: 'src/app/(main)/comments/CommentSection.tsx' },
     { product: 'Commentify', path: 'src/components/layout/CommentPanel.tsx' },

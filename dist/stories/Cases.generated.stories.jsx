@@ -78,6 +78,7 @@ import ForgotPassword_InPlaceExample from "../cases/forgot-password/in-place";
 import ForgotPassword_OwnPageExample from "../cases/forgot-password/own-page";
 import ImageViewer_GalleryExample from "../cases/image-viewer/gallery";
 import ImageViewer_SingleExample from "../cases/image-viewer/single";
+import ImageViewer_WithVideoExample from "../cases/image-viewer/with-video";
 import ImportChecklist_ModalExample from "../cases/import-checklist/modal";
 import InlineFormFeedback_ButtonLabelExample from "../cases/inline-form-feedback/button-label";
 import InlineFormFeedback_InlineAlertExample from "../cases/inline-form-feedback/inline-alert";
@@ -114,6 +115,7 @@ import MessageComposer_WithToolsExample from "../cases/message-composer/with-too
 import MessageEdit_InPlaceExample from "../cases/message-edit/in-place";
 import MessageReactions_ChipsExample from "../cases/message-reactions/chips";
 import MessageReactions_QuickPickExample from "../cases/message-reactions/quick-pick";
+import MessageReactions_PickerExample from "../cases/message-reactions/picker";
 import MessageRow_PersonAndAgentExample from "../cases/message-row/person-and-agent";
 import MessageRow_GroupedExample from "../cases/message-row/grouped";
 import MobileMenu_LinksExample from "../cases/mobile-menu/links";
@@ -276,6 +278,7 @@ export var ForgotPassword_InPlace = { render: function () { return <ForgotPasswo
 export var ForgotPassword_OwnPage = { render: function () { return <ForgotPassword_OwnPageExample />; } };
 export var ImageViewer_Gallery = { tags: ["shell"], render: function () { return <ImageViewer_GalleryExample />; } };
 export var ImageViewer_Single = { tags: ["shell"], render: function () { return <ImageViewer_SingleExample />; } };
+export var ImageViewer_WithVideo = { tags: ["shell"], render: function () { return <ImageViewer_WithVideoExample />; } };
 export var ImportChecklist_Modal = { render: function () { return <ImportChecklist_ModalExample />; } };
 export var InlineFormFeedback_ButtonLabel = { render: function () { return <InlineFormFeedback_ButtonLabelExample />; } };
 export var InlineFormFeedback_InlineAlert = { render: function () { return <InlineFormFeedback_InlineAlertExample />; } };
@@ -312,6 +315,7 @@ export var MessageComposer_WithTools = { render: function () { return <MessageCo
 export var MessageEdit_InPlace = { render: function () { return <MessageEdit_InPlaceExample />; } };
 export var MessageReactions_Chips = { render: function () { return <MessageReactions_ChipsExample />; } };
 export var MessageReactions_QuickPick = { render: function () { return <MessageReactions_QuickPickExample />; } };
+export var MessageReactions_Picker = { render: function () { return <MessageReactions_PickerExample />; } };
 export var MessageRow_PersonAndAgent = { render: function () { return <MessageRow_PersonAndAgentExample />; } };
 export var MessageRow_Grouped = { render: function () { return <MessageRow_GroupedExample />; } };
 export var MobileMenu_Links = { tags: ["shell"], render: function () { return <MobileMenu_LinksExample />; } };

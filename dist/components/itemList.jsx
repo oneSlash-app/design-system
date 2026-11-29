@@ -1,8 +1,10 @@
 'use client';
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import Navigation from './navigation';
 import MenuItem from './menuItem';
 import { nextIndex } from '../internal/menu';
+// useLayoutEffect warns during server rendering on React 18
+var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 var MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 // A list of rows beside their detail, moved with the keyboard. The keys are handled on the rows
 // only, so arrows typed in a field, or used to scroll the page, never move it.
@@ -20,7 +22,7 @@ export default function ItemList(_a) {
     // When the open row is removed while it has focus, focus goes to the row now at its place, else the last
     var focusedId = useRef(null);
     var prev = useRef({ items: items, selectedId: selectedId });
-    useLayoutEffect(function () {
+    useIsomorphicLayoutEffect(function () {
         var _a;
         var _b = prev.current, before = _b.items, was = _b.selectedId;
         prev.current = { items: items, selectedId: selectedId };

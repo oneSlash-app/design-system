@@ -79,6 +79,7 @@ import ForgotPassword_InPlaceExample from "../cases/forgot-password/in-place";
 import ForgotPassword_OwnPageExample from "../cases/forgot-password/own-page";
 import ImageViewer_GalleryExample from "../cases/image-viewer/gallery";
 import ImageViewer_SingleExample from "../cases/image-viewer/single";
+import ImageViewer_WithVideoExample from "../cases/image-viewer/with-video";
 import ImportChecklist_ModalExample from "../cases/import-checklist/modal";
 import InlineFormFeedback_ButtonLabelExample from "../cases/inline-form-feedback/button-label";
 import InlineFormFeedback_InlineAlertExample from "../cases/inline-form-feedback/inline-alert";
@@ -115,6 +116,7 @@ import MessageComposer_WithToolsExample from "../cases/message-composer/with-too
 import MessageEdit_InPlaceExample from "../cases/message-edit/in-place";
 import MessageReactions_ChipsExample from "../cases/message-reactions/chips";
 import MessageReactions_QuickPickExample from "../cases/message-reactions/quick-pick";
+import MessageReactions_PickerExample from "../cases/message-reactions/picker";
 import MessageRow_PersonAndAgentExample from "../cases/message-row/person-and-agent";
 import MessageRow_GroupedExample from "../cases/message-row/grouped";
 import MobileMenu_LinksExample from "../cases/mobile-menu/links";
@@ -280,6 +282,7 @@ export const ForgotPassword_InPlace: Story = { render: () => <ForgotPassword_InP
 export const ForgotPassword_OwnPage: Story = { render: () => <ForgotPassword_OwnPageExample /> };
 export const ImageViewer_Gallery: Story = { tags: ["shell"], render: () => <ImageViewer_GalleryExample /> };
 export const ImageViewer_Single: Story = { tags: ["shell"], render: () => <ImageViewer_SingleExample /> };
+export const ImageViewer_WithVideo: Story = { tags: ["shell"], render: () => <ImageViewer_WithVideoExample /> };
 export const ImportChecklist_Modal: Story = { render: () => <ImportChecklist_ModalExample /> };
 export const InlineFormFeedback_ButtonLabel: Story = { render: () => <InlineFormFeedback_ButtonLabelExample /> };
 export const InlineFormFeedback_InlineAlert: Story = { render: () => <InlineFormFeedback_InlineAlertExample /> };
@@ -316,6 +319,7 @@ export const MessageComposer_WithTools: Story = { render: () => <MessageComposer
 export const MessageEdit_InPlace: Story = { render: () => <MessageEdit_InPlaceExample /> };
 export const MessageReactions_Chips: Story = { render: () => <MessageReactions_ChipsExample /> };
 export const MessageReactions_QuickPick: Story = { render: () => <MessageReactions_QuickPickExample /> };
+export const MessageReactions_Picker: Story = { render: () => <MessageReactions_PickerExample /> };
 export const MessageRow_PersonAndAgent: Story = { render: () => <MessageRow_PersonAndAgentExample /> };
 export const MessageRow_Grouped: Story = { render: () => <MessageRow_GroupedExample /> };
 export const MobileMenu_Links: Story = { tags: ["shell"], render: () => <MobileMenu_LinksExample /> };

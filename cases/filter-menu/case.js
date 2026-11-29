@@ -35,11 +35,11 @@ module.exports = {
     'Do not use a Tooltip as the only place that names the current filter.',
     'Do not mark the current choice with color only.',
     'Do not keep the menu open after a choice.',
-    'Do not add a custom date range in a menu. ODS has no date picker yet.',
+    'Do not add a custom date range in a menu. ODS has no date range picker.',
     'Do not put a destructive item in a filter menu.',
   ],
   native: 'On Apple use a `Menu` with a `Picker` inside it, so the current choice gets a check mark. On Android use a dropdown menu with radio items.',
-  notBuiltYet: "ODS has no custom date range, so a range that is not a preset is not built. Commentify's date filter names its current choice only in a tooltip, and its menu is not navigable and does not return focus.",
+  notBuiltYet: "Verified at origin/main. A range that is not a preset is not built: ODS has `DateField` for one date only, and no date range picker. Commentify's date filter names its current choice only in a tooltip, and its menu is not navigable and does not return focus.",
   seenIn: [
     { product: 'Commentify', path: 'src/components/filter/DateFilter.tsx' },
   ],

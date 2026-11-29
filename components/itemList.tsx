@@ -1,8 +1,11 @@
 'use client';
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import Navigation from './navigation';
 import MenuItem from './menuItem';
 import { nextIndex } from '../internal/menu';
+
+// useLayoutEffect warns during server rendering on React 18
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 type MenuItemTag = NonNullable<React.ComponentProps<typeof MenuItem>['tag']>;
 
@@ -50,7 +53,7 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
   // When the open row is removed while it has focus, focus goes to the row now at its place, else the last
   const focusedId = useRef<string | null>(null);
   const prev = useRef({ items, selectedId });
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const { items: before, selectedId: was } = prev.current;
     prev.current = { items, selectedId };
     if (was == null || items.some((item) => item.id === was) || focusedId.current !== was) return;

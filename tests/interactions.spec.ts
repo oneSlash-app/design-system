@@ -1976,11 +1976,11 @@ test.describe('Shell cases', () => {
     const list = page.getByRole('navigation', { name: 'Messages' });
     await expect(list).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeHidden();
-    await list.getByRole('link', { name: /New screens for Friday/ }).click();
+    await list.getByRole('button', { name: /New screens for Friday/ }).click();
     await expect(list).toBeHidden();
     await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeFocused();
     await page.getByRole('button', { name: 'Back to Inbox' }).click();
-    await expect(list.getByRole('link', { name: /New screens for Friday/ })).toBeFocused();
+    await expect(list.getByRole('button', { name: /New screens for Friday/ })).toBeFocused();
   });
 
   test('page header: the phone More menu holds Search and Filter, the wide one does not', async ({ page }) => {
@@ -2018,7 +2018,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -2028,7 +2028,7 @@ test.describe('Shell cases', () => {
 
   test('no settings or chat case of batch 8 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['date-field-calendar', 'date-field-typed', 'file-upload-picture', 'file-upload-files', 'people-row-stack', 'people-row-names']) {
+    for (const id of ['date-field-calendar', 'date-field-typed', 'file-upload-picture', 'file-upload-files', 'people-row-stack', 'people-row-names', 'message-reactions-picker']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -2421,7 +2421,7 @@ test.describe('Shell cases', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/iframe.html?id=cases--admin-inbox-split&viewMode=story');
     await expect(page.getByText('3 of 6 unread', { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: /Omar Reyes/ }).click();
+    await page.getByRole('navigation', { name: 'Messages' }).getByRole('button', { name: /Omar Reyes/ }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Sharing the case study' })).toBeVisible();
     await page.getByRole('button', { name: 'Mark as Read' }).click();
     await expect(page.getByText('2 of 6 unread', { exact: true })).toBeVisible();
@@ -4376,5 +4376,97 @@ test.describe('Batch 8 new cases', () => {
     await page.goto(story('breadcrumb-back-link'));
     await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog');
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  });
+});
+
+test.describe('Batch 8 updated cases', () => {
+  const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
+
+  test('reactions picker: a pick adds the reaction, the picked emoji shows pressed, and picking it again removes it', async ({ page }) => {
+    await page.goto(story('message-reactions-picker'));
+    const add = page.getByRole('button', { name: 'Add reaction to message from Omar Reyes' });
+    await add.click();
+    const picker = page.getByRole('group', { name: 'Add reaction' });
+    await expect(page.getByRole('searchbox', { name: 'Search emoji' })).toBeFocused();
+    await page.keyboard.type('fire');
+    await picker.getByRole('button', { name: 'Fire' }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(add).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Fire, 1 reaction' })).toHaveAttribute('aria-pressed', 'true');
+    await add.click();
+    await expect(page.getByRole('group', { name: 'Add reaction' }).getByRole('button', { name: 'Fire' }).first()).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('group', { name: 'Add reaction' }).getByRole('button', { name: 'Fire' }).first().click();
+    await expect(page.getByRole('button', { name: 'Fire, 1 reaction' })).toHaveCount(0);
+    await expect(add).toBeFocused();
+  });
+
+  test('image viewer with a video: the video opens from Play video with its captions on, and the arrows name the item they go to', async ({ page }) => {
+    await page.goto(story('image-viewer-with-video'));
+    await expect(page.getByRole('button', { name: /^Open image: / })).toHaveCount(2);
+    const play = page.getByRole('button', { name: 'Play video: A ball rolls along the foot of a green hillside' });
+    await play.click();
+    const dialog = page.getByRole('dialog', { name: 'Pictures' });
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    const video = dialog.locator('video');
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0]?.mode)).toBe('showing');
+    expect(await video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, autoplay: v.autoplay, loop: v.loop }))).toEqual({ paused: true, autoplay: false, loop: false });
+    // Each arrow is named for the item it goes to
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Previous video' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(play).toBeFocused();
+  });
+
+  for (const [id, first, second, heading] of [
+    ['master-detail-split', 'Ben Carter', 'Omar Reyes', 'New screens for Friday'],
+    ['admin-inbox-split', 'Ben Carter', 'Omar Reyes', 'Sharing the case study'],
+  ]) {
+    test(`${id} from md: ArrowDown opens the next item and focus follows`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(story(id));
+      const list = page.getByRole('navigation', { name: 'Messages' });
+      const top = list.getByRole('button', { name: new RegExp(first) }).first();
+      await expect(top).toHaveAttribute('aria-current', 'true');
+      await top.focus();
+      await page.keyboard.press('ArrowDown');
+      const next = list.getByRole('button', { name: new RegExp(second) }).first();
+      await expect(next).toBeFocused();
+      await expect(next).toHaveAttribute('aria-current', 'true');
+      await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+    });
+  }
+
+  test('master-detail split at 375px: ArrowDown moves focus only, and Enter opens', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(story('master-detail-split'));
+    const list = page.getByRole('navigation', { name: 'Messages' });
+    await list.getByRole('button', { name: /Ben Carter/ }).first().focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(list.getByRole('button', { name: /New screens for Friday/ })).toBeFocused();
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(list).toBeHidden();
+    await expect(page.getByRole('heading', { level: 2, name: 'New screens for Friday' })).toBeVisible();
+  });
+
+  test('profile picture: a wrong file shows its error under the picture, read with the zone', async ({ page }) => {
+    await page.goto(story('profile-form-form'));
+    await page.locator('#profile-form-picture-input').setInputFiles({ name: 'cat.gif', mimeType: 'image/gif', buffer: Buffer.from('x') });
+    await expect(page.locator('#profile-form-picture-error')).toHaveText('Choose a JPG, PNG or WebP picture.');
+    await expect(page.getByRole('button', { name: 'Change Picture' })).toHaveAccessibleDescription(/Choose a JPG, PNG or WebP picture\./);
+    // The first save fails and says so under the picture; the second works and shows Remove
+    await page.locator('#profile-form-picture-input').setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(page.locator('#profile-form-picture-error')).toHaveText('Could not save. Try again.', { timeout: 3000 });
+    await page.locator('#profile-form-picture-input').setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(page.getByRole('button', { name: 'Remove picture' })).toBeVisible({ timeout: 3000 });
+    await expect(page.locator('#profile-form-picture-error')).toHaveCount(0);
+  });
+
+  test('docs component page: the breadcrumb links Docs and Components and marks Tag as the current page', async ({ page }) => {
+    await page.goto(story('docs-component-page-reference'));
+    const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(trail.getByRole('link')).toHaveText(['Docs', 'Components']);
+    await expect(trail.locator('[aria-current="page"]')).toHaveText('Tag');
   });
 });

@@ -5,8 +5,10 @@ A person opens an item from a list, such as a message or a report, and reads or 
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.
-- Use `SettingsLayout` with `navWidth="wide"` for a list beside its detail. The list is a `Navigation` of `MenuItem` rows.
-- Make each row a link with an `href`, so the open item has an address that can be shared and reloaded. Mark the open row with `isSelected` and `aria-current="page"`.
+- Use `SettingsLayout` with `navWidth="wide"` for a list beside its detail.
+- Use `ItemList` for the list beside the detail. From `md`, Up and Down open the next item; on a phone they move focus and Enter opens.
+- Give the open item an address that can be shared and reloaded. Pass it to `ItemList` as `selectedId`, which marks its row as the current one.
+- Replace the address on a move with the arrows, so Back leaves the list instead of stepping through every item.
 - Keep one item open at all times from `md` up, the first at the start.
 - Name the row with the sender or the title, and put the subject or the summary in `secondLabel`.
 - Show the list first on a phone, then the detail alone with a Back Button named for the list: 'Back to Inbox'. Pass it as `back` of `SettingsLayout`.
@@ -27,13 +29,12 @@ A person opens an item from a list, such as a message or a report, and reads or 
 
 Use when: The person works down the list, one item after another, such as an inbox.
 
-Uses: `Button`, `Cluster`, `Heading`, `MenuItem`, `Navigation`, `PageShell`, `Paragraph`, `SettingsLayout`, `Stack`
+Uses: `Button`, `Cluster`, `Heading`, `ItemList`, `PageShell`, `Paragraph`, `SettingsLayout`, `Stack`
 
 ```tsx
 'use client';
 import { useState } from 'react';
-import Navigation from 'oneslash-design-system/components/navigation';
-import MenuItem from 'oneslash-design-system/components/menuItem';
+import ItemList from 'oneslash-design-system/components/itemList';
 import { SettingsLayout } from 'oneslash-design-system/components/settingsSection';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -56,28 +57,29 @@ export default function MasterDetailSplit() {
   // On a phone the list is the screen until a message is chosen, and Back returns to it.
   const [showDetail, setShowDetail] = useState(false);
 
+  // A real app passes the router from its framework, such as Next's useRouter(), and reads the open message from its
+  // address, so it can be shared and reloaded. Here both set the open message.
+  const router = {
+    push: (url: string) => setOpenId(url.split('/').pop() ?? messages[0].id),
+    replace: (url: string) => setOpenId(url.split('/').pop() ?? messages[0].id),
+  };
+
   const message = messages.find((m) => m.id === openId) ?? messages[0];
 
+  // From md, Up and Down open the next message and focus follows. On a phone they move focus, and Enter opens.
   const list = (
-    <Navigation aria-label="Messages">
-      {messages.map((m) => (
-        <MenuItem
-          key={m.id}
-          size="medium"
-          label={m.from}
-          secondLabel={m.subject}
-          href={`/inbox/${m.id}`}
-          isSelected={m.id === message.id}
-          aria-current={m.id === message.id ? 'page' : undefined}
-          onClick={(event: { preventDefault: () => void }) => {
-            // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.
-            event.preventDefault();
-            setOpenId(m.id);
-            setShowDetail(true);
-          }}
-        />
-      ))}
-    </Navigation>
+    <ItemList
+      id="master-detail-split"
+      aria-label="Messages"
+      items={messages.map((m) => ({ id: m.id, label: m.from, secondLabel: m.subject }))}
+      selectedId={message.id}
+      onSelect={(id, how) => {
+        // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
+        if (how === 'keyboard') router.replace(`/inbox/${id}`);
+        else router.push(`/inbox/${id}`);
+        setShowDetail(true);
+      }}
+    />
   );
 
   return (

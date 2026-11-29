@@ -13,8 +13,7 @@ var __assign = (this && this.__assign) || function () {
 import { useState } from 'react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
-import Navigation from '../../components/navigation';
-import MenuItem from '../../components/menuItem';
+import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -35,19 +34,31 @@ export default function AdminInboxSplit() {
     var _c = useState(first[0].id), openId = _c[0], setOpenId = _c[1];
     // On a phone the list is the screen until a message is chosen, and Back returns to it.
     var _d = useState(false), showDetail = _d[0], setShowDetail = _d[1];
+    // A real app passes the router from its framework, such as Next's useRouter(), and reads the open message from its
+    // address, so it can be shared and reloaded. Here both set the open message.
+    var router = {
+        push: function (url) { var _a; return setOpenId((_a = url.split('/').pop()) !== null && _a !== void 0 ? _a : first[0].id); },
+        replace: function (url) { var _a; return setOpenId((_a = url.split('/').pop()) !== null && _a !== void 0 ? _a : first[0].id); },
+    };
     var message = (_a = messages.find(function (m) { return m.id === openId; })) !== null && _a !== void 0 ? _a : messages[0];
     var unread = messages.filter(function (m) { return !m.read; }).length;
     function toggle(id) {
         setMessages(function (list) { return list.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { read: !m.read }) : m); }); });
     }
-    var list = (<Navigation aria-label="Messages">
-      {messages.map(function (m) { return (<MenuItem key={m.id} size="medium" label={m.from} secondLabel={m.subject} tag={m.read ? undefined : { label: 'Unread', color: 'info' }} href={"/admin/messages/".concat(m.id)} isSelected={m.id === message.id} aria-current={m.id === message.id ? 'page' : undefined} onClick={function (event) {
-                // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.
-                event.preventDefault();
-                setOpenId(m.id);
-                setShowDetail(true);
-            }}/>); })}
-    </Navigation>);
+    // From md, Up and Down open the next message and focus follows. On a phone they move focus, and Enter opens.
+    var list = (<ItemList id="admin-inbox-split" aria-label="Messages" items={messages.map(function (m) { return ({
+            id: m.id,
+            label: m.from,
+            secondLabel: m.subject,
+            tag: m.read ? undefined : { label: 'Unread', color: 'info' },
+        }); })} selectedId={message.id} onSelect={function (id, how) {
+            // A move with the arrows replaces the address, so Back leaves the list instead of stepping through every message.
+            if (how === 'keyboard')
+                router.replace("/admin/messages/".concat(id));
+            else
+                router.push("/admin/messages/".concat(id));
+            setShowDetail(true);
+        }}/>);
     return (<PageShell>
       <Stack gap="xlarge">
         <PageHeader level={1} title="Messages" lede={"".concat(unread, " of ").concat(messages.length, " unread")}/>

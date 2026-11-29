@@ -18,6 +18,12 @@ module.exports = {
       useWhen: 'A person adds a reaction from the six emoji people use most.',
       example: 'quick-pick.tsx',
     },
+    {
+      id: 'picker',
+      title: 'Emoji picker',
+      useWhen: 'People react with more than the usual six emoji.',
+      example: 'picker.tsx',
+    },
   ],
   do: [
     "Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.",
@@ -30,7 +36,7 @@ module.exports = {
     "Mark the emoji the person already used with an 'Added' tag. Picking it again removes it.",
     'Close the quick pick when an emoji is picked. Focus goes back to the button that opened it.',
     "Move focus to the 'Add reaction' button when the chip that had it disappears, because its count reached 0.",
-    'Offer the six emoji for now: ODS has no full emoji picker yet.',
+    'Use `quick-pick` when six emoji cover most reactions, and `picker` when people use many. Both name each emoji in words.',
   ],
   dont: [
     'Do not show a chip with a count of 0.',
@@ -39,7 +45,7 @@ module.exports = {
     'Do not open the quick pick on hover. Open it on a press.',
   ],
   native: 'On Apple a reaction is added from the row\'s `contextMenu`, with Add Reaction.',
-  notBuiltYet: "Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from a full emoji picker.",
+  notBuiltYet: "Verified at origin/main. Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from `emoji-picker-react` in a Popover, dark theme only, with skin tones off. Its button has no `ariaLabel`, only a Tooltip that says 'Emoji', and the Popover does not give focus back.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageItem.tsx' },
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageActions.tsx' },

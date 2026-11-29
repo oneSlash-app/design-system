@@ -27,6 +27,7 @@ module.exports = {
     "Show a problem with a field under it, as the rule 'A form error shows next to the problem' says: 'Enter your name.' and 'Use at least 8 characters.'",
     'Disable the field while its request runs, and keep what the person typed when the save fails.',
     "Use `UserImage` with the person's name as `userHandle`, so a person with no picture sees their initial.",
+    "Follow the case 'File upload' for the picture.",
   ],
   dont: [
     'Do not add one Save Button for the whole page. Each group saves by itself.',
