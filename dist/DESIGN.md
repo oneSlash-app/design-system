@@ -312,6 +312,7 @@ For each web component, the table gives the native control to use. System contro
 | iconButton | `Button` with a `Label` and `.labelStyle(.iconOnly)` | `IconButton` |  |
 | image | `Image` / `AsyncImage` | `Image` with the app's image loader |  |
 | layout | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `VStack` / `HStack` / `Grid`; Compose `Column` / `Row` / `LazyVerticalGrid`. `Center` and `Split` are for web pages; a native screen is already one column. |
+| lightbox | `.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image | A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager` | Images only. The system pager gives the swipe; keep a Close button and say "2 of 5" in the title. |
 | line | `Divider` | `HorizontalDivider`, `VerticalDivider` |  |
 | link | `Link` | `Text` with a `LinkAnnotation.Url` in its `AnnotatedString` |  |
 | linkCard | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`. |
@@ -331,6 +332,7 @@ For each web component, the table gives the native control to use. System contro
 | popover | `.popover` | `DropdownMenu` | Larger anchored content on Android: `ModalBottomSheet`. |
 | progress | `Gauge(value:in:)` with `.gaugeStyle(.accessoryLinearCapacity)`, or `ProgressView(value:)` with a `currentValueLabel` | `LinearProgressIndicator(progress = { … })` with `semantics { progressBarRangeInfo; stateDescription }` | A meter of use against a limit, not a task progress bar. Say "Almost at the limit" and "Limit reached" in words, not by color alone. With no limit show the text only. Numbers: `.number.notation(.compactName)` / `.currency(code:)` / `ByteCountFormatStyle(style: .memory)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` / `Formatter.formatShortFileSize` on Android. |
 | radioGroup | `Picker` (`.inline` on iOS, `.radioGroup` on macOS) | `RadioButton`s in a `Column` with `Modifier.selectableGroup()` | `variant="card"`: each option is a bordered card with the radio in it, a `Picker` with custom rows on iOS / selectable `Card`s with a `RadioButton` in a `selectableGroup` on Android. |
+| searchDialog | `.searchable` on the screen that lists the results, with `.searchSuggestions` for recent items | `SearchBar` with its results in the expanded content | The system places the field and moves focus. Say the count, "Searching" and a failure as text, not color alone. |
 | sectionIntro | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: a `Section` header in a `List` or `Form` / a heading `Text`. |
 | segmentedControl | `Picker` with `.pickerStyle(.segmented)` | `SingleChoiceSegmentedButtonRow` with `SegmentedButton` | It sets a value on the same screen. To switch panels use `TabView` / `PrimaryTabRow`. Give the picker an accessibility label. |
 | select | `Picker` or `Menu` | `ExposedDropdownMenuBox` |  |

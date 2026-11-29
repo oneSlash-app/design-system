@@ -395,6 +395,15 @@ test('Toaster is a client component', () => {
   assert.match(first, /^['"]use client['"];?$/);
 });
 
+// Changed in 2.21.0 (the 2.20.0 known issue): below sm the Modal header wraps and the actions take their own line,
+// end-aligned. Each added class is undone from sm up (flex-wrap/sm:flex-nowrap, gap-y-2/sm:gap-y-0 on one line,
+// basis-full/sm:basis-auto, justify-end/sm:justify-start), so from sm up the header means what it did on 2.20.0.
+const MODAL_HEADER_PHONE = ' flex-wrap gap-y-2 sm:flex-nowrap sm:gap-y-0';
+const MODAL_ACTIONS_PHONE = ' basis-full justify-end sm:basis-auto sm:justify-start';
+const modalHeader221 = (markup) => markup
+  .replace('border-misc-divider flex justify-between items-start"', `border-misc-divider flex justify-between items-start${MODAL_HEADER_PHONE}"`)
+  .replace('<div class="flex space-x-2">', `<div class="flex space-x-2${MODAL_ACTIONS_PHONE}">`);
+
 // Output captured before aria-label on Select and RadioGroup and Modal initialFocus existed.
 // Without the new props the markup must stay byte for byte the same.
 const beforeLabels = {
@@ -498,9 +507,10 @@ test('RadioGroup disabled applies to every option in both variants', () => {
 test('Modal renders as before without initialFocus, and the same with either value', async () => {
   const Modal = load('modal');
   const children = h('input');
-  assert.equal(await htmlWhenReady(h(Modal, modalProps, children)), beforeLabels.modal);
-  assert.equal(await htmlWhenReady(h(Modal, { ...modalProps, initialFocus: 'first' }, children)), beforeLabels.modal);
-  assert.equal(await htmlWhenReady(h(Modal, { ...modalProps, initialFocus: 'body' }, children)), beforeLabels.modal);
+  // Changed in 2.21.0: the header's phone classes (modalHeader221)
+  assert.equal(await htmlWhenReady(h(Modal, modalProps, children)), modalHeader221(beforeLabels.modal));
+  assert.equal(await htmlWhenReady(h(Modal, { ...modalProps, initialFocus: 'first' }, children)), modalHeader221(beforeLabels.modal));
+  assert.equal(await htmlWhenReady(h(Modal, { ...modalProps, initialFocus: 'body' }, children)), modalHeader221(beforeLabels.modal));
 });
 
 test('Modal pickInitialFocus: first in the panel, or first in the body with a fallback', () => {
@@ -1828,11 +1838,13 @@ const modal218 = {
 test('Modal renders byte for byte as on 2.18.0: bare, with every header part, large, and closed', async () => {
   const Modal = load('modal');
   assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, onClose() {} }, 'Body')), modal218.bare);
+  // Changed in 2.21.0: the header's phone classes (modalHeader221)
   assert.equal(
     await htmlWhenReady(h(Modal, { isOpen: true, title: 'Log Out', secondTitle: 'Acme', size: 'small', onClose() {}, actions: h('button', null, 'Cancel') }, h('p', null, 'x'))),
-    modal218.full,
+    modalHeader221(modal218.full),
   );
-  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, title: 'L', size: 'large', onClose() {} }, 'y')), modal218.large);
+  // Changed in 2.21.0: the header's phone classes (modalHeader221)
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, title: 'L', size: 'large', onClose() {} }, 'y')), modalHeader221(modal218.large));
   assert.equal(await htmlWhenReady(h(Modal, { isOpen: false, title: 'L', onClose() {} }, 'y')), '');
 });
 
@@ -2877,4 +2889,179 @@ test('TitleBar actionsBelow: actions take their own line below md and sit beside
   // phoneActions win
   const both = html(h(TitleBar, { title: 'Dashboard', actionsBelow: true, actions: h('i', null, 'N'), phoneActions: h('u', null, 'M') }));
   assert.doesNotMatch(both, /basis-full/);
+});
+
+// LinkCard output captured on 2.20.0, before description, image and external existed.
+const linkCard220 = {
+  bare: "<a class=\"group flex items-center justify-between gap-xxlarge rounded-container bg-background-panel p-large transition-colors hover:bg-background-accent200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary \" href=\"/docs\"><span class=\"flex flex-col gap-small\"><span class=\"text-subtitle1 text-fg-primary\">Read the docs</span></span><!--$--><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right text-fg-secondary shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg><!--/$--></a>",
+  caption: "<a class=\"group flex items-center justify-between gap-xxlarge rounded-container bg-background-panel p-large transition-colors hover:bg-background-accent200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary mt-4\" href=\"/docs\"><span class=\"flex flex-col gap-small\"><span class=\"text-subtitle1 text-fg-primary\">Read the docs</span><span class=\"font-mono text-caption text-fg-secondary\">docs.acme.example</span></span><!--$--><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right text-fg-secondary shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg><!--/$--></a>",
+};
+
+test('LinkCard renders byte for byte as on 2.20.0 without description, image or external', async () => {
+  const LinkCard = load('linkCard');
+  assert.equal(await htmlWhenReady(h(LinkCard, { href: '/docs', title: 'Read the docs' })), linkCard220.bare);
+  assert.equal(await htmlWhenReady(h(LinkCard, { href: '/docs', title: 'Read the docs', caption: 'docs.acme.example', className: 'mt-4' })), linkCard220.caption);
+  assert.equal(await htmlWhenReady(h(LinkCard, { href: '/docs', title: 'Read the docs', external: false })), linkCard220.bare);
+});
+
+test('LinkCard description is a body2 line under the title, and external opens a new tab and says so', async () => {
+  const LinkCard = load('linkCard');
+  const markup = await htmlWhenReady(h(LinkCard, { href: 'https://acme.example/guide', title: 'Read the guide', description: 'How Acme plans a launch.', caption: 'acme.example', external: true }));
+  assert.match(markup, /^<a [^>]*href="https:\/\/acme\.example\/guide" target="_blank" rel="noopener noreferrer"/);
+  assert.match(markup, /<span class="text-subtitle1 text-fg-primary">Read the guide<span class="sr-only">, opens in a new tab<\/span><\/span><span class="text-body2 text-fg-secondary">How Acme plans a launch\.<\/span><span class="font-mono/);
+  const inside = await htmlWhenReady(h(LinkCard, { href: '/guide', title: 'Read the guide', description: 'How Acme plans a launch.' }));
+  assert.doesNotMatch(inside, /target=|opens in a new tab/);
+});
+
+test('LinkCard image sits on top, cropped by a Figure, with its alt text', async () => {
+  const LinkCard = load('linkCard');
+  const markup = await htmlWhenReady(h(LinkCard, { href: '/guide', title: 'Read the guide', image: { src: '/hill.svg', alt: 'A green hillside' } }));
+  assert.match(markup, /^<a class="group flex flex-col /);
+  assert.match(markup, /<figure [^>]*><div class="relative overflow-hidden [^"]*" style="aspect-ratio:[^"]*"><img src="\/hill\.svg" alt="A green hillside"\/><\/div><\/figure>/);
+  assert.ok(markup.indexOf('<figure') < markup.indexOf('Read the guide'));
+});
+
+test('Modal size fill is the viewport less 16px on a phone and 32px from md, without the fixed widths', async () => {
+  const Modal = load('modal');
+  const markup = await htmlWhenReady(h(Modal, { isOpen: true, title: 'Hillside', size: 'fill', onClose() {} }, 'x'));
+  const dialog = markup.match(/<div role="dialog"[^>]*>/)[0];
+  assert.match(dialog, /w-\[calc\(100vw-16px\)\] h-\[calc\(100dvh-16px\)\] md:w-\[calc\(100vw-32px\)\] md:h-\[calc\(100dvh-32px\)\]/);
+  assert.match(dialog, /style="overflow:hidden"/);
+  assert.doesNotMatch(dialog, /max-width|w-\[600px\]|90vh/);
+});
+
+test('Modal aria-label names the dialog in place of the title, and placement top sits the panel at the top below sm', async () => {
+  const Modal = load('modal');
+  const named = await htmlWhenReady(h(Modal, { isOpen: true, title: 'Hillside', 'aria-label': 'Image viewer', onClose() {} }, 'x'));
+  assert.match(named, /role="dialog" aria-modal="true" aria-label="Image viewer" tabindex="-1"/);
+  assert.doesNotMatch(named, /aria-labelledby/);
+  const top = await htmlWhenReady(h(Modal, { isOpen: true, 'aria-label': 'Search', placement: 'top', onClose() {} }, 'x'));
+  assert.match(top, /^<div class="fixed bg-misc-scrim\/40 flex items-start pt-2 sm:items-center sm:pt-0 justify-center /);
+  // Without them, the bare Modal is the 2.18.0 capture
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, placement: 'center', onClose() {} }, 'Body')), modal218.bare);
+});
+
+test('Modal header from sm up: stripping the phone classes gives the 2.20.0 header back', async () => {
+  const Modal = load('modal');
+  const markup = await htmlWhenReady(h(Modal, { isOpen: true, title: 'Log Out', secondTitle: 'Acme', size: 'small', onClose() {}, actions: h('button', null, 'Cancel') }, h('p', null, 'x')));
+  assert.equal(markup.replace(MODAL_HEADER_PHONE, '').replace(MODAL_ACTIONS_PHONE, ''), modal218.full);
+});
+
+test('highlightParts marks the query words, case-insensitive and literal', () => {
+  const { highlightParts } = require(path.join(dist, 'internal', 'highlight.js'));
+  assert.deepEqual(highlightParts('Notes on C++ (beta) builds', 'c++ (beta)'), [
+    { text: 'Notes on ', match: false },
+    { text: 'C++', match: true },
+    { text: ' ', match: false },
+    { text: '(beta)', match: true },
+    { text: ' builds', match: false },
+  ]);
+  // Two words, anywhere and more than once
+  assert.deepEqual(highlightParts('Launch plan and plan review', 'plan launch'), [
+    { text: 'Launch', match: true },
+    { text: ' ', match: false },
+    { text: 'plan', match: true },
+    { text: ' and ', match: false },
+    { text: 'plan', match: true },
+    { text: ' review', match: false },
+  ]);
+  // No match, an empty query, and regex characters that would match anything
+  assert.deepEqual(highlightParts('Pricing notes', 'zzz'), [{ text: 'Pricing notes', match: false }]);
+  assert.deepEqual(highlightParts('Pricing notes', '   '), [{ text: 'Pricing notes', match: false }]);
+  assert.deepEqual(highlightParts('Pricing notes', '.*'), [{ text: 'Pricing notes', match: false }]);
+  assert.deepEqual(highlightParts('', 'plan'), []);
+});
+
+test('combobox helpers: aria for the field, clamped arrows, Enter picks, and an input method keeps its keys', () => {
+  const { comboboxKey, comboboxProps } = require(path.join(dist, 'internal', 'combobox.js'));
+  assert.deepEqual(comboboxProps({ listId: 'l', open: true, activeId: 'o1' }), {
+    role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': true, 'aria-controls': 'l', 'aria-activedescendant': 'o1',
+  });
+  assert.deepEqual(comboboxProps({ listId: 'l', open: false, activeId: 'o1' }), {
+    role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': false, 'aria-controls': undefined, 'aria-activedescendant': undefined,
+  });
+  assert.deepEqual(comboboxKey({ key: 'ArrowDown' }, 0, 3), { move: 1 });
+  assert.deepEqual(comboboxKey({ key: 'ArrowDown' }, 2, 3), { move: 2 });
+  assert.deepEqual(comboboxKey({ key: 'ArrowUp' }, 0, 3), { move: 0 });
+  assert.deepEqual(comboboxKey({ key: 'Enter' }, 1, 3), { pick: 1 });
+  assert.equal(comboboxKey({ key: 'Enter' }, 0, 0), null);
+  assert.equal(comboboxKey({ key: 'ArrowDown', isComposing: true }, 0, 3), null);
+  assert.equal(comboboxKey({ key: 'Enter', keyCode: 229 }, 0, 3), null);
+  assert.equal(comboboxKey({ key: 'a' }, 0, 3), null);
+});
+
+const viewerImages = [
+  { src: '/hill.svg', alt: 'A green hillside under a pale sky', caption: 'Hero option A' },
+  { src: '/desk.svg', alt: 'A laptop on a wooden desk' },
+];
+
+test('Lightbox is a fill Modal named Image viewer, titled by the caption or the alt text, with 2 of 2 and the arrows', async () => {
+  const Lightbox = load('lightbox');
+  const markup = await htmlWhenReady(h(Lightbox, { images: viewerImages, index: 1, onIndexChange() {}, isOpen: true, onClose() {} }));
+  assert.match(markup, /role="dialog" aria-modal="true" aria-label="Image viewer"/);
+  assert.match(markup, /w-\[calc\(100vw-16px\)\]/);
+  assert.match(markup, /<h2 [^>]*>A laptop on a wooden desk<\/h2><span [^>]*>2 of 2<\/span>/);
+  assert.match(markup, /<img src="\/desk\.svg" alt="A laptop on a wooden desk" class="object-contain"\/>/);
+  assert.match(markup, /<button [^>]*disabled=""[^>]*aria-label="Next image"|<button [^>]*aria-label="Next image"[^>]*disabled=""/);
+  assert.match(markup, /aria-label="Previous image"/);
+  assert.match(markup, /aria-label="Close"/);
+  const first = await htmlWhenReady(h(Lightbox, { images: viewerImages, index: 0, onIndexChange() {}, isOpen: true, onClose() {} }));
+  assert.match(first, /<h2 [^>]*>Hero option A<\/h2>/);
+  assert.match(first, /<figcaption[^>]*>Hero option A<\/figcaption>/);
+});
+
+test('Lightbox with one image has no arrows and no 1 of 1, and a closed one renders nothing', async () => {
+  const Lightbox = load('lightbox');
+  const one = await htmlWhenReady(h(Lightbox, { images: viewerImages.slice(0, 1), index: 0, onIndexChange() {}, isOpen: true, onClose() {} }));
+  assert.doesNotMatch(one, /Previous image|Next image|1 of 1/);
+  assert.equal(await htmlWhenReady(h(Lightbox, { images: viewerImages, index: 0, onIndexChange() {}, isOpen: false, onClose() {} })), '');
+});
+
+test('LightboxThumbnail is a button named Open image: <alt> around a cropped Figure', async () => {
+  const { LightboxThumbnail } = require(path.join(dist, 'components', 'lightbox.jsx'));
+  const markup = await htmlWhenReady(h(LightboxThumbnail, { image: viewerImages[0], onOpen() {} }));
+  assert.match(markup, /^<button type="button" aria-label="Open image: A green hillside under a pale sky" class="[^"]*"><figure [^>]*><div class="relative overflow-hidden [^"]*" style="aspect-ratio:[^"]*"><img src="\/hill\.svg" alt=""\/><\/div><\/figure><\/button>$/);
+});
+
+const searchGroups = [
+  { label: 'Docs', items: [
+    { id: 'launch', title: 'Launch plan', excerpt: 'The plan for the Acme launch', href: '/docs/launch', iconName: 'FileText' },
+    { id: 'pricing', title: 'Pricing notes', secondLabel: 'Acme Marketing', href: '/docs/pricing' },
+  ] },
+  { label: 'Tasks', items: [{ id: 'kit', title: 'Update the press kit', href: '/tasks/kit' }] },
+];
+
+test('SearchDialog: a combobox field first, a listbox of named groups, highlighted words and a polite count', async () => {
+  const SearchDialog = load('searchDialog');
+  const markup = await htmlWhenReady(h(SearchDialog, { isOpen: true, onClose() {}, query: 'plan', onQueryChange() {}, groups: searchGroups, status: 'done' }));
+  assert.match(markup, /role="dialog" aria-modal="true" aria-label="Search"/);
+  assert.match(markup, /flex items-start pt-2 sm:items-center/);
+  assert.match(markup, /w-\[600px\]/);
+  const field = markup.match(/<input [^>]*>/)[0];
+  assert.match(field, /role="combobox"/);
+  assert.match(field, /aria-expanded="true"/);
+  assert.match(field, /aria-activedescendant="[^"]+-option-launch"/);
+  assert.match(field, /aria-label="Search"/);
+  assert.ok(markup.indexOf('<input') < markup.indexOf('role="listbox"'));
+  assert.match(markup, /role="listbox"[^>]*aria-label="Results"/);
+  assert.match(markup, /<div role="group" aria-labelledby="([^"]+)"><div id="\1"[^>]*>Docs<\/div>/);
+  assert.match(markup, /<a [^>]*role="option"[^>]*aria-selected="true"[^>]*href="\/docs\/launch"|<a [^>]*href="\/docs\/launch"[^>]*role="option"/);
+  assert.match(markup, /Launch <mark class="[^"]*bg-accent-main text-accent-contrast[^"]*">plan<\/mark>/);
+  assert.match(markup, /The <mark [^>]*>plan<\/mark> for the Acme launch/);
+  assert.match(markup, /role="status"[^>]*>3 results</);
+});
+
+test('SearchDialog shows the recent items before typing, at most 6, and the empty and error words', async () => {
+  const SearchDialog = load('searchDialog');
+  const recent = Array.from({ length: 8 }, (_, i) => ({ id: `r${i}`, title: `Recent ${i}`, href: `/r/${i}` }));
+  const before = await htmlWhenReady(h(SearchDialog, { isOpen: true, onClose() {}, query: '', onQueryChange() {}, groups: [], status: 'idle', recent }));
+  assert.equal((before.match(/role="option"/g) || []).length, 6);
+  assert.match(before, />Recent<\/div>/);
+  const none = await htmlWhenReady(h(SearchDialog, { isOpen: true, onClose() {}, query: 'zzz', onQueryChange() {}, groups: [], status: 'done' }));
+  assert.match(none, /No results for &quot;zzz&quot;/);
+  assert.match(none, />Clear Search</);
+  assert.match(none, /aria-expanded="false"/);
+  const failed = await htmlWhenReady(h(SearchDialog, { isOpen: true, onClose() {}, query: 'plan', onQueryChange() {}, groups: [], status: 'error', onRetry() {} }));
+  assert.match(failed, /Search is not working right now\./);
+  assert.match(failed, />Try Again</);
 });

@@ -2368,3 +2368,265 @@ test.describe('StatTile, Pagination and named tables', () => {
     await expect(page.getByText('3 of 5')).toBeVisible();
   });
 });
+
+test.describe('Modal header on a phone', () => {
+  // The 2.20.0 known issue: at 375 the header did not wrap and cut 'Downgrade to Free' off
+  test('at 375px the downgrade confirm shows the whole Downgrade to Free Button inside the dialog, and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    // No open transition, so the panel is measured at its full size
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=cases--plan-change-confirm-downgrade&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Downgrade to Free' });
+    await expect(dialog).toBeVisible();
+    const button = dialog.getByRole('button', { name: 'Downgrade to Free' });
+    const d = (await dialog.boundingBox())!;
+    const b = (await button.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(d.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(d.x + d.width);
+    // The actions sit on their own line under the title, at the end
+    const title = (await dialog.getByRole('heading', { name: 'Downgrade to Free' }).boundingBox())!;
+    expect(b.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(Math.round(d.x + d.width - (b.x + b.width))).toBe(24);
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('from sm up the title and the actions share one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto('/iframe.html?id=cases--plan-change-confirm-downgrade&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Downgrade to Free' });
+    const title = (await dialog.getByRole('heading', { name: 'Downgrade to Free' }).boundingBox())!;
+    const b = (await dialog.getByRole('button', { name: 'Downgrade to Free' }).boundingBox())!;
+    expect(b.y).toBeLessThan(title.y + title.height);
+  });
+});
+
+test.describe('Lightbox', () => {
+  const viewer = (page: Page) => page.getByRole('dialog', { name: 'Image viewer' });
+
+  test('steps with the arrows and the keys without wrapping, focus moves off a Button that an end disables, and Escape gives focus back to the thumbnail', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--gallery&viewMode=story');
+    const thumb = page.getByRole('button', { name: 'Open image: A laptop on a wooden desk, its screen blue' });
+    await thumb.click();
+    const dialog = viewer(page);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Hero option B' })).toBeVisible();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    const previous = dialog.getByRole('button', { name: 'Previous image' });
+    const next = dialog.getByRole('button', { name: 'Next image' });
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'The same hillside at dusk, the sun low on the left' })).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(previous).toBeFocused();
+    // No wrap: ArrowRight at the last image does nothing and keeps focus
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    await expect(previous).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await expect(previous).toBeDisabled();
+    await expect(next).toBeFocused();
+    // ArrowLeft at the first image does nothing and keeps focus
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await expect(next).toBeFocused();
+    await expect(dialog.locator('figcaption')).toHaveText('Hero option A');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+  });
+
+  test('the backdrop and Close close it and give focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--gallery&viewMode=story');
+    const thumb = page.getByRole('button', { name: /^Open image: A green hillside/ });
+    await thumb.click();
+    await expect(viewer(page)).toBeVisible();
+    await page.mouse.click(3, 3);
+    await expect(viewer(page)).toBeHidden();
+    await expect(thumb).toBeFocused();
+    await thumb.click();
+    await viewer(page).getByRole('button', { name: 'Close' }).click();
+    await expect(viewer(page)).toBeHidden();
+    await expect(thumb).toBeFocused();
+  });
+
+  test('a 40px swipe on touch steps, a shorter one or a mouse drag does not', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--gallery&viewMode=story');
+    await page.getByRole('button', { name: /^Open image: A green hillside/ }).click();
+    const dialog = viewer(page);
+    const frame = dialog.locator('img').locator('..');
+    const swipe = (dx: number, pointerType = 'touch') =>
+      frame.evaluate((el, { dx, pointerType }) => {
+        const opts = { bubbles: true, pointerType, isPrimary: true, clientY: 300 };
+        el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: 300 }));
+        el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 300 + dx }));
+      }, { dx, pointerType });
+    await swipe(-30);
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await swipe(-60, 'mouse');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await swipe(-40);
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await swipe(45);
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    // No wrap from the first image
+    await swipe(60);
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+  });
+
+  test('one image shows no arrows and no 1 of 1, and ArrowLeft keeps focus', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--one&viewMode=story');
+    const dialog = viewer(page);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Hero option A' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /image$/ })).toHaveCount(0);
+    await expect(dialog.getByText(/of 1/)).toHaveCount(0);
+    const close = dialog.getByRole('button', { name: 'Close' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(close).toBeFocused();
+    await expect(dialog.getByRole('img', { name: /A green hillside/ })).toBeVisible();
+  });
+
+  test('a failed image shows its message and alt text in its place, and the arrows still work', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken&viewMode=story');
+    const dialog = viewer(page);
+    await expect(dialog.getByText('This image could not be loaded.')).toBeVisible();
+    // The title is the alt text too, as there is no caption
+    await expect(dialog.locator('p', { hasText: 'The launch checklist pinned to a board' })).toBeVisible();
+    await expect(dialog.locator('img')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('img', { name: /A green hillside/ })).toBeVisible();
+    await expect(dialog.getByText('This image could not be loaded.')).toHaveCount(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('This image could not be loaded.')).toBeVisible();
+  });
+
+  test('at 375px the viewer is the viewport less 16px and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=components-lightbox--one&viewMode=story');
+    const box = (await viewer(page).boundingBox())!;
+    expect(Math.round(box.width)).toBe(375 - 16);
+    expect(Math.round(box.height)).toBe(812 - 16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});
+
+test.describe('SearchDialog', () => {
+  const open = async (page: Page, args = '') => {
+    await page.goto(`/iframe.html?id=components-searchdialog--probe&viewMode=story${args ? `&args=${args}` : ''}`);
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    const field = dialog.getByRole('combobox', { name: 'Search' });
+    await expect(field).toBeFocused();
+    return { dialog, field };
+  };
+
+  test('recent items show before typing; the arrows move the highlight and Enter follows the link', async ({ page }) => {
+    const { dialog, field } = await open(page);
+    await expect(dialog.getByRole('group', { name: 'Recent' })).toBeVisible();
+    await expect(dialog.getByRole('option')).toHaveCount(3);
+    await field.fill('plan');
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+    await expect(dialog.getByRole('listbox', { name: 'Results' })).toBeVisible();
+    await expect(dialog.getByRole('group', { name: 'Docs' })).toBeVisible();
+    const options = dialog.getByRole('option');
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowDown');
+    const second = options.nth(1);
+    await expect(second).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toHaveAttribute('aria-activedescendant', (await second.getAttribute('id'))!);
+    await expect(field).toBeFocused();
+    const href = (await second.getAttribute('href'))!;
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    expect(new URL(page.url()).hash).toBe(href);
+  });
+
+  test('Escape closes it and gives focus back to the Button that opened it', async ({ page }) => {
+    const { dialog } = await open(page);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    const trigger = page.getByRole('button', { name: 'Search' });
+    await trigger.click();
+    await expect(dialog.getByRole('combobox', { name: 'Search' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('no results says the words and Clear Search puts focus back in the empty field', async ({ page }) => {
+    const { dialog, field } = await open(page);
+    await field.fill('x');
+    await expect(dialog.getByText('No results for "x"', { exact: true }).first()).toBeVisible();
+    await expect(dialog.getByRole('status')).toHaveText('No results for "x"');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await dialog.getByRole('button', { name: 'Clear Search' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await expect(dialog.getByRole('group', { name: 'Recent' })).toBeVisible();
+  });
+
+  test('while a reply is slow the old results stay with aria-busy, and after 300 ms one polite status says Searching', async ({ page }) => {
+    const { dialog, field } = await open(page, 'initialQuery:plan;delay:1500');
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+    await field.fill('pricing');
+    // Before 300 ms the status keeps its words; the old results stay, busy
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+    await expect(dialog.getByRole('option', { name: /Hiring plan/ })).toBeVisible();
+    await expect(dialog.locator('[aria-busy="true"]').getByRole('listbox')).toBeVisible();
+    await expect(dialog.getByRole('status')).toHaveText('Searching');
+    await expect(dialog.getByRole('status')).toHaveCount(1);
+    await expect(dialog.getByRole('option', { name: /Hiring plan/ })).toBeVisible();
+    await expect(dialog.getByRole('status')).toHaveText('1 result', { timeout: 3000 });
+    await expect(dialog.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(dialog.getByRole('option', { name: /Hiring plan/ })).toHaveCount(0);
+  });
+
+  test('a reply for an older query is ignored', async ({ page }) => {
+    const { dialog, field } = await open(page);
+    // 'slow' takes 2000 ms and finds nothing; 'plan' answers in 50 ms
+    await field.fill('slow');
+    await field.fill('plan');
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+    await page.waitForTimeout(2300);
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+    await expect(dialog.getByRole('option', { name: /Launch plan/ }).first()).toBeVisible();
+    await expect(dialog.getByText(/No results/)).toHaveCount(0);
+  });
+
+  test('a failure says so with Try Again, which puts focus in the field and searches again', async ({ page }) => {
+    const { dialog, field } = await open(page, 'failFirst:!true');
+    await field.fill('plan');
+    await expect(dialog.getByText('Search is not working right now.', { exact: true }).first()).toBeVisible();
+    await expect(dialog.getByRole('status')).toHaveText('Search is not working right now.');
+    await dialog.getByRole('button', { name: 'Try Again' }).click();
+    await expect(field).toBeFocused();
+    await expect(dialog.getByRole('status')).toHaveText('6 results');
+  });
+
+  test('c++ (beta) is highlighted literally', async ({ page }) => {
+    const { dialog, field } = await open(page);
+    await field.fill('c++ (beta)');
+    await expect(dialog.getByRole('status')).toHaveText('1 result');
+    const option = dialog.getByRole('option', { name: /C\+\+ \(beta\) client/ });
+    await expect(option.locator('mark')).toHaveText(['C++', '(beta)', 'C++', '(beta)']);
+  });
+
+  test('at 375px the dialog sits at the top and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { dialog } = await open(page, 'initialQuery:plan');
+    const box = (await dialog.boundingBox())!;
+    expect(box.y).toBeLessThan(16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+});

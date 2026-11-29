@@ -5,11 +5,11 @@ import { useOverlayTransition } from './useOverlayTransition';
 import { initialFocusCandidates } from '../internal/modal';
 import { PICKABLE, claimEvent, isTopOverlay, lockScroll, popOverlay, pushOverlay, trapTab, unlockScroll } from '../internal/overlayStack';
 export default function Modal(_a) {
-    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c;
+    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c, ariaLabel = _a["aria-label"], _d = _a.placement, placement = _d === void 0 ? 'center' : _d;
     var panelRef = useRef(null);
     var bodyRef = useRef(null);
     var titleId = useId();
-    var _d = useOverlayTransition(isOpen), mounted = _d.mounted, visible = _d.visible;
+    var _e = useOverlayTransition(isOpen), mounted = _e.mounted, visible = _e.visible;
     // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
     var onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
@@ -62,7 +62,14 @@ export default function Modal(_a) {
         medium: { width: 'w-[600px]', maxWidth: '600px' },
         large: { width: 'w-[1024px]', maxWidth: '1024px' },
     };
-    var _e = sizeConfig[size], modalWidth = _e.width, maxWidth = _e.maxWidth;
+    var fill = size === 'fill';
+    var _f = fill
+        ? { width: 'w-[calc(100vw-16px)] h-[calc(100dvh-16px)] md:w-[calc(100vw-32px)] md:h-[calc(100dvh-32px)]', maxWidth: undefined }
+        : sizeConfig[size], modalWidth = _f.width, maxWidth = _f.maxWidth;
+    var panelStyle = fill
+        ? { overflow: 'hidden' }
+        : { maxWidth: maxWidth, width: 'calc(100vw - 64px)', maxHeight: '90vh', overflow: 'hidden' };
+    var align = placement === 'top' ? 'items-start pt-2 sm:items-center sm:pt-0' : 'items-center';
     // close modal by clicking elsewhere
     var handleOverlayClick = function (e) {
         if (e.target === e.currentTarget) {
@@ -72,14 +79,12 @@ export default function Modal(_a) {
     if (!mounted)
         return null;
     // dark-only edge: a ring only in dark mode, so it keeps a dark: variant (it follows whatever dark variant the app's preset/@theme defines, class-only or OS-aware)
-    return (<div className={"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ".concat(visible ? 'opacity-100' : 'opacity-0')} style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={handleOverlayClick}>
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} tabIndex={-1} className={"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control ".concat(modalWidth, " flex flex-col outline-none\n          ").concat(overlayTransition, " ").concat(visible ? overlayVisible : overlayHidden)} style={{
-            maxWidth: maxWidth,
-            width: 'calc(100vw - 64px)',
-            maxHeight: '90vh',
-            overflow: 'hidden',
-        }}>
-        {(title || actions) && (<div className="px-6 py-3 border-b border-misc-divider flex justify-between items-start" style={{ flexShrink: 0 }}>
+    return (<div className={"fixed bg-misc-scrim/40 flex ".concat(align, " justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ").concat(visible ? 'opacity-100' : 'opacity-0')} style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={handleOverlayClick}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={ariaLabel} aria-labelledby={title && !ariaLabel ? titleId : undefined} tabIndex={-1} className={"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control ".concat(modalWidth, " flex flex-col outline-none\n          ").concat(overlayTransition, " ").concat(visible ? overlayVisible : overlayHidden)} style={panelStyle}>
+        {(title || actions) && (
+        // Below sm the header wraps and the actions take their own line, end-aligned, so a long action is never cut off.
+        // Each phone class is undone from sm up.
+        <div className="px-6 py-3 border-b border-misc-divider flex justify-between items-start flex-wrap gap-y-2 sm:flex-nowrap sm:gap-y-0" style={{ flexShrink: 0 }}>
             {title && (<div className="flex flex-col">
                 <h2 id={titleId} className="text-h5 text-fg-primary">
                   {title}
@@ -88,7 +93,7 @@ export default function Modal(_a) {
                     {secondTitle}
                   </span>)}
               </div>)}
-            {actions && (<div className="flex space-x-2">
+            {actions && (<div className="flex space-x-2 basis-full justify-end sm:basis-auto sm:justify-start">
                 {actions}
               </div>)}
           </div>)}

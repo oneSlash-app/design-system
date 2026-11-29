@@ -12,11 +12,19 @@ interface ModalProps {
   children: React.ReactNode;
   onClose: () => void;
   actions?: React.ReactNode;
-  size?: 'small' | 'medium' | 'large';
+  /** `fill` is the viewport less 16px on a phone and 32px from md, for a Lightbox. */
+  size?: 'small' | 'medium' | 'large' | 'fill';
   // 'first' focuses the first focusable element in the panel (the header actions come first);
   // 'body' focuses the first one inside the children, for a form dialog.
   // Only children present when the Modal opens are considered, not ones mounted later.
   initialFocus?: 'first' | 'body';
+  /**
+   * Names the dialog when it has no title (a search dialog), or in place of a title that changes as the
+   * dialog is used (a Lightbox, whose title is the image shown). Wins over the title for the name.
+   */
+  'aria-label'?: string;
+  /** `top` sits the panel at the top below sm, so a phone keyboard does not cover a field in it. Centered from sm up. Default 'center'. */
+  placement?: 'center' | 'top';
 }
 
 export default function Modal({
@@ -28,6 +36,8 @@ export default function Modal({
   actions,
   size = 'medium',
   initialFocus = 'first',
+  'aria-label': ariaLabel,
+  placement = 'center',
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -85,7 +95,14 @@ export default function Modal({
     medium: { width: 'w-[600px]', maxWidth: '600px' },
     large: { width: 'w-[1024px]', maxWidth: '1024px' },
   };
-  const { width: modalWidth, maxWidth } = sizeConfig[size];
+  const fill = size === 'fill';
+  const { width: modalWidth, maxWidth } = fill
+    ? { width: 'w-[calc(100vw-16px)] h-[calc(100dvh-16px)] md:w-[calc(100vw-32px)] md:h-[calc(100dvh-32px)]', maxWidth: undefined }
+    : sizeConfig[size];
+  const panelStyle = fill
+    ? { overflow: 'hidden' as const }
+    : { maxWidth, width: 'calc(100vw - 64px)', maxHeight: '90vh', overflow: 'hidden' as const };
+  const align = placement === 'top' ? 'items-start pt-2 sm:items-center sm:pt-0' : 'items-center';
 
   // close modal by clicking elsewhere
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -99,7 +116,7 @@ export default function Modal({
   // dark-only edge: a ring only in dark mode, so it keeps a dark: variant (it follows whatever dark variant the app's preset/@theme defines, class-only or OS-aware)
   return (
     <div
-      className={`fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]
+      className={`fixed bg-misc-scrim/40 flex ${align} justify-center z-[var(--os-z-overlay)]
         transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}
       style={{ top: 0, left: 0, right: 0, bottom: 0 }}
       onClick={handleOverlayClick}
@@ -108,19 +125,17 @@ export default function Modal({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={title && !ariaLabel ? titleId : undefined}
         tabIndex={-1}
         className={`bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control ${modalWidth} flex flex-col outline-none
           ${overlayTransition} ${visible ? overlayVisible : overlayHidden}`}
-        style={{
-          maxWidth,
-          width: 'calc(100vw - 64px)',
-          maxHeight: '90vh',
-          overflow: 'hidden',
-        }}
+        style={panelStyle}
       >
         {(title || actions) && (
-          <div className="px-6 py-3 border-b border-misc-divider flex justify-between items-start" style={{ flexShrink: 0 }}>
+          // Below sm the header wraps and the actions take their own line, end-aligned, so a long action is never cut off.
+          // Each phone class is undone from sm up.
+          <div className="px-6 py-3 border-b border-misc-divider flex justify-between items-start flex-wrap gap-y-2 sm:flex-nowrap sm:gap-y-0" style={{ flexShrink: 0 }}>
             {title && (
               <div className="flex flex-col">
                 <h2 id={titleId} className="text-h5 text-fg-primary">
@@ -134,7 +149,7 @@ export default function Modal({
               </div>
             )}
             {actions && (
-              <div className="flex space-x-2">
+              <div className="flex space-x-2 basis-full justify-end sm:basis-auto sm:justify-start">
                 {actions}
               </div>
             )}
