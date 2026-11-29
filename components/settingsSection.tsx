@@ -56,13 +56,21 @@ interface SettingsLayoutProps {
   showContent: boolean;
   /** A Button that goes back to the nav. Shown only below md, above the content. */
   back?: React.ReactNode;
+  /** The nav column from md up: `narrow` (16rem, default) for a settings nav, `wide` (22rem) for a list of rows beside its detail. */
+  navWidth?: 'narrow' | 'wide';
 }
 
 // A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const isHidden = (el: HTMLElement | null) => !el || getComputedStyle(el).display === 'none';
 
-export function SettingsLayout({ nav, children, showContent, back }: SettingsLayoutProps) {
+// Written out whole so the app's Tailwind finds them
+const navColumns = {
+  narrow: 'md:grid-cols-[16rem_minmax(0,1fr)]',
+  wide: 'md:grid-cols-[22rem_minmax(0,1fr)]',
+};
+
+export function SettingsLayout({ nav, children, showContent, back, navWidth = 'narrow' }: SettingsLayoutProps) {
   const navRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const prev = useRef(showContent);
@@ -83,7 +91,7 @@ export function SettingsLayout({ nav, children, showContent, back }: SettingsLay
   }, [showContent]);
 
   return (
-    <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className={`grid grid-cols-1 items-start gap-xlarge ${navColumns[navWidth]}`}>
       <div ref={navRef} className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
       <div ref={contentRef} className={`flex-col gap-large ${showContent ? 'flex' : 'hidden md:flex'}`}>
         {back && <div className="md:hidden">{back}</div>}

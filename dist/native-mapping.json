@@ -7,6 +7,12 @@
       "note": "ODS has no native toast: on Android use `Snackbar` in a `SnackbarHost`."
     },
     {
+      "ods": "appShell",
+      "swiftui": "`NavigationSplitView` with the sidebar, the content and an `.inspector`; on iPhone a `NavigationStack`, or a `TabView` of five places or fewer",
+      "compose": "`NavigationSuiteScaffold`; on a phone a `ModalNavigationDrawer` around a `Scaffold`",
+      "note": "The split view collapses to a stack on iPhone and shows and hides the sidebar itself. The skip link is web only."
+    },
+    {
       "ods": "button",
       "swiftui": "`Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary",
       "compose": "`Button`, `OutlinedButton`",
@@ -213,7 +219,13 @@
       "ods": "settingsSection",
       "swiftui": "A `Section` with a header `Text` and footer `Text` in a grouped `Form`",
       "compose": "A `Column` with a title `Text`, a supporting `Text` and the controls under a `HorizontalDivider`",
-      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`."
+      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`. `navWidth=\"wide\"` (a list beside its detail) is a `NavigationSplitView` list column / `ListDetailPaneScaffold`."
+    },
+    {
+      "ods": "sidePane",
+      "swiftui": "`.inspector(isPresented:)` with `.inspectorColumnWidth(min:ideal:max:)`",
+      "compose": "`SupportingPaneScaffold`",
+      "note": "The system resizes the inspector on iPad and Mac and shows it as a sheet on iPhone. `SupportingPaneScaffold` is in the Material 3 adaptive library and needs `@OptIn(ExperimentalMaterial3AdaptiveApi::class)`."
     },
     {
       "ods": "sourceCard",
@@ -301,6 +313,12 @@
       "ods": "timeStamp",
       "swiftui": "`Text(_:style:)` (`.relative`) or `Text(_:format:)` (`.dateTime`)",
       "compose": "`Text` with `DateUtils.getRelativeTimeSpanString` or `DateTimeFormatter.ofLocalizedDateTime`"
+    },
+    {
+      "ods": "titleBar",
+      "swiftui": "`.navigationTitle` with `.toolbar` items",
+      "compose": "`TopAppBar` with `navigationIcon` and `actions`",
+      "note": "The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`."
     },
     {
       "ods": "toaster",

@@ -1883,3 +1883,215 @@ test('Drawer is a client component and renders on the server without a console.e
   }
   assert.deepEqual(errors, []);
 });
+
+// Output captured on 6599ac1 (Task 1) before SettingsLayout took navWidth, MenuItem took aria-label
+// and the end Drawer took the safe-area padding. New props left out must keep it byte for byte.
+const before5 = {
+ "layoutClosed": "<div class=\"grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]\"><div class=\"block\"><nav>n</nav></div><div class=\"flex-col gap-large hidden md:flex\"><div class=\"md:hidden\"><b>Back</b></div><i>c</i></div></div>",
+ "layoutOpen": "<div class=\"grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]\"><div class=\"hidden md:block\"><nav>n</nav></div><div class=\"flex-col gap-large flex\"><i>c</i></div></div>",
+ "itemTag": "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><b>i</b></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-secondary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div>",
+ "itemLinkTag": "<a class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><b>i</b></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-secondary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div></a>",
+ "drawerStart": "<div class=\"fixed inset-0 z-[var(--os-z-overlay)]\"><div aria-hidden=\"true\" class=\"absolute inset-0 bg-misc-scrim/40 transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\"></div><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"absolute flex flex-col bg-background-elevated shadow-overlay dark:ring-1 dark:ring-misc-divider outline-none\n          top-0 bottom-0 left-0 max-w-[85vw] w-[24rem]\n          transition-[transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none\n          [transform:translateX(-100%)]\"><div class=\"flex shrink-0 items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2\"><h2 id=\":R0:\" class=\"min-w-0 flex-1 text-h5 text-fg-primary\">Menu</h2><button type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Close\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x size-6\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg></button></div><div class=\"min-h-0 flex-1 overflow-y-auto px-4 py-4 text-body1 text-fg-primary\" style=\"scrollbar-width:thin\">x</div></div></div>",
+ "drawerEnd": "<div class=\"fixed inset-0 z-[var(--os-z-overlay)]\"><div aria-hidden=\"true\" class=\"absolute inset-0 bg-misc-scrim/40 transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\"></div><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"absolute flex flex-col bg-background-elevated shadow-overlay dark:ring-1 dark:ring-misc-divider outline-none\n          bottom-0 left-0 right-0 max-h-[90dvh] rounded-t-container md:top-0 md:left-auto md:max-h-none md:max-w-[85vw] md:rounded-none md:w-[24rem]\n          transition-[transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none\n          [transform:translateY(100%)] md:[transform:translateX(100%)]\"><div class=\"flex shrink-0 items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2\"><h2 id=\":R0:\" class=\"min-w-0 flex-1 text-h5 text-fg-primary\">Filters</h2><button type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Close\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x size-6\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg></button></div><div class=\"min-h-0 flex-1 overflow-y-auto px-4 py-4 text-body1 text-fg-primary\" style=\"scrollbar-width:thin\">x</div></div></div>"
+};
+
+test('SettingsLayout, MenuItem with a count and the start Drawer render byte for byte as before', async () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const MenuItem = load('menuItem');
+  const Drawer = load('drawer');
+  const nav = h('nav', null, 'n');
+  assert.equal(html(h(SettingsLayout, { nav, showContent: false, back: h('b', null, 'Back') }, h('i', null, 'c'))), before5.layoutClosed);
+  assert.equal(html(h(SettingsLayout, { nav, showContent: true }, h('i', null, 'c'))), before5.layoutOpen);
+  assert.equal(html(h(SettingsLayout, { nav, showContent: true, navWidth: 'narrow' }, h('i', null, 'c'))), before5.layoutOpen);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', icon: h('b', null, 'i'), tag: { label: '3', variant: 'textOnly' } })), before5.itemTag);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', icon: h('b', null, 'i'), href: '/inbox', tag: { label: '3', variant: 'textOnly' } })), before5.itemLinkTag);
+  assert.equal(await htmlWhenReady(h(Drawer, { isOpen: true, title: 'Menu', onClose() {} }, 'x')), before5.drawerStart);
+});
+
+test('SettingsLayout navWidth="wide" gives the list a 22rem column', () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const out = html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false, navWidth: 'wide' }, 'c'));
+  assert.match(out, /md:grid-cols-\[22rem_minmax\(0,1fr\)\]/);
+  assert.doesNotMatch(out, /16rem/);
+});
+
+test('MenuItem aria-label names the row, or the link when it is a link, so a count can be read', () => {
+  const MenuItem = load('menuItem');
+  const tag = { label: '3', variant: 'textOnly' };
+  const row = html(h(MenuItem, { label: 'Inbox', tag, 'aria-label': 'Inbox, 3 unread' }));
+  assert.match(row, /^<div role="menuitem" tabindex="0" aria-label="Inbox, 3 unread"/);
+  const link = html(h(MenuItem, { label: 'Inbox', tag, href: '/inbox', 'aria-label': 'Inbox, 3 unread' }));
+  assert.match(link, /^<a aria-label="Inbox, 3 unread"/);
+  assert.equal((link.match(/aria-label/g) || []).length, 1);
+});
+
+test('the end Drawer pads the bottom sheet for the safe area, and only below md', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, { isOpen: true, title: 'Filters', side: 'end', onClose() {} }, 'x'));
+  // Exactly the two new classes, after rounded-t-container; nothing else moved
+  assert.match(out, /rounded-t-container pb-\[env\(safe-area-inset-bottom\)\] md:pb-0 /);
+  assert.equal(out.replace('pb-[env(safe-area-inset-bottom)] md:pb-0 ', ''), before5.drawerEnd);
+});
+
+test('resize: the width stays inside its limits, arrows step 16px, Home and End go to the limits', () => {
+  const { clampWidth, paneLimits, keyWidth, dragWidth } = require(path.join(dist, 'internal', 'resize.js'));
+  assert.equal(clampWidth(100, 320, 600), 320);
+  assert.equal(clampWidth(700, 320, 600), 600);
+  assert.equal(clampWidth(400, 320, 600), 400);
+  // 60% of the window by default, never under the minimum
+  assert.deepEqual(paneLimits(320, undefined, 1280), { min: 320, max: 768 });
+  assert.deepEqual(paneLimits(320, undefined, 400), { min: 320, max: 320 });
+  assert.deepEqual(paneLimits(300, 500, 1280), { min: 300, max: 500 });
+  // The handle is the pane's start edge: left widens it, right narrows it
+  assert.equal(keyWidth('ArrowLeft', 400, 320, 600), 416);
+  assert.equal(keyWidth('ArrowRight', 400, 320, 600), 384);
+  assert.equal(keyWidth('ArrowLeft', 592, 320, 600), 600);
+  assert.equal(keyWidth('ArrowRight', 330, 320, 600), 320);
+  assert.equal(keyWidth('Home', 400, 320, 600), 320);
+  assert.equal(keyWidth('End', 400, 320, 600), 600);
+  assert.equal(keyWidth('Enter', 400, 320, 600), null);
+  // Dragging left by 50px adds 50px
+  assert.equal(dragWidth(400, 900, 850, 320, 600), 450);
+  assert.equal(dragWidth(400, 900, 100, 320, 600), 600);
+  assert.equal(dragWidth(400, 900, 1200, 320, 600), 320);
+});
+
+test('TitleBar: back, then a level 1 heading set as h5 that wraps, then actions that never shrink', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Inbox', id: 'inbox-title', back: h('b', null, 'Back'), actions: h('button', null, 'New') }));
+  assert.match(out, /<h1 id="inbox-title" tabindex="-1" class="text-h5 text-fg-primary [^"]*min-w-0[^"]*">Inbox<\/h1>/);
+  assert.match(out, /<h1 [^>]*class="[^"]*break-words/);
+  const back = out.indexOf('<b>Back</b>');
+  const title = out.indexOf('>Inbox</h1>');
+  const action = out.indexOf('>New</button>');
+  assert.ok(back > 0 && back < title && title < action);
+  assert.match(out, /<div class="[^"]*shrink-0[^"]*"><button>New<\/button><\/div>/);
+  assert.match(html(h(TitleBar, { title: 'Members', level: 2 })), /<h2 /);
+  assert.doesNotMatch(html(h(TitleBar, { title: 'Inbox' })), /shrink-0/);
+});
+
+test('TitleBar phoneActions replace the actions below md', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Inbox', actions: h('button', null, 'All'), phoneActions: h('button', null, 'Some') }));
+  assert.match(out, /<div class="[^"]*hidden md:flex[^"]*"><button>All<\/button><\/div>/);
+  assert.match(out, /<div class="[^"]*md:hidden[^"]*"><button>Some<\/button><\/div>/);
+  // Without phoneActions the actions show at every width
+  assert.doesNotMatch(html(h(TitleBar, { title: 'Inbox', actions: h('button', null, 'All') })), /hidden/);
+});
+
+const paneProps = { title: 'Members', onClose() {} };
+
+test('SidePane is an aside named by its title, with a Close button named for it', async () => {
+  const SidePane = load('sidePane');
+  const out = await htmlWhenReady(h(SidePane, paneProps, h('p', null, 'Body')));
+  const aside = out.match(/<aside [^>]*>/)[0];
+  const id = aside.match(/aria-labelledby="([^"]+)"/)[1];
+  assert.match(out, new RegExp(`<h2 id="${id}" tabindex="-1"[^>]*>Members</h2>`));
+  assert.match(out, /<button [^>]*aria-label="Close Members"/);
+  assert.match(await htmlWhenReady(h(SidePane, { ...paneProps, closeLabel: 'Hide' }, 'x')), /<button [^>]*aria-label="Hide"/);
+  assert.match(out, /<p>Body<\/p>/);
+  // 24rem from lg by default; the whole content area below lg
+  assert.match(aside, /lg:w-\[24rem\]/);
+  assert.match(aside, /w-full/);
+  // Not resizable without onWidthChange
+  assert.doesNotMatch(out, /separator/);
+});
+
+test('SidePane actions sit before Close', async () => {
+  const SidePane = load('sidePane');
+  const out = await htmlWhenReady(h(SidePane, { ...paneProps, actions: h('button', null, 'Invite') }, 'x'));
+  assert.ok(out.indexOf('>Invite</button>') < out.indexOf('aria-label="Close Members"'));
+});
+
+test('SidePane with onWidthChange: a labelled vertical separator at its start edge, shown from lg', async () => {
+  const SidePane = load('sidePane');
+  const out = await htmlWhenReady(h(SidePane, { ...paneProps, width: 400, onWidthChange() {}, minWidth: 320, maxWidth: 640 }, 'x'));
+  const sep = out.match(/<div [^>]*role="separator"[^>]*>/)[0];
+  assert.match(sep, /aria-orientation="vertical"/);
+  assert.match(sep, /aria-valuenow="400"/);
+  assert.match(sep, /aria-valuemin="320"/);
+  assert.match(sep, /aria-valuemax="640"/);
+  assert.match(sep, /aria-label="Resize Members"/);
+  assert.match(sep, /tabindex="0"/);
+  assert.match(sep, /class="[^"]*hidden lg:block/);
+  // The width comes from the prop, clamped
+  assert.match(out, /--side-pane-width:400px/);
+  assert.match(await htmlWhenReady(h(SidePane, { ...paneProps, width: 900, onWidthChange() {}, maxWidth: 640 }, 'x')), /aria-valuenow="640"/);
+});
+
+test('SidePane is a client component and renders on the server without a console.error', async () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'sidePane.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^['"]use client['"];?$/);
+  const SidePane = load('sidePane');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(SidePane, { ...paneProps, onWidthChange() {}, actions: h('button', null, 'Invite') }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+const shellProps = { title: 'Inbox', navOpen: false, onNavOpenChange() {}, sidebar: h('nav', { 'aria-label': 'Main' }, 'n') };
+
+test('AppShell: a skip link first, then the sidebar in a 16rem column from md, then main', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, shellProps, h('p', null, 'Page')));
+  const skip = out.match(/<a href="#([^"]+)"[^>]*>Skip to content<\/a>/);
+  assert.ok(skip, 'skip link');
+  assert.ok(out.indexOf(skip[0]) < out.indexOf('<nav'), 'skip link comes first');
+  assert.match(out, new RegExp(`<main id="${skip[1]}" tabindex="-1"[^>]*><p>Page</p></main>`));
+  assert.match(out, /<div class="[^"]*hidden md:flex[^"]*w-\[16rem\][^"]*"><nav aria-label="Main">n<\/nav><\/div>/);
+  assert.match(await htmlWhenReady(h(AppShell, { ...shellProps, skipLabel: 'Skip' }, 'x')), />Skip<\/a>/);
+});
+
+test('AppShell below md: a top bar with the Menu IconButton and the title; the column hides on request', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, shellProps, 'x'));
+  const menu = out.match(/<button [^>]*aria-label="Menu"[^>]*>/)[0];
+  assert.match(menu, /aria-expanded="false"/);
+  assert.match(menu, /aria-controls="[^"]+"/);
+  assert.match(out, /<div class="[^"]*md:hidden[^"]*">.*aria-label="Menu".*Inbox<\/h2>/);
+  assert.match(await htmlWhenReady(h(AppShell, { ...shellProps, menuLabel: 'Places' }, 'x')), /aria-label="Places"/);
+  // sidebarHidden drops the column; the phone menu still has the sidebar
+  const hidden = await htmlWhenReady(h(AppShell, { ...shellProps, sidebarHidden: true }, 'x'));
+  assert.doesNotMatch(hidden, /w-\[16rem\]/);
+  assert.doesNotMatch(hidden, /<nav/);
+});
+
+test('AppShell with navOpen opens the sidebar in a start Drawer the Menu IconButton controls', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, { ...shellProps, navOpen: true }, 'x'));
+  const menu = out.match(/<button [^>]*aria-label="Menu"[^>]*>/)[0];
+  assert.match(menu, /aria-expanded="true"/);
+  const controls = menu.match(/aria-controls="([^"]+)"/)[1];
+  const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(dialog, new RegExp(`id="${controls}"`));
+  assert.match(dialog, /aria-label="Menu"/);
+  assert.equal((out.match(/<nav aria-label="Main">/g) || []).length, 2);
+});
+
+test('AppShell pane: beside main from lg, in place of main below lg', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, { ...shellProps, pane: h('aside', null, 'p') }, 'x'));
+  assert.match(out, /<main [^>]*class="[^"]*hidden lg:block[^"]*"/);
+  assert.match(out, /<aside>p<\/aside>/);
+  assert.doesNotMatch(await htmlWhenReady(h(AppShell, shellProps, 'x')), /hidden lg:block/);
+});
+
+test('AppShell is a client component and renders on the server without a console.error', async () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'appShell.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^['"]use client['"];?$/);
+  const AppShell = load('appShell');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(AppShell, { ...shellProps, navOpen: true, pane: h('aside', null, 'p') }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});

@@ -17,11 +17,13 @@ interface DrawerProps {
     initialFocus?: 'first' | 'body';
     /** The Close button's name */
     closeLabel?: string;
+    /** The panel's id, for an opener's `aria-controls` */
+    id?: string;
 }
 /**
  * A panel that slides in over a scrim. Focus moves in on open and back to the opener on close; Tab
  * stays inside. Escape and a scrim click close it while it is the top overlay, so a Modal opened from
  * inside it closes first.
  */
-export default function Drawer({ isOpen, onClose, title, 'aria-label': ariaLabel, side, size, actions, children, initialFocus, closeLabel, }: DrawerProps): React.JSX.Element | null;
+export default function Drawer({ isOpen, onClose, title, 'aria-label': ariaLabel, side, size, actions, children, initialFocus, closeLabel, id, }: DrawerProps): React.JSX.Element | null;
 export { Drawer };

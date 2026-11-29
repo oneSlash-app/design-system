@@ -10,6 +10,8 @@ interface HeadingProps {
   color?: 'default' | 'danger';
   id?: string;
   className?: string;
+  /** -1 lets a page move focus to the heading (a pane's title on open) without putting it in the tab order. */
+  tabIndex?: number;
 }
 
 const sizes = {
@@ -19,10 +21,10 @@ const sizes = {
   subtitle1: 'text-subtitle1',
 };
 
-export default function Heading({ children, level = 3, size = 'h6', color = 'default', id, className = '' }: HeadingProps) {
+export default function Heading({ children, level = 3, size = 'h6', color = 'default', id, className = '', tabIndex }: HeadingProps) {
   const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4';
   return (
-    <Tag id={id} className={`${sizes[size]} ${color === 'danger' ? 'text-error-text' : 'text-fg-primary'} ${className}`}>
+    <Tag id={id} tabIndex={tabIndex} className={`${sizes[size]} ${color === 'danger' ? 'text-error-text' : 'text-fg-primary'} ${className}`}>
       {children}
     </Tag>
   );

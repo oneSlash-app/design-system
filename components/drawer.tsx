@@ -24,6 +24,8 @@ interface DrawerProps {
   initialFocus?: 'first' | 'body';
   /** The Close button's name */
   closeLabel?: string;
+  /** The panel's id, for an opener's `aria-controls` */
+  id?: string;
 }
 
 // Class strings are written out whole so the app's Tailwind finds them
@@ -33,10 +35,10 @@ const widths = {
 };
 
 // A start Drawer is a full-height panel on the left at every width. An end Drawer is a bottom sheet
-// below md and a full-height panel on the right from md.
+// below md, padded above a phone's home indicator, and a full-height panel on the right from md.
 const placement = {
   start: 'top-0 bottom-0 left-0 max-w-[85vw]',
-  end: 'bottom-0 left-0 right-0 max-h-[90dvh] rounded-t-container md:top-0 md:left-auto md:max-h-none md:max-w-[85vw] md:rounded-none',
+  end: 'bottom-0 left-0 right-0 max-h-[90dvh] rounded-t-container pb-[env(safe-area-inset-bottom)] md:pb-0 md:top-0 md:left-auto md:max-h-none md:max-w-[85vw] md:rounded-none',
 };
 
 // Hidden off its side. Open it has no transform at all, so a Modal inside the panel is fixed to the
@@ -62,6 +64,7 @@ export default function Drawer({
   children,
   initialFocus = 'first',
   closeLabel = 'Close',
+  id,
 }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -96,7 +99,15 @@ export default function Drawer({
         if (claimEvent(e)) onCloseRef.current();
         return;
       }
-      if (e.key === 'Tab' && panel) trapTab(panel, e);
+      if (e.key !== 'Tab' || !panel) return;
+      // Focus can fall to the page body, when a Modal in the panel gives it back to a menu item
+      // that is gone. Tab from there would leave the panel: start again at its first control.
+      if (document.activeElement === document.body) {
+        e.preventDefault();
+        panel.querySelector<HTMLElement>(PICKABLE)?.focus();
+        return;
+      }
+      trapTab(panel, e);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -123,6 +134,7 @@ export default function Drawer({
       />
       <div
         ref={panelRef}
+        id={id}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}

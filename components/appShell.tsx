@@ -1,0 +1,117 @@
+'use client';
+import React, { useEffect, useId, useRef } from 'react';
+import { Menu } from 'lucide-react';
+import Drawer from './drawer';
+import IconButton from './iconButton';
+import TitleBar from './titleBar';
+import { focusRing } from './sharedStyles';
+
+interface AppShellProps {
+  /** The app's places, a `Navigation`. A column from md up; in a Drawer below md. */
+  sidebar: React.ReactNode;
+  /** The page, in `<main>` */
+  children: React.ReactNode;
+  /** A `SidePane`: beside main from lg up, in place of main below lg */
+  pane?: React.ReactNode;
+  /** Names the page in the top bar below md */
+  title: string;
+  /** Below md: whether the sidebar's Drawer is open */
+  navOpen: boolean;
+  /** Called with `true` from the Menu IconButton, `false` on Close, Escape, the scrim, a choice in the menu and on widening past md */
+  onNavOpenChange: (open: boolean) => void;
+  /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
+  menuLabel?: string;
+  /** Hides the sidebar column from md up, for a person who wants room. The phone menu still has it. */
+  sidebarHidden?: boolean;
+  /** The skip link's text. Default 'Skip to content'. */
+  skipLabel?: string;
+}
+
+// Tailwind's md breakpoint: the sidebar is a column from here up
+const WIDE = '(min-width: 768px)';
+
+/**
+ * An app's frame: a skip link, the sidebar beside main from md up, and below md a top bar whose
+ * Menu IconButton opens the same sidebar in a start Drawer.
+ */
+export default function AppShell({
+  sidebar,
+  children,
+  pane,
+  title,
+  navOpen,
+  onNavOpenChange,
+  menuLabel = 'Menu',
+  sidebarHidden = false,
+  skipLabel = 'Skip to content',
+}: AppShellProps) {
+  const mainId = useId();
+  const drawerId = useId();
+  const onNavOpenChangeRef = useRef(onNavOpenChange);
+  onNavOpenChangeRef.current = onNavOpenChange;
+
+  // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
+  useEffect(() => {
+    if (!navOpen) return;
+    const wide = window.matchMedia(WIDE);
+    const closeIfWide = () => {
+      if (wide.matches) onNavOpenChangeRef.current(false);
+    };
+    closeIfWide();
+    wide.addEventListener('change', closeIfWide);
+    return () => wide.removeEventListener('change', closeIfWide);
+  }, [navOpen]);
+
+  // A choice in the menu (a link or a menu item in the sidebar itself) closes it. A Button that opens
+  // its own menu (aria-haspopup) does not, and neither does an item in a Popover, which is not in the panel.
+  const closeOnChoice = (e: React.MouseEvent<HTMLDivElement>) => {
+    const choice = (e.target as Element).closest?.('a[href], [role="menuitem"]');
+    if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup')) onNavOpenChange(false);
+  };
+
+  return (
+    <div className="min-h-[100dvh] bg-background-default md:flex">
+      <a
+        href={`#${mainId}`}
+        className={`sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ${focusRing}`}
+      >
+        {skipLabel}
+      </a>
+      <div className="sticky top-0 z-10 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
+        <TitleBar
+          title={title}
+          level={2}
+          back={
+            <IconButton
+              color="iconOnly"
+              state="enabled"
+              size="medium"
+              icon={Menu}
+              ariaLabel={menuLabel}
+              aria-expanded={navOpen}
+              aria-controls={drawerId}
+              onClick={() => onNavOpenChange(true)}
+            />
+          }
+        />
+      </div>
+      {!sidebarHidden && (
+        <div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
+          {sidebar}
+        </div>
+      )}
+      <main id={mainId} tabIndex={-1} className={`min-w-0 flex-1 outline-none ${pane ? 'hidden lg:block' : ''}`}>
+        {children}
+      </main>
+      {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}
+      <Drawer id={drawerId} isOpen={navOpen} onClose={() => onNavOpenChange(false)} aria-label={menuLabel} side="start" size="small">
+        {/* The panel already has its own background and padding: a Navigation drops its column's edge, fill and padding here */}
+        <div onClick={closeOnChoice} className="[&>nav]:border-r-0 [&>nav]:bg-transparent [&>nav]:p-0">
+          {sidebar}
+        </div>
+      </Drawer>
+    </div>
+  );
+}
+
+export { AppShell };

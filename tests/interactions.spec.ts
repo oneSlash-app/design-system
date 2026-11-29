@@ -1105,3 +1105,209 @@ test.describe('Drawer and the overlay stack', () => {
     expect(s.width).toBeLessThanOrEqual(375 * 0.85);
   });
 });
+
+test.describe('AppShell and the phone sidebar', () => {
+  const goto = async (page: Page, width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/iframe.html?id=components-appshell--probe&viewMode=story');
+    await page.getByRole('main').waitFor({ state: 'attached' });
+  };
+
+  test('widening past md with the phone sidebar open closes it and never leaves the page locked', async ({ page }) => {
+    await goto(page, 375, 812);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    // Record every value body overflow takes from here on
+    await page.evaluate(() => {
+      document.body.style.overflow = 'auto';
+      const seen: string[] = [];
+      (window as any).overflows = seen;
+      new MutationObserver(() => {
+        const now = document.body.style.overflow;
+        if (seen[seen.length - 1] !== now) seen.push(now);
+      }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    });
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    expect(await drawer.getAttribute('id')).toBe(await menu.getAttribute('aria-controls'));
+    await expect(drawer.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(drawer).toBeHidden();
+    // Hidden from md up, so found by its label, not its role
+    await expect(page.locator('button[aria-label="Menu"]')).toHaveAttribute('aria-expanded', 'false');
+    expect(await page.evaluate(() => (window as any).overflows)).toEqual(['hidden', 'auto']);
+    // The same sidebar now sits in its column, and the top bar is gone
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await expect(menu).toBeHidden();
+  });
+
+  test('a choice in the phone sidebar closes it and focus goes back to Menu', async ({ page }) => {
+    await goto(page, 375, 812);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    // The count is part of the item's name
+    await drawer.getByRole('menuitem', { name: 'Mentions, 3 unread' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Mentions', level: 2 })).toBeVisible();
+    await expect(menu).toBeFocused();
+  });
+
+  test('the skip link comes first and moves focus to main', async ({ page }) => {
+    await goto(page, 1024, 768);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  test('after a Modal in the phone sidebar gives focus back to a menu item that is gone, Tab stays in the Drawer', async ({ page }) => {
+    await goto(page, 375, 812);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await drawer.getByRole('button', { name: 'Dana Lee, account menu' }).click();
+    await expect(page.getByRole('menu', { name: 'Account' }).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Log Out' });
+    await expect(dialog).toBeVisible();
+    // Modal gives focus back to what had it on open: the Log Out item, or the account Button when the
+    // menu's own return got there first. Either way make that target gone, as when a row unmounts.
+    await page.evaluate(() => {
+      const account = document.querySelector<HTMLElement>('[role="dialog"][aria-label="Menu"] [aria-label="Dana Lee, account menu"]')!;
+      account.style.display = 'none';
+    });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    // Nothing has focus now
+    await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Menu"]'))).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Menu"]'))).toBe(true);
+  });
+});
+
+test.describe('SidePane', () => {
+  const open = async (page: Page, width = 1280, height = 800) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/iframe.html?id=components-appshell--probe&viewMode=story');
+    const opener = page.getByRole('button', { name: 'Members', exact: true });
+    await opener.click();
+    const pane = page.getByRole('complementary', { name: 'Members' });
+    await expect(pane).toBeVisible();
+    return { opener, pane, title: pane.getByRole('heading', { name: 'Members', level: 2 }) };
+  };
+
+  test('opening moves focus to the title; Close gives it back to the opener', async ({ page }) => {
+    const { opener, pane, title } = await open(page);
+    await expect(title).toBeFocused();
+    await expect(opener).toHaveAttribute('aria-expanded', 'true');
+    await pane.getByRole('button', { name: 'Close Members' }).click();
+    await expect(pane).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('Escape closes it while focus is inside; outside the pane Escape leaves it open', async ({ page }) => {
+    const { opener, pane } = await open(page);
+    await page.getByRole('button', { name: 'New Message' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeVisible();
+    await pane.getByRole('button', { name: 'Remove Ben Carter' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('pressing the opener again brings the open pane forward, not a second one', async ({ page }) => {
+    const { opener, title } = await open(page);
+    await opener.click();
+    await expect(page.getByRole('complementary')).toHaveCount(1);
+    await expect(title).toBeFocused();
+  });
+
+  test('Escape in a Modal or a menu over the pane closes only that', async ({ page }) => {
+    const { opener, pane } = await open(page);
+    const remove = pane.getByRole('button', { name: 'Remove Ben Carter' });
+    await remove.click();
+    const dialog = page.getByRole('dialog', { name: 'Remove Member' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(pane).toBeVisible();
+    const more = pane.getByRole('button', { name: 'More' });
+    await more.click();
+    await expect(page.getByRole('menu', { name: 'Members actions' }).getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(pane).toBeVisible();
+    await expect(more).toBeFocused();
+    // Nothing above it now: the next Escape closes the pane
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('the separator moves 16px per arrow key, Home and End go to the limits, and the width stays inside them', async ({ page }) => {
+    const { pane } = await open(page);
+    const handle = page.getByRole('separator', { name: 'Resize Members' });
+    await expect(handle).toHaveAttribute('aria-orientation', 'vertical');
+    await expect(handle).toHaveAttribute('aria-valuenow', '384');
+    await expect(handle).toHaveAttribute('aria-valuemin', '320');
+    // 60% of the 1280px window
+    await expect(handle).toHaveAttribute('aria-valuemax', '768');
+    const width = async () => (await pane.boundingBox())!.width;
+    expect(await width()).toBe(384);
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(handle).toHaveAttribute('aria-valuenow', '400');
+    expect(await width()).toBe(400);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(handle).toHaveAttribute('aria-valuenow', '368');
+    await page.keyboard.press('Home');
+    await expect(handle).toHaveAttribute('aria-valuenow', '320');
+    await page.keyboard.press('ArrowRight');
+    await expect(handle).toHaveAttribute('aria-valuenow', '320');
+    expect(await width()).toBe(320);
+    await page.keyboard.press('End');
+    await expect(handle).toHaveAttribute('aria-valuenow', '768');
+    await page.keyboard.press('ArrowLeft');
+    await expect(handle).toHaveAttribute('aria-valuenow', '768');
+    expect(await width()).toBe(768);
+  });
+
+  test('dragging the edge resizes the pane, inside its limits', async ({ page }) => {
+    const { pane } = await open(page);
+    const handle = page.getByRole('separator', { name: 'Resize Members' });
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 100, y, { steps: 5 });
+    await expect(handle).toHaveAttribute('aria-valuenow', '484');
+    await page.mouse.move(x - 1000, y, { steps: 5 });
+    await expect(handle).toHaveAttribute('aria-valuenow', '768');
+    await page.mouse.move(x + 1000, y, { steps: 5 });
+    await expect(handle).toHaveAttribute('aria-valuenow', '320');
+    await page.mouse.up();
+    expect((await pane.boundingBox())!.width).toBe(320);
+  });
+
+  test('below lg the pane takes the place of main, without a handle, and Close gives focus back to the opener', async ({ page }) => {
+    const { opener, pane, title } = await open(page, 768, 1024);
+    await expect(title).toBeFocused();
+    await expect(page.getByRole('main')).toBeHidden();
+    await expect(page.getByRole('separator', { name: 'Resize Members' })).toBeHidden();
+    await pane.getByRole('button', { name: 'Close Members' }).click();
+    await expect(page.getByRole('main')).toBeVisible();
+    await expect(opener).toBeFocused();
+  });
+});
