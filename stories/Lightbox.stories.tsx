@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { renderToString } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
 import type { Meta, StoryObj } from "@storybook/react";
 import Lightbox, { LightboxThumbnail, type LightboxImage } from "../components/lightbox";
 
@@ -62,4 +64,47 @@ export const Broken: Story = {
       open
     />
   ),
+};
+
+const brokenFirst: LightboxImage[] = [{ src: "data:image/png;base64,bm90IGFuIGltYWdl", alt: "The launch checklist pinned to a board" }, images[0], images[1]];
+
+// Closed, with a first thumbnail that fails: its tile is the size of the others and still opens the viewer.
+export const BrokenThumbnail: Story = {
+  tags: ["shell"],
+  render: () => <GalleryDemo images={brokenFirst} />,
+};
+
+// Test-only: the thumbnail's server markup is put on the page, its image fails (or, with a good image, loads), and
+// only then does React hydrate it.
+function HydrateProbe({ image = brokenFirst[0], after = "error" }: { image?: LightboxImage; after?: "error" | "load" }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const thumb = <LightboxThumbnail image={image} onOpen={() => {}} />;
+    el.innerHTML = renderToString(thumb);
+    const img = el.querySelector("img");
+    let root: ReturnType<typeof hydrateRoot> | null = null;
+    const hydrate = () => {
+      root = hydrateRoot(el, thumb);
+    };
+    img?.addEventListener(after, hydrate, { once: true });
+    return () => {
+      img?.removeEventListener(after, hydrate);
+      const r = root;
+      if (r) setTimeout(() => r.unmount());
+    };
+  }, []);
+  return <div ref={ref} style={{ width: 160 }} />;
+}
+
+export const ThumbnailHydrateProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <HydrateProbe />,
+};
+
+// Test-only: a good thumbnail that has loaded before React hydrates it.
+export const ThumbnailHydrateGoodProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <HydrateProbe image={images[0]} after="load" />,
 };

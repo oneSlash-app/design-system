@@ -206,17 +206,63 @@ export default function Lightbox({
   );
 }
 
-/** A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. */
+/**
+ * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. When its image
+ * fails, a tile with 'Image not loaded' takes its place in the same box, and it still opens the viewer.
+ */
 export function LightboxThumbnail({ image, onOpen }: { image: LightboxImage; onOpen: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  // The src that failed, so a new src starts over and a late result for an old one changes nothing
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const broken = failedSrc === image.src;
+
+  useIsomorphicLayoutEffect(() => {
+    if (broken) return;
+    const img = ref.current?.querySelector('img');
+    if (!img) return;
+    const src = image.src;
+    let live = true;
+    const fail = () => {
+      if (live) setFailedSrc(src);
+    };
+    let probe: HTMLImageElement | null = null;
+    img.addEventListener('error', fail);
+    // An image that failed before this listener existed (server-rendered HTML) is complete with no pixels. decode()
+    // rejects for it; a loaded image resolves, and one still loading is not complete and waits for the error event.
+    if (img.complete) {
+      img.decode().catch(() => {
+        if (!live || img.naturalWidth !== 0) return;
+        // A good image with no natural size (an SVG with only a viewBox) loads again; a broken one fails again.
+        // The probe is never put in the page.
+        probe = document.createElement('img');
+        probe.onerror = fail;
+        probe.src = src;
+      });
+    }
+    return () => {
+      live = false;
+      img.removeEventListener('error', fail);
+      if (probe) probe.onerror = null;
+    };
+  }, [image.src, broken]);
+
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={`Open image: ${image.alt}`}
       onClick={onOpen}
       className={`block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ${focusRing}`}
     >
       <Figure crop={4 / 3}>
-        <Image src={image.src} alt="" />
+        {broken ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-small bg-background-panel p-small text-center">
+            <Icon icon={ImageOff} size="small" color="disabled" />
+            <span className="text-caption text-fg-secondary">Image not loaded</span>
+          </div>
+        ) : (
+          <Image src={image.src} alt="" />
+        )}
       </Figure>
     </button>
   );

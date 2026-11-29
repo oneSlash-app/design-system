@@ -23,7 +23,10 @@ interface LightboxProps {
  * backdrop and Close close it, and the Modal gives focus back to what opened it. Images only: no video.
  */
 export default function Lightbox({ images, index, onIndexChange, isOpen, onClose, 'aria-label': ariaLabel, }: LightboxProps): React.JSX.Element | null;
-/** A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. */
+/**
+ * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. When its image
+ * fails, a tile with 'Image not loaded' takes its place in the same box, and it still opens the viewer.
+ */
 export declare function LightboxThumbnail({ image, onOpen }: {
     image: LightboxImage;
     onOpen: () => void;

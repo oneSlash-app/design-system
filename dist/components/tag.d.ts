@@ -23,6 +23,11 @@ interface TagProps {
      * `state="selected"` still gives the selected look then, but it is only a look. No effect without `onClick`.
      */
     toggle?: boolean;
+    /**
+     * Set by a row with the selected fill (`bg-primary-dark`), such as a selected `MenuItem`. A `dot` or `textOnly`
+     * tag then uses `primary-contrast` for its text, dot and border. A `contained` tag keeps its own fill.
+     */
+    onSelectedRow?: boolean;
 }
-export default function Tag({ variant, size, state, color, label, secondLabel, iconName, icon, onClick, disabled, 'aria-label': ariaLabel, toggle, }: TagProps): React.JSX.Element;
+export default function Tag({ variant, size, state, color, label, secondLabel, iconName, icon, onClick, disabled, 'aria-label': ariaLabel, toggle, onSelectedRow, }: TagProps): React.JSX.Element;
 export {};

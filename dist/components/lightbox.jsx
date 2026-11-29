@@ -149,12 +149,57 @@ export default function Lightbox(_a) {
       </div>
     </Modal>);
 }
-/** A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. */
+/**
+ * A thumbnail that opens the Lightbox: a button named 'Open image: <alt>' around a cropped Figure. When its image
+ * fails, a tile with 'Image not loaded' takes its place in the same box, and it still opens the viewer.
+ */
 export function LightboxThumbnail(_a) {
     var image = _a.image, onOpen = _a.onOpen;
-    return (<button type="button" aria-label={"Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ".concat(focusRing)}>
+    var ref = useRef(null);
+    // The src that failed, so a new src starts over and a late result for an old one changes nothing
+    var _b = useState(null), failedSrc = _b[0], setFailedSrc = _b[1];
+    var broken = failedSrc === image.src;
+    useIsomorphicLayoutEffect(function () {
+        var _a;
+        if (broken)
+            return;
+        var img = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('img');
+        if (!img)
+            return;
+        var src = image.src;
+        var live = true;
+        var fail = function () {
+            if (live)
+                setFailedSrc(src);
+        };
+        var probe = null;
+        img.addEventListener('error', fail);
+        // An image that failed before this listener existed (server-rendered HTML) is complete with no pixels. decode()
+        // rejects for it; a loaded image resolves, and one still loading is not complete and waits for the error event.
+        if (img.complete) {
+            img.decode().catch(function () {
+                if (!live || img.naturalWidth !== 0)
+                    return;
+                // A good image with no natural size (an SVG with only a viewBox) loads again; a broken one fails again.
+                // The probe is never put in the page.
+                probe = document.createElement('img');
+                probe.onerror = fail;
+                probe.src = src;
+            });
+        }
+        return function () {
+            live = false;
+            img.removeEventListener('error', fail);
+            if (probe)
+                probe.onerror = null;
+        };
+    }, [image.src, broken]);
+    return (<button ref={ref} type="button" aria-label={"Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ".concat(focusRing)}>
       <Figure crop={4 / 3}>
-        <Image src={image.src} alt=""/>
+        {broken ? (<div className="absolute inset-0 flex flex-col items-center justify-center gap-small bg-background-panel p-small text-center">
+            <Icon icon={ImageOff} size="small" color="disabled"/>
+            <span className="text-caption text-fg-secondary">Image not loaded</span>
+          </div>) : (<Image src={image.src} alt=""/>)}
       </Figure>
     </button>);
 }

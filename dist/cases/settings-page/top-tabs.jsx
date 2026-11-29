@@ -21,6 +21,7 @@ import Switch from '../../components/switch';
 import Button from '../../components/button';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
+import TabPanel from '../../components/tabPanel';
 import SettingsSection, { SettingsColumns } from '../../components/settingsSection';
 import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
@@ -116,15 +117,17 @@ export default function SettingsPageTopTabs() {
         <List items={invoices} size="body2"/>
       </SettingsSection>
     </SettingsColumns>);
+    var panels = { profile: profile, notifications: notifications, billing: billing };
     return (<Center width="page">
       <Stack gap="xlarge">
-        <Heading level={1} size="h5">Settings</Heading>
-        <TabsContainer>
-          {areas.map(function (a) { return (<Tab key={a.id} label={a.label} href={"/settings/".concat(a.id)} router={router} isSelected={area === a.id} onClickTab={function () { return setArea(a.id); }}/>); })}
+        <Heading level={1} size="h5" id="settings-page-tabs-title">Settings</Heading>
+        <TabsContainer aria-labelledby="settings-page-tabs-title">
+          {areas.map(function (a) { return (<Tab key={a.id} id={"settings-page-tabs-tab-".concat(a.id)} controls={"settings-page-tabs-panel-".concat(a.id)} label={a.label} href={"/settings/".concat(a.id)} router={router} isSelected={area === a.id} onClickTab={function () { return setArea(a.id); }}/>); })}
         </TabsContainer>
-        {area === 'profile' && profile}
-        {area === 'notifications' && notifications}
-        {area === 'billing' && billing}
+        {/* Every area is in the page. Only the open one shows. */}
+        {areas.map(function (a) { return (<TabPanel key={a.id} id={"settings-page-tabs-panel-".concat(a.id)} labelledBy={"settings-page-tabs-tab-".concat(a.id)} selected={area === a.id}>
+            {panels[a.id]}
+          </TabPanel>); })}
       </Stack>
     </Center>);
 }

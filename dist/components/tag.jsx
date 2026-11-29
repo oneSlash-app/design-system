@@ -48,7 +48,7 @@ var colorConfig = {
     },
 };
 export default function Tag(_a) {
-    var variant = _a.variant, size = _a.size, _b = _a.state, state = _b === void 0 ? 'enabled' : _b, color = _a.color, label = _a.label, secondLabel = _a.secondLabel, iconName = _a.iconName, icon = _a.icon, onClick = _a.onClick, _c = _a.disabled, disabled = _c === void 0 ? false : _c, ariaLabel = _a["aria-label"], _d = _a.toggle, toggle = _d === void 0 ? true : _d;
+    var variant = _a.variant, size = _a.size, _b = _a.state, state = _b === void 0 ? 'enabled' : _b, color = _a.color, label = _a.label, secondLabel = _a.secondLabel, iconName = _a.iconName, icon = _a.icon, onClick = _a.onClick, _c = _a.disabled, disabled = _c === void 0 ? false : _c, ariaLabel = _a["aria-label"], _d = _a.toggle, toggle = _d === void 0 ? true : _d, _e = _a.onSelectedRow, onSelectedRow = _e === void 0 ? false : _e;
     // Size and padding
     var sizeClasses = {
         medium: 'text-body2 px-2 py-1',
@@ -73,9 +73,14 @@ export default function Tag(_a) {
     else if (variant === 'contained') {
         bgClasses = 'bg-background-accent300';
     }
+    // On a selected row's fill only primary-contrast is readable; a contained tag keeps its own fill
+    var onRowFill = onSelectedRow && variant !== 'contained';
     // Font color
     var fontClasses = '';
-    if (variant === 'dot') {
+    if (onRowFill) {
+        fontClasses = 'text-primary-contrast';
+    }
+    else if (variant === 'dot') {
         fontClasses = 'text-fg-primary';
     }
     else if (colorStyles) {
@@ -99,20 +104,20 @@ export default function Tag(_a) {
     }
     else if (colorStyles) {
         if (variant === 'textOnly' && colorStyles.hasBorderTextOnly) {
-            borderClasses = "border ".concat(colorStyles.border);
+            borderClasses = onRowFill ? 'border border-primary-contrast' : "border ".concat(colorStyles.border);
         }
         else if (variant === 'contained') {
             borderClasses = "border ".concat(colorStyles.border);
         }
     }
     else if (isSelected && variant === 'textOnly') {
-        borderClasses = 'border border-accent-main';
+        borderClasses = onRowFill ? 'border border-primary-contrast' : 'border border-accent-main';
     }
     else if (variant === 'contained') {
         borderClasses = 'border border-misc-divider';
     }
     // Dot color
-    var dotColor = (colorStyles === null || colorStyles === void 0 ? void 0 : colorStyles.dot) || colorConfig.default.dot;
+    var dotColor = onRowFill ? 'bg-primary-contrast' : (colorStyles === null || colorStyles === void 0 ? void 0 : colorStyles.dot) || colorConfig.default.dot;
     var isDisabled = !!onClick && disabled;
     // Hover (only when not selected, not disabled, no color, and onClick is provided)
     var hoverClasses = !isSelected && !isDisabled && !color && variant === 'contained' && onClick

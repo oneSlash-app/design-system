@@ -214,7 +214,7 @@ export default function AppShellSidebar() {
 
 Use when: There are four places or fewer, all fixed, each with a short name that fits on a phone.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `MenuItem`, `Modal`, `PageShell`, `Paragraph`, `Popover`, `Stack`, `Tab`, `TabsContainer`, `TitleBar`, `UserImage`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `MenuItem`, `Modal`, `PageShell`, `Paragraph`, `Popover`, `Stack`, `Tab`, `TabPanel`, `TabsContainer`, `TitleBar`, `UserImage`
 
 ```tsx
 'use client';
@@ -222,6 +222,7 @@ import { useEffect, useRef, useState } from 'react';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import TabsContainer from 'oneslash-design-system/components/tabsContainer';
 import Tab from 'oneslash-design-system/components/tab';
+import TabPanel from 'oneslash-design-system/components/tabPanel';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -324,13 +325,20 @@ export default function AppShellTopTabs() {
             }}
           />
         </Cluster>
-        <TabsContainer fill>
+        <TabsContainer fill aria-label="Main">
           {places.map((p) => (
-            <Tab key={p.id} label={p.label} href={`/${p.id}`} router={router} isSelected={p.id === place.id} onClickTab={() => setPlaceId(p.id)} />
+            <Tab key={p.id} id={`app-shell-tab-${p.id}`} controls={`app-shell-panel-${p.id}`} label={p.label} href={`/${p.id}`} router={router} isSelected={p.id === place.id} onClickTab={() => setPlaceId(p.id)} />
           ))}
         </TabsContainer>
-        <TitleBar title={place.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />} />
-        <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
+        {/* Every place is in the page. Only the open one shows. */}
+        {places.map((p) => (
+          <TabPanel key={p.id} id={`app-shell-panel-${p.id}`} labelledBy={`app-shell-tab-${p.id}`} selected={p.id === place.id}>
+            <Stack gap="large">
+              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />} />
+              <Paragraph tone="secondary" measure="none">{p.text}</Paragraph>
+            </Stack>
+          </TabPanel>
+        ))}
       </Stack>
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>

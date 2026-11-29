@@ -148,6 +148,7 @@ export default function MenuItem({
             iconName={tag.iconName as any}
             // 'default' has a fill that stays visible on the menu background
             color={tag.color ?? 'default'}
+            onSelectedRow={!!isSelected}
           />
         )}
         <IconSlot

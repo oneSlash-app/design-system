@@ -28,7 +28,7 @@ A person opens the settings of the product and looks for one area, such as Profi
 
 Use when: Four areas or fewer, with short names that fit on a phone.
 
-Uses: `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `List`, `Paragraph`, `SettingsColumns`, `SettingsSection`, `Stack`, `Switch`, `Tab`, `TabsContainer`, `TextField`, `formatMoney`
+Uses: `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `List`, `Paragraph`, `SettingsColumns`, `SettingsSection`, `Stack`, `Switch`, `Tab`, `TabPanel`, `TabsContainer`, `TextField`, `formatMoney`
 
 ```tsx
 'use client';
@@ -43,6 +43,7 @@ import Switch from 'oneslash-design-system/components/switch';
 import Button from 'oneslash-design-system/components/button';
 import TabsContainer from 'oneslash-design-system/components/tabsContainer';
 import Tab from 'oneslash-design-system/components/tab';
+import TabPanel from 'oneslash-design-system/components/tabPanel';
 import SettingsSection, { SettingsColumns } from 'oneslash-design-system/components/settingsSection';
 import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -146,18 +147,23 @@ export default function SettingsPageTopTabs() {
     </SettingsColumns>
   );
 
+  const panels = { profile, notifications, billing };
+
   return (
     <Center width="page">
       <Stack gap="xlarge">
-        <Heading level={1} size="h5">Settings</Heading>
-        <TabsContainer>
+        <Heading level={1} size="h5" id="settings-page-tabs-title">Settings</Heading>
+        <TabsContainer aria-labelledby="settings-page-tabs-title">
           {areas.map((a) => (
-            <Tab key={a.id} label={a.label} href={`/settings/${a.id}`} router={router} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />
+            <Tab key={a.id} id={`settings-page-tabs-tab-${a.id}`} controls={`settings-page-tabs-panel-${a.id}`} label={a.label} href={`/settings/${a.id}`} router={router} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />
           ))}
         </TabsContainer>
-        {area === 'profile' && profile}
-        {area === 'notifications' && notifications}
-        {area === 'billing' && billing}
+        {/* Every area is in the page. Only the open one shows. */}
+        {areas.map((a) => (
+          <TabPanel key={a.id} id={`settings-page-tabs-panel-${a.id}`} labelledBy={`settings-page-tabs-tab-${a.id}`} selected={area === a.id}>
+            {panels[a.id]}
+          </TabPanel>
+        ))}
       </Stack>
     </Center>
   );

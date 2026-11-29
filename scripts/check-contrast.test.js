@@ -112,3 +112,12 @@ test('part pairs are checked but never change the derived sets', () => {
   assert.equal(withIncreased(tokens).forest.darkIncreased.text.secondary, '#B1BE98');
   assert.equal(withIncreased(tokens).forest.lightIncreased.secondary.main, '#525D3F');
 });
+
+test('the selected row pair is gated and passes in every theme and mode', () => {
+  const rows = checkContrast(tokens).report.filter((r) => r.pair === 'primary.contrast on primary.dark');
+  assert.ok(rows.length > 0);
+  for (const r of rows) {
+    assert.equal(r.gated, true);
+    assert.ok(r.ratio >= r.min, `${r.theme} ${r.mode}: ${r.ratio}`);
+  }
+});

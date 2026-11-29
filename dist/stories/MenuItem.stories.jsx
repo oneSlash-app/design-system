@@ -96,3 +96,11 @@ export var Danger = {
         isSelected: false,
     },
 };
+export var SelectedWithTags = {
+    render: function () { return (<div style={{ width: 280 }} className="flex flex-col gap-1">
+      <MenuItem label="Inbox" iconName="Inbox" isSelected tag={{ label: "3", variant: "textOnly" }}/>
+      <MenuItem label="Online" iconName="Users" isSelected tag={{ label: "Live", variant: "dot", color: "success" }}/>
+      <MenuItem label="Drafts" iconName="File" tag={{ label: "3", variant: "textOnly" }}/>
+      <MenuItem label="Offline" iconName="Users" tag={{ label: "Away", variant: "dot", color: "warning" }}/>
+    </div>); },
+};

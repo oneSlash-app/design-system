@@ -1296,6 +1296,33 @@ test('Button and SourceCard forward a ref (forwardRef components) and render as 
   }
 });
 
+test('Button fullWidth adds w-full to the button, the link, the external link and the disabled and loading link', () => {
+  const b = { size: 'medium', type: 'primary', state: 'enabled', label: 'Save' };
+  const rootClasses = (props) => {
+    const m = html(h(Button, { ...b, ...props })).match(/^<(?:button|a)[^>]*?class="([^"]*)"/);
+    return m[1].split(/\s+/).filter(Boolean);
+  };
+  const cases = [
+    [{}, before9.button.replace(' id="b" data-x="1" aria-label="Save draft"', '')],
+    [{ href: '/new' }, before9.buttonLink],
+    [{ href: 'https://example.com', openInNewTab: true }, before9.buttonExternal],
+    [{ href: '/new', state: 'disabled' }, before9.buttonLinkDisabled],
+    [{ href: '/new', loading: true }, null],
+    [{ loading: true }, before9.buttonLoading],
+  ];
+  for (const [props, captured] of cases) {
+    const on = rootClasses({ ...props, fullWidth: true, className: 'mt-2' });
+    assert.ok(on.includes('w-full'), `w-full on ${JSON.stringify(props)}`);
+    assert.ok(on.includes('mt-2'), `mt-2 kept on ${JSON.stringify(props)}`);
+    const off = html(h(Button, { ...b, ...props, fullWidth: false }));
+    assert.ok(!rootClasses({ ...props, fullWidth: false }).includes('w-full'));
+    assert.equal(off, html(h(Button, { ...b, ...props })), 'fullWidth false is the default output');
+    if (captured) {
+      assert.equal(html(h(Button, { ...b, ...props })), captured);
+    }
+  }
+});
+
 test('A loading Button and IconButton stay focusable, keep their name and hide the spinner status', () => {
   const b = html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', loading: true }));
   const button = b.match(/<button [^>]*>/)[0];
@@ -2386,6 +2413,81 @@ test('SiteHeader nav: a second row inside the bar; with no links and no actions 
   assert.match(await htmlWhenReady(h(SiteHeader, { brand, links: [], actions: h('button', null, 'Log In') })), /aria-label="Menu"/);
 });
 
+// SiteHeader as 2.21.0 rendered it: the Links story's props, and a docs bar with `nav` tabs and a `phoneAction` only
+const storyLogo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='28' viewBox='0 0 96 28'%3E%3Crect width='28' height='28' rx='7' fill='%23336' /%3E%3Ctext x='36' y='21' font-family='sans-serif' font-size='18' font-weight='700' fill='%23336'%3EAcme%3C/text%3E%3C/svg%3E";
+const storyBrand = { href: '/', name: 'Acme', src: storyLogo, width: 96, height: 28 };
+const storyLinks = [
+  { label: 'Features', href: '#features', current: true },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Documentation', href: '#documentation' },
+  { label: 'Changelog', href: '#changelog' },
+  { label: 'Company', href: '#company' },
+];
+const storyActions = () => h(Button, { size: 'medium', type: 'tertiary', state: 'enabled', label: 'Log In', href: '#log-in' });
+const storyPhoneAction = () => h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Sign Up', href: '#sign-up' });
+const storyTabs = () => {
+  const TabsContainer = load('tabsContainer');
+  const Tab = load('tab');
+  return h(TabsContainer, { fill: true }, h(Tab, { label: 'Guides', href: '/guides', isSelected: true, onClickTab() {} }), h(Tab, { label: 'API', href: '/api', isSelected: false, onClickTab() {} }));
+};
+const siteHeader221 = {
+  links: "<header class=\"sticky top-0 z-10 border-b border-misc-divider bg-background-default\"><a href=\"#main\" class=\"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Skip to content</a><div class=\"mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge\"><div class=\"shrink-0 md:hidden\"><button aria-expanded=\"false\" aria-controls=\":R0:\" type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Menu\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-6\" aria-hidden=\"true\"><path d=\"M4 5h16\"></path><path d=\"M4 12h16\"></path><path d=\"M4 19h16\"></path></svg></button></div><a href=\"/\" class=\"flex shrink-0 items-center rounded-control text-subtitle1 text-fg-primary no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\"><img src=\"data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;96&#x27; height=&#x27;28&#x27; viewBox=&#x27;0 0 96 28&#x27;%3E%3Crect width=&#x27;28&#x27; height=&#x27;28&#x27; rx=&#x27;7&#x27; fill=&#x27;%23336&#x27; /%3E%3Ctext x=&#x27;36&#x27; y=&#x27;21&#x27; font-family=&#x27;sans-serif&#x27; font-size=&#x27;18&#x27; font-weight=&#x27;700&#x27; fill=&#x27;%23336&#x27;%3EAcme%3C/text%3E%3C/svg%3E\" alt=\"Acme\" width=\"96\" height=\"28\"/></a><nav aria-label=\"Main\" class=\"hidden min-w-0 flex-1 md:block\"><ul class=\"m-0 flex list-none p-0 flex-wrap items-center gap-x-1 gap-y-0.5\"><li><a href=\"#features\" aria-current=\"page\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 bg-background-accent100 text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Features</a></li><li><a href=\"#pricing\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 text-fg-secondary hover:text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Pricing</a></li><li><a href=\"#documentation\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 text-fg-secondary hover:text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Documentation</a></li><li><a href=\"#changelog\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 text-fg-secondary hover:text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Changelog</a></li><li><a href=\"#company\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 text-fg-secondary hover:text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Company</a></li></ul></nav><div class=\"ml-auto flex shrink-0 items-center gap-2\"><div class=\"hidden items-center gap-2 md:flex\"><a class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-background-accent100 text-fg-primary cursor-pointer hover:bg-background-accent200\n    \n    \n    \n  \" href=\"#log-in\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Log In</span></div></div></a></div><a class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" href=\"#sign-up\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Sign Up</span></div></div></a></div></div></header>",
+  sections: "<header class=\"sticky top-0 z-10 border-b border-misc-divider bg-background-default\"><a href=\"#main\" class=\"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Skip to content</a><div class=\"mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge\"><a href=\"/\" class=\"flex shrink-0 items-center rounded-control text-subtitle1 text-fg-primary no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\"><img src=\"data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;96&#x27; height=&#x27;28&#x27; viewBox=&#x27;0 0 96 28&#x27;%3E%3Crect width=&#x27;28&#x27; height=&#x27;28&#x27; rx=&#x27;7&#x27; fill=&#x27;%23336&#x27; /%3E%3Ctext x=&#x27;36&#x27; y=&#x27;21&#x27; font-family=&#x27;sans-serif&#x27; font-size=&#x27;18&#x27; font-weight=&#x27;700&#x27; fill=&#x27;%23336&#x27;%3EAcme%3C/text%3E%3C/svg%3E\" alt=\"Acme\" width=\"96\" height=\"28\"/></a><div class=\"ml-auto flex shrink-0 items-center gap-2\"><a class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" href=\"#sign-up\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Sign Up</span></div></div></a></div></div><div class=\"mx-auto w-full max-w-page-wide px-4 pb-2 md:px-xxlarge\"><div role=\"tablist\" class=\"\n          relative flex gap-0.5 p-1 rounded-container overflow-x-auto w-full\n          bg-background-accent100\n        \" style=\"scrollbar-width:none;-ms-overflow-style:none\"><div data-tab-selected=\"true\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer flex-1 justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-primary-contrast\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">Guides</span></div></div><div data-tab-selected=\"false\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer flex-1 justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-fg-primary hover:bg-background-accent200\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">API</span></div></div></div></div></header>",
+};
+test('SiteHeader renders as on 2.21.0 without sectionLinks', async () => {
+  assert.equal(await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: storyLinks, actions: storyActions(), phoneAction: storyPhoneAction() })), siteHeader221.links);
+  assert.equal(await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: [], nav: storyTabs(), phoneAction: storyPhoneAction() })), siteHeader221.sections);
+});
+
+const componentsSection = {
+  title: 'Components',
+  links: [
+    { label: 'Button', href: '/components/button' },
+    { label: 'Tag', href: '/components/tag', current: true },
+    { label: 'Tooltip', href: '/components/tooltip' },
+  ],
+};
+test('SiteHeader with links and sectionLinks renders the bar byte-identical to 2.21.0', async () => {
+  assert.equal(
+    await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: storyLinks, actions: storyActions(), phoneAction: storyPhoneAction(), sectionLinks: componentsSection })),
+    siteHeader221.links,
+  );
+});
+
+test('SiteHeader with an empty sectionLinks renders as without it', async () => {
+  const props = { brand: storyBrand, links: [], actions: storyActions(), phoneAction: storyPhoneAction() };
+  const empty = { title: 'Components', links: [] };
+  assert.equal(await htmlWhenReady(h(SiteHeader, { ...props, sectionLinks: empty })), await htmlWhenReady(h(SiteHeader, props)));
+  // With nothing else for the menu to hold, an empty section gives no Menu
+  assert.equal(
+    await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: [], nav: storyTabs(), phoneAction: storyPhoneAction(), sectionLinks: empty })),
+    siteHeader221.sections,
+  );
+});
+
+test('SiteHeader with no links and only sectionLinks: the bar is the 2.21.0 bar plus the md:hidden Menu', async () => {
+  const out = await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: [], nav: storyTabs(), phoneAction: storyPhoneAction(), sectionLinks: componentsSection }));
+  assert.match(out, /<div class="shrink-0 md:hidden"><button [^>]*aria-label="Menu"/);
+  assert.equal(out.replace(/<div class="shrink-0 md:hidden">.*?<\/button><\/div>/, ''), siteHeader221.sections);
+});
+
+test('SiteHeader with only sectionLinks has a Menu IconButton below md', async () => {
+  const sectionLinks = {
+    title: 'Components',
+    links: [
+      { label: 'Button', href: '/components/button' },
+      { label: 'Tag', href: '/components/tag', current: true },
+      { label: 'Tooltip', href: '/components/tooltip' },
+    ],
+  };
+  const out = await htmlWhenReady(h(SiteHeader, { brand, links: [], sectionLinks }));
+  assert.match(out, /<div class="shrink-0 md:hidden"><button [^>]*aria-label="Menu"/);
+  // The bar never holds the section's pages: they are only in the Drawer
+  assert.doesNotMatch(out, /\/components\/(button|tag|tooltip)/);
+  assert.doesNotMatch(out, />Components</);
+  assert.doesNotMatch(out, /<nav /);
+});
+
 test('SiteHeader: names and skip target can change; the brand without a logo is its name', async () => {
   const out = await htmlWhenReady(
     h(SiteHeader, { brand: { href: '/', name: 'Acme' }, links: headerLinks, menuLabel: 'Pages', skipLabel: 'Jump', mainId: 'page' }),
@@ -3027,6 +3129,15 @@ test('LightboxThumbnail is a button named Open image: <alt> around a cropped Fig
   assert.match(markup, /^<button type="button" aria-label="Open image: A green hillside under a pale sky" class="[^"]*"><figure [^>]*><div class="relative overflow-hidden [^"]*" style="aspect-ratio:[^"]*"><img src="\/hill\.svg" alt=""\/><\/div><\/figure><\/button>$/);
 });
 
+// Captured on 2.21.0, before the failure tile: a thumbnail renders the same on the server
+const thumb221 =
+  '<button type="button" aria-label="Open image: A green hillside under a pale sky" class="block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary"><figure class="flex flex-col gap-medium "><div class="relative overflow-hidden rounded-container [&amp;_img]:absolute [&amp;_img]:inset-0 [&amp;_img]:h-full [&amp;_img]:w-full [&amp;_img]:object-cover" style="aspect-ratio:1.3333333333333333"><img src="/hill.svg" alt=""/></div></figure></button>';
+
+test('LightboxThumbnail renders as on 2.21.0', async () => {
+  const { LightboxThumbnail } = require(path.join(dist, 'components', 'lightbox.jsx'));
+  assert.equal(await htmlWhenReady(h(LightboxThumbnail, { image: viewerImages[0], onOpen() {} })), thumb221);
+});
+
 const searchGroups = [
   { label: 'Docs', items: [
     { id: 'launch', title: 'Launch plan', excerpt: 'The plan for the Acme launch', href: '/docs/launch', iconName: 'FileText' },
@@ -3109,4 +3220,47 @@ test('TabPanel is a tabpanel named by its tab, hidden unless selected, and in th
   const off = html(h(TabPanel, { id: 'p', labelledBy: 't', selected: false }, 'Body'));
   assert.match(off, / hidden=""/);
   assert.match(off, />Body</);
+});
+
+const tagRow221 = {
+  "dot": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-transparent    \"><span class=\"w-3 h-3 rounded-full flex-shrink-0 bg-info-main\"></span><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "textOnly": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "textOnlySuccess": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-success-text border border-success-fill    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "contained": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "menuUnselected": "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-secondary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div>",
+  "menuSelectedContained": "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-info-fill text-info-onFill border border-info-fill    \"><div class=\"flex flex-col text-center\"><span>Pro</span></div></div></div></div>"
+};
+
+const tagClasses = (out) => out.match(/<div class="(inline-flex [^"]*)"/)[1].split(/\s+/);
+const dotClasses = (out) => out.match(/<span class="(w-3 h-3 [^"]*)"/)?.[1].split(/\s+/);
+
+test('Tag and a MenuItem tag render as on 2.21.0 off a selected row', () => {
+  const Tag = load('tag');
+  const MenuItem = load('menuItem');
+  const t = { size: 'small', label: 'New' };
+  assert.equal(html(h(Tag, { ...t, variant: 'dot', color: 'info' })), tagRow221.dot);
+  assert.equal(html(h(Tag, { ...t, variant: 'textOnly' })), tagRow221.textOnly);
+  assert.equal(html(h(Tag, { ...t, variant: 'textOnly', color: 'success' })), tagRow221.textOnlySuccess);
+  assert.equal(html(h(Tag, { ...t, variant: 'contained' })), tagRow221.contained);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', tag: { label: '3', variant: 'textOnly' } })), tagRow221.menuUnselected);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
+});
+
+test('a dot or textOnly tag on a selected MenuItem row uses primary-contrast', () => {
+  const MenuItem = load('menuItem');
+  const row = (tag) => html(h(MenuItem, { label: 'Inbox', isSelected: true, tag }));
+  const plain = tagClasses(row({ label: '3', variant: 'textOnly' }));
+  assert.ok(plain.includes('text-primary-contrast'));
+  assert.ok(!plain.includes('text-fg-secondary'));
+  const dotOut = row({ label: '3', variant: 'dot', color: 'info' });
+  assert.ok(tagClasses(dotOut).includes('text-primary-contrast'));
+  assert.ok(dotClasses(dotOut).includes('bg-primary-contrast'));
+  assert.ok(!dotClasses(dotOut).includes('bg-info-main'));
+  const status = tagClasses(row({ label: '3', variant: 'textOnly', color: 'success' }));
+  assert.ok(status.includes('border-primary-contrast'));
+  assert.ok(status.includes('text-primary-contrast'));
+  assert.ok(!status.includes('text-success-text'));
+  assert.ok(!status.includes('border-success-fill'));
+  assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
+  assert.ok(html(h(Tag, { size: 'small', label: 'New', variant: 'textOnly', state: 'selected', onSelectedRow: true })).includes('border-primary-contrast'));
 });

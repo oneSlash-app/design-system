@@ -438,6 +438,15 @@ test.describe('Button', () => {
     await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
   });
 
+  test('fullWidth stretches a button and a link to the column; without it a link keeps its label width', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--full-width&viewMode=story');
+    const column = (await page.getByTestId('column').boundingBox())!.width;
+    expect(column).toBe(320);
+    expect((await page.getByRole('button', { name: 'Continue' }).boundingBox())!.width).toBe(column);
+    expect((await page.getByRole('link', { name: 'Link, full width' }).boundingBox())!.width).toBe(column);
+    expect((await page.getByRole('link', { name: 'Link, fits content' }).boundingBox())!.width).toBeLessThan(column - 100);
+  });
+
   test('a loading Save keeps focus and its exact name, and the form does not submit again', async ({ page }) => {
     await page.goto('/iframe.html?id=components-button--submit-while-loading&viewMode=story');
     const save = page.getByRole('button', { name: 'Save', exact: true });
@@ -789,6 +798,31 @@ test.describe('SettingsLayout', () => {
 });
 
 test.describe('Settings cases', () => {
+  test('settings top tabs: each tab controls a panel named by it, and only the selected panel shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--settings-page-top-tabs&viewMode=story');
+    await expect(page.getByRole('tab').first()).toBeVisible();
+    const tabs = await page.getByRole('tab').all();
+    expect(tabs.length).toBeGreaterThan(1);
+    for (const tab of tabs) {
+      const id = await tab.getAttribute('aria-controls');
+      expect(id).toBeTruthy();
+      const panel = page.locator(`[id="${id}"]`);
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveAttribute('role', 'tabpanel');
+      await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+    }
+    await expect(page.getByRole('tabpanel', { includeHidden: true })).toHaveCount(tabs.length);
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await expect(page.locator('#settings-page-tabs-panel-profile')).toBeVisible();
+    await page.getByRole('tab', { name: 'Billing' }).click();
+    await expect(page.locator('#settings-page-tabs-panel-billing')).toBeVisible();
+    await expect(page.locator('#settings-page-tabs-panel-profile')).toBeHidden();
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await page.getByRole('tab', { name: 'Billing' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#settings-page-tabs-panel-billing')).toBeFocused();
+  });
+
   test('a switch that fails to save goes back and says why next to itself', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--on-off-settings-list&viewMode=story');
     const slack = page.getByRole('switch', { name: 'Slack digest' });
@@ -1613,6 +1647,69 @@ test.describe('SiteHeader', () => {
     expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
     await expect(page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toBeFocused();
   });
+
+  const story = async (page: Page, id: string, width: number) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(`/iframe.html?id=components-siteheader--${id}&viewMode=story`);
+    await page.getByRole('banner').waitFor({ state: 'attached' });
+  };
+
+  test('below md the menu holds the section pages under the main links, titled, with the current page marked', async ({ page }) => {
+    await story(page, 'section-links', 375);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    const navs = await drawer.getByRole('navigation').evaluateAll((els) =>
+      els.map((n) => n.getAttribute('aria-label') ?? document.getElementById(n.getAttribute('aria-labelledby') ?? '')?.textContent),
+    );
+    expect(navs).toEqual(['Main', 'Components']);
+    const section = drawer.getByRole('navigation', { name: 'Components' });
+    await expect(section.getByRole('heading', { name: 'Components' })).toBeVisible();
+    await expect(section.getByRole('link')).toHaveText(['Button', 'Tag', 'Tooltip']);
+    await expect(section.getByRole('link', { name: 'Tag' })).toHaveAttribute('aria-current', 'page');
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+    await section.getByRole('link', { name: 'Tooltip' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('from md the section links are not in the bar and the bar matches the one without them', async ({ page }) => {
+    await story(page, 'section-links', 1024);
+    const bar = page.getByRole('banner');
+    await expect(bar.locator('button[aria-label="Menu"]')).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Components' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Tag' })).toHaveCount(0);
+    await expect(bar.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Features', 'Pricing', 'Documentation']);
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+    // No sideways scroll on a phone either, with the menu shut
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('with only section links the menu holds one titled nav', async ({ page }) => {
+    await story(page, 'sections-only-probe', 375);
+    await expect(page.getByRole('banner').getByRole('tab', { name: 'Components' })).toBeVisible();
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('navigation')).toHaveCount(1);
+    await expect(drawer.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(drawer.getByRole('navigation', { name: 'Components' }).getByRole('link')).toHaveCount(3);
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('a section with no pages leaves the menu as without it: the Main nav, then the action', async ({ page }) => {
+    await story(page, 'empty-section-probe', 375);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('navigation')).toHaveCount(1);
+    await expect(drawer.getByRole('navigation', { name: 'Main' })).toHaveCount(1);
+    await expect(drawer.getByRole('heading', { name: 'Components' })).toHaveCount(0);
+    await expect(drawer.getByRole('link', { name: 'Log In' })).toBeVisible();
+  });
 });
 
 test.describe('OnThisPage', () => {
@@ -1753,6 +1850,31 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
 });
 
 test.describe('Shell cases', () => {
+  test('app-shell top tabs: each tab controls a panel named by it, and only the selected panel shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--app-shell-top-tabs&viewMode=story');
+    await expect(page.getByRole('tab').first()).toBeVisible();
+    const tabs = await page.getByRole('tab').all();
+    expect(tabs.length).toBeGreaterThan(1);
+    for (const tab of tabs) {
+      const id = await tab.getAttribute('aria-controls');
+      expect(id).toBeTruthy();
+      const panel = page.locator(`[id="${id}"]`);
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveAttribute('role', 'tabpanel');
+      await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+    }
+    await expect(page.getByRole('tabpanel', { includeHidden: true })).toHaveCount(tabs.length);
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await expect(page.locator('#app-shell-panel-inbox')).toBeVisible();
+    await page.getByRole('tab', { name: 'Tasks' }).click();
+    await expect(page.locator('#app-shell-panel-tasks')).toBeVisible();
+    await expect(page.locator('#app-shell-panel-inbox')).toBeHidden();
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    await page.getByRole('tab', { name: 'Tasks' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#app-shell-panel-tasks')).toBeFocused();
+  });
+
   test('app shell: Cmd or Ctrl+B and the Hide sidebar button hide the column, and focus goes to the twin button', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
     const nav = page.getByRole('navigation', { name: 'Main' });
@@ -1915,6 +2037,27 @@ test.describe('Shell cases', () => {
       else await expect(link).not.toHaveClass(/bg-accent-main/);
     }
     await expect(page.getByText('Prices in USD. Pro and Business bill each member monthly.')).toBeVisible();
+  });
+
+  test('the pricing section: every plan label stays inside its Button, with its padding, at 375, 768 and 1024', async ({ page }) => {
+    for (const width of [375, 768, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/iframe.html?id=cases--pricing-section-cards&viewMode=story');
+      for (const name of ['Sign Up for Free', 'Sign Up for Pro', 'Sign Up for Business']) {
+        const room = await page.getByRole('link', { name }).evaluate((a) => {
+          const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node && !node.textContent!.trim()) node = walker.nextNode();
+          const range = document.createRange();
+          range.selectNodeContents(node!);
+          const text = range.getBoundingClientRect();
+          const box = a.getBoundingClientRect();
+          return Math.min(text.left - box.left, box.right - text.right);
+        });
+        // The Button's own side padding is 8px
+        expect(room, `${name} at ${width}`).toBeGreaterThanOrEqual(8);
+      }
+    }
   });
 
   test('the FAQ: an item opens by keyboard', async ({ page }) => {
@@ -2915,6 +3058,70 @@ test.describe('Lightbox', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
     await expect(dialog.getByText('This image could not be loaded.')).toBeVisible();
+  });
+
+  test('a thumbnail whose image fails shows Image not loaded at the same size and still opens the viewer', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken-thumbnail&viewMode=story');
+    const thumb = page.getByRole('button', { name: 'Open image: The launch checklist pinned to a board' });
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    const good = page.getByRole('button', { name: /^Open image: A green hillside/ });
+    const size = async (l: typeof thumb) => {
+      const b = (await l.boundingBox())!;
+      return { width: b.width, height: b.height, y: b.y };
+    };
+    await expect(good.locator('img')).toBeVisible();
+    expect(await size(thumb)).toEqual(await size(good));
+    await thumb.focus();
+    await page.keyboard.press('Enter');
+    const dialog = viewer(page);
+    await expect(dialog.getByText('This image could not be loaded.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    const box = (await thumb.boundingBox())!;
+    const text = (await thumb.getByText('Image not loaded', { exact: true }).boundingBox())!;
+    expect(text.x).toBeGreaterThanOrEqual(box.x);
+    expect(text.y).toBeGreaterThanOrEqual(box.y);
+    expect(text.x + text.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(text.y + text.height).toBeLessThanOrEqual(box.y + box.height);
+    expect(await size(thumb)).toEqual(await size(good));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('a thumbnail whose image failed before hydration shows the tile', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.goto('/iframe.html?id=components-lightbox--thumbnail-hydrate-probe&viewMode=story');
+    const thumb = page.getByRole('button', { name: 'Open image: The launch checklist pinned to a board' });
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([]);
+  });
+
+  test('a good thumbnail never shows the tile, even where decode() rejects and the image has no natural size', async ({ page }) => {
+    // Act as an engine that reports a size-less SVG as 0 wide and rejects decode() for it
+    await page.addInitScript(() => {
+      HTMLImageElement.prototype.decode = () => Promise.reject(new Error('decode'));
+      Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { get: () => 0 });
+    });
+    await page.goto('/iframe.html?id=components-lightbox--thumbnail-hydrate-good-probe&viewMode=story');
+    const thumb = page.getByRole('button', { name: /^Open image: A green hillside/ });
+    await expect(thumb.locator('img')).toBeVisible();
+    // The probe load settles well within this
+    await page.waitForTimeout(500);
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toHaveCount(0);
+    await expect(thumb.locator('img')).toBeVisible();
+    // A broken one under the same engine still shows the tile
+    await page.goto('/iframe.html?id=components-lightbox--thumbnail-hydrate-probe&viewMode=story');
+    const broken = page.getByRole('button', { name: 'Open image: The launch checklist pinned to a board' });
+    await expect(broken.getByText('Image not loaded', { exact: true })).toBeVisible();
+    // The probe image is never put in the page
+    expect(await page.locator('img').count()).toBe(0);
   });
 
   test('at 375px the viewer is the viewport less 16px and nothing scrolls sideways', async ({ page }) => {

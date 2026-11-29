@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ChevronDown, ChevronRight, ExternalLink, Plus, Star } from "lucide-react";
 import Button from "../components/button";
+import { Stack } from "../components/layout";
 
 const meta: Meta<typeof Button> = {
   title: "Components/Button",
@@ -227,16 +228,19 @@ export const Submit: Story = {
   ),
 };
 
-// Stretched, a lone label (with or without a deco icon) is centered. With an action icon the
-// label stays at the start and the icon sits at the far edge.
+// `fullWidth` fills the container, as a <button> and as a link. A lone label is centered. With an
+// action icon the label stays at the start and the icon sits at the far edge. Without it a link
+// is as wide as its label, even in a stretching Stack.
 export const FullWidth: Story = {
   render: () => (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px", width: "320px" }}>
-      <Button size="medium" type="primary" state="enabled" label="Continue" className="w-full" />
-      <Button size="medium" type="secondary" state="enabled" label="Add item" decoIcon={Plus} className="w-full" />
-      <Button size="medium" type="tertiary" state="enabled" label="Filters" actionIcon={ChevronDown} className="w-full" />
-      <Button size="medium" type="primary" state="enabled" label="Link, full width" href="/gallery" className="w-full" />
-      <Button size="medium" type="primary" state="enabled" label="Link, fits content" href="/gallery" />
+    <div data-testid="column" style={{ width: "320px" }}>
+      <Stack gap="medium">
+        <Button size="medium" type="primary" state="enabled" label="Continue" fullWidth />
+        <Button size="medium" type="secondary" state="enabled" label="Add item" decoIcon={Plus} fullWidth />
+        <Button size="medium" type="tertiary" state="enabled" label="Filters" actionIcon={ChevronDown} fullWidth />
+        <Button size="medium" type="primary" state="enabled" label="Link, full width" href="/gallery" fullWidth />
+        <Button size="medium" type="primary" state="enabled" label="Link, fits content" href="/gallery" />
+      </Stack>
     </div>
   ),
 };

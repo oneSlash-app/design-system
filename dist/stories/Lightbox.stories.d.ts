@@ -6,3 +6,6 @@ type Story = StoryObj<typeof Lightbox>;
 export declare const Gallery: Story;
 export declare const One: Story;
 export declare const Broken: Story;
+export declare const BrokenThumbnail: Story;
+export declare const ThumbnailHydrateProbe: Story;
+export declare const ThumbnailHydrateGoodProbe: Story;

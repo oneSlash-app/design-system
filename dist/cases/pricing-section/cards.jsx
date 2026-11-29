@@ -20,8 +20,9 @@ export default function PricingSectionCards() {
         <SectionIntro id="pricing" name="Pricing" statement="Pick the plan that fits your team."/>
         <Stack gap="medium">
           {/* Three across from md, stacked on a phone. A visitor has no current plan, so each plan asks to sign up. */}
+          {/* The small padding leaves room for the longest label, 'Sign Up for Business', inside its Button at md. */}
           <Grid columns={3}>
-            {plans.map(function (p) { return (<Surface key={p.id} padding="medium">
+            {plans.map(function (p) { return (<Surface key={p.id} padding="small">
                 <Stack gap="large">
                   <Stack gap="small">
                     <Heading level={3} size="h6">{p.name}</Heading>
@@ -29,7 +30,7 @@ export default function PricingSectionCards() {
                   </Stack>
                   <List items={p.includes} size="body2" marker="dot"/>
                   {/* The one primary Button is the plan to start with. Each is a link, so it works without a script. */}
-                  <Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={"Sign Up for ".concat(p.name)} href={"https://acme.example/sign-up?plan=".concat(p.id)}/>
+                  <Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={"Sign Up for ".concat(p.name)} href={"https://acme.example/sign-up?plan=".concat(p.id)} fullWidth/>
                 </Stack>
               </Surface>); })}
           </Grid>
