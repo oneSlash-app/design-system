@@ -23,7 +23,7 @@ var ranges = [
 // A real app counts these on the server. One range drives every number on the page.
 var data = {
     week: {
-        stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [2700000, 2880000] },
+        stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8640000, 9200000] },
         projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],
@@ -33,7 +33,7 @@ var data = {
         questions: [],
     },
     month: {
-        stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [2520000, 2640000] },
+        stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7800000, 8100000] },
         projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],
@@ -45,7 +45,7 @@ var data = {
         questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],
     },
     quarter: {
-        stats: { comments: [15880, 12410], done: [3950, 3210], people: [44, 36], reply: [2400000, 2580000] },
+        stats: { comments: [15880, 12410], done: [3950, 3210], people: [44, 36], reply: [7200000, 7900000] },
         projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],

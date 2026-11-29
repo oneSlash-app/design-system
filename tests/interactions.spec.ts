@@ -1752,6 +1752,19 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('dashboard numbers first at 1024px: every StatTile value is on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/iframe.html?id=cases--dashboard-numbers-first&viewMode=story');
+    const values = page.locator('dl dd > span.font-mono');
+    await expect(values.first()).toBeVisible();
+    expect(await values.count()).toBe(4);
+    const lines = await values.evaluateAll((spans) =>
+      spans.map((s) => ({ text: s.textContent, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) })),
+    );
+    for (const v of lines) expect(v.lines, v.text ?? '').toBe(1);
+    await expect(page.getByText('2 h 24 min')).toBeVisible();
+  });
+
   test('upgrade prompt inline: the limit meter is described by the notice while it shows', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--upgrade-prompt-inline&viewMode=story');
     const meter = page.getByRole('meter', { name: 'AI agent responses' });

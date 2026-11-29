@@ -19,7 +19,7 @@ interface StatTileProps {
     caption?: string;
     /** Shows a skeleton in place of the number and the change line, and marks the tile busy. */
     loading?: boolean;
-    /** `large` sets the number one step bigger. */
+    /** The number is h5 at every width. `large` sets it h4, and h3 from `md` up. */
     size?: 'default' | 'large';
     id?: string;
 }

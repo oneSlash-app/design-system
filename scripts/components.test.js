@@ -2551,6 +2551,16 @@ test('formatBytes at its edges', () => {
   assert.equal(fmt.formatBytes(-512), '-512 B');
 });
 
+test('formatters never print a negative zero', () => {
+  assert.equal(fmt.formatCount(-0), '0');
+  assert.equal(fmt.formatCount(-0, { compact: true }), '0');
+  assert.equal(fmt.formatMoney(-0), '$0.00');
+  assert.equal(fmt.formatMoney(-0, { compact: true }), '$0.00');
+  assert.equal(fmt.formatPercent(-0), '0%');
+  assert.equal(fmt.formatBytes(-0), '0 B');
+  assert.equal(fmt.formatDuration(-0), '0 ms');
+});
+
 // Batch 6: StatTile, Pagination, named and sortable tables
 const StatTile = load('statTile');
 const Pagination = load('pagination');
@@ -2648,7 +2658,9 @@ test('StatTile is a dl: label, number, change, caption; large is one step bigger
   assert.match(out, /7 of 8 seats used<\/dd><\/dl>$/);
   assert.match(out, /font-mono tabular-nums/);
   assert.match(html(h(StatTile, { label: 'a', value: 1, size: 'large' })), /text-h4 md:text-h3/);
-  assert.match(html(h(StatTile, { label: 'a', value: 1 })), /text-h5 md:text-h4/);
+  const plain = html(h(StatTile, { label: 'a', value: 1 }));
+  assert.match(plain, /text-h5/);
+  assert.doesNotMatch(plain, /md:text-h4|md:min-h/);
 });
 
 test('Pagination renders nothing at one page or none', async () => {

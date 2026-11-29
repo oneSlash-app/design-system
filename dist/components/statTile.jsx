@@ -9,9 +9,10 @@ import { formatBytes, formatChange, formatCount, formatDuration, formatMoney, fo
  */
 export default function StatTile(_a) {
     var label = _a.label, value = _a.value, _b = _a.format, format = _b === void 0 ? 'count' : _b, _c = _a.currency, currency = _c === void 0 ? 'USD' : _c, unit = _a.unit, previous = _a.previous, _d = _a.period, period = _d === void 0 ? 'week' : _d, caption = _a.caption, _e = _a.loading, loading = _e === void 0 ? false : _e, _f = _a.size, size = _f === void 0 ? 'default' : _f, id = _a.id;
-    var valueSize = size === 'large' ? 'text-h4 md:text-h3' : 'text-h5 md:text-h4';
+    // The default number is h5 at every width, so four tiles across keep '2 h 24 min' on one line
+    var valueSize = size === 'large' ? 'text-h4 md:text-h3' : 'text-h5';
     // A line keeps its height while it loads, so the tile does not jump
-    var valueLine = size === 'large' ? 'min-h-[41px] md:min-h-[58px]' : 'min-h-[29px] md:min-h-[41px]';
+    var valueLine = size === 'large' ? 'min-h-[41px] md:min-h-[58px]' : 'min-h-[29px]';
     var shown = null;
     var exact = null;
     if (value !== null) {

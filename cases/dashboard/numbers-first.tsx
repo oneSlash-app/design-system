@@ -26,7 +26,7 @@ const ranges = [
 // A real app counts these on the server. One range drives every number on the page.
 const data = {
   week: {
-    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [2_700_000, 2_880_000] },
+    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },
     projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -36,7 +36,7 @@ const data = {
     questions: [],
   },
   month: {
-    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [2_520_000, 2_640_000] },
+    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7_800_000, 8_100_000] },
     projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -48,7 +48,7 @@ const data = {
     questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],
   },
   quarter: {
-    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [2_400_000, 2_580_000] },
+    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [7_200_000, 7_900_000] },
     projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],

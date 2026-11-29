@@ -46,8 +46,8 @@ export default function Pagination({
   const onChange = useRef(onPageChange);
   onChange.current = onPageChange;
   const lastPage = useRef(page);
-  // Set by a press of Previous or Next, so only that scrolls: a parent resetting the page, the clamp and the first render do not
-  const pressed = useRef(false);
+  // The page a press of Previous or Next asked for, so only reaching it scrolls: a parent resetting the page, the clamp and the first render do not
+  const pressed = useRef<number | null>(null);
 
   const last = Math.max(1, pageCount);
   const shown = Math.max(1, Math.min(page, last));
@@ -70,8 +70,8 @@ export default function Pagination({
   useEffect(() => {
     if (lastPage.current === shown) return;
     lastPage.current = shown;
-    const byPress = pressed.current;
-    pressed.current = false;
+    const byPress = pressed.current === shown;
+    pressed.current = null;
     if (!scrollTargetId || !byPress) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(scrollTargetId)?.scrollIntoView({ block: 'start', behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' });
@@ -85,7 +85,7 @@ export default function Pagination({
   const go = (to: number, from: 'prev' | 'next') => {
     if (to < 1 || to > last || to === shown) return;
     if (to === 1 || to === last) pending.current = { to, focus: from === 'prev' ? 'next' : 'prev' };
-    pressed.current = true;
+    pressed.current = to;
     onChange.current?.(to);
   };
   const prevHref = getHref && !atFirst ? getHref(shown - 1) : undefined;

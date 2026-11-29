@@ -30,6 +30,9 @@ export function formatCount(n, _a) {
     var _b = _a === void 0 ? {} : _a, _c = _b.compact, compact = _c === void 0 ? false : _c;
     if (!finite(n))
         return DASH;
+    // -0 would print '-0'
+    if (n === 0)
+        n = 0;
     if (compact && Math.abs(n) >= COMPACT_FROM)
         return compactCount.format(n);
     return exact.format(n);
@@ -39,6 +42,9 @@ export function formatMoney(n, _a) {
     var _b = _a === void 0 ? {} : _a, _c = _b.currency, currency = _c === void 0 ? 'USD' : _c, _d = _b.compact, compact = _d === void 0 ? false : _d;
     if (!finite(n))
         return DASH;
+    // -0 would print '-$0.00'
+    if (n === 0)
+        n = 0;
     if (n !== 0 && Math.abs(n) < 0.005) {
         var cent = money(currency, false).format(0.01);
         return n > 0 ? "< ".concat(cent) : "> -".concat(cent);
@@ -49,6 +55,9 @@ export function formatMoney(n, _a) {
 export function formatPercent(fraction) {
     if (!finite(fraction))
         return DASH;
+    // -0 would print '-0%'
+    if (fraction === 0)
+        fraction = 0;
     var whole100 = Math.round(Math.abs(fraction) * 100);
     if (fraction !== 0 && whole100 === 0)
         return fraction > 0 ? '< 1%' : '> -1%';

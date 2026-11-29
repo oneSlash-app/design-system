@@ -30,7 +30,7 @@ interface StatTileProps {
   caption?: string;
   /** Shows a skeleton in place of the number and the change line, and marks the tile busy. */
   loading?: boolean;
-  /** `large` sets the number one step bigger. */
+  /** The number is h5 at every width. `large` sets it h4, and h3 from `md` up. */
   size?: 'default' | 'large';
   id?: string;
 }
@@ -53,9 +53,10 @@ export default function StatTile({
   size = 'default',
   id,
 }: StatTileProps) {
-  const valueSize = size === 'large' ? 'text-h4 md:text-h3' : 'text-h5 md:text-h4';
+  // The default number is h5 at every width, so four tiles across keep '2 h 24 min' on one line
+  const valueSize = size === 'large' ? 'text-h4 md:text-h3' : 'text-h5';
   // A line keeps its height while it loads, so the tile does not jump
-  const valueLine = size === 'large' ? 'min-h-[41px] md:min-h-[58px]' : 'min-h-[29px] md:min-h-[41px]';
+  const valueLine = size === 'large' ? 'min-h-[41px] md:min-h-[58px]' : 'min-h-[29px]';
 
   let shown: string | null = null;
   let exact: string | null = null;

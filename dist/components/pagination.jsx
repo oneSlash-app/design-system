@@ -17,8 +17,8 @@ export default function Pagination(_a) {
     var onChange = useRef(onPageChange);
     onChange.current = onPageChange;
     var lastPage = useRef(page);
-    // Set by a press of Previous or Next, so only that scrolls: a parent resetting the page, the clamp and the first render do not
-    var pressed = useRef(false);
+    // The page a press of Previous or Next asked for, so only reaching it scrolls: a parent resetting the page, the clamp and the first render do not
+    var pressed = useRef(null);
     var last = Math.max(1, pageCount);
     var shown = Math.max(1, Math.min(page, last));
     // A filter that leaves fewer pages than the one being shown
@@ -44,8 +44,8 @@ export default function Pagination(_a) {
         if (lastPage.current === shown)
             return;
         lastPage.current = shown;
-        var byPress = pressed.current;
-        pressed.current = false;
+        var byPress = pressed.current === shown;
+        pressed.current = null;
         if (!scrollTargetId || !byPress)
             return;
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,7 +61,7 @@ export default function Pagination(_a) {
             return;
         if (to === 1 || to === last)
             pending.current = { to: to, focus: from === 'prev' ? 'next' : 'prev' };
-        pressed.current = true;
+        pressed.current = to;
         (_a = onChange.current) === null || _a === void 0 ? void 0 : _a.call(onChange, to);
     };
     var prevHref = getHref && !atFirst ? getHref(shown - 1) : undefined;
