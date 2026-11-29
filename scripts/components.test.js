@@ -3171,6 +3171,10 @@ test('a video slide has controls, a default captions track, no autoplay or loop'
   // React writes srcLang; HTML attribute names ignore case
   assert.match(video, /<track kind="captions" src="\/walk\.vtt" srclang="en" label="English" default=""\/>/i);
   assert.match(markup, /<h2 [^>]*>A walk along the river at noon<\/h2><span [^>]*>2 of 2<\/span>/);
+  // The step button is named after the item it steps to
+  const first = await htmlWhenReady(h(Lightbox, { images: [viewerImages[0], viewerVideo], index: 0, onIndexChange() {}, isOpen: true, onClose() {} }));
+  assert.match(first, /aria-label="Next video"/);
+  assert.match(markup, /aria-label="Previous image"/);
   assert.doesNotMatch(markup, /<img [^>]*src="\/walk/);
 });
 
@@ -3179,7 +3183,10 @@ test('a video thumbnail is named Play video and shows the poster', async () => {
   const markup = await htmlWhenReady(h(LightboxThumbnail, { image: viewerVideo, onOpen() {} }));
   assert.match(markup, /^<button type="button" aria-label="Play video: A walk along the river at noon" class="[^"]*">/);
   assert.match(markup, /<div class="relative overflow-hidden [^"]*" style="aspect-ratio:1.3333333333333333"><img src="\/walk\.svg" alt=""\/>/);
-  assert.match(markup, /<span class="rounded-full bg-background-default p-small"><svg [^>]*class="lucide lucide-play [^"]*text-fg-primary"/);
+  // A ring and a fill of the gated pair text.primary on background.default, so the badge shows on any poster
+  assert.match(markup, /<span class="rounded-full border-2 border-fg-primary bg-background-default p-small"><svg [^>]*class="lucide lucide-play [^"]*text-fg-primary"/);
+  // A video promises play, not zoom
+  assert.match(markup, /class="block w-full cursor-pointer rounded-container /);
   assert.doesNotMatch(markup, /<video/);
 });
 

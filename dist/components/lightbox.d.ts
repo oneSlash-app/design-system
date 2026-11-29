@@ -28,17 +28,18 @@ export type LightboxItem = LightboxImage | LightboxVideo;
 interface LightboxProps {
     /** Images and videos, in order. */
     images: LightboxItem[];
-    /** The image shown, counted from 0. */
+    /** The item shown, counted from 0. */
     index: number;
     onIndexChange: (index: number) => void;
     isOpen: boolean;
     onClose: () => void;
-    /** Names the dialog. Defaults to 'Image viewer'. The visible title is the image's caption or alt text. */
+    /** Names the dialog. Defaults to 'Image viewer'. The visible title is the item's caption or alt text. */
     'aria-label'?: string;
 }
 /**
- * Images in a full-size Modal: the image fits the viewport, its caption under it, and '2 of 5' after the title.
- * 'Previous image' and 'Next image', ArrowLeft and ArrowRight, and a 40px swipe on touch step one image and stop at
+ * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
+ * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
+ * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
  * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
  * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
  * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses

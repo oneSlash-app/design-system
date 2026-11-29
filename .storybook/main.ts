@@ -4,6 +4,8 @@ import { mergeConfig } from "vite";
 const config: StorybookConfig = {
   stories: ["../stories/**/*.stories.@(js|jsx|ts|tsx)"],
   addons: ["@storybook/addon-essentials"],
+  // Media files for stories, served at /media in Storybook only, so nothing in dist/ points at a file it does not ship
+  staticDirs: [{ from: "../stories/assets", to: "/media" }],
   framework: {
     name: "@storybook/react-vite",
     options: {},

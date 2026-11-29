@@ -40,16 +40,16 @@ export type LightboxItem = LightboxImage | LightboxVideo;
 interface LightboxProps {
   /** Images and videos, in order. */
   images: LightboxItem[];
-  /** The image shown, counted from 0. */
+  /** The item shown, counted from 0. */
   index: number;
   onIndexChange: (index: number) => void;
   isOpen: boolean;
   onClose: () => void;
-  /** Names the dialog. Defaults to 'Image viewer'. The visible title is the image's caption or alt text. */
+  /** Names the dialog. Defaults to 'Image viewer'. The visible title is the item's caption or alt text. */
   'aria-label'?: string;
 }
 
-// A horizontal move this long on touch steps to the next or previous image
+// A horizontal move this long on touch steps to the next or previous item
 const SWIPE_PX = 40;
 
 // The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
@@ -126,8 +126,9 @@ function Frame({ image, broken, onBroken, onSwipe }: {
 }
 
 /**
- * Images in a full-size Modal: the image fits the viewport, its caption under it, and '2 of 5' after the title.
- * 'Previous image' and 'Next image', ArrowLeft and ArrowRight, and a 40px swipe on touch step one image and stop at
+ * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
+ * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
+ * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
  * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
  * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
  * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses
@@ -232,7 +233,7 @@ export default function Lightbox({
               size="large"
               state={atFirst ? 'disabled' : 'enabled'}
               icon={ChevronLeft}
-              ariaLabel="Previous image"
+              ariaLabel={images[at - 1]?.kind === 'video' ? 'Previous video' : 'Previous image'}
               onClick={() => go(at - 1, 'prev')}
             />
             {/* The count is in the title; say it when it changes, as the title is not read again */}
@@ -243,7 +244,7 @@ export default function Lightbox({
               size="large"
               state={atLast ? 'disabled' : 'enabled'}
               icon={ChevronRight}
-              ariaLabel="Next image"
+              ariaLabel={images[at + 1]?.kind === 'video' ? 'Next video' : 'Next image'}
               onClick={() => go(at + 1, 'next')}
             />
           </div>
@@ -301,7 +302,7 @@ export function LightboxThumbnail({ image, onOpen }: { image: LightboxItem; onOp
       type="button"
       aria-label={video ? `Play video: ${image.alt}` : `Open image: ${image.alt}`}
       onClick={onOpen}
-      className={`block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ${focusRing}`}
+      className={`block w-full ${video ? 'cursor-pointer' : 'cursor-zoom-in'} rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ${focusRing}`}
     >
       <Figure crop={4 / 3}>
         {broken ? (
@@ -312,9 +313,9 @@ export function LightboxThumbnail({ image, onOpen }: { image: LightboxItem; onOp
         ) : (
           <Image src={src} alt="" />
         )}
-        {video && (
+        {video && !broken && (
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="rounded-full bg-background-default p-small">
+            <span className="rounded-full border-2 border-fg-primary bg-background-default p-small">
               <Icon icon={Play} size="medium" />
             </span>
           </span>

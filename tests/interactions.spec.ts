@@ -3177,6 +3177,20 @@ test.describe('Lightbox', () => {
     await dialog.getByRole('button', { name: 'Close' }).focus();
     await page.keyboard.press('ArrowLeft');
     await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    // Each step button is named after the item it steps to
+    await expect(dialog.getByRole('button', { name: 'Next video' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Next image' })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Previous image' })).toBeDisabled();
+  });
+
+  test('a video thumbnail whose poster fails shows the tile without the Play badge', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken-poster-probe&viewMode=story');
+    const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    await expect(thumb.locator('svg.lucide-play')).toHaveCount(0);
+    await thumb.click();
+    await expect(viewer(page).locator('video')).toBeVisible();
   });
 
   test('stepping away from or closing a playing video pauses it', async ({ page }) => {
@@ -3190,7 +3204,8 @@ test.describe('Lightbox', () => {
     expect(await handle!.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     expect(await page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBeGreaterThan(0);
 
-    await dialog.getByRole('button', { name: 'Previous image' }).click();
+    // The step button is named after its neighbour, here the video
+    await dialog.getByRole('button', { name: 'Previous video' }).click();
     await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
     expect(await play(video)).toBe(false);
     const again = await video.elementHandle();

@@ -57,10 +57,10 @@ export var BrokenThumbnail = {
     tags: ["shell"],
     render: function () { return <GalleryDemo images={brokenFirst}/>; },
 };
-// A short clip made for this repo (a ball rolling along the hillside, no sound) and its captions. The poster is the
-// clip's first frame drawn again as an SVG.
-var clip = new URL("./assets/hillside-ball.webm", import.meta.url).href;
-var clipCaptions = new URL("./assets/hillside-ball.vtt", import.meta.url).href;
+// A short clip made for this repo (a ball rolling along the hillside, no sound) and its captions, from stories/assets,
+// which Storybook serves at /media. The poster is the clip's first frame drawn again as an SVG.
+var clip = "/media/hillside-ball.webm";
+var clipCaptions = "/media/hillside-ball.vtt";
 var clipPoster = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23dfe9f2'/%3E%3Ccircle cx='240' cy='64' r='28' fill='%23f2c46d'/%3E%3Cpath d='M0 180 100 120l80 44 60-36 80 48v64H0z' fill='%232f6b4f'/%3E%3Ccircle cx='20' cy='200' r='14' fill='%23e08a5b'/%3E%3C/svg%3E";
 var video = {
     kind: "video",
@@ -74,6 +74,11 @@ var video = {
 export var WithVideo = {
     tags: ["shell"],
     render: function () { return <GalleryDemo images={[images[0], video, images[1]]}/>; },
+};
+// Test-only: closed, with a video whose poster fails (a data URL that is not an image).
+export var BrokenPosterProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <GalleryDemo images={[images[0], __assign(__assign({}, video), { poster: "data:image/png;base64,bm90IGFuIGltYWdl" }), images[1]]}/>; },
 };
 // Test-only: open on a video that fails (a data URL that is not a video), with images after it.
 export var BrokenVideoProbe = {

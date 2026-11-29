@@ -21,7 +21,7 @@ import { formatCount } from './formatNumber';
 import { focusRing } from './sharedStyles';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-// A horizontal move this long on touch steps to the next or previous image
+// A horizontal move this long on touch steps to the next or previous item
 var SWIPE_PX = 40;
 // The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
 // its layout effect attaches the error listener before the browser can report a failure.
@@ -73,15 +73,17 @@ function Frame(_a) {
     </div>);
 }
 /**
- * Images in a full-size Modal: the image fits the viewport, its caption under it, and '2 of 5' after the title.
- * 'Previous image' and 'Next image', ArrowLeft and ArrowRight, and a 40px swipe on touch step one image and stop at
+ * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
+ * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
+ * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
  * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
  * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
  * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses
  * when the viewer steps away or closes.
  */
 export default function Lightbox(_a) {
-    var images = _a.images, index = _a.index, onIndexChange = _a.onIndexChange, isOpen = _a.isOpen, onClose = _a.onClose, _b = _a["aria-label"], ariaLabel = _b === void 0 ? 'Image viewer' : _b;
+    var _b, _c;
+    var images = _a.images, index = _a.index, onIndexChange = _a.onIndexChange, isOpen = _a.isOpen, onClose = _a.onClose, _d = _a["aria-label"], ariaLabel = _d === void 0 ? 'Image viewer' : _d;
     var count = images.length;
     var at = Math.min(Math.max(index, 0), Math.max(count - 1, 0));
     var image = images[at];
@@ -94,7 +96,7 @@ export default function Lightbox(_a) {
     var pending = useRef(null);
     var onChange = useRef(onIndexChange);
     onChange.current = onIndexChange;
-    var _c = useState({}), broken = _c[0], setBroken = _c[1];
+    var _e = useState({}), broken = _e[0], setBroken = _e[1];
     var go = function (to, from) {
         if (to < 0 || to > count - 1 || to === at)
             return;
@@ -163,10 +165,10 @@ export default function Lightbox(_a) {
           {image.caption && <figcaption aria-hidden="true" className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
         </figure>
         {many && (<div className="flex shrink-0 items-center justify-between gap-medium">
-            <IconButton ref={prevRef} color="tertiary" size="large" state={atFirst ? 'disabled' : 'enabled'} icon={ChevronLeft} ariaLabel="Previous image" onClick={function () { return go(at - 1, 'prev'); }}/>
+            <IconButton ref={prevRef} color="tertiary" size="large" state={atFirst ? 'disabled' : 'enabled'} icon={ChevronLeft} ariaLabel={((_b = images[at - 1]) === null || _b === void 0 ? void 0 : _b.kind) === 'video' ? 'Previous video' : 'Previous image'} onClick={function () { return go(at - 1, 'prev'); }}/>
             {/* The count is in the title; say it when it changes, as the title is not read again */}
             <span className="sr-only" aria-live="polite" aria-atomic="true">{image.caption ? "".concat(image.caption, ". ").concat(image.alt, ", ").concat(of) : "".concat(image.alt, ", ").concat(of)}</span>
-            <IconButton ref={nextRef} color="tertiary" size="large" state={atLast ? 'disabled' : 'enabled'} icon={ChevronRight} ariaLabel="Next image" onClick={function () { return go(at + 1, 'next'); }}/>
+            <IconButton ref={nextRef} color="tertiary" size="large" state={atLast ? 'disabled' : 'enabled'} icon={ChevronRight} ariaLabel={((_c = images[at + 1]) === null || _c === void 0 ? void 0 : _c.kind) === 'video' ? 'Next video' : 'Next image'} onClick={function () { return go(at + 1, 'next'); }}/>
           </div>)}
       </div>
     </Modal>);
@@ -218,14 +220,14 @@ export function LightboxThumbnail(_a) {
                 probe.onerror = null;
         };
     }, [src, broken]);
-    return (<button ref={ref} type="button" aria-label={video ? "Play video: ".concat(image.alt) : "Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ".concat(focusRing)}>
+    return (<button ref={ref} type="button" aria-label={video ? "Play video: ".concat(image.alt) : "Open image: ".concat(image.alt)} onClick={onOpen} className={"block w-full ".concat(video ? 'cursor-pointer' : 'cursor-zoom-in', " rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none ").concat(focusRing)}>
       <Figure crop={4 / 3}>
         {broken ? (<div className="absolute inset-0 flex flex-col items-center justify-center gap-small bg-background-panel p-small text-center">
             <Icon icon={ImageOff} size="small" color="disabled"/>
             <span className="text-caption text-fg-secondary">Image not loaded</span>
           </div>) : (<Image src={src} alt=""/>)}
-        {video && (<span className="absolute inset-0 flex items-center justify-center">
-            <span className="rounded-full bg-background-default p-small">
+        {video && !broken && (<span className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full border-2 border-fg-primary bg-background-default p-small">
               <Icon icon={Play} size="medium"/>
             </span>
           </span>)}
