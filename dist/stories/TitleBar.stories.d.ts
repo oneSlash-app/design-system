@@ -4,3 +4,4 @@ declare const meta: Meta<typeof TitleBar>;
 export default meta;
 type Story = StoryObj<typeof TitleBar>;
 export declare const Actions: Story;
+export declare const ActionsBelow: Story;

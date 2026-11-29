@@ -5,19 +5,19 @@ A dashboard section lists things that wait on the person, such as questions or c
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
-- Say the total in the title, as a number and its unit: '8 waiting on you'.
+- Say the total in the title, as a number and its unit: '8 questions waiting on you'.
 - Make every row a link to the thing it names, with a second line for when it was asked.
 - With the pager, put `Pagination variant="compact"` in the title row, named for the card: 'Unanswered questions pages'.
 - Keep the page length the same on every page. `Pagination` shows nothing when there is one page.
-- Without the pager, show five rows and a 'See All' `Link` after them, to a full page with a table.
+- Without the pager, show five rows and a 'See All' `Link` after them, to the full list.
 - Show one line when the list is empty, such as 'No questions waiting on you.' Do not show an empty card.
 - Show the card as a hairline, a title and rows. Do not box it.
 
 ## Don't
 
 - Do not page a long list on the dashboard. Show five rows and a link.
-- Do not name the pager buttons only Previous and Next. The page text names the card.
-- Do not write the page as '1/3'. Write 'Page 1 of 3'.
+- Do not leave the pager unnamed. Name it for the card, so a screen reader hears 'Unanswered questions pages'.
+- Do not write the page as '1/3'. `Pagination` writes '1 of 3' in a card and 'Page 1 of 3' elsewhere.
 - Do not make a row that is not a link, or a link with no name.
 - Do not scroll a list inside the card.
 
@@ -25,14 +25,13 @@ A dashboard section lists things that wait on the person, such as questions or c
 
 Use when: The list is short and stays on the dashboard, a few rows a page.
 
-Uses: `Center`, `Cluster`, `Heading`, `Line`, `MenuItem`, `Navigation`, `Pagination`, `Stack`, `formatCount`
+Uses: `Center`, `Cluster`, `Heading`, `Line`, `MenuItem`, `Pagination`, `Stack`, `formatCount`
 
 ```tsx
 'use client';
 import { useState } from 'react';
 import Heading from 'oneslash-design-system/components/heading';
 import Pagination from 'oneslash-design-system/components/pagination';
-import Navigation from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import Line from 'oneslash-design-system/components/line';
 import { formatCount } from 'oneslash-design-system/components/formatNumber';
@@ -63,10 +62,10 @@ export default function PagedCardPager() {
         <Line />
         {/* The total is in the title, and the pager is in the title row, named for the card. */}
         <Cluster justify="between">
-          <Heading level={2} size="h6">{formatCount(questions.length)} waiting on you</Heading>
+          <Heading level={2} size="h6">{formatCount(questions.length)} questions waiting on you</Heading>
           <Pagination variant="compact" aria-label="Unanswered questions pages" page={page} pageCount={pageCount} onPageChange={setPage} />
         </Cluster>
-        <Navigation aria-label="Unanswered questions">
+        <Stack gap="small">
           {rows.map((q) => (
             <MenuItem
               key={q.id}
@@ -80,7 +79,7 @@ export default function PagedCardPager() {
               }}
             />
           ))}
-        </Navigation>
+        </Stack>
       </Stack>
     </Center>
   );
@@ -91,13 +90,12 @@ export default function PagedCardPager() {
 
 Use when: The list is long, so the dashboard shows the newest five and a link to the full page.
 
-Uses: `Center`, `Cluster`, `Heading`, `Line`, `Link`, `MenuItem`, `Navigation`, `Stack`, `formatCount`
+Uses: `Center`, `Cluster`, `Heading`, `Line`, `Link`, `MenuItem`, `Stack`, `formatCount`
 
 ```tsx
 'use client';
 import Heading from 'oneslash-design-system/components/heading';
 import Link from 'oneslash-design-system/components/link';
-import Navigation from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import Line from 'oneslash-design-system/components/line';
 import { formatCount } from 'oneslash-design-system/components/formatNumber';
@@ -118,8 +116,8 @@ export default function PagedCardSeeAll() {
     <Center width="page">
       <Stack gap="medium">
         <Line />
-        <Heading level={2} size="h6">{formatCount(total)} waiting on you</Heading>
-        <Navigation aria-label="Newest unanswered questions">
+        <Heading level={2} size="h6">{formatCount(total)} questions waiting on you</Heading>
+        <Stack gap="small">
           {questions.map((q) => (
             <MenuItem
               key={q.id}
@@ -133,10 +131,10 @@ export default function PagedCardSeeAll() {
               }}
             />
           ))}
-        </Navigation>
-        {/* The full list, with its search and sorting, is its own page. */}
+        </Stack>
+        {/* A real app links to the full list, with its search and sorting. */}
         <Cluster>
-          <Link href="/questions" size="body2">See All</Link>
+          <Link href="#" size="body2">See All Questions</Link>
         </Cluster>
       </Stack>
     </Center>

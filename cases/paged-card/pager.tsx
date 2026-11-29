@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Heading from '../../components/heading';
 import Pagination from '../../components/pagination';
-import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import Line from '../../components/line';
 import { formatCount } from '../../components/formatNumber';
@@ -33,10 +32,10 @@ export default function PagedCardPager() {
         <Line />
         {/* The total is in the title, and the pager is in the title row, named for the card. */}
         <Cluster justify="between">
-          <Heading level={2} size="h6">{formatCount(questions.length)} waiting on you</Heading>
+          <Heading level={2} size="h6">{formatCount(questions.length)} questions waiting on you</Heading>
           <Pagination variant="compact" aria-label="Unanswered questions pages" page={page} pageCount={pageCount} onPageChange={setPage} />
         </Cluster>
-        <Navigation aria-label="Unanswered questions">
+        <Stack gap="small">
           {rows.map((q) => (
             <MenuItem
               key={q.id}
@@ -50,7 +49,7 @@ export default function PagedCardPager() {
               }}
             />
           ))}
-        </Navigation>
+        </Stack>
       </Stack>
     </Center>
   );

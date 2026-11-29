@@ -34,7 +34,7 @@ export default function BreakdownListTable() {
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={2} size="h6">Responses and cost by model</Heading>
-          <Paragraph tone="secondary" size="body2" measure="none">This month, largest first.</Paragraph>
+          <Paragraph tone="secondary" size="body2" measure="none">{formatCount(total)} responses this month, largest first.</Paragraph>
         </Stack>
         {/* A named table sits in a region that scrolls sideways by itself, so the page never does. */}
         <TableContainer aria-label="Responses and cost by model" minWidth="520px">

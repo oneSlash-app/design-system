@@ -32,3 +32,10 @@ export var Actions = {
       <TitleBar title="Move the sign-up form above the pricing table on the home page" back={<Button size="small" type="tertiary" state="enabled" label="Back to Website" decoIcon="ChevronLeft"/>} actions={more}/>
     </div>); },
 };
+// A wide control (a range switch) under the title below md, beside it from md up. Also shot at 375px (the "shell" tag).
+export var ActionsBelow = {
+    tags: ["shell"],
+    render: function () { return (<div style={{ maxWidth: 880 }}>
+      <TitleBar title="Dashboard" actionsBelow actions={<Button size="small" type="secondary" state="enabled" label="Last quarter"/>}/>
+    </div>); },
+};

@@ -5,11 +5,11 @@ A page that opens an app and says how things are going and what waits on the per
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
-- Put the page in `AppShell`, with a `TitleBar` and a 'Range' `SegmentedControl` beside the title, as the case 'Range switch' says.
+- Put the page in `AppShell`, with a `TitleBar` named 'Dashboard' and a 'Range' `SegmentedControl` as its `actions`, as the case 'Range switch' says. Set `actionsBelow` so the switch takes its own line under the title on a phone.
 - Let the one range drive every number on the page, and name it in every heading and caption: 'this week'.
 - Show the stat row as the case 'Stat row' says, and a share of a total as the case 'Breakdown of a total' says.
 - Make each section a `SettingsSection`: a hairline, a title and its content. Do not put a section in a box.
-- Put the list of what waits on the person in a section titled with its count: '3 waiting on you'. Make each row a link.
+- Put the list of what waits on the person in a section titled with its count and unit: '3 comments waiting on you'. Make each row a link.
 - Show one line in a section with nothing, such as 'No questions from your agents this week.' Do not show an empty box.
 - Show a failed section as the case 'Load failure' says, inline with 'Try Again', and keep the rest of the page.
 - Show a `Skeleton` or the tile's own loading state while the range changes. Do not show 0.
@@ -27,7 +27,7 @@ A page that opens an app and says how things are going and what waits on the per
 
 Use when: The page reports how things went, for a lead who checks on a team.
 
-Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`, `formatPercent`
+Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
 
 ```tsx
 'use client';
@@ -45,7 +45,7 @@ import Alert from 'oneslash-design-system/components/alert';
 import Button from 'oneslash-design-system/components/button';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import List from 'oneslash-design-system/components/list';
-import { formatCount, formatPercent } from 'oneslash-design-system/components/formatNumber';
+import { formatCount } from 'oneslash-design-system/components/formatNumber';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
 
 type Range = 'week' | 'month' | 'quarter';
@@ -58,7 +58,7 @@ const ranges = [
 // A real app counts these on the server. One range drives every number on the page.
 const data = {
   week: {
-    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },
+    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [2_700_000, 2_880_000] },
     projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -68,7 +68,7 @@ const data = {
     questions: [],
   },
   month: {
-    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7_800_000, 8_100_000] },
+    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [2_520_000, 2_640_000] },
     projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -80,7 +80,7 @@ const data = {
     questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],
   },
   quarter: {
-    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [7_200_000, 7_900_000] },
+    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [2_400_000, 2_580_000] },
     projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -184,14 +184,7 @@ export default function DashboardNumbersFirst() {
         <List
           size="body2"
           items={d.projects.map(([name, count]) => (
-            <Progress
-              key={name}
-              label={name}
-              value={count}
-              max={projectTotal}
-              warnAt={1.01}
-              valueText={`${formatPercent(count / projectTotal)}, ${formatCount(count)} comments`}
-            />
+            <Progress key={name} kind="share" label={name} value={count} max={projectTotal} unit="comments" />
           ))}
         />
       )}
@@ -199,8 +192,11 @@ export default function DashboardNumbersFirst() {
   );
 
   const waiting = (
-    <SettingsSection key="waiting" title={`${formatCount(d.waiting.length)} waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
-      <Navigation aria-label="Waiting on you">
+    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(d.waiting.length)} comments waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
+      {loading ? (
+        <Skeleton variant="text" lines={3} label="Loading what waits on you" />
+      ) : (
+      <Stack gap="small">
         {d.waiting.map(([text, href]) => (
           <MenuItem
             key={href}
@@ -213,17 +209,20 @@ export default function DashboardNumbersFirst() {
             }}
           />
         ))}
-      </Navigation>
+      </Stack>
+      )}
     </SettingsSection>
   );
 
   const questions = (
     <SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
-      {d.questions.length === 0 ? (
+      {loading ? (
+        <Skeleton variant="text" lines={2} label="Loading questions" />
+      ) : d.questions.length === 0 ? (
         // A section with nothing shows one line, never an empty box.
         <Paragraph tone="secondary" size="body2" measure="none">{`No questions from your agents ${noun[range]}.`}</Paragraph>
       ) : (
-        <Navigation aria-label="Questions from your agents">
+        <Stack gap="small">
           {d.questions.map(([text, href]) => (
             <MenuItem
               key={href}
@@ -236,7 +235,7 @@ export default function DashboardNumbersFirst() {
               }}
             />
           ))}
-        </Navigation>
+        </Stack>
       )}
     </SettingsSection>
   );
@@ -245,9 +244,10 @@ export default function DashboardNumbersFirst() {
     <AppShell title="Dashboard" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Stack gap="xlarge">
         {/* One range drives every number below, and each heading says which one. */}
-        {/* The top bar on a phone names the place, so the page's own title says something else. */}
+        {/* Below md the range switch takes its own line under the title. */}
         <TitleBar
-          title="Home"
+          title="Dashboard"
+          actionsBelow
           actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange} />}
         />
         {statRow}
@@ -264,7 +264,7 @@ export default function DashboardNumbersFirst() {
 
 Use when: The person starts their day here, so what waits on them comes before the numbers.
 
-Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`, `formatPercent`
+Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
 
 ```tsx
 'use client';
@@ -282,7 +282,7 @@ import Alert from 'oneslash-design-system/components/alert';
 import Button from 'oneslash-design-system/components/button';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import List from 'oneslash-design-system/components/list';
-import { formatCount, formatPercent } from 'oneslash-design-system/components/formatNumber';
+import { formatCount } from 'oneslash-design-system/components/formatNumber';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
 
 type Range = 'week' | 'month' | 'quarter';
@@ -295,7 +295,7 @@ const ranges = [
 // A real app counts these on the server. One range drives every number on the page.
 const data = {
   week: {
-    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },
+    stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [2_700_000, 2_880_000] },
     projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -305,7 +305,7 @@ const data = {
     questions: [],
   },
   month: {
-    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7_800_000, 8_100_000] },
+    stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [2_520_000, 2_640_000] },
     projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -317,7 +317,7 @@ const data = {
     questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],
   },
   quarter: {
-    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [7_200_000, 7_900_000] },
+    stats: { comments: [15_880, 12_410], done: [3950, 3210], people: [44, 36], reply: [2_400_000, 2_580_000] },
     projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
@@ -421,14 +421,7 @@ export default function DashboardWorkFirst() {
         <List
           size="body2"
           items={d.projects.map(([name, count]) => (
-            <Progress
-              key={name}
-              label={name}
-              value={count}
-              max={projectTotal}
-              warnAt={1.01}
-              valueText={`${formatPercent(count / projectTotal)}, ${formatCount(count)} comments`}
-            />
+            <Progress key={name} kind="share" label={name} value={count} max={projectTotal} unit="comments" />
           ))}
         />
       )}
@@ -436,8 +429,11 @@ export default function DashboardWorkFirst() {
   );
 
   const waiting = (
-    <SettingsSection key="waiting" title={`${formatCount(d.waiting.length)} waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
-      <Navigation aria-label="Waiting on you">
+    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(d.waiting.length)} comments waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
+      {loading ? (
+        <Skeleton variant="text" lines={3} label="Loading what waits on you" />
+      ) : (
+      <Stack gap="small">
         {d.waiting.map(([text, href]) => (
           <MenuItem
             key={href}
@@ -450,17 +446,20 @@ export default function DashboardWorkFirst() {
             }}
           />
         ))}
-      </Navigation>
+      </Stack>
+      )}
     </SettingsSection>
   );
 
   const questions = (
     <SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
-      {d.questions.length === 0 ? (
+      {loading ? (
+        <Skeleton variant="text" lines={2} label="Loading questions" />
+      ) : d.questions.length === 0 ? (
         // A section with nothing shows one line, never an empty box.
         <Paragraph tone="secondary" size="body2" measure="none">{`No questions from your agents ${noun[range]}.`}</Paragraph>
       ) : (
-        <Navigation aria-label="Questions from your agents">
+        <Stack gap="small">
           {d.questions.map(([text, href]) => (
             <MenuItem
               key={href}
@@ -473,7 +472,7 @@ export default function DashboardWorkFirst() {
               }}
             />
           ))}
-        </Navigation>
+        </Stack>
       )}
     </SettingsSection>
   );
@@ -482,9 +481,10 @@ export default function DashboardWorkFirst() {
     <AppShell title="Dashboard" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Stack gap="xlarge">
         {/* One range drives every number below, and each heading says which one. */}
-        {/* The top bar on a phone names the place, so the page's own title says something else. */}
+        {/* Below md the range switch takes its own line under the title. */}
         <TitleBar
-          title="Home"
+          title="Dashboard"
+          actionsBelow
           actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange} />}
         />
         {waiting}

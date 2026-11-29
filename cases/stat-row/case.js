@@ -15,7 +15,7 @@ module.exports = {
     {
       id: 'featured',
       title: 'One number first',
-      useWhen: 'One number matters most and the others support it.',
+      useWhen: 'One number matters most, with two others under it.',
       example: 'featured.tsx',
     },
   ],

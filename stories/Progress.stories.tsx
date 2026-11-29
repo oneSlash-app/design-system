@@ -11,6 +11,7 @@ const meta: Meta<typeof Progress> = {
     max: { control: "number" },
     valueText: { control: "text" },
     unit: { control: "text" },
+    kind: { control: "select", options: ["limit", "share"] },
     warnAt: { control: "number" },
     hideLabel: { control: "boolean" },
     size: { control: "select", options: ["small", "medium"] },
@@ -39,4 +40,16 @@ export const Levels: Story = {
 
 export const NoLimit: Story = {
   args: { id: "progress-nolimit", label: "Responses", value: 340, max: null, unit: "responses" },
+};
+
+// A part of a total: the main color and no status words, even for most of the total or all of it
+export const Share: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <Progress id="progress-share-part" kind="share" label="Atlas Large" value={512} max={1240} unit="responses" />
+      <Progress id="progress-share-most" kind="share" label="Birch 4" value={1100} max={1240} unit="responses" />
+      <Progress id="progress-share-all" kind="share" label="Atlas Medium" value={1240} max={1240} unit="responses" />
+      <Progress id="progress-share-small" kind="share" label="Elm" value={4} max={1240} unit="responses" />
+    </div>
+  ),
 };

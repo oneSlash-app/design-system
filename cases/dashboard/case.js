@@ -21,11 +21,11 @@ module.exports = {
   ],
   do: [
     "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
-    "Put the page in `AppShell`, with a `TitleBar` and a 'Range' `SegmentedControl` beside the title, as the case 'Range switch' says.",
+    "Put the page in `AppShell`, with a `TitleBar` named 'Dashboard' and a 'Range' `SegmentedControl` as its `actions`, as the case 'Range switch' says. Set `actionsBelow` so the switch takes its own line under the title on a phone.",
     "Let the one range drive every number on the page, and name it in every heading and caption: 'this week'.",
     "Show the stat row as the case 'Stat row' says, and a share of a total as the case 'Breakdown of a total' says.",
     'Make each section a `SettingsSection`: a hairline, a title and its content. Do not put a section in a box.',
-    "Put the list of what waits on the person in a section titled with its count: '3 waiting on you'. Make each row a link.",
+    "Put the list of what waits on the person in a section titled with its count and unit: '3 comments waiting on you'. Make each row a link.",
     "Show one line in a section with nothing, such as 'No questions from your agents this week.' Do not show an empty box.",
     "Show a failed section as the case 'Load failure' says, inline with 'Try Again', and keep the rest of the page.",
     'Show a `Skeleton` or the tile\'s own loading state while the range changes. Do not show 0.',

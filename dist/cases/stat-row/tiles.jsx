@@ -27,7 +27,7 @@ export default function StatRowTiles() {
           <StatTile label="New comments" value={1240} previous={1106} loading={loading}/>
           <StatTile label="Marked done" value={312} previous={280} loading={loading}/>
           <StatTile label="People engaged" value={18} previous={18} loading={loading}/>
-          <StatTile label="Average reply time" value={8640000} format="duration" previous={9200000} loading={loading}/>
+          <StatTile label="Average reply time" value={2700000} format="duration" previous={2880000} loading={loading}/>
         </Grid>
       </Stack>
     </Center>);

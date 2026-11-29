@@ -7,8 +7,7 @@ A page shows how a total splits into parts, such as responses by model or commen
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Say the total and its range above the list: '1,240 responses this week.'
 - Sort by the main number, largest first, in both options.
-- In the bars, use one `Progress` for each part, with `max` the total and the value text as the share and the exact count: '42%, 1,240 responses'. Put them in a `List`.
-- Set `warnAt` above 1 on a bar that shows a share. A share is not a limit, so it never turns to a warning.
+- In the bars, use one `Progress kind="share"` for each part, with `max` the total and `unit` the thing counted: '42%, 1,240 responses'. Put them in a `List`.
 - Show the largest seven parts and fold the rest into 'Other', so the list is never longer than eight rows.
 - In the table, give a `TableContainer` an `aria-label` and a `minWidth`, mark the sorted column with `sort`, and right-align the numbers.
 - Show the exact number in a table, a share column from `formatPercent` and a cost from `formatMoney`. A cost under a cent reads '< $0.01'.
@@ -26,7 +25,7 @@ A page shows how a total splits into parts, such as responses by model or commen
 
 Use when: There are up to about eight parts of one total, and the person reads them in order.
 
-Uses: `Center`, `Heading`, `List`, `Paragraph`, `Progress`, `Stack`, `formatCount`, `formatPercent`
+Uses: `Center`, `Heading`, `List`, `Paragraph`, `Progress`, `Stack`, `formatCount`
 
 ```tsx
 'use client';
@@ -34,7 +33,7 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Progress from 'oneslash-design-system/components/progress';
 import List from 'oneslash-design-system/components/list';
-import { formatCount, formatPercent } from 'oneslash-design-system/components/formatNumber';
+import { formatCount } from 'oneslash-design-system/components/formatNumber';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app counts these on the server.
@@ -69,14 +68,7 @@ export default function BreakdownListBars() {
           size="body2"
           items={parts.map((p) => (
             // `max` is the total, so each bar is the part's share. A share is not a limit, so it never turns to a warning.
-            <Progress
-              key={p.name}
-              label={p.name}
-              value={p.count}
-              max={total}
-              warnAt={1.01}
-              valueText={`${formatPercent(p.count / total)}, ${formatCount(p.count)} responses`}
-            />
+            <Progress key={p.name} kind="share" label={p.name} value={p.count} max={total} unit="responses" />
           ))}
         />
       </Stack>
@@ -128,7 +120,7 @@ export default function BreakdownListTable() {
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={2} size="h6">Responses and cost by model</Heading>
-          <Paragraph tone="secondary" size="body2" measure="none">This month, largest first.</Paragraph>
+          <Paragraph tone="secondary" size="body2" measure="none">{formatCount(total)} responses this month, largest first.</Paragraph>
         </Stack>
         {/* A named table sits in a region that scrolls sideways by itself, so the page never does. */}
         <TableContainer aria-label="Responses and cost by model" minWidth="520px">

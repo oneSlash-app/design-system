@@ -1,7 +1,6 @@
 'use client';
 import Heading from '../../components/heading';
 import Link from '../../components/link';
-import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import Line from '../../components/line';
 import { formatCount } from '../../components/formatNumber';
@@ -22,8 +21,8 @@ export default function PagedCardSeeAll() {
     <Center width="page">
       <Stack gap="medium">
         <Line />
-        <Heading level={2} size="h6">{formatCount(total)} waiting on you</Heading>
-        <Navigation aria-label="Newest unanswered questions">
+        <Heading level={2} size="h6">{formatCount(total)} questions waiting on you</Heading>
+        <Stack gap="small">
           {questions.map((q) => (
             <MenuItem
               key={q.id}
@@ -37,10 +36,10 @@ export default function PagedCardSeeAll() {
               }}
             />
           ))}
-        </Navigation>
-        {/* The full list, with its search and sorting, is its own page. */}
+        </Stack>
+        {/* A real app links to the full list, with its search and sorting. */}
         <Cluster>
-          <Link href="/questions" size="body2">See All</Link>
+          <Link href="#" size="body2">See All Questions</Link>
         </Cluster>
       </Stack>
     </Center>

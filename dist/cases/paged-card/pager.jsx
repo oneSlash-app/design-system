@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Heading from '../../components/heading';
 import Pagination from '../../components/pagination';
-import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import Line from '../../components/line';
 import { formatCount } from '../../components/formatNumber';
@@ -28,15 +27,15 @@ export default function PagedCardPager() {
         <Line />
         {/* The total is in the title, and the pager is in the title row, named for the card. */}
         <Cluster justify="between">
-          <Heading level={2} size="h6">{formatCount(questions.length)} waiting on you</Heading>
+          <Heading level={2} size="h6">{formatCount(questions.length)} questions waiting on you</Heading>
           <Pagination variant="compact" aria-label="Unanswered questions pages" page={page} pageCount={pageCount} onPageChange={setPage}/>
         </Cluster>
-        <Navigation aria-label="Unanswered questions">
+        <Stack gap="small">
           {rows.map(function (q) { return (<MenuItem key={q.id} size="medium" label={q.text} secondLabel={q.when} href={"/questions/".concat(q.id)} onClick={function (event) {
                 // A real app lets the link go to the question's page. The example stays here.
                 event.preventDefault();
             }}/>); })}
-        </Navigation>
+        </Stack>
       </Stack>
     </Center>);
 }

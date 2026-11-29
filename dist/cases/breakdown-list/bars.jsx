@@ -12,7 +12,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Progress from '../../components/progress';
 import List from '../../components/list';
-import { formatCount, formatPercent } from '../../components/formatNumber';
+import { formatCount } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 // A real app counts these on the server.
 var models = [
@@ -41,7 +41,7 @@ export default function BreakdownListBars() {
         </Stack>
         <List size="body2" items={parts.map(function (p) { return (
         // `max` is the total, so each bar is the part's share. A share is not a limit, so it never turns to a warning.
-        <Progress key={p.name} label={p.name} value={p.count} max={total} warnAt={1.01} valueText={"".concat(formatPercent(p.count / total), ", ").concat(formatCount(p.count), " responses")}/>); })}/>
+        <Progress key={p.name} kind="share" label={p.name} value={p.count} max={total} unit="responses"/>); })}/>
       </Stack>
     </Center>);
 }

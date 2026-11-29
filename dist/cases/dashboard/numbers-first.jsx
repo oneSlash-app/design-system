@@ -13,7 +13,7 @@ import Alert from '../../components/alert';
 import Button from '../../components/button';
 import Paragraph from '../../components/paragraph';
 import List from '../../components/list';
-import { formatCount, formatPercent } from '../../components/formatNumber';
+import { formatCount } from '../../components/formatNumber';
 import { Cluster, Grid, Stack } from '../../components/layout';
 var ranges = [
     { value: 'week', label: 'Week' },
@@ -23,7 +23,7 @@ var ranges = [
 // A real app counts these on the server. One range drives every number on the page.
 var data = {
     week: {
-        stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8640000, 9200000] },
+        stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [2700000, 2880000] },
         projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],
@@ -33,7 +33,7 @@ var data = {
         questions: [],
     },
     month: {
-        stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [7800000, 8100000] },
+        stats: { comments: [4820, 5210], done: [1190, 1004], people: [31, 27], reply: [2520000, 2640000] },
         projects: [['Website', 2010], ['Mobile App', 1500], ['Docs', 910], ['Help Center', 400]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],
@@ -45,7 +45,7 @@ var data = {
         questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2']],
     },
     quarter: {
-        stats: { comments: [15880, 12410], done: [3950, 3210], people: [44, 36], reply: [7200000, 7900000] },
+        stats: { comments: [15880, 12410], done: [3950, 3210], people: [44, 36], reply: [2400000, 2580000] },
         projects: [['Website', 6100], ['Mobile App', 4800], ['Docs', 3100], ['Help Center', 1880]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],
@@ -122,24 +122,24 @@ export default function DashboardNumbersFirst() {
           </Cluster>
         </>) : loading ? (<Skeleton variant="text" lines={3} label="Loading projects"/>) : (<List size="body2" items={d.projects.map(function (_a) {
                 var name = _a[0], count = _a[1];
-                return (<Progress key={name} label={name} value={count} max={projectTotal} warnAt={1.01} valueText={"".concat(formatPercent(count / projectTotal), ", ").concat(formatCount(count), " comments")}/>);
+                return (<Progress key={name} kind="share" label={name} value={count} max={projectTotal} unit="comments"/>);
             })}/>)}
     </SettingsSection>);
-    var waiting = (<SettingsSection key="waiting" title={"".concat(formatCount(d.waiting.length), " waiting on you")} description={"Asked of you ".concat(noun[range])} id="dashboard-waiting">
-      <Navigation aria-label="Waiting on you">
+    var waiting = (<SettingsSection key="waiting" title={loading ? 'Waiting on you' : "".concat(formatCount(d.waiting.length), " comments waiting on you")} description={"Asked of you ".concat(noun[range])} id="dashboard-waiting">
+      {loading ? (<Skeleton variant="text" lines={3} label="Loading what waits on you"/>) : (<Stack gap="small">
         {d.waiting.map(function (_a) {
-            var text = _a[0], href = _a[1];
-            return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
-                    // A real app lets the link go to its page. The example stays here.
-                    event.preventDefault();
-                }}/>);
-        })}
-      </Navigation>
+                var text = _a[0], href = _a[1];
+                return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
+                        // A real app lets the link go to its page. The example stays here.
+                        event.preventDefault();
+                    }}/>);
+            })}
+      </Stack>)}
     </SettingsSection>);
     var questions = (<SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
-      {d.questions.length === 0 ? (
+      {loading ? (<Skeleton variant="text" lines={2} label="Loading questions"/>) : d.questions.length === 0 ? (
         // A section with nothing shows one line, never an empty box.
-        <Paragraph tone="secondary" size="body2" measure="none">{"No questions from your agents ".concat(noun[range], ".")}</Paragraph>) : (<Navigation aria-label="Questions from your agents">
+        <Paragraph tone="secondary" size="body2" measure="none">{"No questions from your agents ".concat(noun[range], ".")}</Paragraph>) : (<Stack gap="small">
           {d.questions.map(function (_a) {
                 var text = _a[0], href = _a[1];
                 return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
@@ -147,13 +147,13 @@ export default function DashboardNumbersFirst() {
                         event.preventDefault();
                     }}/>);
             })}
-        </Navigation>)}
+        </Stack>)}
     </SettingsSection>);
     return (<AppShell title="Dashboard" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Stack gap="xlarge">
         {/* One range drives every number below, and each heading says which one. */}
-        {/* The top bar on a phone names the place, so the page's own title says something else. */}
-        <TitleBar title="Home" actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange}/>}/>
+        {/* Below md the range switch takes its own line under the title. */}
+        <TitleBar title="Dashboard" actionsBelow actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange}/>}/>
         {statRow}
         {projects}
         {waiting}

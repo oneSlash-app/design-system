@@ -10,6 +10,12 @@ interface ProgressProps {
     valueText?: string;
     /** What is counted, e.g. "responses". Goes after the numbers in the default text. */
     unit?: string;
+    /**
+     * `limit` (default) is how much of a limit is used: the bar turns to a warning near it and to an error at it.
+     * `share` is one part of a total (`max` is the total): always the main color, no status words, and the text is
+     * '42%, 1,240 responses'. A share is not a limit.
+     */
+    kind?: 'limit' | 'share';
     /** The share of `max` where the bar turns to a warning. Defaults to 0.8. */
     warnAt?: number;
     /** Keeps the name for a screen reader and hides the row of words, for a bar in a table cell. */
@@ -23,5 +29,5 @@ interface ProgressProps {
  * A meter: how much of a limit is used. It is not a task progress bar and not a spinner. The bar turns to a
  * warning near the limit and to an error at it, and says so in words, never by color alone.
  */
-export default function Progress({ label, value, max, valueText, unit, warnAt, hideLabel, size, id, 'aria-describedby': describedBy, }: ProgressProps): React.JSX.Element;
+export default function Progress({ label, value, max, valueText, unit, kind, warnAt, hideLabel, size, id, 'aria-describedby': describedBy, }: ProgressProps): React.JSX.Element;
 export {};

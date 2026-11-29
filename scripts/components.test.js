@@ -2677,3 +2677,47 @@ test('Pagination formats big page numbers with separators', async () => {
   assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 1200 })), />Page 1 of 1,200</);
   assert.match(await htmlWhenReady(h(Pagination, { page: 1200, pageCount: 1200, variant: 'compact' })), />1,200 of 1,200</);
 });
+
+// Fix round 1: the default output of TitleBar and Progress is byte-identical to 2.19.0 (captured before `actionsBelow` and `kind` were added)
+test('TitleBar and Progress default output is unchanged', () => {
+  const TitleBar = load('titleBar');
+  const expected = [
+    "<div class=\"flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap\"><div class=\"flex shrink-0 basis-full items-center md:basis-auto\"><b>Back</b></div><h1 id=\"i\" tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"flex shrink-0 items-center gap-2\"><i>N</i></div></div>",
+    "<div class=\"flex min-w-0 items-center gap-2\"><h1 tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"hidden md:flex shrink-0 items-center gap-2\"><i>N</i></div><div class=\"flex shrink-0 items-center gap-2 md:hidden\"><u>M</u></div></div>",
+    "<div class=\"flex min-w-0 items-center gap-2\"><h1 tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"flex shrink-0 items-center gap-2\"><i>N</i></div></div>",
+    "<div id=\"p\" role=\"meter\" aria-labelledby=\"p-label\" aria-valuemin=\"0\" aria-valuenow=\"1000\" aria-valuemax=\"1000\" aria-valuetext=\"1,240 of 1,000 responses, over the limit\" class=\"w-full\"><div class=\"flex items-baseline justify-between gap-2 text-body2\"><span id=\"p-label\" class=\"text-fg-primary\">R</span><span class=\"text-fg-secondary\">1,240 of 1,000 responses<span class=\"ml-1 text-error-text\">Limit reached</span></span></div><div class=\"mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]\"><div class=\"h-full rounded-full bg-error-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" style=\"width:100%\"></div></div></div>",
+    "<div id=\"p\" role=\"meter\" aria-labelledby=\"p-label\" aria-valuemin=\"0\" aria-valuenow=\"500\" aria-valuemax=\"1000\" aria-valuetext=\"500 of 1,000\" class=\"w-full\"><div class=\"flex items-baseline justify-between gap-2 text-body2\"><span id=\"p-label\" class=\"text-fg-primary\">R</span><span class=\"text-fg-secondary\">500 of 1,000</span></div><div class=\"mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]\"><div class=\"h-full rounded-full bg-accent-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" style=\"width:50%\"></div></div></div>"
+];
+  assert.equal(html(h(TitleBar, { title: 'Inbox', id: 'i', back: h('b', null, 'Back'), actions: h('i', null, 'N') })), expected[0]);
+  assert.equal(html(h(TitleBar, { title: 'Inbox', actions: h('i', null, 'N'), phoneActions: h('u', null, 'M') })), expected[1]);
+  assert.equal(html(h(TitleBar, { title: 'Inbox', actions: h('i', null, 'N') })), expected[2]);
+  assert.equal(html(h(Progress, { label: 'R', value: 1240, max: 1000, unit: 'responses', id: 'p' })), expected[3]);
+  assert.equal(html(h(Progress, { label: 'R', value: 500, max: 1000, id: 'p' })), expected[4]);
+});
+
+test('Progress kind share: main color, no status words, text is the share and the count', () => {
+  const part = (value, max) => html(h(Progress, { label: 'Atlas', value, max, unit: 'responses', kind: 'share', id: 'p' }));
+  const some = part(512, 1240);
+  assert.match(some, /aria-valuetext="41%, 512 responses"/);
+  assert.match(some, /bg-accent-main/);
+  assert.doesNotMatch(some, /Limit reached|Almost at the limit/);
+  // The whole is a share of 100%, never a limit
+  const all = part(1240, 1240);
+  assert.match(all, /aria-valuetext="100%, 1,240 responses"/);
+  assert.match(all, /bg-accent-main/);
+  assert.doesNotMatch(all, /Limit reached|bg-error-main/);
+  assert.match(part(4, 1240), /aria-valuetext="&lt; 1%, 4 responses"/);
+  const none = part(0, 0);
+  assert.match(none, /aria-valuetext="0%, 0 responses"/);
+  assert.match(none, /aria-valuemax="0"/);
+});
+
+test('TitleBar actionsBelow: actions take their own line below md and sit beside the title from md up', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Dashboard', actionsBelow: true, actions: h('i', null, 'N') }));
+  assert.match(out, /^<div class="flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap">/);
+  assert.match(out, /<div class="flex shrink-0 items-center gap-2 basis-full md:basis-auto"><i>N<\/i>/);
+  // phoneActions win
+  const both = html(h(TitleBar, { title: 'Dashboard', actionsBelow: true, actions: h('i', null, 'N'), phoneActions: h('u', null, 'M') }));
+  assert.doesNotMatch(both, /basis-full/);
+});
