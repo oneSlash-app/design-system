@@ -40,8 +40,8 @@ export default function SiteHeaderSections() {
             <Tooltip title="Search">
               <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search"/>
             </Tooltip>
-            <Tooltip title={"Theme: ".concat(current.value)}>
-              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" iconName={current.icon} ariaLabel={"Theme: ".concat(current.value)} aria-haspopup="menu" aria-expanded={open} onClick={function (e) {
+            <Tooltip title={"Theme: ".concat(current.label)}>
+              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" iconName={current.icon} ariaLabel={"Theme: ".concat(current.label)} aria-haspopup="menu" aria-expanded={open} onClick={function (e) {
                 setAnchor(e.currentTarget);
                 setOpen(function (o) { return !o; });
             }}/>
@@ -52,7 +52,7 @@ export default function SiteHeaderSections() {
       <PageShell id="site-header-sections-main" tabIndex={-1}>
         <Stack gap="large">
           <Heading level={1} size="h5">{section.page}</Heading>
-          <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed in the sidebar.</Paragraph>
+          <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed beside this page on a wide screen, and in the menu on a phone.</Paragraph>
         </Stack>
       </PageShell>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>

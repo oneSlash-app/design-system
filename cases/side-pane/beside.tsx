@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import AppShell from '../../components/appShell';
 import SidePane, { type SidePaneHandle } from '../../components/sidePane';
 import TitleBar from '../../components/titleBar';
-import Navigation from '../../components/navigation';
+import Navigation, { NavigationGroup } from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
@@ -24,6 +24,11 @@ const places = [
   { id: 'tasks', label: 'Tasks', icon: 'ListChecks' },
   { id: 'files', label: 'Files', icon: 'Files' },
 ];
+// The projects the person made
+const projects = [
+  { id: 'website', label: 'Website', icon: 'Globe' },
+  { id: 'mobile-app', label: 'Mobile App', icon: 'Smartphone' },
+];
 
 export default function SidePaneBeside() {
   const [navOpen, setNavOpen] = useState(false);
@@ -34,7 +39,7 @@ export default function SidePaneBeside() {
   const [briefWidth, setBriefWidth] = useState(448);
   const pane = useRef<SidePaneHandle>(null);
 
-  const place = places.find((p) => p.id === placeId) ?? places[0];
+  const place = [...places, ...projects].find((p) => p.id === placeId) ?? places[0];
 
   // Pressed again while its pane is open, the opener brings the pane forward instead of opening a second one.
   function opener(id: PaneId, label: string, icon: 'Users' | 'FileText') {
@@ -53,24 +58,27 @@ export default function SidePaneBeside() {
     );
   }
 
+  const row = (p: { id: string; label: string; icon: string }) => (
+    <MenuItem
+      key={p.id}
+      size="small"
+      label={p.label}
+      iconName={p.icon}
+      href={`/${p.id}`}
+      isSelected={p.id === place.id}
+      aria-current={p.id === place.id ? 'page' : undefined}
+      onClick={(event: { preventDefault: () => void }) => {
+        // A real app lets the link go to its page. The example keeps the choice in state.
+        event.preventDefault();
+        setPlaceId(p.id);
+      }}
+    />
+  );
+
   const sidebar = (
     <Navigation aria-label="Main">
-      {places.map((p) => (
-        <MenuItem
-          key={p.id}
-          size="small"
-          label={p.label}
-          iconName={p.icon}
-          href={`/${p.id}`}
-          isSelected={p.id === place.id}
-          aria-current={p.id === place.id ? 'page' : undefined}
-          onClick={(event: { preventDefault: () => void }) => {
-            // A real app lets the link go to its page. The example keeps the choice in state.
-            event.preventDefault();
-            setPlaceId(p.id);
-          }}
-        />
-      ))}
+      {places.map(row)}
+      <NavigationGroup label="Projects">{projects.map(row)}</NavigationGroup>
     </Navigation>
   );
 

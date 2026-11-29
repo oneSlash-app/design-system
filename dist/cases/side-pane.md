@@ -14,6 +14,8 @@ A person opens more about the page, such as its members, its history or a docume
 - Use `Drawer side="end"` with a `title` for a short task. On a phone it is a sheet from the bottom.
 - Give a Drawer `initialFocus="body"` when it holds a control, so focus lands on the control. Keep the Drawer open while its request runs.
 - Show the result of a task in the page behind the Drawer, such as 'Assigned to Ben Carter.' Show no toast.
+- Title a Drawer for its action in Title Case, as a Modal: 'Assign Task'. Title a pane that shows one thing with its name.
+- Put 'Cancel' first and the action last, named with the title's verb: 'Assign Task' has an 'Assign' Button. If the request fails, keep the Drawer open and show an inline error Alert at its top, as the rule 'A form error shows next to the problem' says.
 
 ## Don't
 
@@ -27,7 +29,7 @@ A person opens more about the page, such as its members, its history or a docume
 
 Use when: The person reads the pane and the page together, such as members, history or a document.
 
-Uses: `AppShell`, `Cluster`, `IconButton`, `MenuItem`, `Navigation`, `Paragraph`, `SidePane`, `Stack`, `TitleBar`, `Tooltip`, `UserImage`
+Uses: `AppShell`, `Cluster`, `IconButton`, `MenuItem`, `Navigation`, `NavigationGroup`, `Paragraph`, `SidePane`, `Stack`, `TitleBar`, `Tooltip`, `UserImage`
 
 ```tsx
 'use client';
@@ -35,7 +37,7 @@ import { useRef, useState } from 'react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import TitleBar from 'oneslash-design-system/components/titleBar';
-import Navigation from 'oneslash-design-system/components/navigation';
+import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import Tooltip from 'oneslash-design-system/components/tooltip';
@@ -56,6 +58,11 @@ const places = [
   { id: 'tasks', label: 'Tasks', icon: 'ListChecks' },
   { id: 'files', label: 'Files', icon: 'Files' },
 ];
+// The projects the person made
+const projects = [
+  { id: 'website', label: 'Website', icon: 'Globe' },
+  { id: 'mobile-app', label: 'Mobile App', icon: 'Smartphone' },
+];
 
 export default function SidePaneBeside() {
   const [navOpen, setNavOpen] = useState(false);
@@ -66,7 +73,7 @@ export default function SidePaneBeside() {
   const [briefWidth, setBriefWidth] = useState(448);
   const pane = useRef<SidePaneHandle>(null);
 
-  const place = places.find((p) => p.id === placeId) ?? places[0];
+  const place = [...places, ...projects].find((p) => p.id === placeId) ?? places[0];
 
   // Pressed again while its pane is open, the opener brings the pane forward instead of opening a second one.
   function opener(id: PaneId, label: string, icon: 'Users' | 'FileText') {
@@ -85,24 +92,27 @@ export default function SidePaneBeside() {
     );
   }
 
+  const row = (p: { id: string; label: string; icon: string }) => (
+    <MenuItem
+      key={p.id}
+      size="small"
+      label={p.label}
+      iconName={p.icon}
+      href={`/${p.id}`}
+      isSelected={p.id === place.id}
+      aria-current={p.id === place.id ? 'page' : undefined}
+      onClick={(event: { preventDefault: () => void }) => {
+        // A real app lets the link go to its page. The example keeps the choice in state.
+        event.preventDefault();
+        setPlaceId(p.id);
+      }}
+    />
+  );
+
   const sidebar = (
     <Navigation aria-label="Main">
-      {places.map((p) => (
-        <MenuItem
-          key={p.id}
-          size="small"
-          label={p.label}
-          iconName={p.icon}
-          href={`/${p.id}`}
-          isSelected={p.id === place.id}
-          aria-current={p.id === place.id ? 'page' : undefined}
-          onClick={(event: { preventDefault: () => void }) => {
-            // A real app lets the link go to its page. The example keeps the choice in state.
-            event.preventDefault();
-            setPlaceId(p.id);
-          }}
-        />
-      ))}
+      {places.map(row)}
+      <NavigationGroup label="Projects">{projects.map(row)}</NavigationGroup>
     </Navigation>
   );
 

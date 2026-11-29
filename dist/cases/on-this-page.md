@@ -4,14 +4,13 @@ A person reads a long page and wants to see its sections, jump to one and know w
 
 ## Do
 
-- Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from the `xl` breakpoint.
+- Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader`, shows from `xl`, and gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.
 - Build `items` from the headings of the page, in page order: the level 2 headings and the level 3 headings under them. Give each heading an `id`.
 - Use it when the page has two items or more. With fewer it renders nothing.
 - Keep the labels the same as the headings, in the same case.
 - Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.
 - Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.
-- Put the page in `PageShell` with `aside`. It gives each level 2 and 3 heading with an `id` a scroll margin the height of the header, so a link such as `#sharing` lands below it.
-- Keep the aside to the list. A phone does not show it, so the page must read in order without it.
+- Keep the aside to the list. A phone does not show it, so the page must read in order without it. The sections are not places: on a phone the person scrolls to them.
 
 ## Don't
 
@@ -60,7 +59,7 @@ export default function OnThisPageAside() {
       {/* The list sticks below the header from xl. Below xl the page reads in order without it. */}
       <PageShell id="on-this-page-main" tabIndex={-1} aside={<OnThisPage items={items} />}>
         <Stack gap="large">
-          <Heading level={1} size="h4">Share a folder</Heading>
+          <Heading level={1} size="h5">Share a folder</Heading>
           {sections.map((s) => (
             <Stack key={s.id} gap="medium">
               <Heading level={s.level} size={s.level === 2 ? 'h5' : 'h6'} id={s.id}>{s.label}</Heading>

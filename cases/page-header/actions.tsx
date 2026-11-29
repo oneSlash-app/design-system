@@ -40,7 +40,7 @@ export default function PageHeaderActions() {
         state={open && from === kind ? 'selected' : 'enabled'}
         size="medium"
         iconName="Ellipsis"
-        ariaLabel="More actions for Website"
+        ariaLabel="More actions for Home page"
         aria-haspopup="menu"
         aria-expanded={open && from === kind}
         onClick={(e: { currentTarget: HTMLElement }) => openMore(kind, e.currentTarget)}
@@ -53,15 +53,15 @@ export default function PageHeaderActions() {
       <Stack gap="large">
         {/* The title is the page's level 1 heading. One primary Button, then icon buttons, then More last. Below md only the primary and More stay. */}
         <TitleBar
-          title="Website"
+          title="Home page"
           actions={
             <>
               {newTask}
               <Tooltip title="Search">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Website" onClick={() => setChosen('Search')} />
+                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Home page" onClick={() => setChosen('Search')} />
               </Tooltip>
               <Tooltip title="Filter">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Website" onClick={() => setChosen('Filter')} />
+                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Home page" onClick={() => setChosen('Filter')} />
               </Tooltip>
               {more('wide')}
             </>
@@ -76,7 +76,7 @@ export default function PageHeaderActions() {
         <Paragraph tone="secondary" size="body2" measure="none">{chosen ? `You chose ${chosen}.` : '12 tasks are open. Updated 2 days ago by Dana Lee.'}</Paragraph>
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
-        <Menu navigable aria-label="Actions for Website" width={200}>
+        <Menu navigable aria-label="Actions for Home page" width={200}>
           {from === 'phone' && (
             <>
               <MenuItem size="small" iconName="Search" label="Search" onClick={() => choose('Search')} />

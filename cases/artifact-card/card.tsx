@@ -68,7 +68,7 @@ export default function ArtifactCardCard() {
 
   return (
     <AppShell
-      title="Threads"
+      title="Launch plan"
       navOpen={navOpen}
       onNavOpenChange={setNavOpen}
       sidebar={sidebar}

@@ -30,6 +30,8 @@ module.exports = {
     "Use `Drawer side=\"end\"` with a `title` for a short task. On a phone it is a sheet from the bottom.",
     "Give a Drawer `initialFocus=\"body\"` when it holds a control, so focus lands on the control. Keep the Drawer open while its request runs.",
     "Show the result of a task in the page behind the Drawer, such as 'Assigned to Ben Carter.' Show no toast.",
+    "Title a Drawer for its action in Title Case, as a Modal: 'Assign Task'. Title a pane that shows one thing with its name.",
+    "Put 'Cancel' first and the action last, named with the title's verb: 'Assign Task' has an 'Assign' Button. If the request fails, keep the Drawer open and show an inline error Alert at its top, as the rule 'A form error shows next to the problem' says.",
   ],
   dont: [
     'Do not squeeze a pane beside the page on a phone.',

@@ -51,13 +51,13 @@ export default function ErrorPageFullPage() {
 
 Use when: One route failed and the navigation still works.
 
-Uses: `AppShell`, `Button`, `Cluster`, `Heading`, `MenuItem`, `Navigation`, `Paragraph`, `Stack`, `Surface`
+Uses: `AppShell`, `Button`, `Cluster`, `Heading`, `MenuItem`, `Navigation`, `NavigationGroup`, `Paragraph`, `Stack`, `Surface`
 
 ```tsx
 'use client';
 import { useState } from 'react';
 import AppShell from 'oneslash-design-system/components/appShell';
-import Navigation from 'oneslash-design-system/components/navigation';
+import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
@@ -68,29 +68,36 @@ import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 // A real app passes the reset() its framework gives the error page, such as Next's error.tsx.
 const reset = () => console.info('Render the page again');
 
-// The places. The page that failed or loads is the current one.
+// The places, and the projects the person made. The page that failed or loads is the current one.
 const places = [
   { label: 'Home', icon: 'House', href: '/' },
-  { label: 'Projects', icon: 'FolderOpen', href: '/projects' },
   { label: 'Settings', icon: 'Settings', href: '/settings' },
 ];
+const projects = [
+  { label: 'Website', icon: 'Globe', href: '/projects/website' },
+  { label: 'Mobile App', icon: 'Smartphone', href: '/projects/mobile-app' },
+];
+const current = '/projects/website';
+
+const row = (p: { label: string; icon: string; href: string }) => (
+  <MenuItem
+    key={p.href}
+    size="small"
+    label={p.label}
+    iconName={p.icon}
+    href={p.href}
+    isSelected={p.href === current}
+    aria-current={p.href === current ? 'page' : undefined}
+    // A real app lets the link go to its page.
+    onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
+  />
+);
 
 const sidebar = (
   <Navigation aria-label="Main">
     <Paragraph size="body1" measure="none">Acme</Paragraph>
-    {places.map((p) => (
-      <MenuItem
-        key={p.href}
-        size="small"
-        label={p.label}
-        iconName={p.icon}
-        href={p.href}
-        isSelected={p.href === '/projects'}
-        aria-current={p.href === '/projects' ? 'page' : undefined}
-        // A real app lets the link go to its page.
-        onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
-      />
-    ))}
+    {places.map(row)}
+    <NavigationGroup label="Projects">{projects.map(row)}</NavigationGroup>
   </Navigation>
 );
 
@@ -98,7 +105,7 @@ export default function ErrorPageInShell() {
   // Below md the sidebar is a Drawer; this says whether it is open.
   const [navOpen, setNavOpen] = useState(false);
   return (
-    <AppShell title="Projects" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
+    <AppShell title="Website" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Surface minHeight="tall" align="center">
         <Stack gap="xlarge">
           <Stack gap="medium">

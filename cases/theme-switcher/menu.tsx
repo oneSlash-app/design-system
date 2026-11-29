@@ -31,13 +31,13 @@ export default function ThemeSwitcherMenu() {
       <Stack gap="large">
         <Cluster justify="between">
           <Link href="#top" size="subtitle1">Acme</Link>
-          <Tooltip title={`Theme: ${current.value}`}>
+          <Tooltip title={`Theme: ${current.label}`}>
             <IconButton
               color="iconOnly"
               state={open ? 'selected' : 'enabled'}
               size="medium"
               iconName={current.icon}
-              ariaLabel={`Theme: ${current.value}`}
+              ariaLabel={`Theme: ${current.label}`}
               aria-haspopup="menu"
               aria-expanded={open}
               onClick={(e: { currentTarget: HTMLElement }) => {

@@ -40,41 +40,48 @@ export default function RouteLoadingFullScreen() {
 
 Use when: The shell shows and one pane loads.
 
-Uses: `AppShell`, `LoadingScreen`, `MenuItem`, `Navigation`, `Paragraph`, `Surface`
+Uses: `AppShell`, `LoadingScreen`, `MenuItem`, `Navigation`, `NavigationGroup`, `Paragraph`, `Surface`
 
 ```tsx
 'use client';
 import { useState } from 'react';
 import AppShell from 'oneslash-design-system/components/appShell';
-import Navigation from 'oneslash-design-system/components/navigation';
+import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Surface from 'oneslash-design-system/components/surface';
 import LoadingScreen from 'oneslash-design-system/components/loadingScreen';
 
-// The places. The page that failed or loads is the current one.
+// The places, and the projects the person made. The page that failed or loads is the current one.
 const places = [
   { label: 'Home', icon: 'House', href: '/' },
-  { label: 'Projects', icon: 'FolderOpen', href: '/projects' },
   { label: 'Settings', icon: 'Settings', href: '/settings' },
 ];
+const projects = [
+  { label: 'Website', icon: 'Globe', href: '/projects/website' },
+  { label: 'Mobile App', icon: 'Smartphone', href: '/projects/mobile-app' },
+];
+const current = '/projects/website';
+
+const row = (p: { label: string; icon: string; href: string }) => (
+  <MenuItem
+    key={p.href}
+    size="small"
+    label={p.label}
+    iconName={p.icon}
+    href={p.href}
+    isSelected={p.href === current}
+    aria-current={p.href === current ? 'page' : undefined}
+    // A real app lets the link go to its page.
+    onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
+  />
+);
 
 const sidebar = (
   <Navigation aria-label="Main">
     <Paragraph size="body1" measure="none">Acme</Paragraph>
-    {places.map((p) => (
-      <MenuItem
-        key={p.href}
-        size="small"
-        label={p.label}
-        iconName={p.icon}
-        href={p.href}
-        isSelected={p.href === '/projects'}
-        aria-current={p.href === '/projects' ? 'page' : undefined}
-        // A real app lets the link go to its page.
-        onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
-      />
-    ))}
+    {places.map(row)}
+    <NavigationGroup label="Projects">{projects.map(row)}</NavigationGroup>
   </Navigation>
 );
 
@@ -82,7 +89,7 @@ export default function RouteLoadingRegion() {
   // Below md the sidebar is a Drawer; this says whether it is open.
   const [navOpen, setNavOpen] = useState(false);
   return (
-    <AppShell title="Projects" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
+    <AppShell title="Website" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Surface minHeight="tall" align="center">
         <LoadingScreen />
       </Surface>

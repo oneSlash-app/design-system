@@ -9,19 +9,18 @@ module.exports = {
     {
       id: 'aside',
       title: 'List of sections beside the page',
-      useWhen: 'The page has two or more headings at level 2 or 3, and the window is wide enough for a column beside it.',
+      useWhen: 'The page has two or more level 2 or 3 headings, and people jump between them.',
       example: 'aside.tsx',
     },
   ],
   do: [
-    'Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from the `xl` breakpoint.',
+    'Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader`, shows from `xl`, and gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.',
     'Build `items` from the headings of the page, in page order: the level 2 headings and the level 3 headings under them. Give each heading an `id`.',
     'Use it when the page has two items or more. With fewer it renders nothing.',
     'Keep the labels the same as the headings, in the same case.',
     "Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.",
     'Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.',
-    "Put the page in `PageShell` with `aside`. It gives each level 2 and 3 heading with an `id` a scroll margin the height of the header, so a link such as `#sharing` lands below it.",
-    'Keep the aside to the list. A phone does not show it, so the page must read in order without it.',
+    'Keep the aside to the list. A phone does not show it, so the page must read in order without it. The sections are not places: on a phone the person scrolls to them.',
   ],
   dont: [
     'Do not take the arrow keys to jump between sections. They scroll the page and move the cursor in a field.',

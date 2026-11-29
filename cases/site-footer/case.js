@@ -28,10 +28,10 @@ module.exports = {
     'Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.',
   ],
   dont: [
-    'Do not end the footer with a sales pitch, a heading or a Button. Use a call to action band above it.',
+    'Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.',
     'Do not open an external link in a new tab without saying so.',
     'Do not repeat a long sentence of the page in the footer.',
-    'Do not hide a link on a phone. The columns stack.',
+    'Do not hide a link on a phone. The columns sit two across.',
     'Do not put the legal line before the links.',
   ],
   native: 'On Apple and Android an app has no footer. Put the links in a settings or an About screen, as a `List` of rows.',

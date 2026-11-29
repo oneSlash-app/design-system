@@ -7,7 +7,8 @@ A site's links and actions do not fit in the bar on a phone, and the person stil
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'. The menu is a `Drawer` from the start side.
 - Open it from an `IconButton` named 'Menu' at the start of the bar, with `aria-expanded` and `aria-controls`.
 - Use the menu that `SiteHeader` builds for a few links. The links come first, then the actions. One main action stays in the bar as `phoneAction`.
-- Build the menu from a `Drawer` for sections: `TabsContainer` of section `Tab`s at the top, then the pages of the open section as `MenuItem` links in a `Navigation`.
+- Build the menu from a `Drawer` for sections: the pages of the open section as `MenuItem` links in a `Navigation`. Put a `TabsContainer` of section `Tab`s above them when the bar does not show the sections.
+- Put the 'Menu' IconButton in a real bar with a skip link, as `SiteHeader` builds.
 - Open the menu on the section of the current page, and mark the current page with `isSelected` and `aria-current="page"`.
 - Close the menu when a page is chosen. A `Drawer` also closes on Close, Escape and the scrim.
 - Close the menu when the window widens past `md`, so the page is never left locked. A `SiteHeader` does it; give your own `Drawer` `closeFrom="md"`.
@@ -17,7 +18,7 @@ A site's links and actions do not fit in the bar on a phone, and the person stil
 
 - Do not leave a link without a way to reach it on a phone.
 - Do not keep the menu open after a page is chosen.
-- Do not put a Button that opens its own Modal in the menu. Choosing it closes the menu first.
+- Do not put a Button that opens a Modal in the menu. On a phone the menu closes when it is chosen, so the Modal has no Button to give focus back to. Link to a page instead.
 - Do not name the button only by its icon. Name it 'Menu'.
 - Do not use more than four section tabs, or long names. They will not fit on a phone.
 
@@ -122,7 +123,6 @@ export default function MobileMenuSections() {
             size="medium"
             iconName="Menu"
             ariaLabel="Menu"
-            aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={drawerId}
             onClick={openMenu}

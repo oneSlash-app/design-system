@@ -48,7 +48,7 @@ export default function ArtifactCardCard() {
         else
             setOpen(true);
     }
-    return (<AppShell title="Threads" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} pane={open && (<SidePane ref={pane} title={doc.title} onClose={function () { return setOpen(false); }}>
+    return (<AppShell title="Launch plan" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} pane={open && (<SidePane ref={pane} title={doc.title} onClose={function () { return setOpen(false); }}>
             <Stack gap="medium">
               {docParagraphs.map(function (text) { return (<Paragraph key={text} measure="none">{text}</Paragraph>); })}
             </Stack>

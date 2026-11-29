@@ -1676,22 +1676,22 @@ test.describe('Shell cases', () => {
     const list = page.getByRole('navigation', { name: 'Messages' });
     await expect(list).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeHidden();
-    await list.getByRole('link', { name: /Omar Reyes/ }).click();
+    await list.getByRole('link', { name: /New screens for Friday/ }).click();
     await expect(list).toBeHidden();
     await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeFocused();
     await page.getByRole('button', { name: 'Back to Inbox' }).click();
-    await expect(list.getByRole('link', { name: /Omar Reyes/ })).toBeFocused();
+    await expect(list.getByRole('link', { name: /New screens for Friday/ })).toBeFocused();
   });
 
   test('page header: the phone More menu holds Search and Filter, the wide one does not', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/iframe.html?id=cases--page-header-actions&viewMode=story');
-    await page.getByRole('button', { name: 'More actions for Website' }).locator('visible=true').click();
+    await page.getByRole('button', { name: 'More actions for Home page' }).locator('visible=true').click();
     await expect(page.getByRole('menuitem', { name: 'Search' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'More actions for Website' }).locator('visible=true')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'More actions for Home page' }).locator('visible=true')).toBeFocused();
     await page.setViewportSize({ width: 1024, height: 768 });
-    await page.getByRole('button', { name: 'More actions for Website' }).locator('visible=true').click();
+    await page.getByRole('button', { name: 'More actions for Home page' }).locator('visible=true').click();
     await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Search' })).toHaveCount(0);
   });
@@ -1765,13 +1765,13 @@ test.describe('Shell cases', () => {
 
   test('theme switcher menu: named for the current choice, radio items, focus returns, arrows move', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--theme-switcher-menu&viewMode=story');
-    const button = page.getByRole('button', { name: 'Theme: system' });
+    const button = page.getByRole('button', { name: 'Theme: System' });
     await expect(button).toHaveAttribute('aria-haspopup', 'menu');
     await button.click();
     await expect(page.getByRole('menuitemradio', { name: 'System' })).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('menuitemradio', { name: 'Dark' }).click();
     await expect(page.getByRole('menu')).toHaveCount(0);
-    const dark = page.getByRole('button', { name: 'Theme: dark' });
+    const dark = page.getByRole('button', { name: 'Theme: Dark' });
     await expect(dark).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();

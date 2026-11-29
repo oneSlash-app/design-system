@@ -12,8 +12,8 @@ A person looks down the sidebar for a place, and for what has something new in i
 - Show nothing at zero. Opening a place reads it, so its count goes away.
 - Put 'New Task' at the top of its group, as a `MenuItem` with `role="button"`. The new task opens at the top of the group.
 - Make the row that holds the others a `MenuItem` with `role="button"`, `aria-expanded` and a chevron in `iconRight`. Name it for the place: 'Acme'.
-- Keep a group the person hid hidden when they return. Save it for the person, such as in local storage or their profile.
-- Show the sum of what is unread in a hidden group on its own row, so nothing unread is out of sight.
+- Keep a place the person closed closed when they return. Save it for the person, such as in local storage or their profile.
+- Show the sum of what is unread under a closed place on its own row, so nothing unread is out of sight.
 - Show a place inside another with `level={2}` on its `MenuItem`, and keep its own icon.
 - Give each 'New Task' a name that says where it goes: `aria-label="New task in Acme"`. In a phone menu, close the menu in its `onClick`, since a button row does not close it.
 
@@ -22,8 +22,8 @@ A person looks down the sidebar for a place, and for what has something new in i
 - Do not show a total of everything, such as every task. A count is what needs the person.
 - Do not show '0'. Leave the count out.
 - Do not color a count red, even for a mention. A count is quiet text.
-- Do not hide a group with no sign of what is inside it. A hidden group keeps its count.
-- Do not hide a group without `aria-expanded` on its row.
+- Do not close a place with no sign of what is inside it. A closed place keeps its count.
+- Do not close a place without `aria-expanded` on its row.
 
 ## Option: One list in a few groups
 

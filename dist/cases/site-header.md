@@ -4,23 +4,23 @@ A site's pages name the site at the top and show the person where to go and what
 
 ## Do
 
-- Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a Menu and one main action stays in the bar.
+- Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a menu and one main action stays in the bar.
 - Use `SiteHeader` for a few pages. Pass the brand, at most five `links`, and mark the page the person is on with `current`.
-- Pass the main action as `phoneAction`, named 'Open App' or 'Sign Up'. It is last at every width and stays in the bar on a phone. Do not repeat it in `actions`.
-- Pass the secondary Buttons, such as 'Log In', as `actions`. They go into the Menu on a phone.
+- Pass what must stay in the bar on a phone as `phoneAction`. On a product site that is the main action, named 'Open App' or 'Sign Up'. It is last at every width. Do not repeat it in `actions`.
+- Pass the secondary Buttons, such as 'Log In', as `actions`. They go into the menu on a phone.
 - Give `PageShell` `id` and `tabIndex={-1}` to match `mainId`, so the 'Skip to content' link moves focus into the page.
 - Give a site with sections one `TabsContainer` of `Tab`s with `href`, four sections or fewer and one short word each. Pass it as `nav` to `SiteHeader` with `links` empty: it is a second row of the bar at every width.
-- Pass search and the theme menu as `phoneAction`, so they stay at the end of the bar on a phone. With no `links` and no `actions` there is no Menu.
-- Keep the section tabs in the bar, so no section is hidden. Use the case 'Menu on a phone' when there are more sections or the names are long.
+- Pass search and the theme menu as `phoneAction`, so they stay at the end of the bar on a phone. With no `links` and no `actions` there is no menu.
+- Keep the section tabs in the bar, so no section is hidden. On a phone, put the pages of the open section in a menu, as the case 'Menu on a phone' shows in 'Sections with their pages'.
 - Open the theme menu as the case 'Theme switcher' says, and name the search `IconButton` 'Search'.
 
 ## Don't
 
 - Do not show more than five links in the bar.
 - Do not show two primary Buttons in the bar.
-- Do not hide a link on a phone without a Menu that holds it.
-- Do not put a Button that opens its own Modal in `actions`. Choosing it closes the Menu first.
-- Do not use tabs for pages. Tabs switch sections, links go to pages.
+- Do not hide a link on a phone without a menu that holds it.
+- Do not put a Button that opens a Modal in `actions`. On a phone the menu closes when it is chosen, so the Modal has no Button to give focus back to. Link to a page instead.
+- Do not turn a product site's few pages into tabs. Use `links`. Tabs are for sections that each hold many pages.
 
 ## Option: Links and one main action
 
@@ -126,13 +126,13 @@ export default function SiteHeaderSections() {
             <Tooltip title="Search">
               <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search" />
             </Tooltip>
-            <Tooltip title={`Theme: ${current.value}`}>
+            <Tooltip title={`Theme: ${current.label}`}>
               <IconButton
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
                 iconName={current.icon}
-                ariaLabel={`Theme: ${current.value}`}
+                ariaLabel={`Theme: ${current.label}`}
                 aria-haspopup="menu"
                 aria-expanded={open}
                 onClick={(e: { currentTarget: HTMLElement }) => {
@@ -155,7 +155,7 @@ export default function SiteHeaderSections() {
       <PageShell id="site-header-sections-main" tabIndex={-1}>
         <Stack gap="large">
           <Heading level={1} size="h5">{section.page}</Heading>
-          <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed in the sidebar.</Paragraph>
+          <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed beside this page on a wide screen, and in the menu on a phone.</Paragraph>
         </Stack>
       </PageShell>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>

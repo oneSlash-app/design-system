@@ -32,7 +32,7 @@ export default function OnThisPageAside() {
       {/* The list sticks below the header from xl. Below xl the page reads in order without it. */}
       <PageShell id="on-this-page-main" tabIndex={-1} aside={<OnThisPage items={items} />}>
         <Stack gap="large">
-          <Heading level={1} size="h4">Share a folder</Heading>
+          <Heading level={1} size="h5">Share a folder</Heading>
           {sections.map((s) => (
             <Stack key={s.id} gap="medium">
               <Heading level={s.level} size={s.level === 2 ? 'h5' : 'h6'} id={s.id}>{s.label}</Heading>

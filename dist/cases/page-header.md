@@ -7,10 +7,10 @@ A page names itself at the top and offers what the person can do with it.
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.
 - Use `TitleBar` with the page's name as the level 1 heading. Inside `AppShell` the top bar names the place on a phone. When the page is the place, the two are the same.
 - Give the page one primary Button, first in `actions`.
-- Put icon buttons after it, each in a `Tooltip` and named for what they act on: 'Search Website'.
-- Put a More menu last, as the case 'More menu' says: an `IconButton` with `iconName="Ellipsis"`, `aria-haspopup="menu"` and a name such as 'More actions for Website'.
+- Put icon buttons after it, each in a `Tooltip` and named for what they act on: 'Search Home page'.
+- Put a More menu last, as the case 'More menu' says: an `IconButton` with `iconName="Ellipsis"`, `aria-haspopup="menu"` and a name such as 'More actions for Home page'.
 - Pass `phoneActions` with the primary Button and More. Below `md` they replace `actions`.
-- Fold the icon buttons you leave out into the More menu, in the same order, so every action is still there. Put them first, before a `Line`.
+- Fold the icon buttons you leave out into the More menu, in the same order, so every action is still there. Put them first, before a `Line`. Keep a frequent action, such as Search, as an icon button in `phoneActions`.
 - Pass `back` on a sub-page, a tertiary Button named for the page it goes to: 'Back to Website'. Below `md` it takes its own line.
 - Let a long title wrap. Never cut it short.
 
@@ -71,7 +71,7 @@ export default function PageHeaderActions() {
         state={open && from === kind ? 'selected' : 'enabled'}
         size="medium"
         iconName="Ellipsis"
-        ariaLabel="More actions for Website"
+        ariaLabel="More actions for Home page"
         aria-haspopup="menu"
         aria-expanded={open && from === kind}
         onClick={(e: { currentTarget: HTMLElement }) => openMore(kind, e.currentTarget)}
@@ -84,15 +84,15 @@ export default function PageHeaderActions() {
       <Stack gap="large">
         {/* The title is the page's level 1 heading. One primary Button, then icon buttons, then More last. Below md only the primary and More stay. */}
         <TitleBar
-          title="Website"
+          title="Home page"
           actions={
             <>
               {newTask}
               <Tooltip title="Search">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Website" onClick={() => setChosen('Search')} />
+                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Home page" onClick={() => setChosen('Search')} />
               </Tooltip>
               <Tooltip title="Filter">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Website" onClick={() => setChosen('Filter')} />
+                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Home page" onClick={() => setChosen('Filter')} />
               </Tooltip>
               {more('wide')}
             </>
@@ -107,7 +107,7 @@ export default function PageHeaderActions() {
         <Paragraph tone="secondary" size="body2" measure="none">{chosen ? `You chose ${chosen}.` : '12 tasks are open. Updated 2 days ago by Dana Lee.'}</Paragraph>
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
-        <Menu navigable aria-label="Actions for Website" width={200}>
+        <Menu navigable aria-label="Actions for Home page" width={200}>
           {from === 'phone' && (
             <>
               <MenuItem size="small" iconName="Search" label="Search" onClick={() => choose('Search')} />

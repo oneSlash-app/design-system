@@ -5,17 +5,18 @@ A person chooses between a light page, a dark page, or the one their device uses
 ## Do
 
 - Offer three choices, in this order: 'Light', 'Dark' and 'System'. 'System' follows the device and is the default.
-- Name the menu's `IconButton` for the current choice, in sentence case: 'Theme: dark'. Show the icon of the current choice, a sun, a moon or a monitor.
-- Open a navigable menu: `<Popover returnFocus>` around `<Menu navigable aria-label="Theme">`, with `state="selected"` on the button while it is open.
+- Name the menu's `IconButton` for the current choice, in sentence case: 'Theme: Dark'. Show the icon of the current choice: a sun, a moon or a monitor.
+- Open a navigable menu: `<Popover returnFocus>` around `<Menu navigable aria-label="Theme">`. Set `aria-haspopup="menu"` and `aria-expanded` on the button, and `state="selected"` while the menu is open.
 - Give each item `role="menuitemradio"` and `isSelected` on the current one, and close the menu on a choice.
 - Use a `SegmentedControl` named 'Theme' with `width="fit"` in a `SettingsSection` on a settings page. It saves in place and shows nothing, as the rule 'A setting saves in place, or with one Save Button' says.
 - Change the page as soon as a choice is made. A choice kept on the device cannot fail, so show no message and no toast.
 - Keep the choice on the device, such as in a cookie or local storage, and read it before the page paints, so the page never flashes the wrong theme.
+- For 'System', set no class and follow `prefers-color-scheme`, and change the page when the device changes.
 - Set the choice's class on `<html>`. The example keeps the choice in state, because it must not touch the document.
 
 ## Don't
 
-- Do not add a fourth choice to the segmented control. It holds two to four, and a brand theme is another setting.
+- Do not add a brand theme as a fourth choice. A brand theme is another setting.
 - Do not name the button for the action, such as 'Dark mode'. Name it for what is on.
 - Do not use a toggle that only flips between light and dark. It hides System.
 - Do not mark the current choice with color only.
@@ -24,7 +25,7 @@ A person chooses between a light page, a dark page, or the one their device uses
 
 ## Option: Menu in the header
 
-Use when: The choice is one `IconButton` in the header of a site or an app, reachable from every page.
+Use when: The site has no settings page, or the person should reach the theme from every page.
 
 Uses: `Cluster`, `Heading`, `IconButton`, `Link`, `Menu`, `MenuItem`, `PageShell`, `Paragraph`, `Popover`, `Stack`, `Tooltip`
 
@@ -62,13 +63,13 @@ export default function ThemeSwitcherMenu() {
       <Stack gap="large">
         <Cluster justify="between">
           <Link href="#top" size="subtitle1">Acme</Link>
-          <Tooltip title={`Theme: ${current.value}`}>
+          <Tooltip title={`Theme: ${current.label}`}>
             <IconButton
               color="iconOnly"
               state={open ? 'selected' : 'enabled'}
               size="medium"
               iconName={current.icon}
-              ariaLabel={`Theme: ${current.value}`}
+              ariaLabel={`Theme: ${current.label}`}
               aria-haspopup="menu"
               aria-expanded={open}
               onClick={(e: { currentTarget: HTMLElement }) => {

@@ -13,10 +13,10 @@ A person reaches the end of a site's page and looks for the pages that are not i
 
 ## Don't
 
-- Do not end the footer with a sales pitch, a heading or a Button. Use a call to action band above it.
+- Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.
 - Do not open an external link in a new tab without saying so.
 - Do not repeat a long sentence of the page in the footer.
-- Do not hide a link on a phone. The columns stack.
+- Do not hide a link on a phone. The columns sit two across.
 - Do not put the legal line before the links.
 
 ## Option: A row of links

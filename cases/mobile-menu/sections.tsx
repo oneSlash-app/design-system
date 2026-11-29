@@ -49,7 +49,6 @@ export default function MobileMenuSections() {
             size="medium"
             iconName="Menu"
             ariaLabel="Menu"
-            aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={drawerId}
             onClick={openMenu}

@@ -30,7 +30,7 @@ module.exports = {
     'Close the phone menu in the `onClick` of an item in a Popover, such as Settings in the account menu. A choice in a Popover does not close the Drawer by itself.',
     "Render a Modal that the sidebar opens, such as the 'Log Out' confirm, inside the sidebar node, so it is mounted once: in the column or in the Drawer.",
     "Use `TabsContainer fill` with a `Tab` for each place, each with an `href` and the app's `router`, when there are four places or fewer. Name each with one short word.",
-    'Put the name of the app at the start of the top bar and the account menu at the end.',
+    'With tabs across the top, put the name of the app at the start of the bar and the account menu at the end.',
   ],
   dont: [
     'Do not use tabs for more than four places, or for places the person makes.',

@@ -29,18 +29,18 @@ export default function PageHeaderActions() {
     }
     var newTask = <Button size="medium" type="primary" state="enabled" label="New Task" decoIcon="Plus" onClickButton={function () { return setChosen('New Task'); }}/>;
     var more = function (kind) { return (<Tooltip title="More">
-      <IconButton color="iconOnly" state={open && from === kind ? 'selected' : 'enabled'} size="medium" iconName="Ellipsis" ariaLabel="More actions for Website" aria-haspopup="menu" aria-expanded={open && from === kind} onClick={function (e) { return openMore(kind, e.currentTarget); }}/>
+      <IconButton color="iconOnly" state={open && from === kind ? 'selected' : 'enabled'} size="medium" iconName="Ellipsis" ariaLabel="More actions for Home page" aria-haspopup="menu" aria-expanded={open && from === kind} onClick={function (e) { return openMore(kind, e.currentTarget); }}/>
     </Tooltip>); };
     return (<PageShell>
       <Stack gap="large">
         {/* The title is the page's level 1 heading. One primary Button, then icon buttons, then More last. Below md only the primary and More stay. */}
-        <TitleBar title="Website" actions={<>
+        <TitleBar title="Home page" actions={<>
               {newTask}
               <Tooltip title="Search">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Website" onClick={function () { return setChosen('Search'); }}/>
+                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Home page" onClick={function () { return setChosen('Search'); }}/>
               </Tooltip>
               <Tooltip title="Filter">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Website" onClick={function () { return setChosen('Filter'); }}/>
+                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Home page" onClick={function () { return setChosen('Filter'); }}/>
               </Tooltip>
               {more('wide')}
             </>} phoneActions={<>
@@ -50,7 +50,7 @@ export default function PageHeaderActions() {
         <Paragraph tone="secondary" size="body2" measure="none">{chosen ? "You chose ".concat(chosen, ".") : '12 tasks are open. Updated 2 days ago by Dana Lee.'}</Paragraph>
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
-        <Menu navigable aria-label="Actions for Website" width={200}>
+        <Menu navigable aria-label="Actions for Home page" width={200}>
           {from === 'phone' && (<>
               <MenuItem size="small" iconName="Search" label="Search" onClick={function () { return choose('Search'); }}/>
               <MenuItem size="small" iconName="Filter" label="Filter" onClick={function () { return choose('Filter'); }}/>
