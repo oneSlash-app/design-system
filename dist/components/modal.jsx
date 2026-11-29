@@ -3,9 +3,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import { initialFocusCandidates } from '../internal/modal';
-var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-// For the first focus and the Tab trap: the same, minus a hidden input, which matches but cannot take focus
-var PICKABLE = FOCUSABLE.replace('input:not([disabled])', 'input:not([disabled]):not([type="hidden"])');
+import { PICKABLE, claimEvent, isTopOverlay, lockScroll, popOverlay, pushOverlay, trapTab, unlockScroll } from '../internal/overlayStack';
 export default function Modal(_a) {
     var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c;
     var panelRef = useRef(null);
@@ -16,7 +14,8 @@ export default function Modal(_a) {
     var onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
     // Move focus into the panel, trap Tab inside it, close on Escape,
-    // lock page scroll, and give focus back to the trigger on close
+    // lock page scroll, and give focus back to the trigger on close.
+    // Escape and Tab act only while this Modal is the top overlay (see internal/overlayStack).
     useEffect(function () {
         var _a, _b, _c;
         // Wait for the panel to mount before moving focus into it
@@ -34,36 +33,26 @@ export default function Modal(_a) {
         }
         if (panel && !panel.contains(document.activeElement))
             panel.focus();
-        var previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        pushOverlay(titleId, panel);
+        lockScroll();
         var handleKeyDown = function (e) {
+            if (!isTopOverlay(titleId))
+                return;
             if (e.key === 'Escape') {
-                onCloseRef.current();
+                if (claimEvent(e))
+                    onCloseRef.current();
                 return;
             }
             if (e.key !== 'Tab' || !panel)
                 return;
-            var focusable = Array.from(panel.querySelectorAll(PICKABLE));
-            if (focusable.length === 0) {
-                e.preventDefault();
-                return;
-            }
-            var first = focusable[0];
-            var last = focusable[focusable.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            }
-            else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
+            trapTab(panel, e);
         };
         window.addEventListener('keydown', handleKeyDown);
         return function () {
             var _a;
             window.removeEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = previousOverflow;
+            popOverlay(titleId);
+            unlockScroll();
             (_a = previouslyFocused === null || previouslyFocused === void 0 ? void 0 : previouslyFocused.focus) === null || _a === void 0 ? void 0 : _a.call(previouslyFocused);
         };
     }, [isOpen, mounted]);

@@ -81,7 +81,7 @@ const ident = (s) => (/^\d/.test(s) ? `_${s}` : s);
 function emitCaseStories(cases) {
   const header = '// Generated from cases/ by npm run build. Do not edit.';
   const examples = cases.filter((c) => !isRule(c)).flatMap((c) => c.options.map((o) => ({
-    name: ident(`${pascal(c.id)}_${pascal(o.id)}`), from: `../cases/${c.id}/${o.id}`,
+    name: ident(`${pascal(c.id)}_${pascal(o.id)}`), from: `../cases/${c.id}/${o.id}`, shell: c.area === 'shell',
   })));
   const lines = [header, 'import React from "react";', 'import type { Meta, StoryObj } from "@storybook/react";'];
   if (examples.length === 0) {
@@ -91,7 +91,8 @@ function emitCaseStories(cases) {
   } else {
     lines.push(...examples.map((e) => `import ${e.name}Example from "${e.from}";`), '',
       'const meta: Meta = { title: "Cases" };', 'export default meta;', 'type Story = StoryObj;', '',
-      ...examples.map((e) => `export const ${e.name}: Story = { render: () => <${e.name}Example /> };`));
+      // A shell example is a whole app frame: tests/stories.spec.ts shoots stories tagged "shell" at 375px too.
+      ...examples.map((e) => `export const ${e.name}: Story = { ${e.shell ? 'tags: ["shell"], ' : ''}render: () => <${e.name}Example /> };`));
   }
   return `${lines.join('\n')}\n`;
 }

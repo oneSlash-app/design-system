@@ -976,3 +976,854 @@ test.describe('Profile password', () => {
     await expect(next).toHaveValue('');
   });
 });
+
+test.describe('Drawer and the overlay stack', () => {
+  const open = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-drawer--probe&viewMode=story');
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Navigation' });
+    await expect(drawer).toBeVisible();
+    return { menu, drawer, account: page.getByRole('button', { name: 'Dana Lee, account menu' }) };
+  };
+  const askToLogOut = async (page: Page, account: ReturnType<Page['getByRole']>) => {
+    await account.click();
+    await expect(page.getByRole('menu', { name: 'Account' }).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Log Out' });
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    return dialog;
+  };
+
+  test('opening moves focus to Close; Escape closes it and focus is back on the Menu IconButton', async ({ page }) => {
+    const { menu, drawer } = await open(page);
+    await expect(drawer.getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('Tab and Shift+Tab stay inside the Drawer', async ({ page }) => {
+    const { drawer, account } = await open(page);
+    const close = drawer.getByRole('button', { name: 'Close' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(account).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+  });
+
+  test('a Modal from the account menu in a Drawer: Escape closes only the Modal, then the Drawer', async ({ page }) => {
+    const { menu, drawer, account } = await open(page);
+    let dialog = await askToLogOut(page, account);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    await expect(account).toBeFocused();
+    // Cancel gives focus back to the account Button inside the Drawer
+    dialog = await askToLogOut(page, account);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    await expect(account).toBeFocused();
+    // The next Escape reaches the Drawer
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('Escape with the account menu open closes only the menu', async ({ page }) => {
+    const { drawer, account } = await open(page);
+    await account.click();
+    await expect(page.getByRole('menu', { name: 'Account' }).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    await expect(account).toBeFocused();
+  });
+
+  test('a Modal inside the Drawer covers the window, and its scrim closes only the Modal', async ({ page }) => {
+    const { drawer, account } = await open(page);
+    const dialog = await askToLogOut(page, account);
+    const scrim = dialog.locator('..');
+    expect(await scrim.boundingBox()).toEqual({ x: 0, y: 0, width: 1024, height: 768 });
+    await page.mouse.click(1000, 20);
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    // With nothing above it, a scrim click closes the Drawer
+    await page.mouse.click(1000, 20);
+    await expect(drawer).toBeHidden();
+  });
+
+  test('a Drawer and a Modal over it lock body scroll once and restore it once, in order', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-drawer--probe&viewMode=story');
+    await page.getByRole('button', { name: 'Menu', exact: true }).waitFor();
+    // Record every value body overflow takes from here on
+    await page.evaluate(() => {
+      document.body.style.overflow = 'auto';
+      const seen: string[] = [];
+      (window as any).overflows = seen;
+      new MutationObserver(() => {
+        const now = document.body.style.overflow;
+        if (seen[seen.length - 1] !== now) seen.push(now);
+      }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    });
+    const overflows = () => page.evaluate(() => (window as any).overflows as string[]);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Navigation' });
+    const account = page.getByRole('button', { name: 'Dana Lee, account menu' });
+    const dialog = await askToLogOut(page, account);
+    expect(await overflows()).toEqual(['hidden']);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    expect(await overflows()).toEqual(['hidden', 'auto']);
+  });
+
+  test('at 375px an end Drawer is a bottom sheet and a start Drawer keeps a strip of the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-drawer--phone-sheet&viewMode=story');
+    const sheet = page.getByRole('dialog', { name: 'Filters' });
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(300);
+    const box = (await sheet.boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(375);
+    expect(box.y + box.height).toBe(812);
+    expect(box.height).toBeLessThanOrEqual(812 * 0.9);
+    await page.goto('/iframe.html?id=components-drawer--start&viewMode=story');
+    const start = page.getByRole('dialog', { name: 'Acme' });
+    await expect(start).toBeVisible();
+    await page.waitForTimeout(300);
+    const s = (await start.boundingBox())!;
+    expect(s.x).toBe(0);
+    expect(s.height).toBe(812);
+    expect(s.width).toBeLessThanOrEqual(375 * 0.85);
+  });
+});
+
+test.describe('AppShell and the phone sidebar', () => {
+  const goto = async (page: Page, width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/iframe.html?id=components-appshell--probe&viewMode=story');
+    await page.getByRole('main').waitFor({ state: 'attached' });
+  };
+
+  test('widening past md with the phone sidebar open closes it and never leaves the page locked', async ({ page }) => {
+    await goto(page, 375, 812);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    // Record every value body overflow takes from here on
+    await page.evaluate(() => {
+      document.body.style.overflow = 'auto';
+      const seen: string[] = [];
+      (window as any).overflows = seen;
+      new MutationObserver(() => {
+        const now = document.body.style.overflow;
+        if (seen[seen.length - 1] !== now) seen.push(now);
+      }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    });
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    expect(await drawer.getAttribute('id')).toBe(await menu.getAttribute('aria-controls'));
+    await expect(drawer.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(drawer).toBeHidden();
+    // Hidden from md up, so found by its label, not its role
+    await expect(page.locator('button[aria-label="Menu"]')).toHaveAttribute('aria-expanded', 'false');
+    expect(await page.evaluate(() => (window as any).overflows)).toEqual(['hidden', 'auto']);
+    // The same sidebar now sits in its column, and the top bar is gone
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await expect(menu).toBeHidden();
+    // Focus was in the Drawer: it goes to the current item in the column, not to the body
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('menuitem', { name: 'Inbox' })).toBeFocused();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  });
+
+  test('with the phone menu open the sidebar is mounted once', async ({ page }) => {
+    await goto(page, 375, 812);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
+    await expect(page.locator('[id="appshell-account"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
+  });
+
+  test('a choice in the phone sidebar closes it and focus goes back to Menu', async ({ page }) => {
+    await goto(page, 375, 812);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    // The count is part of the item's name
+    await drawer.getByRole('menuitem', { name: 'Mentions, 3 unread' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Mentions', level: 2 })).toBeVisible();
+    await expect(menu).toBeFocused();
+  });
+
+  test('the skip link comes first and moves focus to main', async ({ page }) => {
+    await goto(page, 1024, 768);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  test('with a pane, the skip link goes to the pane below lg, where main is hidden, and to main from lg', async ({ page }) => {
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/iframe.html?id=components-appshell--with-pane&viewMode=story');
+      await page.getByRole('heading', { name: 'Members' }).waitFor();
+      // Only the skip link for this width is shown, so it is the only one with the role
+      const skip = page.getByRole('link', { name: 'Skip to content' });
+      await expect(skip).toHaveCount(1);
+      await skip.focus();
+      await expect(skip).toBeVisible();
+      await page.keyboard.press('Enter');
+      if (width >= 1024) await expect(page.getByRole('main')).toBeFocused();
+      else {
+        await expect(page.getByRole('main')).toBeHidden();
+        const focused = await page.evaluate(() => ({
+          id: document.activeElement?.id,
+          hasPane: !!document.activeElement?.textContent?.includes('Members'),
+        }));
+        expect(`#${focused.id}`).toBe(await skip.getAttribute('href'));
+        expect(focused.hasPane).toBe(true);
+      }
+    }
+  });
+
+  test('after a Modal in the phone sidebar gives focus back to a menu item that is gone, Tab stays in the Drawer', async ({ page }) => {
+    await goto(page, 375, 812);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await drawer.getByRole('button', { name: 'Dana Lee, account menu' }).click();
+    await expect(page.getByRole('menu', { name: 'Account' }).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Log Out' });
+    await expect(dialog).toBeVisible();
+    // Modal gives focus back to what had it on open: the Log Out item, or the account Button when the
+    // menu's own return got there first. Either way make that target gone, as when a row unmounts.
+    await page.evaluate(() => {
+      const account = document.querySelector<HTMLElement>('[role="dialog"][aria-label="Menu"] [aria-label="Dana Lee, account menu"]')!;
+      account.style.display = 'none';
+    });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    // Nothing has focus now
+    await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Menu"]'))).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Menu"]'))).toBe(true);
+  });
+});
+
+test.describe('SidePane', () => {
+  const open = async (page: Page, width = 1280, height = 800) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/iframe.html?id=components-appshell--probe&viewMode=story');
+    const opener = page.getByRole('button', { name: 'Members', exact: true });
+    await opener.click();
+    const pane = page.getByRole('complementary', { name: 'Members' });
+    await expect(pane).toBeVisible();
+    return { opener, pane, title: pane.getByRole('heading', { name: 'Members', level: 2 }) };
+  };
+
+  test('opening moves focus to the title; Close gives it back to the opener', async ({ page }) => {
+    const { opener, pane, title } = await open(page);
+    await expect(title).toBeFocused();
+    await expect(opener).toHaveAttribute('aria-expanded', 'true');
+    await pane.getByRole('button', { name: 'Close Members' }).click();
+    await expect(pane).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('Escape closes it while focus is inside; outside the pane Escape leaves it open', async ({ page }) => {
+    const { opener, pane } = await open(page);
+    await page.getByRole('button', { name: 'New Message' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeVisible();
+    await pane.getByRole('button', { name: 'Remove Ben Carter' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('pressing the opener again brings the open pane forward, not a second one', async ({ page }) => {
+    const { opener, title } = await open(page);
+    await opener.click();
+    await expect(page.getByRole('complementary')).toHaveCount(1);
+    await expect(title).toBeFocused();
+  });
+
+  test('Escape in a Modal or a menu over the pane closes only that', async ({ page }) => {
+    const { opener, pane } = await open(page);
+    const remove = pane.getByRole('button', { name: 'Remove Ben Carter' });
+    await remove.click();
+    const dialog = page.getByRole('dialog', { name: 'Remove Member' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(pane).toBeVisible();
+    const more = pane.getByRole('button', { name: 'More' });
+    await more.click();
+    await expect(page.getByRole('menu', { name: 'Members actions' }).getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(pane).toBeVisible();
+    await expect(more).toBeFocused();
+    // Nothing above it now: the next Escape closes the pane
+    await page.keyboard.press('Escape');
+    await expect(pane).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('the separator moves 16px per arrow key, Home and End go to the limits, and the width stays inside them', async ({ page }) => {
+    const { pane } = await open(page);
+    const handle = page.getByRole('separator', { name: 'Resize Members' });
+    await expect(handle).toHaveAttribute('aria-orientation', 'vertical');
+    await expect(handle).toHaveAttribute('aria-valuenow', '384');
+    await expect(handle).toHaveAttribute('aria-valuemin', '320');
+    // 60% of the 1280px window
+    await expect(handle).toHaveAttribute('aria-valuemax', '768');
+    const width = async () => (await pane.boundingBox())!.width;
+    expect(await width()).toBe(384);
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(handle).toHaveAttribute('aria-valuenow', '400');
+    expect(await width()).toBe(400);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(handle).toHaveAttribute('aria-valuenow', '368');
+    await page.keyboard.press('Home');
+    await expect(handle).toHaveAttribute('aria-valuenow', '320');
+    await page.keyboard.press('ArrowRight');
+    await expect(handle).toHaveAttribute('aria-valuenow', '320');
+    expect(await width()).toBe(320);
+    await page.keyboard.press('End');
+    await expect(handle).toHaveAttribute('aria-valuenow', '768');
+    await page.keyboard.press('ArrowLeft');
+    await expect(handle).toHaveAttribute('aria-valuenow', '768');
+    expect(await width()).toBe(768);
+  });
+
+  test('dragging the edge resizes the pane, inside its limits', async ({ page }) => {
+    const { pane } = await open(page);
+    const handle = page.getByRole('separator', { name: 'Resize Members' });
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 100, y, { steps: 5 });
+    await expect(handle).toHaveAttribute('aria-valuenow', '484');
+    await page.mouse.move(x - 1000, y, { steps: 5 });
+    await expect(handle).toHaveAttribute('aria-valuenow', '768');
+    await page.mouse.move(x + 1000, y, { steps: 5 });
+    await expect(handle).toHaveAttribute('aria-valuenow', '320');
+    await page.mouse.up();
+    expect((await pane.boundingBox())!.width).toBe(320);
+  });
+
+  test('below lg the pane takes the place of main, without a handle, and Close gives focus back to the opener', async ({ page }) => {
+    const { opener, pane, title } = await open(page, 768, 1024);
+    await expect(title).toBeFocused();
+    await expect(page.getByRole('main')).toBeHidden();
+    await expect(page.getByRole('separator', { name: 'Resize Members' })).toBeHidden();
+    await pane.getByRole('button', { name: 'Close Members' }).click();
+    await expect(page.getByRole('main')).toBeVisible();
+    await expect(opener).toBeFocused();
+  });
+});
+
+test.describe('SiteHeader', () => {
+  const goto = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/iframe.html?id=components-siteheader--probe&viewMode=story');
+    await page.getByRole('banner').waitFor({ state: 'attached' });
+  };
+  const noSideways = (page: Page) =>
+    page.evaluate(() => ({
+      page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      header: (() => {
+        const bar = document.querySelector('header')!;
+        return bar.scrollWidth <= bar.clientWidth;
+      })(),
+    }));
+
+  test('at 375px five links and two actions: the brand, Menu and one action stay in the bar, with no sideways scroll', async ({ page }) => {
+    await goto(page, 375);
+    const bar = page.getByRole('banner');
+    await expect(bar.getByRole('link', { name: 'Acme' })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Sign Up' })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Log In' })).toBeHidden();
+    await expect(bar.getByRole('navigation', { name: 'Main' })).toBeHidden();
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('at 768px long labels all fit in the bar, with no sideways scroll and no Menu', async ({ page }) => {
+    await goto(page, 768);
+    const bar = page.getByRole('banner');
+    const nav = bar.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link')).toHaveCount(5);
+    for (const link of await nav.getByRole('link').all()) await expect(link).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Log In' })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Sign Up' })).toBeVisible();
+    await expect(bar.locator('button[aria-label="Menu"]')).toBeHidden();
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+    // The links stay inside the bar's width
+    const box = await bar.boundingBox();
+    for (const link of await nav.getByRole('link').all()) {
+      const b = (await link.boundingBox())!;
+      expect(b.x + b.width).toBeLessThanOrEqual(box!.x + box!.width);
+    }
+  });
+
+  test('the menu holds the links and the other action; Escape, the scrim and a choice close it and focus goes back to Menu', async ({ page }) => {
+    await goto(page, 375);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    expect(await drawer.getAttribute('id')).toBe(await menu.getAttribute('aria-controls'));
+    await expect(drawer.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(5);
+    await expect(drawer.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toHaveAttribute('aria-current', 'page');
+    await expect(drawer.getByRole('link', { name: 'Log In' })).toBeVisible();
+    // The main action stays in the bar and is not repeated in the menu
+    await expect(drawer.getByRole('link', { name: 'Sign Up' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Sign Up' })).toHaveCount(1);
+    // The links are mounted once
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    await page.mouse.click(370, 400);
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+
+    await menu.click();
+    await drawer.getByRole('link', { name: 'Documentation' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('the skip link shows on focus and moves focus to main', async ({ page }) => {
+    await goto(page, 1024);
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    const box = (await skip.boundingBox())!;
+    expect(box.width).toBeGreaterThan(20);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main')).toBeFocused();
+  });
+
+  test('widening past md with the menu open closes it, unlocks the page and focuses the current link', async ({ page }) => {
+    await goto(page, 375);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.setViewportSize({ width: 1024, height: 812 });
+    await expect(drawer).toBeHidden();
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+    await expect(page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toBeFocused();
+  });
+});
+
+test.describe('OnThisPage', () => {
+  const url = '/iframe.html?id=components-onthispage--probe&viewMode=story';
+  const nav = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
+  const current = (page: Page) => nav(page).locator('[aria-current="location"]');
+  const goto = async (page: Page, hash = '') => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`${url}${hash}`);
+    await page.locator('#overview').waitFor();
+  };
+
+  test('is in the aside from xl and hidden below it', async ({ page }) => {
+    await goto(page);
+    await expect(nav(page)).toBeVisible();
+    await expect(current(page)).toHaveText('Overview');
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await expect(nav(page)).toBeHidden();
+  });
+
+  test('follows the last heading above the offset, and the last item at the bottom of a page whose last sections are short', async ({ page }) => {
+    await goto(page);
+    await page.evaluate(() => document.getElementById('set-up')!.scrollIntoView());
+    await expect(current(page)).toHaveText('Set up');
+    await page.evaluate(() => window.scrollBy(0, -100));
+    await expect(current(page)).toHaveText('Overview');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(current(page)).toHaveText('Close your account');
+    // The heading of the last section is still well below the offset
+    expect(await page.evaluate(() => document.getElementById('close-account')!.getBoundingClientRect().top)).toBeGreaterThan(40);
+    await page.evaluate(() => window.scrollBy(0, -200));
+    await expect(current(page)).not.toHaveText('Close your account');
+  });
+
+  test('opened with a #hash, that item is current on load, until the reader scrolls', async ({ page }) => {
+    await goto(page, '#billing');
+    await expect(current(page)).toHaveText('Billing');
+    // The story renders after load, so the browser has not scrolled to the hash: do what it does
+    await page.evaluate(() => document.getElementById('billing')!.scrollIntoView());
+    // The page is at its end, where the last item would be current without the hash
+    expect(await page.evaluate(() => Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) <= 2)).toBe(true);
+    await page.waitForTimeout(1300);
+    await expect(current(page)).toHaveText('Billing');
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 40);
+    await expect(current(page)).toHaveText('Close your account');
+  });
+
+  test('a clicked item stays current while the smooth scroll runs', async ({ page }) => {
+    await goto(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(current(page)).toHaveText('Close your account');
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      (window as any).seen = seen;
+      new MutationObserver(() => {
+        const now = document.querySelector('nav[aria-label="On this page"] [aria-current]')?.textContent ?? '';
+        if (seen[seen.length - 1] !== now) seen.push(now);
+      }).observe(document.querySelector('nav[aria-label="On this page"]')!, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
+    });
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await expect(current(page)).toHaveText('Set up');
+    // Still moving: the heading is not at the top yet
+    expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeGreaterThan(50);
+    await page.waitForTimeout(1500);
+    await expect(current(page)).toHaveText('Set up');
+    expect(await page.evaluate(() => (window as any).seen)).toEqual(['Set up']);
+    expect(await page.evaluate(() => location.hash)).toBe('#set-up');
+    expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeLessThan(5);
+  });
+
+  test('with reduced motion a click jumps at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await goto(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeLessThan(5);
+    await expect(current(page)).toHaveText('Set up');
+  });
+});
+
+test.describe('SiteHeader with a page and OnThisPage', () => {
+  test('the header publishes its height; the aside and a clicked heading sit below it', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--header-probe&viewMode=story');
+    const toc = page.getByRole('navigation', { name: 'On this page' });
+    await toc.waitFor();
+    const header = await page.evaluate(() => ({
+      height: document.querySelector('header')!.getBoundingClientRect().height,
+      offset: parseFloat(document.documentElement.style.getPropertyValue('--os-header-offset')),
+    }));
+    expect(header.offset).toBeCloseTo(header.height, 0);
+    // Scrolled down, the sticky list is below the header, not under it
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(() => toc.evaluate((n) => n.getBoundingClientRect().top)).toBeGreaterThanOrEqual(header.height);
+    await toc.getByRole('link', { name: 'Set up' }).click();
+    await expect(toc.locator('[aria-current="location"]')).toHaveText('Set up');
+    await page.waitForTimeout(1300);
+    const top = await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(header.height - 1);
+    expect(top).toBeLessThan(header.height + 40);
+    await expect(toc.locator('[aria-current="location"]')).toHaveText('Set up');
+  });
+
+  test('the property is removed with the header', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-siteheader--unmount-probe&viewMode=story');
+    await page.getByRole('banner').waitFor();
+    const offset = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'));
+    expect(await offset()).toMatch(/px$/);
+    await page.getByRole('button', { name: 'Remove Header' }).click();
+    await expect(page.getByRole('banner')).toHaveCount(0);
+    expect(await offset()).toBe('');
+  });
+
+  test('a page opened with a #hash, scrolled there before the header published, lands the heading below the header', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--hash-probe&viewMode=story#set-up');
+    await page.getByRole('navigation', { name: 'On this page' }).waitFor();
+    const bottom = await page.evaluate(() => document.querySelector('header')!.getBoundingClientRect().bottom);
+    await expect.poll(() => page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bottom - 1);
+    const top = await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top);
+    expect(top).toBeLessThan(bottom + 40);
+  });
+
+  test('a #hash heading far above the window, after the person scrolled on, is left where it is', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--hash-scrolled-probe&viewMode=story#set-up');
+    await page.getByRole('navigation', { name: 'On this page' }).waitFor();
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toMatch(/px$/);
+    await page.waitForTimeout(300);
+    const at = await page.evaluate(() => ({
+      end: Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) <= 2,
+      top: document.getElementById('set-up')!.getBoundingClientRect().top,
+    }));
+    expect(at.end).toBe(true);
+    expect(at.top).toBeLessThan(-100);
+  });
+});
+
+test.describe('Shell cases', () => {
+  test('app shell: Cmd or Ctrl+B and the Hide sidebar button hide the column, and focus goes to the twin button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav).toBeVisible();
+    await page.keyboard.press('Control+b');
+    await expect(nav).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show sidebar' }).click();
+    await expect(nav).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hide sidebar' })).toBeFocused();
+    await page.getByRole('button', { name: 'Hide sidebar' }).click();
+    await expect(nav).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Show sidebar' })).toBeFocused();
+  });
+
+  test('app shell at 375px: the Drawer has no hide control, and Cmd or Ctrl+B is ignored while the Log Out confirm is open', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer.getByRole('button', { name: 'Hide sidebar' })).toHaveCount(0);
+    await drawer.getByRole('button', { name: 'Dana Lee, account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Log Out' }).click();
+    await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
+    await page.keyboard.press('Control+b');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(page.getByRole('button', { name: 'Hide sidebar' })).toBeVisible();
+  });
+
+  test('app shell at 375px: Log Out from the menu in the Drawer, Escape closes the Modal first, Cancel gives focus back', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.click();
+    const account = page.getByRole('button', { name: 'Dana Lee, account menu' });
+    await account.click();
+    await page.getByRole('menuitem', { name: 'Log Out' }).click();
+    await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Log Out' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await expect(account).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(menu).toBeFocused();
+  });
+
+  test('side pane beside: Escape and Close give focus back to the opener, and only the Brief can be resized', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--side-pane-beside&viewMode=story');
+    const members = page.getByRole('button', { name: 'Members', exact: true });
+    await members.click();
+    await expect(page.getByRole('heading', { name: 'Members', level: 2 })).toBeFocused();
+    await expect(page.getByRole('separator')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('complementary')).toHaveCount(0);
+    await expect(members).toBeFocused();
+    await page.getByRole('button', { name: 'Brief', exact: true }).click();
+    await expect(page.getByRole('separator', { name: 'Resize Brief' })).toBeVisible();
+    // Another opener replaces the pane: one at a time
+    await members.click();
+    await expect(page.getByRole('complementary')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Members', level: 2 })).toBeVisible();
+  });
+
+  test('side pane over: the Drawer opens on the first control, ignores Escape while it saves, then shows the result on the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--side-pane-over&viewMode=story');
+    const opener = page.getByRole('button', { name: 'Assign', exact: true });
+    await opener.click();
+    const drawer = page.getByRole('dialog', { name: 'Assign Task' });
+    await expect(drawer.getByRole('radio', { name: 'Dana Lee' })).toBeFocused();
+    await drawer.getByText('Ben Carter').click();
+    await drawer.getByRole('button', { name: 'Assign' }).click();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toHaveCount(0, { timeout: 4000 });
+    await expect(page.getByText('Assigned to Ben Carter.')).toBeVisible();
+    await expect(opener).toBeFocused();
+  });
+
+  test('sidebar nav: a count names the row and goes at zero, and a hidden group stays hidden after a reload', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--sidebar-nav-flat&viewMode=story');
+    await expect(page.getByRole('link', { name: 'Mentions, 1 unread' })).toBeVisible();
+    await page.getByRole('link', { name: 'Mentions, 1 unread' }).click();
+    await expect(page.getByRole('link', { name: 'Mentions', exact: true })).toBeVisible();
+    await page.goto('/iframe.html?id=cases--sidebar-nav-nested&viewMode=story');
+    const group = page.getByRole('button', { name: 'Acme', exact: true });
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'New task in Acme' })).toBeVisible();
+    await group.click();
+    await expect(page.getByRole('link', { name: 'Launch plan' })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Acme, 2 unread' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('link', { name: 'Launch plan' })).toHaveCount(0);
+  });
+
+  test('list and detail at 375px: the list first, the detail alone with a named Back, and focus returns to the row', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--master-detail-split&viewMode=story');
+    const list = page.getByRole('navigation', { name: 'Messages' });
+    await expect(list).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeHidden();
+    await list.getByRole('link', { name: /New screens for Friday/ }).click();
+    await expect(list).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeFocused();
+    await page.getByRole('button', { name: 'Back to Inbox' }).click();
+    await expect(list.getByRole('link', { name: /New screens for Friday/ })).toBeFocused();
+  });
+
+  test('page header: the phone More menu holds Search and Filter, the wide one does not', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--page-header-actions&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Home page' }).locator('visible=true').click();
+    await expect(page.getByRole('menuitem', { name: 'Search' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'More actions for Home page' }).locator('visible=true')).toBeFocused();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.getByRole('button', { name: 'More actions for Home page' }).locator('visible=true').click();
+    await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Search' })).toHaveCount(0);
+  });
+
+  test('no shell case scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['app-shell-sidebar', 'app-shell-top-tabs', 'sidebar-nav-flat', 'sidebar-nav-nested', 'side-pane-beside', 'side-pane-over', 'master-detail-split', 'master-detail-list-then-page', 'page-header-actions', 'page-header-sub-page', 'site-header-links', 'site-header-sections', 'site-footer-simple', 'site-footer-columns', 'mobile-menu-links', 'mobile-menu-sections', 'on-this-page-aside', 'theme-switcher-menu', 'theme-switcher-segmented', 'artifact-card-card', 'error-page-in-shell', 'not-found-page-in-shell', 'route-loading-region']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('document card: Open opens the pane and focuses its title, again brings it forward, Close returns focus to the card', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--artifact-card-card&viewMode=story');
+    const card = page.getByRole('button', { name: /^Launch plan for March 3, Document/ });
+    const pane = page.getByRole('complementary', { name: 'Launch plan for March 3' });
+    await card.click();
+    const title = pane.getByRole('heading', { name: 'Launch plan for March 3' });
+    await expect(title).toBeFocused();
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toBeFocused();
+    await expect(pane).toHaveCount(1);
+    await pane.getByRole('button', { name: 'Close Launch plan for March 3' }).click();
+    await expect(pane).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+
+  test('site header with sections: the tabs are in the bar, and a tab changes the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--site-header-sections&viewMode=story');
+    await expect(page.getByRole('banner').getByRole('tab', { name: 'API' })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Menu' })).toHaveCount(0);
+    await page.getByRole('tab', { name: 'API' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('API reference');
+  });
+
+  test('menu on a phone, sections: tabs, a page closes it, focus returns, reopening shows the current page, widening closes it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--mobile-menu-sections&viewMode=story');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer.getByRole('tab', { name: 'Guides' })).toHaveAttribute('aria-selected', 'true');
+    await drawer.getByRole('tab', { name: 'API' }).click();
+    await drawer.getByRole('link', { name: 'Endpoints' }).click();
+    await expect(drawer).toHaveCount(0);
+    await expect(menu).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Endpoints');
+    await menu.click();
+    await expect(drawer.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true');
+    await expect(drawer.getByRole('link', { name: 'Endpoints' })).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(drawer).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+  });
+
+  test('menu on a phone, links: Log In is in the Drawer after the links, and choosing it closes the Drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--mobile-menu-links&viewMode=story');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    const order = await drawer.getByRole('link').allTextContents();
+    expect(order).toEqual(['Features', 'Pricing', 'Docs', 'Log In']);
+    await drawer.getByRole('link', { name: 'Log In' }).click();
+    await expect(drawer).toHaveCount(0);
+  });
+
+  test('theme switcher menu: named for the current choice, radio items, focus returns, arrows move', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--theme-switcher-menu&viewMode=story');
+    const button = page.getByRole('button', { name: 'Theme: System' });
+    await expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    await button.click();
+    await expect(page.getByRole('menuitemradio', { name: 'System' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    const dark = page.getByRole('button', { name: 'Theme: Dark' });
+    await expect(dark).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    const focused = await page.evaluate(() => document.activeElement?.textContent);
+    await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).not.toBe(focused);
+    await page.keyboard.press('ArrowUp');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(focused);
+  });
+
+  test('theme switcher segmented: arrow keys change the choice and show nothing', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--theme-switcher-segmented&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Theme' });
+    await group.getByRole('radio', { name: 'System' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(group.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('status')).toHaveCount(0);
+  });
+
+  test('on this page at 1440px: six links, the first current, and a #hash load lands below the header', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/iframe.html?id=cases--on-this-page-aside&viewMode=story');
+    const nav = page.getByRole('navigation', { name: 'On this page' });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('link')).toHaveCount(6);
+    await expect(nav.getByRole('link').first()).toHaveAttribute('aria-current', 'location');
+    await page.goto('/iframe.html?id=cases--on-this-page-aside&viewMode=story#on-this-page-limits');
+    await expect(page.getByRole('navigation', { name: 'On this page' })).toBeVisible();
+    await page.waitForTimeout(400);
+    const { top, bottom } = await page.evaluate(() => ({
+      top: document.getElementById('on-this-page-limits')!.getBoundingClientRect().top,
+      bottom: document.querySelector('header')!.getBoundingClientRect().bottom,
+    }));
+    expect(top).toBeGreaterThanOrEqual(bottom - 1);
+    // The margin is what puts it there: the header's height, on level 2 and 3 headings with an id
+    const margin = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('on-this-page-sharing')!).scrollMarginTop));
+    expect(margin).toBeCloseTo(bottom, 0);
+  });
+});

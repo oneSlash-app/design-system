@@ -9,3 +9,4 @@ export declare const Layout: Story;
 export declare const LayoutStrictMode: StoryObj<{
     initialOpen: boolean;
 }>;
+export declare const ListDetail: Story;

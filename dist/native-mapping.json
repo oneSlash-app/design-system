@@ -7,6 +7,12 @@
       "note": "ODS has no native toast: on Android use `Snackbar` in a `SnackbarHost`."
     },
     {
+      "ods": "appShell",
+      "swiftui": "`NavigationSplitView` with the sidebar, the content and an `.inspector`; on iPhone a `NavigationStack`, or a `TabView` of five places or fewer",
+      "compose": "`NavigationSuiteScaffold`; on a phone a `ModalNavigationDrawer` around a `Scaffold`",
+      "note": "The split view collapses to a stack on iPhone and shows and hides the sidebar itself. The skip link is web only."
+    },
+    {
       "ods": "button",
       "swiftui": "`Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary",
       "compose": "`Button`, `OutlinedButton`",
@@ -33,6 +39,12 @@
       "swiftui": "A `LabeledContent` row with the value in a `Text` (`.textSelection(.enabled)`) and a `Button` that sets `UIPasteboard` / `NSPasteboard`",
       "compose": "An `OutlinedTextField` with `readOnly = true` and a `trailingIcon` `TextButton` that calls `LocalClipboard`",
       "note": "Show \"Copied\" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it."
+    },
+    {
+      "ods": "drawer",
+      "swiftui": "`.sheet` with `.presentationDetents` on iPhone; `.inspector` on iPad and Mac",
+      "compose": "`ModalNavigationDrawer` for `side=\"start\"`; `ModalBottomSheet` for `side=\"end\"`",
+      "note": "The system sheet, inspector and drawer handle the scrim, swipe to close and focus. `ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`."
     },
     {
       "ods": "emptyBox",
@@ -158,6 +170,12 @@
       "note": "In an app screen: rows of a `List` / `ListItem`s."
     },
     {
+      "ods": "onThisPage",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. A long screen is a `List` in sections."
+    },
+    {
       "ods": "pageHeader",
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",
@@ -207,7 +225,25 @@
       "ods": "settingsSection",
       "swiftui": "A `Section` with a header `Text` and footer `Text` in a grouped `Form`",
       "compose": "A `Column` with a title `Text`, a supporting `Text` and the controls under a `HorizontalDivider`",
-      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`."
+      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`. `navWidth=\"wide\"` (a list beside its detail) is a `NavigationSplitView` list column / `ListDetailPaneScaffold`."
+    },
+    {
+      "ods": "sidePane",
+      "swiftui": "`.inspector(isPresented:)` with `.inspectorColumnWidth(min:ideal:max:)`",
+      "compose": "`SupportingPaneScaffold`",
+      "note": "The system resizes the inspector on iPad and Mac and shows it as a sheet on iPhone. `SupportingPaneScaffold` is in the Material 3 adaptive library and needs `@OptIn(ExperimentalMaterial3AdaptiveApi::class)`."
+    },
+    {
+      "ods": "siteFooter",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. An app has no footer: its links live in Settings, as rows."
+    },
+    {
+      "ods": "siteHeader",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app: `NavigationStack` with a toolbar, and a `TabView` or `NavigationSuiteScaffold` for the places."
     },
     {
       "ods": "sourceCard",
@@ -295,6 +331,12 @@
       "ods": "timeStamp",
       "swiftui": "`Text(_:style:)` (`.relative`) or `Text(_:format:)` (`.dateTime`)",
       "compose": "`Text` with `DateUtils.getRelativeTimeSpanString` or `DateTimeFormatter.ofLocalizedDateTime`"
+    },
+    {
+      "ods": "titleBar",
+      "swiftui": "`.navigationTitle` with `.toolbar` items",
+      "compose": "`TopAppBar` with `navigationIcon` and `actions`",
+      "note": "The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`."
     },
     {
       "ods": "toaster",

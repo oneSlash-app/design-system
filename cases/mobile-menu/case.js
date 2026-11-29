@@ -1,0 +1,48 @@
+module.exports = {
+  id: 'mobile-menu',
+  title: 'Menu on a phone',
+  kind: 'design',
+  level: 'organism',
+  area: 'shell',
+  situation: "A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one.",
+  options: [
+    {
+      id: 'links',
+      title: 'Links and actions in one menu',
+      useWhen: "A site has a few links and its actions, such as 'Log In'.",
+      example: 'links.tsx',
+    },
+    {
+      id: 'sections',
+      title: 'Sections with their pages',
+      useWhen: 'A site has sections that each hold many pages, and the person picks a section first.',
+      example: 'sections.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'. The menu is a `Drawer` from the start side.",
+    "Open it from an `IconButton` named 'Menu' at the start of the bar, with `aria-expanded` and `aria-controls`.",
+    "Use the menu that `SiteHeader` builds for a few links. The links come first, then the actions. One main action stays in the bar as `phoneAction`.",
+    "Build the menu from a `Drawer` for sections: the pages of the open section as `MenuItem` links in a `Navigation`. Put a `TabsContainer` of section `Tab`s above them when the bar does not show the sections.",
+    "Put the 'Menu' IconButton in a real bar with a skip link, as `SiteHeader` builds.",
+    "Open the menu on the section of the current page, and mark the current page with `isSelected` and `aria-current=\"page\"`.",
+    'Close the menu when a page is chosen. A `Drawer` also closes on Close, Escape and the scrim.',
+    'Close the menu when the window widens past `md`, so the page is never left locked. A `SiteHeader` does it; give your own `Drawer` `closeFrom="md"`.',
+    'Give the Drawer a name with `aria-label`, the same as the button that opens it.',
+  ],
+  dont: [
+    'Do not leave a link without a way to reach it on a phone.',
+    'Do not keep the menu open after a page is chosen.',
+    'Do not put a Button that opens a Modal in the menu. On a phone the menu closes when it is chosen, so the Modal has no Button to give focus back to. Link to a page instead.',
+    'Do not name the button only by its icon. Name it \'Menu\'.',
+    'Do not use more than four section tabs, or long names. They will not fit on a phone.',
+  ],
+  native: 'On iPhone use a `TabView` for the main places and a `NavigationStack` for the pages in a section. On Android use a navigation drawer.',
+  notBuiltYet: "Verified at origin/main. The ODS docs site builds its phone menu by hand (mobileMenu.tsx): a portal with `role=\"dialog\"`, its own Escape listener on `window` and its own body scroll lock, no focus trap or return, and the section Tabs have no `href`. Its button changes name from 'Open menu' to 'Close menu', not 'Menu'. Commentify's sidebar is a drawer on a phone, but it has no Escape, no focus trap and no focus return (Navbar.tsx), and its Menu IconButton has no name of its own. The oneSlash homepage hides its two links below `sm` and has no menu at all (page.tsx).",
+  seenIn: [
+    { product: 'ODS docs', path: 'src/app/mobileMenu.tsx' },
+    { product: 'ODS docs', path: 'src/app/header.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/Navbar.tsx' },
+    { product: 'oneSlash homepage', path: 'src/app/page.tsx' },
+  ],
+};

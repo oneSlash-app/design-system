@@ -1671,3 +1671,641 @@ test('isHotkey matches Cmd or Ctrl with the key and nothing else; isTypingTarget
   assert.equal(isTypingTarget(el('BUTTON')), false);
   assert.equal(isTypingTarget(null), false);
 });
+
+// Modal output captured on 2.18.0, before Modal moved onto the shared overlay stack.
+// The stack must leave the markup byte for byte the same.
+const modal218 = {
+  bare: "<div class=\"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\" style=\"top:0;left:0;right:0;bottom:0\"><div role=\"dialog\" aria-modal=\"true\" tabindex=\"-1\" class=\"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[600px] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]\" style=\"max-width:600px;width:calc(100vw - 64px);max-height:90vh;overflow:hidden\"><div class=\"text-body1 space-y-4 text-fg-primary p-6\" style=\"overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin\">Body</div></div></div>",
+  full: "<div class=\"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\" style=\"top:0;left:0;right:0;bottom:0\"><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[480px] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]\" style=\"max-width:480px;width:calc(100vw - 64px);max-height:90vh;overflow:hidden\"><div class=\"px-6 py-3 border-b border-misc-divider flex justify-between items-start\" style=\"flex-shrink:0\"><div class=\"flex flex-col\"><h2 id=\":R0:\" class=\"text-h5 text-fg-primary\">Log Out</h2><span class=\"text-body2 opacity-70 text-fg-primary\">Acme</span></div><div class=\"flex space-x-2\"><button>Cancel</button></div></div><div class=\"text-body1 space-y-4 text-fg-primary p-6\" style=\"overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin\"><p>x</p></div></div></div>",
+  large: "<div class=\"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\" style=\"top:0;left:0;right:0;bottom:0\"><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[1024px] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]\" style=\"max-width:1024px;width:calc(100vw - 64px);max-height:90vh;overflow:hidden\"><div class=\"px-6 py-3 border-b border-misc-divider flex justify-between items-start\" style=\"flex-shrink:0\"><div class=\"flex flex-col\"><h2 id=\":R0:\" class=\"text-h5 text-fg-primary\">L</h2></div></div><div class=\"text-body1 space-y-4 text-fg-primary p-6\" style=\"overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin\">y</div></div></div>",
+};
+
+test('Modal renders byte for byte as on 2.18.0: bare, with every header part, large, and closed', async () => {
+  const Modal = load('modal');
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, onClose() {} }, 'Body')), modal218.bare);
+  assert.equal(
+    await htmlWhenReady(h(Modal, { isOpen: true, title: 'Log Out', secondTitle: 'Acme', size: 'small', onClose() {}, actions: h('button', null, 'Cancel') }, h('p', null, 'x'))),
+    modal218.full,
+  );
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, title: 'L', size: 'large', onClose() {} }, 'y')), modal218.large);
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: false, title: 'L', onClose() {} }, 'y')), '');
+});
+
+const stack = () => require(path.join(dist, 'internal', 'overlayStack.js'));
+
+test('overlay stack: the newest overlay is on top, and closing one below leaves the top alone', () => {
+  const { pushOverlay, popOverlay, isTopOverlay } = stack();
+  assert.equal(isTopOverlay('drawer'), false);
+  pushOverlay('drawer');
+  assert.equal(isTopOverlay('drawer'), true);
+  pushOverlay('modal');
+  assert.equal(isTopOverlay('modal'), true);
+  assert.equal(isTopOverlay('drawer'), false);
+  popOverlay('modal');
+  assert.equal(isTopOverlay('drawer'), true);
+  // Out of order: the lower one closes first
+  pushOverlay('modal');
+  popOverlay('drawer');
+  assert.equal(isTopOverlay('modal'), true);
+  popOverlay('modal');
+  assert.equal(isTopOverlay('modal'), false);
+  // Pushing twice (StrictMode runs effects twice) keeps one entry
+  pushOverlay('a');
+  pushOverlay('a');
+  popOverlay('a');
+  assert.equal(isTopOverlay('a'), false);
+  popOverlay('never-pushed');
+});
+
+test('overlay stack: one Escape is claimed once, so only one overlay acts on it', () => {
+  const { claimEvent } = stack();
+  const escape = { key: 'Escape' };
+  assert.equal(claimEvent(escape), true);
+  assert.equal(claimEvent(escape), false);
+  assert.equal(claimEvent({ key: 'Escape' }), true);
+});
+
+test('overlay stack: isInTopOverlay is true with no overlay or inside the top panel, false under a newer one', () => {
+  const { pushOverlay, popOverlay, isInTopOverlay } = stack();
+  const node = (parent) => ({ parent });
+  const panel = (name) => ({ contains: (n) => n.parent === name });
+  const inDrawer = node('drawer');
+  assert.equal(isInTopOverlay(inDrawer), true);
+  pushOverlay('d', panel('drawer'));
+  assert.equal(isInTopOverlay(inDrawer), true);
+  pushOverlay('m', panel('modal'));
+  assert.equal(isInTopOverlay(inDrawer), false);
+  assert.equal(isInTopOverlay(node('modal')), true);
+  popOverlay('m');
+  assert.equal(isInTopOverlay(inDrawer), true);
+  // An overlay pushed without its panel never hides anything
+  pushOverlay('x');
+  assert.equal(isInTopOverlay(inDrawer), true);
+  popOverlay('x');
+  popOverlay('d');
+});
+
+test('scroll lock is counted: the first lock saves body overflow, the last unlock restores it once', () => {
+  const { lockScroll, unlockScroll } = stack();
+  const writes = [];
+  let overflow = 'auto';
+  const style = {
+    get overflow() { return overflow; },
+    set overflow(v) { writes.push(v); overflow = v; },
+  };
+  globalThis.document = { body: { style } };
+  try {
+    lockScroll();
+    lockScroll();
+    assert.equal(overflow, 'hidden');
+    unlockScroll();
+    assert.equal(overflow, 'hidden');
+    unlockScroll();
+    assert.equal(overflow, 'auto');
+    assert.deepEqual(writes, ['hidden', 'auto']);
+    // An extra unlock does nothing
+    unlockScroll();
+    assert.deepEqual(writes, ['hidden', 'auto']);
+    // The page changed its own overflow in between: the next lock saves the new value
+    overflow = 'clip';
+    lockScroll();
+    unlockScroll();
+    assert.equal(overflow, 'clip');
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('trapTab wraps Tab and Shift+Tab inside the panel and holds focus when nothing in it can take it', () => {
+  const { trapTab } = stack();
+  const focused = [];
+  const el = (name) => ({ name, focus() { focused.push(name); globalThis.document.activeElement = this; } });
+  const [first, middle, last] = [el('first'), el('middle'), el('last')];
+  const panel = (items) => ({ querySelectorAll: () => items });
+  const key = (shiftKey) => {
+    const e = { key: 'Tab', shiftKey, prevented: false, preventDefault() { this.prevented = true; } };
+    return e;
+  };
+  globalThis.document = { activeElement: last };
+  try {
+    let e = key(false);
+    trapTab(panel([first, middle, last]), e);
+    assert.equal(e.prevented, true);
+    assert.deepEqual(focused, ['first']);
+    e = key(true);
+    trapTab(panel([first, middle, last]), e);
+    assert.equal(e.prevented, true);
+    assert.deepEqual(focused, ['first', 'last']);
+    // In the middle the browser moves focus
+    globalThis.document.activeElement = middle;
+    e = key(false);
+    trapTab(panel([first, middle, last]), e);
+    assert.equal(e.prevented, false);
+    e = key(false);
+    trapTab(panel([]), e);
+    assert.equal(e.prevented, true);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+const drawerProps = { isOpen: true, title: 'Menu', onClose() {} };
+
+test('Drawer is a modal dialog named by its title, with a Close button named by closeLabel', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, drawerProps, h('p', null, 'Body')));
+  const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(dialog, /aria-modal="true"/);
+  const id = dialog.match(/aria-labelledby="([^"]+)"/)[1];
+  assert.match(out, new RegExp(`<h2 id="${id}"[^>]*>Menu</h2>`));
+  assert.doesNotMatch(dialog, /aria-label=/);
+  assert.match(out, /<button [^>]*aria-label="Close"/);
+  assert.match(await htmlWhenReady(h(Drawer, { ...drawerProps, closeLabel: 'Close menu' }, 'x')), /<button [^>]*aria-label="Close menu"/);
+  assert.match(out, /<p>Body<\/p>/);
+});
+
+test('Drawer without a title is named by aria-label and has no heading', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, { isOpen: true, 'aria-label': 'Filters', onClose() {} }, 'x'));
+  const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(dialog, /aria-label="Filters"/);
+  assert.doesNotMatch(dialog, /aria-labelledby/);
+  assert.doesNotMatch(out, /<h2/);
+  // A title wins over aria-label
+  const titled = (await htmlWhenReady(h(Drawer, { ...drawerProps, 'aria-label': 'Other' }, 'x'))).match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(titled, /aria-labelledby=/);
+  assert.doesNotMatch(titled, /aria-label=/);
+});
+
+test('Drawer header: the title, then the actions, then Close', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, { ...drawerProps, actions: h('button', null, 'Reset') }, 'x'));
+  const title = out.indexOf('>Menu</h2>');
+  const reset = out.indexOf('>Reset</button>');
+  const close = out.indexOf('aria-label="Close"');
+  assert.ok(title > 0 && title < reset && reset < close);
+});
+
+test('Drawer renders nothing while closed', async () => {
+  const Drawer = load('drawer');
+  assert.equal(await htmlWhenReady(h(Drawer, { ...drawerProps, isOpen: false }, 'x')), '');
+});
+
+test('Drawer sizes: 20, 24 (default) and 32rem, never wider than 85vw', async () => {
+  const Drawer = load('drawer');
+  const panel = async (extra) => (await htmlWhenReady(h(Drawer, { ...drawerProps, ...extra }, 'x'))).match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  const classes = async (extra) => panel(extra).then((p) => p.match(/class="([^"]*)"/)[1].split(/\s+/));
+  assert.ok((await classes({})).includes('w-[24rem]'));
+  assert.ok((await classes({ size: 'small' })).includes('w-[20rem]'));
+  assert.ok((await classes({ size: 'large' })).includes('w-[32rem]'));
+  assert.ok((await classes({})).includes('max-w-[85vw]'));
+  // side="end": a bottom sheet below md, a panel on the end side from md
+  const end = await classes({ side: 'end', size: 'large' });
+  for (const c of ['bottom-0', 'right-0', 'max-h-[90dvh]', 'rounded-t-container', 'md:w-[32rem]', 'md:max-w-[85vw]', 'md:left-auto', 'md:top-0', 'md:rounded-none']) assert.ok(end.includes(c), c);
+  const start = await classes({});
+  for (const c of ['left-0', 'top-0', 'bottom-0']) assert.ok(start.includes(c), c);
+  assert.ok(!start.includes('rounded-t-container'));
+  // Motion stops under reduced motion
+  assert.ok(start.includes('motion-reduce:transition-none'));
+});
+
+test('Drawer is a client component and renders on the server without a console.error', async () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'drawer.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^['"]use client['"];?$/);
+  const Drawer = load('drawer');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(Drawer, { ...drawerProps, side: 'end', actions: h('button', null, 'Reset') }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+// Output captured on 6599ac1 (Task 1) before SettingsLayout took navWidth, MenuItem took aria-label
+// and the end Drawer took the safe-area padding. New props left out must keep it byte for byte.
+const before5 = {
+ "layoutClosed": "<div class=\"grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]\"><div class=\"block\"><nav>n</nav></div><div class=\"flex-col gap-large hidden md:flex\"><div class=\"md:hidden\"><b>Back</b></div><i>c</i></div></div>",
+ "layoutOpen": "<div class=\"grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]\"><div class=\"hidden md:block\"><nav>n</nav></div><div class=\"flex-col gap-large flex\"><i>c</i></div></div>",
+ "itemTag": "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><b>i</b></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-secondary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div>",
+ "itemLinkTag": "<a class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><b>i</b></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-secondary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div></a>",
+ "drawerStart": "<div class=\"fixed inset-0 z-[var(--os-z-overlay)]\"><div aria-hidden=\"true\" class=\"absolute inset-0 bg-misc-scrim/40 transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\"></div><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"absolute flex flex-col bg-background-elevated shadow-overlay dark:ring-1 dark:ring-misc-divider outline-none\n          top-0 bottom-0 left-0 max-w-[85vw] w-[24rem]\n          transition-[transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none\n          [transform:translateX(-100%)]\"><div class=\"flex shrink-0 items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2\"><h2 id=\":R0:\" class=\"min-w-0 flex-1 text-h5 text-fg-primary\">Menu</h2><button type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Close\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x size-6\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg></button></div><div class=\"min-h-0 flex-1 overflow-y-auto px-4 py-4 text-body1 text-fg-primary\" style=\"scrollbar-width:thin\">x</div></div></div>",
+ "drawerEnd": "<div class=\"fixed inset-0 z-[var(--os-z-overlay)]\"><div aria-hidden=\"true\" class=\"absolute inset-0 bg-misc-scrim/40 transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\"></div><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"absolute flex flex-col bg-background-elevated shadow-overlay dark:ring-1 dark:ring-misc-divider outline-none\n          bottom-0 left-0 right-0 max-h-[90dvh] rounded-t-container md:top-0 md:left-auto md:max-h-none md:max-w-[85vw] md:rounded-none md:w-[24rem]\n          transition-[transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none\n          [transform:translateY(100%)] md:[transform:translateX(100%)]\"><div class=\"flex shrink-0 items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2\"><h2 id=\":R0:\" class=\"min-w-0 flex-1 text-h5 text-fg-primary\">Filters</h2><button type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Close\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x size-6\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg></button></div><div class=\"min-h-0 flex-1 overflow-y-auto px-4 py-4 text-body1 text-fg-primary\" style=\"scrollbar-width:thin\">x</div></div></div>"
+};
+
+test('SettingsLayout, MenuItem with a count and the start Drawer render byte for byte as before', async () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const MenuItem = load('menuItem');
+  const Drawer = load('drawer');
+  const nav = h('nav', null, 'n');
+  assert.equal(html(h(SettingsLayout, { nav, showContent: false, back: h('b', null, 'Back') }, h('i', null, 'c'))), before5.layoutClosed);
+  assert.equal(html(h(SettingsLayout, { nav, showContent: true }, h('i', null, 'c'))), before5.layoutOpen);
+  assert.equal(html(h(SettingsLayout, { nav, showContent: true, navWidth: 'narrow' }, h('i', null, 'c'))), before5.layoutOpen);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', icon: h('b', null, 'i'), tag: { label: '3', variant: 'textOnly' } })), before5.itemTag);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', icon: h('b', null, 'i'), href: '/inbox', tag: { label: '3', variant: 'textOnly' } })), before5.itemLinkTag);
+  assert.equal(await htmlWhenReady(h(Drawer, { isOpen: true, title: 'Menu', onClose() {} }, 'x')), before5.drawerStart);
+});
+
+test('SettingsLayout navWidth="wide" gives the list a 22rem column', () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const out = html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false, navWidth: 'wide' }, 'c'));
+  assert.match(out, /md:grid-cols-\[22rem_minmax\(0,1fr\)\]/);
+  assert.doesNotMatch(out, /16rem/);
+});
+
+test('SettingsLayout navWidth="wide": below md the list drops its divider and shows no row selected; narrow does not', () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const wide = html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false, navWidth: 'wide' }, 'c'));
+  assert.match(wide, /max-md:\[&amp;&gt;nav\]:border-r-0/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]:not\(\[aria-current=false\]\)\]:bg-transparent/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]:not\(\[aria-current=false\]\)_\*\]:bg-transparent/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]:not\(\[aria-current=false\]\)_\*\]:text-fg-primary/);
+  assert.doesNotMatch(html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false }, 'c')), /max-md/);
+});
+
+test('MenuItem aria-label names the row, or the link when it is a link, so a count can be read', () => {
+  const MenuItem = load('menuItem');
+  const tag = { label: '3', variant: 'textOnly' };
+  const row = html(h(MenuItem, { label: 'Inbox', tag, 'aria-label': 'Inbox, 3 unread' }));
+  assert.match(row, /^<div role="menuitem" tabindex="0" aria-label="Inbox, 3 unread"/);
+  const link = html(h(MenuItem, { label: 'Inbox', tag, href: '/inbox', 'aria-label': 'Inbox, 3 unread' }));
+  assert.match(link, /^<a aria-label="Inbox, 3 unread"/);
+  assert.equal((link.match(/aria-label/g) || []).length, 1);
+});
+
+test('the end Drawer pads the bottom sheet for the safe area, and only below md', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, { isOpen: true, title: 'Filters', side: 'end', onClose() {} }, 'x'));
+  // Exactly the two new classes, after rounded-t-container; nothing else moved
+  assert.match(out, /rounded-t-container pb-\[env\(safe-area-inset-bottom\)\] md:pb-0 /);
+  assert.equal(out.replace('pb-[env(safe-area-inset-bottom)] md:pb-0 ', ''), before5.drawerEnd);
+});
+
+test('resize: the width stays inside its limits, arrows step 16px, Home and End go to the limits', () => {
+  const { clampWidth, paneLimits, keyWidth, dragWidth } = require(path.join(dist, 'internal', 'resize.js'));
+  assert.equal(clampWidth(100, 320, 600), 320);
+  assert.equal(clampWidth(700, 320, 600), 600);
+  assert.equal(clampWidth(400, 320, 600), 400);
+  // 60% of the window by default, never under the minimum
+  assert.deepEqual(paneLimits(320, undefined, 1280), { min: 320, max: 768 });
+  assert.deepEqual(paneLimits(320, undefined, 400), { min: 320, max: 320 });
+  assert.deepEqual(paneLimits(300, 500, 1280), { min: 300, max: 500 });
+  // The handle is the pane's start edge: left widens it, right narrows it
+  assert.equal(keyWidth('ArrowLeft', 400, 320, 600), 416);
+  assert.equal(keyWidth('ArrowRight', 400, 320, 600), 384);
+  assert.equal(keyWidth('ArrowLeft', 592, 320, 600), 600);
+  assert.equal(keyWidth('ArrowRight', 330, 320, 600), 320);
+  assert.equal(keyWidth('Home', 400, 320, 600), 320);
+  assert.equal(keyWidth('End', 400, 320, 600), 600);
+  assert.equal(keyWidth('Enter', 400, 320, 600), null);
+  // Dragging left by 50px adds 50px
+  assert.equal(dragWidth(400, 900, 850, 320, 600), 450);
+  assert.equal(dragWidth(400, 900, 100, 320, 600), 600);
+  assert.equal(dragWidth(400, 900, 1200, 320, 600), 320);
+});
+
+test('TitleBar: back, then a level 1 heading set as h5 that wraps, then actions that never shrink', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Inbox', id: 'inbox-title', back: h('b', null, 'Back'), actions: h('button', null, 'New') }));
+  assert.match(out, /<h1 id="inbox-title" tabindex="-1" class="text-h5 text-fg-primary [^"]*min-w-0[^"]*">Inbox<\/h1>/);
+  assert.match(out, /<h1 [^>]*class="[^"]*break-words/);
+  const back = out.indexOf('<b>Back</b>');
+  const title = out.indexOf('>Inbox</h1>');
+  const action = out.indexOf('>New</button>');
+  assert.ok(back > 0 && back < title && title < action);
+  assert.match(out, /<div class="[^"]*shrink-0[^"]*"><button>New<\/button><\/div>/);
+  assert.match(html(h(TitleBar, { title: 'Members', level: 2 })), /<h2 /);
+  // With Back: one row from md, Back on its own line above the title below md
+  assert.match(out, /^<div class="flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap"><div class="[^"]*basis-full[^"]*md:basis-auto/);
+  assert.match(html(h(TitleBar, { title: 'Inbox' })), /^<div class="flex min-w-0 items-center gap-2">/);
+  assert.doesNotMatch(html(h(TitleBar, { title: 'Inbox' })), /shrink-0/);
+});
+
+test('TitleBar phoneActions replace the actions below md', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Inbox', actions: h('button', null, 'All'), phoneActions: h('button', null, 'Some') }));
+  assert.match(out, /<div class="[^"]*hidden md:flex[^"]*"><button>All<\/button><\/div>/);
+  assert.match(out, /<div class="[^"]*md:hidden[^"]*"><button>Some<\/button><\/div>/);
+  // Without phoneActions the actions show at every width
+  assert.doesNotMatch(html(h(TitleBar, { title: 'Inbox', actions: h('button', null, 'All') })), /hidden/);
+});
+
+const paneProps = { title: 'Members', onClose() {} };
+
+test('SidePane is an aside named by its title, with a Close button named for it', async () => {
+  const SidePane = load('sidePane');
+  const out = await htmlWhenReady(h(SidePane, paneProps, h('p', null, 'Body')));
+  const aside = out.match(/<aside [^>]*>/)[0];
+  const id = aside.match(/aria-labelledby="([^"]+)"/)[1];
+  assert.match(out, new RegExp(`<h2 id="${id}" tabindex="-1"[^>]*>Members</h2>`));
+  assert.match(out, /<button [^>]*aria-label="Close Members"/);
+  assert.match(await htmlWhenReady(h(SidePane, { ...paneProps, closeLabel: 'Hide' }, 'x')), /<button [^>]*aria-label="Hide"/);
+  assert.match(out, /<p>Body<\/p>/);
+  // 24rem from lg by default; the whole content area below lg
+  assert.match(aside, /lg:w-\[24rem\]/);
+  assert.match(aside, /w-full/);
+  // Not resizable without onWidthChange
+  assert.doesNotMatch(out, /separator/);
+});
+
+test('SidePane actions sit before Close', async () => {
+  const SidePane = load('sidePane');
+  const out = await htmlWhenReady(h(SidePane, { ...paneProps, actions: h('button', null, 'Invite') }, 'x'));
+  assert.ok(out.indexOf('>Invite</button>') < out.indexOf('aria-label="Close Members"'));
+});
+
+test('SidePane with onWidthChange: a labelled vertical separator at its start edge, shown from lg', async () => {
+  const SidePane = load('sidePane');
+  const out = await htmlWhenReady(h(SidePane, { ...paneProps, width: 400, onWidthChange() {}, minWidth: 320, maxWidth: 640 }, 'x'));
+  const sep = out.match(/<div [^>]*role="separator"[^>]*>/)[0];
+  assert.match(sep, /aria-orientation="vertical"/);
+  assert.match(sep, /aria-valuenow="400"/);
+  assert.match(sep, /aria-valuemin="320"/);
+  assert.match(sep, /aria-valuemax="640"/);
+  assert.match(sep, /aria-label="Resize Members"/);
+  assert.match(sep, /tabindex="0"/);
+  assert.match(sep, /class="[^"]*hidden lg:block/);
+  // The width comes from the prop, clamped
+  assert.match(out, /--side-pane-width:400px/);
+  assert.match(await htmlWhenReady(h(SidePane, { ...paneProps, width: 900, onWidthChange() {}, maxWidth: 640 }, 'x')), /aria-valuenow="640"/);
+});
+
+test('SidePane is a client component and renders on the server without a console.error', async () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'sidePane.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^['"]use client['"];?$/);
+  const SidePane = load('sidePane');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(SidePane, { ...paneProps, onWidthChange() {}, actions: h('button', null, 'Invite') }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+const shellProps = { title: 'Inbox', navOpen: false, onNavOpenChange() {}, sidebar: h('nav', { 'aria-label': 'Main' }, 'n') };
+
+test('AppShell: a skip link first, then the sidebar in a 16rem column from md, then main', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, shellProps, h('p', null, 'Page')));
+  const skip = out.match(/<a href="#([^"]+)"[^>]*>Skip to content<\/a>/);
+  assert.ok(skip, 'skip link');
+  assert.ok(out.indexOf(skip[0]) < out.indexOf('<nav'), 'skip link comes first');
+  assert.match(out, new RegExp(`<main id="${skip[1]}" tabindex="-1"[^>]*><p>Page</p></main>`));
+  assert.match(out, /<div class="[^"]*hidden md:flex[^"]*w-\[16rem\][^"]*"><nav aria-label="Main">n<\/nav><\/div>/);
+  assert.match(await htmlWhenReady(h(AppShell, { ...shellProps, skipLabel: 'Skip' }, 'x')), />Skip<\/a>/);
+});
+
+test('AppShell below md: a top bar with the Menu IconButton and the title; the column hides on request', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, shellProps, 'x'));
+  const menu = out.match(/<button [^>]*aria-label="Menu"[^>]*>/)[0];
+  assert.match(menu, /aria-expanded="false"/);
+  assert.match(menu, /aria-controls="[^"]+"/);
+  assert.match(out, /<div class="[^"]*md:hidden[^"]*">.*aria-label="Menu".*Inbox<\/h2>/);
+  assert.match(await htmlWhenReady(h(AppShell, { ...shellProps, menuLabel: 'Places' }, 'x')), /aria-label="Places"/);
+  // sidebarHidden drops the column; the phone menu still has the sidebar
+  const hidden = await htmlWhenReady(h(AppShell, { ...shellProps, sidebarHidden: true }, 'x'));
+  assert.doesNotMatch(hidden, /w-\[16rem\]/);
+  assert.doesNotMatch(hidden, /<nav/);
+});
+
+test('AppShell pads its main like a page', async () => {
+  const AppShell = load('appShell');
+  assert.match(await htmlWhenReady(h(AppShell, shellProps, 'x')), /<main [^>]*class="[^"]*p-xlarge[^"]*md:p-xxlarge[^"]*"/);
+});
+
+test('AppShell onSidebarHiddenChange: a hide IconButton at the top of the md column, a show IconButton when hidden; none without it', async () => {
+  const AppShell = load('appShell');
+  const plain = await htmlWhenReady(h(AppShell, shellProps, 'x'));
+  assert.doesNotMatch(plain, /Hide sidebar|Show sidebar/);
+  const props = { ...shellProps, onSidebarHiddenChange() {} };
+  const shown = await htmlWhenReady(h(AppShell, props, 'x'));
+  const column = shown.match(/<div class="[^"]*w-\[16rem\][^"]*">(.*?)<nav/)[1];
+  assert.match(column, /aria-label="Hide sidebar"/);
+  assert.doesNotMatch(shown, /Show sidebar/);
+  const hidden = await htmlWhenReady(h(AppShell, { ...props, sidebarHidden: true }, 'x'));
+  assert.match(hidden, /aria-label="Show sidebar"/);
+  assert.doesNotMatch(hidden, /Hide sidebar/);
+  const named = await htmlWhenReady(h(AppShell, { ...props, hideLabel: 'Hide menu' }, 'x'));
+  assert.match(named, /aria-label="Hide menu"/);
+  // Open on a phone: the Drawer holds the sidebar and no hide control
+  const open = await htmlWhenReady(h(AppShell, { ...props, navOpen: true }, 'x'));
+  assert.doesNotMatch(open, /Hide sidebar/);
+});
+
+test('MenuItem 2.18.0 output is kept with the new aria-expanded and level props absent; they add only what they say', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(
+    html(h(MenuItem, { label: 'Inbox', href: '/inbox', size: 'small', isSelected: true, 'aria-current': 'page' })),
+    "<a aria-current=\"page\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-primary-contrast\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a>",
+  );
+  const row = html(h(MenuItem, { label: 'Acme', role: 'button', 'aria-expanded': true }));
+  assert.match(row, /role="button"[^>]*aria-expanded="true"/);
+  assert.doesNotMatch(html(h(MenuItem, { label: 'Acme' })), /aria-expanded|pl-6/);
+  assert.match(html(h(MenuItem, { label: 'Task', level: 2 })), /^<div class="pl-6"><div /);
+  assert.match(html(h(MenuItem, { label: 'Task', href: '/t', level: 2 })), /^<div class="pl-6"><a /);
+});
+
+test('AppShell with navOpen opens the sidebar in a start Drawer the Menu IconButton controls', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, { ...shellProps, navOpen: true }, 'x'));
+  const menu = out.match(/<button [^>]*aria-label="Menu"[^>]*>/)[0];
+  assert.match(menu, /aria-expanded="true"/);
+  const controls = menu.match(/aria-controls="([^"]+)"/)[1];
+  const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(dialog, new RegExp(`id="${controls}"`));
+  assert.match(dialog, /aria-label="Menu"/);
+  // The sidebar is mounted once: in the Drawer, not also in the hidden column
+  assert.equal((out.match(/<nav aria-label="Main">/g) || []).length, 1);
+  assert.doesNotMatch(out, /w-\[16rem\]/);
+});
+
+test('AppShell pane: beside main from lg, in place of main below lg', async () => {
+  const AppShell = load('appShell');
+  const out = await htmlWhenReady(h(AppShell, { ...shellProps, pane: h('aside', null, 'p') }, 'x'));
+  assert.match(out, /<main [^>]*class="[^"]*hidden lg:block[^"]*"/);
+  assert.match(out, /<aside>p<\/aside>/);
+  assert.doesNotMatch(await htmlWhenReady(h(AppShell, shellProps, 'x')), /hidden lg:block/);
+});
+
+test('AppShell is a client component and renders on the server without a console.error', async () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'appShell.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^['"]use client['"];?$/);
+  const AppShell = load('appShell');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(AppShell, { ...shellProps, navOpen: true, pane: h('aside', null, 'p') }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+// ---- SiteHeader, SiteFooter, OnThisPage, Link announceNewTab, PageShell aside ----
+
+// The output of Link and PageShell as 2.18.0 rendered it: the new props change nothing by default
+const Link = load('link');
+const PageShell = load('pageShell');
+const SiteHeader = load('siteHeader');
+const SiteFooter = load('siteFooter');
+const OnThisPage = load('onThisPage');
+const byteIdentical = [
+  ["link internal", () => h(Link,{href:'/a'},'A'), "<a class=\"text-body1 text-info-text hover:underline-offset-[4px] hover:text-info-textHover visited:text-info-textHover underline underline-offset-[2px] decoration-2 cursor-pointer rounded-inline transition-[color,text-underline-offset] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/a\">A</a>"],
+  ["link external", () => h(Link,{href:'https://x.com'},'A'), "<a href=\"https://x.com\" class=\"text-body1 text-info-text hover:underline-offset-[4px] hover:text-info-textHover visited:text-info-textHover underline underline-offset-[2px] decoration-2 cursor-pointer rounded-inline transition-[color,text-underline-offset] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" target=\"_blank\" rel=\"noopener noreferrer\">A</a>"],
+  ["link new tab", () => h(Link,{href:'/a',openInNewTab:true,size:'body2',color:'error',className:'x'},'A'), "<a href=\"/a\" class=\"text-body2 text-error-text hover:underline-offset-[4px] hover:text-error-textHover visited:text-error-textHover underline underline-offset-[2px] decoration-2 cursor-pointer rounded-inline transition-[color,text-underline-offset] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary x\" target=\"_blank\" rel=\"noopener noreferrer\">A</a>"],
+  ["page shell", () => h(PageShell,null,'c'), "<main class=\"min-h-screen \"><div class=\"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page \">c</div></main>"],
+  ["page shell wide", () => h(PageShell,{wide:true,id:'m',className:'k'},'c'), "<main class=\"min-h-screen k\" id=\"m\"><div class=\"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page 2xl:max-w-page-wide\">c</div></main>"],
+  ["page shell fluid", () => h(PageShell,{fluid:true},'c'), "<main class=\"min-h-screen \"><div class=\"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge \">c</div></main>"],
+];
+for (const [name, element, expected] of byteIdentical) {
+  test(`${name} renders byte-identical to 2.18.0 by default`, () => {
+    assert.equal(html(element()), expected);
+  });
+}
+
+test('Link announceNewTab adds an icon and hidden words only when it opens a new tab', () => {
+  const on = html(h(Link, { href: 'https://x.com', announceNewTab: true }, 'Terms'));
+  assert.match(on, />Terms<svg[^>]*lucide-external-link[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only"> \(opens in a new tab\)<\/span><\/a>$/);
+  assert.match(on, /target="_blank"/);
+  assert.match(html(h(Link, { href: '/a', openInNewTab: true, announceNewTab: true }, 'A')), /\(opens in a new tab\)/);
+  // Same tab: nothing added
+  assert.equal(html(h(Link, { href: '/a', announceNewTab: true }, 'A')), html(h(Link, { href: '/a' }, 'A')));
+});
+
+test('PageShell aside: a 220px sticky column from xl, hidden below; the page column is unchanged', () => {
+  const out = html(h(PageShell, { aside: h('nav', null, 'toc'), id: 'main' }, 'c'));
+  assert.match(out, /^<main class="min-h-screen \[&amp;_:is\(h2,h3\)\[id\]\]:scroll-mt-\[var\(--os-header-offset,0px\)\] " id="main">/);
+  assert.match(out, /<div class="sticky [^"]*hidden [^"]*w-\[220px\][^"]*xl:block"><nav>toc<\/nav><\/div>/);
+  assert.match(out, /px-xlarge pb-page pt-giant md:px-xxlarge max-w-page [^"]*">c<\/div>/);
+});
+
+const brand = { href: '/', name: 'Acme', src: '/acme.svg', width: 96, height: 28 };
+const headerLinks = [
+  { label: 'Features', href: '/features', current: true },
+  { label: 'Pricing', href: '/pricing' },
+];
+
+test('SiteHeader: a sticky header with a skip link first, the brand home, a Main nav and the actions', async () => {
+  const out = await htmlWhenReady(
+    h(SiteHeader, { brand, links: headerLinks, actions: h('button', null, 'Log In'), phoneAction: h('button', null, 'Sign Up') }),
+  );
+  assert.match(out, /^<header class="sticky top-0 [^"]*"><a href="#main"[^>]*>Skip to content<\/a>/);
+  assert.match(out, /<a href="\/"[^>]*><img src="\/acme.svg" alt="Acme" width="96" height="28"\/><\/a>/);
+  const nav = out.match(/<nav aria-label="Main"[^>]*>.*?<\/nav>/)[0];
+  assert.match(nav, /<a href="\/features" aria-current="page"[^>]*>Features<\/a>/);
+  assert.doesNotMatch(nav, /<a href="\/pricing"[^>]*aria-current/);
+  const menu = out.match(/<button [^>]*aria-label="Menu"[^>]*>/)[0];
+  assert.match(menu, /aria-expanded="false"/);
+  assert.match(menu, /aria-controls="[^"]+"/);
+  assert.match(out, /class="[^"]*hidden[^"]*md:flex"><button>Log In<\/button>/);
+  // The main action is last in the bar at every width: after the actions, not hidden from md
+  assert.match(out, /<div class="ml-auto flex[^"]*"><div class="hidden [^"]*md:flex"><button>Log In<\/button><\/div><button>Sign Up<\/button><\/div><\/div><\/header>$/);
+  assert.equal((out.match(/<nav /g) || []).length, 1);
+  assert.doesNotMatch(out, /role="dialog"/);
+});
+
+const headerFull = () => h(SiteHeader, { brand, links: headerLinks, actions: h('button', null, 'Log In'), phoneAction: h('button', null, 'Sign Up') });
+test('SiteHeader renders byte-identical to before `nav` by default', async () => {
+  assert.equal(await htmlWhenReady(headerFull()), "<header class=\"sticky top-0 z-10 border-b border-misc-divider bg-background-default\"><a href=\"#main\" class=\"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Skip to content</a><div class=\"mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge\"><div class=\"shrink-0 md:hidden\"><button aria-expanded=\"false\" aria-controls=\":R0:\" type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Menu\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-6\" aria-hidden=\"true\"><path d=\"M4 5h16\"></path><path d=\"M4 12h16\"></path><path d=\"M4 19h16\"></path></svg></button></div><a href=\"/\" class=\"flex shrink-0 items-center rounded-control text-subtitle1 text-fg-primary no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\"><img src=\"/acme.svg\" alt=\"Acme\" width=\"96\" height=\"28\"/></a><nav aria-label=\"Main\" class=\"hidden min-w-0 flex-1 md:block\"><ul class=\"m-0 flex list-none p-0 flex-wrap items-center gap-x-1 gap-y-0.5\"><li><a href=\"/features\" aria-current=\"page\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 bg-background-accent100 text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Features</a></li><li><a href=\"/pricing\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 text-fg-secondary hover:text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Pricing</a></li></ul></nav><div class=\"ml-auto flex shrink-0 items-center gap-2\"><div class=\"hidden items-center gap-2 md:flex\"><button>Log In</button></div><button>Sign Up</button></div></div></header>");
+});
+
+test('SiteHeader nav: a second row inside the bar; with no links and no actions there is no Menu, Main nav or Drawer', async () => {
+  const withNav = await htmlWhenReady(h(SiteHeader, { brand, links: headerLinks, nav: h('div', { id: 'tabs' }, 't') }));
+  assert.match(withNav, /<div id="tabs">t<\/div><\/div><\/header>$/);
+  const bare = await htmlWhenReady(h(SiteHeader, { brand, links: [], phoneAction: h('button', null, 'Search'), nav: h('div', { id: 'tabs' }, 't') }));
+  assert.doesNotMatch(bare, /aria-label="Menu"/);
+  assert.doesNotMatch(bare, /<nav aria-label="Main"/);
+  assert.match(bare, /<button>Search<\/button>/);
+  assert.match(bare, /<div id="tabs">/);
+  // Actions alone still get a Menu
+  assert.match(await htmlWhenReady(h(SiteHeader, { brand, links: [], actions: h('button', null, 'Log In') })), /aria-label="Menu"/);
+});
+
+test('SiteHeader: names and skip target can change; the brand without a logo is its name', async () => {
+  const out = await htmlWhenReady(
+    h(SiteHeader, { brand: { href: '/', name: 'Acme' }, links: headerLinks, menuLabel: 'Pages', skipLabel: 'Jump', mainId: 'page' }),
+  );
+  assert.match(out, /<a href="#page"[^>]*>Jump<\/a>/);
+  assert.match(out, /aria-label="Pages"/);
+  assert.match(out, />Acme<\/a>/);
+  assert.doesNotMatch(out, /<img/);
+});
+
+test('SiteBrandLink is internal: neither siteHeader nor siteFooter exports it', () => {
+  assert.equal(require(path.join(dist, 'components', 'siteHeader.jsx')).SiteBrandLink, undefined);
+  assert.equal(require(path.join(dist, 'components', 'siteFooter.jsx')).SiteBrandLink, undefined);
+});
+
+test('SiteFooter: a Footer nav, columns two across and up to four from md, and a legal line', async () => {
+  const column = (title) => ({ title, links: [{ label: `${title} one`, href: '/one' }, { label: 'Status', href: 'https://s.example.com', external: true }] });
+  const out = await htmlWhenReady(
+    h(SiteFooter, { brand, columns: [column('Product'), column('Company'), column('Legal')], legal: '© 2026 Acme' }),
+  );
+  assert.match(out, /^<footer /);
+  assert.match(out, /<nav aria-label="Footer"/);
+  assert.match(out, /class="grid grid-cols-2 [^"]*md:grid-cols-3"/);
+  assert.match(out, /<p [^>]*>Product<\/p><ul aria-labelledby="([^"]+)"/);
+  assert.match(out, /Status<svg[^>]*lucide-external-link[^>]*>.*?<\/svg><span class="sr-only"> \(opens in a new tab\)<\/span>/);
+  assert.match(out, /<p class="[^"]*text-caption[^"]*">© 2026 Acme<\/p><\/div><\/footer>$/);
+  assert.match(await htmlWhenReady(h(SiteFooter, { columns: [column('A'), column('B'), column('C'), column('D'), column('E')] })), /md:grid-cols-4/);
+});
+
+test('SiteFooter: links alone are one row that wraps; an external link is not announced when it is not external', async () => {
+  const out = await htmlWhenReady(
+    h(SiteFooter, { links: [{ label: 'Privacy', href: '/privacy' }, { label: 'Terms', href: '/terms', external: true }] }),
+  );
+  assert.match(out, /<ul class="[^"]*flex-wrap[^"]*">/);
+  assert.doesNotMatch(out, /grid-cols/);
+  assert.equal((out.match(/opens in a new tab/g) || []).length, 1);
+  assert.doesNotMatch(out, /<img|<nav aria-label="Footer"[^>]*><\/nav>/);
+});
+
+const spyItems = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two', level: 3 }, { id: 'three', label: 'Three' }];
+
+test('OnThisPage: a nav of #id links, the first current before any scroll, level 3 indented', async () => {
+  const out = await htmlWhenReady(h(OnThisPage, { items: spyItems }));
+  assert.match(out, /^<nav aria-label="On this page"/);
+  assert.match(out, /<a href="#one" aria-current="location" data-tab-selected="true"/);
+  assert.equal((out.match(/aria-current="location"/g) || []).length, 1);
+  assert.match(out, /<a href="#two"[^>]*class="[^"]*pl-6/);
+  assert.match(out, /<a href="#three"[^>]*class="[^"]*pl-3/);
+  assert.match(await htmlWhenReady(h(OnThisPage, { items: spyItems, 'aria-label': 'Contents' })), /aria-label="Contents"/);
+});
+
+test('OnThisPage: fewer than two items render nothing', async () => {
+  assert.equal(await htmlWhenReady(h(OnThisPage, { items: [] })), '');
+  assert.equal(await htmlWhenReady(h(OnThisPage, { items: [spyItems[0]] })), '');
+});
+
+test('SiteHeader, SiteFooter and OnThisPage are client components and render on the server without a console.error', async () => {
+  for (const name of ['siteHeader', 'siteFooter', 'onThisPage']) {
+    const first = fs.readFileSync(path.join(dist, 'components', `${name}.jsx`), 'utf8').split('\n')[0];
+    assert.match(first, /^['"]use client['"];?$/, name);
+  }
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(SiteHeader, { brand, links: headerLinks, actions: h('button', null, 'x'), phoneAction: h('button', null, 'y') }));
+    await htmlWhenReady(h(SiteFooter, { brand, columns: [{ title: 'A', links: [{ label: 'B', href: '/b', external: true }] }], links: [{ label: 'C', href: '/c' }], legal: 'x' }));
+    await htmlWhenReady(h(OnThisPage, { items: spyItems }));
+    await htmlWhenReady(h(PageShell, { aside: h(OnThisPage, { items: spyItems }) }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('Drawer closeFrom is off by default and renders the same; the prop only adds an effect', async () => {
+  const Drawer = load('drawer');
+  const a = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu' }, 'c'));
+  const b = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu', closeFrom: 'md' }, 'c'));
+  assert.equal(a, b);
+});

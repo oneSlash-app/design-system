@@ -1,0 +1,45 @@
+module.exports = {
+  id: 'site-footer',
+  title: 'Site footer',
+  kind: 'design',
+  level: 'organism',
+  area: 'shell',
+  situation: "A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site.",
+  options: [
+    {
+      id: 'simple',
+      title: 'A row of links',
+      useWhen: 'The site has a few links to show.',
+      example: 'simple.tsx',
+    },
+    {
+      id: 'columns',
+      title: 'Links in groups',
+      useWhen: 'The site has many links that fall into groups, such as product, company and legal.',
+      example: 'columns.tsx',
+    },
+  ],
+  do: [
+    'Use `SiteFooter` at the end of the page, after `PageShell`. It is a `<footer>` with a `<nav aria-label="Footer">`.',
+    "Pass the brand, so the person can go home, and the links. Use `links` for a few and `columns` for many.",
+    "Give each column a short `title`, such as 'Product', 'Company' and 'Legal'. A phone shows two columns across and a wide window up to four.",
+    'Put the legal line last, in `legal`: the year and the name, and the license if there is one, such as \'© 2026 Acme. Released under the MIT License.\'',
+    'Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words \'(opens in a new tab)\' say so.',
+    'Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.',
+  ],
+  dont: [
+    'Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.',
+    'Do not open an external link in a new tab without saying so.',
+    'Do not repeat a long sentence of the page in the footer.',
+    'Do not hide a link on a phone. The columns sit two across.',
+    'Do not put the legal line before the links.',
+  ],
+  native: 'On Apple and Android an app has no footer. Put the links in a settings or an About screen, as a `List` of rows.',
+  notBuiltYet: "Verified at origin/main. The marketing site of Scindo has a footer (site-footer.tsx, footer-links.tsx) whose links are in three groups, but they are plain `<a>` in a `grid-cols-3` that does not stack on a phone, the group labels are not headings or names of the lists, and the footer opens with a sales pitch ('Decide together. Build exactly that.' with a Button) and ends with an image link to another site that opens a new tab without saying so. The oneSlash homepage footer (page.tsx) is the same: a headline and a Button first, then three columns whose links open new tabs silently. The ODS docs footer (footer.tsx) has one row of links and a legal line, the external links say they open a tab, but it is built with classes and the legal line comes first.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/site-footer.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/footer-links.tsx' },
+    { product: 'oneSlash homepage', path: 'src/app/page.tsx' },
+    { product: 'ODS docs', path: 'src/app/footer.tsx' },
+  ],
+};

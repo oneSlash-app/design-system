@@ -1,0 +1,55 @@
+import React from 'react';
+/** The site's name and its way home, shared by `SiteHeader` and `SiteFooter` */
+export interface SiteBrand {
+    /** Where the brand goes: the home page */
+    href: string;
+    /** The site's name. It is the logo's alt text, and the text shown when there is no logo. */
+    name: string;
+    /** The logo's file. Without it the name is shown as text. */
+    src?: string;
+    /** The logo's size in px; set both so the bar keeps its height while the file loads. Default height 28. */
+    width?: number;
+    height?: number;
+}
+export interface SiteHeaderLink {
+    label: string;
+    href: string;
+    /** The page the reader is on: gets `aria-current="page"` */
+    current?: boolean;
+}
+interface SiteHeaderProps {
+    brand: SiteBrand;
+    /** The main places, in order. From md a row in the bar; below md in the menu. */
+    links: SiteHeaderLink[];
+    /**
+     * The secondary Buttons, e.g. 'Log In': at the end of the bar from md; below md under the links in the menu,
+     * and only there. A Button here that opens its own Modal or menu should be moved out: choosing in the menu closes it.
+     */
+    actions?: React.ReactNode;
+    /**
+     * The main action, e.g. 'Sign Up': last in the bar at every width, so below md it stays beside the brand and the
+     * Menu IconButton. It is not in the menu, so do not repeat it in `actions`.
+     */
+    phoneAction?: React.ReactNode;
+    /**
+     * A second row inside the bar at every width, under the brand and the actions: e.g. the section `Tab`s of a docs site.
+     * It never moves into the Menu, so keep it short enough for a phone.
+     */
+    nav?: React.ReactNode;
+    /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
+    menuLabel?: string;
+    /** The skip link's text. Default 'Skip to content'. */
+    skipLabel?: string;
+    /** The id the skip link goes to. Default 'main'. Give `PageShell` (or your `<main>`) `id={mainId}` and `tabIndex={-1}`, so focus can move into it. */
+    mainId?: string;
+}
+/**
+ * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
+ * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
+ * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
+ * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
+ * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
+ * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
+ */
+export default function SiteHeader({ brand, links, actions, phoneAction, nav, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
+export { SiteHeader };

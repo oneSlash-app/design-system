@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'page-header',
+  title: 'Page header with actions',
+  kind: 'design',
+  level: 'organism',
+  area: 'shell',
+  situation: 'A page names itself at the top and offers what the person can do with it.',
+  options: [
+    {
+      id: 'actions',
+      title: "The page's own actions",
+      useWhen: 'The page is a place of its own, and the person can add to it, search it or change it.',
+      example: 'actions.tsx',
+    },
+    {
+      id: 'sub-page',
+      title: 'A page one step down, with Back',
+      useWhen: 'The page opens from another page, such as a task from its project.',
+      example: 'sub-page.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
+    "Use `TitleBar` with the page's name as the level 1 heading. Inside `AppShell` the top bar names the place on a phone. When the page is the place, the two are the same.",
+    'Give the page one primary Button, first in `actions`.',
+    "Put icon buttons after it, each in a `Tooltip` and named for what they act on: 'Search Home page'.",
+    "Put a More menu last, as the case 'More menu' says: an `IconButton` with `iconName=\"Ellipsis\"`, `aria-haspopup=\"menu\"` and a name such as 'More actions for Home page'.",
+    "Pass `phoneActions` with the primary Button and More. Below `md` they replace `actions`.",
+    "Fold the icon buttons you leave out into the More menu, in the same order, so every action is still there. Put them first, before a `Line`. Keep a frequent action, such as Search, as an icon button in `phoneActions`.",
+    "Pass `back` on a sub-page, a tertiary Button named for the page it goes to: 'Back to Website'. Below `md` it takes its own line.",
+    'Let a long title wrap. Never cut it short.',
+  ],
+  dont: [
+    'Do not add a breadcrumb. Back goes one step up, and the title says where the person is.',
+    'Do not show two primary Buttons.',
+    'Do not name an icon button only by its icon, or More only by the word.',
+    'Do not leave an action out on a phone without a way to reach it.',
+    "Do not name the Back Button 'Back'. Name the page.",
+  ],
+  native: "On Apple use a navigation title with `.toolbar` items: the primary action as a `ToolbarItem`, the rest in a `Menu`. The system back button names the page before it. On Android use a top app bar with an overflow menu.",
+  notBuiltYet: "Verified at origin/main. Scindo on the web builds its headers by hand (ChannelHeader.tsx, TaskHeader.tsx): a 12-high row with the title as small text, not a `TitleBar`. Its Back on a phone is an `IconButton` with no name. Its More menu comes first among the icon buttons, not last, is placed with classes and is not navigable, and the actions do not fold on a phone. Commentify's project header has a Rename and a Delete IconButton, named, but no More menu and no phone layout (ProjectHeader.tsx). No product has a breadcrumb.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/ChannelHeader.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/TaskHeader.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/ProjectHeader.tsx' },
+  ],
+};

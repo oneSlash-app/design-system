@@ -5,6 +5,7 @@ import { usePopper } from 'react-popper';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
+import { isInTopOverlay } from '../internal/overlayStack';
 export default function Popover(_a) {
     var id = _a.id, anchorEl = _a.anchorEl, open = _a.open, onClose = _a.onClose, children = _a.children, _b = _a.returnFocus, returnFocus = _b === void 0 ? false : _b;
     var _c = useState(null), popoverElement = _c[0], setPopoverElement = _c[1];
@@ -28,6 +29,9 @@ export default function Popover(_a) {
         };
         var handleKeyDown = function (event) {
             if (event.key === 'Escape') {
+                // Under a Modal or Drawer opened after it, the Escape belongs to that overlay
+                if (!isInTopOverlay(anchorEl))
+                    return;
                 // Close only the Popover: keep this Escape from reaching a Modal's window listener
                 event.stopPropagation();
                 onClose();

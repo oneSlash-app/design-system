@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.19.0] - 2026-11-29
+
+Design cases, batch 5: shells and navigation. Web only.
+
+### Added
+
+- A rule for navigation on a phone: an app's sidebar opens as a drawer over the page, a list beside its detail becomes two screens, a side pane takes the whole content area, and nothing is out of reach.
+- 10 design cases with working examples built only from this package: app shell, sidebar with sections and counts, side pane, list and detail, page header with actions, site header, site footer, menu on a phone, on this page, theme switcher.
+- `Drawer` (`components/drawer`): a panel over the page from the start or the end, named by its `title`, with `actions`, `size`, `initialFocus`, `closeLabel`, `id` and `closeFrom="md"` to close it when the window widens. An end Drawer is a bottom sheet below md.
+- `AppShell` (`components/appShell`): a skip link, the sidebar beside the page from md, and below md a top bar whose Menu button opens the sidebar in a Drawer. `navOpen` and `onNavOpenChange`, `pane` (a SidePane beside the page from lg, in place of it below lg), `sidebarHidden` with `onSidebarHiddenChange`, `hideLabel` and `showLabel`, `menuLabel`, `skipLabel`. It pads its main area.
+- `SidePane` (`components/sidePane`): a pane beside the page that does not block it, with Close and a separator that resizes it by pointer or arrow keys. A `SidePaneHandle` ref with `focus()` brings an open pane forward.
+- `TitleBar` (`components/titleBar`): a page title with `back`, `actions` and `phoneActions`. Below md a `back` sits on its own line.
+- `SiteHeader` (`components/siteHeader`): a sticky header with a skip link, brand, `links`, `actions` and a `phoneAction` that stays in the bar on a phone, a `nav` row for section tabs, and `mainId`. Below md the links and `actions` go into a menu. It sets `--os-header-offset` on the page while it is mounted.
+- `SiteFooter` (`components/siteFooter`) and `OnThisPage` (`components/onThisPage`): link columns with a legal line, and the headings of a long page with the current one marked.
+- Types `SiteBrand`, `SiteHeaderLink`, `SiteFooterLink`, `SiteFooterColumn`, `OnThisPageItem`.
+- `Link`: `announceNewTab`. `PageShell`: `aside`, a sticky column from xl, which also gives level 2 and 3 headings with an `id` a scroll margin below the header. `SettingsLayout`: `navWidth="wide"` for a list beside its detail. `MenuItem`: `aria-label`, `aria-expanded` and `level`. `Heading`: `tabIndex`.
+
+### Changed
+
+- Modal, Drawer, Popover and SidePane share one overlay stack. Escape and Tab act only on the newest Modal or Drawer, and the page scroll lock is counted. A Modal alone looks and behaves as before.
+- A Popover inside a newer Modal or Drawer leaves Escape to it.
+- The error page, not-found page, route loading and document card examples now use `AppShell` and `SidePane`.
+
+### Fixed
+
+- One Escape closed two stacked Modals; now it closes only the top one, and `body` scroll comes back in order.
+
+### Notes
+
+- Use one SiteHeader per page. Headings outside `PageShell aside` need `scroll-margin-top: var(--os-header-offset)` themselves.
+- The skip link targets `#main` by default: give PageShell `id="main"` and `tabIndex={-1}`.
+- AppShell and SiteHeader close their phone menu when the window widens past md. A Modal inside the phone sidebar unmounts then.
+- SidePane moves focus to its title whenever it mounts. Escape anywhere inside it closes it.
+- Drawer and Modal render where they sit, not in a portal: keep them out of a parent with a `transform`.
+
+---
+
 ## [2.18.0] - 2026-11-29
 
 Design cases, batch 4: settings and menus. Web only.

@@ -25,8 +25,15 @@ export function SettingsColumns(_a) {
 // A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
 var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 var isHidden = function (el) { return !el || getComputedStyle(el).display === 'none'; };
+// Written out whole so the app's Tailwind finds them
+var navColumns = {
+    narrow: 'md:grid-cols-[16rem_minmax(0,1fr)]',
+    wide: 'md:grid-cols-[22rem_minmax(0,1fr)]',
+};
+// Below md a list of rows is the screen on its own: no divider beside nothing, and no row marked open while nothing is open
+var listOnPhone = 'max-md:[&>nav]:border-r-0 max-md:[&_[aria-current]:not([aria-current=false])]:bg-transparent max-md:[&_[aria-current]:not([aria-current=false])_*]:bg-transparent max-md:[&_[aria-current]:not([aria-current=false])_*]:text-fg-primary';
 export function SettingsLayout(_a) {
-    var nav = _a.nav, children = _a.children, showContent = _a.showContent, back = _a.back;
+    var nav = _a.nav, children = _a.children, showContent = _a.showContent, back = _a.back, _b = _a.navWidth, navWidth = _b === void 0 ? 'narrow' : _b;
     var navRef = useRef(null);
     var contentRef = useRef(null);
     var prev = useRef(showContent);
@@ -47,8 +54,8 @@ export function SettingsLayout(_a) {
             (_d = ((_c = items === null || items === void 0 ? void 0 : items.querySelector('[aria-current]')) !== null && _c !== void 0 ? _c : items === null || items === void 0 ? void 0 : items.querySelector(FOCUSABLE))) === null || _d === void 0 ? void 0 : _d.focus();
         }
     }, [showContent]);
-    return (<div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]">
-      <div ref={navRef} className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+    return (<div className={"grid grid-cols-1 items-start gap-xlarge ".concat(navColumns[navWidth])}>
+      <div ref={navRef} className={"".concat(showContent ? 'hidden md:block' : 'block').concat(navWidth === 'wide' ? " ".concat(listOnPhone) : '')}>{nav}</div>
       <div ref={contentRef} className={"flex-col gap-large ".concat(showContent ? 'flex' : 'hidden md:flex')}>
         {back && <div className="md:hidden">{back}</div>}
         {children}

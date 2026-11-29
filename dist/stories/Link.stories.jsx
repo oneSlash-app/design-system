@@ -57,3 +57,11 @@ export var AllColors = {
       <Link href="https://example.com" color="success">Success</Link>
     </div>); },
 };
+// A link that opens a new tab says so: a small icon and the hidden words '(opens in a new tab)'
+export var AnnounceNewTab = {
+    render: function () { return (<div style={{ display: "flex", gap: "16px" }}>
+      <Link href="https://example.com" announceNewTab>Terms of Use</Link>
+      <Link href="/pricing" openInNewTab announceNewTab size="body2">Pricing</Link>
+      <Link href="/pricing" announceNewTab>Not a new tab</Link>
+    </div>); },
+};

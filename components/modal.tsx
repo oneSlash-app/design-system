@@ -3,6 +3,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import { initialFocusCandidates } from '../internal/modal';
+import { PICKABLE, claimEvent, isTopOverlay, lockScroll, popOverlay, pushOverlay, trapTab, unlockScroll } from '../internal/overlayStack';
 
 interface ModalProps {
   isOpen: boolean;
@@ -17,12 +18,6 @@ interface ModalProps {
   // Only children present when the Modal opens are considered, not ones mounted later.
   initialFocus?: 'first' | 'body';
 }
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-// For the first focus and the Tab trap: the same, minus a hidden input, which matches but cannot take focus
-const PICKABLE = FOCUSABLE.replace('input:not([disabled])', 'input:not([disabled]):not([type="hidden"])');
 
 export default function Modal({
   isOpen,
@@ -44,7 +39,8 @@ export default function Modal({
   onCloseRef.current = onClose;
 
   // Move focus into the panel, trap Tab inside it, close on Escape,
-  // lock page scroll, and give focus back to the trigger on close
+  // lock page scroll, and give focus back to the trigger on close.
+  // Escape and Tab act only while this Modal is the top overlay (see internal/overlayStack).
   useEffect(() => {
     // Wait for the panel to mount before moving focus into it
     if (!isOpen || !mounted) return;
@@ -62,34 +58,23 @@ export default function Modal({
     }
     if (panel && !panel.contains(document.activeElement)) panel.focus();
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    pushOverlay(titleId, panel);
+    lockScroll();
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isTopOverlay(titleId)) return;
       if (e.key === 'Escape') {
-        onCloseRef.current();
+        if (claimEvent(e)) onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !panel) return;
-      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(PICKABLE));
-      if (focusable.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      trapTab(panel, e);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      popOverlay(titleId);
+      unlockScroll();
       previouslyFocused?.focus?.();
     };
   }, [isOpen, mounted]);

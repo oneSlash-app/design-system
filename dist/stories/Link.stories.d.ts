@@ -8,3 +8,4 @@ export declare const Error: Story;
 export declare const Warning: Story;
 export declare const Success: Story;
 export declare const AllColors: Story;
+export declare const AnnounceNewTab: Story;

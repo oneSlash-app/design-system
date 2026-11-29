@@ -1,5 +1,10 @@
 'use client';
+import { useRef, useState } from 'react';
 import { Bot, FileText } from 'lucide-react';
+import AppShell from '../../components/appShell';
+import SidePane, { type SidePaneHandle } from '../../components/sidePane';
+import Navigation from '../../components/navigation';
+import MenuItem from '../../components/menuItem';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -7,7 +12,7 @@ import TimeStamp from '../../components/timeStamp';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import SourceCard from '../../components/sourceCard';
-import { Center, Grid, Stack } from '../../components/layout';
+import { Grid, Stack } from '../../components/layout';
 
 const agentName = 'Acme Agent';
 
@@ -29,13 +34,56 @@ function agentMeta(at: Date) {
   );
 }
 
-// A real app opens the document in a pane beside the thread and moves focus into it.
-// ODS has no side pane part yet, so this example shows the card only.
-function openDocument() {}
+const docParagraphs = [
+  'Acme ships the new home page on March 3. Omar Reyes owns the copy and Dana Lee the screens.',
+  'Ben Carter writes the announcement once the screens are approved.',
+];
+
+// The threads. A real app lets each link go to its page.
+const sidebar = (
+  <Navigation aria-label="Main">
+    <MenuItem
+      size="small"
+      label="Launch plan"
+      iconName="MessageSquare"
+      href="/launch-plan"
+      isSelected
+      aria-current="page"
+      onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
+    />
+  </Navigation>
+);
 
 export default function ArtifactCardCard() {
+  const [navOpen, setNavOpen] = useState(false);
+  // The pane opens from the card, so focus moves into it and goes back to the card on close.
+  const [open, setOpen] = useState(false);
+  const pane = useRef<SidePaneHandle>(null);
+
+  // Pressed again while the pane is open, the card brings the pane forward instead of opening a second one.
+  function openDocument() {
+    if (open) pane.current?.focus();
+    else setOpen(true);
+  }
+
   return (
-    <Center width="page">
+    <AppShell
+      title="Launch plan"
+      navOpen={navOpen}
+      onNavOpenChange={setNavOpen}
+      sidebar={sidebar}
+      pane={
+        open && (
+          <SidePane ref={pane} title={doc.title} onClose={() => setOpen(false)}>
+            <Stack gap="medium">
+              {docParagraphs.map((text) => (
+                <Paragraph key={text} measure="none">{text}</Paragraph>
+              ))}
+            </Stack>
+          </SidePane>
+        )
+      }
+    >
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
@@ -63,6 +111,6 @@ export default function ArtifactCardCard() {
           </Message>
         </Stack>
       </Stack>
-    </Center>
+    </AppShell>
   );
 }

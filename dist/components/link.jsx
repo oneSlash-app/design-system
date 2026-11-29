@@ -12,9 +12,10 @@ var __assign = (this && this.__assign) || function () {
 };
 import React from 'react';
 import NextLink from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { focusRing } from './sharedStyles';
 export default function Link(_a) {
-    var href = _a.href, children = _a.children, _b = _a.color, color = _b === void 0 ? 'info' : _b, _c = _a.size, size = _c === void 0 ? 'body1' : _c, _d = _a.openInNewTab, openInNewTab = _d === void 0 ? false : _d, _e = _a.className, className = _e === void 0 ? '' : _e;
+    var href = _a.href, children = _a.children, _b = _a.color, color = _b === void 0 ? 'info' : _b, _c = _a.size, size = _c === void 0 ? 'body1' : _c, _d = _a.openInNewTab, openInNewTab = _d === void 0 ? false : _d, _e = _a.announceNewTab, announceNewTab = _e === void 0 ? false : _e, _f = _a.className, className = _f === void 0 ? '' : _f;
     // Color classes based on the color prop
     // Light mode uses the -dark shade so link text keeps 4.5:1 on light backgrounds
     var colorClasses = {
@@ -63,13 +64,20 @@ export default function Link(_a) {
         target: '_blank',
         rel: 'noopener noreferrer',
     }));
+    var content = (<>
+      {children}
+      {announceNewTab && shouldOpenInNewTab && (<>
+          <ExternalLink aria-hidden="true" className="ml-1 inline size-[1em] align-[-0.125em]"/>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </>)}
+    </>);
     // Use NextLink for internal links, regular <a> for external
     if (isExternal || shouldOpenInNewTab) {
         return (<a href={href} {...commonProps}>
-        {children}
+        {announceNewTab ? content : children}
       </a>);
     }
     return (<NextLink href={href} {...commonProps}>
-      {children}
+      {announceNewTab ? content : children}
     </NextLink>);
 }

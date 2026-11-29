@@ -7,6 +7,7 @@ import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import Navigation, { NavigationGroup } from "../components/navigation";
 import MenuItem from "../components/menuItem";
+import TitleBar from "../components/titleBar";
 var meta = {
     title: "Components/SettingsSection",
     component: SettingsSection,
@@ -61,4 +62,30 @@ export var LayoutStrictMode = {
     render: function (args) { return (<React.StrictMode>
       <LayoutProbe {...args}/>
     </React.StrictMode>); },
+};
+// A list beside its detail: the wide nav column holds rows, and on a phone the list is the page and
+// a row opens its detail with a Back Button, the same drill-in as the settings nav.
+// Also shot at 375px by tests/stories.spec.ts (the "shell" tag): there only the list shows.
+var threads = [
+    { id: "launch", from: "Ben Carter", subject: "Launch plan for the home page" },
+    { id: "screens", from: "Omar Reyes", subject: "New screens by Friday" },
+    { id: "pricing", from: "Ben Carter", subject: "Pricing table copy" },
+];
+function ListDetailBox() {
+    var _a = React.useState(false), open = _a[0], setOpen = _a[1];
+    var _b = React.useState("launch"), current = _b[0], setCurrent = _b[1];
+    var thread = threads.find(function (t) { return t.id === current; });
+    return (<SettingsLayout navWidth="wide" showContent={open} back={<Button type="tertiary" size="small" state="enabled" label="Back to Inbox" decoIcon="ChevronLeft" onClickButton={function () { return setOpen(false); }}/>} nav={<Navigation aria-label="Inbox">
+          {threads.map(function (t) { return (<MenuItem key={t.id} size="small" label={t.from} secondLabel={t.subject} role="button" isSelected={t.id === current} aria-current={t.id === current ? "page" : undefined} onClick={function () {
+                    setCurrent(t.id);
+                    setOpen(true);
+                }}/>); })}
+        </Navigation>}>
+      <TitleBar title={thread.subject}/>
+      <Paragraph>{thread.from}: the details are in the brief. Reply here when you have read it.</Paragraph>
+    </SettingsLayout>);
+}
+export var ListDetail = {
+    tags: ["shell"],
+    render: function () { return <ListDetailBox />; },
 };
