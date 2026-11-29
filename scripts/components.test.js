@@ -3256,4 +3256,5 @@ test('a dot or textOnly tag on a selected MenuItem row uses primary-contrast', (
   assert.ok(!status.includes('text-success-text'));
   assert.ok(!status.includes('border-success-fill'));
   assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
+  assert.ok(html(h(Tag, { size: 'small', label: 'New', variant: 'textOnly', state: 'selected', onSelectedRow: true })).includes('border-primary-contrast'));
 });

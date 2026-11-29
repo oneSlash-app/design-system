@@ -153,7 +153,7 @@ export default function Tag({
       borderClasses = `border ${colorStyles.border}`;
     }
   } else if (isSelected && variant === 'textOnly') {
-    borderClasses = 'border border-accent-main';
+    borderClasses = onRowFill ? 'border border-primary-contrast' : 'border border-accent-main';
   } else if (variant === 'contained') {
     borderClasses = 'border border-misc-divider';
   }
