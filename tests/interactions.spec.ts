@@ -4574,3 +4574,17 @@ test.describe('Popover returnFocus when the caller clears the anchor', () => {
     await expect(button).toBeFocused();
   });
 });
+
+test.describe('Heading ref', () => {
+  test('a button moves focus to the heading through its ref, and Tab leaves it for the next control', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-heading--ref-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Go to step' }).click();
+    const heading = page.getByRole('heading', { level: 2, name: 'Step two' });
+    await expect(heading).toBeFocused();
+    expect(await heading.evaluate((el) => el.tagName)).toBe('H2');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Go to step' })).toBeFocused();
+  });
+});
