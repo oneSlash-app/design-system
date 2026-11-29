@@ -122,18 +122,15 @@ export default function MembersListTable() {
     return sort.dir === 'ascending' ? order : -order;
   });
 
-  // The header cell has no `aria-sort`, so the Button's name says the state and what a press does.
+  // The sorted column's header cell has `sort`; the other cells leave it unset. The Button is named by its label alone.
   function sortButton(by: 'name' | 'role', label: string) {
     const active = sort.by === by;
-    const next = active && sort.dir === 'ascending' ? 'descending' : 'ascending';
-    const now = active ? `sorted ${sort.dir}` : 'not sorted';
     return (
       <Button
         size="small"
         type="tertiary"
         state={active ? 'selected' : 'enabled'}
         label={label}
-        aria-label={`${label}, ${now}. Sort ${next}.`}
         decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined}
         onClickButton={() => handleSort(by)}
       />
@@ -261,8 +258,8 @@ export default function MembersListTable() {
         <TableContainer>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>{sortButton('name', 'Name')}</TableHeaderCell>
-              <TableHeaderCell width="170px">{sortButton('role', 'Role')}</TableHeaderCell>
+              <TableHeaderCell sort={sort.by === 'name' ? sort.dir : undefined}>{sortButton('name', 'Name')}</TableHeaderCell>
+              <TableHeaderCell width="170px" sort={sort.by === 'role' ? sort.dir : undefined}>{sortButton('role', 'Role')}</TableHeaderCell>
               <TableHeaderCell width="340px">Actions</TableHeaderCell>
             </TableRow>
           </TableHeader>

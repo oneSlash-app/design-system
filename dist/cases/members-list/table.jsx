@@ -124,12 +124,10 @@ export default function MembersListTable() {
         var order = sort.by === 'name' ? byName : roleRank(roles[a.id]) - roleRank(roles[b.id]) || byName;
         return sort.dir === 'ascending' ? order : -order;
     });
-    // The header cell has no `aria-sort`, so the Button's name says the state and what a press does.
+    // The sorted column's header cell has `sort`; the other cells leave it unset. The Button is named by its label alone.
     function sortButton(by, label) {
         var active = sort.by === by;
-        var next = active && sort.dir === 'ascending' ? 'descending' : 'ascending';
-        var now = active ? "sorted ".concat(sort.dir) : 'not sorted';
-        return (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} aria-label={"".concat(label, ", ").concat(now, ". Sort ").concat(next, ".")} decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined} onClickButton={function () { return handleSort(by); }}/>);
+        return (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined} onClickButton={function () { return handleSort(by); }}/>);
     }
     // The role is one control on its own, so it saves as soon as it changes. Nothing shows when it works.
     function handleRoleChange(member, next) {
@@ -262,8 +260,8 @@ export default function MembersListTable() {
         <TableContainer>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>{sortButton('name', 'Name')}</TableHeaderCell>
-              <TableHeaderCell width="170px">{sortButton('role', 'Role')}</TableHeaderCell>
+              <TableHeaderCell sort={sort.by === 'name' ? sort.dir : undefined}>{sortButton('name', 'Name')}</TableHeaderCell>
+              <TableHeaderCell width="170px" sort={sort.by === 'role' ? sort.dir : undefined}>{sortButton('role', 'Role')}</TableHeaderCell>
               <TableHeaderCell width="340px">Actions</TableHeaderCell>
             </TableRow>
           </TableHeader>

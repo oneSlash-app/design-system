@@ -1722,7 +1722,7 @@ test.describe('Shell cases', () => {
 
   test('no dashboard case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all']) {
+    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all', 'data-table-page-paged', 'data-table-page-all-rows', 'status-label-dot', 'status-label-text', 'invoice-list-table', 'invoice-list-with-upcoming']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -2014,6 +2014,52 @@ test.describe('StatTile, Pagination and named tables', () => {
     await expect(page.getByText('Page 5 of 5')).toBeVisible();
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('data table page: a sortable column flips aria-sort and focus stays on its Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--data-table-page-all-rows&viewMode=story');
+    const sorted = page.locator('[role="columnheader"][aria-sort]');
+    await expect(sorted).toHaveCount(1);
+    await expect(page.getByRole('columnheader', { name: 'Date' })).toHaveAttribute('aria-sort', 'descending');
+    const customer = page.getByRole('button', { name: 'Customer', exact: true });
+    await customer.click();
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'ascending');
+    await expect(sorted).toHaveCount(1);
+    await expect(customer).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'descending');
+    await expect(sorted).toHaveCount(1);
+    await expect(customer).toBeFocused();
+  });
+
+  test('data table page: Next moves to page 2, the live text updates, focus stays on Next, and a sort goes back to page 1', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');
+    await expect(page.getByText('290 invoices')).toBeVisible();
+    await expect(page.getByText('Page 1 of 12')).toHaveAttribute('aria-live', 'polite');
+    const next = page.getByRole('button', { name: 'Next page' });
+    await next.click();
+    await expect(page.getByText('Page 2 of 12')).toBeVisible();
+    await expect(next).toBeFocused();
+    // The header and the pager stay while the page loads, and the rows come back
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'INV-1265', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Customer', exact: true }).click();
+    await expect(page.getByText('Page 1 of 12')).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'ascending');
+    await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
+  });
+
+  test('data table page at 375px scrolls inside its named region, never the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');
+    const region = page.getByRole('region', { name: 'Invoices' });
+    await expect(region).toBeVisible();
+    expect(await noSideways(page)).toBe(true);
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await region.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await noSideways(page)).toBe(true);
   });
 
   test('the compact Pagination is tiny named arrows and 2 of 5', async ({ page }) => {
