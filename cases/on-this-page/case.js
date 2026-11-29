@@ -14,7 +14,7 @@ module.exports = {
     },
   ],
   do: [
-    'Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader`, shows from `xl`, and gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.',
+    'Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.',
     'Build `items` from the headings of the page, in page order: the level 2 headings and the level 3 headings under them. Give each heading an `id`.',
     'Use it when the page has two items or more. With fewer it renders nothing.',
     'Keep the labels the same as the headings, in the same case.',

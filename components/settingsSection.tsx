@@ -73,7 +73,8 @@ const navColumns = {
   wide: 'md:grid-cols-[22rem_minmax(0,1fr)]',
 };
 // Below md a list of rows is the screen on its own: no divider beside nothing, and no row marked open while nothing is open
-const listOnPhone = 'max-md:[&>nav]:border-r-0 max-md:[&_[aria-current]]:bg-transparent max-md:[&_[aria-current]_*]:bg-transparent max-md:[&_[aria-current]_*]:text-fg-primary';
+const listOnPhone =
+  'max-md:[&>nav]:border-r-0 max-md:[&_[aria-current]:not([aria-current=false])]:bg-transparent max-md:[&_[aria-current]:not([aria-current=false])_*]:bg-transparent max-md:[&_[aria-current]:not([aria-current=false])_*]:text-fg-primary';
 
 export function SettingsLayout({ nav, children, showContent, back, navWidth = 'narrow' }: SettingsLayoutProps) {
   const navRef = useRef<HTMLDivElement>(null);

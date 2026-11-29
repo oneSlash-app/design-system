@@ -41,7 +41,9 @@ export default function SiteHeader(_a) {
         catch (_a) {
             // a malformed hash names no heading
         }
-        if (target && target.getBoundingClientRect().top < bar.getBoundingClientRect().height) {
+        // Only a heading under the bar: one far above it means the person (or the browser's restore) scrolled on
+        var top = target === null || target === void 0 ? void 0 : target.getBoundingClientRect().top;
+        if (target && top !== undefined && top > -2 && top < bar.getBoundingClientRect().height) {
             target.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
         var observer = new ResizeObserver(publish);

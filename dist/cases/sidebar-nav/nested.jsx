@@ -96,12 +96,12 @@ export default function SidebarNavNested() {
           <NavigationGroup label="Workspaces">
             {workspaces.map(function (w) {
             var hidden = hiddenGroups.includes(w.id);
-            // A hidden group keeps its count, on its own row, so nothing unread is out of sight.
+            // A closed place keeps its count, on its own row, so nothing unread is out of sight.
             var hiddenUnread = hidden ? w.tasks.reduce(function (sum, t) { var _a; return sum + ((_a = unread[t.id]) !== null && _a !== void 0 ? _a : 0); }, 0) : 0;
             return (<Stack key={w.id} gap="small">
                   {/* The row that holds the others shows or hides them. It keeps its name; aria-expanded says which. */}
                   <MenuItem size="small" label={w.name} iconName="Building2" iconRight={hidden ? 'ChevronRight' : 'ChevronDown'} role="button" aria-expanded={!hidden} 
-            // A hidden group keeps its count here, and the name says it.
+            // A closed place keeps its count here, and the name says it.
             tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined} aria-label={hiddenUnread > 0 ? "".concat(w.name, ", ").concat(hiddenUnread, " unread") : undefined} onClick={function () { return toggleGroup(w.id); }}/>
                   {/* Each workspace has its own New Task, so its name says which. In a phone menu, close the menu in this onClick. */}
                   {!hidden && <MenuItem size="small" level={2} iconName="Plus" label="New Task" aria-label={"New task in ".concat(w.name)} role="button" onClick={function () { return newTask(w.id); }}/>}

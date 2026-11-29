@@ -1919,9 +1919,9 @@ test('SettingsLayout navWidth="wide": below md the list drops its divider and sh
   const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
   const wide = html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false, navWidth: 'wide' }, 'c'));
   assert.match(wide, /max-md:\[&amp;&gt;nav\]:border-r-0/);
-  assert.match(wide, /max-md:\[&amp;_\[aria-current\]\]:bg-transparent/);
-  assert.match(wide, /max-md:\[&amp;_\[aria-current\]_\*\]:bg-transparent/);
-  assert.match(wide, /max-md:\[&amp;_\[aria-current\]_\*\]:text-fg-primary/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]:not\(\[aria-current=false\]\)\]:bg-transparent/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]:not\(\[aria-current=false\]\)_\*\]:bg-transparent/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]:not\(\[aria-current=false\]\)_\*\]:text-fg-primary/);
   assert.doesNotMatch(html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false }, 'c')), /max-md/);
 });
 

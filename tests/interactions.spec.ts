@@ -1572,6 +1572,20 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
     const top = await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top);
     expect(top).toBeLessThan(bottom + 40);
   });
+
+  test('a #hash heading far above the window, after the person scrolled on, is left where it is', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--hash-scrolled-probe&viewMode=story#set-up');
+    await page.getByRole('navigation', { name: 'On this page' }).waitFor();
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toMatch(/px$/);
+    await page.waitForTimeout(300);
+    const at = await page.evaluate(() => ({
+      end: Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) <= 2,
+      top: document.getElementById('set-up')!.getBoundingClientRect().top,
+    }));
+    expect(at.end).toBe(true);
+    expect(at.top).toBeLessThan(-100);
+  });
 });
 
 test.describe('Shell cases', () => {

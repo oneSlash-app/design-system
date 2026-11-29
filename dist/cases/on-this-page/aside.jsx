@@ -28,7 +28,7 @@ export default function OnThisPageAside() {
         <Stack gap="large">
           <Heading level={1} size="h5">Share a folder</Heading>
           {sections.map(function (s) { return (<Stack key={s.id} gap="medium">
-              <Heading level={s.level} size={s.level === 2 ? 'h5' : 'h6'} id={s.id}>{s.label}</Heading>
+              <Heading level={s.level} size={s.level === 2 ? 'h6' : 'subtitle1'} id={s.id}>{s.label}</Heading>
               <Paragraph measure="none">{s.text}</Paragraph>
               <Paragraph tone="secondary" measure="none">{more}</Paragraph>
               <Paragraph tone="secondary" measure="none">{more}</Paragraph>

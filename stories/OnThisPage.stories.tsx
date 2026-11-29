@@ -85,11 +85,13 @@ export const HeaderProbe: Story = {
 
 // Does what the browser does on a server-rendered page: jump to the #hash before any effect runs, so before
 // SiteHeader has set --os-header-offset (a layout effect runs before every passive effect)
-const JumpToHash = () => {
+// With scrolledOn, the person then scrolls to the end, still before the header publishes
+const JumpToHash = ({ scrolledOn = false }: { scrolledOn?: boolean }) => {
   useLayoutEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (id) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, []);
+    if (scrolledOn) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  }, [scrolledOn]);
   return null;
 };
 
@@ -104,6 +106,21 @@ export const HashProbe: Story = {
         <Sections />
       </PageShell>
       <JumpToHash />
+    </Bleed>
+  ),
+};
+
+// For tests/interactions.spec.ts only: HashProbe, but scrolled on past the #hash heading before the header publishes
+export const HashScrolledProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Bleed>
+      <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Docs", href: "#docs", current: true }, { label: "Pricing", href: "#pricing" }]} />
+      <PageShell id="main" tabIndex={-1} aside={<OnThisPage items={items} />}>
+        <style>{"h2, h3 { scroll-margin-top: var(--os-header-offset, 0px); }"}</style>
+        <Sections />
+      </PageShell>
+      <JumpToHash scrolledOn />
     </Bleed>
   ),
 };

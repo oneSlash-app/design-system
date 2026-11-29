@@ -207,7 +207,7 @@ export default function SidebarNavNested() {
           <NavigationGroup label="Workspaces">
             {workspaces.map((w) => {
               const hidden = hiddenGroups.includes(w.id);
-              // A hidden group keeps its count, on its own row, so nothing unread is out of sight.
+              // A closed place keeps its count, on its own row, so nothing unread is out of sight.
               const hiddenUnread = hidden ? w.tasks.reduce((sum, t) => sum + (unread[t.id] ?? 0), 0) : 0;
               return (
                 <Stack key={w.id} gap="small">
@@ -219,7 +219,7 @@ export default function SidebarNavNested() {
                     iconRight={hidden ? 'ChevronRight' : 'ChevronDown'}
                     role="button"
                     aria-expanded={!hidden}
-                    // A hidden group keeps its count here, and the name says it.
+                    // A closed place keeps its count here, and the name says it.
                     tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined}
                     aria-label={hiddenUnread > 0 ? `${w.name}, ${hiddenUnread} unread` : undefined}
                     onClick={() => toggleGroup(w.id)}
