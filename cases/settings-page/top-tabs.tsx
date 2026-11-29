@@ -13,13 +13,12 @@ import Tab from '../../components/tab';
 import SettingsSection, { SettingsColumns } from '../../components/settingsSection';
 import { Center, Cluster, Stack } from '../../components/layout';
 
-type Area = 'profile' | 'notifications' | 'team' | 'billing';
+type Area = 'profile' | 'notifications' | 'billing';
 
-// Four areas or fewer. Each tab is a page of its own in a real app, so it has an `href`.
+// Four areas or fewer, each named with one short word, so the tabs fit on a phone. Each tab is a page of its own in a real app, so it has an `href`.
 const areas: { id: Area; label: string }[] = [
   { id: 'profile', label: 'Profile' },
   { id: 'notifications', label: 'Notifications' },
-  { id: 'team', label: 'Team' },
   { id: 'billing', label: 'Billing' },
 ];
 
@@ -102,16 +101,6 @@ export default function SettingsPageTopTabs() {
     </SettingsColumns>
   );
 
-  const team = (
-    <SettingsColumns>
-      <SettingsSection id="settings-page-tabs-team" title="Team name" description="Shown to everyone on the team.">
-        <FormField id="settings-page-tabs-team-field" label="Name" help="Only owners can change this.">
-          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value="Acme" readOnly onChange={() => {}} />}
-        </FormField>
-      </SettingsSection>
-    </SettingsColumns>
-  );
-
   const billing = (
     <SettingsColumns>
       <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
@@ -134,7 +123,6 @@ export default function SettingsPageTopTabs() {
         </TabsContainer>
         {area === 'profile' && profile}
         {area === 'notifications' && notifications}
-        {area === 'team' && team}
         {area === 'billing' && billing}
       </Stack>
     </Center>

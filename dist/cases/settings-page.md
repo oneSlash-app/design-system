@@ -9,6 +9,7 @@ A person opens the settings of the product and looks for one area, such as Profi
 - Put each area's controls in `SettingsSection`s. Put them in `SettingsColumns` when an area has several: one column on a phone, two from `md`.
 - Give each `Tab` an `href` and the app's `router`, so the selected Tab follows the page.
 - Keep the tabs to four areas or fewer. Name them with one word: 'Profile', 'Billing'.
+- Keep tab names to one short word each, so the tabs fit on a phone without scrolling.
 - Group the areas in a `Navigation` with `aria-label="Settings"` when there are more. Give each `NavigationGroup` a `label`, such as 'Account' and 'Workspace'.
 - Make each nav item a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current="page"`.
 - Put 'Log Out' last in the nav, and ask first as the case 'Log-out confirm' says.
@@ -26,7 +27,7 @@ A person opens the settings of the product and looks for one area, such as Profi
 
 ## Option: Tabs across the top
 
-Use when: There are four areas or fewer.
+Use when: Four areas or fewer, with short names that fit on a phone.
 
 Uses: `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `List`, `Paragraph`, `SettingsColumns`, `SettingsSection`, `Stack`, `Switch`, `Tab`, `TabsContainer`, `TextField`
 
@@ -46,13 +47,12 @@ import Tab from 'oneslash-design-system/components/tab';
 import SettingsSection, { SettingsColumns } from 'oneslash-design-system/components/settingsSection';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-type Area = 'profile' | 'notifications' | 'team' | 'billing';
+type Area = 'profile' | 'notifications' | 'billing';
 
-// Four areas or fewer. Each tab is a page of its own in a real app, so it has an `href`.
+// Four areas or fewer, each named with one short word, so the tabs fit on a phone. Each tab is a page of its own in a real app, so it has an `href`.
 const areas: { id: Area; label: string }[] = [
   { id: 'profile', label: 'Profile' },
   { id: 'notifications', label: 'Notifications' },
-  { id: 'team', label: 'Team' },
   { id: 'billing', label: 'Billing' },
 ];
 
@@ -135,16 +135,6 @@ export default function SettingsPageTopTabs() {
     </SettingsColumns>
   );
 
-  const team = (
-    <SettingsColumns>
-      <SettingsSection id="settings-page-tabs-team" title="Team name" description="Shown to everyone on the team.">
-        <FormField id="settings-page-tabs-team-field" label="Name" help="Only owners can change this.">
-          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value="Acme" readOnly onChange={() => {}} />}
-        </FormField>
-      </SettingsSection>
-    </SettingsColumns>
-  );
-
   const billing = (
     <SettingsColumns>
       <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
@@ -167,7 +157,6 @@ export default function SettingsPageTopTabs() {
         </TabsContainer>
         {area === 'profile' && profile}
         {area === 'notifications' && notifications}
-        {area === 'team' && team}
         {area === 'billing' && billing}
       </Stack>
     </Center>

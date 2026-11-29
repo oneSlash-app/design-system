@@ -23,11 +23,10 @@ import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
 import SettingsSection, { SettingsColumns } from '../../components/settingsSection';
 import { Center, Cluster, Stack } from '../../components/layout';
-// Four areas or fewer. Each tab is a page of its own in a real app, so it has an `href`.
+// Four areas or fewer, each named with one short word, so the tabs fit on a phone. Each tab is a page of its own in a real app, so it has an `href`.
 var areas = [
     { id: 'profile', label: 'Profile' },
     { id: 'notifications', label: 'Notifications' },
-    { id: 'team', label: 'Team' },
     { id: 'billing', label: 'Billing' },
 ];
 var invoices = ['January 2025, $40.00', 'December 2024, $40.00', 'November 2024, $40.00'];
@@ -108,13 +107,6 @@ export default function SettingsPageTopTabs() {
         <Switch id="settings-page-tabs-digest" label="Weekly digest" description="A summary of last week, every Monday." checked={values.digest} busy={busy.digest} onChange={function (next) { return handleSwitch('digest', next); }}/>
       </SettingsSection>
     </SettingsColumns>);
-    var team = (<SettingsColumns>
-      <SettingsSection id="settings-page-tabs-team" title="Team name" description="Shown to everyone on the team.">
-        <FormField id="settings-page-tabs-team-field" label="Name" help="Only owners can change this.">
-          {function (f) { return <TextField id={f.id} aria-describedby={f['aria-describedby']} value="Acme" readOnly onChange={function () { }}/>; }}
-        </FormField>
-      </SettingsSection>
-    </SettingsColumns>);
     var billing = (<SettingsColumns>
       <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
         <Paragraph size="body2" measure="none">Renews on January 15. Only owners can change the plan.</Paragraph>
@@ -131,7 +123,6 @@ export default function SettingsPageTopTabs() {
         </TabsContainer>
         {area === 'profile' && profile}
         {area === 'notifications' && notifications}
-        {area === 'team' && team}
         {area === 'billing' && billing}
       </Stack>
     </Center>);

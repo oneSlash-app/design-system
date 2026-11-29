@@ -9,7 +9,7 @@ module.exports = {
     {
       id: 'top-tabs',
       title: 'Tabs across the top',
-      useWhen: 'There are four areas or fewer.',
+      useWhen: 'Four areas or fewer, with short names that fit on a phone.',
       example: 'top-tabs.tsx',
     },
     {
@@ -25,6 +25,7 @@ module.exports = {
     "Put each area's controls in `SettingsSection`s. Put them in `SettingsColumns` when an area has several: one column on a phone, two from `md`.",
     'Give each `Tab` an `href` and the app\'s `router`, so the selected Tab follows the page.',
     "Keep the tabs to four areas or fewer. Name them with one word: 'Profile', 'Billing'.",
+    "Keep tab names to one short word each, so the tabs fit on a phone without scrolling.",
     "Group the areas in a `Navigation` with `aria-label=\"Settings\"` when there are more. Give each `NavigationGroup` a `label`, such as 'Account' and 'Workspace'.",
     "Make each nav item a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current=\"page\"`.",
     "Put 'Log Out' last in the nav, and ask first as the case 'Log-out confirm' says.",

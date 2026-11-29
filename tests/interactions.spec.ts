@@ -603,6 +603,15 @@ test.describe('SettingsLayout', () => {
     });
   }
 
+  test('the settings page tabs fit at 375px without scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--settings-page-top-tabs&viewMode=story');
+    const list = page.getByRole('tablist');
+    await expect(list.getByRole('tab')).toHaveCount(3);
+    const { scroll, client } = await list.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+
   // StrictMode runs the mount effect twice; a load must still leave focus alone, on the nav and on a deep link
   for (const open of [false, true]) {
     test(`under StrictMode at 375px nothing is focused after load (${open ? 'content' : 'nav'} showing)`, async ({ page }) => {
