@@ -735,7 +735,8 @@ test.describe('Menu cases', () => {
     const heading = await page.getByRole('heading', { name: 'Overview' }).boundingBox();
     const box = await group.boundingBox();
     expect(Math.abs((heading!.y + heading!.height / 2) - (box!.y + box!.height / 2))).toBeLessThan(20);
-    await expect(page.getByText('64 comments this month.')).toBeVisible();
+    await expect(page.getByText('64', { exact: true })).toBeVisible();
+    await expect(page.getByText('Up 23% from last month')).toBeVisible();
   });
 });
 
@@ -1722,7 +1723,7 @@ test.describe('Shell cases', () => {
 
   test('no dashboard case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all', 'data-table-page-paged', 'data-table-page-all-rows', 'status-label-dot', 'status-label-text', 'invoice-list-table', 'invoice-list-with-upcoming', 'billing-page-self-serve', 'billing-page-billed-elsewhere', 'plan-picker-cards', 'plan-picker-list', 'plan-change-confirm-upgrade', 'plan-change-confirm-downgrade', 'plan-change-confirm-blocked', 'usage-meters-meters', 'usage-meters-by-person', 'usage-meters-with-cap', 'payment-method-on-file', 'payment-method-none']) {
+    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all', 'data-table-page-paged', 'data-table-page-all-rows', 'status-label-dot', 'status-label-text', 'invoice-list-table', 'invoice-list-with-upcoming', 'billing-page-self-serve', 'billing-page-billed-elsewhere', 'plan-picker-cards', 'plan-picker-list', 'plan-change-confirm-upgrade', 'plan-change-confirm-downgrade', 'plan-change-confirm-blocked', 'usage-meters-meters', 'usage-meters-by-person', 'usage-meters-with-cap', 'payment-method-on-file', 'payment-method-none', 'members-list-table', 'upgrade-prompt-inline', 'range-switch-segmented']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

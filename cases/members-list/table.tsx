@@ -255,7 +255,7 @@ export default function MembersListTable() {
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
 
-        <TableContainer>
+        <TableContainer aria-label="Members" minWidth="720px">
           <TableHeader>
             <TableRow>
               <TableHeaderCell sort={sort.by === 'name' ? sort.dir : undefined}>{sortButton('name', 'Name')}</TableHeaderCell>
@@ -321,7 +321,7 @@ export default function MembersListTable() {
         {canManage && invites.length > 0 && (
           <Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
-            <TableContainer>
+            <TableContainer aria-label="Pending invites" minWidth="720px">
               {invites.map((i) => (
                 <TableRow key={i.id}>
                   <TableCell>

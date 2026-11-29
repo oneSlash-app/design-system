@@ -95,7 +95,7 @@ export default function UpgradePromptModal() {
 
 Use when: A limit was reached inside a flow. The notice takes the place of the control that hit it.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `Paragraph`, `Stack`, `Surface`, `TextField`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `Paragraph`, `Progress`, `Stack`, `Surface`, `TextField`
 
 ```tsx
 'use client';
@@ -103,6 +103,7 @@ import { useState } from 'react';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
+import Progress from 'oneslash-design-system/components/progress';
 import TextField from 'oneslash-design-system/components/textField';
 import Button from 'oneslash-design-system/components/button';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -135,6 +136,7 @@ export default function UpgradePromptInline() {
             </Stack>
           ))}
         </Stack>
+        <Progress label="AI agent responses" value={50} max={50} unit="responses" />
         {showNotice ? (
           // The notice takes the place of the message box, where the person was about to type.
           <Surface padding="medium">

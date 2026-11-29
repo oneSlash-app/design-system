@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
+import Progress from '../../components/progress';
 import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
@@ -27,6 +28,7 @@ export default function UpgradePromptInline() {
               <Paragraph measure="none">{m.text}</Paragraph>
             </Stack>); })}
         </Stack>
+        <Progress label="AI agent responses" value={50} max={50} unit="responses"/>
         {showNotice ? (
         // The notice takes the place of the message box, where the person was about to type.
         <Surface padding="medium">
