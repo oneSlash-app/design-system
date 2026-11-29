@@ -472,6 +472,16 @@ Answer: A problem with one field shows under that field, through the field's `er
 
 File: cases/form-errors.md
 
+### A setting saves in place, or with one Save Button
+
+A person changes a setting.
+
+Answer: A control that stands alone saves as soon as it changes: a `Switch`, a choice in a `RadioGroup` or a `Select`, or a picture the person chooses. It shows nothing on success, because the control already shows the new value. While the request runs it is busy, and a `Switch` takes `busy`. If the save fails, the control goes back to its old value and says why next to itself, in a Switch's `error`. A group of fields that belong together, such as a name, a profile, instructions or a budget, has one Save Button for the whole group. The Button is `loading` while it saves, keeps its label, then reads 'Saved' for 2 seconds. It is disabled while nothing has changed. A group that fails to save follows the rule 'A form error shows next to the problem'. Leaving with unsaved changes follows the case 'Unsaved changes'. Never mix both in one group: a Switch beside a Save Button leaves the person unsure which one is saved. Never show a toast for a setting saved in place. A person who cannot change a setting sees it read-only, with one line that says who can change it.
+
+**Not built yet:** Scindo on the web saves in six different ways: a 'Saved' Button label, a grey 'Saved' caption beside the Button, a caption that reads 'Saving...' then 'Saved' with no Button, a green caption, an inline success Alert, and no feedback at all. Its Profile Save Button shows nothing when the save fails, and it labels the Button 'Saving...' while it runs. Its on/off setting 'Let the agent learn how I work' is a Checkbox that saves on change, not a Switch. Commentify has no on/off settings to compare.
+
+File: cases/settings-save.md
+
 ### Success shows where the person is looking
 
 Something the person did has worked.
