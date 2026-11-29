@@ -2018,8 +2018,20 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('no settings or chat case of batch 8 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['date-field-calendar', 'date-field-typed', 'file-upload-picture', 'file-upload-files', 'people-row-stack', 'people-row-names']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(wide, id).toBe(false);
@@ -4170,5 +4182,110 @@ test.describe('DropZone announcements', () => {
     await expect(page.getByRole('button', { name: 'Choose File' })).toHaveAccessibleDescription(/JPG, PNG or WebP, up to 5 MB notes\.txt is not a JPG, PNG or WebP picture\./);
     // The caller's words are the live text
     await expect(page.locator('#picture-zone [role="status"]')).toHaveText('notes.txt is not a JPG, PNG or WebP picture.');
+  });
+});
+
+test.describe('Batch 8 new cases', () => {
+  const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
+
+  test('the people row: the stack names the count, lists every name and role, and Escape returns focus', async ({ page }) => {
+    await page.goto(story('people-row-stack'));
+    const stack = page.getByRole('button', { name: 'Show the 6 people in this thread' });
+    await expect(stack).toContainText('+3');
+    await stack.click();
+    const list = page.locator('#people-row-people li');
+    await expect(list).toHaveText(['Ben Carter, Admin', 'Dana Lee, Member', 'Omar Reyes, Member', 'Mia Park, Member', 'Leo Grant, Guest', 'Ana Silva, Guest']);
+    await page.keyboard.press('Escape');
+    await expect(list).toHaveCount(0);
+    await expect(stack).toBeFocused();
+  });
+
+  test('the people row with names: decorative faces and the names in text', async ({ page }) => {
+    await page.goto(story('people-row-names'));
+    await expect(page.getByText('Dana Lee, Ben Carter and Omar Reyes')).toBeVisible();
+    await expect(page.getByRole('img')).toHaveCount(0);
+  });
+
+  test('the date field: a day before today says why, and an empty date creates a token with no end', async ({ page }) => {
+    await page.goto(story('date-field-calendar'));
+    await expect(page.locator('#date-field-expires-helper')).toHaveText('MM/DD/YYYY. Leave empty for no end date.');
+    const field = page.locator('#date-field-expires');
+    await field.fill('11/15/2026');
+    await field.blur();
+    await expect(page.locator('#date-field-expires-error')).toHaveText('Choose Nov 16, 2026 or later.');
+    await field.fill('12/16/2026');
+    await field.blur();
+    await expect(page.locator('#date-field-expires-error')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Create Token' }).click();
+    await expect(page.getByText('Enter a name for the token.')).toBeVisible();
+    await page.getByLabel('Name').fill('Deploy script');
+    await page.getByRole('button', { name: 'Create Token' }).click();
+    await expect(page.getByText('Expires Dec 16, 2026.')).toBeVisible();
+  });
+
+  test('the typed date of birth: after today says why, a date left wrong is asked for again, and a new date saves', async ({ page }) => {
+    await page.goto(story('date-field-typed'));
+    const field = page.locator('#date-field-birth');
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(field).toHaveValue('04/12/1990');
+    await expect(page.getByRole('button', { name: 'Choose date' })).toHaveCount(0);
+    await field.fill('11/17/2026');
+    await field.blur();
+    await expect(page.locator('#date-field-birth-error')).toHaveText('Choose Nov 16, 2026 or earlier.');
+    await field.fill('02/30/1990');
+    await field.blur();
+    await expect(page.locator('#date-field-birth-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    await save.click();
+    await expect(page.locator('#date-field-birth-error')).toHaveText('Enter your date of birth as MM/DD/YYYY.');
+    // Typed and then Save at once: leaving the field reads the date before the Button is pressed
+    await field.fill('05/01/1991');
+    await save.click();
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+    await expect(field).toHaveValue('05/01/1991');
+  });
+
+  test('the picture: a wrong type and a large picture say why under the zone, read with its Button', async ({ page }) => {
+    await page.goto(story('file-upload-picture'));
+    const input = page.locator('#file-upload-picture-input');
+    const error = page.locator('#file-upload-picture-error');
+    await input.setInputFiles({ name: 'cat.gif', mimeType: 'image/gif', buffer: Buffer.from('x') });
+    await expect(error).toHaveText('Choose a JPG, PNG or WebP picture.');
+    await expect(page.getByRole('button', { name: 'Change Picture' })).toHaveAccessibleDescription(/Choose a JPG, PNG or WebP picture\./);
+    await input.setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+    await expect(error).toHaveText('Choose a picture under 5 MB.');
+    await input.setInputFiles({ name: 'dana.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(error).toHaveCount(0);
+  });
+
+  test('the files: a wrong file is named, the list stops at five, and Save reads Saved', async ({ page }) => {
+    await page.goto(story('file-upload-files'));
+    const input = page.locator('#file-upload-files-input');
+    const error = page.locator('#file-upload-files-error');
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(save).toBeDisabled();
+    await input.setInputFiles({ name: 'Hotel invoice.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('x') });
+    await expect(error).toHaveText('Hotel invoice.docx is not a PDF, PNG or JPG file.');
+    const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('x') });
+    await input.setInputFiles([pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf'), pdf('d.pdf')]);
+    await expect(error).toHaveText('Add up to 5 files.');
+    await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(5);
+    await page.getByRole('button', { name: 'Remove Hotel receipt.pdf' }).click();
+    await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(4);
+    await save.click();
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+  });
+
+  test('the trail: every level but the last is a link, the last is the current page', async ({ page }) => {
+    await page.goto(story('breadcrumb-trail'));
+    const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(nav.getByRole('link')).toHaveText(['Docs', 'Components']);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText('Code Block');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Code Block');
+  });
+
+  test('the back link: one link named for the index', async ({ page }) => {
+    await page.goto(story('breadcrumb-back-link'));
+    await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
   });
 });

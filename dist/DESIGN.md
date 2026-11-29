@@ -540,6 +540,7 @@ File: cases/success-feedback.md
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Billing page | A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid. | cases/billing-page.md |
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
+| Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -553,6 +554,7 @@ File: cases/success-feedback.md
 | Danger zone | A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one. | cases/danger-zone.md |
 | Dashboard | A page that opens an app and says how things are going and what waits on the person. | cases/dashboard.md |
 | Data table page | A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on. | cases/data-table-page.md |
+| Date field | A person gives one day, such as when a token expires or their date of birth. | cases/date-field.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Docs component page | A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes. | cases/docs-component-page.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
@@ -563,6 +565,7 @@ File: cases/success-feedback.md
 | FAQ | A marketing page answers the questions a visitor asks before signing up. | cases/faq.md |
 | Feature grid | A marketing page lists what the product does, so a visitor can see if it fits. | cases/feature-grid.md |
 | Feedback form | A person sends feedback about the product from inside it. | cases/feedback-form.md |
+| File upload | A person adds a file from their device, such as a new profile picture or the receipts for a report. | cases/file-upload.md |
 | Filter menu | A person narrows a list by one choice, such as a date range, or turns the filter off. | cases/filter-menu.md |
 | Forgot password | A person cannot remember their password and asks for a link to set a new one. | cases/forgot-password.md |
 | Image viewer | A page shows images small, and a person wants to see one larger without leaving the page. | cases/image-viewer.md |
@@ -598,6 +601,7 @@ File: cases/success-feedback.md
 | Short list on a dashboard | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
 | Password gate | Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask. | cases/password-gate.md |
 | Payment method | A workspace pays by card. The admin sees which card, changes it or removes it. | cases/payment-method.md |
+| People on an item | A thread or a task shows who is on it, and the person can find out who they all are. | cases/people-row.md |
 | Plan change confirm | An admin chose another plan. Before anything changes they need to know what it costs and when it starts. | cases/plan-change-confirm.md |
 | Plan picker | An admin compares the plans a workspace can be on and chooses one. | cases/plan-picker.md |
 | Pricing section | A visitor to the public site compares the plans and signs up for one. | cases/pricing-section.md |
