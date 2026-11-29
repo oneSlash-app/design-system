@@ -7,25 +7,29 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import List from '../../components/list';
 import Tag from '../../components/tag';
+import { formatMoney } from '../../components/formatNumber';
 import Button from '../../components/button';
 import SettingsSection from '../../components/settingsSection';
 import { Center, Cluster, Grid, Stack } from '../../components/layout';
 // Made-up plans. A real app reads them from the server, with the limits as numbers.
 var plans = [
-    { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
-    { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
-    { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
+    { id: 'free', name: 'Free', price: "".concat(formatMoney(0), " per month"), includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
+    { id: 'pro', name: 'Pro', price: "".concat(formatMoney(8), " per member per month"), includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
+    { id: 'business', name: 'Business', price: "".concat(formatMoney(16), " per member per month"), includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
 ];
 var rank = { free: 0, pro: 1, business: 2 };
 // What the change costs. An upgrade charges now; a downgrade waits for the end of the period. A real app reads the amounts from the server.
 function describe(from, to) {
     var name = plans.find(function (p) { return p.id === to; }).name;
     if (rank[to] > rank[from]) {
-        var body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';
-        return { title: "Upgrade to ".concat(name), body: body, detail: '' };
+        // Three members, 15 of 30 days left in November: half of the first month today.
+        var today = to === 'pro' ? 12 : from === 'free' ? 24 : 12;
+        var monthly = to === 'pro' ? 24 : 48;
+        var body = "You pay ".concat(formatMoney(today), " today for the 15 days left in November, then ").concat(formatMoney(monthly), " each month.");
+        return { title: "Upgrade to ".concat(name), body: body, detail: false };
     }
-    var was = plans.find(function (p) { return p.id === from; }).name;
-    return { title: "Downgrade to ".concat(name), body: "".concat(was, " stays on until Dec 1."), detail: "After that Acme has ".concat(plans.find(function (p) { return p.id === to; }).includes.join(', '), ".") };
+    // A downgrade changes nothing today. It says when it starts and what stops.
+    return { title: "Downgrade to ".concat(name), body: "".concat(plans.find(function (p) { return p.id === from; }).name, " stays on until Dec 1. Acme is not charged again."), detail: true };
 }
 export default function PlanPickerCards() {
     var _a, _b;
@@ -72,7 +76,7 @@ export default function PlanPickerCards() {
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? "".concat(currentName, " until Dec 1, then ").concat(plans.find(function (p) { return p.id === scheduled; }).name, ".") : "Acme is on ".concat(currentName, ".")}>
+      <SettingsSection title="Plan" description={scheduled ? "Acme is on ".concat(currentName, " until Dec 1, then ").concat(plans.find(function (p) { return p.id === scheduled; }).name, ".") : "Acme is on ".concat(currentName, ".")}>
         {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}
         <Grid columns={3}>
           {plans.map(function (p) { return (<Surface key={p.id} padding="small">
@@ -92,7 +96,10 @@ export default function PlanPickerCards() {
             <Button size="small" type="primary" state="enabled" label={(_b = copy === null || copy === void 0 ? void 0 : copy.title) !== null && _b !== void 0 ? _b : ''} loading={busy} onClickButton={handleConfirm}/>
           </>}>
         <Paragraph measure="none">{copy === null || copy === void 0 ? void 0 : copy.body}</Paragraph>
-        {(copy === null || copy === void 0 ? void 0 : copy.detail) && <Paragraph tone="secondary" size="body2" measure="none">{copy.detail}</Paragraph>}
+        {(copy === null || copy === void 0 ? void 0 : copy.detail) && (<>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']}/>
+          </>)}
       </Modal>
     </Center>);
 }

@@ -27,8 +27,8 @@ module.exports = {
     "Name the card in each Button's `aria-label`: 'Remove Visa ending in 4821', 'Cancel removing Visa ending in 4821'.",
     "Show a toast that names the card when it is removed: 'Visa ending in 4821 removed.' Then show the empty state in the same place.",
     "Offer no Remove while a paid plan needs a card, and say why in one line: 'Pro needs a card on file. Downgrade to Free to remove it.'",
-    "A month before the card expires, add an inline warning `Alert` above the row: 'This card expires on 08/28. Update it before then.'",
-    "With no card, say so in one line, say whether a card is needed, and offer 'Add Payment Method'.",
+    "Add an inline warning `Alert` above the row a month before the card expires: 'This card expires on 08/28. Update it before then.'",
+    "Say in one line that there is no card, say whether one is needed, and offer 'Add Payment Method'.",
   ],
   dont: [
     'Do not add a `TextField` for a card number, a security code, a bank account or an address. ODS has no payment form.',

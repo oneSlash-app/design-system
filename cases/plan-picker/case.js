@@ -25,9 +25,9 @@ module.exports = {
     "Put the cards in `Grid columns={3}`, which stacks them on a phone. Put the rows in one column.",
     "Mark the current plan with a 'Current Plan' `Tag` and give it no Button.",
     "Give every other plan one Button named for the move: 'Upgrade to Pro' as primary, 'Downgrade to Free' as tertiary. It opens the case 'Plan change confirm'.",
-    "Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Pro until Dec 1, then Free.'",
+    "Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, then Free.'",
     "Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.",
-    "When the plans bill by the year too, add a `SegmentedControl` as the case 'Range switch' says. Leave it out while every plan bills monthly.",
+    "Add a `SegmentedControl` as the case 'Range switch' says once the plans bill by the year too. Leave it out while every plan bills monthly.",
   ],
   dont: [
     'Do not make a card clickable as a whole. Its Button is the one control, so a keyboard and a screen reader find it.',

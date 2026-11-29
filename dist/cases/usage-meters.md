@@ -7,12 +7,12 @@ A plan limits some things, such as AI agent responses, members and storage. The 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Show each limit as a `Progress` named for what it counts, with its unit: 'AI agent responses', '50 of 50 responses'. A limit is `kind="limit"`, the default. A share of a total is not a limit.
 - Say when a limit resets, for the ones that reset: 'Resets on Dec 1.' Members and storage do not reset, so leave it off them.
-- At a limit the meter says 'Limit reached' in words. Put the inline notice of the case 'Upgrade prompt' under that meter, and point the meter at it with `aria-describedby`.
+- Say 'Limit reached' in words at a limit. Put the inline notice of the case 'Upgrade prompt' under that meter, and point the meter at it with `aria-describedby`.
 - Say a limit that is passed as it is: '53 of 50 responses, over the limit'. A count can pass its limit by a few, so do not stop it at 100%.
 - Give a plan with no limit `max={null}`: the meter becomes text only, '8 members, no limit', with no bar.
 - Show who used it in a sorted table under the meters, most first, with exact numbers and the numbers right-aligned.
 - Set a spend cap as the rule 'A setting saves in place, or with one Save Button' says: a money `TextField` with one 'Save' Button, 'Saved' for 2 seconds. Empty means no cap, and the help text says so.
-- With a cap, show spend against it in the same `Progress`. When the cap is reached say what is paused and when it starts again, in an inline warning `Alert`.
+- Show spend against a cap in the same `Progress`. Say what is paused and when it starts again in an inline warning `Alert` once the cap is reached.
 - Show a member who cannot change the cap the amount as text with the line 'Only admins can change it.'
 
 ## Don't
@@ -237,7 +237,7 @@ export default function UsageMetersWithCap() {
   function handleSave() {
     if (saving || !changed) return;
     if (next !== null && !(Number.isInteger(next) && next >= 1 && next <= 10000)) {
-      setError('Enter a whole amount from $1 to $10,000, or leave it empty for no cap.');
+      setError(`Enter a whole amount from ${formatMoney(1)} to ${formatMoney(10000)}, or leave it empty for no cap.`);
       return;
     }
     setError('');
@@ -256,7 +256,7 @@ export default function UsageMetersWithCap() {
 
   return (
     <Center width="page">
-      <SettingsSection title="Usage" description="This month, on the Pro plan. Extra AI agent responses cost $0.05 each.">
+      <SettingsSection title="Usage" description={`This month, on the Pro plan. Extra AI agent responses cost ${formatMoney(0.05)} each.`}>
         <Stack gap="large">
           <Stack gap="small">
             {/* A cap is a limit: the bar warns near it and says 'Limit reached' at it. With no cap there is no bar. */}

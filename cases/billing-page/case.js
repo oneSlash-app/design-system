@@ -22,18 +22,25 @@ module.exports = {
   do: [
     "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
     "Put these `SettingsSection`s in this order under a `TitleBar` named 'Billing': Plan, Usage, Payment method, Invoices. The danger section, if any, comes last.",
-    "In Plan show the plan's name, its price, 'Renews on Dec 1, 2026.' and one 'Change Plan' Button. The price names its unit: '$8 per member per month'.",
-    "Show the usage as the case 'Usage against limits' says, the payment method as the case 'Payment method' says, and the last few invoices as a table with a 'See All Invoices' link to the case 'Invoices'.",
-    "Show a plan that ends as a `warning` dot `Tag` 'Canceling', the line 'Pro ends on Dec 1, 2026.' and a primary 'Resume Plan' Button, in place of 'Change Plan'.",
-    "Show a payment that failed as a `warning` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.' Add an error dot `Tag` 'Past due' by the plan name.",
-    "Put 'Cancel plan' in a `SettingsSection tone=\"danger\"` as the case 'Danger zone' says. Confirm it in a small `Modal` that says what stays on until when and what is kept.",
+    "Show in Plan the plan's name, its price, 'Renews on Dec 1, 2026.' and one 'Change Plan' Button. The price names its unit: '$8.00 per member per month'.",
+
+    "Show the usage as the case 'Usage against limits' says, the payment method as the case 'Payment method' says, and the last few invoices as a short table with a Download link on each row and a 'See All Invoices' link to the case 'Invoices'.",
+    "Show a plan that ends as a `warning` dot `Tag` 'Canceling'. Add the line 'Pro ends on Dec 1, 2026.' and a primary 'Resume Plan' Button in place of 'Change Plan'.",
+
+    "Show a payment that failed as a `warning` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.'",
+    "Add an error dot `Tag` 'Past due' by the plan name.",
+
+    "Put 'End plan' in a `SettingsSection tone=\"danger\"` as the case 'Danger zone' says. Confirm 'End Plan' in a small `Modal` that says what stays on until when and what is kept. Do not name the action 'Cancel Plan': it sits beside 'Cancel'.",
+
     "Show a person who cannot change billing every section as text, with no Buttons, and one line: 'Only admins can change billing.'",
-    "For a plan billed elsewhere, say who pays and where: 'Ben Carter pays for this plan through an app store.' Say who can change it, and leave out every control, price, card and invoice.",
+    "Say who pays and where for a plan billed elsewhere: 'Ben Carter pays for this plan through an app store.' Say who can change it.",
+    'Leave out every control, price, card and invoice on a plan billed elsewhere.',
+
     "Show a status as the case 'Status in a row' says: 'Past due' and 'Canceling' as dots, 'Paid' as text.",
   ],
   dont: [
     "Do not collect or show a card number. A card is only 'Visa ending in 4821', and it changes on the payment provider's own page.",
-    'Do not show Change Plan, Update or Cancel Plan to someone who cannot use them. Show the text and the line that says who can.',
+    'Do not show Change Plan, Update or End Plan to someone who cannot use them. Show the text and the line that says who can.',
     'Do not leave a failed payment without the date it must be fixed by.',
     'Do not cancel on the first click. Ask in a Modal first.',
     "Do not show a plan billed elsewhere with a 'Change Plan' Button that does nothing. Say where to change it.",

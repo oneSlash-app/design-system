@@ -5,6 +5,7 @@ import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
+import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 export default function PlanChangeConfirmUpgrade() {
     // Opens on the confirm, as if the person just chose Upgrade to Pro.
@@ -51,8 +52,8 @@ export default function PlanChangeConfirmUpgrade() {
             <Button size="small" type="tertiary" state={upgrading ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
             <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" loading={upgrading} onClickButton={handleUpgrade}/>
           </>}>
-        <Paragraph measure="none">You pay $56 today for the rest of November, then $64 each month.</Paragraph>
-        <Paragraph tone="secondary" size="body2" measure="none">Pro is $8 per member per month. The card ending in 4821 pays for it.</Paragraph>
+        <Paragraph measure="none">{"You pay ".concat(formatMoney(12), " today for the 15 days left in November, then ").concat(formatMoney(24), " each month.")}</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">{"Pro is ".concat(formatMoney(8), " per member per month. The card ending in 4821 pays for it.")}</Paragraph>
       </Modal>
     </Center>);
 }

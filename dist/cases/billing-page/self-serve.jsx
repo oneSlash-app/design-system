@@ -25,9 +25,9 @@ var isAdmin = true;
 // A real app reads this from the server: set when the last payment failed.
 var failedPayment = { fixBy: 'Nov 30, 2026' };
 var invoices = [
-    { id: 'inv-0', date: 'Nov 1, 2026', amount: 64, status: 'Paid' },
-    { id: 'inv-1', date: 'Oct 1, 2026', amount: 56, status: 'Paid' },
-    { id: 'inv-2', date: 'Sep 1, 2026', amount: 56, status: 'Paid' },
+    { id: 'inv-0', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
+    { id: 'inv-1', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
+    { id: 'inv-2', date: 'Sep 1, 2026', amount: 24, status: 'Paid' },
 ];
 export default function BillingPageSelfServe() {
     var _a = useState(false), canceling = _a[0], setCanceling = _a[1];
@@ -63,7 +63,7 @@ export default function BillingPageSelfServe() {
               {failedPayment && <Tag variant="dot" size="small" color="error" label="Past due"/>}
               {canceling && <Tag variant="dot" size="small" color="warning" label="Canceling"/>}
             </Cluster>
-            <Paragraph size="body2" measure="none">$8 per member per month</Paragraph>
+            <Paragraph size="body2" measure="none">{"".concat(formatMoney(8), " per member per month")}</Paragraph>
             <Paragraph tone="secondary" size="body2" measure="none">{canceling ? 'Pro ends on Dec 1, 2026.' : 'Renews on Dec 1, 2026.'}</Paragraph>
           </Stack>
           {isAdmin ? (<Cluster gap="small">
@@ -74,7 +74,7 @@ export default function BillingPageSelfServe() {
           <Stack gap="medium">
             <Progress label="AI agent responses" value={312} max={1000} unit="responses"/>
             <Paragraph tone="secondary" size="body2" measure="none">Resets on Dec 1.</Paragraph>
-            <Progress label="Members" value={8} max={null} unit="members"/>
+            <Progress label="Members" value={3} max={null} unit="members"/>
           </Stack>
         </SettingsSection>
         <SettingsSection id="billing-page-payment" title="Payment method" description="Pays for Acme's plan.">
@@ -89,36 +89,43 @@ export default function BillingPageSelfServe() {
         <Button size="small" type="tertiary" state="enabled" label="Update" aria-label="Update Visa ending in 4821, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>)}
             </Cluster>
           </Surface>
+          {/* Pro needs a card, so there is no Remove here. */}
+          <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>
         </SettingsSection>
         <SettingsSection id="billing-page-invoices" title="Invoices" description="The last three.">
-          <TableContainer aria-label="Recent invoices" minWidth="360px">
+          <TableContainer aria-label="Recent invoices" minWidth="520px">
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="140px">Date</TableHeaderCell>
                 <TableHeaderCell width="110px" align="right">Amount</TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
+                <TableHeaderCell width="130px">Download</TableHeaderCell>
               </TableRow>
             </TableHeader>
             {invoices.map(function (inv) { return (<TableRow key={inv.id}>
                 <TableCell width="140px">{inv.date}</TableCell>
                 <TableCell width="110px" align="right">{formatMoney(inv.amount)}</TableCell>
                 <TableCell><Tag variant="textOnly" size="small" label={inv.status}/></TableCell>
+                <TableCell width="130px">
+                  {/* A real app links to the file on its own server. */}
+                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={"Download invoice for ".concat(inv.date, ", opens in a new tab")} actionIcon="ExternalLink" href={"https://acme.example/invoices/".concat(inv.id, ".pdf")} openInNewTab/>
+                </TableCell>
               </TableRow>); })}
           </TableContainer>
           <Link href="/settings/billing/invoices" size="body2">See All Invoices</Link>
         </SettingsSection>
         {isAdmin && !canceling && (
         // The last section on the page, in the danger color, as the case 'Danger zone' says.
-        <SettingsSection id="billing-page-cancel" tone="danger" title="Cancel plan" description="Pro stays on until Dec 1, 2026.">
+        <SettingsSection id="billing-page-cancel" tone="danger" title="End plan" description="Pro stays on until Dec 1, 2026.">
             <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1. Its members and messages stay.</Paragraph>
             <Cluster>
-              <Button size="small" type="secondary" state="enabled" label="Cancel Plan" onClickButton={function () { return setConfirmOpen(true); }}/>
+              <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={function () { return setConfirmOpen(true); }}/>
             </Cluster>
           </SettingsSection>)}
       </Stack>
-      <Modal isOpen={confirmOpen} size="small" title="Cancel Plan" onClose={handleClose} actions={<>
+      <Modal isOpen={confirmOpen} size="small" title="End Plan" onClose={handleClose} actions={<>
             <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
-            <Button size="small" type="primary" state="enabled" label="Cancel Plan" loading={busy} onClickButton={function () { return request(function () { setConfirmOpen(false); setCanceling(true); }); }}/>
+            <Button size="small" type="primary" state="enabled" label="End Plan" loading={busy} onClickButton={function () { return request(function () { setConfirmOpen(false); setCanceling(true); }); }}/>
           </>}>
         <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, with 3 members and 50 AI agent responses a month.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">Nothing is deleted. You can resume the plan until then.</Paragraph>

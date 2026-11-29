@@ -75,6 +75,10 @@ export default function PaymentMethodOnFile() {
           </Stack>
         ) : (
           <Stack gap="medium">
+            {/* A month ahead of the expiry, the page says so. */}
+            {monthsLeft <= 1 && monthsLeft >= 0 && (
+              <Alert type="warning" variant="inline" autoDismiss={false} message={`This card expires on ${expiry}. Update it before then.`} />
+            )}
             <Surface padding="small">
               <Cluster justify="between" gap="medium">
                 <Stack gap="small">
@@ -99,10 +103,6 @@ export default function PaymentMethodOnFile() {
               </Cluster>
             </Surface>
             {planNeedsCard && <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>}
-            {/* A month ahead of the expiry, the page says so. */}
-            {monthsLeft <= 1 && monthsLeft >= 0 && (
-              <Alert type="warning" variant="inline" autoDismiss={false} message={`This card expires on ${expiry}. Update it before then.`} />
-            )}
           </Stack>
         )}
       </SettingsSection>

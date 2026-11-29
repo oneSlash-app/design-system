@@ -7,6 +7,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import List from '../../components/list';
 import Tag from '../../components/tag';
+import { formatMoney } from '../../components/formatNumber';
 import Button from '../../components/button';
 import SettingsSection from '../../components/settingsSection';
 import { Center, Cluster, Grid, Stack } from '../../components/layout';
@@ -15,9 +16,9 @@ type PlanId = 'free' | 'pro' | 'business';
 
 // Made-up plans. A real app reads them from the server, with the limits as numbers.
 const plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [
-  { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
-  { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
-  { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
+  { id: 'free', name: 'Free', price: `${formatMoney(0)} per month`, includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
+  { id: 'pro', name: 'Pro', price: `${formatMoney(8)} per member per month`, includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
+  { id: 'business', name: 'Business', price: `${formatMoney(16)} per member per month`, includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
 ];
 
 const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
@@ -26,11 +27,14 @@ const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
 function describe(from: PlanId, to: PlanId) {
   const name = plans.find((p) => p.id === to)!.name;
   if (rank[to] > rank[from]) {
-    const body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';
-    return { title: `Upgrade to ${name}`, body, detail: '' };
+    // Three members, 15 of 30 days left in November: half of the first month today.
+    const today = to === 'pro' ? 12 : from === 'free' ? 24 : 12;
+    const monthly = to === 'pro' ? 24 : 48;
+    const body = `You pay ${formatMoney(today)} today for the 15 days left in November, then ${formatMoney(monthly)} each month.`;
+    return { title: `Upgrade to ${name}`, body, detail: false };
   }
-  const was = plans.find((p) => p.id === from)!.name;
-  return { title: `Downgrade to ${name}`, body: `${was} stays on until Dec 1.`, detail: `After that Acme has ${plans.find((p) => p.id === to)!.includes.join(', ')}.` };
+  // A downgrade changes nothing today. It says when it starts and what stops.
+  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1. Acme is not charged again.`, detail: true };
 }
 
 export default function PlanPickerCards() {
@@ -80,7 +84,7 @@ export default function PlanPickerCards() {
     <Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? `${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
         {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}
         <Grid columns={3}>
           {plans.map((p) => (
@@ -118,7 +122,12 @@ export default function PlanPickerCards() {
         }
       >
         <Paragraph measure="none">{copy?.body}</Paragraph>
-        {copy?.detail && <Paragraph tone="secondary" size="body2" measure="none">{copy.detail}</Paragraph>}
+        {copy?.detail && (
+          <>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']} />
+          </>
+        )}
       </Modal>
     </Center>
   );

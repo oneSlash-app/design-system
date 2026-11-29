@@ -11,8 +11,8 @@ A workspace pays by card. The admin sees which card, changes it or removes it.
 - Name the card in each Button's `aria-label`: 'Remove Visa ending in 4821', 'Cancel removing Visa ending in 4821'.
 - Show a toast that names the card when it is removed: 'Visa ending in 4821 removed.' Then show the empty state in the same place.
 - Offer no Remove while a paid plan needs a card, and say why in one line: 'Pro needs a card on file. Downgrade to Free to remove it.'
-- A month before the card expires, add an inline warning `Alert` above the row: 'This card expires on 08/28. Update it before then.'
-- With no card, say so in one line, say whether a card is needed, and offer 'Add Payment Method'.
+- Add an inline warning `Alert` above the row a month before the card expires: 'This card expires on 08/28. Update it before then.'
+- Say in one line that there is no card, say whether one is needed, and offer 'Add Payment Method'.
 
 ## Don't
 
@@ -109,6 +109,10 @@ export default function PaymentMethodOnFile() {
           </Stack>
         ) : (
           <Stack gap="medium">
+            {/* A month ahead of the expiry, the page says so. */}
+            {monthsLeft <= 1 && monthsLeft >= 0 && (
+              <Alert type="warning" variant="inline" autoDismiss={false} message={`This card expires on ${expiry}. Update it before then.`} />
+            )}
             <Surface padding="small">
               <Cluster justify="between" gap="medium">
                 <Stack gap="small">
@@ -133,10 +137,6 @@ export default function PaymentMethodOnFile() {
               </Cluster>
             </Surface>
             {planNeedsCard && <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>}
-            {/* A month ahead of the expiry, the page says so. */}
-            {monthsLeft <= 1 && monthsLeft >= 0 && (
-              <Alert type="warning" variant="inline" autoDismiss={false} message={`This card expires on ${expiry}. Update it before then.`} />
-            )}
           </Stack>
         )}
       </SettingsSection>

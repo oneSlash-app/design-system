@@ -35,7 +35,7 @@ export default function UsageMetersWithCap() {
         if (saving || !changed)
             return;
         if (next !== null && !(Number.isInteger(next) && next >= 1 && next <= 10000)) {
-            setError('Enter a whole amount from $1 to $10,000, or leave it empty for no cap.');
+            setError("Enter a whole amount from ".concat(formatMoney(1), " to ").concat(formatMoney(10000), ", or leave it empty for no cap."));
             return;
         }
         setError('');
@@ -51,7 +51,7 @@ export default function UsageMetersWithCap() {
     }
     var reached = cap !== null && spent >= cap;
     return (<Center width="page">
-      <SettingsSection title="Usage" description="This month, on the Pro plan. Extra AI agent responses cost $0.05 each.">
+      <SettingsSection title="Usage" description={"This month, on the Pro plan. Extra AI agent responses cost ".concat(formatMoney(0.05), " each.")}>
         <Stack gap="large">
           <Stack gap="small">
             {/* A cap is a limit: the bar warns near it and says 'Limit reached' at it. With no cap there is no bar. */}

@@ -5,6 +5,7 @@ import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
+import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 export default function PlanChangeConfirmUpgrade() {
@@ -65,8 +66,8 @@ export default function PlanChangeConfirmUpgrade() {
           </>
         }
       >
-        <Paragraph measure="none">You pay $56 today for the rest of November, then $64 each month.</Paragraph>
-        <Paragraph tone="secondary" size="body2" measure="none">Pro is $8 per member per month. The card ending in 4821 pays for it.</Paragraph>
+        <Paragraph measure="none">{`You pay ${formatMoney(12)} today for the 15 days left in November, then ${formatMoney(24)} each month.`}</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">{`Pro is ${formatMoney(8)} per member per month. The card ending in 4821 pays for it.`}</Paragraph>
       </Modal>
     </Center>
   );

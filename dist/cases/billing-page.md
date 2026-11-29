@@ -6,19 +6,21 @@ A workspace pays for a plan. One page says what it pays for, what it has used, h
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Put these `SettingsSection`s in this order under a `TitleBar` named 'Billing': Plan, Usage, Payment method, Invoices. The danger section, if any, comes last.
-- In Plan show the plan's name, its price, 'Renews on Dec 1, 2026.' and one 'Change Plan' Button. The price names its unit: '$8 per member per month'.
-- Show the usage as the case 'Usage against limits' says, the payment method as the case 'Payment method' says, and the last few invoices as a table with a 'See All Invoices' link to the case 'Invoices'.
-- Show a plan that ends as a `warning` dot `Tag` 'Canceling', the line 'Pro ends on Dec 1, 2026.' and a primary 'Resume Plan' Button, in place of 'Change Plan'.
-- Show a payment that failed as a `warning` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.' Add an error dot `Tag` 'Past due' by the plan name.
-- Put 'Cancel plan' in a `SettingsSection tone="danger"` as the case 'Danger zone' says. Confirm it in a small `Modal` that says what stays on until when and what is kept.
+- Show in Plan the plan's name, its price, 'Renews on Dec 1, 2026.' and one 'Change Plan' Button. The price names its unit: '$8.00 per member per month'.
+- Show the usage as the case 'Usage against limits' says, the payment method as the case 'Payment method' says, and the last few invoices as a short table with a Download link on each row and a 'See All Invoices' link to the case 'Invoices'.
+- Show a plan that ends as a `warning` dot `Tag` 'Canceling'. Add the line 'Pro ends on Dec 1, 2026.' and a primary 'Resume Plan' Button in place of 'Change Plan'.
+- Show a payment that failed as a `warning` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.'
+- Add an error dot `Tag` 'Past due' by the plan name.
+- Put 'End plan' in a `SettingsSection tone="danger"` as the case 'Danger zone' says. Confirm 'End Plan' in a small `Modal` that says what stays on until when and what is kept. Do not name the action 'Cancel Plan': it sits beside 'Cancel'.
 - Show a person who cannot change billing every section as text, with no Buttons, and one line: 'Only admins can change billing.'
-- For a plan billed elsewhere, say who pays and where: 'Ben Carter pays for this plan through an app store.' Say who can change it, and leave out every control, price, card and invoice.
+- Say who pays and where for a plan billed elsewhere: 'Ben Carter pays for this plan through an app store.' Say who can change it.
+- Leave out every control, price, card and invoice on a plan billed elsewhere.
 - Show a status as the case 'Status in a row' says: 'Past due' and 'Canceling' as dots, 'Paid' as text.
 
 ## Don't
 
 - Do not collect or show a card number. A card is only 'Visa ending in 4821', and it changes on the payment provider's own page.
-- Do not show Change Plan, Update or Cancel Plan to someone who cannot use them. Show the text and the line that says who can.
+- Do not show Change Plan, Update or End Plan to someone who cannot use them. Show the text and the line that says who can.
 - Do not leave a failed payment without the date it must be fixed by.
 - Do not cancel on the first click. Ask in a Modal first.
 - Do not show a plan billed elsewhere with a 'Change Plan' Button that does nothing. Say where to change it.
@@ -62,9 +64,9 @@ const isAdmin = true;
 const failedPayment: { fixBy: string } | null = { fixBy: 'Nov 30, 2026' };
 
 const invoices = [
-  { id: 'inv-0', date: 'Nov 1, 2026', amount: 64, status: 'Paid' },
-  { id: 'inv-1', date: 'Oct 1, 2026', amount: 56, status: 'Paid' },
-  { id: 'inv-2', date: 'Sep 1, 2026', amount: 56, status: 'Paid' },
+  { id: 'inv-0', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
+  { id: 'inv-1', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
+  { id: 'inv-2', date: 'Sep 1, 2026', amount: 24, status: 'Paid' },
 ];
 
 export default function BillingPageSelfServe() {
@@ -106,7 +108,7 @@ export default function BillingPageSelfServe() {
               {failedPayment && <Tag variant="dot" size="small" color="error" label="Past due" />}
               {canceling && <Tag variant="dot" size="small" color="warning" label="Canceling" />}
             </Cluster>
-            <Paragraph size="body2" measure="none">$8 per member per month</Paragraph>
+            <Paragraph size="body2" measure="none">{`${formatMoney(8)} per member per month`}</Paragraph>
             <Paragraph tone="secondary" size="body2" measure="none">{canceling ? 'Pro ends on Dec 1, 2026.' : 'Renews on Dec 1, 2026.'}</Paragraph>
           </Stack>
           {isAdmin ? (
@@ -125,7 +127,7 @@ export default function BillingPageSelfServe() {
           <Stack gap="medium">
             <Progress label="AI agent responses" value={312} max={1000} unit="responses" />
             <Paragraph tone="secondary" size="body2" measure="none">Resets on Dec 1.</Paragraph>
-            <Progress label="Members" value={8} max={null} unit="members" />
+            <Progress label="Members" value={3} max={null} unit="members" />
           </Stack>
         </SettingsSection>
         <SettingsSection id="billing-page-payment" title="Payment method" description="Pays for Acme's plan.">
@@ -141,14 +143,17 @@ export default function BillingPageSelfServe() {
               )}
             </Cluster>
           </Surface>
+          {/* Pro needs a card, so there is no Remove here. */}
+          <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>
         </SettingsSection>
         <SettingsSection id="billing-page-invoices" title="Invoices" description="The last three.">
-          <TableContainer aria-label="Recent invoices" minWidth="360px">
+          <TableContainer aria-label="Recent invoices" minWidth="520px">
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="140px">Date</TableHeaderCell>
                 <TableHeaderCell width="110px" align="right">Amount</TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
+                <TableHeaderCell width="130px">Download</TableHeaderCell>
               </TableRow>
             </TableHeader>
             {invoices.map((inv) => (
@@ -156,6 +161,10 @@ export default function BillingPageSelfServe() {
                 <TableCell width="140px">{inv.date}</TableCell>
                 <TableCell width="110px" align="right">{formatMoney(inv.amount)}</TableCell>
                 <TableCell><Tag variant="textOnly" size="small" label={inv.status} /></TableCell>
+                <TableCell width="130px">
+                  {/* A real app links to the file on its own server. */}
+                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download invoice for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
+                </TableCell>
               </TableRow>
             ))}
           </TableContainer>
@@ -163,10 +172,10 @@ export default function BillingPageSelfServe() {
         </SettingsSection>
         {isAdmin && !canceling && (
           // The last section on the page, in the danger color, as the case 'Danger zone' says.
-          <SettingsSection id="billing-page-cancel" tone="danger" title="Cancel plan" description="Pro stays on until Dec 1, 2026.">
+          <SettingsSection id="billing-page-cancel" tone="danger" title="End plan" description="Pro stays on until Dec 1, 2026.">
             <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1. Its members and messages stay.</Paragraph>
             <Cluster>
-              <Button size="small" type="secondary" state="enabled" label="Cancel Plan" onClickButton={() => setConfirmOpen(true)} />
+              <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={() => setConfirmOpen(true)} />
             </Cluster>
           </SettingsSection>
         )}
@@ -174,12 +183,12 @@ export default function BillingPageSelfServe() {
       <Modal
         isOpen={confirmOpen}
         size="small"
-        title="Cancel Plan"
+        title="End Plan"
         onClose={handleClose}
         actions={
           <>
             <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" state="enabled" label="Cancel Plan" loading={busy} onClickButton={() => request(() => { setConfirmOpen(false); setCanceling(true); })} />
+            <Button size="small" type="primary" state="enabled" label="End Plan" loading={busy} onClickButton={() => request(() => { setConfirmOpen(false); setCanceling(true); })} />
           </>
         }
       >

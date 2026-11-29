@@ -9,9 +9,9 @@ An admin compares the plans a workspace can be on and chooses one.
 - Put the cards in `Grid columns={3}`, which stacks them on a phone. Put the rows in one column.
 - Mark the current plan with a 'Current Plan' `Tag` and give it no Button.
 - Give every other plan one Button named for the move: 'Upgrade to Pro' as primary, 'Downgrade to Free' as tertiary. It opens the case 'Plan change confirm'.
-- Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Pro until Dec 1, then Free.'
+- Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, then Free.'
 - Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.
-- When the plans bill by the year too, add a `SegmentedControl` as the case 'Range switch' says. Leave it out while every plan bills monthly.
+- Add a `SegmentedControl` as the case 'Range switch' says once the plans bill by the year too. Leave it out while every plan bills monthly.
 
 ## Don't
 
@@ -26,7 +26,7 @@ An admin compares the plans a workspace can be on and chooses one.
 
 Use when: Two or three plans are compared at once, on a page with room for columns.
 
-Uses: `Button`, `Center`, `Cluster`, `Grid`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `Toaster`, `dismissToast`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `Grid`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `Toaster`, `dismissToast`, `formatMoney`, `toast`
 
 ```tsx
 'use client';
@@ -38,6 +38,7 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import List from 'oneslash-design-system/components/list';
 import Tag from 'oneslash-design-system/components/tag';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 import Button from 'oneslash-design-system/components/button';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import { Center, Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
@@ -46,9 +47,9 @@ type PlanId = 'free' | 'pro' | 'business';
 
 // Made-up plans. A real app reads them from the server, with the limits as numbers.
 const plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [
-  { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
-  { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
-  { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
+  { id: 'free', name: 'Free', price: `${formatMoney(0)} per month`, includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
+  { id: 'pro', name: 'Pro', price: `${formatMoney(8)} per member per month`, includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
+  { id: 'business', name: 'Business', price: `${formatMoney(16)} per member per month`, includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
 ];
 
 const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
@@ -57,11 +58,14 @@ const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
 function describe(from: PlanId, to: PlanId) {
   const name = plans.find((p) => p.id === to)!.name;
   if (rank[to] > rank[from]) {
-    const body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';
-    return { title: `Upgrade to ${name}`, body, detail: '' };
+    // Three members, 15 of 30 days left in November: half of the first month today.
+    const today = to === 'pro' ? 12 : from === 'free' ? 24 : 12;
+    const monthly = to === 'pro' ? 24 : 48;
+    const body = `You pay ${formatMoney(today)} today for the 15 days left in November, then ${formatMoney(monthly)} each month.`;
+    return { title: `Upgrade to ${name}`, body, detail: false };
   }
-  const was = plans.find((p) => p.id === from)!.name;
-  return { title: `Downgrade to ${name}`, body: `${was} stays on until Dec 1.`, detail: `After that Acme has ${plans.find((p) => p.id === to)!.includes.join(', ')}.` };
+  // A downgrade changes nothing today. It says when it starts and what stops.
+  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1. Acme is not charged again.`, detail: true };
 }
 
 export default function PlanPickerCards() {
@@ -111,7 +115,7 @@ export default function PlanPickerCards() {
     <Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? `${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
         {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}
         <Grid columns={3}>
           {plans.map((p) => (
@@ -149,7 +153,12 @@ export default function PlanPickerCards() {
         }
       >
         <Paragraph measure="none">{copy?.body}</Paragraph>
-        {copy?.detail && <Paragraph tone="secondary" size="body2" measure="none">{copy.detail}</Paragraph>}
+        {copy?.detail && (
+          <>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']} />
+          </>
+        )}
       </Modal>
     </Center>
   );
@@ -160,7 +169,7 @@ export default function PlanPickerCards() {
 
 Use when: The picker sits in a narrow settings column, or the plans have long lists of what they include.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `Toaster`, `dismissToast`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `Toaster`, `dismissToast`, `formatMoney`, `toast`
 
 ```tsx
 'use client';
@@ -172,6 +181,7 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import List from 'oneslash-design-system/components/list';
 import Tag from 'oneslash-design-system/components/tag';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 import Button from 'oneslash-design-system/components/button';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -180,9 +190,9 @@ type PlanId = 'free' | 'pro' | 'business';
 
 // Made-up plans. A real app reads them from the server, with the limits as numbers.
 const plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [
-  { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
-  { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
-  { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
+  { id: 'free', name: 'Free', price: `${formatMoney(0)} per month`, includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
+  { id: 'pro', name: 'Pro', price: `${formatMoney(8)} per member per month`, includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
+  { id: 'business', name: 'Business', price: `${formatMoney(16)} per member per month`, includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
 ];
 
 const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
@@ -191,11 +201,14 @@ const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
 function describe(from: PlanId, to: PlanId) {
   const name = plans.find((p) => p.id === to)!.name;
   if (rank[to] > rank[from]) {
-    const body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';
-    return { title: `Upgrade to ${name}`, body, detail: '' };
+    // Three members, 15 of 30 days left in November: half of the first month today.
+    const today = to === 'pro' ? 12 : from === 'free' ? 24 : 12;
+    const monthly = to === 'pro' ? 24 : 48;
+    const body = `You pay ${formatMoney(today)} today for the 15 days left in November, then ${formatMoney(monthly)} each month.`;
+    return { title: `Upgrade to ${name}`, body, detail: false };
   }
-  const was = plans.find((p) => p.id === from)!.name;
-  return { title: `Downgrade to ${name}`, body: `${was} stays on until Dec 1.`, detail: `After that Acme has ${plans.find((p) => p.id === to)!.includes.join(', ')}.` };
+  // A downgrade changes nothing today. It says when it starts and what stops.
+  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1. Acme is not charged again.`, detail: true };
 }
 
 export default function PlanPickerList() {
@@ -245,7 +258,7 @@ export default function PlanPickerList() {
     <Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? `${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
         {/* Rows in the settings column. The plan and what it includes on the left, the one action on the right. */}
         <Stack gap="medium">
           {plans.map((p) => (
@@ -258,7 +271,7 @@ export default function PlanPickerList() {
                     {p.id === scheduled && <Tag variant="contained" size="small" label="Starts Dec 1" />}
                   </Cluster>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.price}</Paragraph>
-                  <Paragraph size="body2" measure="none">{p.includes.join(', ')}.</Paragraph>
+                  <List items={p.includes} size="body2" marker="dot" />
                 </Stack>
                 {p.id !== current && p.id !== scheduled && (
                   rank[p.id] > rank[current]
@@ -283,7 +296,12 @@ export default function PlanPickerList() {
         }
       >
         <Paragraph measure="none">{copy?.body}</Paragraph>
-        {copy?.detail && <Paragraph tone="secondary" size="body2" measure="none">{copy.detail}</Paragraph>}
+        {copy?.detail && (
+          <>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']} />
+          </>
+        )}
       </Modal>
     </Center>
   );

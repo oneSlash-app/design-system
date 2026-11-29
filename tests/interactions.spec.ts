@@ -1738,7 +1738,7 @@ test.describe('Shell cases', () => {
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Upgrade to Pro' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('You pay $56 today for the rest of November, then $64 each month.')).toBeVisible();
+    await expect(dialog.getByText('You pay $12.00 today for the 15 days left in November, then $24.00 each month.')).toBeVisible();
     const buttons = dialog.getByRole('button');
     await expect(buttons.filter({ hasText: /^(Cancel|Upgrade to Pro)$/ })).toHaveText(['Cancel', 'Upgrade to Pro']);
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -1793,6 +1793,7 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
     const meter = page.getByRole('meter', { name: 'Spend this month' });
     await expect(meter).toHaveAttribute('aria-valuetext', '$18.40 of $18.00, over the limit');
+    await expect(meter.getByText('Limit reached')).toBeVisible();
     await expect(page.getByText('Agent replies are paused.')).toBeVisible();
   });
 

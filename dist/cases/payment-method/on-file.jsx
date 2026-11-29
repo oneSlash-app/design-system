@@ -66,6 +66,8 @@ export default function PaymentMethodOnFile() {
             {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}
             <Button size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
           </Stack>) : (<Stack gap="medium">
+            {/* A month ahead of the expiry, the page says so. */}
+            {monthsLeft <= 1 && monthsLeft >= 0 && (<Alert type="warning" variant="inline" autoDismiss={false} message={"This card expires on ".concat(expiry, ". Update it before then.")}/>)}
             <Surface padding="small">
               <Cluster justify="between" gap="medium">
                 <Stack gap="small">
@@ -84,8 +86,6 @@ export default function PaymentMethodOnFile() {
               </Cluster>
             </Surface>
             {planNeedsCard && <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>}
-            {/* A month ahead of the expiry, the page says so. */}
-            {monthsLeft <= 1 && monthsLeft >= 0 && (<Alert type="warning" variant="inline" autoDismiss={false} message={"This card expires on ".concat(expiry, ". Update it before then.")}/>)}
           </Stack>)}
       </SettingsSection>
     </Center>);
