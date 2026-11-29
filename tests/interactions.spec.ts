@@ -4588,3 +4588,51 @@ test.describe('Heading ref', () => {
     await expect(page.getByRole('button', { name: 'Go to step' })).toBeFocused();
   });
 });
+
+test.describe('Timeline', () => {
+  test('one item draws no line and a long title wraps with the dot at its first line', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-timeline--edges&viewMode=story');
+    const one = page.locator('#edges-one');
+    await one.waitFor();
+    await expect(one.locator('li')).toHaveCount(1);
+    await expect(one.locator('.bg-misc-divider')).toHaveCount(0);
+    const long = page.locator('#edges-long');
+    const row = long.locator('li').first();
+    await expect(row.locator('.bg-misc-divider')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    const title = row.locator('.text-body1').first();
+    const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+    const titleBox = (await title.boundingBox())!;
+    // The title wraps onto more than one line
+    expect(titleBox.height).toBeGreaterThan(lineHeight * 1.5);
+    // The dot sits level with the first line: its box starts where the first line starts
+    const dotBox = (await row.locator('.rounded-full.bg-fg-secondary').boundingBox())!;
+    const firstLineCenter = titleBox.y + lineHeight / 2;
+    expect(Math.abs(dotBox.y + dotBox.height / 2 - firstLineCenter)).toBeLessThanOrEqual(2);
+    const dotLineTop = (await row.locator('.rounded-full.bg-fg-secondary').locator('..').boundingBox())!.y;
+    expect(Math.abs(dotLineTop - titleBox.y)).toBeLessThanOrEqual(2);
+  });
+
+  test('selecting a version moves aria-current and keeps focus on that row', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-timeline--versions&viewMode=story');
+    const version = (n: number) => page.getByRole('button', { name: new RegExp(`^Version ${n}\\b`) });
+    await version(5).waitFor();
+    await expect(version(5)).toHaveAttribute('aria-current', 'true');
+    await version(5).focus();
+    // Every row is a tab stop
+    await page.keyboard.press('Tab');
+    await expect(version(4)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(version(3)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(version(3)).toHaveAttribute('aria-current', 'true');
+    await expect(version(5)).not.toHaveAttribute('aria-current', /.*/);
+    await expect(page.locator('#versions [aria-current]')).toHaveCount(1);
+    await expect(version(3)).toBeFocused();
+    await version(1).click();
+    await expect(version(1)).toHaveAttribute('aria-current', 'true');
+    await expect(version(1)).toBeFocused();
+    await expect(version(3)).not.toHaveAttribute('aria-current', /.*/);
+  });
+});

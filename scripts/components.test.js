@@ -819,6 +819,84 @@ test('StepList: a 200-character label is unshortened and the row aligns to the s
   assert.match(out, /class="[^"]*break-words[^"]*"><span class="sr-only">Done: <\/span>x{200}</);
 });
 
+const timelineItems = [
+  { id: 'v3', title: 'Changed the launch date', when: 'Nov 16, 2026, 2:40 PM', dateTime: '2026-11-16T14:40', actor: { name: 'Dana Lee' }, tag: { label: 'Late', color: 'warning' } },
+  { id: 'v2', title: 'Drafted the plan', when: 'Nov 15, 2026, 9:05 AM', dateTime: '2026-11-15T09:05', actor: { name: 'Acme Agent', agent: true }, detail: 'Five steps' },
+  { id: 'v1', title: 'Created the task', when: 'Nov 14, 2026, 4:12 PM', dateTime: '2026-11-14T16:12' },
+];
+
+test('Timeline is an ordered list with a time element per row', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: timelineItems, 'aria-label': 'History' }));
+  assert.match(out, /^<ol role="list" aria-label="History"/);
+  assert.equal((out.match(/<li/g) || []).length, 3);
+  assert.equal((out.match(/<time /g) || []).length, 3);
+  assert.match(out, /<time dateTime="2026-11-16T14:40">Nov 16, 2026, 2:40 PM<\/time>/);
+  // The caller's order is kept
+  assert.ok(out.indexOf('Changed the launch date') < out.indexOf('Drafted the plan'));
+  assert.ok(out.indexOf('Drafted the plan') < out.indexOf('Created the task'));
+  assert.match(out, /Dana Lee<\/span><span aria-hidden="true"> · <\/span><time/);
+  assert.match(out, /class="break-words text-body1 text-fg-primary"/);
+  assert.match(out, /class="break-words text-body2 text-fg-secondary">Five steps</);
+  // The tag is a small dot tag with its color
+  assert.match(out, /text-caption px-2 py-0\.5[^"]*"><span class="w-3 h-3 rounded-full flex-shrink-0 bg-warning-main"><\/span><div class="flex flex-col text-center"><span>Late</);
+  assert.equal(html(h(Timeline, { items: [] })), '');
+});
+
+test('the last Timeline row draws no line', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: timelineItems }));
+  assert.equal((out.match(/bg-misc-divider/g) || []).length, 2);
+  const last = out.slice(out.lastIndexOf('<li'));
+  assert.doesNotMatch(last, /bg-misc-divider/);
+  assert.equal((html(h(Timeline, { items: [timelineItems[0]] })).match(/bg-misc-divider/g) || []).length, 0);
+  // The dot is the same for every row: color carries nothing
+  assert.equal((out.match(/rounded-full bg-fg-secondary/g) || []).length, 3);
+});
+
+test('a Timeline row with onSelect is one button, the selected one aria-current', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: timelineItems, selectedId: 'v2', onSelect: () => {}, id: 'plan-history' }));
+  assert.match(out, /^<ol role="list" id="plan-history"/);
+  const buttons = out.match(/<button[^>]*>/g) || [];
+  assert.equal(buttons.length, 3);
+  for (const b of buttons) {
+    assert.match(b, /type="button"/);
+    assert.match(b, /cursor-pointer/);
+    assert.match(b, /w-full/);
+    assert.match(b, /text-left/);
+    assert.match(b, /focus-visible:outline-fg-primary/);
+    assert.doesNotMatch(b, /tabindex/i);
+  }
+  const current = buttons.filter((b) => b.includes('aria-current="true"'));
+  assert.equal(current.length, 1);
+  assert.match(current[0], /bg-background-accent200/);
+  assert.match(out, /<button[^>]*aria-current="true"[^>]*><span[^>]*>Drafted the plan/);
+  // The title, meta and detail are all inside the one button
+  assert.match(out, /<button[^>]*>(?:(?!<\/button>).)*Five steps(?:(?!<\/button>).)*<\/button>/);
+  assert.doesNotMatch(html(h(Timeline, { items: timelineItems })), /<button/);
+});
+
+test('a Timeline row with href links its title', () => {
+  const Timeline = load('timeline');
+  const items = [{ ...timelineItems[0], href: '/tasks/launch' }, timelineItems[2]];
+  const out = html(h(Timeline, { items }));
+  assert.match(out, /<a [^>]*href="\/tasks\/launch"[^>]*>Changed the launch date<\/a>/);
+  assert.equal((out.match(/<a /g) || []).length, 1);
+});
+
+test('the agent row shows the agent face and no picture', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: [{ ...timelineItems[1], actor: { name: 'Acme Agent', agent: true, imageUrl: 'https://example.com/a.png' } }] }));
+  assert.match(out, /lucide-bot/);
+  assert.doesNotMatch(out, /<img/);
+  assert.match(out, /<div aria-hidden="true" style="width:20px;height:20px"/);
+  assert.ok(out.includes('Acme Agent'));
+  const person = html(h(Timeline, { items: [{ ...timelineItems[0], actor: { name: 'Dana Lee', imageUrl: 'https://example.com/d.png' } }] }));
+  assert.match(person, /<img src="https:\/\/example.com\/d.png" alt=""/);
+  assert.doesNotMatch(person, /lucide-bot/);
+});
+
 test('StepList is not a client component: it uses no hooks', () => {
   const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
   assert.doesNotMatch(first, /use client/);

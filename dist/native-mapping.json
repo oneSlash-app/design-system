@@ -429,6 +429,12 @@
       "compose": "`Text` with `DateUtils.getRelativeTimeSpanString` or `DateTimeFormatter.ofLocalizedDateTime`"
     },
     {
+      "ods": "timeline",
+      "swiftui": "A `List` of rows with a leading `Circle` and a connecting `Rectangle` in an `.overlay`; a selectable row is a `Button`",
+      "compose": "A `LazyColumn` of rows with the dot and the connecting line drawn in `Modifier.drawBehind`; a selectable row is `Modifier.clickable`",
+      "note": "The dot is the same for every row: color carries nothing. No line after the last row. Mark the selected row with `.accessibilityAddTraits(.isSelected)` / `semantics { selected = true }`. Format the time with `Text(_:format:)` / `DateTimeFormatter.ofLocalizedDateTime`."
+    },
+    {
       "ods": "titleBar",
       "swiftui": "`.navigationTitle` with `.toolbar` items",
       "compose": "`TopAppBar` with `navigationIcon` and `actions`",
