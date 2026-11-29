@@ -122,7 +122,7 @@ var Button = forwardRef(function Button(_a, ref) {
     if (isLink) {
         // A link cannot be disabled: without an href it is not focusable and does nothing
         if (state === 'disabled' || loading) {
-            return (<a {...rest} ref={ref} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
+            return (<a {...rest} ref={ref} role="link" aria-disabled="true" {...(loading ? { 'aria-busy': true } : {})} className={buttonClasses}>
           {content}
         </a>);
         }
@@ -133,7 +133,9 @@ var Button = forwardRef(function Button(_a, ref) {
         }
         return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled'} {...(loading ? { 'aria-disabled': true } : {})} aria-busy={loading || undefined} 
+    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled'} 
+    // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
+    {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})} 
     // While loading the button stays focusable but ignores presses; preventDefault also stops a form submit
     onClick={loading ? function (e) { return e.preventDefault(); } : onClickButton}>
       {content}

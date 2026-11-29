@@ -180,7 +180,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
     // A link cannot be disabled: without an href it is not focusable and does nothing
     if (state === 'disabled' || loading) {
       return (
-        <a {...rest} ref={ref as React.Ref<HTMLAnchorElement>} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
+        <a {...rest} ref={ref as React.Ref<HTMLAnchorElement>} role="link" aria-disabled="true" {...(loading ? { 'aria-busy': true } : {})} className={buttonClasses}>
           {content}
         </a>
       );
@@ -205,8 +205,8 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       type={htmlType}
       className={buttonClasses}
       disabled={state === 'disabled'}
-      {...(loading ? { 'aria-disabled': true } : {})}
-      aria-busy={loading || undefined}
+      // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
+      {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})}
       // While loading the button stays focusable but ignores presses; preventDefault also stops a form submit
       onClick={loading ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClickButton}
     >

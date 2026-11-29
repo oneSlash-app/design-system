@@ -22,6 +22,7 @@ import Button from '../../components/button';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
 import SettingsSection, { SettingsColumns } from '../../components/settingsSection';
+import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 // Four areas or fewer, each named with one short word, so the tabs fit on a phone. Each tab is a page of its own in a real app, so it has an `href`.
 var areas = [
@@ -29,7 +30,7 @@ var areas = [
     { id: 'notifications', label: 'Notifications' },
     { id: 'billing', label: 'Billing' },
 ];
-var invoices = ['January 2025, $40.00', 'December 2024, $40.00', 'November 2024, $40.00'];
+var invoices = ["November 2026, ".concat(formatMoney(24)), "October 2026, ".concat(formatMoney(24)), "September 2026, ".concat(formatMoney(24))];
 export default function SettingsPageTopTabs() {
     var _a = useState('profile'), area = _a[0], setArea = _a[1];
     var _b = useState('Dana Lee'), savedName = _b[0], setSavedName = _b[1];
@@ -109,7 +110,7 @@ export default function SettingsPageTopTabs() {
     </SettingsColumns>);
     var billing = (<SettingsColumns>
       <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Pro plan, 3 members.">
-        <Paragraph size="body2" measure="none">Renews on January 15. Only owners can change the plan.</Paragraph>
+        <Paragraph size="body2" measure="none">Renews on Dec 1, 2026. Only owners can change the plan.</Paragraph>
       </SettingsSection>
       <SettingsSection id="settings-page-tabs-invoices" title="Invoices" description="The last three months.">
         <List items={invoices} size="body2"/>

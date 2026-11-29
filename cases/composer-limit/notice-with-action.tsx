@@ -82,8 +82,8 @@ export default function ComposerLimitNoticeWithAction() {
           ref={field}
           id="composer-limit-action-message"
           aria-label="Message"
-          // After 'Not Now' the placeholder says when agent replies start again.
-          placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'}
+          // After 'Not Now' the placeholder says when AI agent responses start again.
+          placeholder={showNotice ? 'Message the team' : 'Message the team. AI agent responses start again on Dec 1.'}
           value={text}
           onChange={setText}
           onSubmit={send}
@@ -97,7 +97,7 @@ export default function ComposerLimitNoticeWithAction() {
                   variant="inline"
                   autoDismiss={false}
                   message="You've used all 50 AI agent responses this month."
-                  secondMessage="They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."
+                  secondMessage="They start again on Dec 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."
                 />
                 <Cluster gap="small">
                   <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
