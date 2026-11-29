@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
+import TabsContainer from "../components/tabsContainer";
+import Tab from "../components/tab";
 
 const meta: Meta<typeof SiteHeader> = {
   title: "Components/SiteHeader",
@@ -90,6 +92,59 @@ export const LongLabels: Story = {
       <Page />
     </Bleed>
   ),
+};
+
+const sectionLinks = {
+  title: "Components",
+  links: [
+    { label: "Button", href: "#button" },
+    { label: "Tag", href: "#tag", current: true },
+    { label: "Tooltip", href: "#tooltip" },
+  ],
+};
+
+// Also shot at 375px (the "shell" tag): the section's pages are only in the menu, so the bar is the same as in Links
+export const SectionLinks: Story = {
+  tags: ["shell"],
+  render: () => (
+    <Bleed>
+      <SiteHeader brand={brand} links={links.slice(0, 3)} actions={actions} phoneAction={phoneAction} sectionLinks={sectionLinks} />
+      <Page />
+    </Bleed>
+  ),
+};
+
+// Shot at 375px only (the "phone" tag): the menu open, the main links, then the section's pages, titled
+export const SectionLinksOpen: Story = {
+  tags: ["phone", "!autodocs"],
+  render: SectionLinks.render,
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLButtonElement>('button[aria-label="Menu"]')?.click();
+  },
+};
+
+// For tests/interactions.spec.ts only: a docs bar with section tabs as `nav`, no links and no actions, and the section's pages
+export const SectionsOnlyProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: function Render() {
+    const [tab, setTab] = useState("components");
+    return (
+      <Bleed>
+        <SiteHeader
+          brand={brand}
+          links={[]}
+          sectionLinks={sectionLinks}
+          nav={
+            <TabsContainer fill>
+              <Tab label="Guides" isSelected={tab === "guides"} onClickTab={() => setTab("guides")} />
+              <Tab label="Components" isSelected={tab === "components"} onClickTab={() => setTab("components")} />
+            </TabsContainer>
+          }
+        />
+        <Page />
+      </Bleed>
+    );
+  },
 };
 
 // For tests/interactions.spec.ts only: five links with long labels and two actions, checked at 375px and 768px

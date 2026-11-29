@@ -17,6 +17,11 @@ export interface SiteHeaderLink {
     /** The page the reader is on: gets `aria-current="page"` */
     current?: boolean;
 }
+/** A titled group of links: the pages of one section */
+export interface SiteHeaderSection {
+    title: string;
+    links: SiteHeaderLink[];
+}
 interface SiteHeaderProps {
     brand: SiteBrand;
     /** The main places, in order. From md a row in the bar; below md in the menu. */
@@ -36,6 +41,11 @@ interface SiteHeaderProps {
      * It never moves into the Menu, so keep it short enough for a phone.
      */
     nav?: React.ReactNode;
+    /**
+     * The pages of the open section, such as a docs section's page list. Below md they show in the menu under the main links,
+     * titled, with the `current` page marked. From md they are not shown: the page lists them itself.
+     */
+    sectionLinks?: SiteHeaderSection;
     /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
     menuLabel?: string;
     /** The skip link's text. Default 'Skip to content'. */
@@ -46,10 +56,11 @@ interface SiteHeaderProps {
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
- * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
+ * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer, unless `sectionLinks` gives the menu
+ * the open section's pages.
  * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
-export default function SiteHeader({ brand, links, actions, phoneAction, nav, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
+export default function SiteHeader({ brand, links, actions, phoneAction, nav, sectionLinks, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
 export { SiteHeader };

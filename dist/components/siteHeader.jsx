@@ -10,16 +10,18 @@ var WIDE = '(min-width: 768px)';
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
- * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
+ * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer, unless `sectionLinks` gives the menu
+ * the open section's pages.
  * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
 export default function SiteHeader(_a) {
-    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d;
+    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, sectionLinks = _a.sectionLinks, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d;
     var drawerId = useId();
-    // Without links or actions there is nothing for a Menu to hold
-    var hasMenu = links.length > 0 || !!actions;
+    var sectionTitleId = useId();
+    // Without links, actions or section links there is nothing for a Menu to hold
+    var hasMenu = links.length > 0 || !!actions || !!(sectionLinks === null || sectionLinks === void 0 ? void 0 : sectionLinks.links.length);
     var _e = useState(false), menuOpen = _e[0], setMenuOpen = _e[1];
     var barRef = useRef(null);
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
@@ -85,14 +87,15 @@ export default function SiteHeader(_a) {
         if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup'))
             setMenuOpen(false);
     };
+    var list = function (items, vertical) { return (<ul className={"m-0 flex list-none p-0 ".concat(vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5')}>
+      {items.map(function (link) { return (<li key={link.href + link.label}>
+          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(focusRing)}>
+            {link.label}
+          </a>
+        </li>); })}
+    </ul>); };
     var linkList = function (vertical) { return (<nav aria-label="Main" className={vertical ? '' : 'hidden min-w-0 flex-1 md:block'}>
-      <ul className={"m-0 flex list-none p-0 ".concat(vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5')}>
-        {links.map(function (link) { return (<li key={link.href + link.label}>
-            <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(focusRing)}>
-              {link.label}
-            </a>
-          </li>); })}
-      </ul>
+      {list(links, vertical)}
     </nav>); };
     // The Drawer is a sibling of the header: a sticky header is a stacking context, and the panel must sit above the page
     return (<>
@@ -116,7 +119,13 @@ export default function SiteHeader(_a) {
       </header>
       {hasMenu && (<Drawer id={drawerId} isOpen={menuOpen} onClose={function () { return setMenuOpen(false); }} aria-label={menuLabel} side="start" size="small">
           <div onClick={closeOnChoice} className="flex flex-col gap-4">
-            {linkList(true)}
+            {(links.length > 0 || !sectionLinks) && linkList(true)}
+            {sectionLinks && sectionLinks.links.length > 0 && (<nav aria-labelledby={sectionTitleId}>
+                <h2 id={sectionTitleId} className="px-3 pb-1 text-caption text-fg-secondary">
+                  {sectionLinks.title}
+                </h2>
+                {list(sectionLinks.links, true)}
+              </nav>)}
             {actions && <div className="flex flex-col items-start gap-2">{actions}</div>}
           </div>
         </Drawer>)}

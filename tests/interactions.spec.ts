@@ -1647,6 +1647,58 @@ test.describe('SiteHeader', () => {
     expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
     await expect(page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toBeFocused();
   });
+
+  const story = async (page: Page, id: string, width: number) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(`/iframe.html?id=components-siteheader--${id}&viewMode=story`);
+    await page.getByRole('banner').waitFor({ state: 'attached' });
+  };
+
+  test('below md the menu holds the section pages under the main links, titled, with the current page marked', async ({ page }) => {
+    await story(page, 'section-links', 375);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    const navs = await drawer.getByRole('navigation').evaluateAll((els) =>
+      els.map((n) => n.getAttribute('aria-label') ?? document.getElementById(n.getAttribute('aria-labelledby') ?? '')?.textContent),
+    );
+    expect(navs).toEqual(['Main', 'Components']);
+    const section = drawer.getByRole('navigation', { name: 'Components' });
+    await expect(section.getByRole('heading', { name: 'Components' })).toBeVisible();
+    await expect(section.getByRole('link')).toHaveText(['Button', 'Tag', 'Tooltip']);
+    await expect(section.getByRole('link', { name: 'Tag' })).toHaveAttribute('aria-current', 'page');
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+    await section.getByRole('link', { name: 'Tooltip' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('from md the section links are not in the bar and the bar matches the one without them', async ({ page }) => {
+    await story(page, 'section-links', 1024);
+    const bar = page.getByRole('banner');
+    await expect(bar.locator('button[aria-label="Menu"]')).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Components' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Tag' })).toHaveCount(0);
+    await expect(bar.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Features', 'Pricing', 'Documentation']);
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+    // No sideways scroll on a phone either, with the menu shut
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('with only section links the menu holds one titled nav', async ({ page }) => {
+    await story(page, 'sections-only-probe', 375);
+    await expect(page.getByRole('banner').getByRole('tab', { name: 'Components' })).toBeVisible();
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('navigation')).toHaveCount(1);
+    await expect(drawer.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(drawer.getByRole('navigation', { name: 'Components' }).getByRole('link')).toHaveCount(3);
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
 });
 
 test.describe('OnThisPage', () => {

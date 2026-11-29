@@ -26,6 +26,12 @@ export interface SiteHeaderLink {
   current?: boolean;
 }
 
+/** A titled group of links: the pages of one section */
+export interface SiteHeaderSection {
+  title: string;
+  links: SiteHeaderLink[];
+}
+
 interface SiteHeaderProps {
   brand: SiteBrand;
   /** The main places, in order. From md a row in the bar; below md in the menu. */
@@ -45,6 +51,11 @@ interface SiteHeaderProps {
    * It never moves into the Menu, so keep it short enough for a phone.
    */
   nav?: React.ReactNode;
+  /**
+   * The pages of the open section, such as a docs section's page list. Below md they show in the menu under the main links,
+   * titled, with the `current` page marked. From md they are not shown: the page lists them itself.
+   */
+  sectionLinks?: SiteHeaderSection;
   /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
   menuLabel?: string;
   /** The skip link's text. Default 'Skip to content'. */
@@ -59,7 +70,8 @@ const WIDE = '(min-width: 768px)';
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
- * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
+ * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer, unless `sectionLinks` gives the menu
+ * the open section's pages.
  * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
@@ -70,13 +82,15 @@ export default function SiteHeader({
   actions,
   phoneAction,
   nav,
+  sectionLinks,
   menuLabel = 'Menu',
   skipLabel = 'Skip to content',
   mainId = 'main',
 }: SiteHeaderProps) {
   const drawerId = useId();
-  // Without links or actions there is nothing for a Menu to hold
-  const hasMenu = links.length > 0 || !!actions;
+  const sectionTitleId = useId();
+  // Without links, actions or section links there is nothing for a Menu to hold
+  const hasMenu = links.length > 0 || !!actions || !!sectionLinks?.links.length;
   const [menuOpen, setMenuOpen] = useState(false);
   const barRef = useRef<HTMLElement>(null);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
@@ -138,23 +152,27 @@ export default function SiteHeader({
     if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup')) setMenuOpen(false);
   };
 
+  const list = (items: SiteHeaderLink[], vertical: boolean) => (
+    <ul className={`m-0 flex list-none p-0 ${vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5'}`}>
+      {items.map((link) => (
+        <li key={link.href + link.label}>
+          <a
+            href={link.href}
+            aria-current={link.current ? 'page' : undefined}
+            className={`block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ${
+              vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2'
+            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${focusRing}`}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+
   const linkList = (vertical: boolean) => (
     <nav aria-label="Main" className={vertical ? '' : 'hidden min-w-0 flex-1 md:block'}>
-      <ul className={`m-0 flex list-none p-0 ${vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5'}`}>
-        {links.map((link) => (
-          <li key={link.href + link.label}>
-            <a
-              href={link.href}
-              aria-current={link.current ? 'page' : undefined}
-              className={`block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ${
-                vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2'
-              } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${focusRing}`}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {list(links, vertical)}
     </nav>
   );
 
@@ -196,7 +214,15 @@ export default function SiteHeader({
       {hasMenu && (
         <Drawer id={drawerId} isOpen={menuOpen} onClose={() => setMenuOpen(false)} aria-label={menuLabel} side="start" size="small">
           <div onClick={closeOnChoice} className="flex flex-col gap-4">
-            {linkList(true)}
+            {(links.length > 0 || !sectionLinks) && linkList(true)}
+            {sectionLinks && sectionLinks.links.length > 0 && (
+              <nav aria-labelledby={sectionTitleId}>
+                <h2 id={sectionTitleId} className="px-3 pb-1 text-caption text-fg-secondary">
+                  {sectionLinks.title}
+                </h2>
+                {list(sectionLinks.links, true)}
+              </nav>
+            )}
             {actions && <div className="flex flex-col items-start gap-2">{actions}</div>}
           </div>
         </Drawer>
