@@ -8,17 +8,18 @@ A page is one long table of records, such as invoices or customers, that a perso
 - Put the page in `AppShell` as the case 'App shell' says, with a `TitleBar` named for the records: 'Invoices'. Under it say the total and its unit: '290 invoices'.
 - Put search and a filter above the table, in a row at the end. Use the case 'Collapsible search' for the search, so the row fits a phone, and the case 'Filter menu' for the filter.
 - Say what search and filter leave in the line under the title: '43 of 290 invoices match "north", past due.'
+- Wait a moment after the last key before you ask the server for a search.
 - Sort a column with the Button in its `TableHeaderCell`, as the case 'Members' says. Set `sort` on the header cell of the sorted column only, and leave it unset on the others. The Button is named by its label alone, such as 'Date'.
 - Right-align a number column and its header, and show the exact amount: '$1,240.00'.
 - Give each row one More menu, named for the row: 'More actions for INV-1290'. Follow the case 'More menu'. Keep every action in the menu, not as Buttons in the row.
 - Show the status as the case 'Status in a row' says.
 - Name the table with `TableContainer aria-label="Invoices"` and give it a `minWidth`. A phone scrolls the table inside its named region, never the page.
-- With pages from the server, show 25 rows a page and `Pagination` named for the table below it: 'Invoice pages'. Pass `scrollTargetId` so a press of Next scrolls to the top of the page. Focus stays on Next. Pass `getHref` when each page has its own address.
+- With pages from the server, show 25 rows a page and `Pagination` named for the table below it: 'Invoice pages'. Pass `scrollTargetId` so a press of Next scrolls to the top of the page. Focus stays on Next. Pass `getHref={(p) => `/invoices?page=${p}`}` when each page has its own address.
 - A sort, a search or a filter goes back to page 1, and the pager follows. With all the rows in the page, show no pager and no loading state.
 - While a page loads, keep the header and the pager and show 10 `Skeleton` rows. Give the first Skeleton a `label` such as 'Loading invoices', so a screen reader hears one status. Show a `Skeleton` in place of the count too.
 - With no rows at all, show the case 'Empty list' in the table's place: 'No invoices yet'.
-- When no row matches, show the case 'Empty search': the words searched for, and a 'Clear Filter' Button that clears the search and the filter. Focus goes to the search button.
-- When a page fails to load, show the case 'Load failure' in the table's place, with 'Try Again'. Keep the title and the pager.
+- When no row matches, show the case 'Empty search' with the words searched for. Its Button is 'Clear Search' when only words are on, and 'Clear Filter' when a filter is on too. It clears both. Focus goes to the search button.
+- When a page fails to load, show the case 'Load failure' in the table's place. 'Try Again' is `loading` while it asks again and keeps its label. Keep the title and the pager.
 - Reach the page from a card's 'See All' link, as the case 'Card with a short list' says.
 
 ## Don't
@@ -128,10 +129,11 @@ export default function DataTablePagePaged() {
   // The server sorts and filters, so the page asks it again for every change. The header and the pager stay while it answers.
   function request(forPage: number) {
     clearTimeout(timer.current);
-    setFailed(false);
     setLoading(true);
     timer.current = setTimeout(() => {
       setLoading(false);
+      // The failure stays on screen, with its Button, until the new answer arrives.
+      setFailed(false);
       // Stands in for a network failure, once: page 3 fails the first time it is asked for.
       if (forPage === 3 && !failedOnce.current) {
         failedOnce.current = true;
@@ -175,7 +177,7 @@ export default function DataTablePagePaged() {
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
   const countLine = filtering ? `${formatCount(found.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
 
-  // 'Clear Filter' clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+  // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
     change({ query: '', status: null });
     searchButton.current?.focus();
@@ -298,7 +300,7 @@ export default function DataTablePagePaged() {
               icon="CloudOff"
               text="Could not load invoices"
               secondText="Check your connection and try again."
-              action={<Button size="medium" type="primary" state="enabled" label="Try Again" onClickButton={() => request(page)} />}
+              action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={loading} onClickButton={() => request(page)} />}
             />
           </Surface>
         ) : !loading && found.length === 0 ? (
@@ -306,9 +308,9 @@ export default function DataTablePagePaged() {
             <EmptyBox
               size="large"
               icon="Search"
-              text={words !== '' ? `No invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
+              text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
               secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
-              action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}
+              action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
             />
           </Surface>
         ) : (
@@ -532,7 +534,7 @@ export default function DataTablePageAllRows() {
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
   const countLine = filtering ? `${formatCount(rows.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
 
-  // 'Clear Filter' clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+  // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
     setQuery('');
     setStatus(null);
@@ -653,9 +655,9 @@ export default function DataTablePageAllRows() {
             <EmptyBox
               size="large"
               icon="Search"
-              text={words !== '' ? `No invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
+              text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
               secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
-              action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}
+              action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
             />
           </Surface>
         ) : (

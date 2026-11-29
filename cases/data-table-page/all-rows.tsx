@@ -92,7 +92,7 @@ export default function DataTablePageAllRows() {
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
   const countLine = filtering ? `${formatCount(rows.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
 
-  // 'Clear Filter' clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+  // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
     setQuery('');
     setStatus(null);
@@ -213,9 +213,9 @@ export default function DataTablePageAllRows() {
             <EmptyBox
               size="large"
               icon="Search"
-              text={words !== '' ? `No invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
+              text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
               secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
-              action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}
+              action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
             />
           </Surface>
         ) : (

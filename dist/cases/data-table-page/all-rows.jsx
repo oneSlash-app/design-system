@@ -76,7 +76,7 @@ export default function DataTablePageAllRows() {
     // The line under the title says the total, and what the search and the filter leave.
     var matching = [words !== '' ? "\"".concat(words, "\"") : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
     var countLine = filtering ? "".concat(formatCount(rows.length), " of ").concat(formatCount(all.length), " invoices match ").concat(matching, ".") : "".concat(formatCount(all.length), " invoices");
-    // 'Clear Filter' clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+    // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
     function clearFilter() {
         var _a;
         setQuery('');
@@ -159,7 +159,7 @@ export default function DataTablePageAllRows() {
         <Surface minHeight="tall" align="center">
             <EmptyBox size="large" text="No invoices yet" secondText="Invoices appear here after the first payment."/>
           </Surface>) : rows.length === 0 ? (<Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="Search" text={words !== '' ? "No invoices match \"".concat(words, "\"") : "No ".concat(status === null || status === void 0 ? void 0 : status.toLowerCase(), " invoices")} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter}/>}/>
+            <EmptyBox size="large" icon="Search" text={words !== '' ? "No ".concat(status ? "".concat(status.toLowerCase(), " ") : '', "invoices match \"").concat(words, "\"") : "No ".concat(status === null || status === void 0 ? void 0 : status.toLowerCase(), " invoices")} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter}/>}/>
           </Surface>) : (<TableContainer aria-label="Invoices" minWidth="640px">
             <TableHeader>
               <TableRow>

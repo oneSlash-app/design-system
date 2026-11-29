@@ -9,7 +9,7 @@ A dashboard section lists things that wait on the person, such as questions or c
 - Make every row a link to the thing it names, with a second line for when it was asked.
 - With the pager, put `Pagination variant="compact"` in the title row, named for the card: 'Unanswered questions pages'.
 - Keep the page length the same on every page. `Pagination` shows nothing when there is one page.
-- Without the pager, show five rows and a 'See All' `Link` after them, to the full list, as the case 'Data table page' says.
+- Without the pager, show five rows and a 'See All' `Link` after them, to the full list. That list is the case 'Data table page'.
 - Show one line when the list is empty, such as 'No questions waiting on you.' Do not show an empty card.
 - Show the card as a hairline, a title and rows. Do not box it.
 

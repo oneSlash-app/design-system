@@ -7,7 +7,7 @@ A row in a table or a list says what state its thing is in, such as an invoice, 
 - Use `Tag` for a state in a row, with `size="small"`. ODS has no Badge part: a second part for the same job would mark the same states two ways.
 - Show the word every time. The dot alone means nothing to a screen reader or to a person who cannot tell the colors apart.
 - Use `variant="dot"` for a state that changes and may need the person: 'Past due', 'Canceling', 'Connected'.
-- Give the dot a color only when the state needs action or is not the usual one: `color="error"` for 'Past due', `color="warning"` for 'Canceling', `color="info"` for what has not happened yet, such as 'Upcoming'. A usual state, such as 'Connected', keeps the grey dot.
+- Give the dot a color only when the state needs action: `color="error"` for 'Past due', `color="warning"` for 'Canceling'. One exception: `color="info"` for a charge that has not happened yet, 'Upcoming', so it does not read as paid. A usual state, such as 'Connected', keeps the grey dot.
 - Use `variant="textOnly"` with no color for a settled record: 'Paid', 'Refunded'.
 - Write one word or two, in sentence case: 'Past due', 'Needs reconnecting'.
 - Put the Tag in a 'Status' column, or at the end of the row's text. It is not clickable.

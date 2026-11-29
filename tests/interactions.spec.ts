@@ -2049,6 +2049,24 @@ test.describe('StatTile, Pagination and named tables', () => {
     await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
   });
 
+  test('data table page: Try Again stays on screen, loading, with its label, while it asks again', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');
+    const next = page.getByRole('button', { name: 'Next page' });
+    await next.click();
+    await expect(page.getByText('Page 2 of 12')).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'INV-1265', exact: true })).toBeVisible();
+    await next.click();
+    const retry = page.getByRole('button', { name: 'Try Again' });
+    await expect(retry).toBeVisible();
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(retry).toHaveAttribute('disabled', '');
+    await expect(retry).toBeVisible();
+    await expect(retry).toHaveText('Try Again');
+    await expect(page.getByRole('cell', { name: 'INV-1240', exact: true })).toBeVisible();
+    await expect(retry).toHaveCount(0);
+  });
+
   test('data table page at 375px scrolls inside its named region, never the page', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');

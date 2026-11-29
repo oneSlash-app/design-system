@@ -73,10 +73,11 @@ export default function DataTablePagePaged() {
     // The server sorts and filters, so the page asks it again for every change. The header and the pager stay while it answers.
     function request(forPage) {
         clearTimeout(timer.current);
-        setFailed(false);
         setLoading(true);
         timer.current = setTimeout(function () {
             setLoading(false);
+            // The failure stays on screen, with its Button, until the new answer arrives.
+            setFailed(false);
             // Stands in for a network failure, once: page 3 fails the first time it is asked for.
             if (forPage === 3 && !failedOnce.current) {
                 failedOnce.current = true;
@@ -117,7 +118,7 @@ export default function DataTablePagePaged() {
     // The line under the title says the total, and what the search and the filter leave.
     var matching = [words !== '' ? "\"".concat(words, "\"") : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
     var countLine = filtering ? "".concat(formatCount(found.length), " of ").concat(formatCount(all.length), " invoices match ").concat(matching, ".") : "".concat(formatCount(all.length), " invoices");
-    // 'Clear Filter' clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+    // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
     function clearFilter() {
         var _a;
         change({ query: '', status: null });
@@ -201,9 +202,9 @@ export default function DataTablePagePaged() {
           </Surface>) : failed ? (
         // The table's place: the header goes too, because nothing is left to sort. The pager stays.
         <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="CloudOff" text="Could not load invoices" secondText="Check your connection and try again." action={<Button size="medium" type="primary" state="enabled" label="Try Again" onClickButton={function () { return request(page); }}/>}/>
+            <EmptyBox size="large" icon="CloudOff" text="Could not load invoices" secondText="Check your connection and try again." action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={loading} onClickButton={function () { return request(page); }}/>}/>
           </Surface>) : !loading && found.length === 0 ? (<Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="Search" text={words !== '' ? "No invoices match \"".concat(words, "\"") : "No ".concat(status === null || status === void 0 ? void 0 : status.toLowerCase(), " invoices")} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter}/>}/>
+            <EmptyBox size="large" icon="Search" text={words !== '' ? "No ".concat(status ? "".concat(status.toLowerCase(), " ") : '', "invoices match \"").concat(words, "\"") : "No ".concat(status === null || status === void 0 ? void 0 : status.toLowerCase(), " invoices")} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter}/>}/>
           </Surface>) : (<TableContainer aria-label="Invoices" minWidth="640px">
             <TableHeader>
               <TableRow>

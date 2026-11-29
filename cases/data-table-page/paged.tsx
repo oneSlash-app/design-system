@@ -86,10 +86,11 @@ export default function DataTablePagePaged() {
   // The server sorts and filters, so the page asks it again for every change. The header and the pager stay while it answers.
   function request(forPage: number) {
     clearTimeout(timer.current);
-    setFailed(false);
     setLoading(true);
     timer.current = setTimeout(() => {
       setLoading(false);
+      // The failure stays on screen, with its Button, until the new answer arrives.
+      setFailed(false);
       // Stands in for a network failure, once: page 3 fails the first time it is asked for.
       if (forPage === 3 && !failedOnce.current) {
         failedOnce.current = true;
@@ -133,7 +134,7 @@ export default function DataTablePagePaged() {
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
   const countLine = filtering ? `${formatCount(found.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
 
-  // 'Clear Filter' clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+  // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
     change({ query: '', status: null });
     searchButton.current?.focus();
@@ -256,7 +257,7 @@ export default function DataTablePagePaged() {
               icon="CloudOff"
               text="Could not load invoices"
               secondText="Check your connection and try again."
-              action={<Button size="medium" type="primary" state="enabled" label="Try Again" onClickButton={() => request(page)} />}
+              action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={loading} onClickButton={() => request(page)} />}
             />
           </Surface>
         ) : !loading && found.length === 0 ? (
@@ -264,9 +265,9 @@ export default function DataTablePagePaged() {
             <EmptyBox
               size="large"
               icon="Search"
-              text={words !== '' ? `No invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
+              text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
               secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
-              action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}
+              action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
             />
           </Surface>
         ) : (
