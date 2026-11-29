@@ -80,7 +80,7 @@ export default function Timeline({ items, 'aria-label': ariaLabel, selectedId, o
         );
         return (
           <li key={item.id} className={`flex gap-small ${last ? '' : 'pb-medium'}`}>
-            <span aria-hidden="true" className={`flex w-6 flex-shrink-0 flex-col items-center ${selectable ? 'pt-small' : ''}`}>
+            <span aria-hidden="true" className={`flex w-6 flex-shrink-0 flex-col items-center ${selectable ? 'pt-small' : ''} ${last ? '' : '-mb-medium'}`}>
               <span className="flex h-6 items-center justify-center">
                 <span className="w-2.5 h-2.5 rounded-full bg-fg-secondary" />
               </span>

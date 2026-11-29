@@ -76,13 +76,13 @@ export const WithMeta: Story = {
         actions={more}
         meta={
           <>
-            <Tag variant="contained" size="small" label="In Progress" color="info" />
+            <Tag variant="dot" size="small" label="In progress" />
             <AvatarStack
               size={24}
               max={4}
               people={[{ name: "Dana Lee" }, { name: "Ben Carter" }, { name: "Omar Reyes" }, { name: "Mia Park" }, { name: "Leo Grant" }, { name: "Ana Silva" }]}
             />
-            <span>Due Nov 20</span>
+            <span>Due Nov 20, 2026</span>
           </>
         }
       />

@@ -46,9 +46,9 @@ export var WithMeta = {
     tags: ["shell"],
     render: function () { return (<div style={{ maxWidth: 880 }}>
       <TitleBar title="Launch checklist" level={2} actions={more} meta={<>
-            <Tag variant="contained" size="small" label="In Progress" color="info"/>
+            <Tag variant="dot" size="small" label="In progress"/>
             <AvatarStack size={24} max={4} people={[{ name: "Dana Lee" }, { name: "Ben Carter" }, { name: "Omar Reyes" }, { name: "Mia Park" }, { name: "Leo Grant" }, { name: "Ana Silva" }]}/>
-            <span>Due Nov 20</span>
+            <span>Due Nov 20, 2026</span>
           </>}/>
     </div>); },
 };

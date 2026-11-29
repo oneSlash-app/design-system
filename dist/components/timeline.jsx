@@ -39,7 +39,7 @@ export default function Timeline(_a) {
               </span>)}
           </>);
             return (<li key={item.id} className={"flex gap-small ".concat(last ? '' : 'pb-medium')}>
-            <span aria-hidden="true" className={"flex w-6 flex-shrink-0 flex-col items-center ".concat(selectable ? 'pt-small' : '')}>
+            <span aria-hidden="true" className={"flex w-6 flex-shrink-0 flex-col items-center ".concat(selectable ? 'pt-small' : '', " ").concat(last ? '' : '-mb-medium')}>
               <span className="flex h-6 items-center justify-center">
                 <span className="w-2.5 h-2.5 rounded-full bg-fg-secondary"/>
               </span>
