@@ -7,7 +7,10 @@ import TitleBar from './titleBar';
 import { focusRing } from './sharedStyles';
 
 interface AppShellProps {
-  /** The app's places, a `Navigation`. A column from md up; in a Drawer below md. */
+  /**
+   * The app's places, a `Navigation`. A column from md up; in a Drawer below md, and only one of the two is mounted.
+   * Keep a Modal's open state inside the sidebar's own components.
+   */
   sidebar: React.ReactNode;
   /** The page, in `<main>` */
   children: React.ReactNode;
@@ -17,7 +20,10 @@ interface AppShellProps {
   title: string;
   /** Below md: whether the sidebar's Drawer is open */
   navOpen: boolean;
-  /** Called with `true` from the Menu IconButton, `false` on Close, Escape, the scrim, a choice in the menu and on widening past md */
+  /**
+   * Called with `true` from the Menu IconButton, `false` on Close, Escape, the scrim, a choice in the menu and on widening past md.
+   * A choice in a portaled menu inside the sidebar (an account menu) does not close the phone menu; close it in that item's onClick.
+   */
   onNavOpenChange: (open: boolean) => void;
   /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
   menuLabel?: string;
@@ -49,17 +55,31 @@ export default function AppShell({
   const drawerId = useId();
   const onNavOpenChangeRef = useRef(onNavOpenChange);
   onNavOpenChangeRef.current = onNavOpenChange;
+  const columnRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
+  const refocusAfterWiden = useRef(false);
 
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
   useEffect(() => {
     if (!navOpen) return;
     const wide = window.matchMedia(WIDE);
     const closeIfWide = () => {
-      if (wide.matches) onNavOpenChangeRef.current(false);
+      if (!wide.matches) return;
+      refocusAfterWiden.current = !!document.getElementById(drawerId)?.contains(document.activeElement);
+      onNavOpenChangeRef.current(false);
     };
     closeIfWide();
     wide.addEventListener('change', closeIfWide);
     return () => wide.removeEventListener('change', closeIfWide);
+  }, [navOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After the close commits (the Drawer's cleanup has already sent focus to the hidden Menu IconButton),
+  // focus the current item in the column that is now on screen, or else main.
+  useEffect(() => {
+    if (navOpen || !refocusAfterWiden.current) return;
+    refocusAfterWiden.current = false;
+    (columnRef.current?.querySelector<HTMLElement>('[aria-current]') ?? mainRef.current)?.focus();
   }, [navOpen]);
 
   // A choice in the menu (a link or a menu item in the sidebar itself) closes it. A Button that opens
@@ -77,30 +97,29 @@ export default function AppShell({
       >
         {skipLabel}
       </a>
-      <div className="sticky top-0 z-10 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
-        <TitleBar
-          title={title}
-          level={2}
-          back={
-            <IconButton
-              color="iconOnly"
-              state="enabled"
-              size="medium"
-              icon={Menu}
-              ariaLabel={menuLabel}
-              aria-expanded={navOpen}
-              aria-controls={drawerId}
-              onClick={() => onNavOpenChange(true)}
-            />
-          }
+      {/* Menu sits beside the TitleBar, not in its back slot: TitleBar puts Back on its own line below md */}
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
+        <IconButton
+          color="iconOnly"
+          state="enabled"
+          size="medium"
+          icon={Menu}
+          ariaLabel={menuLabel}
+          aria-expanded={navOpen}
+          aria-controls={drawerId}
+          onClick={() => onNavOpenChange(true)}
         />
+        <div className="min-w-0 flex-1">
+          <TitleBar title={title} level={2} />
+        </div>
       </div>
-      {!sidebarHidden && (
-        <div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
+      {/* Not while the phone menu is open, so the sidebar is mounted once. navOpen is true only below md. */}
+      {!sidebarHidden && !navOpen && (
+        <div ref={columnRef} className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
           {sidebar}
         </div>
       )}
-      <main id={mainId} tabIndex={-1} className={`min-w-0 flex-1 outline-none ${pane ? 'hidden lg:block' : ''}`}>
+      <main ref={mainRef} id={mainId} tabIndex={-1} className={`min-w-0 flex-1 outline-none ${pane ? 'hidden lg:block' : ''}`}>
         {children}
       </main>
       {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}

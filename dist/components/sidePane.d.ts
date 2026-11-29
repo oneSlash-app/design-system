@@ -25,6 +25,7 @@ export interface SidePaneHandle {
 /**
  * A pane beside the page, not over it: no scrim, the page stays usable. Focus moves to its title on
  * open and back to the opener on close. Escape closes it while focus is inside and no overlay is on top.
+ * Escape anywhere inside the pane closes it, including an Escape that hides a tooltip or clears a field.
  */
 declare const SidePane: React.ForwardRefExoticComponent<SidePaneProps & React.RefAttributes<SidePaneHandle>>;
 export default SidePane;

@@ -29,7 +29,7 @@ function AccountMenu() {
     var _a = useState(null), anchor = _a[0], setAnchor = _a[1];
     var _b = useState(false), open = _b[0], setOpen = _b[1];
     var _c = useState(false), confirming = _c[0], setConfirming = _c[1];
-    return (<div style={{ marginTop: "auto", paddingTop: "8px" }}>
+    return (<div id="appshell-account" style={{ marginTop: "auto", paddingTop: "8px" }}>
       <Button size="small" type="tertiary" state={open ? "selected" : "enabled"} label="Dana Lee" decoIcon={<UserImage userHandle="Dana Lee" size={20} decorative/>} aria-label="Dana Lee, account menu" aria-haspopup="menu" aria-expanded={open} onClickButton={function (e) {
             setAnchor(e.currentTarget);
             setOpen(function (o) { return !o; });

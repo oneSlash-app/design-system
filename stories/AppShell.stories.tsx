@@ -32,7 +32,7 @@ function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   return (
-    <div style={{ marginTop: "auto", paddingTop: "8px" }}>
+    <div id="appshell-account" style={{ marginTop: "auto", paddingTop: "8px" }}>
       <Button
         size="small"
         type="tertiary"

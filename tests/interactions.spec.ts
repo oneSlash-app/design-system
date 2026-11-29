@@ -1142,6 +1142,19 @@ test.describe('AppShell and the phone sidebar', () => {
     // The same sidebar now sits in its column, and the top bar is gone
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(menu).toBeHidden();
+    // Focus was in the Drawer: it goes to the current item in the column, not to the body
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('menuitem', { name: 'Inbox' })).toBeFocused();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  });
+
+  test('with the phone menu open the sidebar is mounted once', async ({ page }) => {
+    await goto(page, 375, 812);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
+    await expect(page.locator('[id="appshell-account"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
   });
 
   test('a choice in the phone sidebar closes it and focus goes back to Menu', async ({ page }) => {

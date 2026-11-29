@@ -17,18 +17,34 @@ export default function AppShell(_a) {
     var drawerId = useId();
     var onNavOpenChangeRef = useRef(onNavOpenChange);
     onNavOpenChangeRef.current = onNavOpenChange;
+    var columnRef = useRef(null);
+    var mainRef = useRef(null);
+    // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
+    var refocusAfterWiden = useRef(false);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
         if (!navOpen)
             return;
         var wide = window.matchMedia(WIDE);
         var closeIfWide = function () {
-            if (wide.matches)
-                onNavOpenChangeRef.current(false);
+            var _a;
+            if (!wide.matches)
+                return;
+            refocusAfterWiden.current = !!((_a = document.getElementById(drawerId)) === null || _a === void 0 ? void 0 : _a.contains(document.activeElement));
+            onNavOpenChangeRef.current(false);
         };
         closeIfWide();
         wide.addEventListener('change', closeIfWide);
         return function () { return wide.removeEventListener('change', closeIfWide); };
+    }, [navOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+    // After the close commits (the Drawer's cleanup has already sent focus to the hidden Menu IconButton),
+    // focus the current item in the column that is now on screen, or else main.
+    useEffect(function () {
+        var _a, _b, _c;
+        if (navOpen || !refocusAfterWiden.current)
+            return;
+        refocusAfterWiden.current = false;
+        (_c = ((_b = (_a = columnRef.current) === null || _a === void 0 ? void 0 : _a.querySelector('[aria-current]')) !== null && _b !== void 0 ? _b : mainRef.current)) === null || _c === void 0 ? void 0 : _c.focus();
     }, [navOpen]);
     // A choice in the menu (a link or a menu item in the sidebar itself) closes it. A Button that opens
     // its own menu (aria-haspopup) does not, and neither does an item in a Popover, which is not in the panel.
@@ -42,13 +58,18 @@ export default function AppShell(_a) {
       <a href={"#".concat(mainId)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing)}>
         {skipLabel}
       </a>
-      <div className="sticky top-0 z-10 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
-        <TitleBar title={title} level={2} back={<IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel={menuLabel} aria-expanded={navOpen} aria-controls={drawerId} onClick={function () { return onNavOpenChange(true); }}/>}/>
+      {/* Menu sits beside the TitleBar, not in its back slot: TitleBar puts Back on its own line below md */}
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
+        <IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel={menuLabel} aria-expanded={navOpen} aria-controls={drawerId} onClick={function () { return onNavOpenChange(true); }}/>
+        <div className="min-w-0 flex-1">
+          <TitleBar title={title} level={2}/>
+        </div>
       </div>
-      {!sidebarHidden && (<div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
+      {/* Not while the phone menu is open, so the sidebar is mounted once. navOpen is true only below md. */}
+      {!sidebarHidden && !navOpen && (<div ref={columnRef} className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
           {sidebar}
         </div>)}
-      <main id={mainId} tabIndex={-1} className={"min-w-0 flex-1 outline-none ".concat(pane ? 'hidden lg:block' : '')}>
+      <main ref={mainRef} id={mainId} tabIndex={-1} className={"min-w-0 flex-1 outline-none ".concat(pane ? 'hidden lg:block' : '')}>
         {children}
       </main>
       {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}

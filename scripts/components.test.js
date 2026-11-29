@@ -1967,6 +1967,9 @@ test('TitleBar: back, then a level 1 heading set as h5 that wraps, then actions 
   assert.ok(back > 0 && back < title && title < action);
   assert.match(out, /<div class="[^"]*shrink-0[^"]*"><button>New<\/button><\/div>/);
   assert.match(html(h(TitleBar, { title: 'Members', level: 2 })), /<h2 /);
+  // With Back: one row from md, Back on its own line above the title below md
+  assert.match(out, /^<div class="flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap"><div class="[^"]*basis-full[^"]*md:basis-auto/);
+  assert.match(html(h(TitleBar, { title: 'Inbox' })), /^<div class="flex min-w-0 items-center gap-2">/);
   assert.doesNotMatch(html(h(TitleBar, { title: 'Inbox' })), /shrink-0/);
 });
 
@@ -2070,7 +2073,9 @@ test('AppShell with navOpen opens the sidebar in a start Drawer the Menu IconBut
   const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
   assert.match(dialog, new RegExp(`id="${controls}"`));
   assert.match(dialog, /aria-label="Menu"/);
-  assert.equal((out.match(/<nav aria-label="Main">/g) || []).length, 2);
+  // The sidebar is mounted once: in the Drawer, not also in the hidden column
+  assert.equal((out.match(/<nav aria-label="Main">/g) || []).length, 1);
+  assert.doesNotMatch(out, /w-\[16rem\]/);
 });
 
 test('AppShell pane: beside main from lg, in place of main below lg', async () => {

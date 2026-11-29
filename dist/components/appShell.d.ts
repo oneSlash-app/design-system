@@ -1,6 +1,9 @@
 import React from 'react';
 interface AppShellProps {
-    /** The app's places, a `Navigation`. A column from md up; in a Drawer below md. */
+    /**
+     * The app's places, a `Navigation`. A column from md up; in a Drawer below md, and only one of the two is mounted.
+     * Keep a Modal's open state inside the sidebar's own components.
+     */
     sidebar: React.ReactNode;
     /** The page, in `<main>` */
     children: React.ReactNode;
@@ -10,7 +13,10 @@ interface AppShellProps {
     title: string;
     /** Below md: whether the sidebar's Drawer is open */
     navOpen: boolean;
-    /** Called with `true` from the Menu IconButton, `false` on Close, Escape, the scrim, a choice in the menu and on widening past md */
+    /**
+     * Called with `true` from the Menu IconButton, `false` on Close, Escape, the scrim, a choice in the menu and on widening past md.
+     * A choice in a portaled menu inside the sidebar (an account menu) does not close the phone menu; close it in that item's onClick.
+     */
     onNavOpenChange: (open: boolean) => void;
     /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
     menuLabel?: string;

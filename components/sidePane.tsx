@@ -40,6 +40,7 @@ const DEFAULT_WIDTH = 384;
 /**
  * A pane beside the page, not over it: no scrim, the page stays usable. Focus moves to its title on
  * open and back to the opener on close. Escape closes it while focus is inside and no overlay is on top.
+ * Escape anywhere inside the pane closes it, including an Escape that hides a tooltip or clears a field.
  */
 const SidePane = forwardRef<SidePaneHandle, SidePaneProps>(function SidePane(
   { title, onClose, children, actions, width, onWidthChange, minWidth = 320, maxWidth, closeLabel },
@@ -142,10 +143,18 @@ const SidePane = forwardRef<SidePaneHandle, SidePaneProps>(function SidePane(
           }}
           onPointerMove={(e) => {
             if (!drag.current) return;
+            // The button came up somewhere the up event never reached us
+            if (e.buttons === 0) {
+              drag.current = null;
+              return;
+            }
             onWidthChange(dragWidth(drag.current.width, drag.current.x, e.clientX, limits.min, limits.max));
           }}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onLostPointerCapture={() => {
+            drag.current = null;
+          }}
         >
           <div className="mx-auto h-full w-0.5 group-hover:bg-fg-secondary group-active:bg-fg-primary" />
         </div>
