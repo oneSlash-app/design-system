@@ -14,7 +14,7 @@
 
 - Repo `/Users/jk/Desktop/oneSlash/design-system`, worktree `/Users/jk/Desktop/oneSlash/design-system-wt-fixes`, branch `fix/part-fixes` cut from `origin/main` at 2.21.0. Check `git log` before each commit: another session may commit to the same branch.
 - Release version `2.22.0` (additive, minor). `dist/` and `native/` are committed.
-- **The release waits for the owner.** Unlike batches 5 to 7, the controller stops after the review page (Task 7) and merges and publishes only after the owner approves it.
+- **The release does not wait.** The owner said (2026-11-29) to carry on as in batches 5 to 7 and not ask again: the review page is built for the record, the calls below are applied, and the release follows at once.
 - **Published output never names a product and never carries `notBuiltYet`.** Case text never names a product (Scindo, Commentify, jinhwankim, oneSlash homepage). The build fails on a product name in a published field or example.
 - Examples are 100% ODS (`scripts/cases/ods-only.js`): imports only from `react`, `lucide-react` and `../../components/<name>`, no `className` or `style`, and no `window`, `document` or `globalThis`. Server-rendered with no `console.error`. First line `'use client';`. No React import. Timers in refs, cleared on unmount. Unique ids `<case-id>-<thing>`.
 - Standing decisions: Title Case on visible Button labels, tabs, menu items and Modal titles; sentence case for messages, headings on a page and icon-button names; no 'successfully'.
@@ -138,17 +138,17 @@ From md a docs page lists its section's pages beside the content; below md the h
 - [ ] **Step 5: Run** `npm test`, `npm run build-storybook && npm run test:interactions -- -g 'SiteHeader'`. Expected: the new tests FAIL.
 - [ ] **Step 6: Implement** `sectionLinks` in `components/siteHeader.tsx`.
 - [ ] **Step 7: Run** the tests again. Expected: PASS. Shoot the two new stories and open `components-siteheader--section-links-open-*.png` to check the Drawer is open in it. The `SiteHeader`, `site-header` and `mobile-menu` shots must not change.
-- [ ] **Step 8: Case examples.** `docs-component-page/reference.tsx` and both `long-form-page` examples have no section list and no `SiteHeader` (they render `PageShell` with an `OnThisPage` aside), so they do not change. Full checks.
+- [ ] **Step 8: Case examples.** `docs-component-page/reference.tsx` and both `long-form-page` examples have no section list and no `SiteHeader`, so they do not change. The `site-header` `sections` and `mobile-menu` `sections` examples build the section pages menu by hand in a Drawer of their own: move them to `sectionLinks` where the result keeps their behaviour (same links, same current page, the menu closes on a choice), and update their `case.js` text only where it names the hand-built Drawer. If one of them shows something `sectionLinks` cannot (say why in the report), leave it. Re-shoot what changes and check each PNG. Full checks.
 - [ ] **Step 9: Commit** `feat: SiteHeader sectionLinks for a section's pages on a phone`.
 
 ### Task 6: Whole-branch review
 
 - [ ] One whole-branch review on the most capable model, given the diff from `origin/main` and this plan: byte-identity captures, Tailwind v3 and v4 meaning of each new class, the five Review Focus lines, the re-shot PNGs, and case text style. One fix wave, then the full checks from a clean `npm run build`. Commit fixes as `fix: …` with the trailer.
 
-### Task 7: Review page, then the 2.22.0 release (waits for the owner)
+### Task 7: Review page, then the 2.22.0 release
 
-- [ ] **Step 1: Review page.** Build it as in batches 5 and 6: each fix before and after in light and dark, at 1024 and 375 (the selected rows in the four cases, the pricing cards, the broken thumbnail tile, the open phone menu with section pages), and the calls below, numbered. Send the owner the link. **Stop here until the owner approves.**
-- [ ] **Step 2: Version and notes** (after approval). Version `2.22.0` in `package.json` and `package-lock.json`, `npm run build` to refresh `dist/`. `CHANGELOG.md` entry `## [2.22.0] - <date>`:
+- [ ] **Step 1: Review page.** Build it as in batches 5 and 6: each fix before and after in light and dark, at 1024 and 375 (the selected rows in the four cases, the pricing cards, the broken thumbnail tile, the open phone menu with section pages), and the calls below, numbered. Publish it for the record and go on.
+- [ ] **Step 2: Version and notes.** Version `2.22.0` in `package.json` and `package-lock.json`, `npm run build` to refresh `dist/`. `CHANGELOG.md` entry `## [2.22.0] - <date>`:
   - Added: `Button` `fullWidth`; `SiteHeader` `sectionLinks` with the `SiteHeaderSection` type; `Tag` `onSelectedRow`; a failure tile for `LightboxThumbnail`.
   - Changed: the pricing section's plan Buttons fill their cards; the settings page and app shell tabs control their panels with `TabPanel`.
   - Fixed: a `dot` or `textOnly` tag on a selected `MenuItem` row now reads, using the row's contrast color.
@@ -161,7 +161,7 @@ Calls to record on the review page:
 2. On a selected row the dot takes `primary-contrast` too, so it loses its status color there. Status dots reach only 1.9 to 3.1 to 1 on the selected fill in dark mode; the label still says the status.
 3. Only the pricing section switches to `fullWidth`. The hero and the closing band keep their actions side by side in a `Cluster`: `fullWidth` would stretch them at every width.
 4. The tile says 'Image not loaded' and the button keeps its name, so a screen reader hears the same name as before; the failure is said in the viewer.
-5. `sectionLinks` is not used in `docs-component-page` or `long-form-page`: neither has a section list. The `site-header` `sections` and `mobile-menu` `sections` examples build the section pages menu by hand, a `Drawer` of their own, and could move to `sectionLinks` in a later change.
+5. `sectionLinks` is not used in `docs-component-page` or `long-form-page`: neither has a section list. The `site-header` and `mobile-menu` `sections` examples move to it in this change.
 
 ---
 
