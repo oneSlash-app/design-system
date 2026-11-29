@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.21.0] - 2026-11-29
+
+Design cases, batch 7: content and marketing. Web only.
+
+### Added
+
+- A rule for marketing pages: a page asks for one main action, in the same words everywhere.
+- 20 design cases with working examples built only from this package. Marketing: landing hero, feature grid, product cards, page end, pricing section, FAQ, tabbed panels. Content: long-form page, legal page, blog index, changelog, docs component page, section index, code sample, site search, image viewer, about page, contact page, password gate, admin inbox.
+- `Accordion` (`components/accordion`): questions that open in place. `items`, `multiple` (on by default), `defaultOpen`, `open` and `onOpenChange`, `headingLevel` 2 to 4, `linkable` (an address such as `#faq-refunds` opens that item and scrolls it under the header), `id`. Closed panels are in the server HTML, hidden. Panels are regions only when there are 6 items or fewer.
+- `CodeBlock` (`components/codeBlock`): code with a caption that names its scroll region, and a Copy button that reads 'Copied' only after the copy worked. `code`, `label`, `language`, `wrap`, `copyLabel`, `copiedLabel`, `id`. No highlighting and no line numbers.
+- `Lightbox` and `LightboxThumbnail` (`components/lightbox`), with the `LightboxImage` type: an image viewer with arrows, a swipe, Escape and Close. One image shows no arrows; a broken image shows a message and its alt text; focus goes back to the thumbnail. Images only.
+- `SearchDialog` (`components/searchDialog`), with the `SearchResult` and `SearchGroup` types: a search field with grouped results, matches highlighted, recent items, a status line, no results with 'Clear Search' and an error with 'Try Again'.
+- `TabPanel` (`components/tabPanel`): a panel tied to its tab. Every panel is in the page; only the selected one shows.
+- `Modal`: `size="fill"`, `aria-label`, `placement="top"`. `LinkCard`: `description`, `image`, `external`. `Tab`: `id`, `controls`. `TabsContainer`: `aria-label`, `aria-labelledby`.
+
+### Changed
+
+- `PageHeader`'s title breaks a word that is too long for its column, instead of pushing the page sideways.
+- The attachments case opens images in a `Lightbox`.
+- Case stories in the content and marketing areas are also shot at 375px.
+
+### Fixed
+
+- On a phone, a small `Modal` with actions no longer cuts off a long action label: below sm the actions take their own line, end-aligned. From sm up it is unchanged. This was the 2.20.0 known issue.
+- The More menu, message actions and reply feedback examples no longer ignore every reply when React runs in development mode.
+
+### Notes
+
+- Without the new props, `LinkCard`, `Tab`, `TabsContainer` and `Modal` (from sm up) render as before.
+- No new dependency.
+
+---
+
 ## [2.20.0] - 2026-11-29
 
 Design cases, batch 6: dashboards and billing. Web only.
