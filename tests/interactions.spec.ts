@@ -1910,6 +1910,9 @@ test.describe('Shell cases', () => {
       const link = page.getByRole('link', { name });
       await expect(link).toHaveAttribute('href', `https://acme.example/sign-up?plan=${plan}`);
       await expect(link).not.toHaveAttribute('target', '_blank');
+      // Pro is the one primary Button; the other two are secondary
+      if (plan === 'pro') await expect(link).toHaveClass(/bg-accent-main/);
+      else await expect(link).not.toHaveClass(/bg-accent-main/);
     }
     await expect(page.getByText('Prices in USD. Pro and Business bill each member monthly.')).toBeVisible();
   });
@@ -1939,7 +1942,7 @@ test.describe('Shell cases', () => {
   test('tabbed panels: arrow keys move between the tabs and show each panel', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--tabbed-panels-tabs&viewMode=story');
     const tabs = page.getByRole('tab');
-    await expect(tabs).toHaveCount(5);
+    await expect(tabs).toHaveCount(4);
     await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('heading', { level: 3, name: 'One place for each subject' })).toBeVisible();
     await tabs.nth(0).focus();
@@ -1947,17 +1950,35 @@ test.describe('Shell cases', () => {
     await expect(tabs.nth(1)).toBeFocused();
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('heading', { level: 3, name: 'One thread for each task' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 3, name: 'One place for each subject' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 3, name: 'One place for each subject' })).toBeHidden();
     await page.keyboard.press('End');
-    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('ArrowLeft');
-    await expect(tabs.nth(3)).toBeFocused();
-    await expect(page.getByRole('heading', { level: 3, name: 'A file next to its talk' })).toBeVisible();
+    await expect(tabs.nth(2)).toBeFocused();
+    await expect(page.getByRole('heading', { level: 3, name: 'Notes the whole team can search' })).toBeVisible();
+  });
+
+  test('tabbed panels: Tab from the selected tab lands on its panel, every panel is in the page and every aria-controls resolves', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tabbed-panels-tabs&viewMode=story');
+    const panels = page.getByRole('tabpanel', { includeHidden: true });
+    await expect(panels).toHaveCount(4);
+    await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    for (const tab of await page.getByRole('tab').all()) {
+      const id = await tab.getAttribute('aria-controls');
+      expect(id).toBeTruthy();
+      const panel = page.locator(`[id="${id}"]`);
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+    }
+    await expect(page.getByRole('tablist')).toHaveAttribute('aria-labelledby', 'how-it-works');
+    await page.getByRole('tab').first().focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#tabbed-panels-panel-channels')).toBeFocused();
   });
 
   test('five tabs at 375px scroll inside their row, not the page', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/iframe.html?id=cases--tabbed-panels-tabs&viewMode=story');
+    await page.goto('/iframe.html?id=components-tabpanel--five-tabs&viewMode=story');
     const row = page.getByRole('tablist');
     const { scroll, client } = await row.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeGreaterThan(client);

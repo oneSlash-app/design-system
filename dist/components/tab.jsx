@@ -4,7 +4,7 @@ import IconSlot from './iconSlot';
 import { TabsContainerContext, TabsFillContext } from './tabsContainer';
 import { segmentIdleClasses, segmentItemClasses, segmentSelectedClasses, segmentSizes } from './slidingIndicator';
 export default function Tab(_a) {
-    var label = _a.label, secondLabel = _a.secondLabel, href = _a.href, isSelected = _a.isSelected, onClickTab = _a.onClickTab, onClickActionIcon = _a.onClickActionIcon, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, router = _a.router, _b = _a.size, size = _b === void 0 ? 'medium' : _b;
+    var label = _a.label, secondLabel = _a.secondLabel, href = _a.href, isSelected = _a.isSelected, onClickTab = _a.onClickTab, onClickActionIcon = _a.onClickActionIcon, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, router = _a.router, _b = _a.size, size = _b === void 0 ? 'medium' : _b, id = _a.id, controls = _a.controls;
     var inContainer = useContext(TabsContainerContext);
     var fill = useContext(TabsFillContext);
     var handleClick = function () {
@@ -18,7 +18,7 @@ export default function Tab(_a) {
     var selectedClasses = inContainer
         ? segmentSelectedClasses
         : "bg-primary-dark ".concat(segmentSelectedClasses);
-    return (<div data-tab-selected={isSelected} role="tab" aria-selected={isSelected} 
+    return (<div data-tab-selected={isSelected} role="tab" id={id} aria-controls={controls} aria-selected={isSelected} 
     // Inside a container only the selected tab is in the Tab order; arrow keys move between tabs
     tabIndex={inContainer && !isSelected ? -1 : 0} onKeyDown={function (e) {
             if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {

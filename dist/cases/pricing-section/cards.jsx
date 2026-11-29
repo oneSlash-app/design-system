@@ -17,7 +17,7 @@ var plans = [
 export default function PricingSectionCards() {
     return (<PageShell>
       <PageSection gap="xxlarge">
-        <SectionIntro id="pricing" name="Pricing" statement="Start free. Pay when the team grows."/>
+        <SectionIntro id="pricing" name="Pricing" statement="Pick the plan that fits your team."/>
         <Stack gap="medium">
           {/* Three across from md, stacked on a phone. A visitor has no current plan, so each plan asks to sign up. */}
           <Grid columns={3}>

@@ -41,6 +41,7 @@ export * from './components/tableContainer';
 export * from './components/tableHeader';
 export * from './components/tableHeaderCell';
 export * from './components/tableRow';
+export * from './components/tabPanel';
 export * from './components/tabsContainer';
 export * from './components/tag';
 export * from './components/textarea';

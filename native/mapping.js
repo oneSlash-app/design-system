@@ -144,6 +144,8 @@ const components = [
     note: 'Not colored by good or bad. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`.' },
   { ods: 'tab', swiftui: '`TabView` or segmented `Picker`', compose: '`PrimaryTabRow`',
     note: 'One `Tab` inside `TabView` or one segment / one `Tab`. `TabRow` is deprecated in Material 3.' },
+  { ods: 'tabPanel', swiftui: 'The content view of a `TabView` page, or the view under a segmented `Picker`', compose: 'The content under a `PrimaryTabRow`, shown for the selected index',
+    note: 'The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role="tabpanel"`.' },
   { ods: 'tableCell', swiftui: 'A `TableColumn` content view', compose: '`Text` in a `Row` with `Modifier.weight`',
     note: 'Material 3 has no table.' },
   { ods: 'tableContainer', swiftui: '`Table`', compose: '`LazyColumn` of `Row`s',

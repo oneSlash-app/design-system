@@ -9,7 +9,7 @@ import { PageSection, Stack } from '../../components/layout';
 const questions = [
   { id: 'free', question: 'Is there a free plan?', answer: 'Yes. Free holds up to 3 members and needs no card.' },
   { id: 'members', question: 'Who can join a workspace?', answer: 'Anyone you invite by email.' },
-  { id: 'refunds', question: 'Can I get a refund?', answer: 'Yes, within 30 days of a payment. Write to hello@acme.example.' },
+  { id: 'refunds', question: 'Can I get a refund?', answer: 'Yes, within 30 days of a payment. Write to help@acme.example.' },
   { id: 'cancel', question: 'What happens when I cancel?', answer: 'The workspace moves to Free at the end of the period you paid for. Nothing is deleted.' },
 ];
 

@@ -19,7 +19,6 @@ A visitor to the public site compares the plans and signs up for one.
 - Do not open the sign-up page in a new tab.
 - Do not give two plans a primary Button.
 - Do not change a price or a limit here without changing it in the case 'Plan picker' too. A visitor sees one set of plans.
-- Do not add a monthly and yearly switch when no plan bills yearly.
 - Do not make a card clickable as a whole. Its Button is the one control.
 
 ## Example: Plan cards side by side
@@ -49,7 +48,7 @@ export default function PricingSectionCards() {
   return (
     <PageShell>
       <PageSection gap="xxlarge">
-        <SectionIntro id="pricing" name="Pricing" statement="Start free. Pay when the team grows." />
+        <SectionIntro id="pricing" name="Pricing" statement="Pick the plan that fits your team." />
         <Stack gap="medium">
           {/* Three across from md, stacked on a phone. A visitor has no current plan, so each plan asks to sign up. */}
           <Grid columns={3}>

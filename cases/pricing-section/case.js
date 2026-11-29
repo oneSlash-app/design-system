@@ -28,7 +28,6 @@ module.exports = {
     "Do not open the sign-up page in a new tab.",
     'Do not give two plans a primary Button.',
     'Do not change a price or a limit here without changing it in the case \'Plan picker\' too. A visitor sees one set of plans.',
-    "Do not add a monthly and yearly switch when no plan bills yearly.",
     'Do not make a card clickable as a whole. Its Button is the one control.',
   ],
   native: 'On Apple an app has no pricing section. The plans are in the app as a `List` with the system purchase sheet, as the case \'Plan picker\' says.',

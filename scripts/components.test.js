@@ -3074,3 +3074,34 @@ test('PageHeader renders its default markup exactly', () => {
     '<div class="flex flex-col gap-huge"><div class="flex flex-col gap-large"><h1 class="text-h3 md:text-h2 break-words text-fg-primary">T</h1></div></div>',
   );
 });
+
+// Captured from 2.20.0 before `id`, `controls`, and the tablist's aria-label(ledby) were added
+test('Tab and TabsContainer render their default markup exactly', () => {
+  const Tab = load('tab');
+  const TabsContainer = load('tabsContainer');
+  const one = h(Tab, { label: 'A', isSelected: true, onClickTab() {} });
+  assert.equal(html(one), "<div data-tab-selected=\"true\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        bg-primary-dark text-primary-contrast\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">A</span></div></div>");
+  const two = h(TabsContainer, null, h(Tab, { label: 'A', isSelected: true, onClickTab() {} }), h(Tab, { label: 'B', isSelected: false, onClickTab() {} }));
+  assert.equal(html(two), "<div role=\"tablist\" class=\"\n          relative flex gap-0.5 p-1 rounded-container overflow-x-auto\n          bg-background-accent100\n        \" style=\"scrollbar-width:none;-ms-overflow-style:none\"><div data-tab-selected=\"true\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-primary-contrast\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">A</span></div></div><div data-tab-selected=\"false\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-fg-primary hover:bg-background-accent200\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">B</span></div></div></div>");
+});
+
+test('Tab forwards id and controls, and the tablist its name, only when set', () => {
+  const Tab = load('tab');
+  const TabsContainer = load('tabsContainer');
+  const tab = html(h(Tab, { label: 'A', isSelected: true, onClickTab() {}, id: 'x-tab', controls: 'x-panel' }));
+  assert.match(tab, /role="tab" id="x-tab" aria-controls="x-panel"/);
+  assert.doesNotMatch(html(h(Tab, { label: 'A', isSelected: true, onClickTab() {} })), /aria-controls| id=/);
+  const list = html(h(TabsContainer, { 'aria-labelledby': 'h' }, h(Tab, { label: 'A', isSelected: true, onClickTab() {} })));
+  assert.match(list, /^<div role="tablist" aria-labelledby="h"/);
+  assert.match(html(h(TabsContainer, { 'aria-label': 'Views' })), /aria-label="Views"/);
+});
+
+test('TabPanel is a tabpanel named by its tab, hidden unless selected, and in the markup either way', () => {
+  const TabPanel = load('tabPanel');
+  const on = html(h(TabPanel, { id: 'p', labelledBy: 't', selected: true }, 'Body'));
+  assert.match(on, /^<div role="tabpanel" id="p" aria-labelledby="t" tabindex="0"/);
+  assert.doesNotMatch(on, /hidden/);
+  const off = html(h(TabPanel, { id: 'p', labelledBy: 't', selected: false }, 'Body'));
+  assert.match(off, / hidden=""/);
+  assert.match(off, />Body</);
+});
