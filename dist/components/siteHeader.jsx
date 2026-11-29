@@ -17,7 +17,9 @@ export function SiteBrandLink(_a) {
 }
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
- * links and actions move into a start Drawer a Menu IconButton opens; the brand and one `phoneAction` stay.
+ * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
+ * While mounted it sets `--os-header-offset` (its height) on `<html>`; give headings
+ * `scroll-margin-top: var(--os-header-offset, 0px)` so a `#hash` link lands below the bar.
  */
 export default function SiteHeader(_a) {
     var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d;
@@ -26,6 +28,21 @@ export default function SiteHeader(_a) {
     var barRef = useRef(null);
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
+    // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin)
+    useEffect(function () {
+        var bar = barRef.current;
+        if (!bar)
+            return;
+        var root = document.documentElement;
+        var publish = function () { return root.style.setProperty('--os-header-offset', "".concat(bar.getBoundingClientRect().height, "px")); };
+        publish();
+        var observer = new ResizeObserver(publish);
+        observer.observe(bar);
+        return function () {
+            observer.disconnect();
+            root.style.removeProperty('--os-header-offset');
+        };
+    }, []);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
         if (!menuOpen)
@@ -80,9 +97,10 @@ export default function SiteHeader(_a) {
           <SiteBrandLink brand={brand}/>
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}
           {!menuOpen && linkList(false)}
-          <div className="min-w-0 flex-1 md:hidden"/>
-          {phoneAction && <div className="flex shrink-0 items-center gap-2 md:hidden">{phoneAction}</div>}
-          {actions && !menuOpen && <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">{actions}</div>}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {actions && !menuOpen && <div className="hidden items-center gap-2 md:flex">{actions}</div>}
+            {phoneAction}
+          </div>
         </div>
       </header>
       <Drawer id={drawerId} isOpen={menuOpen} onClose={function () { return setMenuOpen(false); }} aria-label={menuLabel} side="start" size="small">

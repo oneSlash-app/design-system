@@ -19,12 +19,18 @@ interface OnThisPageProps {
   'aria-label'?: string;
   /** The id of the element that scrolls, when it is not the window */
   root?: string;
-  /** How far below the top of the scroll area a heading counts as reached, in px. Default 40. */
+  /**
+   * How far below the top of the scroll area a heading counts as reached, in px. Default 40, plus the height of a
+   * `SiteHeader` above the page (`--os-header-offset`) when the window scrolls. A click scrolls the heading to just
+   * under that header.
+   */
   offset?: number;
 }
 
 // A click or a #hash pins its item as current while the page scrolls there, so the items in between don't flash past
 const PIN_LIMIT = 1000;
+const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0;
+
 const INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
 /**
@@ -32,7 +38,7 @@ const INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
  * above `offset`; the last item at the end of the scroll; the one in the `#hash` on load. A click keeps its item
  * current until the scroll ends. Reduced motion jumps instead of scrolling.
  */
-export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this page', root, offset = 40 }: OnThisPageProps) {
+export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this page', root, offset }: OnThisPageProps) {
   const ids = items.map((item) => item.id);
   const key = ids.join('\n');
   const [current, setCurrent] = useState<string | null>(items[0]?.id ?? null);
@@ -46,7 +52,8 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
     clearTimeout(pinTimer.current);
     pin.current = { id, until };
     setCurrent(id);
-    if (until === 'scrollend') {
+    // Where scrollend exists it ends the pin; the timer is for a browser without it
+    if (until === 'scrollend' && !('onscrollend' in window)) {
       pinTimer.current = setTimeout(() => {
         pin.current = null;
         refresh.current();
@@ -75,7 +82,7 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
             clientHeight: window.innerHeight,
             scrollHeight: document.documentElement.scrollHeight,
           };
-      const i = pickCurrent(tops, offset, isAtBottom(metrics));
+      const i = pickCurrent(tops, offset ?? 40 + (rootEl ? 0 : headerOffset()), isAtBottom(metrics));
       if (i >= 0) setCurrent(ids[i]);
     };
     const schedule = () => {
@@ -124,11 +131,25 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
     const heading = document.getElementById(id);
     if (!heading) return;
     e.preventDefault();
-    setPin(id, 'scrollend');
-    window.history.pushState(window.history.state, '', `#${encodeURIComponent(id)}`);
+    const rootEl = root ? document.getElementById(root) : null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // 'instant' ignores a page's own `scroll-behavior: smooth`
-    heading.scrollIntoView({ behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth', block: 'start' });
+    // The heading ends just under a header above the page; 'instant' ignores a page's own `scroll-behavior: smooth`
+    const behavior = reduced ? ('instant' as ScrollBehavior) : 'smooth';
+    const gap = rootEl ? 0 : headerOffset();
+    const delta = heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - gap;
+    window.history.pushState(window.history.state, '', `#${encodeURIComponent(id)}`);
+    const top = rootEl ? rootEl.scrollTop : window.scrollY;
+    const room = rootEl
+      ? rootEl.scrollHeight - rootEl.clientHeight - top
+      : document.documentElement.scrollHeight - window.innerHeight - top;
+    if (Math.abs(delta > 0 ? Math.min(delta, room) : Math.max(delta, -top)) < 1) {
+      // Nowhere to scroll (already there, or at an end): no scrollend to wait for
+      setCurrent(id);
+      return;
+    }
+    setPin(id, 'scrollend');
+    if (rootEl) rootEl.scrollBy({ top: delta, behavior });
+    else window.scrollBy({ top: delta, behavior });
   };
 
   if (items.length < 2) return null;

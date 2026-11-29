@@ -31,17 +31,20 @@ interface SiteHeaderProps {
   /** The main places, in order. From md a row in the bar; below md in the menu. */
   links: SiteHeaderLink[];
   /**
-   * One or two Buttons at the end of the bar from md; below md they sit under the links in the menu.
-   * A Button here that opens its own Modal or menu should be moved out: choosing in the menu closes it.
+   * The secondary Buttons, e.g. 'Log In': at the end of the bar from md; below md under the links in the menu,
+   * and only there. A Button here that opens its own Modal or menu should be moved out: choosing in the menu closes it.
    */
   actions?: React.ReactNode;
-  /** The one action that stays in the bar below md, beside the brand and the Menu IconButton */
+  /**
+   * The main action, e.g. 'Sign Up': last in the bar at every width, so below md it stays beside the brand and the
+   * Menu IconButton. It is not in the menu, so do not repeat it in `actions`.
+   */
   phoneAction?: React.ReactNode;
   /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
   menuLabel?: string;
   /** The skip link's text. Default 'Skip to content'. */
   skipLabel?: string;
-  /** The id of the page's `<main>` that the skip link goes to. Default 'main'; give `PageShell` the same `id`. */
+  /** The id the skip link goes to. Default 'main'. Give `PageShell` (or your `<main>`) `id={mainId}` and `tabIndex={-1}`, so focus can move into it. */
   mainId?: string;
 }
 
@@ -62,7 +65,9 @@ export function SiteBrandLink({ brand }: { brand: SiteBrand }) {
 
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
- * links and actions move into a start Drawer a Menu IconButton opens; the brand and one `phoneAction` stay.
+ * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
+ * While mounted it sets `--os-header-offset` (its height) on `<html>`; give headings
+ * `scroll-margin-top: var(--os-header-offset, 0px)` so a `#hash` link lands below the bar.
  */
 export default function SiteHeader({
   brand,
@@ -78,6 +83,21 @@ export default function SiteHeader({
   const barRef = useRef<HTMLElement>(null);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
   const refocusAfterWiden = useRef(false);
+
+  // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin)
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty('--os-header-offset', `${bar.getBoundingClientRect().height}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--os-header-offset');
+    };
+  }, []);
 
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
   useEffect(() => {
@@ -153,9 +173,10 @@ export default function SiteHeader({
           <SiteBrandLink brand={brand} />
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}
           {!menuOpen && linkList(false)}
-          <div className="min-w-0 flex-1 md:hidden" />
-          {phoneAction && <div className="flex shrink-0 items-center gap-2 md:hidden">{phoneAction}</div>}
-          {actions && !menuOpen && <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">{actions}</div>}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {actions && !menuOpen && <div className="hidden items-center gap-2 md:flex">{actions}</div>}
+            {phoneAction}
+          </div>
         </div>
       </header>
       <Drawer id={drawerId} isOpen={menuOpen} onClose={() => setMenuOpen(false)} aria-label={menuLabel} side="start" size="small">

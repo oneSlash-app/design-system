@@ -2158,7 +2158,8 @@ test('SiteHeader: a sticky header with a skip link first, the brand home, a Main
   assert.match(menu, /aria-expanded="false"/);
   assert.match(menu, /aria-controls="[^"]+"/);
   assert.match(out, /class="[^"]*hidden[^"]*md:flex"><button>Log In<\/button>/);
-  assert.match(out, /class="[^"]*md:hidden"><button>Sign Up<\/button>/);
+  // The main action is last in the bar at every width: after the actions, not hidden from md
+  assert.match(out, /<div class="ml-auto flex[^"]*"><div class="hidden [^"]*md:flex"><button>Log In<\/button><\/div><button>Sign Up<\/button><\/div><\/div><\/header>$/);
   assert.equal((out.match(/<nav /g) || []).length, 1);
   assert.doesNotMatch(out, /role="dialog"/);
 });

@@ -22,17 +22,20 @@ interface SiteHeaderProps {
     /** The main places, in order. From md a row in the bar; below md in the menu. */
     links: SiteHeaderLink[];
     /**
-     * One or two Buttons at the end of the bar from md; below md they sit under the links in the menu.
-     * A Button here that opens its own Modal or menu should be moved out: choosing in the menu closes it.
+     * The secondary Buttons, e.g. 'Log In': at the end of the bar from md; below md under the links in the menu,
+     * and only there. A Button here that opens its own Modal or menu should be moved out: choosing in the menu closes it.
      */
     actions?: React.ReactNode;
-    /** The one action that stays in the bar below md, beside the brand and the Menu IconButton */
+    /**
+     * The main action, e.g. 'Sign Up': last in the bar at every width, so below md it stays beside the brand and the
+     * Menu IconButton. It is not in the menu, so do not repeat it in `actions`.
+     */
     phoneAction?: React.ReactNode;
     /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
     menuLabel?: string;
     /** The skip link's text. Default 'Skip to content'. */
     skipLabel?: string;
-    /** The id of the page's `<main>` that the skip link goes to. Default 'main'; give `PageShell` the same `id`. */
+    /** The id the skip link goes to. Default 'main'. Give `PageShell` (or your `<main>`) `id={mainId}` and `tabIndex={-1}`, so focus can move into it. */
     mainId?: string;
 }
 /** The brand as a link home: the logo named by the site, or the name as text */
@@ -41,7 +44,9 @@ export declare function SiteBrandLink({ brand }: {
 }): React.JSX.Element;
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
- * links and actions move into a start Drawer a Menu IconButton opens; the brand and one `phoneAction` stay.
+ * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
+ * While mounted it sets `--os-header-offset` (its height) on `<html>`; give headings
+ * `scroll-margin-top: var(--os-header-offset, 0px)` so a `#hash` link lands below the bar.
  */
 export default function SiteHeader({ brand, links, actions, phoneAction, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
 export { SiteHeader };

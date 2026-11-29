@@ -7,7 +7,7 @@ interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
   /** Let the column run the full width of the window, for a page that is a feed of images. Keeps the side space. */
   fluid?: boolean;
   /**
-   * A column beside the page, for an `OnThisPage`: 220px and sticky from the xl breakpoint, hidden below it.
+   * A column beside the page, for an `OnThisPage`: 220px and sticky from the xl breakpoint, hidden below it. It sticks below a `SiteHeader` (`--os-header-offset`).
    * Not for content a phone needs.
    */
   aside?: React.ReactNode;
@@ -28,7 +28,7 @@ export default function PageShell({ children, wide = false, fluid = false, aside
           >
             {children}
           </div>
-          <div className="sticky top-xlarge mr-xxlarge mt-giant hidden max-h-[calc(100dvh-2rem)] w-[220px] shrink-0 overflow-y-auto xl:block">
+          <div className="sticky top-[calc(var(--os-header-offset,0px)+1.5rem)] mr-xxlarge mt-giant hidden max-h-[calc(100dvh-var(--os-header-offset,0px)-3rem)] w-[220px] shrink-0 overflow-y-auto xl:block">
             {aside}
           </div>
         </div>

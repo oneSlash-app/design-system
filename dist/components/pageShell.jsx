@@ -21,7 +21,7 @@ export default function PageShell(_a) {
           <div className={"flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ".concat(fluid ? '' : "max-w-page ".concat(wide ? '2xl:max-w-page-wide' : ''))}>
             {children}
           </div>
-          <div className="sticky top-xlarge mr-xxlarge mt-giant hidden max-h-[calc(100dvh-2rem)] w-[220px] shrink-0 overflow-y-auto xl:block">
+          <div className="sticky top-[calc(var(--os-header-offset,0px)+1.5rem)] mr-xxlarge mt-giant hidden max-h-[calc(100dvh-var(--os-header-offset,0px)-3rem)] w-[220px] shrink-0 overflow-y-auto xl:block">
             {aside}
           </div>
         </div>

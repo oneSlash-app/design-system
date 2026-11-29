@@ -5,3 +5,4 @@ export default meta;
 type Story = StoryObj<typeof OnThisPage>;
 export declare const LongPage: Story;
 export declare const Probe: Story;
+export declare const HeaderProbe: Story;

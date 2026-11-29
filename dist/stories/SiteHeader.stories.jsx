@@ -23,11 +23,16 @@ var links = [
     { label: "Changelog", href: "#changelog" },
     { label: "Company", href: "#company" },
 ];
-var actions = (<>
-    <Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in"/>
-    <Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>
-  </>);
-var phoneAction = <Button size="small" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>;
+// Log In is secondary: in the menu below md. Sign Up is the main action: in the bar at every width.
+var actions = <Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in"/>;
+var phoneAction = <Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>;
+var longLinks = [
+    { label: "Product Features", href: "#features", current: true },
+    { label: "Pricing and Plans", href: "#pricing" },
+    { label: "Documentation", href: "#documentation" },
+    { label: "Release Changelog", href: "#changelog" },
+    { label: "About the Company", href: "#company" },
+];
 var Page = function () { return (<div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "12px" }}>
     <Paragraph tone="secondary">Ship the launch plan this week. Ben Carter has the new screens.</Paragraph>
   </div>); };
@@ -58,17 +63,19 @@ export var Phone = {
       </OpenMenu>
     </Bleed>); },
 };
+// Shot at 768px only (the "tablet" tag): the full bar from md, with long labels
+export var LongLabels = {
+    tags: ["tablet"],
+    render: function () { return (<Bleed>
+      <SiteHeader brand={brand} links={longLinks} actions={actions} phoneAction={phoneAction}/>
+      <Page />
+    </Bleed>); },
+};
 // For tests/interactions.spec.ts only: five links with long labels and two actions, checked at 375px and 768px
 export var Probe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return (<Bleed>
-      <SiteHeader brand={brand} links={[
-            { label: "Product Features", href: "#features", current: true },
-            { label: "Pricing and Plans", href: "#pricing" },
-            { label: "Documentation", href: "#documentation" },
-            { label: "Release Changelog", href: "#changelog" },
-            { label: "About the Company", href: "#company" },
-        ]} actions={actions} phoneAction={phoneAction}/>
+      <SiteHeader brand={brand} links={longLinks} actions={actions} phoneAction={phoneAction}/>
       <main id="main" tabIndex={-1}>
         <Page />
       </main>

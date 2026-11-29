@@ -1358,7 +1358,7 @@ test.describe('SiteHeader', () => {
     await expect(nav.getByRole('link')).toHaveCount(5);
     for (const link of await nav.getByRole('link').all()) await expect(link).toBeVisible();
     await expect(bar.getByRole('link', { name: 'Log In' })).toBeVisible();
-    await expect(bar.getByRole('link', { name: 'Sign Up' }).first()).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Sign Up' })).toBeVisible();
     await expect(bar.locator('button[aria-label="Menu"]')).toBeHidden();
     expect(await noSideways(page)).toEqual({ page: true, header: true });
     // The links stay inside the bar's width
@@ -1380,6 +1380,9 @@ test.describe('SiteHeader', () => {
     await expect(drawer.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(5);
     await expect(drawer.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toHaveAttribute('aria-current', 'page');
     await expect(drawer.getByRole('link', { name: 'Log In' })).toBeVisible();
+    // The main action stays in the bar and is not repeated in the menu
+    await expect(drawer.getByRole('link', { name: 'Sign Up' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Sign Up' })).toHaveCount(1);
     // The links are mounted once
     await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
     await page.keyboard.press('Escape');
@@ -1397,6 +1400,17 @@ test.describe('SiteHeader', () => {
     await drawer.getByRole('link', { name: 'Documentation' }).click();
     await expect(drawer).toBeHidden();
     await expect(menu).toBeFocused();
+  });
+
+  test('the skip link shows on focus and moves focus to main', async ({ page }) => {
+    await goto(page, 1024);
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    const box = (await skip.boundingBox())!;
+    expect(box.width).toBeGreaterThan(20);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main')).toBeFocused();
   });
 
   test('widening past md with the menu open closes it, unlocks the page and focuses the current link', async ({ page }) => {
@@ -1489,5 +1503,35 @@ test.describe('OnThisPage', () => {
     await nav(page).getByRole('link', { name: 'Set up' }).click();
     expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeLessThan(5);
     await expect(current(page)).toHaveText('Set up');
+  });
+});
+
+test.describe('SiteHeader with a page and OnThisPage', () => {
+  test('the header publishes its height; the aside and a clicked heading sit below it', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--header-probe&viewMode=story');
+    const toc = page.getByRole('navigation', { name: 'On this page' });
+    await toc.waitFor();
+    const header = await page.evaluate(() => ({
+      height: document.querySelector('header')!.getBoundingClientRect().height,
+      offset: parseFloat(document.documentElement.style.getPropertyValue('--os-header-offset')),
+    }));
+    expect(header.offset).toBeCloseTo(header.height, 0);
+    // Scrolled down, the sticky list is below the header, not under it
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(() => toc.evaluate((n) => n.getBoundingClientRect().top)).toBeGreaterThanOrEqual(header.height);
+    await toc.getByRole('link', { name: 'Set up' }).click();
+    await expect(toc.locator('[aria-current="location"]')).toHaveText('Set up');
+    await page.waitForTimeout(1300);
+    const top = await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(header.height - 1);
+    expect(top).toBeLessThan(header.height + 40);
+    await expect(toc.locator('[aria-current="location"]')).toHaveText('Set up');
+  });
+
+  test('the property is removed with the header', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-siteheader--links&viewMode=story');
+    await page.getByRole('banner').waitFor();
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toMatch(/px$/);
   });
 });

@@ -1,5 +1,6 @@
 import React from "react";
 import OnThisPage from "../components/onThisPage";
+import SiteHeader from "../components/siteHeader";
 import PageShell from "../components/pageShell";
 import Heading from "../components/heading";
 import Paragraph from "../components/paragraph";
@@ -48,6 +49,17 @@ export var Probe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return (<Bleed>
       <PageShell id="main" aside={<OnThisPage items={items}/>}>
+        <Sections />
+      </PageShell>
+    </Bleed>); },
+};
+// For tests/interactions.spec.ts only: a SiteHeader above PageShell's aside and OnThisPage
+export var HeaderProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Docs", href: "#docs", current: true }, { label: "Pricing", href: "#pricing" }]}/>
+      <PageShell id="main" tabIndex={-1} aside={<OnThisPage items={items}/>}>
+        <style>{"h2, h3 { scroll-margin-top: var(--os-header-offset, 0px); }"}</style>
         <Sections />
       </PageShell>
     </Bleed>); },

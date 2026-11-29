@@ -29,13 +29,17 @@ const links = [
   { label: "Company", href: "#company" },
 ];
 
-const actions = (
-  <>
-    <Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in" />
-    <Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
-  </>
-);
-const phoneAction = <Button size="small" type="primary" state="enabled" label="Sign Up" href="#sign-up" />;
+// Log In is secondary: in the menu below md. Sign Up is the main action: in the bar at every width.
+const actions = <Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in" />;
+const phoneAction = <Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />;
+
+const longLinks = [
+  { label: "Product Features", href: "#features", current: true },
+  { label: "Pricing and Plans", href: "#pricing" },
+  { label: "Documentation", href: "#documentation" },
+  { label: "Release Changelog", href: "#changelog" },
+  { label: "About the Company", href: "#company" },
+];
 
 const Page = () => (
   <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -77,6 +81,17 @@ export const Phone: Story = {
   ),
 };
 
+// Shot at 768px only (the "tablet" tag): the full bar from md, with long labels
+export const LongLabels: Story = {
+  tags: ["tablet"],
+  render: () => (
+    <Bleed>
+      <SiteHeader brand={brand} links={longLinks} actions={actions} phoneAction={phoneAction} />
+      <Page />
+    </Bleed>
+  ),
+};
+
 // For tests/interactions.spec.ts only: five links with long labels and two actions, checked at 375px and 768px
 export const Probe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
@@ -84,13 +99,7 @@ export const Probe: Story = {
     <Bleed>
       <SiteHeader
         brand={brand}
-        links={[
-          { label: "Product Features", href: "#features", current: true },
-          { label: "Pricing and Plans", href: "#pricing" },
-          { label: "Documentation", href: "#documentation" },
-          { label: "Release Changelog", href: "#changelog" },
-          { label: "About the Company", href: "#company" },
-        ]}
+        links={longLinks}
         actions={actions}
         phoneAction={phoneAction}
       />

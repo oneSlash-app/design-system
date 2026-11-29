@@ -21,15 +21,16 @@ const index = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as { entries: Recor
 const stories = Object.values(index.entries).filter((e) => e.type === 'story' && !e.tags?.includes('test-only'));
 
 // Stories tagged phone are shot at a phone's width instead; stories tagged shell at both widths
+// and stories tagged tablet at 768px
 const shots = stories.flatMap(({ id, tags }) => [
-  { id, phone: !!tags?.includes('phone'), suffix: '' },
-  ...(tags?.includes('shell') ? [{ id, phone: true, suffix: '-375' }] : []),
+  { id, size: tags?.includes('phone') ? { width: 375, height: 812 } : tags?.includes('tablet') ? { width: 768, height: 768 } : null, suffix: '' },
+  ...(tags?.includes('shell') ? [{ id, size: { width: 375, height: 812 }, suffix: '-375' }] : []),
 ]);
 
-for (const { id, phone, suffix } of shots) {
+for (const { id, size, suffix } of shots) {
   for (const mode of ['light', 'dark']) {
-    test(`${id} ${mode}${suffix ? ' 375' : ''}`, async ({ page }) => {
-      if (phone) await page.setViewportSize({ width: 375, height: 812 });
+    test(`${id} ${mode}${suffix ? ` ${suffix.slice(1)}` : ''}`, async ({ page }) => {
+      if (size) await page.setViewportSize(size);
       // Stories build dates from new Date(); pin the clock so absolute times are stable.
       await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
       await page.route(/^https?:\/\/(?!localhost)/, (route) =>

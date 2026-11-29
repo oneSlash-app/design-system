@@ -5,6 +5,7 @@ import { focusRing } from './sharedStyles';
 import { hashId, isAtBottom, pickCurrent } from '../internal/scrollSpy';
 // A click or a #hash pins its item as current while the page scrolls there, so the items in between don't flash past
 var PIN_LIMIT = 1000;
+var headerOffset = function () { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0; };
 var INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 /**
  * Links to a long page's headings, with the one the reader is at marked. The current heading is the last one
@@ -13,11 +14,11 @@ var INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
  */
 export default function OnThisPage(_a) {
     var _b, _c;
-    var items = _a.items, _d = _a["aria-label"], ariaLabel = _d === void 0 ? 'On this page' : _d, root = _a.root, _e = _a.offset, offset = _e === void 0 ? 40 : _e;
+    var items = _a.items, _d = _a["aria-label"], ariaLabel = _d === void 0 ? 'On this page' : _d, root = _a.root, offset = _a.offset;
     var ids = items.map(function (item) { return item.id; });
     var key = ids.join('\n');
-    var _f = useState((_c = (_b = items[0]) === null || _b === void 0 ? void 0 : _b.id) !== null && _c !== void 0 ? _c : null), current = _f[0], setCurrent = _f[1];
-    var _g = useSlidingIndicator("".concat(key, "|").concat(current)), containerRef = _g.containerRef, indicator = _g.indicator;
+    var _e = useState((_c = (_b = items[0]) === null || _b === void 0 ? void 0 : _b.id) !== null && _c !== void 0 ? _c : null), current = _e[0], setCurrent = _e[1];
+    var _f = useSlidingIndicator("".concat(key, "|").concat(current)), containerRef = _f.containerRef, indicator = _f.indicator;
     var pin = useRef(null);
     var pinTimer = useRef(undefined);
     // The effect below puts its recompute here, for the click handler
@@ -26,7 +27,8 @@ export default function OnThisPage(_a) {
         clearTimeout(pinTimer.current);
         pin.current = { id: id, until: until };
         setCurrent(id);
-        if (until === 'scrollend') {
+        // Where scrollend exists it ends the pin; the timer is for a browser without it
+        if (until === 'scrollend' && !('onscrollend' in window)) {
             pinTimer.current = setTimeout(function () {
                 pin.current = null;
                 refresh.current();
@@ -55,7 +57,7 @@ export default function OnThisPage(_a) {
                     clientHeight: window.innerHeight,
                     scrollHeight: document.documentElement.scrollHeight,
                 };
-            var i = pickCurrent(tops, offset, isAtBottom(metrics));
+            var i = pickCurrent(tops, offset !== null && offset !== void 0 ? offset : 40 + (rootEl ? 0 : headerOffset()), isAtBottom(metrics));
             if (i >= 0)
                 setCurrent(ids[i]);
         };
@@ -108,11 +110,27 @@ export default function OnThisPage(_a) {
         if (!heading)
             return;
         e.preventDefault();
-        setPin(id, 'scrollend');
-        window.history.pushState(window.history.state, '', "#".concat(encodeURIComponent(id)));
+        var rootEl = root ? document.getElementById(root) : null;
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // 'instant' ignores a page's own `scroll-behavior: smooth`
-        heading.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+        // The heading ends just under a header above the page; 'instant' ignores a page's own `scroll-behavior: smooth`
+        var behavior = reduced ? 'instant' : 'smooth';
+        var gap = rootEl ? 0 : headerOffset();
+        var delta = heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - gap;
+        window.history.pushState(window.history.state, '', "#".concat(encodeURIComponent(id)));
+        var top = rootEl ? rootEl.scrollTop : window.scrollY;
+        var room = rootEl
+            ? rootEl.scrollHeight - rootEl.clientHeight - top
+            : document.documentElement.scrollHeight - window.innerHeight - top;
+        if (Math.abs(delta > 0 ? Math.min(delta, room) : Math.max(delta, -top)) < 1) {
+            // Nowhere to scroll (already there, or at an end): no scrollend to wait for
+            setCurrent(id);
+            return;
+        }
+        setPin(id, 'scrollend');
+        if (rootEl)
+            rootEl.scrollBy({ top: delta, behavior: behavior });
+        else
+            window.scrollBy({ top: delta, behavior: behavior });
     };
     if (items.length < 2)
         return null;
