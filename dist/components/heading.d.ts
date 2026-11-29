@@ -12,5 +12,5 @@ interface HeadingProps {
     /** -1 lets a page move focus to the heading (a pane's title on open) without putting it in the tab order. */
     tabIndex?: number;
 }
-export default function Heading({ children, level, size, color, id, className, tabIndex }: HeadingProps): React.JSX.Element;
-export {};
+declare const Heading: React.ForwardRefExoticComponent<HeadingProps & React.RefAttributes<HTMLHeadingElement>>;
+export default Heading;

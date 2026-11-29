@@ -3705,3 +3705,37 @@ test('DropZone drag border uses the primary text color, which the gate already c
   assert.match(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-fg-primary/);
   assert.doesNotMatch(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-accent-main/);
 });
+
+// TitleBar and Heading output captured on 2.23.0, before TitleBar took meta and Heading took a ref.
+const titleBar223 = "<div class=\"flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap\"><div class=\"flex shrink-0 basis-full items-center md:basis-auto\"><b>Back</b></div><h1 tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"hidden md:flex shrink-0 items-center gap-2\"><button>New</button></div><div class=\"flex shrink-0 items-center gap-2 md:hidden\"><button>Some</button></div></div>";
+const heading223 = "<h2 tabindex=\"-1\" class=\"text-h6 text-fg-primary \">Step one</h2>";
+
+test('TitleBar renders as on 2.23.0', async () => {
+  const TitleBar = load('titleBar');
+  assert.equal(await htmlWhenReady(h(TitleBar, { title: 'Inbox', back: h('b', null, 'Back'), actions: h('button', null, 'New'), phoneActions: h('button', null, 'Some') })), titleBar223);
+});
+
+test('Heading renders as on 2.23.0', async () => {
+  const Heading = load('heading');
+  assert.equal(await htmlWhenReady(h(Heading, { level: 2, tabIndex: -1 }, 'Step one')), heading223);
+});
+
+test('TitleBar meta sits under the heading, outside it', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Launch checklist', meta: h('span', null, 'Due Nov 20') }));
+  const heading = out.match(/<h1[^>]*>.*?<\/h1>/)[0];
+  assert.doesNotMatch(heading, /Due Nov 20/);
+  assert.ok(out.indexOf('</h1>') < out.indexOf('Due Nov 20'));
+  assert.match(out, /<div class="flex flex-wrap items-center gap-small text-body2 text-fg-secondary"><span>Due Nov 20<\/span><\/div>/);
+});
+
+test('Heading forwards its ref to the heading element', () => {
+  const Heading = load('heading');
+  assert.equal(Heading.$$typeof, Symbol.for('react.forward_ref'));
+  // No DOM in this runner: call the render function and check the ref lands on the h2 element it returns.
+  const ref = React.createRef();
+  const element = Heading.render({ level: 2, children: 'Step' }, ref);
+  assert.equal(element.type, 'h2');
+  assert.equal(element.ref ?? element.props.ref, ref);
+  assert.equal(html(h(Heading, { level: 2, ref }, 'Step')), '<h2 class="text-h6 text-fg-primary ">Step</h2>');
+});

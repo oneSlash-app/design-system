@@ -184,7 +184,7 @@ const components = [
   { ods: 'timeStamp', swiftui: '`Text(_:style:)` (`.relative`) or `Text(_:format:)` (`.dateTime`)',
     compose: '`Text` with `DateUtils.getRelativeTimeSpanString` or `DateTimeFormatter.ofLocalizedDateTime`' },
   { ods: 'titleBar', swiftui: '`.navigationTitle` with `.toolbar` items', compose: '`TopAppBar` with `navigationIcon` and `actions`',
-    note: 'The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`.' },
+    note: 'The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`. The `meta` line is a `.navigationSubtitle` on Mac and a toolbar `principal` item on iPhone; on Android a second `Text` in the top bar\'s `title` slot.' },
   { ods: 'toaster', swiftui: '`ODSBanner` for an inline message; a system banner (a local notification) when the app is not in front',
     compose: '`Snackbar` in a `SnackbarHost`',
     note: 'SwiftUI has no toast, so ODS adds none: show the message in the screen.' },

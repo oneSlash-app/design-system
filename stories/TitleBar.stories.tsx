@@ -4,6 +4,8 @@ import TitleBar from "../components/titleBar";
 import Button from "../components/button";
 import IconButton from "../components/iconButton";
 import Tooltip from "../components/tooltip";
+import Tag from "../components/tag";
+import AvatarStack from "../components/avatarStack";
 
 const meta: Meta<typeof TitleBar> = {
   title: "Components/TitleBar",
@@ -59,6 +61,31 @@ export const ActionsBelow: Story = {
   render: () => (
     <div style={{ maxWidth: 880 }}>
       <TitleBar title="Dashboard" actionsBelow actions={<Button size="small" type="secondary" state="enabled" label="Last quarter" />} />
+    </div>
+  ),
+};
+
+// One line under the title for the status, the people and a fact. It wraps under the title at every width. Also shot at 375px (the "shell" tag).
+export const WithMeta: Story = {
+  tags: ["shell"],
+  render: () => (
+    <div style={{ maxWidth: 880 }}>
+      <TitleBar
+        title="Launch checklist"
+        level={2}
+        actions={more}
+        meta={
+          <>
+            <Tag variant="contained" size="small" label="In Progress" color="info" />
+            <AvatarStack
+              size={24}
+              max={4}
+              people={[{ name: "Dana Lee" }, { name: "Ben Carter" }, { name: "Omar Reyes" }, { name: "Mia Park" }, { name: "Leo Grant" }, { name: "Ana Silva" }]}
+            />
+            <span>Due Nov 20</span>
+          </>
+        }
+      />
     </div>
   ),
 };
