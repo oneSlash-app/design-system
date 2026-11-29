@@ -3431,3 +3431,95 @@ test('DateField shows MM/DD/YYYY under the field and names its button after the 
   assert.match(required, /<p id="expiry-error" class="mt-1 text-error-text text-body2">Enter an expiry date.<\/p>/);
   assert.doesNotMatch(required, /MM\/DD\/YYYY<\/p>/);
 });
+
+// EmojiPicker and its built-in set
+const emojiLib = () => require(path.join(dist, 'internal', 'emoji.js'));
+
+test('the built-in set has 96 emoji in six groups of 16, each with a name, all unique', () => {
+  const { emojiGroups } = emojiLib();
+  assert.deepEqual(emojiGroups.map((g) => g.label), ['Faces', 'Hands', 'Hearts and symbols', 'Work', 'Celebration', 'Nature and food']);
+  assert.deepEqual(emojiGroups.map((g) => g.emojis.length), [16, 16, 16, 16, 16, 16]);
+  const all = emojiGroups.flatMap((g) => g.emojis);
+  assert.equal(all.length, 96);
+  assert.equal(new Set(all.map((e) => e.char)).size, 96);
+  assert.equal(new Set(all.map((e) => e.name.toLowerCase())).size, 96);
+  assert.equal(new Set(emojiGroups.map((g) => g.id)).size, 6);
+  for (const e of all) {
+    // A name in sentence case: a capital first letter, no trailing period
+    assert.match(e.name, /^[A-Z][A-Za-z' -]*[a-z]$/, e.char);
+    assert.ok(Array.isArray(e.keywords), e.name);
+  }
+});
+
+test('every built-in emoji is a single code point or one followed by U+FE0F', () => {
+  const { emojiGroups, quickEmoji } = emojiLib();
+  for (const e of [...emojiGroups.flatMap((g) => g.emojis), ...quickEmoji]) {
+    const points = [...e.char];
+    assert.ok(points.length === 1 || (points.length === 2 && points[1] === '️'), `${e.name} has ${points.length} code points`);
+    assert.doesNotMatch(e.char, /‍/, `${e.name} has a joiner`);
+    assert.doesNotMatch(e.char, /[\u{1F3FB}-\u{1F3FF}]/u, `${e.name} has a skin tone`);
+    // Drawn as an emoji by default, or made one by U+FE0F
+    if (points.length === 1) assert.match(e.char, /^\p{Emoji_Presentation}$/u, `${e.name} needs U+FE0F`);
+    else assert.doesNotMatch(points[0], /\p{Emoji_Presentation}/u, `${e.name} does not need U+FE0F`);
+  }
+});
+
+test('quickEmoji matches the six of the reactions case', () => {
+  const { quickEmoji, emojiGroups } = emojiLib();
+  assert.deepEqual(quickEmoji.map((e) => [e.char, e.name]), [
+    ['👍', 'Thumbs up'], ['❤️', 'Heart'], ['😂', 'Tears of joy'], ['🎉', 'Party popper'], ['👀', 'Eyes'], ['🚀', 'Rocket'],
+  ]);
+  // The case's own list, so the two never drift apart
+  const caseSource = fs.readFileSync(path.join(__dirname, '..', 'cases', 'message-reactions', 'quick-pick.tsx'), 'utf8');
+  for (const e of quickEmoji) assert.ok(caseSource.includes(`{ emoji: '${e.char}', name: '${e.name}' }`), e.name);
+  // Each is in a group too, with the same name, so a search finds it
+  const all = emojiGroups.flatMap((g) => g.emojis);
+  for (const e of quickEmoji) assert.equal(all.find((a) => a.char === e.char)?.name, e.name);
+});
+
+test('searchEmoji finds by name and keyword, case-insensitive', () => {
+  const { emojiGroups, searchEmoji } = emojiLib();
+  const chars = (q) => searchEmoji(emojiGroups, q).map((e) => e.char);
+  assert.ok(chars('PARTY').includes('🎉'));
+  assert.ok(chars('thumb').includes('👍'));
+  assert.ok(chars('thumb').includes('👎'));
+  assert.deepEqual(chars('zzz'), []);
+  // A keyword: 'Party popper' is also 'congrats'
+  assert.deepEqual(chars('congrat'), ['🎉']);
+  // The start of a word only, not the middle
+  assert.ok(!chars('opper').includes('🎉'));
+  assert.ok(chars('popper').includes('🎉'));
+  assert.ok(chars('  Party ').includes('🎉'));
+  // Each emoji once, even when two groups hold it
+  const twice = [{ id: 'a', label: 'A', emojis: [emojiGroups[0].emojis[0]] }, { id: 'b', label: 'B', emojis: [emojiGroups[0].emojis[0]] }];
+  assert.equal(searchEmoji(twice, emojiGroups[0].emojis[0].name).length, 1);
+});
+
+test('EmojiPicker names each emoji and marks the selected ones pressed', () => {
+  const EmojiPicker = load('emojiPicker');
+  const out = html(h(EmojiPicker, { id: 'react', onPick: () => {}, selected: ['🎉', '👍'] }));
+  assert.match(out, /^<div id="react" role="group" aria-label="Emoji"/);
+  assert.match(out, /<input id="react-search" type="search"[^>]*aria-label="Search emoji"/);
+  assert.match(out, /<p id="react-status" role="status" aria-live="polite"[^>]*>96 emoji<\/p>/);
+  // 'Frequently used' and the six groups, each a group named by its h3
+  const headings = [...out.matchAll(/<h3 id="([^"]+)"[^>]*>([^<]+)<\/h3>/g)].map((m) => m[2]);
+  assert.deepEqual(headings, ['Frequently used', 'Faces', 'Hands', 'Hearts and symbols', 'Work', 'Celebration', 'Nature and food']);
+  assert.equal((out.match(/role="group" aria-labelledby="react-group-/g) || []).length, 7);
+  // 6 + 96 buttons, 40px square, each named by its emoji's name; the glyph is hidden
+  const buttons = out.match(/<button [^>]*>/g) || [];
+  assert.equal(buttons.length, 102);
+  for (const b of buttons) assert.match(b, /class="w-10 h-10 /);
+  assert.match(out, /<button type="button" tabindex="-1" aria-label="Rocket"[^>]*><span aria-hidden="true"[^>]*>🚀<\/span><\/button>/);
+  // One tab stop in the grid: the first emoji
+  assert.equal((out.match(/<button [^>]*tabindex="0"/g) || []).length, 1);
+  assert.match(buttons[0], /tabindex="0" aria-label="Thumbs up"/);
+  // The selected ones, in 'Frequently used' and in their group
+  assert.equal((out.match(/aria-pressed="true"/g) || []).length, 4);
+  assert.equal((out.match(/aria-label="Party popper" aria-pressed="true"[^>]*class="[^"]*bg-background-accent200/g) || []).length, 2);
+  assert.doesNotMatch(out, /aria-label="Rocket" aria-pressed/);
+  // An app's own set and name
+  const own = html(h(EmojiPicker, { id: 'own', onPick: () => {}, frequent: [], groups: [{ id: 'team', label: 'Team', emojis: [{ char: '🦄', name: 'Unicorn', keywords: [] }] }], 'aria-label': 'Team emoji' }));
+  assert.match(own, /aria-label="Team emoji"/);
+  assert.match(own, />1 emoji<\/p>/);
+  assert.doesNotMatch(own, /Frequently used/);
+});

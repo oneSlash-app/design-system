@@ -3692,3 +3692,143 @@ test.describe('DateField and Calendar', () => {
     });
   }
 });
+
+test.describe('EmojiPicker', () => {
+  // The story's play opens the picker, as a click on 'Add reaction' would
+  const open = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-emojipicker--in-popover&viewMode=story');
+    const field = page.getByRole('searchbox', { name: 'Search emoji' });
+    await expect(field).toBeFocused();
+    return field;
+  };
+  const addReaction = (page: Page) => page.getByRole('button', { name: 'Add reaction' });
+  const status = (page: Page) => page.locator('#reaction-status');
+  const emoji = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('button', { name, exact: true });
+
+  // Review Focus 3
+  test('search with no match, keyword search, and the arrows across a group edge', async ({ page }) => {
+    const field = await open(page);
+    await expect(status(page)).toHaveText('96 emoji');
+    await expect(status(page)).toHaveAttribute('role', 'status');
+    await expect(status(page)).toHaveAttribute('aria-live', 'polite');
+    // No match: the status says so, there is no grid, and focus stays in the field
+    await field.fill('zzz');
+    await expect(status(page)).toHaveText('No emoji match "zzz"');
+    await expect(page.locator('#reaction button')).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await field.press('ArrowDown');
+    await expect(field).toBeFocused();
+    // A keyword, any case: 'PARTY' finds the party popper in one 'Results' group
+    await field.fill('PARTY');
+    await expect(emoji(page, 'Results', 'Party popper')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Results']);
+    await expect(status(page)).toHaveText(/^\d+ emoji$/);
+    await expect(field).toBeFocused();
+    await field.press('ArrowDown');
+    await expect(emoji(page, 'Results', 'Party popper')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(field).toBeFocused();
+    // Back to every group: ArrowDown goes to the first emoji
+    await field.fill('');
+    await expect(status(page)).toHaveText('96 emoji');
+    await field.press('ArrowDown');
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toBeFocused();
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toHaveAttribute('aria-pressed', 'true');
+    // Down into 'Faces', across, and down out of its last row into 'Hands' in the same column
+    await page.keyboard.press('ArrowDown');
+    await expect(emoji(page, 'Faces', 'Grinning face')).toBeFocused();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Faces', 'Slight smile')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(emoji(page, 'Faces', 'Surprised')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(emoji(page, 'Hands', 'Raised hands')).toBeFocused();
+    // One tab stop in the grid, on the focused emoji
+    await expect(page.locator('#reaction button[tabindex="0"]')).toHaveCount(1);
+    await expect(emoji(page, 'Hands', 'Raised hands')).toHaveAttribute('tabindex', '0');
+    await page.keyboard.press('ArrowUp');
+    await expect(emoji(page, 'Faces', 'Surprised')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(emoji(page, 'Frequently used', 'Party popper')).toBeFocused();
+    // Up from the first row goes back to the field
+    await page.keyboard.press('ArrowUp');
+    await expect(field).toBeFocused();
+    // Up into a short row lands on its last emoji
+    await field.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Faces', 'Smiling face with hearts')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(emoji(page, 'Frequently used', 'Rocket')).toBeFocused();
+    // Home and End, and the last emoji shows in the scrolled grid
+    await page.keyboard.press('End');
+    await expect(emoji(page, 'Nature and food', 'Cookie')).toBeFocused();
+    await expect(emoji(page, 'Nature and food', 'Cookie')).toBeInViewport();
+    // The grid scrolled, not the page
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.locator('#reaction .overflow-y-auto').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press('Home');
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toBeFocused();
+    await expect(page.getByText('Picks: 0')).toBeVisible();
+  });
+
+  test('Escape closes the picker and focus returns to Add reaction', async ({ page }) => {
+    const field = await open(page);
+    await field.press('Escape');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await expect(addReaction(page)).toHaveAttribute('aria-expanded', 'false');
+    // From the grid too
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox', { name: 'Search emoji' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Frequently used', 'Heart')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await expect(page.getByTestId('picks')).toHaveText('0');
+  });
+
+  test('a pick calls onPick once and closes', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('rocket');
+    await field.press('ArrowDown');
+    await expect(emoji(page, 'Results', 'Rocket')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(page.getByTestId('picks')).toHaveText('1');
+    await expect(page.getByTestId('last')).toHaveText('Rocket');
+    await expect(addReaction(page)).toBeFocused();
+    // Opened again, the search is empty; Space picks, and a click picks
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('searchbox', { name: 'Search emoji' })).toHaveValue('');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('picks')).toHaveText('2');
+    await expect(page.getByTestId('last')).toHaveText('Thumbs up');
+    await addReaction(page).click();
+    await emoji(page, 'Celebration', 'Trophy').click();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(page.getByTestId('picks')).toHaveText('3');
+    await expect(page.getByTestId('last')).toHaveText('Trophy');
+  });
+
+  test('at 375px the picker fits and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page);
+    const dialog = page.getByRole('dialog');
+    const box = await dialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+    // Eight 40px emoji to a row
+    const row = await page.getByRole('group', { name: 'Faces' }).getByRole('button').evaluateAll((els) => els.slice(0, 9).map((el) => el.getBoundingClientRect()));
+    expect(row.slice(0, 8).every((r) => r.width === 40 && r.height === 40 && r.top === row[0].top)).toBe(true);
+    expect(row[8].top).toBeGreaterThan(row[0].top);
+    expect(row[7].right).toBeLessThanOrEqual(375);
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+  });
+});

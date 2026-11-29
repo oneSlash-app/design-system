@@ -83,6 +83,12 @@
       "note": "The system sheet, inspector and drawer handle the scrim, swipe to close and focus. `ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`."
     },
     {
+      "ods": "emojiPicker",
+      "swiftui": "No system picker control: a reaction offers a few presets in a `contextMenu`, and text takes emoji from the system emoji keyboard",
+      "compose": "`EmojiPickerView` from `androidx.emoji2:emoji2-emojipicker`, in an `AndroidView` inside a `ModalBottomSheet`",
+      "note": "The system keyboard and `EmojiPickerView` bring the full set, skin tones and search, so the built-in 96 are web only."
+    },
+    {
       "ods": "emptyBox",
       "swiftui": "`ContentUnavailableView`",
       "compose": "`OdsEmptyState`",
