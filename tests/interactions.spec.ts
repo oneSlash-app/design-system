@@ -1660,12 +1660,28 @@ test.describe('Shell cases', () => {
 
   test('no shell case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['app-shell-sidebar', 'app-shell-top-tabs', 'sidebar-nav-flat', 'sidebar-nav-nested', 'side-pane-beside', 'side-pane-over', 'master-detail-split', 'master-detail-list-then-page', 'page-header-actions', 'page-header-sub-page', 'site-header-links', 'site-header-sections', 'site-footer-simple', 'site-footer-columns', 'mobile-menu-links', 'mobile-menu-sections', 'on-this-page-aside', 'theme-switcher-menu', 'theme-switcher-segmented']) {
+    for (const id of ['app-shell-sidebar', 'app-shell-top-tabs', 'sidebar-nav-flat', 'sidebar-nav-nested', 'side-pane-beside', 'side-pane-over', 'master-detail-split', 'master-detail-list-then-page', 'page-header-actions', 'page-header-sub-page', 'site-header-links', 'site-header-sections', 'site-footer-simple', 'site-footer-columns', 'mobile-menu-links', 'mobile-menu-sections', 'on-this-page-aside', 'theme-switcher-menu', 'theme-switcher-segmented', 'artifact-card-card', 'error-page-in-shell', 'not-found-page-in-shell', 'route-loading-region']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(wide, id).toBe(false);
     }
+  });
+
+  test('document card: Open opens the pane and focuses its title, again brings it forward, Close returns focus to the card', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--artifact-card-card&viewMode=story');
+    const card = page.getByRole('button', { name: /^Launch plan for March 3, Document/ });
+    const pane = page.getByRole('complementary', { name: 'Launch plan for March 3' });
+    await card.click();
+    const title = pane.getByRole('heading', { name: 'Launch plan for March 3' });
+    await expect(title).toBeFocused();
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(title).toBeFocused();
+    await expect(pane).toHaveCount(1);
+    await pane.getByRole('button', { name: 'Close Launch plan for March 3' }).click();
+    await expect(pane).toHaveCount(0);
+    await expect(card).toBeFocused();
   });
 
   test('site header with sections: the tabs are in the bar, and a tab changes the page', async ({ page }) => {
