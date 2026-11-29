@@ -4,7 +4,7 @@ Some work is private. A visitor needs the password to read it, and a visitor wit
 
 ## Do
 
-- Put the gate in a `Surface` with a heading that says what is behind it: 'This work is behind a password'. It is the h1 on a whole page and an h2 inside a page.
+- Put the gate in a `Surface` with a heading that says what is behind it: 'This case study needs a password'. It is the h1 on a whole page and an h2 inside a page.
 - Say in one line how to get access, with a `Link` to the contact page.
 - Use a password `TextField` and a Button named 'View Work'. Put them in a `Form`, so Enter submits.
 - Show a wrong password under the field: 'That password is not right.' Keep focus in the field and keep what was typed.
@@ -103,7 +103,7 @@ export default function PasswordGatePage() {
     <PageShell>
       <Surface padding="xlarge" minHeight="tall" align="center">
         <Stack gap="large">
-          <Heading level={1} size="h5">This work is behind a password</Heading>
+          <Heading level={1} size="h5">This case study needs a password</Heading>
           <Paragraph>
             Dana sends the password on request. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
@@ -223,7 +223,7 @@ export default function PasswordGateInline() {
         ) : (
           <Surface padding="large">
             <Stack gap="large">
-              <Heading level={2} size="h6">This work is behind a password</Heading>
+              <Heading level={2} size="h6">This case study needs a password</Heading>
               <Paragraph>
                 Dana sends the password for the screens on request. <Link href="#contact">Ask for the password</Link>.
               </Paragraph>
@@ -336,7 +336,7 @@ export default function PasswordGateModal() {
         <Form aria-label="Private work" onSubmit={handleSubmit}>
           <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
           <Paragraph tone="secondary" size="body2" measure="none">
-            This work is behind a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
+            This case study needs a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
         </Form>
       </Modal>

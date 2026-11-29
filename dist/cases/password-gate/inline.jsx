@@ -77,7 +77,7 @@ export default function PasswordGateInline() {
             </Stack>
           </Stack>) : (<Surface padding="large">
             <Stack gap="large">
-              <Heading level={2} size="h6">This work is behind a password</Heading>
+              <Heading level={2} size="h6">This case study needs a password</Heading>
               <Paragraph>
                 Dana sends the password for the screens on request. <Link href="#contact">Ask for the password</Link>.
               </Paragraph>

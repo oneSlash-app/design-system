@@ -66,7 +66,7 @@ export default function PasswordGatePage() {
     return (<PageShell>
       <Surface padding="xlarge" minHeight="tall" align="center">
         <Stack gap="large">
-          <Heading level={1} size="h5">This work is behind a password</Heading>
+          <Heading level={1} size="h5">This case study needs a password</Heading>
           <Paragraph>
             Dana sends the password on request. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>

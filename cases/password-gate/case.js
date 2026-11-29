@@ -26,7 +26,7 @@ module.exports = {
     },
   ],
   do: [
-    "Put the gate in a `Surface` with a heading that says what is behind it: 'This work is behind a password'. It is the h1 on a whole page and an h2 inside a page.",
+    "Put the gate in a `Surface` with a heading that says what is behind it: 'This case study needs a password'. It is the h1 on a whole page and an h2 inside a page.",
     'Say in one line how to get access, with a `Link` to the contact page.',
     "Use a password `TextField` and a Button named 'View Work'. Put them in a `Form`, so Enter submits.",
     "Show a wrong password under the field: 'That password is not right.' Keep focus in the field and keep what was typed.",

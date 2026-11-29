@@ -73,7 +73,7 @@ export default function PasswordGateModal() {
         <Form aria-label="Private work" onSubmit={handleSubmit}>
           <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={function (e) { setPassword(e.target.value); setError(''); }}/>
           <Paragraph tone="secondary" size="body2" measure="none">
-            This work is behind a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
+            This case study needs a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>
         </Form>
       </Modal>
