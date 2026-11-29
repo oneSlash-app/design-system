@@ -2,8 +2,6 @@
 
 A person types / at the start of the message box to run a command.
 
-**Not built yet:** Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which command is highlighted. Both Scindo apps run a command with no argument as soon as it is picked.
-
 ## Do
 
 - Open the list when the text starts with /. A bare / opens it, each letter after it narrows it, and a space closes it.
@@ -243,5 +241,3 @@ export default function SlashCommandListInComposer() {
 ## Native
 
 On Apple the list shows above the field with the command, what it does and, when it takes an argument, its usage. Escape closes the list on a Mac.
-
-Seen in: Scindo.

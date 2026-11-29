@@ -27,11 +27,7 @@
         "Do not show the login form before the invite is checked.",
         "Do not remember the invite before the person chooses to log in or sign up, so an old link does not take over a later login."
       ],
-      "native": "On Apple, Scindo joins from a sheet with the invite link or code in a field. 'Cancel' and 'Join' sit in the toolbar. While it checks the invite, a small `ProgressView` sits beside a line naming the step.",
-      "notBuiltYet": "Scindo on the web labels its Buttons 'Log in' and 'Create account' in sentence case, and shows 'Please wait' under its spinner. Its wrong-account Button reads 'Sign out and switch accounts'.",
-      "seenIn": [
-        "Scindo"
-      ],
+      "native": "On Apple, joining works from a sheet with the invite link or code in a field. 'Cancel' and 'Join' sit in the toolbar. While it checks the invite, a small `ProgressView` sits beside a line naming the step.",
       "options": [
         {
           "id": "signed-out",
@@ -93,11 +89,6 @@
         "Do not open the menu when the page loads."
       ],
       "native": "On Apple use a toolbar `Menu` with a `Label` of the person's name, or the sidebar's account row. Put 'Log Out' last, and leave out the `.destructive` role. On Android use an avatar `IconButton` with a `DropdownMenu`.",
-      "notBuiltYet": "Commentify opens a menu from the avatar and name, but it is not navigable and does not give focus back, and its last item says 'Sign Out'. Commentify admin shows two text Buttons in a Popover instead of a menu, with the same 'Sign Out'.",
-      "seenIn": [
-        "Commentify",
-        "Commentify admin"
-      ],
       "options": [
         {
           "id": "menu",
@@ -141,10 +132,6 @@
         "Do not replace the steps or the changes with a one-line summary.",
         "Do not let the agent write the label of an approve or merge button.",
         "Do not let a second click on a decided card approve or cancel it again."
-      ],
-      "notBuiltYet": "In Scindo the agent asks before carrying out a plan, opening a pull request and merging one. It does not yet ask before deleting files, closing an issue or rolling back a release.",
-      "seenIn": [
-        "Scindo"
       ]
     },
     {
@@ -165,10 +152,6 @@
       "dont": [
         "Do not treat no answer as approval.",
         "Do not cancel a request without saying so in the thread."
-      ],
-      "notBuiltYet": "No product cancels a waiting request on its own yet. In Scindo a request waits until a person answers, cancels or skips it, and the waiting time is not decided.",
-      "seenIn": [
-        "Scindo"
       ]
     },
     {
@@ -203,10 +186,6 @@
         "Do not recommend or preselect an option that does more than the others, such as one that deletes, publishes or widens access.",
         "Do not act on an option before the person presses Choose.",
         "Do not change a Button's label while it is loading, such as to 'Confirming...'."
-      ],
-      "notBuiltYet": "Scindo's options card labels its button 'Confirm Selection', which reads 'Confirming...' while it loads, and marks a decided card 'Selected'. With no recommended option it preselects the first one. Scindo's Apple app shows no options card.",
-      "seenIn": [
-        "Scindo"
       ],
       "options": [
         {
@@ -261,10 +240,6 @@
         "Do not put 'Stop' in the Composer of a thread that people also write in.",
         "Do not say the agent stopped before the run has really ended.",
         "Do not report a failed run only in a toast away from the row."
-      ],
-      "notBuiltYet": "Scindo on the web shows no 'Agent' tag on the progress row, its Stop is an icon button with a cross, and its current step is a blinking dot. Scindo's Apple app shows no progress row: while the agent works, Send turns into Stop.",
-      "seenIn": [
-        "Scindo"
       ],
       "options": [
         {
@@ -353,10 +328,6 @@
         "Do not treat no answer as approval.",
         "Do not show the run's steps as running on the card. The run has its own row."
       ],
-      "notBuiltYet": "Scindo's plan button reads 'Proceed' and comes first, and its buttons change label while loading, such as 'Proceeding...' and 'Cancelling...'. Its plan card has no View Changes button and shows no waiting time. Scindo's Apple app shows no plan card.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "steps",
@@ -439,10 +410,6 @@
         "Do not hide 'Skip'.",
         "Do not change a Button's label while it is loading, such as to 'Submitting...'."
       ],
-      "notBuiltYet": "A waiting question in Scindo never times out: it stays open until someone answers or skips it. Its answer button reads 'Submit', and its buttons read 'Submitting...' and 'Skipping...' while they load. With no recommended answer it preselects the first one. Scindo's Apple app shows no question card.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "choices",
@@ -505,11 +472,7 @@
         "Do not show a general error message for a refusal.",
         "Do not show an Upgrade button to someone who cannot upgrade."
       ],
-      "native": "On Apple the refusal is a row above the composer, with an Upgrade or Change Budget Cap button for admins and never a link to a web page.",
-      "notBuiltYet": "Scindo on the web does not follow this yet: it shows the Upgrade button to everyone. Scindo's Apple app shows it only to admins.",
-      "seenIn": [
-        "Scindo"
-      ]
+      "native": "On Apple the refusal is a row above the composer, with an Upgrade or Change Budget Cap button for admins and never a link to a web page."
     },
     {
       "id": "agent-says-what-it-is",
@@ -530,10 +493,7 @@
         "Do not show a photo for an agent, even when one is set.",
         "Do not show the product's logo on an agent the product does not run."
       ],
-      "native": "On Apple an 'Agent' label with a sparkles icon sits next to a named agent's name, and the app draws the agent's avatar itself.",
-      "seenIn": [
-        "Scindo"
-      ]
+      "native": "On Apple an 'Agent' label with a sparkles icon sits next to a named agent's name, and the app draws the agent's avatar itself."
     },
     {
       "id": "agent-settings",
@@ -562,10 +522,6 @@
         "Do not show a failed save as red text written by hand. Use the error line of `FormField`."
       ],
       "native": "On Apple use a grouped `Form` with a `Picker` for the provider and the routing. Use a `TextEditor` for the instructions and a `TextField` for the cap, each with one Save Button.",
-      "notBuiltYet": "Scindo on the web saves the provider and the routing on change, but shows nothing when the routing fails and a grey 'Saved' caption when the provider works. Its Buttons read 'Saving...' and 'Save Instructions' with a success Alert that reads 'Instructions saved'. A person who cannot change the agent sees the choices dimmed with `pointer-events-none` and no line that says why. The budget Save Button changes to 'Saving...' too.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "form",
@@ -609,10 +565,7 @@
         "Do not hide the Stop button while the agent writes its reply.",
         "Do not say the agent stopped before the run has really ended."
       ],
-      "native": "On Apple the Send button turns into Stop while the agent works, and the note reads 'Stopped.' only once the run has really ended.",
-      "seenIn": [
-        "Scindo"
-      ]
+      "native": "On Apple the Send button turns into Stop while the agent works, and the note reads 'Stopped.' only once the run has really ended."
     },
     {
       "id": "agent-shows-sources",
@@ -633,9 +586,6 @@
         "Do not show a sources section when the reply used no sources.",
         "Do not show source cards on a person's message.",
         "Do not link a source card to any site other than the product or the service the source came from."
-      ],
-      "seenIn": [
-        "Scindo"
       ]
     },
     {
@@ -666,10 +616,6 @@
         "Do not use an icon-only Button for Revoke. It names no key."
       ],
       "native": "On Apple use a `Table` with a monospaced prefix, a `.destructive` Button that asks in a `confirmationDialog`, and a sheet that shows the new key once with a Copy Button.",
-      "notBuiltYet": "Scindo on the web revokes a key on the first click of an icon-only Button that names no key. It logs a failed revoke to the console instead of saying so. It shows the new key inside the list row, with an icon-only Copy, and opens the Create Modal from an icon-only Plus Button with no label. Scindo's Apple app confirms Revoke in a dialog, but its Copy reads 'Copied!'.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "list",
@@ -723,10 +669,6 @@
         "Do not show the document's card on a person's message."
       ],
       "native": "On Mac the card opens the document in the canvas beside the thread. On iPhone it opens the document in a read-only sheet.",
-      "notBuiltYet": "Scindo's card shows the kind, the title and 'Open' on one line, with no icon and no length. Its reply is not short: it is cut to its first lines.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "card",
@@ -769,11 +711,6 @@
         "Do not put more than one line under the spinner, or write it in a separate Paragraph."
       ],
       "native": "On Apple use `ProgressView()` centered in the window, with a label only for a named step that can take longer.",
-      "notBuiltYet": "Scindo on the web shows 'Please wait' under the step while it checks an invite, and a small spinner instead of `LoadingScreen` while onboarding checks for a workspace.",
-      "seenIn": [
-        "Commentify admin",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "spinner",
@@ -817,11 +754,6 @@
         "Do not say that an account was created, or that one already exists.",
         "Do not make the person close the success Alert, and do not let it close on its own before they have read it.",
         "Do not change 'Send Again' to 'Sending…' while it sends."
-      ],
-      "notBuiltYet": "Neither Commentify nor Scindo can send the email again from the check-your-email screen. Both show their success Alert above the login form with a close button, and it starts 'Account created.', even for an address that already had an account.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
       ],
       "options": [
         {
@@ -883,10 +815,6 @@
         "Do not open the Popover when the page loads."
       ],
       "native": "On Apple use `.searchable` on the list, which collapses into the toolbar and keeps its text. On Android use a `SearchBar` that expands from the app bar.",
-      "notBuiltYet": "Commentify has this Popover, but its button is always named 'Search' and looks the same whether a search is on or not, so a filtered list gives no sign of why it is short. Its Popover does not give focus back to the button, and the field has only a placeholder for a name.",
-      "seenIn": [
-        "Commentify"
-      ],
       "options": [
         {
           "id": "popover",
@@ -939,10 +867,6 @@
         "Do not cover the thread with a Modal when the agent is refused."
       ],
       "native": "On Apple the notice is a row above the composer, with an Upgrade or Change Budget Cap button for admins and never a link to a web page.",
-      "notBuiltYet": "Scindo on the web shows the monthly limit in an overlay over the thread, and shows its Upgrade button to everyone. Its other limits show as an error Alert that the person closes.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "notice",
@@ -1011,11 +935,6 @@
         "Do not ask a question in place of the action, such as 'Are you sure?'."
       ],
       "native": "On Apple use a system `confirmationDialog` or `.alert`, with the action in the `.destructive` role and 'Cancel' in the `.cancel` role.",
-      "notBuiltYet": "Commentify's Delete project confirm is not danger-colored and asks a question in its body. Scindo on the web confirms removing a saved card in place, but asks 'Are you sure?' and labels its Buttons 'Confirm' and 'No'.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",
@@ -1083,12 +1002,7 @@
         "Do not replace the Modal body with a spinner, or close the Modal, while the request runs.",
         "Do not ask for a confirm when the action is easy to undo."
       ],
-      "native": "On Apple use a system `confirmationDialog` or `.alert`, with the action in the `.destructive` role when it destroys or removes something. Never build a sheet by hand for a confirm.",
-      "notBuiltYet": "No Commentify confirm Modal uses `color=\"danger\"`, and two of them label Cancel 'No'. Scindo on the web makes Cancel a secondary Button in some confirms and a tertiary one in others. It leaves its Delete Task and Remove Member confirms uncolored. Scindo on the web revokes an API key, and Commentify revokes an agent client, with no confirm.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ]
+      "native": "On Apple use a system `confirmationDialog` or `.alert`, with the action in the `.destructive` role when it destroys or removes something. Never build a sheet by hand for a confirm."
     },
     {
       "id": "conversation-starters",
@@ -1112,10 +1026,6 @@
         "Do not show starters in a thread between people. Say what to do in `secondText` instead.",
         "Do not offer more than four starters.",
         "Do not write starters in the system's words, such as 'Run summary'."
-      ],
-      "notBuiltYet": "Scindo on the web shows its starters as `Tag`s under the `EmptyBox`, not as its `action`. It shows them in threads between people too, and puts '@Agent' before the text.",
-      "seenIn": [
-        "Scindo"
       ],
       "options": [
         {
@@ -1183,10 +1093,6 @@
         "Do not show a toast when the new thing is on screen. It shows where it lives."
       ],
       "native": "On Apple use a sheet with a `Form`. Put 'Cancel' in the `.cancellationAction` placement and 'Create' in `.confirmationAction`, and create on `.onSubmit` from the name field.",
-      "notBuiltYet": "Scindo on the web replaces the fields with a spinner while it creates a workspace or a task, and makes Cancel a secondary Button. Scindo's Apple app labels the Button 'Creating...' while it runs.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "quick",
@@ -1256,11 +1162,6 @@
         "Do not use a native `details` element. Use a Button with `aria-expanded`."
       ],
       "native": "On Apple put the actions in their own `Section` of the settings `Form`, with the Delete Button in the `.destructive` role. Delete asks in an `.alert` with a `TextField`, as the case 'Type to confirm' says.",
-      "notBuiltYet": "Scindo on the web hides its danger zone in a native `details` element, with a plain grey title instead of the danger color. Neither Scindo nor Commentify lets a person leave a workspace or a team: Leave Workspace has no product behind it yet.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "collapsed",
@@ -1319,11 +1220,6 @@
         "Do not leave a popup blank while it finishes.",
         "Do not label a provider Button with its name alone, such as 'Google'. Write 'Continue with Google'."
       ],
-      "notBuiltYet": "Scindo's CLI login shows 'Login successful!' as soon as its request to the CLI gets any reply. It sends that request in a way that leaves the page unable to read the CLI's reply, so it cannot tell whether the CLI took the login. Its provider Buttons read 'GitHub' and 'Google'. Commentify's popup shows nothing while it finishes.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "provider-first",
@@ -1373,11 +1269,6 @@
       "dont": [
         "Do not ask the person to log in again in the browser where they are already logged in.",
         "Do not make the person close the success Alert."
-      ],
-      "notBuiltYet": "Scindo on the web shows its success Alert above the login form with a close button. Commentify has no confirmed page and no Alert for it: the link goes straight to the dashboard.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
       ],
       "options": [
         {
@@ -1432,11 +1323,6 @@
         "Do not show the empty text while the list is still loading."
       ],
       "native": "On Apple use `ContentUnavailableView`, with the same words.",
-      "notBuiltYet": "Commentify writes most of its empty lists in Title Case, such as 'No Comments Available', and gives them no `secondText`.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "region",
@@ -1489,14 +1375,7 @@
         "Do not use the system's words, such as 'No data' or 'No records found'.",
         "Do not pass an `action` the person is not allowed to use."
       ],
-      "native": "On Apple use `ContentUnavailableView`, with the same words.",
-      "notBuiltYet": "Scindo on the web uses `EmptyBox` in three places and bare text elsewhere, such as 'No API keys yet.' Commentify uses `EmptyBox` in most lists and bare text in a few. Commentify admin and jinhwankim.com show bare text. No product passes an `action` yet.",
-      "seenIn": [
-        "Commentify",
-        "Commentify admin",
-        "Scindo",
-        "jinhwankim.com"
-      ]
+      "native": "On Apple use `ContentUnavailableView`, with the same words."
     },
     {
       "id": "empty-not-set-up",
@@ -1516,11 +1395,6 @@
         "Do not offer more than one Button."
       ],
       "native": "On Apple use `ContentUnavailableView`, with the Button in its `actions`.",
-      "notBuiltYet": "Commentify puts its 'Open Settings' Button under `EmptyBox`, not in its `action`, and writes the text in Title Case: 'No App, Team, or User Connected'.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "action",
@@ -1569,11 +1443,6 @@
         "Do not clear the search field unless the person asks."
       ],
       "native": "On Apple use `ContentUnavailableView.search(text:)`.",
-      "notBuiltYet": "Scindo on the web shows a bare line, 'No results found', with no words and no way to clear them. Scindo on Apple shows 'No results found' in a `ContentUnavailableView`, without the words. Commentify shows the words in an `EmptyBox`, with no Clear Search Button.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "clear-search",
@@ -1608,12 +1477,6 @@
         "Do not show the error's own message, a stack trace or an error id.",
         "Do not show a line of text with no way out.",
         "Do not hide the navigation when only one route failed."
-      ],
-      "notBuiltYet": "Scindo on the web shows the error's own message and its id. Commentify shows one line and 'Try again', with no heading and no way home. jinhwankim.com shows an `EmptyBox` with no Button.",
-      "seenIn": [
-        "Commentify",
-        "Scindo",
-        "jinhwankim.com"
       ],
       "options": [
         {
@@ -1673,10 +1536,6 @@
         "Do not fail without a word. Say that the feedback was not sent.",
         "Do not clear what the person wrote when sending fails."
       ],
-      "notBuiltYet": "Scindo's feedback form labels the Button 'Sending...' while it runs, shows no error when sending fails, and replaces the form with a thank-you that closes after 1.5 seconds. It labels its fields with captions written by hand.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",
@@ -1726,10 +1585,6 @@
         "Do not put a destructive item in a filter menu."
       ],
       "native": "On Apple use a `Menu` with a `Picker` inside it, so the current choice gets a check mark. On Android use a dropdown menu with radio items.",
-      "notBuiltYet": "ODS has no custom date range, so a range that is not a preset is not built. Commentify's date filter names its current choice only in a tooltip, and its menu is not navigable and does not return focus.",
-      "seenIn": [
-        "Commentify"
-      ],
       "options": [
         {
           "id": "presets",
@@ -1793,11 +1648,6 @@
         "Do not replace the form with a spinner while sending the link."
       ],
       "native": "On Apple, put 'Forgot Password?' under the 'Log In' Button and open the web reset form from it.",
-      "notBuiltYet": "Commentify and Scindo on the web replace the form with a spinner while sending the link. Both then say 'We sent a password reset link to' the address, even when it has no account.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "in-place",
@@ -1864,12 +1714,6 @@
         "Do not use the browser's `alert()`.",
         "Do not clear the form after a failed submit.",
         "Do not change the submit Button's label while it is loading, such as to 'Saving…'."
-      ],
-      "notBuiltYet": "Commentify writes red captions by hand on its consent screen and in its Figma import dialog. Scindo on the web does the same in its dialogs, such as renaming a workspace or a task. Commentify uses the browser's `alert()` in three files, and Scindo on the web in one.",
-      "seenIn": [
-        "Commentify",
-        "Scindo",
-        "jinhwankim.com"
       ]
     },
     {
@@ -1896,10 +1740,6 @@
         "Do not label the action 'Import' without the count, or change it while it runs, such as to 'Importing… 1/2'.",
         "Do not clear the selection when the person searches.",
         "Do not show a bare line of text when the list is empty or nothing matches."
-      ],
-      "notBuiltYet": "Scindo's Notion import labels its Buttons 'Select all' and 'Import', changes the action to 'Importing… 1/2' while it runs, and shows bare text when nothing matches.",
-      "seenIn": [
-        "Scindo"
       ],
       "options": [
         {
@@ -1944,10 +1784,6 @@
         "Do not say 'successfully'."
       ],
       "native": "On Apple there is no toast. Show the result in place.",
-      "notBuiltYet": "Scindo on the web labels its save Buttons 'Saving...' while they save. Its profile settings show nothing when a save fails. Its instructions settings show the error's own message in an inline Alert with no close button.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "button-label",
@@ -2029,10 +1865,6 @@
         "Do not give each provider its own page section with a heading and no logo. Put them in one list."
       ],
       "native": "On Apple use a grouped `Form` with one `Section` per provider, 'Connect' as a Button, and 'Disconnect' in the `.destructive` role in a `confirmationDialog`. On Android use a list of rows that opens a confirm.",
-      "notBuiltYet": "Scindo on the web gives each provider its own section with a heading and no logo, and the Disconnect Button is an icon-only `IconButton` with a tooltip. It labels the Button 'Connecting...' while it runs. A GitHub repository whose token ran out shows red text 'Token expired', with no 'Reconnect' Button. Its disconnect confirm already says what stops.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "rows",
@@ -2109,10 +1941,6 @@
         "Do not touch `navigator` while the page renders. Copy only in the click handler."
       ],
       "native": "On Apple use a sheet with a `Form`, share the link with `ShareLink`, and revoke a link with a `.destructive` Button that asks first in a `confirmationDialog`.",
-      "notBuiltYet": "Scindo on the web replaces the fields with a spinner while it creates an invite, labels the way out 'Close' and reads 'Copied!'. It cancels an invite link on one click with no confirm. Scindo's Apple app cancels a pending invite with no confirm too.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "by-email",
@@ -2182,11 +2010,6 @@
         "Do not replace the whole page when only one section failed."
       ],
       "native": "On Apple use `ContentUnavailableView`, with a 'Try Again' Button in its `actions`.",
-      "notBuiltYet": "Scindo on the web shows its empty list, with no Try Again, when its API keys or its members fail to load. Commentify puts its 'Try again' Button under `EmptyBox`, not in its `action`.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "region",
@@ -2242,12 +2065,6 @@
         "Do not show a toast after logging out. The logged-out page says it."
       ],
       "native": "On Apple use a system `confirmationDialog` titled 'Log Out', with a 'Log Out' Button and 'Cancel' in the `.cancel` role. Leave out the `.destructive` role: nothing is destroyed.",
-      "notBuiltYet": "Scindo on the web says 'Log Out' but colors it as danger. Scindo on Apple says 'Sign Out' and puts it in the destructive role. Commentify and Commentify admin say 'Sign Out', title the Modal 'Confirm Sign Out', label the action 'Yes, Sign Out' and ask 'Are you sure you want to sign out?'.",
-      "seenIn": [
-        "Commentify",
-        "Commentify admin",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",
@@ -2288,12 +2105,6 @@
         "Do not say which of the email or the password was wrong."
       ],
       "native": "On Apple use `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.",
-      "notBuiltYet": "Commentify and Scindo on the web replace the form with a spinner while logging in. They do not use the Button's loading state yet.",
-      "seenIn": [
-        "Commentify",
-        "Commentify admin",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "centered",
@@ -2403,10 +2214,6 @@
         "Do not label a running Button 'Removing...'. It keeps its label and shows `loading`."
       ],
       "native": "On Apple use a `Table` with a `Picker` for the role, and a `.destructive` Button that asks in a `confirmationDialog`. On Android use a list with a menu for the role and a confirm for Remove.",
-      "notBuiltYet": "Scindo on the web shows the role Select without a name that says whose role it is. Its avatars are not hidden from a screen reader beside the same name. Remove opens a Modal that asks 'Remove Ben Carter from this workspace?', and its Remove is not danger. The members pane labels the Button 'Removing...' while it runs. At the seat limit the Invite Button is disabled behind a hand-built popover. Its pending invites show no 'Copy Link' or 'Cancel Invite', and its lists do not sort.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "rows",
@@ -2496,10 +2303,6 @@
         "Do not show the agent with a photo or an initial."
       ],
       "native": "On Apple the list shows above the field, the agent with a sparkles icon and people with a person icon. A name is picked with a click or a tap.",
-      "notBuiltYet": "Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which name is highlighted. It shows no 'Agent' tag on the agent's row.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "in-composer",
@@ -2557,10 +2360,6 @@
         "Do not open the menu when the page loads."
       ],
       "native": "On Apple put the actions in the row's `contextMenu`: Copy, Edit, Add Reaction, Create Task and Report, with Delete last in the `.destructive` role. Delete asks in a system `confirmationDialog`, not in the row.",
-      "notBuiltYet": "Scindo on the web deletes a message with no confirm and has no Copy. Its row actions show only while the pointer is on the row, so a keyboard or a phone cannot reach them.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "hover-toolbar",
@@ -2646,10 +2445,6 @@
         "Do not clear the waiting files when a send is blocked."
       ],
       "native": "On Apple the attach button opens a menu with Photo Library and Files on iPhone, and opens Files on a Mac. Waiting files show as chips with a remove button. Sent images open full screen.",
-      "notBuiltYet": "No product shows upload progress or a failed upload on the file itself. Scindo on the web shows a rejected file in an error Alert above the field, and its images use the file name as `alt` text.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "in-composer",
@@ -2725,11 +2520,6 @@
         "Do not turn Send into Stop in a thread that people also write in."
       ],
       "native": "On Apple use a `TextField` with `axis: .vertical`. On a Mac, Return sends and Shift-Return adds a line. On an iPhone, Return adds a line. While the agent works, Send becomes Stop.",
-      "notBuiltYet": "Scindo's Apple app shows only 'Message' as its placeholder when the agent is not called, so it does not say who will read the message.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "plain",
@@ -2798,10 +2588,6 @@
         "Do not let Escape in the field close a Modal or a panel around the thread."
       ],
       "native": "On Apple the text becomes a field in the row, with 'Cancel' and 'Save', and the row shows '(edited)' after.",
-      "notBuiltYet": "Scindo on the web saves and cancels with two icon buttons, a check and a cross, under the field. Scindo's Apple app shows 'Saving...' on its Save button while it saves.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "in-place",
@@ -2852,11 +2638,6 @@
         "Do not open the quick pick on hover. Open it on a press."
       ],
       "native": "On Apple a reaction is added from the row's `contextMenu`, with Add Reaction.",
-      "notBuiltYet": "Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from a full emoji picker.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "chips",
@@ -2928,11 +2709,6 @@
         "Do not put the agent's model in its name. It goes on the model line."
       ],
       "native": "On Apple a row shows the avatar, the name and the time, with an 'Agent' label next to an agent's name.",
-      "notBuiltYet": "Scindo on the web shows no 'Agent' tag on an agent's row, and its message list is not a log for screen readers. Scindo's Apple app shows no model name and does not group messages.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "person-and-agent",
@@ -2984,12 +2760,6 @@
         "Do not make '404' the heading.",
         "Do not show a line of text with no way home.",
         "Do not blame the person for the link."
-      ],
-      "notBuiltYet": "Commentify's page not found is one line of bare text, 'Page not found.', with no way home. Scindo on the web shows '404' as its heading, then bare text and a text link home. jinhwankim.com has no heading: it puts '404:' at the start of its `EmptyBox` text and labels its Button 'Go to Home'.",
-      "seenIn": [
-        "Commentify",
-        "Scindo",
-        "jinhwankim.com"
       ],
       "options": [
         {
@@ -3051,10 +2821,6 @@
         "Do not use only the icon to say muted. The button's name says it too."
       ],
       "native": "On Apple use a toolbar `Menu` with a `Picker` inside it, with the bell symbol changing to `bell.slash`. On Android use a dropdown menu with radio items.",
-      "notBuiltYet": "Scindo on the web has this menu, but it ignores a failed save: the bell shows the new value even when the server returns an error. The bell's name does not say the current value, and its menu is not navigable.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "menu",
@@ -3104,11 +2870,6 @@
         "Do not turn on wider access for the person.",
         "Do not name the access by its scope id, such as 'tasks:write'.",
         "Do not label Cancel 'Deny' or 'No'."
-      ],
-      "notBuiltYet": "Scindo on the web turns on access to every workspace for the person, and shows its spinner on neither Button while the request runs. Commentify puts 'Allow' before 'Deny', writes its error in a red caption by hand, and says nothing about how to remove the access.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
       ],
       "options": [
         {
@@ -3178,10 +2939,6 @@
         "Do not put 'On' or 'Off' in the label. The switch shows it."
       ],
       "native": "On Apple use a `Toggle` in a grouped `Form`, and on Android a `Switch`. Both save as they change.",
-      "notBuiltYet": "Scindo on the web shows its on/off setting 'Let the agent learn how I work' as a Checkbox, with no Switch, and shows a failed save in a red caption written by hand.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "list",
@@ -3227,11 +2984,6 @@
         "Do not open a Modal to confirm a delete on a row in a dense list. The row keeps the place."
       ],
       "native": "On Apple use a toolbar `Menu` with an `ellipsis.circle` label, or a row's `contextMenu`, with Delete last in the `.destructive` role. Delete asks in a `confirmationDialog`. On Android use an `IconButton` with a `DropdownMenu`.",
-      "notBuiltYet": "Scindo on the web builds its More menu by hand: its button is named only by its icon, its Menu is placed with classes and is not navigable, and 'Delete Workspace' is colored with a class override. Commentify's folder menu is not navigable and does not give focus back, and its 'Remove folder' item and confirm Button are not danger.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "on-a-row",
@@ -3316,11 +3068,6 @@
         "Do not ask for the new password twice. Show the field and the length rule."
       ],
       "native": "On Apple use a grouped `Form` with the name in a `TextField` and a `SecureField` for the password, and a `PhotosPicker` for the picture. The picture saves when it is chosen.",
-      "notBuiltYet": "Scindo on the web shows the picture only as a preview, with no way to change or remove it, and has no password. Its name Save Button shows nothing when the save fails. Commentify labels its buttons 'Saving…' while they run and masks its password field with a style tag because its TextField had no password type.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "form",
@@ -3370,10 +3117,6 @@
         "Do not show a toast after going to a place. The page changing says it."
       ],
       "native": "On Apple use a sheet with a `TextField` over a `List`, opened with `.keyboardShortcut(\"k\")`, and `ContentUnavailableView.search(text:)` when nothing matches. A phone needs no switcher: use the search tab.",
-      "notBuiltYet": "Scindo on the web opens its search Modal with Cmd or Ctrl+F, and takes that shortcut while a person types in a field. It builds its results from buttons, so a screen reader in the field does not hear the highlighted one. The field has no name but its placeholder, and an empty search says 'No results found' without the words.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",
@@ -3418,11 +3161,6 @@
         "Do not hide a range of three choices behind a menu."
       ],
       "native": "On Apple use a `Picker` with the `.segmented` style, and on Android a `SingleChoiceSegmentedButtonRow`.",
-      "notBuiltYet": "Commentify and Scindo on the web both build this as tabs: `TabsContainer` with a `Tab` for each range. They look the same, but a screen reader hears tabs with no panels.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "segmented",
@@ -3462,11 +3200,6 @@
         "Do not drop what the person typed when they leave the field."
       ],
       "native": "On Apple rename in place in a list with a `TextField` and `.onSubmit`. Use an `.alert` with a `TextField` when the name is not on screen.",
-      "notBuiltYet": "Commentify's two renames disagree on what leaving the field does: a project name cancels, a tag name saves. Scindo on the web labels its rename Modals' action 'Save', shows 'Saving...' while it runs, and writes a taken name as a red caption by hand.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",
@@ -3536,10 +3269,6 @@
         "Do not make the person pick a reason. 'Skip' closes the row.",
         "Do not show feedback buttons on a person's message.",
         "Do not show Regenerate on an older reply."
-      ],
-      "notBuiltYet": "Scindo on the web shows thumbs down only, with no thumbs up and no Copy, and the button goes away once pressed. Its thanks reads 'Noted, we'll improve.' Its reasons are Buttons, Skip is a cross, and Regenerate sits in the hover toolbar. Scindo's Apple app has no feedback buttons and no Regenerate.",
-      "seenIn": [
-        "Scindo"
       ],
       "options": [
         {
@@ -3615,10 +3344,6 @@
         "Do not show more than six cards before the person asks for the rest."
       ],
       "native": "On Apple the cards fill as many columns as fit. A card with a link opens it in the browser, and a card with nothing to open cannot be tapped.",
-      "notBuiltYet": "Scindo cannot hide the sources again once they are all shown, and its button reads 'Show N more', in sentence case. The meta of a card that cannot be opened does not say why.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "cards",
@@ -3679,10 +3404,6 @@
         "Do not show the empty text while the list is still loading."
       ],
       "native": "On Apple use `ProgressView()` with no label, centered in the pane.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "full-screen",
@@ -3734,10 +3455,6 @@
         "Do not keep the menu open after a choice."
       ],
       "native": "On Apple use a toolbar `Menu` with a `Picker` inside it, and on Android a dropdown menu.",
-      "notBuiltYet": "Scindo on the web builds this as a Button and a hand-made list: the menu is not navigable, does not return focus, and marks the current scope only with color. It calls the first choice 'All my workspaces (3)'.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "menu",
@@ -3782,11 +3499,6 @@
         "Do not show a mismatch above the fields; it belongs under Confirm password.",
         "Do not replace the form with a spinner while updating.",
         "Do not show the form when the link is invalid or expired."
-      ],
-      "notBuiltYet": "Commentify and Scindo on the web replace the form with a spinner while updating, and show field problems in an Alert above the fields. Both accept 6 characters, and say 'Password must be at least 6 characters.' only after it is broken. Scindo's reset page has no invalid-link state.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
       ],
       "options": [
         {
@@ -3855,11 +3567,6 @@
         "Do not call it 'Preferences' in one place and 'Settings' in another."
       ],
       "native": "On macOS use a `Settings` scene with one tab per area, or a `NavigationSplitView` with a sidebar `List` in `Section`s. On iPhone the list is the first screen and an item pushes its area. On Android use a list of areas that opens each one on its own screen.",
-      "notBuiltYet": "Scindo on the web builds its side nav from `MenuItem`s that are not links, so an area has no address of its own, and hides the nav on a phone with its own classes. Its back button is an `IconButton` with no name. Commentify's tabs scroll sideways on a phone.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "top-tabs",
@@ -3937,11 +3644,7 @@
         "Do not leave a failed save without a message.",
         "Do not use a `Checkbox` for an on/off setting that saves on change. Use a `Switch`."
       ],
-      "native": "On Apple use the system `Toggle` and `Picker` that save as they change, and a `Form` with one Save Button for a group of fields. On Android use a `Switch`.",
-      "notBuiltYet": "Scindo on the web saves in six different ways: a 'Saved' Button label, a grey 'Saved' caption beside the Button, a caption that reads 'Saving...' then 'Saved' with no Button, a green caption, an inline success Alert, and no feedback at all. Its Profile Save Button shows nothing when the save fails, and it labels the Button 'Saving...' while it runs. Its on/off setting 'Let the agent learn how I work' is a Checkbox that saves on change, not a Switch. Commentify has no on/off settings to compare.",
-      "seenIn": [
-        "Scindo"
-      ]
+      "native": "On Apple use the system `Toggle` and `Picker` that save as they change, and a `Form` with one Save Button for a group of fields. On Android use a `Switch`."
     },
     {
       "id": "sign-up-page",
@@ -3969,12 +3672,7 @@
         "Do not replace the form with a spinner while creating the account.",
         "Do not say on the page whether an address already has an account."
       ],
-      "native": "On Apple, Scindo opens the web sign-up page with a `Link`. A sign-up built in the app uses `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.",
-      "notBuiltYet": "Commentify and Scindo on the web replace the form with a spinner while creating the account. Neither says a password rule on its sign-up page. Their reset pages accept 6 characters and say 'Password must be at least 6 characters.' only after it is broken. Commentify asks for the first and last name in two fields.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
+      "native": "On Apple, the app opens the web sign-up page with a `Link`. A sign-up built in the app uses `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.",
       "options": [
         {
           "id": "centered",
@@ -4073,10 +3771,6 @@
         "Do not open the list for a / in the middle of the text."
       ],
       "native": "On Apple the list shows above the field with the command, what it does and, when it takes an argument, its usage. Escape closes the list on a Mac.",
-      "notBuiltYet": "Scindo on the web builds its list from buttons, so a screen reader in the field does not hear which command is highlighted. Both Scindo apps run a command with no argument as soon as it is picked.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "in-composer",
@@ -4121,12 +3815,7 @@
         "Do not build a toast from `Alert`. Use `toast()`.",
         "Do not make the person close a success message."
       ],
-      "native": "On Apple there is no toast. Show the result in place.",
-      "notBuiltYet": "Scindo on the web has no toast. It shows success in five ways: a 'Saved' Button label, a green caption, an inline Alert, a thank-you that replaces a dialog and a 'Copied' label. The timed ones clear after 1.5, 2, 3 or 4 seconds. Commentify shows toasts through `Alert`, one at a time, and many of them say 'successfully'.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ]
+      "native": "On Apple there is no toast. Show the result in place."
     },
     {
       "id": "tag-filter",
@@ -4156,10 +3845,6 @@
         "Do not leave the row on a tag that was just deleted. It goes back to All."
       ],
       "native": "On Apple use a horizontal `ScrollView` of toggle `Button`s, with a `.contextMenu` on each tag: Rename, then Delete in the `.destructive` role, which asks in a `confirmationDialog`. On Android use `FilterChip`s in a `LazyRow`.",
-      "notBuiltYet": "Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. Escape does nothing in its rename field, and the Check and X buttons beside it have no names. A new tag is called 'Untitled' with no field to name it.",
-      "seenIn": [
-        "Commentify"
-      ],
       "options": [
         {
           "id": "tags",
@@ -4214,11 +3899,6 @@
         "Do not show a failed request as a red caption written by hand. Use an inline error Alert."
       ],
       "native": "On Apple use an `.alert` with a `TextField` in it. Put the action in the `.destructive` role and disable it until the text matches.",
-      "notBuiltYet": "Commentify matches its phrase with any case and ignores spaces around it, and labels its Button 'Deleting…' while it runs. Scindo labels its Button 'Deleting...' on the web and on Apple. On the web its Delete Workspace Modal shows a failed request as a red caption written by hand.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",
@@ -4281,10 +3961,6 @@
         "Do not say an agent is typing.",
         "Do not list every name when three or more people type."
       ],
-      "notBuiltYet": "Scindo on the web names people by their full name and ends the line with three dots.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "line",
@@ -4326,10 +4002,6 @@
         "Do not title the Modal 'Are you sure?'."
       ],
       "native": "On macOS a document window that closes with changes asks with the system alert: 'Save', 'Don't Save' and 'Cancel'. When the product cannot save, use a `confirmationDialog` with 'Discard' in the `.destructive` role and 'Keep Editing' in the `.cancel` role.",
-      "notBuiltYet": "Scindo on the web guards no unsaved changes. It drops the changes to a document when the person chooses Cancel, with no question.",
-      "seenIn": [
-        "Scindo"
-      ],
       "options": [
         {
           "id": "save-or-discard",
@@ -4391,11 +4063,6 @@
         "Do not build the overlay by hand. Use `Modal`, which closes on Escape."
       ],
       "native": "On Apple show the notice in place, with an Upgrade Button only for admins. It opens the plan sheet in the app, never a link to a web page.",
-      "notBuiltYet": "Scindo's upgrade prompt on the web is an overlay built by hand that does not close on Escape, is titled 'Upgrade Required' and shows Upgrade to everyone. Commentify's upgrade Modal labels its Buttons 'Maybe Later' and 'Upgrade'.",
-      "seenIn": [
-        "Commentify",
-        "Scindo"
-      ],
       "options": [
         {
           "id": "modal",

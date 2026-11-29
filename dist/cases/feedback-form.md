@@ -2,8 +2,6 @@
 
 A person sends feedback about the product from inside it.
 
-**Not built yet:** Scindo's feedback form labels the Button 'Sending...' while it runs, shows no error when sending fails, and replaces the form with a thank-you that closes after 1.5 seconds. It labels its fields with captions written by hand.
-
 ## Do
 
 - Title the Modal 'Send Feedback' and label its action 'Send', after 'Cancel'.
@@ -135,5 +133,3 @@ export default function FeedbackFormModal() {
   );
 }
 ```
-
-Seen in: Scindo.

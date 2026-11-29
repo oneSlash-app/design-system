@@ -2,8 +2,6 @@
 
 A person opened the link to reset their password and now chooses a new one.
 
-**Not built yet:** Commentify and Scindo on the web replace the form with a spinner while updating, and show field problems in an Alert above the fields. Both accept 6 characters, and say 'Password must be at least 6 characters.' only after it is broken. Scindo's reset page has no invalid-link state.
-
 ## Do
 
 - Name the page 'Set new password' in a `Heading` with `level={1}`, and name the account it is for.
@@ -243,5 +241,3 @@ export default function SetNewPasswordInvalidLink() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo.

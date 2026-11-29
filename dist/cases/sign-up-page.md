@@ -2,8 +2,6 @@
 
 A person who has no account yet opens the product and wants one.
 
-**Not built yet:** Commentify and Scindo on the web replace the form with a spinner while creating the account. Neither says a password rule on its sign-up page. Their reset pages accept 6 characters and say 'Password must be at least 6 characters.' only after it is broken. Commentify asks for the first and last name in two fields.
-
 ## Do
 
 - Ask only for what the account needs: name, email and password.
@@ -473,6 +471,4 @@ export default function SignUpProviderFirst() {
 
 ## Native
 
-On Apple, Scindo opens the web sign-up page with a `Link`. A sign-up built in the app uses `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.
-
-Seen in: Commentify, Scindo.
+On Apple, the app opens the web sign-up page with a `Link`. A sign-up built in the app uses `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.

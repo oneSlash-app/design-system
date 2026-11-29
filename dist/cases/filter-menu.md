@@ -2,8 +2,6 @@
 
 A person narrows a list by one choice, such as a date range, or turns the filter off.
 
-**Not built yet:** ODS has no custom date range, so a range that is not a preset is not built. Commentify's date filter names its current choice only in a tooltip, and its menu is not navigable and does not return focus.
-
 ## Do
 
 - Open a navigable menu from an `IconButton`: `<Popover returnFocus>` around `<Menu navigable aria-label="Filter by date">` with `onClick` items.
@@ -199,5 +197,3 @@ export default function FilterMenuWithClear() {
 ## Native
 
 On Apple use a `Menu` with a `Picker` inside it, so the current choice gets a check mark. On Android use a dropdown menu with radio items.
-
-Seen in: Commentify.

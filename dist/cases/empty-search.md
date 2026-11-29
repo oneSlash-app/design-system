@@ -2,8 +2,6 @@
 
 A search or a filter finds nothing.
 
-**Not built yet:** Scindo on the web shows a bare line, 'No results found', with no words and no way to clear them. Scindo on Apple shows 'No results found' in a `ContentUnavailableView`, without the words. Commentify shows the words in an `EmptyBox`, with no Clear Search Button.
-
 ## Do
 
 - Use `icon="Search"`, so it reads as a search and not an empty list.
@@ -73,5 +71,3 @@ export default function EmptySearchClearSearch() {
 ## Native
 
 On Apple use `ContentUnavailableView.search(text:)`.
-
-Seen in: Commentify, Scindo.

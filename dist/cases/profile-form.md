@@ -2,8 +2,6 @@
 
 A person changes how they appear and how they sign in: their picture, their name and their password.
 
-**Not built yet:** Scindo on the web shows the picture only as a preview, with no way to change or remove it, and has no password. Its name Save Button shows nothing when the save fails. Commentify labels its buttons 'Saving…' while they run and masks its password field with a style tag because its TextField had no password type.
-
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button'.
@@ -185,5 +183,3 @@ export default function ProfileForm() {
 ## Native
 
 On Apple use a grouped `Form` with the name in a `TextField` and a `SecureField` for the password, and a `PhotosPicker` for the picture. The picture saves when it is chosen.
-
-Seen in: Commentify, Scindo.

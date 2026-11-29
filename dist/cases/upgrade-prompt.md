@@ -2,8 +2,6 @@
 
 A person reaches something their plan does not include, or a limit of their plan.
 
-**Not built yet:** Scindo's upgrade prompt on the web is an overlay built by hand that does not close on Escape, is titled 'Upgrade Required' and shows Upgrade to everyone. Commentify's upgrade Modal labels its Buttons 'Maybe Later' and 'Upgrade'.
-
 ## Do
 
 - Say what is locked and which plan unlocks it: 'Exporting to PDF is part of the Pro plan.'
@@ -170,5 +168,3 @@ export default function UpgradePromptInline() {
 ## Native
 
 On Apple show the notice in place, with an Upgrade Button only for admins. It opens the plan sheet in the app, never a link to a web page.
-
-Seen in: Commentify, Scindo.

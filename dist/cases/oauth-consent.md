@@ -2,8 +2,6 @@
 
 Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it.
 
-**Not built yet:** Scindo on the web turns on access to every workspace for the person, and shows its spinner on neither Button while the request runs. Commentify puts 'Allow' before 'Deny', writes its error in a red caption by hand, and says nothing about how to remove the access.
-
 ## Do
 
 - Name the app in a `Heading` with `level={1}`: 'Acme CLI wants to connect to Acme'.
@@ -229,5 +227,3 @@ export default function OAuthConsentWithScope() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo.

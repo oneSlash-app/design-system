@@ -1,18 +1,17 @@
 // Turns loaded cases into the published files: cases.json, one markdown file per case,
 // the DESIGN.md Cases section and the Storybook file that shows every example.
+// notBuiltYet and seenIn stay in cases/ for tracking and are never written to the output.
 const { cell } = require('../tokens/emit-design-md');
 
-const products = (c) => [...new Set(c.seenIn.map((s) => s.product))].sort();
 const oneLine = (v) => String(v).replace(/\s*[\r\n]+\s*/g, ' ');
 const bullets = (items) => items.map((i) => `- ${i}`).join('\n');
 const isRule = (c) => c.kind === 'rule';
-const notBuilt = (c) => (c.notBuiltYet ? [`**Not built yet:** ${c.notBuiltYet}`] : []);
 
 // Published examples import from the package; the files in cases/ import relative paths.
 const publishedSource = (source) => source.replace(
   /(from\s+)(['"])\.\.\/\.\.\/components\/([^'"]+)\2/g, '$1$2oneslash-design-system/components/$3$2');
 
-const CASE_FIELDS = ['id', 'title', 'kind', 'level', 'area', 'situation', 'answer', 'why', 'do', 'dont', 'native', 'notBuiltYet'];
+const CASE_FIELDS = ['id', 'title', 'kind', 'level', 'area', 'situation', 'answer', 'why', 'do', 'dont', 'native'];
 const OPTION_FIELDS = ['id', 'title', 'useWhen', 'do', 'dont'];
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
 
@@ -25,7 +24,7 @@ function jsonOption(o) {
 
 function emitCasesJson(cases) {
   const out = cases.map((c) => {
-    const json = { ...pick(c, CASE_FIELDS), seenIn: products(c) };
+    const json = pick(c, CASE_FIELDS);
     if (c.options !== undefined) json.options = c.options.map(jsonOption);
     return json;
   });
@@ -46,16 +45,14 @@ function emitOption(o, label, showUseWhen) {
 function emitCaseMd(c) {
   const parts = [`# ${c.title}`, c.situation];
   if (isRule(c)) {
-    parts.push(`## Answer\n\n${c.answer}`, ...notBuilt(c), `## Why\n\n${c.why}`, `## Do\n\n${bullets(c.do)}`, `## Don't\n\n${bullets(c.dont)}`);
+    parts.push(`## Answer\n\n${c.answer}`, `## Why\n\n${c.why}`, `## Do\n\n${bullets(c.do)}`, `## Don't\n\n${bullets(c.dont)}`);
   } else {
-    parts.push(...notBuilt(c));
     if (c.do && c.do.length) parts.push(`## Do\n\n${bullets(c.do)}`);
     if (c.dont && c.dont.length) parts.push(`## Don't\n\n${bullets(c.dont)}`);
     const one = c.options.length === 1;
     parts.push(...c.options.map((o) => emitOption(o, one ? 'Example' : 'Option', !one)));
   }
   if (c.native) parts.push(`## Native\n\n${c.native}`);
-  parts.push(`Seen in: ${products(c).join(', ')}.`);
   return `${parts.join('\n\n')}\n`;
 }
 
@@ -65,7 +62,7 @@ function emitCasesSection(cases) {
   const designs = cases.filter((c) => !isRule(c));
   if (rules.length === 0 && designs.length === 0) return 'There are no design cases yet.';
   const parts = rules.map((c) => [
-    `### ${c.title}`, c.situation, `Answer: ${c.answer}`, ...notBuilt(c), `File: cases/${c.id}.md`,
+    `### ${c.title}`, c.situation, `Answer: ${c.answer}`, `File: cases/${c.id}.md`,
   ].join('\n\n'));
   if (designs.length > 0) {
     const row = (cells) => `| ${cells.map((v) => cell(oneLine(v))).join(' | ')} |`;

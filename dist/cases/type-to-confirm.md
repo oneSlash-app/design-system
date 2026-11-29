@@ -2,8 +2,6 @@
 
 A person asks to delete something large that cannot be brought back, such as a workspace or an account.
 
-**Not built yet:** Commentify matches its phrase with any case and ignores spaces around it, and labels its Button 'Deleting…' while it runs. Scindo labels its Button 'Deleting...' on the web and on Apple. On the web its Delete Workspace Modal shows a failed request as a red caption written by hand.
-
 ## Do
 
 - Ask for typing only when the loss is permanent and large, such as a workspace with everything in it, or an account.
@@ -218,5 +216,3 @@ export default function TypeToConfirmInline() {
 ## Native
 
 On Apple use an `.alert` with a `TextField` in it. Put the action in the `.destructive` role and disable it until the text matches.
-
-Seen in: Commentify, Scindo.

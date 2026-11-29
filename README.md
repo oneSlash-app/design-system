@@ -76,7 +76,7 @@ A case is one design situation with oneSlash's answer to it. A rule case has one
 - `oneslash-design-system/cases/<id>.md` is one case as text, and `oneslash-design-system/cases/<id>/<option>.jsx` is the example itself.
 - The Cases section of [DESIGN.md](./dist/DESIGN.md) is the same list for an agent to read.
 
-The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run build` checks each example uses only ODS parts and writes the files above.
+The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run build` checks each example uses only ODS parts and writes the files above. Which products follow a case (`notBuiltYet`, `seenIn`) stays in the repo and is not published; a published field or example that names a product fails the build.
 
 ## Releasing
 

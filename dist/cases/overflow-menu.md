@@ -2,8 +2,6 @@
 
 A person opens a menu of less common actions, behind one button, for a thing or for the page.
 
-**Not built yet:** Scindo on the web builds its More menu by hand: its button is named only by its icon, its Menu is placed with classes and is not navigable, and 'Delete Workspace' is colored with a class override. Commentify's folder menu is not navigable and does not give focus back, and its 'Remove folder' item and confirm Button are not danger.
-
 ## Do
 
 - Use an `IconButton` with `iconName="Ellipsis"` and a `Tooltip` of 'More'.
@@ -403,5 +401,3 @@ export default function OverflowMenuInAHeader() {
 ## Native
 
 On Apple use a toolbar `Menu` with an `ellipsis.circle` label, or a row's `contextMenu`, with Delete last in the `.destructive` role. Delete asks in a `confirmationDialog`. On Android use an `IconButton` with a `DropdownMenu`.
-
-Seen in: Commentify, Scindo.

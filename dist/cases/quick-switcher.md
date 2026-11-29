@@ -2,8 +2,6 @@
 
 A person jumps to a channel, task or document by typing part of its name, from anywhere in the product.
 
-**Not built yet:** Scindo on the web opens its search Modal with Cmd or Ctrl+F, and takes that shortcut while a person types in a field. It builds its results from buttons, so a screen reader in the field does not hear the highlighted one. The field has no name but its placeholder, and an empty search says 'No results found' without the words.
-
 ## Do
 
 - Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go To' Button. A shortcut alone is not found.
@@ -205,5 +203,3 @@ export default function QuickSwitcherModal() {
 ## Native
 
 On Apple use a sheet with a `TextField` over a `List`, opened with `.keyboardShortcut("k")`, and `ContentUnavailableView.search(text:)` when nothing matches. A phone needs no switcher: use the search tab.
-
-Seen in: Scindo.

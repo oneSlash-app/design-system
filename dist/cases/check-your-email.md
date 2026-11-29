@@ -2,8 +2,6 @@
 
 A person signed up, and the product sent a link to confirm their email.
 
-**Not built yet:** Neither Commentify nor Scindo can send the email again from the check-your-email screen. Both show their success Alert above the login form with a close button, and it starts 'Account created.', even for an address that already had an account.
-
 ## Do
 
 - Name the page 'Check your email' in a `Heading` with `level={1}`, with a `Mail` icon above it.
@@ -180,5 +178,3 @@ export default function CheckYourEmailAlertOnLogin() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo.

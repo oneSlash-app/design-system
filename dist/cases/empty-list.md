@@ -2,8 +2,6 @@
 
 A list has loaded, and there is nothing in it yet.
 
-**Not built yet:** Commentify writes most of its empty lists in Title Case, such as 'No Comments Available', and gives them no `secondText`.
-
 ## Do
 
 - Use `size="large"` when the list is the whole pane, and `size="small"` inside a section.
@@ -73,5 +71,3 @@ export default function EmptyListSection() {
 ## Native
 
 On Apple use `ContentUnavailableView`, with the same words.
-
-Seen in: Commentify, Scindo.

@@ -2,8 +2,6 @@
 
 A person filters a list by a word, and the list should keep its room when they are not typing.
 
-**Not built yet:** Commentify has this Popover, but its button is always named 'Search' and looks the same whether a search is on or not, so a filtered list gives no sign of why it is short. Its Popover does not give focus back to the button, and the field has only a placeholder for a name.
-
 ## Do
 
 - Use an `IconButton` with `iconName="Search"` beside the list's heading, and open a `<Popover returnFocus>` with a search `TextField` from it.
@@ -143,5 +141,3 @@ export default function CollapsibleSearchPopover() {
 ## Native
 
 On Apple use `.searchable` on the list, which collapses into the toolbar and keeps its text. On Android use a `SearchBar` that expands from the app bar.
-
-Seen in: Commentify.

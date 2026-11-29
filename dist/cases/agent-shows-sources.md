@@ -22,5 +22,3 @@ A person can check an answer only when they can open what it came from.
 - Do not show a sources section when the reply used no sources.
 - Do not show source cards on a person's message.
 - Do not link a source card to any site other than the product or the service the source came from.
-
-Seen in: Scindo.

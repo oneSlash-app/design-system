@@ -2,8 +2,6 @@
 
 A settings page offers actions that cannot be undone, such as deleting an account or a workspace, or leaving one.
 
-**Not built yet:** Scindo on the web hides its danger zone in a native `details` element, with a plain grey title instead of the danger color. Neither Scindo nor Commentify lets a person leave a workspace or a team: Leave Workspace has no product behind it yet.
-
 ## Do
 
 - Put the actions in a `SettingsSection tone="danger"` titled 'Danger zone', or titled with the action, such as 'Delete workspace'. It is the last section on the page.
@@ -263,5 +261,3 @@ export default function DangerZoneShown() {
 ## Native
 
 On Apple put the actions in their own `Section` of the settings `Form`, with the Delete Button in the `.destructive` role. Delete asks in an `.alert` with a `TextField`, as the case 'Type to confirm' says.
-
-Seen in: Commentify, Scindo.

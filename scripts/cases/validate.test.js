@@ -127,3 +127,22 @@ test('kind and level must agree', () => {
   assert.throws(() => validateCases([design({ level: 'rule' })]), /login-page: a design case has level organism or page/);
   assert.doesNotThrow(() => validateCases([design({ level: 'organism' })]));
 });
+
+test('rejects a published field that names a product, and names the case, field and word', () => {
+  assert.throws(() => validateCases([rule({ do: ['Ask first, as Scindo does'] })]), /save-rule.*\bdo\b.*Scindo/);
+  assert.throws(() => validateCases([rule({ title: 'Like commentify' })]), /save-rule.*title.*commentify/);
+  assert.throws(() => validateCases([design({ situation: 'On jinhwankim.com a page loads' })]), /login-page.*situation.*jinhwankim/);
+  assert.throws(() => validateCases([design({ options: [option('a', { useWhen: 'Like the oneSlash homepage' }), option('b')] })]),
+    /login-page.*option a.*useWhen.*oneSlash homepage/);
+  assert.throws(() => validateCases([design({ options: [option('a', { source: "export default () => 'Scindo';" }), option('b')] })]),
+    /login-page.*option a.*a\.tsx.*Scindo/);
+  for (const key of ['answer', 'why', 'dont', 'native']) {
+    const value = key === 'dont' ? ['Do not copy ODS docs'] : 'See ODS docs';
+    assert.throws(() => validateCases([rule({ [key]: value })]), new RegExp(`${key}.*ODS docs`));
+  }
+});
+
+test('a product name is allowed in notBuiltYet and seenIn', () => {
+  assert.doesNotThrow(() => validateCases([rule({ notBuiltYet: 'Scindo and Commentify admin do not follow it.' })]));
+  assert.doesNotThrow(() => validateCases([design({ notBuiltYet: 'Scindo does not ship it.' })]));
+});

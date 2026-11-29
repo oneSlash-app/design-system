@@ -2,8 +2,6 @@
 
 A person turns things on and off, such as which notifications they get.
 
-**Not built yet:** Scindo on the web shows its on/off setting 'Let the agent learn how I work' as a Checkbox, with no Switch, and shows a failed save in a red caption written by hand.
-
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button'. Every `Switch` saves as soon as it changes, and the page has no Save Button.
@@ -116,5 +114,3 @@ export default function OnOffSettingsList() {
 ## Native
 
 On Apple use a `Toggle` in a grouped `Form`, and on Android a `Switch`. Both save as they change.
-
-Seen in: Scindo.

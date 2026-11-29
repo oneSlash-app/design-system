@@ -2,8 +2,6 @@
 
 A person picks which items to bring in from another place, such as pages from a wiki.
 
-**Not built yet:** Scindo's Notion import labels its Buttons 'Select all' and 'Import', changes the action to 'Importing… 1/2' while it runs, and shows bare text when nothing matches.
-
 ## Do
 
 - Put a search field at the top, then a count line, then the list of `Checkbox`es.
@@ -184,5 +182,3 @@ export default function ImportChecklistModal() {
   );
 }
 ```
-
-Seen in: Scindo.

@@ -2,8 +2,6 @@
 
 Other people in the thread are writing a message that has not arrived yet.
 
-**Not built yet:** Scindo on the web names people by their full name and ends the line with three dots.
-
 ## Do
 
 - Show one line just above the Composer, in small secondary text: `<Paragraph size="caption" tone="secondary">`.
@@ -92,5 +90,3 @@ export default function TypingAndStatusLine() {
   );
 }
 ```
-
-Seen in: Scindo.

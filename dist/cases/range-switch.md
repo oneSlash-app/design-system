@@ -2,8 +2,6 @@
 
 A person changes the time range of a chart or a list on the same page, such as Week, Month or Quarter.
 
-**Not built yet:** Commentify and Scindo on the web both build this as tabs: `TabsContainer` with a `Tab` for each range. They look the same, but a screen reader hears tabs with no panels.
-
 ## Do
 
 - Use `SegmentedControl` with `size="small"` and `aria-label="Range"`: 'Week', 'Month', 'Quarter'.
@@ -67,5 +65,3 @@ export default function RangeSwitchSegmented() {
 ## Native
 
 On Apple use a `Picker` with the `.segmented` style, and on Android a `SingleChoiceSegmentedButtonRow`.
-
-Seen in: Commentify, Scindo.

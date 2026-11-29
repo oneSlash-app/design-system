@@ -80,5 +80,3 @@ export default function RouteLoadingRegion() {
 ## Native
 
 On Apple use `ProgressView()` with no label, centered in the pane.
-
-Seen in: Commentify, Scindo.

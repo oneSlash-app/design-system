@@ -2,8 +2,6 @@
 
 Something broke while showing a page, and the app cannot show it.
 
-**Not built yet:** Scindo on the web shows the error's own message and its id. Commentify shows one line and 'Try again', with no heading and no way home. jinhwankim.com shows an `EmptyBox` with no Button.
-
 ## Do
 
 - Name the page in a `Heading` with `level={1}`: 'Something went wrong'.
@@ -103,5 +101,3 @@ export default function ErrorPageInShell() {
   );
 }
 ```
-
-Seen in: Commentify, Scindo, jinhwankim.com.

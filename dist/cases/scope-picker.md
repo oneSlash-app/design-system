@@ -2,8 +2,6 @@
 
 A person chooses where a search or a question looks, such as one workspace or all of them.
 
-**Not built yet:** Scindo on the web builds this as a Button and a hand-made list: the menu is not navigable, does not return focus, and marks the current scope only with color. It calls the first choice 'All my workspaces (3)'.
-
 ## Do
 
 - Use a small tertiary `Button` whose label is the current scope, with `actionIcon="ChevronDown"` so it looks like it opens a menu.
@@ -97,5 +95,3 @@ export default function ScopePickerMenu() {
 ## Native
 
 On Apple use a toolbar `Menu` with a `Picker` inside it, and on Android a dropdown menu.
-
-Seen in: Scindo.

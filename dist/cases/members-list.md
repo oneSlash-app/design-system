@@ -2,8 +2,6 @@
 
 An admin sees who is in the workspace, changes their roles, removes people and invites more.
 
-**Not built yet:** Scindo on the web shows the role Select without a name that says whose role it is. Its avatars are not hidden from a screen reader beside the same name. Remove opens a Modal that asks 'Remove Ben Carter from this workspace?', and its Remove is not danger. The members pane labels the Button 'Removing...' while it runs. At the seat limit the Invite Button is disabled behind a hand-built popover. Its pending invites show no 'Copy Link' or 'Cancel Invite', and its lists do not sort.
-
 ## Do
 
 - Show each member in a row: `UserImage` with `decorative`, the name, the email and the role. The avatar sits beside the same name, so it is hidden from a screen reader.
@@ -787,5 +785,3 @@ export default function MembersListTable() {
 ## Native
 
 On Apple use a `Table` with a `Picker` for the role, and a `.destructive` Button that asks in a `confirmationDialog`. On Android use a list with a menu for the role and a confirm for Remove.
-
-Seen in: Scindo.

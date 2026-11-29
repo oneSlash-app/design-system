@@ -2,8 +2,6 @@
 
 The agent has replied, and the person can say whether the reply helped.
 
-**Not built yet:** Scindo on the web shows thumbs down only, with no thumbs up and no Copy, and the button goes away once pressed. Its thanks reads 'Noted, we'll improve.' Its reasons are Buttons, Skip is a cross, and Regenerate sits in the hover toolbar. Scindo's Apple app has no feedback buttons and no Regenerate.
-
 ## Do
 
 - Put a row of small `IconButton`s with Tooltips in the agent reply's `footer`: thumbs up, thumbs down, Copy, then Regenerate.
@@ -548,5 +546,3 @@ export default function ReplyFeedbackWithReason() {
   );
 }
 ```
-
-Seen in: Scindo.

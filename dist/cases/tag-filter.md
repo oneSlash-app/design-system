@@ -2,8 +2,6 @@
 
 A person filters a list by a tag, and adds, renames and deletes the tags themselves.
 
-**Not built yet:** Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. Escape does nothing in its rename field, and the Check and X buttons beside it have no names. A new tag is called 'Untitled' with no field to name it.
-
 ## Do
 
 - Use a row of `Tag` with `variant="contained"` and `size="medium"` in a `Cluster`. Put 'All' first, then each tag. The row wraps.
@@ -297,5 +295,3 @@ export default function TagFilterTags() {
 ## Native
 
 On Apple use a horizontal `ScrollView` of toggle `Button`s, with a `.contextMenu` on each tag: Rename, then Delete in the `.destructive` role, which asks in a `confirmationDialog`. On Android use `FilterChip`s in a `LazyRow`.
-
-Seen in: Commentify.

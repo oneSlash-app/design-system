@@ -2,8 +2,6 @@
 
 A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use.
 
-**Not built yet:** Scindo on the web revokes a key on the first click of an icon-only Button that names no key. It logs a failed revoke to the console instead of saying so. It shows the new key inside the list row, with an icon-only Copy, and opens the Create Modal from an icon-only Plus Button with no label. Scindo's Apple app confirms Revoke in a dialog, but its Copy reads 'Copied!'.
-
 ## Do
 
 - List each key with its name, the start of the key in the mono face, when it was created and when it was last used. Say 'Never used' when it was not.
@@ -225,5 +223,3 @@ export default function ApiKeysList() {
 ## Native
 
 On Apple use a `Table` with a monospaced prefix, a `.destructive` Button that asks in a `confirmationDialog`, and a sheet that shows the new key once with a Copy Button.
-
-Seen in: Scindo.

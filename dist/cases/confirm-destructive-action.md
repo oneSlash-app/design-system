@@ -2,8 +2,6 @@
 
 A person asks to delete or remove something, and it cannot be undone.
 
-**Not built yet:** Commentify's Delete project confirm is not danger-colored and asks a question in its body. Scindo on the web confirms removing a saved card in place, but asks 'Are you sure?' and labels its Buttons 'Confirm' and 'No'.
-
 ## Do
 
 - Follow the rule 'A confirm says exactly what will happen' for the Modal: `size="small"`, 'Cancel' first, then the action with `color="danger"`.
@@ -207,5 +205,3 @@ export default function ConfirmDestructiveActionInline() {
 ## Native
 
 On Apple use a system `confirmationDialog` or `.alert`, with the action in the `.destructive` role and 'Cancel' in the `.cancel` role.
-
-Seen in: Commentify, Scindo.

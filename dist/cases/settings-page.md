@@ -2,8 +2,6 @@
 
 A person opens the settings of the product and looks for one area, such as Profile or Billing.
 
-**Not built yet:** Scindo on the web builds its side nav from `MenuItem`s that are not links, so an area has no address of its own, and hides the nav on a phone with its own classes. Its back button is an `IconButton` with no name. Commentify's tabs scroll sideways on a phone.
-
 ## Do
 
 - Title the page 'Settings' with a level 1 `Heading`.
@@ -364,5 +362,3 @@ export default function SettingsPageSideNav() {
 ## Native
 
 On macOS use a `Settings` scene with one tab per area, or a `NavigationSplitView` with a sidebar `List` in `Section`s. On iPhone the list is the first screen and an item pushes its area. On Android use a list of areas that opens each one on its own screen.
-
-Seen in: Commentify, Scindo.

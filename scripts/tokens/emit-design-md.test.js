@@ -83,3 +83,11 @@ test('the cases:index placeholder is filled from the cases argument', () => {
   assert.match(md, /\| A B \| x \| cases\/a-b\.md \|/);
   assert.doesNotMatch(md, /<!-- cases:/);
 });
+
+test('the Cases index has no product name and no not-built-yet text', () => {
+  const rule = { id: 'r', title: 'R', kind: 'rule', situation: 'x', answer: 'y', seenIn: [{ product: 'Scindo' }, { product: 'Commentify' }], notBuiltYet: 'Scindo lacks it.' };
+  const design = { id: 'a-b', title: 'A B', kind: 'design', situation: 'x', seenIn: [{ product: 'Scindo' }], notBuiltYet: 'Nobody.', options: [] };
+  const md = emitDesignMd(tokens, mapping, '<!-- cases:index -->\n', undefined, [rule, design]);
+  assert.doesNotMatch(md, /Scindo|Commentify|not built yet|Seen in/i);
+  assert.match(md, /Answer: y/);
+});

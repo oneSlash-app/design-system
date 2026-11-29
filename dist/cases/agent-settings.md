@@ -2,8 +2,6 @@
 
 An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend.
 
-**Not built yet:** Scindo on the web saves the provider and the routing on change, but shows nothing when the routing fails and a grey 'Saved' caption when the provider works. Its Buttons read 'Saving...' and 'Save Instructions' with a success Alert that reads 'Instructions saved'. A person who cannot change the agent sees the choices dimmed with `pointer-events-none` and no line that says why. The budget Save Button changes to 'Saving...' too.
-
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button'. Keep the choices and the two groups of fields in their own `SettingsSection`s.
@@ -250,5 +248,3 @@ export default function AgentSettingsForm() {
 ## Native
 
 On Apple use a grouped `Form` with a `Picker` for the provider and the routing. Use a `TextEditor` for the instructions and a `TextField` for the cap, each with one Save Button.
-
-Seen in: Scindo.

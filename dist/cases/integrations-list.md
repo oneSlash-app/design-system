@@ -2,8 +2,6 @@
 
 A person connects the product to other tools, sees which ones are connected and disconnects them.
 
-**Not built yet:** Scindo on the web gives each provider its own section with a heading and no logo, and the Disconnect Button is an icon-only `IconButton` with a tooltip. It labels the Button 'Connecting...' while it runs. A GitHub repository whose token ran out shows red text 'Token expired', with no 'Reconnect' Button. Its disconnect confirm already says what stops.
-
 ## Do
 
 - Show each provider in a row: its logo, its name and one line on what connecting does: 'Link pull requests to tasks and close tasks when they merge.'
@@ -379,5 +377,3 @@ export default function IntegrationsListNested() {
 ## Native
 
 On Apple use a grouped `Form` with one `Section` per provider, 'Connect' as a Button, and 'Disconnect' in the `.destructive` role in a `confirmationDialog`. On Android use a list of rows that opens a confirm.
-
-Seen in: Scindo.

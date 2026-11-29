@@ -2,8 +2,6 @@
 
 A person chooses Log Out.
 
-**Not built yet:** Scindo on the web says 'Log Out' but colors it as danger. Scindo on Apple says 'Sign Out' and puts it in the destructive role. Commentify and Commentify admin say 'Sign Out', title the Modal 'Confirm Sign Out', label the action 'Yes, Sign Out' and ask 'Are you sure you want to sign out?'.
-
 ## Do
 
 - Call it 'Log Out' everywhere: the menu item, the Modal title and the action Button. The way back in is 'Log In'.
@@ -102,5 +100,3 @@ export default function LogOutConfirmModal() {
 ## Native
 
 On Apple use a system `confirmationDialog` titled 'Log Out', with a 'Log Out' Button and 'Cancel' in the `.cancel` role. Leave out the `.destructive` role: nothing is destroyed.
-
-Seen in: Commentify, Commentify admin, Scindo.

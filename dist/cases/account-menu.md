@@ -2,8 +2,6 @@
 
 A person opens a menu for their own account to change settings, get help or log out.
 
-**Not built yet:** Commentify opens a menu from the avatar and name, but it is not navigable and does not give focus back, and its last item says 'Sign Out'. Commentify admin shows two text Buttons in a Popover instead of a menu, with the same 'Sign Out'.
-
 ## Do
 
 - Use a small tertiary `Button` whose label is the person's name, with their `UserImage` as `decoIcon`: `decoIcon={<UserImage userHandle={name} size={20} decorative />}`.
@@ -164,5 +162,3 @@ export default function AccountMenuExample() {
 ## Native
 
 On Apple use a toolbar `Menu` with a `Label` of the person's name, or the sidebar's account row. Put 'Log Out' last, and leave out the `.destructive` role. On Android use an avatar `IconButton` with a `DropdownMenu`.
-
-Seen in: Commentify, Commentify admin.

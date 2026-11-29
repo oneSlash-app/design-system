@@ -2,8 +2,6 @@
 
 The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'.
 
-**Not built yet:** A waiting question in Scindo never times out: it stays open until someone answers or skips it. Its answer button reads 'Submit', and its buttons read 'Submitting...' and 'Skipping...' while they load. With no recommended answer it preselects the first one. Scindo's Apple app shows no question card.
-
 ## Do
 
 - Put the card in the agent's `Message`, in a `Surface` with the question as its heading.
@@ -334,5 +332,3 @@ export default function AgentQuestionFreeText() {
   );
 }
 ```
-
-Seen in: Scindo.

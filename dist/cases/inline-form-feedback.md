@@ -2,8 +2,6 @@
 
 A person submits a small form, such as a settings field, and the request ends. The three options are the three outcomes of one save: it worked in place, it failed, or the result is elsewhere.
 
-**Not built yet:** Scindo on the web labels its save Buttons 'Saving...' while they save. Its profile settings show nothing when a save fails. Its instructions settings show the error's own message in an inline Alert with no close button.
-
 ## Do
 
 - Show `loading` on the submit Button while the request runs, and keep its label.
@@ -233,5 +231,3 @@ export default function InlineFormFeedbackToast() {
 ## Native
 
 On Apple there is no toast. Show the result in place.
-
-Seen in: Scindo.

@@ -2,8 +2,6 @@
 
 A thread shows messages from people, and sometimes from an agent.
 
-**Not built yet:** Scindo on the web shows no 'Agent' tag on an agent's row, and its message list is not a log for screen readers. Scindo's Apple app shows no model name and does not group messages.
-
 ## Do
 
 - Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.
@@ -185,5 +183,3 @@ export default function MessageRowGrouped() {
 ## Native
 
 On Apple a row shows the avatar, the name and the time, with an 'Agent' label next to an agent's name.
-
-Seen in: Commentify, Scindo.

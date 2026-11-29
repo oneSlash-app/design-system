@@ -2,8 +2,6 @@
 
 A person chooses how much a channel or a thread notifies them.
 
-**Not built yet:** Scindo on the web has this menu, but it ignores a failed save: the bell shows the new value even when the server returns an error. The bell's name does not say the current value, and its menu is not navigable.
-
 ## Do
 
 - Use an `IconButton` with `iconName="Bell"`, and `BellOff` when the channel is muted.
@@ -135,5 +133,3 @@ export default function NotificationMenuExample() {
 ## Native
 
 On Apple use a toolbar `Menu` with a `Picker` inside it, with the bell symbol changing to `bell.slash`. On Android use a dropdown menu with radio items.
-
-Seen in: Scindo.

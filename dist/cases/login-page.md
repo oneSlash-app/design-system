@@ -2,8 +2,6 @@
 
 A person who already has an account opens the product and is not logged in.
 
-**Not built yet:** Commentify and Scindo on the web replace the form with a spinner while logging in. They do not use the Button's loading state yet.
-
 ## Do
 
 - Show a problem with one field under that field.
@@ -369,5 +367,3 @@ export default function LoginEmailOnly() {
 ## Native
 
 On Apple use `SignInWithAppleButton` for Apple, a grouped form for the fields, and system buttons.
-
-Seen in: Commentify, Commentify admin, Scindo.

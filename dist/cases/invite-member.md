@@ -2,8 +2,6 @@
 
 A person invites someone to join a workspace.
 
-**Not built yet:** Scindo on the web replaces the fields with a spinner while it creates an invite, labels the way out 'Close' and reads 'Copied!'. It cancels an invite link on one click with no confirm. Scindo's Apple app cancels a pending invite with no confirm too.
-
 ## Do
 
 - Title the Modal 'Invite Member' and label its action 'Invite', after 'Cancel'.
@@ -317,5 +315,3 @@ export default function InviteMemberByLink() {
 ## Native
 
 On Apple use a sheet with a `Form`, share the link with `ShareLink`, and revoke a link with a `.destructive` Button that asks first in a `confirmationDialog`.
-
-Seen in: Scindo.

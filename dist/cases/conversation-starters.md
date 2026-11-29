@@ -2,8 +2,6 @@
 
 A thread has no messages yet, and the person may not know what to write first.
 
-**Not built yet:** Scindo on the web shows its starters as `Tag`s under the `EmptyBox`, not as its `action`. It shows them in threads between people too, and puts '@Agent' before the text.
-
 ## Do
 
 - Show the empty thread as the rule 'An empty list says what will fill it' says. Use `EmptyBox` with `size="large"`, the `text` 'No messages yet', and a `secondText` that says what to do.
@@ -204,5 +202,3 @@ export default function ConversationStartersNone() {
   );
 }
 ```
-
-Seen in: Scindo.
