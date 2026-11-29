@@ -41,7 +41,7 @@ export default function AdminInboxSplit() {
         setMessages(function (list) { return list.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { read: !m.read }) : m); }); });
     }
     var list = (<Navigation aria-label="Messages">
-      {messages.map(function (m) { return (<MenuItem key={m.id} size="medium" label={m.from} secondLabel={m.subject} tag={m.read ? undefined : { label: 'Unread', variant: 'dot', color: 'info' }} href={"/admin/messages/".concat(m.id)} isSelected={m.id === message.id} aria-current={m.id === message.id ? 'page' : undefined} onClick={function (event) {
+      {messages.map(function (m) { return (<MenuItem key={m.id} size="medium" label={m.from} secondLabel={m.subject} tag={m.read ? undefined : { label: 'Unread', color: 'info' }} href={"/admin/messages/".concat(m.id)} isSelected={m.id === message.id} aria-current={m.id === message.id ? 'page' : undefined} onClick={function (event) {
                 // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.
                 event.preventDefault();
                 setOpenId(m.id);

@@ -43,7 +43,7 @@ export default function AdminInboxSplit() {
           size="medium"
           label={m.from}
           secondLabel={m.subject}
-          tag={m.read ? undefined : { label: 'Unread', variant: 'dot', color: 'info' }}
+          tag={m.read ? undefined : { label: 'Unread', color: 'info' }}
           href={`/admin/messages/${m.id}`}
           isSelected={m.id === message.id}
           aria-current={m.id === message.id ? 'page' : undefined}
