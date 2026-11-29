@@ -147,6 +147,8 @@ export default function SettingsPageTopTabs() {
     </SettingsColumns>
   );
 
+  const panels = { profile, notifications, billing };
+
   return (
     <Center width="page">
       <Stack gap="xlarge">
@@ -159,7 +161,7 @@ export default function SettingsPageTopTabs() {
         {/* Every area is in the page. Only the open one shows. */}
         {areas.map((a) => (
           <TabPanel key={a.id} id={`settings-page-tabs-panel-${a.id}`} labelledBy={`settings-page-tabs-tab-${a.id}`} selected={area === a.id}>
-            {a.id === 'profile' ? profile : a.id === 'notifications' ? notifications : billing}
+            {panels[a.id]}
           </TabPanel>
         ))}
       </Stack>

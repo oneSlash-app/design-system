@@ -117,6 +117,7 @@ export default function SettingsPageTopTabs() {
         <List items={invoices} size="body2"/>
       </SettingsSection>
     </SettingsColumns>);
+    var panels = { profile: profile, notifications: notifications, billing: billing };
     return (<Center width="page">
       <Stack gap="xlarge">
         <Heading level={1} size="h5" id="settings-page-tabs-title">Settings</Heading>
@@ -125,7 +126,7 @@ export default function SettingsPageTopTabs() {
         </TabsContainer>
         {/* Every area is in the page. Only the open one shows. */}
         {areas.map(function (a) { return (<TabPanel key={a.id} id={"settings-page-tabs-panel-".concat(a.id)} labelledBy={"settings-page-tabs-tab-".concat(a.id)} selected={area === a.id}>
-            {a.id === 'profile' ? profile : a.id === 'notifications' ? notifications : billing}
+            {panels[a.id]}
           </TabPanel>); })}
       </Stack>
     </Center>);
