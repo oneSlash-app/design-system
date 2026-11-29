@@ -1,0 +1,104 @@
+'use client';
+import React, { useState } from 'react';
+import Heading from '../components/heading';
+import Button from '../components/button';
+import EmptyBox from '../components/emptyBox';
+import Skeleton from '../components/skeleton';
+import TableContainer from '../components/tableContainer';
+import TableHeader from '../components/tableHeader';
+import TableHeaderCell from '../components/tableHeaderCell';
+import TableRow from '../components/tableRow';
+import TableCell from '../components/tableCell';
+
+export interface ChartTable {
+  /** The first column names the labels; the rest name the values and are right-aligned */
+  columns: string[];
+  /** One row per point: the label, then the exact values as text */
+  rows: string[][];
+}
+
+export interface ChartFrameProps {
+  /** The base id: the figure's id, and `<id>-title`, `<id>-summary`, `<id>-table` inside */
+  id: string;
+  title: string;
+  /** One sentence the caller writes from the data, saying what changed */
+  summary: string;
+  /** The highlighted point in words ('Nov 14: 58 comments'), or '' when none is chosen */
+  readout: string;
+  loading?: boolean;
+  /** No point has a value: the empty text shows in the plot's place and there is no table */
+  empty?: boolean;
+  emptyText: string;
+  table: ChartTable;
+  /** The drawing, a `role="group"` tab stop the chart builds */
+  plot: React.ReactNode;
+  /** The plot's drawn height in px, so the loading Skeleton keeps the chart's size */
+  height: number;
+  legend?: React.ReactNode;
+}
+
+// The frame both charts share: the title, the summary, the legend, a polite readout line, the plot,
+// and 'Show Table' with the exact values. Not exported from the package; BarChart and LineChart use it.
+export default function ChartFrame({ id, title, summary, readout, loading = false, empty = false, emptyText, table, plot, height, legend }: ChartFrameProps) {
+  const [open, setOpen] = useState(false);
+  const titleId = `${id}-title`;
+  const tableId = `${id}-table`;
+  const ready = !loading && !empty;
+
+  return (
+    <figure id={id} aria-labelledby={titleId} aria-busy={loading || undefined} className="flex w-full min-w-0 flex-col gap-small">
+      <Heading level={3} size="subtitle1" id={titleId}>{title}</Heading>
+      <p id={`${id}-summary`} className="text-body2 text-fg-secondary">{summary}</p>
+      {legend}
+      {/* Kept mounted so each change is announced; it holds a line's height so the plot does not move */}
+      <p role="status" aria-live="polite" className="min-h-[21px] break-words text-body2 text-fg-primary">{ready ? readout : ''}</p>
+      {loading ? (
+        // The plot's top padding, its height and its x label row (see BarChart), so nothing moves when it loads
+        <div className="pt-3 pb-[30px]">
+          <div className="[&>div]:h-full" style={{ height }}>
+            <Skeleton variant="block" label={`Loading ${title}`} />
+          </div>
+        </div>
+      ) : empty ? (
+        <EmptyBox size="small" text={emptyText} />
+      ) : (
+        plot
+      )}
+      {ready && (
+        <>
+          <div className="flex">
+            <Button
+              type="tertiary"
+              size="small"
+              state="enabled"
+              label={open ? 'Hide Table' : 'Show Table'}
+              aria-expanded={open}
+              aria-controls={tableId}
+              onClickButton={() => setOpen((o) => !o)}
+            />
+          </div>
+          <div id={tableId}>
+            {open && (
+              <TableContainer aria-label={title}>
+                <TableHeader>
+                  <TableRow>
+                    {table.columns.map((c, i) => (
+                      <TableHeaderCell key={c} align={i === 0 ? 'left' : 'right'}>{c}</TableHeaderCell>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                {table.rows.map((row, r) => (
+                  <TableRow key={r}>
+                    {row.map((cell, i) => (
+                      <TableCell key={i} align={i === 0 ? 'left' : 'right'}>{cell}</TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableContainer>
+            )}
+          </div>
+        </>
+      )}
+    </figure>
+  );
+}

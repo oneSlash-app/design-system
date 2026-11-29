@@ -7,6 +7,8 @@ const config: Config = {
   darkMode: 'class',
   content: [
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    // Parts drawn from internal/ (the chart frame); apps scan all of dist/
+    "./internal/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

@@ -25,6 +25,12 @@
       "note": "To list everyone, make the stack a `Button` that opens a popover (iPad, Mac) or a sheet (iPhone) / a `DropdownMenu` or `ModalBottomSheet`."
     },
     {
+      "ods": "barChart",
+      "swiftui": "Swift Charts `Chart` of `BarMark`s with `.accessibilityLabel` and `.accessibilityValue` per mark",
+      "compose": "No system chart: draw the bars on a `Canvas` with `semantics` per bar, or show the table",
+      "note": "Bars in `primary.main`, the highlighted one in `text.primary`, gridlines in `misc.divider`. The y axis starts at 0; ticks are short (`.compact`), the value and the table exact. A missing day draws no bar and reads \"No data\". Keep a way to show the values as a table."
+    },
+    {
       "ods": "button",
       "swiftui": "`Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary",
       "compose": "`Button`, `OutlinedButton`",

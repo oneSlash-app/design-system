@@ -4636,3 +4636,132 @@ test.describe('Timeline', () => {
     await expect(version(3)).not.toHaveAttribute('aria-current', /.*/);
   });
 });
+
+test.describe('BarChart', () => {
+  const readout = (page: Page, id: string) => page.locator(`#${id} [role="status"][aria-live="polite"]`);
+  const slots = (page: Page, id: string) => page.locator(`#${id} [role="group"] .items-end.justify-center`);
+
+  test('thirty bars fit at 375px with at most six labels and no sideways scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
+    const plot = page.locator('#month [role="group"]');
+    await plot.waitFor();
+    await expect(slots(page, 'month')).toHaveCount(30);
+    // Two days have no data and draw no bar
+    await expect(page.locator('#month .bg-primary-main')).toHaveCount(28);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    // At most six x labels: the first, the last and every fifth day between; none overlap or leave the plot
+    const labels = page.locator('#month [role="group"] span[title]');
+    await expect(labels).toHaveText(['Oct 18', 'Oct 23', 'Oct 28', 'Nov 2', 'Nov 7', 'Nov 16']);
+    const plotBox = (await plot.boundingBox())!;
+    const boxes = await labels.evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, full: el.scrollWidth <= el.clientWidth };
+    }));
+    for (const [i, b] of boxes.entries()) {
+      expect(b.left).toBeGreaterThanOrEqual(plotBox.x - 0.5);
+      expect(b.right).toBeLessThanOrEqual(plotBox.x + plotBox.width + 0.5);
+      // Dates fit whole at 375
+      expect(b.full).toBe(true);
+      if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+    }
+    // The bars keep a 2px gap
+    const first = (await slots(page, 'month').nth(0).boundingBox())!;
+    const second = (await slots(page, 'month').nth(1).boundingBox())!;
+    expect(Math.round((second.x - (first.x + first.width)) * 10) / 10).toBe(2);
+    // The readout line wraps inside the page
+    await plot.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout(page, 'month')).toHaveText('Nov 16: 54 comments');
+    const line = (await readout(page, 'month').boundingBox())!;
+    expect(line.x + line.width).toBeLessThanOrEqual(375);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('Tab reaches the plot once, arrows and Home and End move the readout', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--week&viewMode=story');
+    const plot = page.getByRole('group', { name: 'Comments this week' });
+    await plot.waitFor();
+    await expect(plot).toHaveAccessibleDescription('Comments rose from 40 on Nov 10 to 72 on Nov 16.');
+    await page.keyboard.press('Tab');
+    await expect(plot).toBeFocused();
+    // A visible focus outline
+    expect(await plot.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    await expect(readout(page, 'week')).toHaveText('');
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'week')).toHaveText('Nov 10: 40 comments');
+    await expect(page.locator('#week .bg-fg-primary')).toHaveCount(1);
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'week')).toHaveText('Nov 11: 52 comments');
+    await page.keyboard.press('End');
+    await expect(readout(page, 'week')).toHaveText('Nov 16: 72 comments');
+    // No wrap at either end
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'week')).toHaveText('Nov 16: 72 comments');
+    await page.keyboard.press('Home');
+    await expect(readout(page, 'week')).toHaveText('Nov 10: 40 comments');
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout(page, 'week')).toHaveText('Nov 10: 40 comments');
+    await expect(plot).toBeFocused();
+    // The plot never traps Tab: the next stop is Show Table, and back is the plot again
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Show Table' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(plot).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(plot).not.toBeFocused();
+  });
+
+  test('Show Table shows the same exact values and says it is expanded', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
+    const show = page.getByRole('button', { name: 'Show Table' });
+    await show.waitFor();
+    await expect(show).toHaveAttribute('aria-expanded', 'false');
+    await expect(show).toHaveAttribute('aria-controls', 'month-table');
+    await show.click();
+    const hide = page.getByRole('button', { name: 'Hide Table' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    const table = page.getByRole('table', { name: 'Comments this month' });
+    await expect(page.locator('#month-table').getByRole('table')).toHaveCount(1);
+    await expect(table.getByRole('columnheader')).toHaveText(['Date', 'Comments']);
+    const rows = table.getByRole('row');
+    await expect(rows).toHaveCount(31);
+    const cells = await rows.evaluateAll((els) => els.slice(1).map((r) => Array.from(r.querySelectorAll('[role="cell"]')).map((c) => c.textContent)));
+    expect(cells[7]).toEqual(['Oct 25', 'No data']);
+    expect(cells[21]).toEqual(['Nov 8', 'No data']);
+    // Numbers are right-aligned
+    expect(await table.getByRole('cell').nth(1).evaluate((el) => getComputedStyle(el).textAlign)).toBe('right');
+    // Every day's readout says what its table row says
+    const plot = page.getByRole('group', { name: 'Comments this month' });
+    await plot.focus();
+    await page.keyboard.press('Home');
+    for (const [i, [label, value]] of cells.entries()) {
+      if (i > 0) await page.keyboard.press('ArrowRight');
+      await expect(readout(page, 'month')).toHaveText(value === 'No data' ? `${label}: No data` : `${label}: ${value} comments`);
+    }
+    await hide.click();
+    await expect(page.getByRole('button', { name: 'Show Table' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#month-table').getByRole('table')).toHaveCount(0);
+  });
+
+  test('hovering a bar writes the readout and a null day reads No data', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
+    await slots(page, 'month').first().waitFor();
+    await slots(page, 'month').nth(0).hover();
+    await expect(readout(page, 'month')).toHaveText('Oct 18: 31 comments');
+    await expect(slots(page, 'month').nth(0).locator('.bg-fg-primary')).toHaveCount(1);
+    await slots(page, 'month').nth(7).hover();
+    await expect(readout(page, 'month')).toHaveText('Oct 25: No data');
+    await expect(page.locator('#month .bg-fg-primary')).toHaveCount(0);
+    // Leaving the plot clears it when the plot does not have focus
+    await page.mouse.move(5, 5);
+    await expect(readout(page, 'month')).toHaveText('');
+    // With focus, leaving keeps the bar the keys or the pointer chose
+    await page.getByRole('group', { name: 'Comments this month' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await slots(page, 'month').nth(3).hover();
+    await expect(readout(page, 'month')).toHaveText('Oct 21: 40 comments');
+    await page.mouse.move(5, 5);
+    await expect(readout(page, 'month')).toHaveText('Oct 21: 40 comments');
+  });
+});

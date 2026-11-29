@@ -1,0 +1,89 @@
+// The pure helpers behind BarChart and LineChart: ticks, x labels, keys, the line path and the number text.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { dist } = require('./compile-dist');
+
+const { niceTicks, labelEvery, nextPoint, linePath, axisText, exactText } = require(path.join(dist, 'internal', 'chart.js'));
+
+test('niceTicks starts at 0 and covers the max in 3 to 5 round steps', () => {
+  assert.deepEqual(niceTicks(72), [0, 20, 40, 60, 80]);
+  assert.deepEqual(niceTicks(1_234_567), [0, 500000, 1000000, 1500000]);
+  assert.deepEqual(niceTicks(0), [0, 1]);
+  assert.deepEqual(niceTicks(-5), [0, 1]);
+  assert.deepEqual(niceTicks(NaN), [0, 1]);
+  assert.deepEqual(niceTicks(3), [0, 1, 2, 3]);
+  assert.deepEqual(niceTicks(10), [0, 2.5, 5, 7.5, 10]);
+  assert.deepEqual(niceTicks(0.3), [0, 0.1, 0.2, 0.3]);
+  for (const max of [1, 2, 7, 9.99, 18.4, 41, 99, 100, 101, 999, 12_400, 3_500_000]) {
+    const ticks = niceTicks(max);
+    assert.equal(ticks[0], 0, String(max));
+    assert.ok(ticks.length >= 3 && ticks.length <= 5, `${max}: ${ticks}`);
+    assert.ok(ticks.at(-1) >= max, `${max}: ${ticks}`);
+    const step = ticks[1];
+    const mantissa = step / 10 ** Math.floor(Math.log10(step));
+    assert.ok([1, 2, 2.5, 5].some((m) => Math.abs(m - mantissa) < 1e-9), `${max}: step ${step}`);
+    ticks.forEach((t, i) => assert.ok(Math.abs(t - i * step) < 1e-9, `${max}: ${ticks}`));
+  }
+});
+
+test('labelEvery keeps first and last and at most six labels', () => {
+  const thirty = labelEvery(30);
+  assert.equal(thirty.length, 6);
+  assert.equal(thirty[0], 0);
+  assert.equal(thirty.at(-1), 29);
+  assert.deepEqual(thirty, [0, 5, 10, 15, 20, 29]);
+  assert.deepEqual(labelEvery(5), [0, 1, 2, 3, 4]);
+  assert.deepEqual(labelEvery(7), [0, 2, 4, 6]);
+  // The last is kept and its neighbour dropped when they would touch
+  assert.deepEqual(labelEvery(8), [0, 2, 4, 7]);
+  assert.deepEqual(labelEvery(1), [0]);
+  assert.deepEqual(labelEvery(0), []);
+  for (let n = 1; n <= 120; n++) {
+    const ids = labelEvery(n);
+    assert.ok(ids.length <= 6, `${n}: ${ids}`);
+    assert.equal(ids[0], 0);
+    assert.equal(ids.at(-1), n - 1);
+  }
+});
+
+test('nextPoint moves without wrapping', () => {
+  assert.equal(nextPoint('ArrowRight', 2, 7), 3);
+  assert.equal(nextPoint('ArrowLeft', 2, 7), 1);
+  assert.equal(nextPoint('ArrowRight', 6, 7), 6);
+  assert.equal(nextPoint('ArrowLeft', 0, 7), 0);
+  assert.equal(nextPoint('Home', 4, 7), 0);
+  assert.equal(nextPoint('End', 1, 7), 6);
+  assert.equal(nextPoint('ArrowUp', 3, 7), 3);
+  assert.equal(nextPoint('a', 3, 7), 3);
+  // -1 is no point yet: Right starts at the first, Left at the last
+  assert.equal(nextPoint('ArrowRight', -1, 7), 0);
+  assert.equal(nextPoint('ArrowLeft', -1, 7), 6);
+  assert.equal(nextPoint('Tab', -1, 7), -1);
+});
+
+test('linePath breaks at a null', () => {
+  const d = linePath([1, null, 3], 4);
+  assert.equal((d.match(/M/g) || []).length, 2);
+  assert.equal(d, 'M0 75M100 25');
+  assert.equal(linePath([0, 2, 4], 4), 'M0 100L50 50L100 0');
+  assert.equal(linePath([null, null], 4), '');
+  // One point sits in the middle, as one bar does
+  assert.equal(linePath([5], 10), 'M50 50');
+  assert.equal(linePath([1, 2, 3, 3], 3), 'M0 66.67L33.33 33.33L66.67 0L100 0');
+});
+
+test('axisText is compact from 10,000 and exactText is exact with its unit', () => {
+  assert.equal(axisText(1_234_567, 'count'), '1.2M');
+  assert.equal(axisText(12_400, 'count'), '12.4K');
+  assert.equal(axisText(9_999, 'count'), '9,999');
+  assert.equal(axisText(0, 'count'), '0');
+  assert.equal(axisText(20, 'money'), '$20.00');
+  assert.equal(axisText(12_400, 'money'), '$12.4K');
+  assert.equal(exactText(1_234_567, 'count', 'comments'), '1,234,567 comments');
+  assert.equal(exactText(18.4, 'money'), '$18.40');
+  assert.equal(exactText(0, 'count', 'comments'), '0 comments');
+  assert.equal(exactText(58, 'count'), '58');
+  assert.equal(exactText(null, 'count', 'comments'), 'No data');
+  assert.equal(exactText(null, 'money'), 'No data');
+});

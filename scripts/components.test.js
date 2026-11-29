@@ -897,6 +897,82 @@ test('the agent row shows the agent face and no picture', () => {
   assert.doesNotMatch(person, /lucide-bot/);
 });
 
+const week = [
+  { label: 'Nov 10', value: 40 },
+  { label: 'Nov 11', value: 52 },
+  { label: 'Nov 12', value: null },
+  { label: 'Nov 13', value: 58 },
+  { label: 'Nov 14', value: 0 },
+  { label: 'Nov 15', value: 64 },
+  { label: 'Nov 16', value: 72 },
+];
+const barProps = { id: 'comments', title: 'Comments this week', summary: 'Comments rose from 40 on Nov 10 to 72 on Nov 16.', data: week, unit: 'comments' };
+const emptySlot = '<div class="flex h-full min-w-0 flex-1 items-end justify-center"></div>';
+
+test('BarChart draws no bar for a null and never writes 0', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, barProps));
+  assert.match(out, /^<figure id="comments" aria-labelledby="comments-title"/);
+  // Six bars: a 0 is a bar of no height, a null is an empty slot
+  const bars = out.match(/<div class="w-full max-w-\[64px\] rounded-t border-2 border-transparent bg-primary-main" style="height:[^"]*"><\/div>/g) || [];
+  assert.equal(bars.length, 6);
+  assert.equal(out.split(emptySlot).length - 1, 1);
+  // Heights are a percent of the top tick (80)
+  assert.match(bars[0], /height:50%/);
+  assert.match(bars[3], /height:0%/);
+  assert.match(bars[5], /height:90%/);
+  // The only 0 on the page is the axis tick; nothing prints a value on a bar
+  assert.equal((out.match(/>0</g) || []).length, 1);
+  assert.doesNotMatch(out, />(52|58|64|72)</);
+  assert.equal((out.match(/border-t border-misc-divider/g) || []).length, 5);
+  assert.match(out, /text-caption text-fg-secondary/);
+  // The readout is empty until a point is chosen, and the table starts closed
+  assert.match(out, /<p role="status" aria-live="polite" class="[^"]*text-body2 text-fg-primary[^"]*"><\/p>/);
+  assert.match(out, /<button aria-expanded="false" aria-controls="comments-table" type="button"[^>]*>(?:(?!<\/button>)[\s\S])*Show Table/);
+  assert.match(out, /<div id="comments-table"><\/div>/);
+  assert.doesNotMatch(out, /No data/);
+});
+
+test('BarChart with all null shows the empty text and no table button', () => {
+  const BarChart = load('barChart');
+  for (const data of [week.map((d) => ({ ...d, value: null })), []]) {
+    const out = html(h(BarChart, { ...barProps, data }));
+    assert.ok(out.includes('No data for this range yet'));
+    assert.doesNotMatch(out, /Show Table/);
+    assert.doesNotMatch(out, /role="group"/);
+    assert.doesNotMatch(out, /bg-primary-main/);
+    assert.match(out, /<h3 id="comments-title" class="text-subtitle1 text-fg-primary ">Comments this week<\/h3>/);
+  }
+  assert.ok(html(h(BarChart, { ...barProps, data: [], emptyText: 'No comments yet' })).includes('No comments yet'));
+});
+
+test('BarChart loading marks the figure busy and shows a Skeleton in the plot\'s place', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, { ...barProps, loading: true }));
+  assert.match(out, /^<figure id="comments" aria-labelledby="comments-title" aria-busy="true"/);
+  assert.match(out, /animate-pulse/);
+  assert.match(out, /<span role="status" class="sr-only">Loading Comments this week<\/span>/);
+  assert.doesNotMatch(out, /role="group"/);
+  assert.doesNotMatch(out, /Show Table/);
+  assert.doesNotMatch(html(h(BarChart, barProps)), /aria-busy/);
+});
+
+test('BarChart plot is one tab stop named by its title', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, barProps));
+  assert.equal((out.match(/tabindex=/gi) || []).length, 1);
+  assert.match(out, /<div role="group" tabindex="0" aria-labelledby="comments-title" aria-describedby="comments-summary" class="[^"]*focus-visible:outline-fg-primary/i);
+  assert.match(out, /<p id="comments-summary" class="text-body2 text-fg-secondary">Comments rose from 40 on Nov 10 to 72 on Nov 16.<\/p>/);
+  // Everything drawn inside the plot is hidden; the plot itself holds nothing focusable
+  const plot = out.slice(out.indexOf('role="group"'), out.indexOf('<div class="flex"><button'));
+  assert.match(plot, /^role="group"[^>]*><div aria-hidden="true"/);
+  assert.doesNotMatch(plot, /<(button|a) /);
+  const named = html(h(BarChart, { ...barProps, 'aria-label': 'Comments per day' }));
+  assert.match(named, /<div role="group" tabindex="0" aria-label="Comments per day" aria-describedby="comments-summary"/i);
+  // x labels from labelEvery (first, last and every second of seven), in the hidden drawing
+  assert.deepEqual([...plot.matchAll(/title="([^"]+)"/g)].map((m) => m[1]), ['Nov 10', 'Nov 12', 'Nov 14', 'Nov 16']);
+});
+
 test('StepList is not a client component: it uses no hooks', () => {
   const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
   assert.doesNotMatch(first, /use client/);
