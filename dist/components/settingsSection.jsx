@@ -22,4 +22,15 @@ export function SettingsColumns(_a) {
     var children = _a.children;
     return <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-2">{children}</div>;
 }
+// A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
+export function SettingsLayout(_a) {
+    var nav = _a.nav, children = _a.children, showContent = _a.showContent, back = _a.back;
+    return (<div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+      <div className={"flex-col gap-large ".concat(showContent ? 'flex' : 'hidden md:flex')}>
+        {back && <div className="md:hidden">{back}</div>}
+        {children}
+      </div>
+    </div>);
+}
 export { SettingsSection };

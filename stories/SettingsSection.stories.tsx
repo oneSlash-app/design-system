@@ -1,10 +1,13 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import SettingsSection, { SettingsColumns } from "../components/settingsSection";
+import SettingsSection, { SettingsColumns, SettingsLayout } from "../components/settingsSection";
 import FormField from "../components/formField";
 import TextField from "../components/textField";
 import Switch from "../components/switch";
 import Button from "../components/button";
+import Paragraph from "../components/paragraph";
+import Navigation, { NavigationGroup } from "../components/navigation";
+import MenuItem from "../components/menuItem";
 
 const meta: Meta<typeof SettingsSection> = {
   title: "Components/SettingsSection",
@@ -48,4 +51,30 @@ export const Danger: Story = {
       </SettingsSection>
     </div>
   ),
+};
+
+// At 375px only the nav shows until an item is chosen, then only the content and a back Button (tests/interactions.spec.ts checks it).
+function LayoutProbe() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <SettingsLayout
+      showContent={open}
+      back={<Button type="tertiary" size="small" state="enabled" label="Back to Settings" onClickButton={() => setOpen(false)} />}
+      nav={
+        <Navigation aria-label="Settings">
+          <NavigationGroup label="Account">
+            <MenuItem label="Profile" iconName="User" onClick={() => setOpen(true)} />
+          </NavigationGroup>
+        </Navigation>
+      }
+    >
+      <SettingsSection title="Profile" description="How others see you in Acme.">
+        <Paragraph>Dana Lee</Paragraph>
+      </SettingsSection>
+    </SettingsLayout>
+  );
+}
+
+export const Layout: Story = {
+  render: () => <LayoutProbe />,
 };

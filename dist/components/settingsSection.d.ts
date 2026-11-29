@@ -17,4 +17,15 @@ interface SettingsColumnsProps {
     children: React.ReactNode;
 }
 export declare function SettingsColumns({ children }: SettingsColumnsProps): React.JSX.Element;
+interface SettingsLayoutProps {
+    /** The side navigation, a `Navigation`. */
+    nav: React.ReactNode;
+    /** The open area's content. */
+    children: React.ReactNode;
+    /** Below md, show the content (`true`) or the nav (`false`). From md up the nav and the content always sit side by side. */
+    showContent: boolean;
+    /** A Button that goes back to the nav. Shown only below md, above the content. */
+    back?: React.ReactNode;
+}
+export declare function SettingsLayout({ nav, children, showContent, back }: SettingsLayoutProps): React.JSX.Element;
 export { SettingsSection };

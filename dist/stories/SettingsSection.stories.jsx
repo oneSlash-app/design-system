@@ -1,9 +1,12 @@
 import React from "react";
-import SettingsSection, { SettingsColumns } from "../components/settingsSection";
+import SettingsSection, { SettingsColumns, SettingsLayout } from "../components/settingsSection";
 import FormField from "../components/formField";
 import TextField from "../components/textField";
 import Switch from "../components/switch";
 import Button from "../components/button";
+import Paragraph from "../components/paragraph";
+import Navigation, { NavigationGroup } from "../components/navigation";
+import MenuItem from "../components/menuItem";
 var meta = {
     title: "Components/SettingsSection",
     component: SettingsSection,
@@ -33,4 +36,20 @@ export var Danger = {
         <Button type="secondary" color="danger" label="Delete Workspace" state="enabled" size="medium"/>
       </SettingsSection>
     </div>); },
+};
+// At 375px only the nav shows until an item is chosen, then only the content and a back Button (tests/interactions.spec.ts checks it).
+function LayoutProbe() {
+    var _a = React.useState(false), open = _a[0], setOpen = _a[1];
+    return (<SettingsLayout showContent={open} back={<Button type="tertiary" size="small" state="enabled" label="Back to Settings" onClickButton={function () { return setOpen(false); }}/>} nav={<Navigation aria-label="Settings">
+          <NavigationGroup label="Account">
+            <MenuItem label="Profile" iconName="User" onClick={function () { return setOpen(true); }}/>
+          </NavigationGroup>
+        </Navigation>}>
+      <SettingsSection title="Profile" description="How others see you in Acme.">
+        <Paragraph>Dana Lee</Paragraph>
+      </SettingsSection>
+    </SettingsLayout>);
+}
+export var Layout = {
+    render: function () { return <LayoutProbe />; },
 };

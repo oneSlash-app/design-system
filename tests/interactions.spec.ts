@@ -565,3 +565,64 @@ test.describe('CopyField', () => {
     expect(selected).toBe('ak_live_7Hq2xW9mT4vB');
   });
 });
+
+test.describe('SettingsLayout', () => {
+  // The same drill-in is checked on the component's story and on the settings page case that uses it
+  for (const id of ['components-settingssection--layout', 'cases--settings-page-side-nav']) {
+    test(`${id}: at 375px the nav is the page and an item opens its area alone`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      const nav = page.getByRole('navigation', { name: 'Settings' });
+      const back = page.getByRole('button', { name: 'Back to Settings' });
+      await expect(nav).toBeVisible();
+      await expect(back).toBeHidden();
+      await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeHidden();
+      await nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('menuitem', { name: 'Profile' })).click();
+      await expect(nav).toBeHidden();
+      await expect(back).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
+      await back.click();
+      await expect(nav).toBeVisible();
+      await expect(back).toBeHidden();
+    });
+
+    test(`${id}: from 768px the nav and the area sit side by side with no back Button`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Back to Settings' })).toBeHidden();
+    });
+  }
+});
+
+test.describe('Settings cases', () => {
+  test('a switch that fails to save goes back and says why next to itself', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--on-off-settings-list&viewMode=story');
+    const slack = page.getByRole('switch', { name: 'Slack digest' });
+    await expect(slack).toHaveAttribute('aria-checked', 'false');
+    await slack.click();
+    await expect(slack).toHaveAttribute('aria-checked', 'true');
+    await expect(slack).toHaveAttribute('aria-busy', 'true');
+    await expect(slack).toHaveAttribute('aria-checked', 'false', { timeout: 3000 });
+    await expect(page.getByText('Could not save. Try again.')).toBeVisible();
+    // A switch that works keeps its new value and shows nothing
+    const digest = page.getByRole('switch', { name: 'Weekly digest' });
+    await digest.click();
+    await expect(digest).toHaveAttribute('aria-checked', 'true');
+    await expect(digest).not.toHaveAttribute('aria-busy', 'true', { timeout: 3000 });
+    await expect(digest).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('the name Save Button is disabled until the name changes, then reads Saved for 2 seconds', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--profile-form-form&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Name' }).fill('Dana L. Lee');
+    await expect(save).toBeEnabled();
+    await save.click();
+    // While it saves the Button is loading and keeps its label. Then 'Saved', disabled because nothing has changed.
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeDisabled({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled({ timeout: 4000 });
+  });
+});

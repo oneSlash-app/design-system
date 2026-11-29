@@ -47,4 +47,28 @@ export function SettingsColumns({ children }: SettingsColumnsProps) {
   return <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-2">{children}</div>;
 }
 
+interface SettingsLayoutProps {
+  /** The side navigation, a `Navigation`. */
+  nav: React.ReactNode;
+  /** The open area's content. */
+  children: React.ReactNode;
+  /** Below md, show the content (`true`) or the nav (`false`). From md up the nav and the content always sit side by side. */
+  showContent: boolean;
+  /** A Button that goes back to the nav. Shown only below md, above the content. */
+  back?: React.ReactNode;
+}
+
+// A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
+export function SettingsLayout({ nav, children, showContent, back }: SettingsLayoutProps) {
+  return (
+    <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+      <div className={`flex-col gap-large ${showContent ? 'flex' : 'hidden md:flex'}`}>
+        {back && <div className="md:hidden">{back}</div>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export { SettingsSection };

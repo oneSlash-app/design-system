@@ -1007,6 +1007,74 @@
       ]
     },
     {
+      "id": "danger-zone",
+      "title": "Danger zone",
+      "kind": "design",
+      "level": "organism",
+      "area": "settings",
+      "situation": "A settings page offers actions that cannot be undone, such as deleting an account or a workspace, or leaving one.",
+      "do": [
+        "Put the actions in a `SettingsSection tone=\"danger\"` titled 'Danger zone', or titled with the action, such as 'Delete workspace'. It is the last section on the page.",
+        "Hide them behind a 'Show Danger Zone' Button when the page has more above it. Give the Button `aria-expanded`, and change its label to 'Hide Danger Zone' while they show.",
+        "Say what is deleted and what is kept, above the action: 'Messages and tasks you shared stay with your team.'",
+        "Delete an account or a workspace as the case 'Type to confirm' says: the field shows in place, 'Cancel' comes first, and the danger Button stays disabled until the text matches exactly.",
+        "Type a fixed word such as DELETE for an account. Type the name for a workspace: 'Type Acme to confirm'.",
+        "Leave a workspace with a plain confirm in a small Modal, as the case 'Delete confirm' says. Name the action with the title's verb: the title is 'Leave Workspace' and the Button is 'Leave'.",
+        "Give 'Leave' the plain primary color. Leaving destroys nothing, and an owner can invite the person again.",
+        "Show a page that says it is done when the account or workspace is gone. The page that showed it is gone too.",
+        "Mark the section with the danger color on the title and the hairline. `SettingsSection` does both."
+      ],
+      "dont": [
+        "Do not put a danger zone above the settings that people use every day.",
+        "Do not delete on the first click. Ask the person to type, or to confirm.",
+        "Do not ask someone to type for leaving a workspace. A plain confirm is enough.",
+        "Do not change the Button's label while it is loading, such as to 'Deleting…'.",
+        "Do not hide what is kept. Say it before the person confirms.",
+        "Do not use a native `details` element. Use a Button with `aria-expanded`."
+      ],
+      "native": "On Apple put the actions in their own `Section` of the settings `Form`, with the Delete Button in the `.destructive` role. Delete asks in an `.alert` with a `TextField`, as the case 'Type to confirm' says.",
+      "notBuiltYet": "Scindo on the web hides its danger zone in a native `details` element, with a plain grey title instead of the danger color. Neither Scindo nor Commentify lets a person leave a workspace or a team: Leave Workspace has no product behind it yet.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "collapsed",
+          "title": "Hidden until asked for",
+          "useWhen": "The page has more above it, and most visits have no use for these actions.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// An account has no name to type, so the person types a fixed word.\nconst word = 'DELETE';\n\nexport default function DangerZoneCollapsed() {\n  const [shown, setShown] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [typed, setTyped] = useState('');\n  const [deleting, setDeleting] = useState(false);\n  const [deleted, setDeleted] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // An exact match, with case. Pasting the word is fine.\n  const matches = typed === word;\n\n  function handleToggle() {\n    if (deleting) return;\n    setShown(!shown);\n    setConfirming(false);\n    setTyped('');\n  }\n\n  function handleCancel() {\n    setConfirming(false);\n    setTyped('');\n  }\n\n  function handleDelete() {\n    if (deleting || !matches) return;\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setDeleted(true);\n    }, 1200);\n  }\n\n  // The account is gone, so the page that showed it is gone too.\n  if (deleted) {\n    return (\n      <Center fill>\n        <Heading level={1} size=\"h5\">Your account is deleted</Heading>\n        <Paragraph tone=\"secondary\" measure=\"none\">We sent a note to dana@acme.example to say so.</Paragraph>\n      </Center>\n    );\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Account</Heading>\n        <SettingsSection title=\"Profile\" description=\"Dana Lee, dana@acme.example.\">\n          <Paragraph size=\"body2\" measure=\"none\">Your name and picture are in Profile Settings.</Paragraph>\n        </SettingsSection>\n        <SettingsSection tone=\"danger\" title=\"Danger zone\" description=\"These actions cannot be undone.\">\n          <Cluster>\n            <Button\n              size=\"small\"\n              type=\"textOnly\"\n              state={deleting ? 'disabled' : 'enabled'}\n              label={shown ? 'Hide Danger Zone' : 'Show Danger Zone'}\n              aria-expanded={shown}\n              onClickButton={handleToggle}\n            />\n          </Cluster>\n          {shown && (\n            <Stack gap=\"medium\">\n              <Paragraph size=\"body2\" measure=\"none\">This deletes your account and your private documents. Messages and tasks you shared stay with your team and show as &apos;Deleted user&apos;.</Paragraph>\n              {confirming ? (\n                <>\n                  <TextField id=\"danger-zone-collapsed-word\" label={`Type ${word} to confirm`} value={typed} disabled={deleting} onChange={(e) => setTyped(e.target.value)} />\n                  <Cluster gap=\"small\">\n                    <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleCancel} />\n                    <Button size=\"small\" type=\"primary\" color=\"danger\" state={matches ? 'enabled' : 'disabled'} label=\"Delete Account\" loading={deleting} onClickButton={handleDelete} />\n                  </Cluster>\n                </>\n              ) : (\n                <Cluster>\n                  <Button size=\"small\" type=\"secondary\" color=\"danger\" state=\"enabled\" label=\"Delete Account\" onClickButton={() => setConfirming(true)} />\n                </Cluster>\n              )}\n            </Stack>\n          )}\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "TextField"
+          ]
+        },
+        {
+          "id": "shown",
+          "title": "Shown on its own page",
+          "useWhen": "The page is about the one thing to delete or leave, such as a workspace.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A workspace has a name, so the person types it.\nconst workspaceName = 'Acme';\n\nexport default function DangerZoneShown() {\n  const [leaving, setLeaving] = useState(false);\n  const [leaveOpen, setLeaveOpen] = useState(false);\n  const [left, setLeft] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [typed, setTyped] = useState('');\n  const [deleting, setDeleting] = useState(false);\n  const [deleted, setDeleted] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // An exact match, with case. Pasting the name is fine.\n  const matches = typed === workspaceName;\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleLeaveClose() {\n    if (leaving) return;\n    setLeaveOpen(false);\n  }\n\n  function handleLeave() {\n    if (leaving) return;\n    setLeaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setLeaving(false);\n      setLeaveOpen(false);\n      setLeft(true);\n    }, 1200);\n  }\n\n  function handleCancelDelete() {\n    setConfirming(false);\n    setTyped('');\n  }\n\n  function handleDelete() {\n    if (deleting || !matches) return;\n    setDeleting(true);\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setDeleted(true);\n    }, 1200);\n  }\n\n  // The workspace is gone, or the person is out of it, so the page that showed it is gone too.\n  if (left || deleted) {\n    return (\n      <Center fill>\n        <Heading level={1} size=\"h5\">{deleted ? `${workspaceName} is deleted` : `You left ${workspaceName}`}</Heading>\n        <Paragraph tone=\"secondary\" measure=\"none\">{deleted ? 'Everyone in it was told.' : 'An owner can invite you again.'}</Paragraph>\n      </Center>\n    );\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Danger zone</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Leave or delete the Acme workspace.</Paragraph>\n        </Stack>\n        <SettingsSection tone=\"danger\" title=\"Leave workspace\" description=\"You lose access to Acme.\">\n          <Paragraph size=\"body2\" measure=\"none\">Your messages and tasks stay in Acme. An owner can invite you again.</Paragraph>\n          <Cluster>\n            <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Leave Workspace\" onClickButton={() => setLeaveOpen(true)} />\n          </Cluster>\n        </SettingsSection>\n        <SettingsSection tone=\"danger\" title=\"Delete workspace\" description=\"This cannot be undone.\">\n          <Paragraph size=\"body2\" measure=\"none\">This deletes Acme, its 128 messages, 42 tasks and 9 documents. Every member keeps their own account, and files exported earlier stay where they are.</Paragraph>\n          {confirming ? (\n            <>\n              <TextField id=\"danger-zone-shown-name\" label={`Type ${workspaceName} to confirm`} value={typed} disabled={deleting} onChange={(e) => setTyped(e.target.value)} />\n              <Cluster gap=\"small\">\n                <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleCancelDelete} />\n                <Button size=\"small\" type=\"primary\" color=\"danger\" state={matches ? 'enabled' : 'disabled'} label=\"Delete Workspace\" loading={deleting} onClickButton={handleDelete} />\n              </Cluster>\n            </>\n          ) : (\n            <Cluster>\n              <Button size=\"small\" type=\"secondary\" color=\"danger\" state=\"enabled\" label=\"Delete Workspace\" onClickButton={() => setConfirming(true)} />\n            </Cluster>\n          )}\n        </SettingsSection>\n      </Stack>\n      <Modal\n        isOpen={leaveOpen}\n        size=\"small\"\n        title=\"Leave Workspace\"\n        onClose={handleLeaveClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={leaving ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleLeaveClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Leave\" loading={leaving} onClickButton={handleLeave} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">You will lose access to Acme.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Your messages and tasks stay in Acme. An owner can invite you again.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Modal",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "TextField"
+          ]
+        }
+      ]
+    },
+    {
       "id": "device-login",
       "title": "Device login",
       "kind": "design",
@@ -2570,6 +2638,106 @@
       ]
     },
     {
+      "id": "on-off-settings",
+      "title": "On and off settings",
+      "kind": "design",
+      "level": "organism",
+      "area": "settings",
+      "situation": "A person turns things on and off, such as which notifications they get.",
+      "do": [
+        "Follow the rule 'A setting saves in place, or with one Save Button'. Every `Switch` saves as soon as it changes, and the page has no Save Button.",
+        "Give each `Switch` a visible `label` and a `description` that says what happens when it is on.",
+        "Group the switches in `SettingsSection`s with a title and one line under it.",
+        "Set `busy` on the switch while its request runs. It keeps its position and ignores presses. Show nothing when the save works.",
+        "Put the switch back to its old value when the save fails, and set `error` to a short line: 'Could not save. Try again.'",
+        "Clear the `error` when the person presses the switch again.",
+        "Use a `Checkbox` for an on/off choice only inside a form that has a Save Button, such as a consent line above a Submit Button.",
+        "Give each switch an id that starts with the page, such as `on-off-settings-mentions`."
+      ],
+      "dont": [
+        "Do not use a `Checkbox` for an on/off setting that saves on change. Use a `Switch`.",
+        "Do not add a Save Button to a list of switches.",
+        "Do not show a toast when a switch saves.",
+        "Do not leave a switch in its new position when the save failed.",
+        "Do not put 'On' or 'Off' in the label. The switch shows it."
+      ],
+      "native": "On Apple use a `Toggle` in a grouped `Form`, and on Android a `Switch`. Both save as they change.",
+      "notBuiltYet": "Scindo on the web shows its on/off setting 'Let the agent learn how I work' as a Checkbox, with no Switch, and shows a failed save in a red caption written by hand.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "list",
+          "title": "A list of switches",
+          "useWhen": "Each setting is on or off and stands alone. Every switch saves as soon as it changes.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Switch from 'oneslash-design-system/components/switch';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Setting = { id: string; label: string; description: string; on: boolean; fails?: boolean };\n\nconst failedMessage = 'Could not save. Try again.';\n\nconst emailSettings: Setting[] = [\n  { id: 'mentions', label: 'Mentions', description: 'An email when someone mentions you.', on: true },\n  { id: 'replies', label: 'Replies', description: 'An email when someone replies to your message.', on: true },\n  { id: 'digest', label: 'Weekly digest', description: 'A summary of last week, every Monday.', on: false },\n];\n\n// Stands in for a connection that is down: this one never saves.\nconst appSettings: Setting[] = [\n  { id: 'slack', label: 'Slack digest', description: 'Post the weekly digest in #general.', on: false, fails: true },\n  { id: 'push', label: 'Push on your phone', description: 'Mentions and replies, while the app is closed.', on: true },\n];\n\nconst everySetting = [...emailSettings, ...appSettings];\n\nexport default function OnOffSettingsList() {\n  const [values, setValues] = useState<Record<string, boolean>>(() => Object.fromEntries(everySetting.map((s) => [s.id, s.on])));\n  const [busy, setBusy] = useState<Record<string, boolean>>({});\n  // Opens on a failed save, as if the person just turned Slack digest on.\n  const [errors, setErrors] = useState<Record<string, string>>({ slack: failedMessage });\n  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});\n\n  // Stops every request if the example goes away before they end.\n  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);\n\n  // Saves as soon as it changes. Nothing shows when it works. When it fails, the switch goes back and says why.\n  function handleChange(setting: Setting, next: boolean) {\n    setErrors((current) => ({ ...current, [setting.id]: '' }));\n    setBusy((current) => ({ ...current, [setting.id]: true }));\n    setValues((current) => ({ ...current, [setting.id]: next }));\n    // Stands in for the request to the server.\n    timers.current[setting.id] = setTimeout(() => {\n      setBusy((current) => ({ ...current, [setting.id]: false }));\n      if (setting.fails) {\n        setValues((current) => ({ ...current, [setting.id]: !next }));\n        setErrors((current) => ({ ...current, [setting.id]: failedMessage }));\n      }\n    }, 900);\n  }\n\n  function renderSwitch(setting: Setting) {\n    return (\n      <Switch\n        key={setting.id}\n        id={`on-off-settings-${setting.id}`}\n        label={setting.label}\n        description={setting.description}\n        checked={values[setting.id]}\n        busy={Boolean(busy[setting.id])}\n        error={errors[setting.id] || undefined}\n        onChange={(next) => handleChange(setting, next)}\n      />\n    );\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Notifications</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Each switch saves as soon as you change it.</Paragraph>\n        </Stack>\n        <SettingsSection title=\"Email\" description=\"Sent to dana@acme.example.\">\n          {emailSettings.map(renderSwitch)}\n        </SettingsSection>\n        <SettingsSection title=\"Apps\" description=\"Where else Acme tells you.\">\n          {appSettings.map(renderSwitch)}\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "Switch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profile-form",
+      "title": "Profile",
+      "kind": "design",
+      "level": "organism",
+      "area": "settings",
+      "situation": "A person changes how they appear and how they sign in: their picture, their name and their password.",
+      "do": [
+        "Follow the rule 'A setting saves in place, or with one Save Button'.",
+        "Put the picture, the name and the password in their own `SettingsSection`s. Do not mix a control that saves on change and a Save Button in one section.",
+        "Save the picture as soon as the person chooses it, with 'Change Picture' and 'Remove'. Show `loading` on 'Change Picture' while it saves, and nothing when it works.",
+        "Give 'Remove' an `aria-label` that names the thing: 'Remove picture'. Show it only when there is a picture to remove.",
+        "Give the name one Save Button inside a `Form`. It is `state=\"disabled\"` while the name has not changed, shows `loading` while it saves, and reads 'Saved' for 2 seconds.",
+        "Give the password one 'Update Password' Button. It is disabled while the field is empty, and reads 'Saved' for 2 seconds. Then clear the field.",
+        "Use `<TextField type=\"password\">` for the password, with `autoComplete=\"new-password\"`.",
+        "Wrap each field in a `FormField` and pass `id`, `aria-describedby` and `aria-invalid` to the control, so its label, help and error are tied to it.",
+        "Show a problem with a field under it, as the rule 'A form error shows next to the problem' says: 'Enter your name.' and 'Use at least 8 characters.'",
+        "Disable the field while its request runs, and keep what the person typed when the save fails.",
+        "Use `UserImage` with the person's name as `userHandle`, so a person with no picture sees their initial."
+      ],
+      "dont": [
+        "Do not add one Save Button for the whole page. Each group saves by itself.",
+        "Do not label the Button 'Saving...' while it runs. It keeps its label.",
+        "Do not show a toast when the name or the password is saved. The Button says it.",
+        "Do not keep the password in the field after it is saved.",
+        "Do not ask for the new password twice. Show the field and the length rule."
+      ],
+      "native": "On Apple use a grouped `Form` with the name in a `TextField` and a `SecureField` for the password, and a `PhotosPicker` for the picture. The picture saves when it is chosen.",
+      "notBuiltYet": "Scindo on the web shows the picture only as a preview, with no way to change or remove it, and has no password. Its name Save Button shows nothing when the save fails. Commentify labels its buttons 'Saving…' while they run and masks its password field with a style tag because its TextField had no password type.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "form",
+          "title": "Picture, name and password",
+          "useWhen": "The default. The picture saves when it is chosen, and the name and the password each have one button.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Form from 'oneslash-design-system/components/form';\nimport FormField from 'oneslash-design-system/components/formField';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A picture the person chose. A real app uploads the file and gets a URL back.\nconst chosenPicture =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232f6b4f'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23fff'/%3E%3Cpath d='M10 64c2-15 11-22 22-22s20 7 22 22z' fill='%23fff'/%3E%3C/svg%3E\";\n\nconst minPasswordLength = 8;\n\nexport default function ProfileForm() {\n  const [picture, setPicture] = useState<string | undefined>(undefined);\n  const [savingPicture, setSavingPicture] = useState(false);\n\n  const [savedName, setSavedName] = useState('Dana Lee');\n  const [name, setName] = useState('Dana Lee');\n  const [nameError, setNameError] = useState('');\n  const [savingName, setSavingName] = useState(false);\n  const [nameSaved, setNameSaved] = useState(false);\n\n  const [password, setPassword] = useState('');\n  const [passwordError, setPasswordError] = useState('');\n  const [savingPassword, setSavingPassword] = useState(false);\n  const [passwordSaved, setPasswordSaved] = useState(false);\n\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n\n  // Stops every request and every 'Saved' if the example goes away before they end.\n  useEffect(() => () => timers.current.forEach(clearTimeout), []);\n\n  // Stands in for the request to the server.\n  function later(callback: () => void, ms: number) {\n    timers.current.push(setTimeout(callback, ms));\n  }\n\n  // The picture is one control on its own, so it saves as soon as it is chosen or removed. Nothing shows when it works.\n  function savePicture(next: string | undefined) {\n    if (savingPicture) return;\n    setSavingPicture(true);\n    later(() => {\n      setPicture(next);\n      setSavingPicture(false);\n    }, 900);\n  }\n\n  // The name is a group with one Save Button: 'Saved' shows for 2 seconds, and the Button is disabled while nothing changed.\n  function handleSaveName() {\n    if (savingName) return;\n    if (!name.trim()) {\n      setNameError('Enter your name.');\n      return;\n    }\n    setNameError('');\n    setSavingName(true);\n    later(() => {\n      setSavedName(name.trim());\n      setName(name.trim());\n      setSavingName(false);\n      setNameSaved(true);\n      later(() => setNameSaved(false), 2000);\n    }, 1200);\n  }\n\n  function handleUpdatePassword() {\n    if (savingPassword) return;\n    if (password.length < minPasswordLength) {\n      setPasswordError(`Use at least ${minPasswordLength} characters.`);\n      return;\n    }\n    setPasswordError('');\n    setSavingPassword(true);\n    later(() => {\n      setPassword('');\n      setSavingPassword(false);\n      setPasswordSaved(true);\n      later(() => setPasswordSaved(false), 2000);\n    }, 1200);\n  }\n\n  const nameChanged = name !== savedName;\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Profile</Heading>\n\n        <SettingsSection title=\"Picture\" description=\"Shown beside your name in Acme.\">\n          <Cluster gap=\"large\">\n            <UserImage userHandle={savedName} userImgUrl={picture} size={64} />\n            <Cluster gap=\"small\">\n              <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Change Picture\" loading={savingPicture} onClickButton={() => savePicture(chosenPicture)} />\n              {picture && <Button size=\"small\" type=\"tertiary\" state={savingPicture ? 'disabled' : 'enabled'} label=\"Remove\" aria-label=\"Remove picture\" onClickButton={() => savePicture(undefined)} />}\n            </Cluster>\n          </Cluster>\n        </SettingsSection>\n\n        <SettingsSection title=\"Name\" description=\"How people see you in messages and on tasks.\">\n          <Form aria-label=\"Name\" gap=\"medium\" onSubmit={handleSaveName}>\n            <FormField id=\"profile-form-name\" label=\"Name\" error={nameError}>\n              {(f) => (\n                <TextField\n                  id={f.id}\n                  aria-describedby={f['aria-describedby']}\n                  aria-invalid={f['aria-invalid']}\n                  value={name}\n                  disabled={savingName}\n                  autoComplete=\"name\"\n                  onChange={(e) => { setName(e.target.value); setNameError(''); setNameSaved(false); }}\n                />\n              )}\n            </FormField>\n            <Cluster>\n              <Button size=\"medium\" type=\"primary\" state={nameChanged || savingName ? 'enabled' : 'disabled'} label={nameSaved ? 'Saved' : 'Save'} htmlType=\"submit\" loading={savingName} />\n            </Cluster>\n          </Form>\n        </SettingsSection>\n\n        <SettingsSection title=\"Password\" description=\"Sign in with dana@acme.example and a password.\">\n          <Form aria-label=\"Password\" gap=\"medium\" onSubmit={handleUpdatePassword}>\n            <FormField id=\"profile-form-password\" label=\"New password\" help={`Use at least ${minPasswordLength} characters.`} error={passwordError}>\n              {(f) => (\n                <TextField\n                  id={f.id}\n                  type=\"password\"\n                  aria-describedby={f['aria-describedby']}\n                  aria-invalid={f['aria-invalid']}\n                  value={password}\n                  disabled={savingPassword}\n                  autoComplete=\"new-password\"\n                  onChange={(e) => { setPassword(e.target.value); setPasswordError(''); setPasswordSaved(false); }}\n                />\n              )}\n            </FormField>\n            <Cluster>\n              <Button size=\"medium\" type=\"primary\" state={password || savingPassword ? 'enabled' : 'disabled'} label={passwordSaved ? 'Saved' : 'Update Password'} htmlType=\"submit\" loading={savingPassword} />\n            </Cluster>\n          </Form>\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Form",
+            "FormField",
+            "Heading",
+            "SettingsSection",
+            "Stack",
+            "TextField",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rename",
       "title": "Rename",
       "kind": "design",
@@ -2904,6 +3072,89 @@
             "Icon",
             "Paragraph",
             "Stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings-page",
+      "title": "Settings page",
+      "kind": "design",
+      "level": "page",
+      "area": "settings",
+      "situation": "A person opens the settings of the product and looks for one area, such as Profile or Billing.",
+      "do": [
+        "Title the page 'Settings' with a level 1 `Heading`.",
+        "Follow the rule 'A setting saves in place, or with one Save Button' in every area.",
+        "Put each area's controls in `SettingsSection`s. Put them in `SettingsColumns` when an area has several: one column on a phone, two from `md`.",
+        "Give each tab an `href`, so an area is a page of its own that can be linked to. The selected `Tab` follows the page.",
+        "Keep the tabs to four areas or fewer. Name them with one word: 'Profile', 'Billing'.",
+        "Group the areas in a `Navigation` with `aria-label=\"Settings\"` when there are more. Give each `NavigationGroup` a `label`, such as 'Account' and 'Workspace'.",
+        "Make each nav item a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current=\"page\"`.",
+        "Put 'Log Out' last in the nav, and ask first as the case 'Log-out confirm' says.",
+        "Use `SettingsLayout` for the side nav. From `md` the nav sits beside the area. On a phone the nav is the page, and choosing an item opens that area alone.",
+        "Show a 'Back to Settings' Button above the area on a phone, and nothing at `md` and up. It goes back to the nav.",
+        "Show a setting a person cannot change as read-only, with one line that says who can: 'Only an owner can change this.'"
+      ],
+      "dont": [
+        "Do not use tabs for more than four areas. They run off a phone screen.",
+        "Do not show the nav and the area together on a phone.",
+        "Do not leave a phone with no way back to the nav.",
+        "Do not put a Save Button for the whole page. Each group saves by itself.",
+        "Do not call it 'Preferences' in one place and 'Settings' in another."
+      ],
+      "native": "On macOS use a `Settings` scene with one tab per area, or a `NavigationSplitView` with a sidebar `List` in `Section`s. On iPhone the list is the first screen and an item pushes its area. On Android use a list of areas that opens each one on its own screen.",
+      "notBuiltYet": "Scindo on the web builds its side nav from `MenuItem`s that are not links, so an area has no address of its own, and hides the nav on a phone with its own classes. Its back button is an `IconButton` with no name. Commentify's tabs scroll sideways on a phone.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "top-tabs",
+          "title": "Tabs across the top",
+          "useWhen": "There are four areas or fewer.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Form from 'oneslash-design-system/components/form';\nimport FormField from 'oneslash-design-system/components/formField';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Switch from 'oneslash-design-system/components/switch';\nimport Button from 'oneslash-design-system/components/button';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport SettingsSection, { SettingsColumns } from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Area = 'profile' | 'notifications' | 'team' | 'billing';\n\n// Four areas or fewer. Each tab is a page of its own in a real app, so it has an `href`.\nconst areas: { id: Area; label: string }[] = [\n  { id: 'profile', label: 'Profile' },\n  { id: 'notifications', label: 'Alerts' },\n  { id: 'team', label: 'Team' },\n  { id: 'billing', label: 'Billing' },\n];\n\nconst invoices = ['January 2025, $40.00', 'December 2024, $40.00', 'November 2024, $40.00'];\n\nexport default function SettingsPageTopTabs() {\n  const [area, setArea] = useState<Area>('profile');\n  const [savedName, setSavedName] = useState('Dana Lee');\n  const [name, setName] = useState('Dana Lee');\n  const [saving, setSaving] = useState(false);\n  const [saved, setSaved] = useState(false);\n  const [values, setValues] = useState({ mentions: true, digest: false });\n  const [busy, setBusy] = useState({ mentions: false, digest: false });\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n\n  // Stops every request and the 'Saved' if the example goes away before they end.\n  useEffect(() => () => timers.current.forEach(clearTimeout), []);\n\n  // A group of fields has one Save Button: `loading`, then 'Saved' for 2 seconds.\n  function handleSave() {\n    if (saving) return;\n    setSaving(true);\n    // Stands in for the request to the server.\n    timers.current.push(setTimeout(() => {\n      setSavedName(name);\n      setSaving(false);\n      setSaved(true);\n      timers.current.push(setTimeout(() => setSaved(false), 2000));\n    }, 1200));\n  }\n\n  // A switch on its own saves as soon as it changes, and shows nothing when it works.\n  function handleSwitch(key: 'mentions' | 'digest', next: boolean) {\n    setBusy((current) => ({ ...current, [key]: true }));\n    setValues((current) => ({ ...current, [key]: next }));\n    timers.current.push(setTimeout(() => setBusy((current) => ({ ...current, [key]: false })), 900));\n  }\n\n  const profile = (\n    <SettingsColumns>\n      <SettingsSection id=\"settings-page-tabs-name\" title=\"Name\" description=\"How people see you in messages and on tasks.\">\n        <Form aria-label=\"Name\" gap=\"medium\" onSubmit={handleSave}>\n          <FormField id=\"settings-page-tabs-name-field\" label=\"Name\">\n            {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setSaved(false); }} />}\n          </FormField>\n          <Cluster>\n            <Button size=\"medium\" type=\"primary\" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType=\"submit\" loading={saving} />\n          </Cluster>\n        </Form>\n      </SettingsSection>\n      <SettingsSection id=\"settings-page-tabs-email\" title=\"Email\" description=\"Where Acme writes to you.\">\n        <FormField id=\"settings-page-tabs-email-field\" label=\"Email\" help=\"Only support can change this. Write to help@acme.example.\">\n          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value=\"dana@acme.example\" readOnly onChange={() => {}} />}\n        </FormField>\n      </SettingsSection>\n    </SettingsColumns>\n  );\n\n  const notifications = (\n    <SettingsColumns>\n      <SettingsSection id=\"settings-page-tabs-email-alerts\" title=\"Email\" description=\"Sent to dana@acme.example.\">\n        <Switch id=\"settings-page-tabs-mentions\" label=\"Mentions\" description=\"An email when someone mentions you.\" checked={values.mentions} busy={busy.mentions} onChange={(next) => handleSwitch('mentions', next)} />\n        <Switch id=\"settings-page-tabs-digest\" label=\"Weekly digest\" description=\"A summary of last week, every Monday.\" checked={values.digest} busy={busy.digest} onChange={(next) => handleSwitch('digest', next)} />\n      </SettingsSection>\n    </SettingsColumns>\n  );\n\n  const team = (\n    <SettingsColumns>\n      <SettingsSection id=\"settings-page-tabs-team\" title=\"Team name\" description=\"Shown to everyone on the team.\">\n        <FormField id=\"settings-page-tabs-team-field\" label=\"Name\" help=\"Only an owner can change this.\">\n          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value=\"Acme\" readOnly onChange={() => {}} />}\n        </FormField>\n      </SettingsSection>\n    </SettingsColumns>\n  );\n\n  const billing = (\n    <SettingsColumns>\n      <SettingsSection id=\"settings-page-tabs-plan\" title=\"Plan\" description=\"Team plan, 5 seats.\">\n        <Paragraph size=\"body2\" measure=\"none\">Renews on January 15. Only an owner can change the plan.</Paragraph>\n      </SettingsSection>\n      <SettingsSection id=\"settings-page-tabs-invoices\" title=\"Invoices\" description=\"The last three months.\">\n        <List items={invoices} size=\"body2\" />\n      </SettingsSection>\n    </SettingsColumns>\n  );\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Settings</Heading>\n        <TabsContainer>\n          {areas.map((a) => (\n            <Tab key={a.id} label={a.label} href={`/settings/${a.id}`} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />\n          ))}\n        </TabsContainer>\n        {area === 'profile' && profile}\n        {area === 'notifications' && notifications}\n        {area === 'team' && team}\n        {area === 'billing' && billing}\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Form",
+            "FormField",
+            "Heading",
+            "List",
+            "Paragraph",
+            "SettingsColumns",
+            "SettingsSection",
+            "Stack",
+            "Switch",
+            "Tab",
+            "TabsContainer",
+            "TextField"
+          ]
+        },
+        {
+          "id": "side-nav",
+          "title": "Side navigation in groups",
+          "useWhen": "There are more areas, and they fall into groups.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Form from 'oneslash-design-system/components/form';\nimport FormField from 'oneslash-design-system/components/formField';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Switch from 'oneslash-design-system/components/switch';\nimport Button from 'oneslash-design-system/components/button';\nimport Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport SettingsSection, { SettingsLayout } from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Area = { id: string; label: string; icon: string; group: string; description: string };\n\n// Areas in groups, as the side nav lists them. Each is a page of its own in a real app, so it has an `href`.\nconst areas: Area[] = [\n  { id: 'profile', label: 'Profile', icon: 'User', group: 'Account', description: 'How people see you in Acme.' },\n  { id: 'notifications', label: 'Notifications', icon: 'Bell', group: 'Account', description: 'Choose what reaches you.' },\n  { id: 'general', label: 'General', icon: 'Settings', group: 'Workspace', description: 'The name and defaults of the Acme workspace.' },\n  { id: 'members', label: 'Members', icon: 'Users', group: 'Workspace', description: 'Who is in Acme, and what they can do.' },\n  { id: 'billing', label: 'Billing', icon: 'CreditCard', group: 'Workspace', description: 'Your plan and invoices.' },\n  { id: 'api-keys', label: 'API Keys', icon: 'Key', group: 'Developers', description: 'Keys for tools that use Acme.' },\n  { id: 'webhooks', label: 'Webhooks', icon: 'Webhook', group: 'Developers', description: 'Send Acme events to other tools.' },\n];\n\nconst groups = ['Account', 'Workspace', 'Developers'];\n\nexport default function SettingsPageSideNav() {\n  const [areaId, setAreaId] = useState('profile');\n  // On a phone the nav is the page: it shows until the person opens an area, and 'Back to Settings' returns to it.\n  const [opened, setOpened] = useState(false);\n  const [savedName, setSavedName] = useState('Dana Lee');\n  const [name, setName] = useState('Dana Lee');\n  const [saving, setSaving] = useState(false);\n  const [saved, setSaved] = useState(false);\n  const [values, setValues] = useState({ mentions: true, digest: false });\n  const [busy, setBusy] = useState({ mentions: false, digest: false });\n  const [confirmingLogOut, setConfirmingLogOut] = useState(false);\n  const [loggingOut, setLoggingOut] = useState(false);\n  const [loggedOut, setLoggedOut] = useState(false);\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n\n  // Stops every request and the 'Saved' if the example goes away before they end.\n  useEffect(() => () => timers.current.forEach(clearTimeout), []);\n\n  const area = areas.find((a) => a.id === areaId) ?? areas[0];\n\n  function handleOpen(id: string) {\n    setAreaId(id);\n    setOpened(true);\n  }\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleLogOutClose() {\n    if (loggingOut) return;\n    setConfirmingLogOut(false);\n  }\n\n  function handleLogOut() {\n    if (loggingOut) return;\n    setLoggingOut(true);\n    timers.current.push(setTimeout(() => {\n      setLoggingOut(false);\n      setConfirmingLogOut(false);\n      setLoggedOut(true);\n    }, 1200));\n  }\n\n  // A group of fields has one Save Button: `loading`, then 'Saved' for 2 seconds.\n  function handleSave() {\n    if (saving) return;\n    setSaving(true);\n    // Stands in for the request to the server.\n    timers.current.push(setTimeout(() => {\n      setSavedName(name);\n      setSaving(false);\n      setSaved(true);\n      timers.current.push(setTimeout(() => setSaved(false), 2000));\n    }, 1200));\n  }\n\n  // A switch on its own saves as soon as it changes, and shows nothing when it works.\n  function handleSwitch(key: 'mentions' | 'digest', next: boolean) {\n    setBusy((current) => ({ ...current, [key]: true }));\n    setValues((current) => ({ ...current, [key]: next }));\n    timers.current.push(setTimeout(() => setBusy((current) => ({ ...current, [key]: false })), 900));\n  }\n\n  const profile = (\n    <SettingsSection id=\"settings-page-nav-name\" title=\"Name\" description=\"How people see you in messages and on tasks.\">\n      <Form aria-label=\"Name\" gap=\"medium\" onSubmit={handleSave}>\n        <FormField id=\"settings-page-nav-name-field\" label=\"Name\">\n          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setSaved(false); }} />}\n        </FormField>\n        <Cluster>\n          <Button size=\"medium\" type=\"primary\" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType=\"submit\" loading={saving} />\n        </Cluster>\n      </Form>\n    </SettingsSection>\n  );\n\n  const notifications = (\n    <SettingsSection id=\"settings-page-nav-email\" title=\"Email\" description=\"Sent to dana@acme.example.\">\n      <Switch id=\"settings-page-nav-mentions\" label=\"Mentions\" description=\"An email when someone mentions you.\" checked={values.mentions} busy={busy.mentions} onChange={(next) => handleSwitch('mentions', next)} />\n      <Switch id=\"settings-page-nav-digest\" label=\"Weekly digest\" description=\"A summary of last week, every Monday.\" checked={values.digest} busy={busy.digest} onChange={(next) => handleSwitch('digest', next)} />\n    </SettingsSection>\n  );\n\n  // A real app goes to its login page here. The example shows a short logged-out page instead.\n  if (loggedOut) {\n    return (\n      <Center fill>\n        <Heading level={1} size=\"h5\">You are logged out</Heading>\n        <Cluster>\n          <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Log In\" onClickButton={() => setLoggedOut(false)} />\n        </Cluster>\n      </Center>\n    );\n  }\n\n  const nav = (\n    <Navigation aria-label=\"Settings\">\n      {groups.map((group) => (\n        <NavigationGroup key={group} label={group}>\n          {areas.filter((a) => a.group === group).map((a) => (\n            <MenuItem\n              key={a.id}\n              size=\"small\"\n              label={a.label}\n              iconName={a.icon}\n              href={`/settings/${a.id}`}\n              isSelected={a.id === area.id}\n              aria-current={a.id === area.id ? 'page' : undefined}\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to its page. The example keeps the choice in state.\n                event.preventDefault();\n                handleOpen(a.id);\n              }}\n            />\n          ))}\n        </NavigationGroup>\n      ))}\n      <NavigationGroup label=\"Session\">\n        <MenuItem size=\"small\" label=\"Log Out\" iconName=\"LogOut\" onClick={() => setConfirmingLogOut(true)} />\n      </NavigationGroup>\n    </Navigation>\n  );\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Settings</Heading>\n        <SettingsLayout\n          nav={nav}\n          showContent={opened}\n          back={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" decoIcon=\"ChevronLeft\" label=\"Back to Settings\" onClickButton={() => setOpened(false)} />}\n        >\n          <Stack gap=\"small\">\n            <Heading level={2} size=\"h6\">{area.label}</Heading>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{area.description}</Paragraph>\n          </Stack>\n          {area.id === 'profile' && profile}\n          {area.id === 'notifications' && notifications}\n          {area.id !== 'profile' && area.id !== 'notifications' && (\n            <Paragraph size=\"body2\" measure=\"none\">Nothing to show for {area.label} in this example.</Paragraph>\n          )}\n        </SettingsLayout>\n      </Stack>\n      <Modal\n        isOpen={confirmingLogOut}\n        size=\"small\"\n        title=\"Log Out\"\n        onClose={handleLogOutClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={loggingOut ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleLogOutClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Log Out\" loading={loggingOut} onClickButton={handleLogOut} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">You will need to log in again to use Acme on this device.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Form",
+            "FormField",
+            "Heading",
+            "MenuItem",
+            "Modal",
+            "Navigation",
+            "NavigationGroup",
+            "Paragraph",
+            "SettingsLayout",
+            "SettingsSection",
+            "Stack",
+            "Switch",
+            "TextField"
           ]
         }
       ]

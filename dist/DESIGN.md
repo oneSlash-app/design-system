@@ -506,6 +506,7 @@ File: cases/success-feedback.md
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
+| Danger zone | A settings page offers actions that cannot be undone, such as deleting an account or a workspace, or leaving one. | cases/danger-zone.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
 | Empty list | A list has loaded, and there is nothing in it yet. | cases/empty-list.md |
@@ -529,11 +530,14 @@ File: cases/success-feedback.md
 | Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
+| On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
+| Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Rename | A person renames something, such as a project or a channel. | cases/rename.md |
 | Reply feedback | The agent has replied, and the person can say whether the reply helped. | cases/reply-feedback.md |
 | Reply sources | The agent answered from things it read, and the person may want to check them. | cases/reply-sources.md |
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
+| Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |

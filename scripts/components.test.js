@@ -1586,3 +1586,16 @@ test('SettingsColumns is a grid: one column, two from md', () => {
   const markup = html(h(SettingsColumns, null, h('i', null, 'a')));
   assert.match(markup, /grid-cols-1[^"]*md:grid-cols-2/);
 });
+
+test('SettingsLayout shows the nav and the content side by side from md, and one at a time below it', () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const nav = h('nav', null, 'n');
+  const closed = html(h(SettingsLayout, { nav, showContent: false, back: h('b', null, 'Back') }, h('i', null, 'c')));
+  assert.match(closed, /md:grid-cols-\[16rem_minmax\(0,1fr\)\]/);
+  assert.match(closed, /<div class="block"><nav>n<\/nav><\/div>/);
+  assert.match(closed, /class="[^"]*hidden md:flex"/);
+  const open = html(h(SettingsLayout, { nav, showContent: true, back: h('b', null, 'Back') }, h('i', null, 'c')));
+  assert.match(open, /<div class="hidden md:block"><nav>n<\/nav><\/div>/);
+  assert.match(open, /<div class="[^"]*flex"><div class="md:hidden"><b>Back<\/b><\/div><i>c<\/i>/);
+  assert.doesNotMatch(html(h(SettingsLayout, { nav, showContent: true }, 'c')), /md:hidden/);
+});
