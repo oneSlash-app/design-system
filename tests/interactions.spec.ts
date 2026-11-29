@@ -1699,6 +1699,17 @@ test.describe('SiteHeader', () => {
     await expect(drawer.getByRole('navigation', { name: 'Components' }).getByRole('link')).toHaveCount(3);
     expect(await noSideways(page)).toEqual({ page: true, header: true });
   });
+
+  test('a section with no pages leaves the menu as without it: the Main nav, then the action', async ({ page }) => {
+    await story(page, 'empty-section-probe', 375);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('navigation')).toHaveCount(1);
+    await expect(drawer.getByRole('navigation', { name: 'Main' })).toHaveCount(1);
+    await expect(drawer.getByRole('heading', { name: 'Components' })).toHaveCount(0);
+    await expect(drawer.getByRole('link', { name: 'Log In' })).toBeVisible();
+  });
 });
 
 test.describe('OnThisPage', () => {

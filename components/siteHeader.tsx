@@ -214,7 +214,7 @@ export default function SiteHeader({
       {hasMenu && (
         <Drawer id={drawerId} isOpen={menuOpen} onClose={() => setMenuOpen(false)} aria-label={menuLabel} side="start" size="small">
           <div onClick={closeOnChoice} className="flex flex-col gap-4">
-            {(links.length > 0 || !sectionLinks) && linkList(true)}
+            {(links.length > 0 || !sectionLinks?.links.length) && linkList(true)}
             {sectionLinks && sectionLinks.links.length > 0 && (
               <nav aria-labelledby={sectionTitleId}>
                 <h2 id={sectionTitleId} className="px-3 pb-1 text-caption text-fg-secondary">

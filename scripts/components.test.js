@@ -2439,6 +2439,32 @@ test('SiteHeader renders as on 2.21.0 without sectionLinks', async () => {
   assert.equal(await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: [], nav: storyTabs(), phoneAction: storyPhoneAction() })), siteHeader221.sections);
 });
 
+const componentsSection = {
+  title: 'Components',
+  links: [
+    { label: 'Button', href: '/components/button' },
+    { label: 'Tag', href: '/components/tag', current: true },
+    { label: 'Tooltip', href: '/components/tooltip' },
+  ],
+};
+test('SiteHeader with links and sectionLinks renders the bar byte-identical to 2.21.0', async () => {
+  assert.equal(
+    await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: storyLinks, actions: storyActions(), phoneAction: storyPhoneAction(), sectionLinks: componentsSection })),
+    siteHeader221.links,
+  );
+});
+
+test('SiteHeader with an empty sectionLinks renders as without it', async () => {
+  const props = { brand: storyBrand, links: [], actions: storyActions(), phoneAction: storyPhoneAction() };
+  const empty = { title: 'Components', links: [] };
+  assert.equal(await htmlWhenReady(h(SiteHeader, { ...props, sectionLinks: empty })), await htmlWhenReady(h(SiteHeader, props)));
+  // With nothing else for the menu to hold, an empty section gives no Menu
+  assert.equal(
+    await htmlWhenReady(h(SiteHeader, { brand: storyBrand, links: [], nav: storyTabs(), phoneAction: storyPhoneAction(), sectionLinks: empty })),
+    siteHeader221.sections,
+  );
+});
+
 test('SiteHeader with only sectionLinks has a Menu IconButton below md', async () => {
   const sectionLinks = {
     title: 'Components',

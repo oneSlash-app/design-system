@@ -9,5 +9,6 @@ export declare const LongLabels: Story;
 export declare const SectionLinks: Story;
 export declare const SectionLinksOpen: Story;
 export declare const SectionsOnlyProbe: Story;
+export declare const EmptySectionProbe: Story;
 export declare const Probe: Story;
 export declare const UnmountProbe: Story;

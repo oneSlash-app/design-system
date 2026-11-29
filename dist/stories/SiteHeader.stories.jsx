@@ -152,6 +152,14 @@ export var SectionsOnlyProbe = {
       </Bleed>);
     },
 };
+// For tests/interactions.spec.ts only: no links, one action and a section with no pages, so the menu is as without `sectionLinks`
+export var EmptySectionProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      <SiteHeader brand={brand} links={[]} actions={actions} phoneAction={phoneAction} sectionLinks={{ title: "Components", links: [] }}/>
+      <Page />
+    </Bleed>); },
+};
 // For tests/interactions.spec.ts only: five links with long labels and two actions, checked at 375px and 768px
 export var Probe = {
     tags: ["!dev", "!autodocs", "test-only"],
