@@ -483,6 +483,14 @@ Answer: Use the helpers in `formatNumber` (`formatCount`, `formatMoney`, `format
 
 File: cases/number-format.md
 
+### A marketing page asks for one main action, in the same words everywhere
+
+A marketing page asks the visitor to do something: sign up, open the app, buy a plan.
+
+Answer: A page has one main action. It is a primary `Button` with the same label in the header, the hero, the pricing section and the end of the page: 'Sign Up', or 'Sign Up for Pro' on a plan. A second action is a secondary `Button`, or a `Link` that teaches, such as 'See How It Works'. It is never a second primary. Write the label as the move, in Title Case, with short prepositions lowercase. Do not write 'Get Started Free' in one place and 'Try It' in another. An action that leaves the site says so in its label or its name for a screen reader. It opens in the same tab, unless it goes to a store or starts a download.
+
+File: cases/one-main-action.md
+
 ### On a phone, a sidebar opens as a drawer and a list opens its detail
 
 A layout with a sidebar, a list beside its detail, or a side pane meets a phone screen.
