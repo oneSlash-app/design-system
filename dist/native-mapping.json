@@ -199,6 +199,12 @@
       "note": "Larger anchored content on Android: `ModalBottomSheet`."
     },
     {
+      "ods": "progress",
+      "swiftui": "`Gauge(value:in:)` with `.gaugeStyle(.accessoryLinearCapacity)`, or `ProgressView(value:)` with a `currentValueLabel`",
+      "compose": "`LinearProgressIndicator(progress = { … })` with `semantics { progressBarRangeInfo; stateDescription }`",
+      "note": "A meter of use against a limit, not a task progress bar. Say \"Almost at the limit\" and \"Limit reached\" in words, not by color alone. With no limit show the text only. Numbers: `.number.notation(.compactName)` / `.currency(code:)` / `ByteCountFormatStyle(style: .memory)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` / `Formatter.formatShortFileSize` on Android."
+    },
+    {
       "ods": "radioGroup",
       "swiftui": "`Picker` (`.inline` on iOS, `.radioGroup` on macOS)",
       "compose": "`RadioButton`s in a `Column` with `Modifier.selectableGroup()`",
@@ -244,6 +250,12 @@
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",
       "note": "A site is web only. In an app: `NavigationStack` with a toolbar, and a `TabView` or `NavigationSuiteScaffold` for the places."
+    },
+    {
+      "ods": "skeleton",
+      "swiftui": "`.redacted(reason: .placeholder)` on the real view",
+      "compose": "A `Box` shape filled with `surfaceVariant`",
+      "note": "Compose has no stock part. No shimmer: keep it still, or a slow pulse that stops with reduced motion. Hide it from TalkBack and announce the loading once for the region."
     },
     {
       "ods": "sourceCard",

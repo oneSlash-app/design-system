@@ -1827,3 +1827,42 @@ test.describe('Shell cases', () => {
     expect(margin).toBeCloseTo(bottom, 0);
   });
 });
+
+test.describe('Skeleton and Progress motion', () => {
+  const animationName = (page: Page, selector: string) =>
+    page.locator(selector).first().evaluate((el) => getComputedStyle(el).animationName);
+
+  test('the skeleton pulses, and stops under reduced motion', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-skeleton--default&viewMode=story');
+    await page.locator('[aria-hidden="true"].animate-pulse').first().waitFor();
+    expect(await animationName(page, '.animate-pulse')).toBe('pulse');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await animationName(page, '.animate-pulse')).toBe('none');
+  });
+
+  test('a skeleton with a label is one status and nothing else is read', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-skeleton--default&viewMode=story');
+    await expect(page.getByRole('status')).toHaveCount(1);
+    await expect(page.getByRole('status')).toHaveText('Loading invoices');
+    await expect(page.locator('.animate-pulse')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('the meter bar does not animate its width under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=components-progress--default&viewMode=story');
+    const bar = page.getByRole('meter', { name: 'Responses' }).locator('div');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await bar.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('width');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await bar.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+  });
+
+  test('the Levels story names four meters and the no-limit story has none', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-progress--levels&viewMode=story');
+    await expect(page.getByRole('meter')).toHaveCount(4);
+    await expect(page.getByRole('meter').nth(3)).toHaveAttribute('aria-valuetext', '1,240 of 1,000 responses, over the limit');
+    await page.goto('/iframe.html?id=components-progress--no-limit&viewMode=story');
+    await expect(page.getByText('340 responses, no limit')).toBeVisible();
+    await expect(page.getByRole('meter')).toHaveCount(0);
+  });
+});

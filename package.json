@@ -15,6 +15,10 @@
       "types": "./dist/components/useHotkey.d.ts",
       "default": "./dist/components/useHotkey.js"
     },
+    "./components/formatNumber": {
+      "types": "./dist/components/formatNumber.d.ts",
+      "default": "./dist/components/formatNumber.js"
+    },
     "./components/*": {
       "types": "./dist/components/*.d.ts",
       "default": "./dist/components/*.jsx"

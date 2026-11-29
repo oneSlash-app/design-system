@@ -2309,3 +2309,156 @@ test('Drawer closeFrom is off by default and renders the same; the prop only add
   const b = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu', closeFrom: 'md' }, 'c'));
   assert.equal(a, b);
 });
+
+// Batch 6: Progress, Skeleton and number formatting
+const fmt = require(path.join(dist, 'components', 'formatNumber.js'));
+const Progress = load('progress');
+const Skeleton = load('skeleton');
+
+test('formatCount is exact, and compact from 10,000 with one decimal and K M B T', () => {
+  assert.equal(fmt.formatCount(1240), '1,240');
+  assert.equal(fmt.formatCount(1234567), '1,234,567');
+  assert.equal(fmt.formatCount(1240, { compact: true }), '1,240');
+  assert.equal(fmt.formatCount(9999, { compact: true }), '9,999');
+  assert.equal(fmt.formatCount(10000, { compact: true }), '10K');
+  assert.equal(fmt.formatCount(12400, { compact: true }), '12.4K');
+  assert.equal(fmt.formatCount(1234567, { compact: true }), '1.2M');
+  assert.equal(fmt.formatCount(10e9, { compact: true }), '10B');
+  assert.equal(fmt.formatCount(3.5e12, { compact: true }), '3.5T');
+  assert.equal(fmt.formatCount(0), '0');
+});
+
+test('formatMoney has two decimals, < $0.01 for a part of a cent, and a compact form', () => {
+  assert.equal(fmt.formatMoney(1240), '$1,240.00');
+  assert.equal(fmt.formatMoney(0), '$0.00');
+  assert.equal(fmt.formatMoney(0.004), '< $0.01');
+  assert.equal(fmt.formatMoney(0.01), '$0.01');
+  assert.equal(fmt.formatMoney(9999999), '$9,999,999.00');
+  assert.equal(fmt.formatMoney(9999999, { compact: true }), '$10M');
+  assert.equal(fmt.formatMoney(12400, { compact: true }), '$12.4K');
+  assert.equal(fmt.formatMoney(1240, { compact: true }), '$1,240.00');
+  assert.equal(fmt.formatMoney(12.5, { currency: 'EUR' }), '€12.50');
+});
+
+test('formatPercent is whole numbers, and < 1% for a small non-zero share', () => {
+  assert.equal(fmt.formatPercent(0.124), '12%');
+  assert.equal(fmt.formatPercent(1), '100%');
+  assert.equal(fmt.formatPercent(0), '0%');
+  assert.equal(fmt.formatPercent(0.003), '< 1%');
+  assert.equal(fmt.formatPercent(0.005), '1%');
+});
+
+test('formatBytes uses 1024', () => {
+  assert.equal(fmt.formatBytes(0), '0 B');
+  assert.equal(fmt.formatBytes(512), '512 B');
+  assert.equal(fmt.formatBytes(1536), '1.5 KB');
+  assert.equal(fmt.formatBytes(1024 * 340), '340 KB');
+  assert.equal(fmt.formatBytes(1024 * 1024 * 25), '25 MB');
+  assert.equal(fmt.formatBytes(1.2 * 1024 ** 3), '1.2 GB');
+  assert.equal(fmt.formatBytes(1000), '1,000 B');
+  assert.equal(fmt.formatBytes(1024 * 1023.99), '1 MB');
+});
+
+test('formatDuration reads in ms, s and min', () => {
+  assert.equal(fmt.formatDuration(340), '340 ms');
+  assert.equal(fmt.formatDuration(1200), '1.2 s');
+  assert.equal(fmt.formatDuration(2000), '2 s');
+  assert.equal(fmt.formatDuration(250000), '4 min 10 s');
+  assert.equal(fmt.formatDuration(240000), '4 min');
+  assert.equal(fmt.formatDuration(3900000), '1 h 5 min');
+  assert.equal(fmt.formatDuration(999.7), '1 s');
+});
+
+test('formatChange gives a direction and the words', () => {
+  assert.deepEqual(fmt.formatChange(112, 100, 'week'), { direction: 'up', text: 'Up 12% from last week' });
+  assert.deepEqual(fmt.formatChange(95, 100, 'month'), { direction: 'down', text: 'Down 5% from last month' });
+  assert.deepEqual(fmt.formatChange(100, 100, 'week'), { direction: 'same', text: 'No change from last week' });
+  assert.deepEqual(fmt.formatChange(40, 0, 'week'), { direction: 'new', text: 'New this week' });
+  assert.deepEqual(fmt.formatChange(0, 0, 'week'), { direction: 'same', text: 'No change from last week' });
+  assert.deepEqual(fmt.formatChange(40, undefined, 'week'), { direction: null, text: '' });
+  assert.deepEqual(fmt.formatChange(40, null, 'week'), { direction: null, text: '' });
+  assert.equal(fmt.formatChange(1001, 1000, 'week').text, 'Up < 1% from last week');
+});
+
+test('Progress is a meter with its value, limit, words and a name from the visible label', () => {
+  const half = html(h(Progress, { id: 'p', label: 'Responses', value: 500, max: 1000, unit: 'responses' }));
+  assert.match(half, /role="meter"/);
+  assert.match(half, /aria-labelledby="p-label"/);
+  assert.match(half, /id="p-label"[^>]*>Responses</);
+  assert.match(half, /aria-valuemin="0"/);
+  assert.match(half, /aria-valuenow="500"/);
+  assert.match(half, /aria-valuemax="1000"/);
+  assert.match(half, /aria-valuetext="500 of 1,000 responses"/);
+  assert.match(half, /width:50%/);
+  assert.match(half, /bg-accent-main/);
+  assert.doesNotMatch(half, /Almost at the limit|Limit reached/);
+});
+
+test('Progress at 85% warns in words, at 124% fills, clamps and says the limit is reached', () => {
+  const warn = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' }));
+  assert.match(warn, /bg-warning-main/);
+  assert.match(warn, />Almost at the limit</);
+  assert.match(warn, /aria-valuetext="85 of 100 seats, almost at the limit"/);
+  const over = html(h(Progress, { id: 'p', label: 'Responses', value: 1240, max: 1000, unit: 'responses' }));
+  assert.match(over, /aria-valuenow="1000"/);
+  assert.match(over, /aria-valuemax="1000"/);
+  assert.match(over, /aria-valuetext="1,240 of 1,000 responses, over the limit"/);
+  assert.match(over, /width:100%/);
+  assert.match(over, /bg-error-main/);
+  assert.match(over, />Limit reached</);
+  assert.match(over, />1,240 of 1,000 responses</);
+  assert.match(html(h(Progress, { id: 'p', label: 'R', value: 1000, max: 1000 })), /, at the limit"/);
+});
+
+test('Progress with no limit is text only, with no meter role', () => {
+  const none = html(h(Progress, { id: 'p', label: 'Responses', value: 340, max: null, unit: 'responses' }));
+  assert.doesNotMatch(none, /role=|aria-value/);
+  assert.match(none, />Responses</);
+  assert.match(none, />340 responses, no limit</);
+});
+
+test('Progress takes its own words, a size, hideLabel and aria-describedby', () => {
+  const m = html(h(Progress, { id: 'p', label: 'Storage', value: 3, max: 10, valueText: '3 GB of 10 GB', size: 'small', hideLabel: true, 'aria-describedby': 'note' }));
+  assert.match(m, /aria-valuetext="3 GB of 10 GB"/);
+  assert.match(m, /aria-describedby="note"/);
+  assert.match(m, /\bh-1\b/);
+  assert.match(m, /sr-only/);
+  assert.match(m, /aria-labelledby="p-label"/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 3, max: 10 })), /h-\[6px\]/);
+  const bar = m.match(/<div class="h-full[^"]*"/)[0];
+  assert.match(bar, /motion-reduce:transition-none/);
+});
+
+test('Skeleton is hidden from the tree, and a label adds one status', () => {
+  const plain = html(h(Skeleton, {}));
+  assert.match(plain, /aria-hidden="true"/);
+  assert.doesNotMatch(plain, /role=/);
+  assert.match(plain, /motion-reduce:animate-none/);
+  assert.match(plain, /w-full/);
+  const named = html(h(Skeleton, { label: 'Loading invoices' }));
+  assert.match(named, /<span role="status" class="sr-only">Loading invoices<\/span>/);
+  assert.equal((named.match(/aria-hidden="true"/g) || []).length, 1);
+});
+
+test('Skeleton shapes: lines with a shorter last, blocks by height, a 28px circle, and widths', () => {
+  const lines = html(h(Skeleton, { lines: 3 }));
+  assert.equal((lines.match(/h-4/g) || []).length, 3);
+  assert.equal((lines.match(/w-3\/4/g) || []).length, 1);
+  assert.ok(lines.lastIndexOf('w-3/4') > lines.lastIndexOf('w-full'));
+  assert.match(html(h(Skeleton, { variant: 'block', height: 'small' })), /h-6/);
+  assert.match(html(h(Skeleton, { variant: 'block' })), /h-12/);
+  assert.match(html(h(Skeleton, { variant: 'block', height: 'large' })), /h-\[120px\]/);
+  assert.match(html(h(Skeleton, { variant: 'circle' })), /h-7 w-7[^"]*rounded-full/);
+  for (const [width, cls] of [['large', 'w-3/4'], ['medium', 'w-1/2'], ['small', 'w-1/4']]) {
+    assert.match(html(h(Skeleton, { width })), new RegExp(cls.replace('/', '\\/')));
+  }
+});
+
+test('formatNumber is exported by an exact path, and the progress and skeleton parts by the index', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(dist, '..', 'package.json'), 'utf8'));
+  assert.equal(pkg.exports['./components/formatNumber'].default, './dist/components/formatNumber.js');
+  assert.ok(fs.existsSync(path.join(dist, 'components', 'formatNumber.js')));
+  const index = fs.readFileSync(path.join(dist, 'index.js'), 'utf8');
+  for (const part of ['progress', 'skeleton', 'formatNumber']) assert.match(index, new RegExp(`components/${part}`));
+  assert.equal(fs.readFileSync(path.join(dist, 'components', 'progress.jsx'), 'utf8').split('\n')[0], "'use client';");
+});
