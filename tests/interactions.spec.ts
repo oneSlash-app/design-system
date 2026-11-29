@@ -1731,6 +1731,14 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('upgrade prompt inline: the limit meter is described by the notice while it shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--upgrade-prompt-inline&viewMode=story');
+    const meter = page.getByRole('meter', { name: 'AI agent responses' });
+    await expect(meter).toHaveAccessibleDescription(/You've used all 50 AI agent responses this month/);
+    await page.getByRole('button', { name: 'Not Now' }).click();
+    await expect(meter).toHaveAccessibleDescription('');
+  });
+
   test('plan picker: Upgrade to Pro opens the confirm with its words, and Cancel closes it and returns focus to the Button', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--plan-picker-cards&viewMode=story');
     const upgrade = page.getByRole('button', { name: 'Upgrade to Pro', exact: true });

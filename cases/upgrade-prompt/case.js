@@ -27,6 +27,7 @@ module.exports = {
     "Title the Modal 'Upgrade to Pro' only for a person who can upgrade. For everyone else, title it 'Pro Feature'.",
     "Follow the rule 'A confirm says exactly what will happen' for the Modal: `size=\"small\"`, and Escape or a click outside means 'Not Now'.",
     'Put the notice where the control was, with the same two Buttons, when a limit is reached inside a flow.',
+    "At a limit, show a `Progress` above the notice that says 'Limit reached', and point it at the notice with `aria-describedby`.",
     "Follow the rule 'An agent refuses clearly' too when the agent is the one refused.",
   ],
   dont: [

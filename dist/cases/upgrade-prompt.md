@@ -11,6 +11,7 @@ A person reaches something their plan does not include, or a limit of their plan
 - Title the Modal 'Upgrade to Pro' only for a person who can upgrade. For everyone else, title it 'Pro Feature'.
 - Follow the rule 'A confirm says exactly what will happen' for the Modal: `size="small"`, and Escape or a click outside means 'Not Now'.
 - Put the notice where the control was, with the same two Buttons, when a limit is reached inside a flow.
+- At a limit, show a `Progress` above the notice that says 'Limit reached', and point it at the notice with `aria-describedby`.
 - Follow the rule 'An agent refuses clearly' too when the agent is the one refused.
 
 ## Don't
@@ -136,13 +137,13 @@ export default function UpgradePromptInline() {
             </Stack>
           ))}
         </Stack>
-        <Progress label="AI agent responses" value={50} max={50} unit="responses" />
+        <Progress label="AI agent responses" value={50} max={50} unit="responses" aria-describedby={showNotice ? 'upgrade-prompt-notice' : undefined} />
         {showNotice ? (
           // The notice takes the place of the message box, where the person was about to type.
           <Surface padding="medium">
             <Stack gap="medium">
               <Stack gap="small">
-                <Paragraph measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                <Paragraph id="upgrade-prompt-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
                 <Paragraph tone="secondary" size="body2" measure="none">
                   {canChangePlan
                     ? 'The Pro plan gives Acme Design 1,000 AI agent responses a month.'

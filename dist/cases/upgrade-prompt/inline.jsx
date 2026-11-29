@@ -28,13 +28,13 @@ export default function UpgradePromptInline() {
               <Paragraph measure="none">{m.text}</Paragraph>
             </Stack>); })}
         </Stack>
-        <Progress label="AI agent responses" value={50} max={50} unit="responses"/>
+        <Progress label="AI agent responses" value={50} max={50} unit="responses" aria-describedby={showNotice ? 'upgrade-prompt-notice' : undefined}/>
         {showNotice ? (
         // The notice takes the place of the message box, where the person was about to type.
         <Surface padding="medium">
             <Stack gap="medium">
               <Stack gap="small">
-                <Paragraph measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                <Paragraph id="upgrade-prompt-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
                 <Paragraph tone="secondary" size="body2" measure="none">
                   {canChangePlan
                 ? 'The Pro plan gives Acme Design 1,000 AI agent responses a month.'
