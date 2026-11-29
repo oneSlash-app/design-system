@@ -2892,6 +2892,67 @@
       ]
     },
     {
+      "id": "mobile-menu",
+      "title": "Menu on a phone",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one.",
+      "do": [
+        "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'. The menu is a `Drawer` from the start side.",
+        "Open it from an `IconButton` named 'Menu' at the start of the bar, with `aria-expanded` and `aria-controls`.",
+        "Use the menu that `SiteHeader` builds for a few links. The links come first, then the actions. One main action stays in the bar as `phoneAction`.",
+        "Build the menu from a `Drawer` for sections: `TabsContainer` of section `Tab`s at the top, then the pages of the open section as `MenuItem` links in a `Navigation`.",
+        "Open the menu on the section of the current page, and mark the current page with `isSelected` and `aria-current=\"page\"`.",
+        "Close the menu when a page is chosen. A `Drawer` also closes on Close, Escape and the scrim.",
+        "Close the menu when the window widens past `md`, so the page is never left locked.",
+        "Give the Drawer a name with `aria-label`, the same as the button that opens it."
+      ],
+      "dont": [
+        "Do not leave a link without a way to reach it on a phone.",
+        "Do not keep the menu open after a page is chosen.",
+        "Do not put a Button that opens its own Modal in the menu. Choosing it closes the menu first.",
+        "Do not name the button only by its icon. Name it 'Menu'.",
+        "Do not use more than four section tabs, or long names. They will not fit on a phone."
+      ],
+      "native": "On iPhone use a `TabView` for the main places and a `NavigationStack` for the pages in a section. On Android use a navigation drawer.",
+      "options": [
+        {
+          "id": "links",
+          "title": "Links and actions in one menu",
+          "useWhen": "A site has a few links and its actions, such as 'Log In'.",
+          "source": "'use client';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Features', href: '#features', current: true },\n  { label: 'Pricing', href: '#pricing' },\n  { label: 'Docs', href: '#docs' },\n];\n\nexport default function MobileMenuLinks() {\n  return (\n    <>\n      {/* Below md the Menu IconButton opens a Drawer: the links first, then 'Log In'. Choosing one closes it. 'Sign Up' stays in the bar. */}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        actions={<Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Log In\" href=\"#log-in\" />}\n        phoneAction={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n        mainId=\"mobile-menu-links-main\"\n      />\n      <PageShell id=\"mobile-menu-links-main\" tabIndex={-1}>\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Features</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">On a phone, open Menu to reach every page. It closes when you choose one.</Paragraph>\n        </Stack>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Heading",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "Stack"
+          ]
+        },
+        {
+          "id": "sections",
+          "title": "Sections with their pages",
+          "useWhen": "A site has sections that each hold many pages, and the person picks a section first.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Drawer from 'oneslash-design-system/components/drawer';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Page = { id: string; label: string };\ntype Section = { id: string; label: string; pages: Page[] };\n\n// Four sections, one short word each. A real site reads these from its navigation.\nconst sections: Section[] = [\n  { id: 'start', label: 'Start', pages: [{ id: 'install', label: 'Install' }, { id: 'first-steps', label: 'First steps' }] },\n  { id: 'guides', label: 'Guides', pages: [{ id: 'sharing', label: 'Share a folder' }, { id: 'roles', label: 'Roles and access' }, { id: 'billing', label: 'Billing' }] },\n  { id: 'reference', label: 'API', pages: [{ id: 'api', label: 'Endpoints' }, { id: 'limits', label: 'Limits' }] },\n  { id: 'updates', label: 'News', pages: [{ id: 'changelog', label: 'Changelog' }] },\n];\n\nconst drawerId = 'mobile-menu-sections-drawer';\n\nexport default function MobileMenuSections() {\n  const [open, setOpen] = useState(false);\n  const [pageId, setPageId] = useState('sharing');\n  const currentSection = sections.find((s) => s.pages.some((p) => p.id === pageId)) ?? sections[0];\n  // The tabs show the section of the current page each time the menu opens.\n  const [sectionId, setSectionId] = useState(currentSection.id);\n  const shown = sections.find((s) => s.id === sectionId) ?? sections[0];\n  const page = currentSection.pages.find((p) => p.id === pageId) ?? currentSection.pages[0];\n\n  function openMenu() {\n    setSectionId(currentSection.id);\n    setOpen(true);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        <Cluster gap=\"small\">\n          <IconButton\n            color=\"iconOnly\"\n            state=\"enabled\"\n            size=\"medium\"\n            iconName=\"Menu\"\n            ariaLabel=\"Menu\"\n            aria-haspopup=\"dialog\"\n            aria-expanded={open}\n            aria-controls={drawerId}\n            onClick={openMenu}\n          />\n          <Paragraph size=\"body1\" measure=\"none\">Acme Docs</Paragraph>\n        </Cluster>\n        <Heading level={1} size=\"h5\">{page.label}</Heading>\n        <Paragraph tone=\"secondary\" measure=\"none\">This page is in {currentSection.label}. Open Menu to move to another section.</Paragraph>\n      </Stack>\n      {/* Section tabs at the top, the section's pages under them, the current page marked. A choice closes the Drawer. */}\n      <Drawer id={drawerId} isOpen={open} onClose={() => setOpen(false)} aria-label=\"Menu\" side=\"start\" size=\"small\">\n        <Stack gap=\"large\">\n          <TabsContainer fill>\n            {sections.map((s) => (\n              <Tab key={s.id} label={s.label} size=\"small\" isSelected={s.id === shown.id} onClickTab={() => setSectionId(s.id)} />\n            ))}\n          </TabsContainer>\n          <Navigation aria-label={`${shown.label} pages`}>\n            {shown.pages.map((p) => (\n              <MenuItem\n                key={p.id}\n                size=\"small\"\n                label={p.label}\n                href={`/${shown.id}/${p.id}`}\n                isSelected={p.id === pageId}\n                aria-current={p.id === pageId ? 'page' : undefined}\n                onClick={(event: { preventDefault: () => void }) => {\n                  // A real app lets the link go to its page. The example keeps the choice in state.\n                  event.preventDefault();\n                  setPageId(p.id);\n                  setOpen(false);\n                }}\n              />\n            ))}\n          </Navigation>\n        </Stack>\n      </Drawer>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Drawer",
+            "Heading",
+            "IconButton",
+            "MenuItem",
+            "Navigation",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "Tab",
+            "TabsContainer"
+          ]
+        }
+      ]
+    },
+    {
       "id": "not-found-page",
       "title": "Page not found",
       "kind": "design",
@@ -3099,6 +3160,48 @@
             "SettingsSection",
             "Stack",
             "Switch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "on-this-page",
+      "title": "On this page",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A person reads a long page and wants to see its sections, jump to one and know which one they are in.",
+      "do": [
+        "Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from the `xl` breakpoint.",
+        "Build `items` from the headings of the page, in page order: the level 2 headings and the level 3 headings under them. Give each heading an `id`.",
+        "Use it when the page has two items or more. With fewer it renders nothing.",
+        "Keep the labels the same as the headings, in the same case.",
+        "Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.",
+        "Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.",
+        "Give a heading `scroll-margin-top: var(--os-header-offset)` so a link such as `#sharing` lands below the sticky header.",
+        "Keep the aside to the list. A phone does not show it, so the page must read in order without it."
+      ],
+      "dont": [
+        "Do not take the arrow keys to jump between sections. They scroll the page and move the cursor in a field.",
+        "Do not list a page with one section.",
+        "Do not add the items by hand for a page whose headings change. Build them from the headings.",
+        "Do not mark the current item with color only. The bar beside it moves too.",
+        "Do not put a second contents list in the page."
+      ],
+      "native": "On Apple use a `ScrollViewReader` with a `Menu` or `List` of sections that scrolls to an id. On Android use a `LazyColumn` with a `scrollToItem` list.",
+      "options": [
+        {
+          "id": "aside",
+          "title": "List of sections beside the page",
+          "useWhen": "The page has two or more sections with level 2 headings, and the window is wide enough for a column beside it.",
+          "source": "'use client';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport OnThisPage from 'oneslash-design-system/components/onThisPage';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// The page's level 2 and 3 headings, in page order. A real site builds this from the page.\nconst sections = [\n  { id: 'on-this-page-overview', label: 'Overview', level: 2 as const, text: 'Acme keeps your files in folders that the whole team can open. Everyone sees the same files.' },\n  { id: 'on-this-page-sharing', label: 'Sharing', level: 2 as const, text: 'Share a folder with a person or a team. Dana Lee can share any folder she owns.' },\n  { id: 'on-this-page-links', label: 'Share by link', level: 3 as const, text: 'A link opens the folder for anyone who has it. Turn the link off to stop it.' },\n  { id: 'on-this-page-people', label: 'Share with people', level: 3 as const, text: 'Choose people by name. Ben Carter and Omar Reyes can view or edit.' },\n  { id: 'on-this-page-roles', label: 'Roles and access', level: 2 as const, text: 'Owners change who has access. Editors change files. Viewers read them.' },\n  { id: 'on-this-page-limits', label: 'Limits', level: 2 as const, text: 'A free team holds up to 5 GB. Paid teams hold as much as they need.' },\n];\n\n// Filler for the example, so each section is long enough to scroll.\nconst more = 'A change shows for everyone at once, so there is one copy of each file to look after. Older versions stay for 30 days, and an owner can bring one back.';\n\nconst items = sections.map(({ id, label, level }) => ({ id, label, level }));\n\nexport default function OnThisPageAside() {\n  return (\n    <>\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme Docs' }}\n        links={[{ label: 'Guides', href: '#guides', current: true }, { label: 'Reference', href: '#reference' }]}\n        mainId=\"on-this-page-main\"\n      />\n      {/* The list sticks below the header from xl. Below xl the page reads in order without it. */}\n      <PageShell id=\"on-this-page-main\" tabIndex={-1} aside={<OnThisPage items={items} />}>\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h4\">Share a folder</Heading>\n          {sections.map((s) => (\n            <Stack key={s.id} gap=\"medium\">\n              <Heading level={s.level} size={s.level === 2 ? 'h5' : 'h6'} id={s.id}>{s.label}</Heading>\n              <Paragraph measure=\"none\">{s.text}</Paragraph>\n              <Paragraph tone=\"secondary\" measure=\"none\">{more}</Paragraph>\n              <Paragraph tone=\"secondary\" measure=\"none\">{more}</Paragraph>\n            </Stack>\n          ))}\n        </Stack>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Heading",
+            "OnThisPage",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "Stack"
           ]
         }
       ]
@@ -4110,6 +4213,121 @@
       ]
     },
     {
+      "id": "site-footer",
+      "title": "Site footer",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site.",
+      "do": [
+        "Use `SiteFooter` at the end of the page, after `PageShell`. It is a `<footer>` with a `<nav aria-label=\"Footer\">`.",
+        "Pass the brand, so the person can go home, and the links. Use `links` for a few and `columns` for many.",
+        "Give each column a short `title`, such as 'Product', 'Company' and 'Legal'. A phone shows two columns across and a wide window up to four.",
+        "Put the legal line last, in `legal`: the year, the name and the licence, such as '© 2026 Acme. Released under the MIT License.'",
+        "Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words '(opens in a new tab)' say so.",
+        "Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words."
+      ],
+      "dont": [
+        "Do not end the footer with a sales pitch, a heading or a Button. Use a call to action band above it.",
+        "Do not open an external link in a new tab without saying so.",
+        "Do not repeat a long sentence of the page in the footer.",
+        "Do not hide a link on a phone. The columns stack.",
+        "Do not put the legal line before the links."
+      ],
+      "native": "On Apple and Android an app has no footer. Put the links in a settings or an About screen, as a `List` of rows.",
+      "options": [
+        {
+          "id": "simple",
+          "title": "A row of links",
+          "useWhen": "The site has a few links to show.",
+          "source": "'use client';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Pricing', href: '#pricing' },\n  { label: 'Changelog', href: '#changelog' },\n  { label: 'Privacy', href: '#privacy' },\n  { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },\n];\n\nexport default function SiteFooterSimple() {\n  return (\n    <>\n      <Center width=\"page\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Changelog</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Version 2.4 adds shared folders. Ben Carter wrote the notes.</Paragraph>\n        </Stack>\n      </Center>\n      {/* A few links in one row that wraps, then the legal line last. */}\n      <SiteFooter\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        legal=\"© 2026 Acme. Released under the MIT License.\"\n      />\n    </>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "SiteFooter",
+            "Stack"
+          ]
+        },
+        {
+          "id": "columns",
+          "title": "Links in groups",
+          "useWhen": "The site has many links that fall into groups, such as product, company and legal.",
+          "source": "'use client';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst columns = [\n  {\n    title: 'Product',\n    links: [\n      { label: 'Features', href: '#features' },\n      { label: 'Pricing', href: '#pricing' },\n      { label: 'Changelog', href: '#changelog' },\n      { label: 'Docs', href: '#docs' },\n    ],\n  },\n  {\n    title: 'Company',\n    links: [\n      { label: 'About', href: '#about' },\n      { label: 'Blog', href: '#blog' },\n      { label: 'Contact', href: '#contact' },\n    ],\n  },\n  {\n    title: 'Follow',\n    links: [\n      { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },\n      { label: 'Newsletter', href: 'https://acme.example/newsletter', external: true },\n    ],\n  },\n  {\n    title: 'Legal',\n    links: [\n      { label: 'Terms', href: '#terms' },\n      { label: 'Privacy', href: '#privacy' },\n    ],\n  },\n];\n\nexport default function SiteFooterColumns() {\n  return (\n    <>\n      <Center width=\"page\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">About Acme</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme helps small teams share files and decide together.</Paragraph>\n        </Stack>\n      </Center>\n      {/* Groups of links, two across on a phone and four across from md. The legal line is last. */}\n      <SiteFooter\n        brand={{ href: '#top', name: 'Acme' }}\n        columns={columns}\n        legal=\"© 2026 Acme. All rights reserved.\"\n      />\n    </>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "SiteFooter",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-header",
+      "title": "Site header",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A site's pages name the site at the top and show the person where to go and what to do next.",
+      "do": [
+        "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a Menu and one main action stays in the bar.",
+        "Use `SiteHeader` for a few pages. Pass the brand, at most five `links`, and mark the page the person is on with `current`.",
+        "Pass the main action as `phoneAction`, named 'Open App' or 'Sign Up'. It is last at every width and stays in the bar on a phone. Do not repeat it in `actions`.",
+        "Pass the secondary Buttons, such as 'Log In', as `actions`. They go into the Menu on a phone.",
+        "Give `PageShell` `id` and `tabIndex={-1}` to match `mainId`, so the 'Skip to content' link moves focus into the page.",
+        "Give a site with sections one `TabsContainer` of `Tab`s with `href`, four sections or fewer and one short word each. Search and the theme menu go at the end.",
+        "Keep the section tabs in their own row under the brand at every width, so no section is hidden. Use the case 'Menu on a phone' when there are more sections or the names are long.",
+        "Open the theme menu as the case 'Theme switcher' says, and name the search `IconButton` 'Search'."
+      ],
+      "dont": [
+        "Do not show more than five links in the bar.",
+        "Do not show two primary Buttons in the bar.",
+        "Do not hide a link on a phone without a Menu that holds it.",
+        "Do not put a Button that opens its own Modal in `actions`. Choosing it closes the Menu first.",
+        "Do not use tabs for pages. Tabs switch sections, links go to pages."
+      ],
+      "native": "On Apple a site header has no counterpart: an app uses a `NavigationStack` with a navigation bar. On Android use a top app bar.",
+      "options": [
+        {
+          "id": "links",
+          "title": "Links and one main action",
+          "useWhen": "A product site has a few pages and one main action, such as Sign Up.",
+          "source": "'use client';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Features', href: '#features' },\n  { label: 'Pricing', href: '#pricing', current: true },\n  { label: 'Changelog', href: '#changelog' },\n  { label: 'Docs', href: '#docs' },\n];\n\nexport default function SiteHeaderLinks() {\n  return (\n    <>\n      {/* From md the links are a row in the bar. Below md they and 'Log In' are in the Menu; Sign Up stays beside it. */}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        actions={<Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Log In\" href=\"#log-in\" />}\n        phoneAction={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n        mainId=\"site-header-main\"\n      />\n      {/* The skip link goes here: the id matches mainId, and tabIndex -1 lets focus move in. */}\n      <PageShell id=\"site-header-main\" tabIndex={-1}>\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Pricing</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme is free for up to three people. Add more people when your team grows.</Paragraph>\n        </Stack>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Heading",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "Stack"
+          ]
+        },
+        {
+          "id": "sections",
+          "title": "Sections with their own tabs",
+          "useWhen": "A docs site has sections that each hold many pages.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Link from 'oneslash-design-system/components/link';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Mode = 'light' | 'dark' | 'system';\n\n// Four sections, one short word each. Each holds many pages.\nconst sections = [\n  { id: 'start', label: 'Start', page: 'Start here' },\n  { id: 'guides', label: 'Guides', page: 'Guides' },\n  { id: 'reference', label: 'API', page: 'API reference' },\n  { id: 'updates', label: 'News', page: 'News' },\n];\n\nconst modes: { value: Mode; label: string; icon: string }[] = [\n  { value: 'light', label: 'Light', icon: 'Sun' },\n  { value: 'dark', label: 'Dark', icon: 'Moon' },\n  { value: 'system', label: 'System', icon: 'Monitor' },\n];\n\nexport default function SiteHeaderSections() {\n  const [sectionId, setSectionId] = useState('guides');\n  const [mode, setMode] = useState<Mode>('system');\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const section = sections.find((s) => s.id === sectionId) ?? sections[0];\n  const current = modes.find((m) => m.value === mode) ?? modes[2];\n  // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open section.\n  const router = { push: (url: string) => setSectionId(url.split('/').pop() ?? 'start') };\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        {/* The brand at the start, then search and the theme menu at the end. The sections sit in their own row, so none is hidden on a phone. */}\n        <Cluster justify=\"between\">\n          <Link href=\"#top\" size=\"subtitle1\">Acme Docs</Link>\n          <Cluster gap=\"small\">\n            <Tooltip title=\"Search\">\n              <IconButton color=\"iconOnly\" state=\"enabled\" size=\"medium\" iconName=\"Search\" ariaLabel=\"Search\" />\n            </Tooltip>\n            <Tooltip title=\"Theme\">\n              <IconButton\n                color=\"iconOnly\"\n                state={open ? 'selected' : 'enabled'}\n                size=\"medium\"\n                iconName={current.icon as 'Sun'}\n                ariaLabel={`Theme: ${current.value}`}\n                aria-haspopup=\"menu\"\n                aria-expanded={open}\n                onClick={(e: { currentTarget: HTMLElement }) => {\n                  setAnchor(e.currentTarget);\n                  setOpen((o) => !o);\n                }}\n              />\n            </Tooltip>\n          </Cluster>\n        </Cluster>\n        <TabsContainer fill>\n          {sections.map((s) => (\n            <Tab key={s.id} label={s.label} href={`/${s.id}`} router={router} isSelected={s.id === section.id} onClickTab={() => setSectionId(s.id)} />\n          ))}\n        </TabsContainer>\n        <Heading level={1} size=\"h5\">{section.page}</Heading>\n        <Paragraph tone=\"secondary\" measure=\"none\">The pages in {section.label} are listed in the sidebar.</Paragraph>\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Theme\" width={180}>\n          {modes.map((m) => (\n            <MenuItem\n              key={m.value}\n              size=\"small\"\n              iconName={m.icon}\n              label={m.label}\n              isSelected={m.value === mode}\n              role=\"menuitemradio\"\n              onClick={() => { setMode(m.value); setOpen(false); }}\n            />\n          ))}\n        </Menu>\n      </Popover>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Heading",
+            "IconButton",
+            "Link",
+            "Menu",
+            "MenuItem",
+            "PageShell",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Tab",
+            "TabsContainer",
+            "Tooltip"
+          ]
+        }
+      ]
+    },
+    {
       "id": "slash-command-list",
       "title": "Command list",
       "kind": "design",
@@ -4240,6 +4458,66 @@
             "Tooltip",
             "dismissToast",
             "toast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "theme-switcher",
+      "title": "Theme switcher",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A person chooses between a light page, a dark page, or the one their device uses.",
+      "do": [
+        "Offer three choices, in this order: 'Light', 'Dark' and 'System'. 'System' follows the device and is the default.",
+        "Name the menu's `IconButton` for the current choice, in sentence case: 'Theme: dark'. Show the icon of the current choice, a sun, a moon or a monitor.",
+        "Open a navigable menu: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Theme\">`, with `state=\"selected\"` on the button while it is open.",
+        "Give each item `role=\"menuitemradio\"` and `isSelected` on the current one, and close the menu on a choice.",
+        "Use a `SegmentedControl` named 'Theme' with `width=\"fit\"` on a settings page. It saves in place, as the rule 'A setting saves in place, or with one Save Button' says.",
+        "Change the page as soon as a choice is made. Show no message and no toast.",
+        "Keep the choice for the person, such as on the device or in their profile, and read it before the page paints.",
+        "Set the choice's class on `<html>`. The example keeps the choice in state, because it must not touch the document."
+      ],
+      "dont": [
+        "Do not add a fourth choice to the segmented control. It holds two to four, and a brand theme is another setting.",
+        "Do not name the button for the action, such as 'Dark mode'. Name it for what is on.",
+        "Do not use a toggle that only flips between light and dark. It hides System.",
+        "Do not mark the current choice with color only.",
+        "Do not show both the menu and the segmented control on the same page."
+      ],
+      "native": "On Apple and Android follow the system appearance and offer no switcher. If the app has one, use a `Picker` of Light, Dark and System in settings.",
+      "options": [
+        {
+          "id": "menu",
+          "title": "Menu in the header",
+          "useWhen": "The choice is one `IconButton` in the header of a site or an app, reachable from every page.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Mode = 'light' | 'dark' | 'system';\n\nconst modes: { value: Mode; label: string; icon: string }[] = [\n  { value: 'light', label: 'Light', icon: 'Sun' },\n  { value: 'dark', label: 'Dark', icon: 'Moon' },\n  { value: 'system', label: 'System', icon: 'Monitor' },\n];\n\nexport default function ThemeSwitcherMenu() {\n  // The example keeps the choice in state. A real app keeps it for the person and sets the `dark` class on <html>.\n  const [mode, setMode] = useState<Mode>('system');\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const current = modes.find((m) => m.value === mode) ?? modes[2];\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        <Cluster justify=\"between\">\n          <Link href=\"#top\" size=\"subtitle1\">Acme</Link>\n          <Tooltip title={`Theme: ${current.label}`}>\n            <IconButton\n              color=\"iconOnly\"\n              state={open ? 'selected' : 'enabled'}\n              size=\"medium\"\n              iconName={current.icon as 'Sun'}\n              ariaLabel={`Theme: ${current.value}`}\n              aria-haspopup=\"menu\"\n              aria-expanded={open}\n              onClick={(e: { currentTarget: HTMLElement }) => {\n                setAnchor(e.currentTarget);\n                setOpen((o) => !o);\n              }}\n            />\n          </Tooltip>\n        </Cluster>\n        <Heading level={1} size=\"h5\">Welcome back, Dana</Heading>\n        <Paragraph tone=\"secondary\" measure=\"none\">\n          {mode === 'system' ? 'Acme follows your device.' : `Acme is set to ${mode}.`} In a real app the page changes now.\n        </Paragraph>\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Theme\" width={180}>\n          {modes.map((m) => (\n            <MenuItem\n              key={m.value}\n              size=\"small\"\n              iconName={m.icon}\n              label={m.label}\n              isSelected={m.value === mode}\n              role=\"menuitemradio\"\n              onClick={() => { setMode(m.value); setOpen(false); }}\n            />\n          ))}\n        </Menu>\n      </Popover>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Heading",
+            "IconButton",
+            "Link",
+            "Menu",
+            "MenuItem",
+            "PageShell",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Tooltip"
+          ]
+        },
+        {
+          "id": "segmented",
+          "title": "Segmented control on a settings page",
+          "useWhen": "The choice is a setting among others, on a settings page.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst options = [\n  { value: 'light', label: 'Light' },\n  { value: 'dark', label: 'Dark' },\n  { value: 'system', label: 'System' },\n];\n\nexport default function ThemeSwitcherSegmented() {\n  // The example keeps the choice in state. A real app keeps it for the person and sets the `dark` class on <html>.\n  const [mode, setMode] = useState('system');\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Settings</Heading>\n        <Stack gap=\"medium\" align=\"start\">\n          <Heading level={2} size=\"h6\">Appearance</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">System follows your device.</Paragraph>\n          {/* Saves in place and shows nothing: the page changes at once. */}\n          <SegmentedControl size=\"small\" width=\"fit\" aria-label=\"Theme\" options={options} value={mode} onChange={setMode} />\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "SegmentedControl",
+            "Stack"
           ]
         }
       ]

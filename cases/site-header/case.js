@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'site-header',
+  title: 'Site header',
+  kind: 'design',
+  level: 'organism',
+  area: 'shell',
+  situation: "A site's pages name the site at the top and show the person where to go and what to do next.",
+  options: [
+    {
+      id: 'links',
+      title: 'Links and one main action',
+      useWhen: 'A product site has a few pages and one main action, such as Sign Up.',
+      example: 'links.tsx',
+    },
+    {
+      id: 'sections',
+      title: 'Sections with their own tabs',
+      useWhen: 'A docs site has sections that each hold many pages.',
+      example: 'sections.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a Menu and one main action stays in the bar.",
+    'Use `SiteHeader` for a few pages. Pass the brand, at most five `links`, and mark the page the person is on with `current`.',
+    "Pass the main action as `phoneAction`, named 'Open App' or 'Sign Up'. It is last at every width and stays in the bar on a phone. Do not repeat it in `actions`.",
+    "Pass the secondary Buttons, such as 'Log In', as `actions`. They go into the Menu on a phone.",
+    "Give `PageShell` `id` and `tabIndex={-1}` to match `mainId`, so the 'Skip to content' link moves focus into the page.",
+    "Give a site with sections one `TabsContainer` of `Tab`s with `href`, four sections or fewer and one short word each. Search and the theme menu go at the end.",
+    "Keep the section tabs in their own row under the brand at every width, so no section is hidden. Use the case 'Menu on a phone' when there are more sections or the names are long.",
+    "Open the theme menu as the case 'Theme switcher' says, and name the search `IconButton` 'Search'.",
+  ],
+  dont: [
+    'Do not show more than five links in the bar.',
+    'Do not show two primary Buttons in the bar.',
+    'Do not hide a link on a phone without a Menu that holds it.',
+    'Do not put a Button that opens its own Modal in `actions`. Choosing it closes the Menu first.',
+    'Do not use tabs for pages. Tabs switch sections, links go to pages.',
+  ],
+  native: 'On Apple a site header has no counterpart: an app uses a `NavigationStack` with a navigation bar. On Android use a top app bar.',
+  notBuiltYet: "Verified at origin/main. The marketing site of Scindo builds its bar by hand (site-header.tsx, nav-links.tsx): a plain `<nav>` with a 'Blog' and an 'Open web app' Button, no skip link, no `aria-current`, and no menu, so nothing there needs one yet. The oneSlash homepage hides its two links below `sm` (`hidden sm:inline-block`) and has no menu to reach them. The ODS docs header (header.tsx) puts the section Tabs in a `hidden md:block` nav, uses `router.push` for the tabs, and moves the sections into a custom portal drawer (mobileMenu.tsx). `SiteHeader` holds links only, so a header with section Tabs is built in the example from layout parts: it is not sticky and does not set `--os-header-offset`.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/site-header.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/nav-links.tsx' },
+    { product: 'oneSlash homepage', path: 'src/app/page.tsx' },
+    { product: 'ODS docs', path: 'src/app/header.tsx' },
+  ],
+};

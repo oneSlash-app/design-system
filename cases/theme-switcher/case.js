@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'theme-switcher',
+  title: 'Theme switcher',
+  kind: 'design',
+  level: 'organism',
+  area: 'shell',
+  situation: 'A person chooses between a light page, a dark page, or the one their device uses.',
+  options: [
+    {
+      id: 'menu',
+      title: 'Menu in the header',
+      useWhen: 'The choice is one `IconButton` in the header of a site or an app, reachable from every page.',
+      example: 'menu.tsx',
+    },
+    {
+      id: 'segmented',
+      title: 'Segmented control on a settings page',
+      useWhen: 'The choice is a setting among others, on a settings page.',
+      example: 'segmented.tsx',
+    },
+  ],
+  do: [
+    "Offer three choices, in this order: 'Light', 'Dark' and 'System'. 'System' follows the device and is the default.",
+    "Name the menu's `IconButton` for the current choice, in sentence case: 'Theme: dark'. Show the icon of the current choice, a sun, a moon or a monitor.",
+    'Open a navigable menu: `<Popover returnFocus>` around `<Menu navigable aria-label="Theme">`, with `state="selected"` on the button while it is open.',
+    'Give each item `role="menuitemradio"` and `isSelected` on the current one, and close the menu on a choice.',
+    "Use a `SegmentedControl` named 'Theme' with `width=\"fit\"` on a settings page. It saves in place, as the rule 'A setting saves in place, or with one Save Button' says.",
+    'Change the page as soon as a choice is made. Show no message and no toast.',
+    'Keep the choice for the person, such as on the device or in their profile, and read it before the page paints.',
+    "Set the choice's class on `<html>`. The example keeps the choice in state, because it must not touch the document.",
+  ],
+  dont: [
+    'Do not add a fourth choice to the segmented control. It holds two to four, and a brand theme is another setting.',
+    "Do not name the button for the action, such as 'Dark mode'. Name it for what is on.",
+    'Do not use a toggle that only flips between light and dark. It hides System.',
+    'Do not mark the current choice with color only.',
+    'Do not show both the menu and the segmented control on the same page.',
+  ],
+  native: 'On Apple and Android follow the system appearance and offer no switcher. If the app has one, use a `Picker` of Light, Dark and System in settings.',
+  notBuiltYet: "Verified at origin/main. The ODS docs site (themeControl.tsx, themeContext.tsx) has two IconButtons: a Palette that opens a menu of brand themes, and a Sun or Moon that flips light and dark. It has no System choice, the buttons are named for the action ('Dark mode'), and the menu is not navigable, has no `menuitemradio` and closes by listeners on `document`. Its choice is kept in local storage and set on `<html>`. Commentify follows the device only and has no setting (store/theme/store.ts). Scindo on the web also follows the device only (ThemeHydration.tsx). The oneSlash homepage has no switcher. No product has a segmented theme control.",
+  seenIn: [
+    { product: 'ODS docs', path: 'src/app/themeControl.tsx' },
+    { product: 'ODS docs', path: 'src/app/themeContext.tsx' },
+    { product: 'Commentify', path: 'src/store/theme/store.ts' },
+    { product: 'Scindo', path: 'apps/web/src/components/ThemeHydration.tsx' },
+  ],
+};
