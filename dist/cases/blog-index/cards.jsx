@@ -36,7 +36,7 @@ export default function BlogIndexCards() {
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why."/>
         <Grid columns={2}>
-          {shown.map(function (post, i) { return (<LinkCard key={post.id} href={"#".concat(post.id)} title={post.title} description={post.line} caption={post.date} image={{ src: cover(fills[(page * 12 + i) % fills.length]), alt: '' }}/>); })}
+          {shown.map(function (post, i) { return (<LinkCard key={post.id} href={"#".concat(post.id)} title={post.title} description={post.line} caption={post.date} image={{ src: cover(fills[((page - 1) * PAGE_SIZE + i) % fills.length]), alt: '' }}/>); })}
         </Grid>
         {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}
         <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={function (p) { return "#page-".concat(p); }} aria-label="Blog pages"/>

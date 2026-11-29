@@ -4,25 +4,24 @@ import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Link from '../../components/link';
 import Paragraph from '../../components/paragraph';
-import TimeStamp from '../../components/timeStamp';
 import Pagination from '../../components/pagination';
 import { Stack } from '../../components/layout';
 // Made-up posts, newest first. A real site loads one page of them from its own data.
 var posts = [
-    { id: 'task-threads', date: '2026-11-12T12:00:00', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },
-    { id: 'pinning', date: '2026-11-05T12:00:00', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
-    { id: 'agent-sources', date: '2026-10-29T12:00:00', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
-    { id: 'notes-export', date: '2026-10-22T12:00:00', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },
-    { id: 'members', date: '2026-10-15T12:00:00', title: 'Inviting people to a workspace', line: 'Invite by email and choose what each person can do.' },
-    { id: 'plans', date: '2026-10-08T12:00:00', title: 'Choosing a plan', line: 'What each plan includes, and when to move up.' },
-    { id: 'search', date: '2026-10-01T12:00:00', title: 'Finding an old message', line: 'Search reads messages, notes and files together.' },
-    { id: 'channels', date: '2026-09-24T12:00:00', title: 'How channels work', line: 'Make a channel for each team or project.' },
-    { id: 'billing', date: '2026-09-17T12:00:00', title: 'Where your invoices are', line: 'Download any invoice from the billing page.' },
-    { id: 'dark-mode', date: '2026-09-10T12:00:00', title: 'Light, dark or follow the system', line: 'Pick a theme once and every page follows it.' },
-    { id: 'shortcuts', date: '2026-09-03T12:00:00', title: 'Keyboard shortcuts worth learning', line: 'Five keys that save the most time.' },
-    { id: 'welcome', date: '2026-08-27T12:00:00', title: 'Welcome to the Acme blog', line: 'What we will write about here.' },
-    { id: 'roadmap', date: '2026-08-20T12:00:00', title: 'What we are building next', line: 'A short look at the next three months.' },
-    { id: 'hello', date: '2026-08-13T12:00:00', title: 'Hello from the team', line: 'Who we are and why we started.' },
+    { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },
+    { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
+    { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
+    { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },
+    { id: 'members', date: 'Oct 15, 2026', title: 'Inviting people to a workspace', line: 'Invite by email and choose what each person can do.' },
+    { id: 'plans', date: 'Oct 8, 2026', title: 'Choosing a plan', line: 'What each plan includes, and when to move up.' },
+    { id: 'search', date: 'Oct 1, 2026', title: 'Finding an old message', line: 'Search reads messages, notes and files together.' },
+    { id: 'channels', date: 'Sep 24, 2026', title: 'How channels work', line: 'Make a channel for each team or project.' },
+    { id: 'billing', date: 'Sep 17, 2026', title: 'Where your invoices are', line: 'Download any invoice from the billing page.' },
+    { id: 'dark-mode', date: 'Sep 10, 2026', title: 'Light, dark or follow the system', line: 'Pick a theme once and every page follows it.' },
+    { id: 'shortcuts', date: 'Sep 3, 2026', title: 'Keyboard shortcuts worth learning', line: 'Five keys that save the most time.' },
+    { id: 'welcome', date: 'Aug 27, 2026', title: 'Welcome to the Acme blog', line: 'What we will write about here.' },
+    { id: 'roadmap', date: 'Aug 20, 2026', title: 'What we are building next', line: 'A short look at the next three months.' },
+    { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team', line: 'Who we are and why we started.' },
 ];
 var PAGE_SIZE = 12;
 export default function BlogIndexList() {
@@ -34,7 +33,7 @@ export default function BlogIndexList() {
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why."/>
         {shown.length === 0 ? (<Paragraph tone="secondary">No posts yet. Check back soon.</Paragraph>) : (<Stack gap="xlarge">
             {shown.map(function (post) { return (<Stack key={post.id} gap="small">
-                <TimeStamp createdAt={post.date} dateFormat="absolute" data="date"/>
+                <Paragraph tone="secondary" size="caption" measure="none">{post.date}</Paragraph>
                 <Link href={"#".concat(post.id)} size="subtitle1">{post.title}</Link>
                 <Paragraph tone="secondary" size="body2">{post.line}</Paragraph>
               </Stack>); })}

@@ -22,13 +22,14 @@ module.exports = {
   do: [
     "Follow the case 'Page header': the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.",
     'Put the newest post first and say so nowhere. The order is the date.',
-    "For `list`, make each row the date as a `TimeStamp` (`dateFormat=\"absolute\"`, `data=\"date\"`), the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.",
+    "For `list`, make each row the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.",
     "For `cards`, use `LinkCard` with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=\"\"` when the title says what the post is about, because a cover's alt text joins the link's name.",
     "Show 12 posts to a page. Past 12, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
     'With no posts yet, say it in one line under the title: "No posts yet. Check back soon." Do not show an empty box.',
     "A search or a filter on the blog follows the cases 'Empty search' and 'Load failure'.",
   ],
   dont: [
+    "Do not use `TimeStamp` for a post date. It writes '11/12/2026 Thu', and the site writes dates as 'Nov 12, 2026'.",
     'Do not show a post count or a count of readers.',
     'Do not mix a list and cards on one page. Pick the one that fits the posts.',
     'Do not put the whole text of a post in the index. One line is enough to choose.',

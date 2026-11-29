@@ -47,7 +47,7 @@ export default function BlogIndexCards() {
               title={post.title}
               description={post.line}
               caption={post.date}
-              image={{ src: cover(fills[(page * 12 + i) % fills.length]), alt: '' }}
+              image={{ src: cover(fills[((page - 1) * PAGE_SIZE + i) % fills.length]), alt: '' }}
             />
           ))}
         </Grid>

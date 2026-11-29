@@ -2008,6 +2008,7 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('figure').getByRole('img')).toHaveAttribute('alt', /.+/);
     const last = page.getByRole('link', { name: /How task threads work/ });
     await expect(last).toContainText('Next: Task threads');
+    await expect(page.locator('main a').last()).toContainText('Next: Task threads');
   });
 
   test('legal page: the sample-text alert comes first, six numbered sections, no accordion', async ({ page }) => {
@@ -2015,6 +2016,7 @@ test.describe('Shell cases', () => {
     await page.goto('/iframe.html?id=cases--legal-page-sections&viewMode=story');
     await expect(page.getByText('Sample text. This is not a real agreement.')).toBeVisible();
     await expect(page.getByText('Last updated')).toBeVisible();
+    expect(await page.locator('main').evaluate((m) => m.querySelector('[role="status"]')!.compareDocumentPosition(m.querySelector('h1')!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
     const headings = page.getByRole('heading', { level: 2 });
     await expect(headings).toHaveCount(6);
     await expect(headings.first()).toHaveText('1. Using Acme');
@@ -2043,12 +2045,12 @@ test.describe('Shell cases', () => {
     const headings = page.getByRole('heading', { level: 2 });
     await expect(headings).toHaveCount(5);
     await expect(headings.first()).toHaveText('Pin a message to a channel');
-    await expect(headings.first()).toHaveAttribute('id', 'pin-a-message');
+    await expect(headings.first()).toHaveAttribute('id', 'changelog-pin-a-message');
     await expect(page.getByText('Nov 12, 2026')).toBeVisible();
     await expect(page.getByText('Fixed').first()).toBeVisible();
     // a link to an entry's id lands on it
-    await page.goto('/iframe.html?id=cases--changelog-one-page&viewMode=story#invite-fix');
-    await expect(page.locator('#invite-fix')).toBeInViewport();
+    await page.goto('/iframe.html?id=cases--changelog-one-page&viewMode=story#changelog-invite-fix');
+    await expect(page.locator('#changelog-invite-fix')).toBeInViewport();
   });
 
   test('changelog by month: one month shows, Next is the older month with its own address', async ({ page }) => {

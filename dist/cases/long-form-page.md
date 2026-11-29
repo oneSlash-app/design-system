@@ -16,7 +16,7 @@ A person reads one long piece, such as a post, a case study or a method, from th
 
 ## Don't
 
-- Do not use the list of sections for a page with fewer than five sections. Two or three sections are found by scrolling.
+- Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article`, and they find the sections by scrolling.
 - Do not put the list of sections in the page as well as beside it.
 - Do not set the text wider than reading width. Let the figure and the numbered rows use the column.
 - Do not end the page on a sign-up banner. A reader who finished the page wants the next thing to read.
