@@ -27,6 +27,11 @@ interface TagProps {
    * `state="selected"` still gives the selected look then, but it is only a look. No effect without `onClick`.
    */
   toggle?: boolean;
+  /**
+   * Set by a row with the selected fill (`bg-primary-dark`), such as a selected `MenuItem`. A `dot` or `textOnly`
+   * tag then uses `primary-contrast` for its text, dot and border. A `contained` tag keeps its own fill.
+   */
+  onSelectedRow?: boolean;
 }
 
 // Filled tags use the status `fill` with `onFill` text (the default tag: `secondary.main` with
@@ -88,6 +93,7 @@ export default function Tag({
   disabled = false,
   'aria-label': ariaLabel,
   toggle = true,
+  onSelectedRow = false,
 }: TagProps): React.JSX.Element {
 
   // Size and padding
@@ -115,9 +121,14 @@ export default function Tag({
     bgClasses = 'bg-background-accent300';
   }
 
+  // On a selected row's fill only primary-contrast is readable; a contained tag keeps its own fill
+  const onRowFill = onSelectedRow && variant !== 'contained';
+
   // Font color
   let fontClasses = '';
-  if (variant === 'dot') {
+  if (onRowFill) {
+    fontClasses = 'text-primary-contrast';
+  } else if (variant === 'dot') {
     fontClasses = 'text-fg-primary';
   } else if (colorStyles) {
     fontClasses = variant === 'textOnly' ? colorStyles.textOnly : colorStyles.text;
@@ -137,7 +148,7 @@ export default function Tag({
     borderClasses = 'border border-transparent';
   } else if (colorStyles) {
     if (variant === 'textOnly' && colorStyles.hasBorderTextOnly) {
-      borderClasses = `border ${colorStyles.border}`;
+      borderClasses = onRowFill ? 'border border-primary-contrast' : `border ${colorStyles.border}`;
     } else if (variant === 'contained') {
       borderClasses = `border ${colorStyles.border}`;
     }
@@ -148,7 +159,7 @@ export default function Tag({
   }
 
   // Dot color
-  const dotColor = colorStyles?.dot || colorConfig.default.dot;
+  const dotColor = onRowFill ? 'bg-primary-contrast' : colorStyles?.dot || colorConfig.default.dot;
 
   const isDisabled = !!onClick && disabled;
 

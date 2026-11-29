@@ -3110,3 +3110,45 @@ test('TabPanel is a tabpanel named by its tab, hidden unless selected, and in th
   assert.match(off, / hidden=""/);
   assert.match(off, />Body</);
 });
+
+const tagRow221 = {
+  "dot": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-transparent    \"><span class=\"w-3 h-3 rounded-full flex-shrink-0 bg-info-main\"></span><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "textOnly": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-primary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "textOnlySuccess": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-success-text border border-success-fill    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "contained": "<div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-background-accent300 text-fg-primary border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>New</span></div></div>",
+  "menuUnselected": "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5  text-fg-secondary border border-transparent    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div>",
+  "menuSelectedContained": "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-info-fill text-info-onFill border border-info-fill    \"><div class=\"flex flex-col text-center\"><span>Pro</span></div></div></div></div>"
+};
+
+const tagClasses = (out) => out.match(/<div class="(inline-flex [^"]*)"/)[1].split(/\s+/);
+const dotClasses = (out) => out.match(/<span class="(w-3 h-3 [^"]*)"/)?.[1].split(/\s+/);
+
+test('Tag and a MenuItem tag render as on 2.21.0 off a selected row', () => {
+  const Tag = load('tag');
+  const MenuItem = load('menuItem');
+  const t = { size: 'small', label: 'New' };
+  assert.equal(html(h(Tag, { ...t, variant: 'dot', color: 'info' })), tagRow221.dot);
+  assert.equal(html(h(Tag, { ...t, variant: 'textOnly' })), tagRow221.textOnly);
+  assert.equal(html(h(Tag, { ...t, variant: 'textOnly', color: 'success' })), tagRow221.textOnlySuccess);
+  assert.equal(html(h(Tag, { ...t, variant: 'contained' })), tagRow221.contained);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', tag: { label: '3', variant: 'textOnly' } })), tagRow221.menuUnselected);
+  assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
+});
+
+test('a dot or textOnly tag on a selected MenuItem row uses primary-contrast', () => {
+  const MenuItem = load('menuItem');
+  const row = (tag) => html(h(MenuItem, { label: 'Inbox', isSelected: true, tag }));
+  const plain = tagClasses(row({ label: '3', variant: 'textOnly' }));
+  assert.ok(plain.includes('text-primary-contrast'));
+  assert.ok(!plain.includes('text-fg-secondary'));
+  const dotOut = row({ label: '3', variant: 'dot', color: 'info' });
+  assert.ok(tagClasses(dotOut).includes('text-primary-contrast'));
+  assert.ok(dotClasses(dotOut).includes('bg-primary-contrast'));
+  assert.ok(!dotClasses(dotOut).includes('bg-info-main'));
+  const status = tagClasses(row({ label: '3', variant: 'textOnly', color: 'success' }));
+  assert.ok(status.includes('border-primary-contrast'));
+  assert.ok(status.includes('text-primary-contrast'));
+  assert.ok(!status.includes('text-success-text'));
+  assert.ok(!status.includes('border-success-fill'));
+  assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
+});

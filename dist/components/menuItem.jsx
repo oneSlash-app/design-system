@@ -43,7 +43,7 @@ export default function MenuItem(_a) {
       <div className="flex items-center gap-2 flex-shrink-0">
         {tag && (<Tag variant={tag.variant || 'contained'} size={tagSize} label={tag.label} iconName={tag.iconName} 
         // 'default' has a fill that stays visible on the menu background
-        color={(_b = tag.color) !== null && _b !== void 0 ? _b : 'default'}/>)}
+        color={(_b = tag.color) !== null && _b !== void 0 ? _b : 'default'} onSelectedRow={!!isSelected}/>)}
         <IconSlot icon={iconRight} className={"".concat(iconSize, " ").concat(isSelected ? 'text-primary-contrast' : 'text-fg-secondary', " flex-shrink-0")}/>
         {rightAction && (<div onClick={function (e) { return e.stopPropagation(); }}>
             {rightAction}
