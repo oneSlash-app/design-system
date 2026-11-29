@@ -976,3 +976,132 @@ test.describe('Profile password', () => {
     await expect(next).toHaveValue('');
   });
 });
+
+test.describe('Drawer and the overlay stack', () => {
+  const open = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-drawer--probe&viewMode=story');
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Navigation' });
+    await expect(drawer).toBeVisible();
+    return { menu, drawer, account: page.getByRole('button', { name: 'Dana Lee, account menu' }) };
+  };
+  const askToLogOut = async (page: Page, account: ReturnType<Page['getByRole']>) => {
+    await account.click();
+    await expect(page.getByRole('menu', { name: 'Account' }).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Log Out' });
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    return dialog;
+  };
+
+  test('opening moves focus to Close; Escape closes it and focus is back on the Menu IconButton', async ({ page }) => {
+    const { menu, drawer } = await open(page);
+    await expect(drawer.getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('Tab and Shift+Tab stay inside the Drawer', async ({ page }) => {
+    const { drawer, account } = await open(page);
+    const close = drawer.getByRole('button', { name: 'Close' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(account).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+  });
+
+  test('a Modal from the account menu in a Drawer: Escape closes only the Modal, then the Drawer', async ({ page }) => {
+    const { menu, drawer, account } = await open(page);
+    let dialog = await askToLogOut(page, account);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    await expect(account).toBeFocused();
+    // Cancel gives focus back to the account Button inside the Drawer
+    dialog = await askToLogOut(page, account);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    await expect(account).toBeFocused();
+    // The next Escape reaches the Drawer
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('Escape with the account menu open closes only the menu', async ({ page }) => {
+    const { drawer, account } = await open(page);
+    await account.click();
+    await expect(page.getByRole('menu', { name: 'Account' }).getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    await expect(account).toBeFocused();
+  });
+
+  test('a Modal inside the Drawer covers the window, and its scrim closes only the Modal', async ({ page }) => {
+    const { drawer, account } = await open(page);
+    const dialog = await askToLogOut(page, account);
+    const scrim = dialog.locator('..');
+    expect(await scrim.boundingBox()).toEqual({ x: 0, y: 0, width: 1024, height: 768 });
+    await page.mouse.click(1000, 20);
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    // With nothing above it, a scrim click closes the Drawer
+    await page.mouse.click(1000, 20);
+    await expect(drawer).toBeHidden();
+  });
+
+  test('a Drawer and a Modal over it lock body scroll once and restore it once, in order', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-drawer--probe&viewMode=story');
+    await page.getByRole('button', { name: 'Menu', exact: true }).waitFor();
+    // Record every value body overflow takes from here on
+    await page.evaluate(() => {
+      document.body.style.overflow = 'auto';
+      const seen: string[] = [];
+      (window as any).overflows = seen;
+      new MutationObserver(() => {
+        const now = document.body.style.overflow;
+        if (seen[seen.length - 1] !== now) seen.push(now);
+      }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    });
+    const overflows = () => page.evaluate(() => (window as any).overflows as string[]);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Navigation' });
+    const account = page.getByRole('button', { name: 'Dana Lee, account menu' });
+    const dialog = await askToLogOut(page, account);
+    expect(await overflows()).toEqual(['hidden']);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(drawer).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    expect(await overflows()).toEqual(['hidden', 'auto']);
+  });
+
+  test('at 375px an end Drawer is a bottom sheet and a start Drawer keeps a strip of the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-drawer--phone-sheet&viewMode=story');
+    const sheet = page.getByRole('dialog', { name: 'Filters' });
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(300);
+    const box = (await sheet.boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(375);
+    expect(box.y + box.height).toBe(812);
+    expect(box.height).toBeLessThanOrEqual(812 * 0.9);
+    await page.goto('/iframe.html?id=components-drawer--start&viewMode=story');
+    const start = page.getByRole('dialog', { name: 'Acme' });
+    await expect(start).toBeVisible();
+    await page.waitForTimeout(300);
+    const s = (await start.boundingBox())!;
+    expect(s.x).toBe(0);
+    expect(s.height).toBe(812);
+    expect(s.width).toBeLessThanOrEqual(375 * 0.85);
+  });
+});

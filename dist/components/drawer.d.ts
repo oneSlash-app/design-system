@@ -1,0 +1,27 @@
+import React from 'react';
+interface DrawerProps {
+    isOpen: boolean;
+    onClose: () => void;
+    /** The visible heading; it names the dialog */
+    title?: string;
+    /** Names the dialog when there is no visible title */
+    'aria-label'?: string;
+    /** 'start' (default) for navigation; 'end' for a short task, a bottom sheet below md */
+    side?: 'start' | 'end';
+    /** 20rem, 24rem (default) or 32rem, never wider than 85vw */
+    size?: 'small' | 'medium' | 'large';
+    /** Buttons in the header, between the title and Close */
+    actions?: React.ReactNode;
+    children: React.ReactNode;
+    /** As in Modal: 'first' focuses the first focusable element in the panel, 'body' the first in the children */
+    initialFocus?: 'first' | 'body';
+    /** The Close button's name */
+    closeLabel?: string;
+}
+/**
+ * A panel that slides in over a scrim. Focus moves in on open and back to the opener on close; Tab
+ * stays inside. Escape and a scrim click close it while it is the top overlay, so a Modal opened from
+ * inside it closes first.
+ */
+export default function Drawer({ isOpen, onClose, title, 'aria-label': ariaLabel, side, size, actions, children, initialFocus, closeLabel, }: DrawerProps): React.JSX.Element | null;
+export { Drawer };

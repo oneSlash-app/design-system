@@ -20,9 +20,11 @@ const index = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as { entries: Recor
 // Stories tagged test-only exist for tests/interactions.spec.ts and have no snapshot
 const stories = Object.values(index.entries).filter((e) => e.type === 'story' && !e.tags?.includes('test-only'));
 
-for (const { id } of stories) {
+for (const { id, tags } of stories) {
   for (const mode of ['light', 'dark']) {
     test(`${id} ${mode}`, async ({ page }) => {
+      // Stories tagged phone are shot at a phone's width instead
+      if (tags?.includes('phone')) await page.setViewportSize({ width: 375, height: 812 });
       // Stories build dates from new Date(); pin the clock so absolute times are stable.
       await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
       await page.route(/^https?:\/\/(?!localhost)/, (route) =>

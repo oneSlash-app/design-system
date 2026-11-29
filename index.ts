@@ -4,6 +4,7 @@ export * from './components/alert';
 export * from './components/button';
 export * from './components/checkBox';
 export * from './components/copyField';
+export * from './components/drawer';
 export * from './components/emptyBox';
 export * from './components/formField';
 export * from './components/iconButton';

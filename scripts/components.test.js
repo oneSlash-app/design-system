@@ -1671,3 +1671,215 @@ test('isHotkey matches Cmd or Ctrl with the key and nothing else; isTypingTarget
   assert.equal(isTypingTarget(el('BUTTON')), false);
   assert.equal(isTypingTarget(null), false);
 });
+
+// Modal output captured on 2.18.0, before Modal moved onto the shared overlay stack.
+// The stack must leave the markup byte for byte the same.
+const modal218 = {
+  bare: "<div class=\"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\" style=\"top:0;left:0;right:0;bottom:0\"><div role=\"dialog\" aria-modal=\"true\" tabindex=\"-1\" class=\"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[600px] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]\" style=\"max-width:600px;width:calc(100vw - 64px);max-height:90vh;overflow:hidden\"><div class=\"text-body1 space-y-4 text-fg-primary p-6\" style=\"overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin\">Body</div></div></div>",
+  full: "<div class=\"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\" style=\"top:0;left:0;right:0;bottom:0\"><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[480px] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]\" style=\"max-width:480px;width:calc(100vw - 64px);max-height:90vh;overflow:hidden\"><div class=\"px-6 py-3 border-b border-misc-divider flex justify-between items-start\" style=\"flex-shrink:0\"><div class=\"flex flex-col\"><h2 id=\":R0:\" class=\"text-h5 text-fg-primary\">Log Out</h2><span class=\"text-body2 opacity-70 text-fg-primary\">Acme</span></div><div class=\"flex space-x-2\"><button>Cancel</button></div></div><div class=\"text-body1 space-y-4 text-fg-primary p-6\" style=\"overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin\"><p>x</p></div></div></div>",
+  large: "<div class=\"fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0\" style=\"top:0;left:0;right:0;bottom:0\"><div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\":R0:\" tabindex=\"-1\" class=\"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[1024px] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]\" style=\"max-width:1024px;width:calc(100vw - 64px);max-height:90vh;overflow:hidden\"><div class=\"px-6 py-3 border-b border-misc-divider flex justify-between items-start\" style=\"flex-shrink:0\"><div class=\"flex flex-col\"><h2 id=\":R0:\" class=\"text-h5 text-fg-primary\">L</h2></div></div><div class=\"text-body1 space-y-4 text-fg-primary p-6\" style=\"overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin\">y</div></div></div>",
+};
+
+test('Modal renders byte for byte as on 2.18.0: bare, with every header part, large, and closed', async () => {
+  const Modal = load('modal');
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, onClose() {} }, 'Body')), modal218.bare);
+  assert.equal(
+    await htmlWhenReady(h(Modal, { isOpen: true, title: 'Log Out', secondTitle: 'Acme', size: 'small', onClose() {}, actions: h('button', null, 'Cancel') }, h('p', null, 'x'))),
+    modal218.full,
+  );
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: true, title: 'L', size: 'large', onClose() {} }, 'y')), modal218.large);
+  assert.equal(await htmlWhenReady(h(Modal, { isOpen: false, title: 'L', onClose() {} }, 'y')), '');
+});
+
+const stack = () => require(path.join(dist, 'internal', 'overlayStack.js'));
+
+test('overlay stack: the newest overlay is on top, and closing one below leaves the top alone', () => {
+  const { pushOverlay, popOverlay, isTopOverlay } = stack();
+  assert.equal(isTopOverlay('drawer'), false);
+  pushOverlay('drawer');
+  assert.equal(isTopOverlay('drawer'), true);
+  pushOverlay('modal');
+  assert.equal(isTopOverlay('modal'), true);
+  assert.equal(isTopOverlay('drawer'), false);
+  popOverlay('modal');
+  assert.equal(isTopOverlay('drawer'), true);
+  // Out of order: the lower one closes first
+  pushOverlay('modal');
+  popOverlay('drawer');
+  assert.equal(isTopOverlay('modal'), true);
+  popOverlay('modal');
+  assert.equal(isTopOverlay('modal'), false);
+  // Pushing twice (StrictMode runs effects twice) keeps one entry
+  pushOverlay('a');
+  pushOverlay('a');
+  popOverlay('a');
+  assert.equal(isTopOverlay('a'), false);
+  popOverlay('never-pushed');
+});
+
+test('overlay stack: one Escape is claimed once, so only one overlay acts on it', () => {
+  const { claimEvent } = stack();
+  const escape = { key: 'Escape' };
+  assert.equal(claimEvent(escape), true);
+  assert.equal(claimEvent(escape), false);
+  assert.equal(claimEvent({ key: 'Escape' }), true);
+});
+
+test('overlay stack: isInTopOverlay is true with no overlay or inside the top panel, false under a newer one', () => {
+  const { pushOverlay, popOverlay, isInTopOverlay } = stack();
+  const node = (parent) => ({ parent });
+  const panel = (name) => ({ contains: (n) => n.parent === name });
+  const inDrawer = node('drawer');
+  assert.equal(isInTopOverlay(inDrawer), true);
+  pushOverlay('d', panel('drawer'));
+  assert.equal(isInTopOverlay(inDrawer), true);
+  pushOverlay('m', panel('modal'));
+  assert.equal(isInTopOverlay(inDrawer), false);
+  assert.equal(isInTopOverlay(node('modal')), true);
+  popOverlay('m');
+  assert.equal(isInTopOverlay(inDrawer), true);
+  // An overlay pushed without its panel never hides anything
+  pushOverlay('x');
+  assert.equal(isInTopOverlay(inDrawer), true);
+  popOverlay('x');
+  popOverlay('d');
+});
+
+test('scroll lock is counted: the first lock saves body overflow, the last unlock restores it once', () => {
+  const { lockScroll, unlockScroll } = stack();
+  const writes = [];
+  let overflow = 'auto';
+  const style = {
+    get overflow() { return overflow; },
+    set overflow(v) { writes.push(v); overflow = v; },
+  };
+  globalThis.document = { body: { style } };
+  try {
+    lockScroll();
+    lockScroll();
+    assert.equal(overflow, 'hidden');
+    unlockScroll();
+    assert.equal(overflow, 'hidden');
+    unlockScroll();
+    assert.equal(overflow, 'auto');
+    assert.deepEqual(writes, ['hidden', 'auto']);
+    // An extra unlock does nothing
+    unlockScroll();
+    assert.deepEqual(writes, ['hidden', 'auto']);
+    // The page changed its own overflow in between: the next lock saves the new value
+    overflow = 'clip';
+    lockScroll();
+    unlockScroll();
+    assert.equal(overflow, 'clip');
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('trapTab wraps Tab and Shift+Tab inside the panel and holds focus when nothing in it can take it', () => {
+  const { trapTab } = stack();
+  const focused = [];
+  const el = (name) => ({ name, focus() { focused.push(name); globalThis.document.activeElement = this; } });
+  const [first, middle, last] = [el('first'), el('middle'), el('last')];
+  const panel = (items) => ({ querySelectorAll: () => items });
+  const key = (shiftKey) => {
+    const e = { key: 'Tab', shiftKey, prevented: false, preventDefault() { this.prevented = true; } };
+    return e;
+  };
+  globalThis.document = { activeElement: last };
+  try {
+    let e = key(false);
+    trapTab(panel([first, middle, last]), e);
+    assert.equal(e.prevented, true);
+    assert.deepEqual(focused, ['first']);
+    e = key(true);
+    trapTab(panel([first, middle, last]), e);
+    assert.equal(e.prevented, true);
+    assert.deepEqual(focused, ['first', 'last']);
+    // In the middle the browser moves focus
+    globalThis.document.activeElement = middle;
+    e = key(false);
+    trapTab(panel([first, middle, last]), e);
+    assert.equal(e.prevented, false);
+    e = key(false);
+    trapTab(panel([]), e);
+    assert.equal(e.prevented, true);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+const drawerProps = { isOpen: true, title: 'Menu', onClose() {} };
+
+test('Drawer is a modal dialog named by its title, with a Close button named by closeLabel', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, drawerProps, h('p', null, 'Body')));
+  const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(dialog, /aria-modal="true"/);
+  const id = dialog.match(/aria-labelledby="([^"]+)"/)[1];
+  assert.match(out, new RegExp(`<h2 id="${id}"[^>]*>Menu</h2>`));
+  assert.doesNotMatch(dialog, /aria-label=/);
+  assert.match(out, /<button [^>]*aria-label="Close"/);
+  assert.match(await htmlWhenReady(h(Drawer, { ...drawerProps, closeLabel: 'Close menu' }, 'x')), /<button [^>]*aria-label="Close menu"/);
+  assert.match(out, /<p>Body<\/p>/);
+});
+
+test('Drawer without a title is named by aria-label and has no heading', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, { isOpen: true, 'aria-label': 'Filters', onClose() {} }, 'x'));
+  const dialog = out.match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(dialog, /aria-label="Filters"/);
+  assert.doesNotMatch(dialog, /aria-labelledby/);
+  assert.doesNotMatch(out, /<h2/);
+  // A title wins over aria-label
+  const titled = (await htmlWhenReady(h(Drawer, { ...drawerProps, 'aria-label': 'Other' }, 'x'))).match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  assert.match(titled, /aria-labelledby=/);
+  assert.doesNotMatch(titled, /aria-label=/);
+});
+
+test('Drawer header: the title, then the actions, then Close', async () => {
+  const Drawer = load('drawer');
+  const out = await htmlWhenReady(h(Drawer, { ...drawerProps, actions: h('button', null, 'Reset') }, 'x'));
+  const title = out.indexOf('>Menu</h2>');
+  const reset = out.indexOf('>Reset</button>');
+  const close = out.indexOf('aria-label="Close"');
+  assert.ok(title > 0 && title < reset && reset < close);
+});
+
+test('Drawer renders nothing while closed', async () => {
+  const Drawer = load('drawer');
+  assert.equal(await htmlWhenReady(h(Drawer, { ...drawerProps, isOpen: false }, 'x')), '');
+});
+
+test('Drawer sizes: 20, 24 (default) and 32rem, never wider than 85vw', async () => {
+  const Drawer = load('drawer');
+  const panel = async (extra) => (await htmlWhenReady(h(Drawer, { ...drawerProps, ...extra }, 'x'))).match(/<div [^>]*role="dialog"[^>]*>/)[0];
+  const classes = async (extra) => panel(extra).then((p) => p.match(/class="([^"]*)"/)[1].split(/\s+/));
+  assert.ok((await classes({})).includes('w-[24rem]'));
+  assert.ok((await classes({ size: 'small' })).includes('w-[20rem]'));
+  assert.ok((await classes({ size: 'large' })).includes('w-[32rem]'));
+  assert.ok((await classes({})).includes('max-w-[85vw]'));
+  // side="end": a bottom sheet below md, a panel on the end side from md
+  const end = await classes({ side: 'end', size: 'large' });
+  for (const c of ['bottom-0', 'right-0', 'max-h-[90dvh]', 'rounded-t-container', 'md:w-[32rem]', 'md:max-w-[85vw]', 'md:left-auto', 'md:top-0', 'md:rounded-none']) assert.ok(end.includes(c), c);
+  const start = await classes({});
+  for (const c of ['left-0', 'top-0', 'bottom-0']) assert.ok(start.includes(c), c);
+  assert.ok(!start.includes('rounded-t-container'));
+  // Motion stops under reduced motion
+  assert.ok(start.includes('motion-reduce:transition-none'));
+});
+
+test('Drawer is a client component and renders on the server without a console.error', async () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'drawer.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /^['"]use client['"];?$/);
+  const Drawer = load('drawer');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(Drawer, { ...drawerProps, side: 'end', actions: h('button', null, 'Reset') }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});

@@ -35,6 +35,12 @@
       "note": "Show \"Copied\" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it."
     },
     {
+      "ods": "drawer",
+      "swiftui": "`.sheet` with `.presentationDetents` on iPhone; `.inspector` on iPad and Mac",
+      "compose": "`ModalNavigationDrawer` for `side=\"start\"`; `ModalBottomSheet` for `side=\"end\"`",
+      "note": "The system sheet, inspector and drawer handle the scrim, swipe to close and focus. `ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`."
+    },
+    {
       "ods": "emptyBox",
       "swiftui": "`ContentUnavailableView`",
       "compose": "`OdsEmptyState`",
