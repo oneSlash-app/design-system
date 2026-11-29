@@ -633,3 +633,62 @@ test.describe('Settings cases', () => {
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled({ timeout: 4000 });
   });
 });
+
+test.describe('Menu cases', () => {
+  test('a filter menu marks the current choice, names it on the button and gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--filter-menu-presets&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'Filter by date: Last 7 Days' });
+    await trigger.click();
+    const menu = page.getByRole('menu', { name: 'Filter by date' });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: 'Last 7 Days' })).toHaveAttribute('aria-current', 'true');
+    await expect(menu.getByRole('menuitem', { name: 'Last 24 Hours' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeHidden();
+    const next = page.getByRole('button', { name: 'Filter by date: Last 30 Days' });
+    await expect(next).toBeFocused();
+  });
+
+  test('Clear Filter shows only while a filter is on and turns it off', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--filter-menu-with-clear&viewMode=story');
+    await page.getByRole('button', { name: 'Filter messages: Unread' }).click();
+    await page.getByRole('menuitem', { name: 'Clear Filter' }).click();
+    const trigger = page.getByRole('button', { name: 'Filter messages: None' });
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(page.getByRole('menuitem', { name: 'Clear Filter' })).toHaveCount(0);
+  });
+
+  test('the scope picker button says the scope and the menu has a line after All Workspaces', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--scope-picker-menu&viewMode=story');
+    await page.getByRole('button', { name: 'All Workspaces, change where to search' }).click();
+    await page.getByRole('menuitem', { name: 'Acme Design' }).click();
+    await expect(page.getByRole('button', { name: 'Acme Design, change where to search' })).toBeFocused();
+    await expect(page.getByText('Answers use only Acme Design.')).toBeVisible();
+  });
+
+  test('a notification choice that fails to save goes back and says so in a toast', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--notification-menu-menu&viewMode=story');
+    const bell = page.getByRole('button', { name: 'Notifications: All messages' });
+    await bell.click();
+    // A choice that works keeps its value and shows nothing
+    await page.getByRole('menuitem', { name: 'Mentions Only' }).click();
+    await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toHaveAttribute('aria-busy', 'false', { timeout: 3000 });
+    await expect(page.getByText('Could not save your notification setting. Try again.')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Notifications: Mentions only' }).click();
+    await page.getByRole('menuitem', { name: 'Nothing' }).click();
+    await expect(page.getByText('Could not save your notification setting. Try again.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toBeVisible();
+  });
+
+  test('the range switch changes the numbers with the arrow keys', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--range-switch-segmented&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Range' });
+    await group.getByRole('radio', { name: 'Week' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(group.getByRole('radio', { name: 'Month' })).toBeChecked();
+    await expect(page.getByText('64 comments this month.')).toBeVisible();
+  });
+});

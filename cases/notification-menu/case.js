@@ -1,0 +1,40 @@
+module.exports = {
+  id: 'notification-menu',
+  title: 'Notification setting',
+  kind: 'design',
+  level: 'organism',
+  area: 'menu',
+  situation: 'A person chooses how much a channel or a thread notifies them.',
+  options: [
+    {
+      id: 'menu',
+      title: 'Bell with a menu',
+      useWhen: 'There are three or four choices and each one needs a line to explain it.',
+      example: 'menu.tsx',
+    },
+  ],
+  do: [
+    "Use an `IconButton` with `iconName=\"Bell\"`, and `BellOff` when the channel is muted.",
+    "Say the current value in the button's `ariaLabel`: 'Notifications: All messages'. Show it in a `Tooltip` too.",
+    "Open a navigable menu of three choices: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Notifications\">`.",
+    "Give each choice a `secondLabel` of one line: 'All Messages', then 'Every message in this channel.'",
+    'Mark the current choice with `isSelected` and `aria-current`.',
+    'Save as soon as a choice is made, as the rule \'A setting saves in place, or with one Save Button\' says. Close the menu and show nothing when it works.',
+    "Set `aria-busy` on the bell while the request runs.",
+    "Put the bell back to its old value when the save fails, and show an error toast: 'Could not save your notification setting. Try again.' The menu is gone, so a toast is the only place left.",
+    'Dismiss the toast when the example goes away.',
+  ],
+  dont: [
+    'Do not add a Save Button to the menu.',
+    'Do not show a toast when the save works.',
+    'Do not leave the bell on the new value when the save failed.',
+    'Do not show a failure inside the menu. It has already closed.',
+    "Do not use only the icon to say muted. The button's name says it too.",
+  ],
+  native: 'On Apple use a toolbar `Menu` with a `Picker` inside it, with the bell symbol changing to `bell.slash`. On Android use a dropdown menu with radio items.',
+  notBuiltYet: "Scindo on the web has this menu, but it ignores a failed save: the bell shows the new value even when the server returns an error. The bell's name does not say the current value, and its menu is not navigable.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/ChannelHeader.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/lib/actions/channels.ts' },
+  ],
+};
