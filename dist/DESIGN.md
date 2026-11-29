@@ -471,6 +471,14 @@ Answer: A problem with one field shows under that field, through the field's `er
 
 File: cases/form-errors.md
 
+### A number shows its unit and never shows 0 for unknown
+
+A page shows counts, money, sizes, shares or changes.
+
+Answer: Use `formatNumber` and `StatTile`, which do this. A count is whole and grouped: '1,240'. In a tile, from 10,000 up it rounds to one decimal: '12.4K'. A table shows the exact number, right-aligned. Money has its symbol and two decimals: '$1,240.00'. A cost under a cent reads '< $0.01'. A share is a whole percent, and a small one reads '< 1%'. A size is base 1024: '52 MB', '1.2 GB'. The unit is in the label or after the number in words: 'Responses', '7 of 8 seats', '340 responses, no limit'. A bare number is never shown, and a unit is never only in a tooltip. A change says its direction, its size and what it compares with: 'Up 12% from last week'. It reads 'New this week' when there was nothing before. It has no color, because more is not good or bad by itself. Unknown is never 0. While a number loads, a `Skeleton` holds its place. With no data, the tile says 'No data yet'. On a failure, show the case 'Load failure'. A limit is a `Progress`, which says 'Limit reached' in words.
+
+File: cases/number-format.md
+
 ### On a phone, a sidebar opens as a drawer and a list opens its detail
 
 A layout with a sidebar, a list beside its detail, or a side pane meets a phone screen.
