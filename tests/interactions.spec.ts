@@ -2976,6 +2976,49 @@ test.describe('Lightbox', () => {
     await expect(dialog.getByText('This image could not be loaded.')).toBeVisible();
   });
 
+  test('a thumbnail whose image fails shows Image not loaded at the same size and still opens the viewer', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken-thumbnail&viewMode=story');
+    const thumb = page.getByRole('button', { name: 'Open image: The launch checklist pinned to a board' });
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    const good = page.getByRole('button', { name: /^Open image: A green hillside/ });
+    const size = async (l: typeof thumb) => {
+      const b = (await l.boundingBox())!;
+      return { width: b.width, height: b.height, y: b.y };
+    };
+    await expect(good.locator('img')).toBeVisible();
+    expect(await size(thumb)).toEqual(await size(good));
+    await thumb.focus();
+    await page.keyboard.press('Enter');
+    const dialog = viewer(page);
+    await expect(dialog.getByText('This image could not be loaded.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    const box = (await thumb.boundingBox())!;
+    const text = (await thumb.getByText('Image not loaded', { exact: true }).boundingBox())!;
+    expect(text.x).toBeGreaterThanOrEqual(box.x);
+    expect(text.y).toBeGreaterThanOrEqual(box.y);
+    expect(text.x + text.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(text.y + text.height).toBeLessThanOrEqual(box.y + box.height);
+    expect(await size(thumb)).toEqual(await size(good));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('a thumbnail whose image failed before hydration shows the tile', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.goto('/iframe.html?id=components-lightbox--thumbnail-hydrate-probe&viewMode=story');
+    const thumb = page.getByRole('button', { name: 'Open image: The launch checklist pinned to a board' });
+    await expect(thumb.getByText('Image not loaded', { exact: true })).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([]);
+  });
+
   test('at 375px the viewer is the viewport less 16px and nothing scrolls sideways', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

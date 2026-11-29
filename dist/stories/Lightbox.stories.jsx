@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { renderToString } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
 import Lightbox, { LightboxThumbnail } from "../components/lightbox";
 var meta = {
     title: "Components/Lightbox",
@@ -37,4 +39,38 @@ export var One = {
 // Open on the first render at an image that fails (a data URL that is not an image, so no network is involved): its message and alt text stand in its place, and the arrows still work.
 export var Broken = {
     render: function () { return (<GalleryDemo images={[{ src: "data:image/png;base64,bm90IGFuIGltYWdl", alt: "The launch checklist pinned to a board" }, images[0], images[1]]} open/>); },
+};
+var brokenFirst = [{ src: "data:image/png;base64,bm90IGFuIGltYWdl", alt: "The launch checklist pinned to a board" }, images[0], images[1]];
+// Closed, with a first thumbnail that fails: its tile is the size of the others and still opens the viewer.
+export var BrokenThumbnail = {
+    tags: ["shell"],
+    render: function () { return <GalleryDemo images={brokenFirst}/>; },
+};
+// Test-only: the thumbnail's server markup is put on the page, its image fails, and only then does React hydrate it.
+function HydrateProbe() {
+    var ref = useRef(null);
+    useEffect(function () {
+        var el = ref.current;
+        if (!el)
+            return;
+        var thumb = <LightboxThumbnail image={brokenFirst[0]} onOpen={function () { }}/>;
+        el.innerHTML = renderToString(thumb);
+        var img = el.querySelector("img");
+        var root = null;
+        var hydrate = function () {
+            root = hydrateRoot(el, thumb);
+        };
+        img === null || img === void 0 ? void 0 : img.addEventListener("error", hydrate, { once: true });
+        return function () {
+            img === null || img === void 0 ? void 0 : img.removeEventListener("error", hydrate);
+            var r = root;
+            if (r)
+                setTimeout(function () { return r.unmount(); });
+        };
+    }, []);
+    return <div ref={ref} style={{ width: 160 }}/>;
+}
+export var ThumbnailHydrateProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <HydrateProbe />; },
 };

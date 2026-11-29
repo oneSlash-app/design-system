@@ -3054,6 +3054,15 @@ test('LightboxThumbnail is a button named Open image: <alt> around a cropped Fig
   assert.match(markup, /^<button type="button" aria-label="Open image: A green hillside under a pale sky" class="[^"]*"><figure [^>]*><div class="relative overflow-hidden [^"]*" style="aspect-ratio:[^"]*"><img src="\/hill\.svg" alt=""\/><\/div><\/figure><\/button>$/);
 });
 
+// Captured on 2.21.0, before the failure tile: a thumbnail renders the same on the server
+const thumb221 =
+  '<button type="button" aria-label="Open image: A green hillside under a pale sky" class="block w-full cursor-zoom-in rounded-container transition-opacity hover:opacity-90 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary"><figure class="flex flex-col gap-medium "><div class="relative overflow-hidden rounded-container [&amp;_img]:absolute [&amp;_img]:inset-0 [&amp;_img]:h-full [&amp;_img]:w-full [&amp;_img]:object-cover" style="aspect-ratio:1.3333333333333333"><img src="/hill.svg" alt=""/></div></figure></button>';
+
+test('LightboxThumbnail renders as on 2.21.0', async () => {
+  const { LightboxThumbnail } = require(path.join(dist, 'components', 'lightbox.jsx'));
+  assert.equal(await htmlWhenReady(h(LightboxThumbnail, { image: viewerImages[0], onOpen() {} })), thumb221);
+});
+
 const searchGroups = [
   { label: 'Docs', items: [
     { id: 'launch', title: 'Launch plan', excerpt: 'The plan for the Acme launch', href: '/docs/launch', iconName: 'FileText' },
