@@ -896,6 +896,63 @@
       ]
     },
     {
+      "id": "blog-index",
+      "title": "Blog index",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A visitor opens the blog to see what was written lately and to pick a post to read.",
+      "do": [
+        "Follow the case 'Page header': the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.",
+        "Put the newest post first and say so nowhere. The order is the date.",
+        "For `list`, make each row the date as a `TimeStamp` (`dateFormat=\"absolute\"`, `data=\"date\"`), the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.",
+        "For `cards`, use `LinkCard` with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=\"\"` when the title says what the post is about, because a cover's alt text joins the link's name.",
+        "Show 12 posts to a page. Past 12, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
+        "With no posts yet, say it in one line under the title: \"No posts yet. Check back soon.\" Do not show an empty box.",
+        "A search or a filter on the blog follows the cases 'Empty search' and 'Load failure'."
+      ],
+      "dont": [
+        "Do not show a post count or a count of readers.",
+        "Do not mix a list and cards on one page. Pick the one that fits the posts.",
+        "Do not put the whole text of a post in the index. One line is enough to choose.",
+        "Do not use a picture of a person as a cover. A cover is a picture of the subject.",
+        "Do not page by infinite scroll. A person cannot reach the footer, or come back to the same place.",
+        "Do not use an `EmptyBox` for a blog with no posts. It is a page to read, not a screen to act on."
+      ],
+      "native": "On Apple use a `List` of `NavigationLink`s for posts, or a `LazyVGrid` of cards for covers. On Android use a `LazyColumn` or `LazyVerticalGrid`.",
+      "options": [
+        {
+          "id": "list",
+          "title": "A list of posts, newest first",
+          "useWhen": "The posts have no pictures, and a person scans the titles and the dates.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Link from 'oneslash-design-system/components/link';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// Made-up posts, newest first. A real site loads one page of them from its own data.\nconst posts = [\n  { id: 'task-threads', date: '2026-11-12T12:00:00', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },\n  { id: 'pinning', date: '2026-11-05T12:00:00', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },\n  { id: 'agent-sources', date: '2026-10-29T12:00:00', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },\n  { id: 'notes-export', date: '2026-10-22T12:00:00', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },\n  { id: 'members', date: '2026-10-15T12:00:00', title: 'Inviting people to a workspace', line: 'Invite by email and choose what each person can do.' },\n  { id: 'plans', date: '2026-10-08T12:00:00', title: 'Choosing a plan', line: 'What each plan includes, and when to move up.' },\n  { id: 'search', date: '2026-10-01T12:00:00', title: 'Finding an old message', line: 'Search reads messages, notes and files together.' },\n  { id: 'channels', date: '2026-09-24T12:00:00', title: 'How channels work', line: 'Make a channel for each team or project.' },\n  { id: 'billing', date: '2026-09-17T12:00:00', title: 'Where your invoices are', line: 'Download any invoice from the billing page.' },\n  { id: 'dark-mode', date: '2026-09-10T12:00:00', title: 'Light, dark or follow the system', line: 'Pick a theme once and every page follows it.' },\n  { id: 'shortcuts', date: '2026-09-03T12:00:00', title: 'Keyboard shortcuts worth learning', line: 'Five keys that save the most time.' },\n  { id: 'welcome', date: '2026-08-27T12:00:00', title: 'Welcome to the Acme blog', line: 'What we will write about here.' },\n  { id: 'roadmap', date: '2026-08-20T12:00:00', title: 'What we are building next', line: 'A short look at the next three months.' },\n  { id: 'hello', date: '2026-08-13T12:00:00', title: 'Hello from the team', line: 'Who we are and why we started.' },\n];\n\nconst PAGE_SIZE = 12;\n\nexport default function BlogIndexList() {\n  const [page, setPage] = useState(1);\n  const pageCount = Math.ceil(posts.length / PAGE_SIZE);\n  const shown = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Blog\" lede=\"Notes from the team on how Acme works and why.\" />\n        {shown.length === 0 ? (\n          <Paragraph tone=\"secondary\">No posts yet. Check back soon.</Paragraph>\n        ) : (\n          <Stack gap=\"xlarge\">\n            {shown.map((post) => (\n              <Stack key={post.id} gap=\"small\">\n                <TimeStamp createdAt={post.date} dateFormat=\"absolute\" data=\"date\" />\n                <Link href={`#${post.id}`} size=\"subtitle1\">{post.title}</Link>\n                <Paragraph tone=\"secondary\" size=\"body2\">{post.line}</Paragraph>\n              </Stack>\n            ))}\n          </Stack>\n        )}\n        {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}\n        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={(p) => `#page-${p}`} aria-label=\"Blog pages\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Link",
+            "PageHeader",
+            "PageShell",
+            "Pagination",
+            "Paragraph",
+            "Stack",
+            "TimeStamp"
+          ]
+        },
+        {
+          "id": "cards",
+          "title": "Cards with a cover",
+          "useWhen": "Every post has a cover picture, and the picture helps a person choose.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport { Grid, Stack } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for the covers. A real post has its own picture.\nconst cover = (fill: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='${fill}'/%3E%3Crect x='80' y='80' width='300' height='200' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='120' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E`;\nconst fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];\n\n// Made-up posts, newest first. A real site loads one page of them from its own data.\nconst posts = [\n  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'A thread keeps one piece of work in one place.' },\n  { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },\n  { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },\n  { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },\n  { id: 'members', date: 'Oct 15, 2026', title: 'Inviting people to a workspace', line: 'Invite by email and choose what each person can do.' },\n  { id: 'plans', date: 'Oct 8, 2026', title: 'Choosing a plan', line: 'What each plan includes, and when to move up.' },\n  { id: 'search', date: 'Oct 1, 2026', title: 'Finding an old message', line: 'Search reads messages, notes and files together.' },\n  { id: 'channels', date: 'Sep 24, 2026', title: 'How channels work', line: 'Make a channel for each team or project.' },\n  { id: 'billing', date: 'Sep 17, 2026', title: 'Where your invoices are', line: 'Download any invoice from the billing page.' },\n  { id: 'dark-mode', date: 'Sep 10, 2026', title: 'Light, dark or follow the system', line: 'Pick a theme once and every page follows it.' },\n  { id: 'shortcuts', date: 'Sep 3, 2026', title: 'Keyboard shortcuts worth learning', line: 'Five keys that save the most time.' },\n  { id: 'welcome', date: 'Aug 27, 2026', title: 'Welcome to the Acme blog', line: 'What we will write about here.' },\n  { id: 'roadmap', date: 'Aug 20, 2026', title: 'What we are building next', line: 'A short look at the next three months.' },\n  { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team', line: 'Who we are and why we started.' },\n];\n\nconst PAGE_SIZE = 12;\n\nexport default function BlogIndexCards() {\n  const [page, setPage] = useState(1);\n  const pageCount = Math.ceil(posts.length / PAGE_SIZE);\n  const shown = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Blog\" lede=\"Notes from the team on how Acme works and why.\" />\n        <Grid columns={2}>\n          {shown.map((post, i) => (\n            <LinkCard\n              key={post.id}\n              href={`#${post.id}`}\n              title={post.title}\n              description={post.line}\n              caption={post.date}\n              image={{ src: cover(fills[(page * 12 + i) % fills.length]), alt: '' }}\n            />\n          ))}\n        </Grid>\n        {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}\n        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={(p) => `#page-${p}`} aria-label=\"Blog pages\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "LinkCard",
+            "PageHeader",
+            "PageShell",
+            "Pagination",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "breakdown-list",
       "title": "Breakdown of a total",
       "kind": "design",
@@ -954,6 +1011,69 @@
             "formatCount",
             "formatMoney",
             "formatPercent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "changelog",
+      "title": "Changelog",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message.",
+      "do": [
+        "Follow the case 'Page header': the title 'Changelog' is the one level 1 heading, with a `lede` that says the order.",
+        "Put the newest entry first.",
+        "Make each entry a level 2 `Heading` with an `id` of its own, such as 'pin-a-message'. A link to `/changelog#pin-a-message` goes straight to it, and `PageShell` with an `aside` gives it a scroll margin under a header.",
+        "Put the entry's kind and its date under its heading: a `Tag` ('New' in success, 'Improved' in info, 'Fixed' in the default color) and the date as 'Nov 12, 2026'. Both are plain text a screen reader reads.",
+        "List what changed in a `List` with `marker=\"dot\"`, one change to a line, in words a customer uses.",
+        "For `one-page`, put `OnThisPage` in the `aside` of `PageShell` with the entries' titles, so a long log has a list of entries beside it.",
+        "For `by-month`, show one month and use `Pagination` with `getHref`, one page for each month, so the month is in the address (`'/changelog?month=2026-10'`). Name it 'Months', and say the month in the `lede`: 'October 2026, newest first.'",
+        "In `by-month`, Next goes to the older month, as it does on the blog, so a person reads back in time."
+      ],
+      "dont": [
+        "Do not leave an entry without a date. A person needs to know how old a change is.",
+        "Do not write an entry as a post. It is a title and a list of changes, and a link to the full post when there is one.",
+        "Do not use an `Accordion` for the entries. A person looks for a change with find in page.",
+        "Do not name a kind that is a feeling, such as 'Exciting'. Use New, Improved or Fixed.",
+        "Do not move the month by script only. The address must change, so a month can be shared and the Back button works.",
+        "Do not add an infinite scroll. It hides the footer and the older months."
+      ],
+      "native": "On Apple show the log in a `List` with a section for each month. On Android use a `LazyColumn` with sticky month headers.",
+      "options": [
+        {
+          "id": "one-page",
+          "title": "All entries on one page",
+          "useWhen": "A few entries a month, so the whole log is a page or two long.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport OnThisPage from 'oneslash-design-system/components/onThisPage';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport List from 'oneslash-design-system/components/list';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Kind = 'New' | 'Improved' | 'Fixed';\n\n// Made-up entries, newest first. Each has an id, so a link can go straight to it.\nconst entries: { id: string; date: string; kind: Kind; title: string; changes: string[] }[] = [\n  {\n    id: 'pin-a-message',\n    date: 'Nov 12, 2026',\n    kind: 'New',\n    title: 'Pin a message to a channel',\n    changes: ['Pin any message from its menu. Pins show at the top of the channel.', 'A channel holds up to 10 pins. Unpin one to add another.'],\n  },\n  {\n    id: 'faster-notes',\n    date: 'Nov 5, 2026',\n    kind: 'Improved',\n    title: 'Notes open faster',\n    changes: ['A long note shows its first screen at once and loads the rest as you scroll.', 'Search results open on the line that matched.'],\n  },\n  {\n    id: 'export-fix',\n    date: 'Oct 29, 2026',\n    kind: 'Fixed',\n    title: 'Export keeps the order of a note',\n    changes: ['A PDF export no longer puts a list after the text that followed it.', 'An export with a table no longer cuts off the last column.'],\n  },\n  {\n    id: 'agent-sources',\n    date: 'Oct 22, 2026',\n    kind: 'New',\n    title: 'The agent names its sources',\n    changes: ['Every answer lists the notes and messages it used.', 'Open a source from the list to see it in place.'],\n  },\n  {\n    id: 'invite-fix',\n    date: 'Oct 15, 2026',\n    kind: 'Fixed',\n    title: 'Invitations to a second address',\n    changes: ['An invitation sent to an address with a plus sign now arrives.'],\n  },\n];\n\nconst kindColor = { New: 'success', Improved: 'info', Fixed: 'default' } as const;\n\nconst items = entries.map(({ id, title }) => ({ id, label: title }));\n\nexport default function ChangelogOnePage() {\n  return (\n    <PageShell aside={<OnThisPage items={items} aria-label=\"Entries\" />}>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Changelog\" lede=\"What changed in Acme, newest first.\" />\n        <Stack gap=\"giant\">\n          {entries.map((entry) => (\n            <Stack key={entry.id} gap=\"large\">\n              <Heading level={2} size=\"h5\" id={entry.id}>{entry.title}</Heading>\n              <Cluster>\n                <Tag variant=\"contained\" size=\"small\" color={kindColor[entry.kind]} label={entry.kind} />\n                <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{entry.date}</Paragraph>\n              </Cluster>\n              <List marker=\"dot\" size=\"body1\" items={entry.changes} />\n            </Stack>\n          ))}\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Heading",
+            "List",
+            "OnThisPage",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "Tag"
+          ]
+        },
+        {
+          "id": "by-month",
+          "title": "One month at a time",
+          "useWhen": "Many entries, so a page of the whole log would be long and slow.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport List from 'oneslash-design-system/components/list';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Kind = 'New' | 'Improved' | 'Fixed';\n\n// Made-up entries, newest month first. A real site loads the month named in the address.\nconst months: { key: string; label: string; entries: { id: string; date: string; kind: Kind; title: string; changes: string[] }[] }[] = [\n  {\n    key: '2026-11',\n    label: 'November 2026',\n    entries: [\n      { id: 'pin-a-message', date: 'Nov 12, 2026', kind: 'New', title: 'Pin a message to a channel', changes: ['Pin any message from its menu. Pins show at the top of the channel.'] },\n      { id: 'faster-notes', date: 'Nov 5, 2026', kind: 'Improved', title: 'Notes open faster', changes: ['A long note shows its first screen at once.', 'Search results open on the line that matched.'] },\n    ],\n  },\n  {\n    key: '2026-10',\n    label: 'October 2026',\n    entries: [\n      { id: 'export-fix', date: 'Oct 29, 2026', kind: 'Fixed', title: 'Export keeps the order of a note', changes: ['A PDF export no longer puts a list after the text that followed it.'] },\n      { id: 'agent-sources', date: 'Oct 22, 2026', kind: 'New', title: 'The agent names its sources', changes: ['Every answer lists the notes and messages it used.'] },\n      { id: 'invite-fix', date: 'Oct 15, 2026', kind: 'Fixed', title: 'Invitations to a second address', changes: ['An invitation sent to an address with a plus sign now arrives.'] },\n    ],\n  },\n  {\n    key: '2026-09',\n    label: 'September 2026',\n    entries: [\n      { id: 'dark-theme', date: 'Sep 17, 2026', kind: 'New', title: 'A dark theme', changes: ['Choose light, dark or the system setting in your profile.'] },\n      { id: 'channel-order', date: 'Sep 3, 2026', kind: 'Fixed', title: 'Channels keep their order', changes: ['The sidebar no longer re-sorts a channel you moved.'] },\n    ],\n  },\n  {\n    key: '2026-08',\n    label: 'August 2026',\n    entries: [\n      { id: 'billing-page', date: 'Aug 20, 2026', kind: 'New', title: 'A billing page', changes: ['See your plan, your usage and your invoices in one place.'] },\n    ],\n  },\n];\n\nconst kindColor = { New: 'success', Improved: 'info', Fixed: 'default' } as const;\n\nexport default function ChangelogByMonth() {\n  // Page 1 is the newest month. Next goes back in time.\n  const [page, setPage] = useState(1);\n  const month = months[page - 1] ?? months[0];\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Changelog\" lede={`${month.label}, newest first.`} />\n        <Stack gap=\"giant\">\n          {month.entries.map((entry) => (\n            <Stack key={entry.id} gap=\"large\">\n              <Heading level={2} size=\"h5\" id={entry.id}>{entry.title}</Heading>\n              <Cluster>\n                <Tag variant=\"contained\" size=\"small\" color={kindColor[entry.kind]} label={entry.kind} />\n                <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{entry.date}</Paragraph>\n              </Cluster>\n              <List marker=\"dot\" size=\"body1\" items={entry.changes} />\n            </Stack>\n          ))}\n        </Stack>\n        {/* A real site passes an address that works without script, such as '/changelog?month=2026-10'. The example keeps the month in its hash. */}\n        <Pagination page={page} pageCount={months.length} onPageChange={setPage} getHref={(p) => `#month-${months[p - 1].key}`} aria-label=\"Months\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Heading",
+            "List",
+            "PageHeader",
+            "PageShell",
+            "Pagination",
+            "Paragraph",
+            "Stack",
+            "Tag"
           ]
         }
       ]
@@ -2657,6 +2777,50 @@
       ]
     },
     {
+      "id": "legal-page",
+      "title": "Legal page",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree.",
+      "do": [
+        "Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.",
+        "Follow the case 'Page header': one level 1 title, 'Terms of Service', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.",
+        "Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page.",
+        "Put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with the same labels as the headings.",
+        "Write paragraphs and `List`s at reading width, one idea to a paragraph. Use `marker=\"dot\"` for what a term covers and `marker=\"number\"` for steps in order.",
+        "Name who the text is between, once, in the first section: 'Acme' and 'you'.",
+        "End with a Contact section that names `hello@acme.example` as the only address.",
+        "Leave every section open. A person finds a word with find in page, and a closed panel hides what they look for."
+      ],
+      "dont": [
+        "Do not put the sections in an accordion. Find in page does not search closed panels.",
+        "Do not set each section in a card. A long text reads best in one column, with the headings doing the work.",
+        "Do not copy the text of another company. A real page uses text a lawyer wrote for the company.",
+        "Do not write a date without a year, or only \"recently updated\".",
+        "Do not rely on the list of sections to make the page readable. It sits beside the page from the `xl` breakpoint, and a phone reads in order."
+      ],
+      "native": "On Apple open the text in an `SFSafariViewController`, so the address is the real one. On Android open it in a Custom Tab.",
+      "options": [
+        {
+          "id": "sections",
+          "title": "Numbered sections with a list beside them",
+          "useWhen": "Terms or a privacy policy, which a person searches for one answer.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport OnThisPage from 'oneslash-design-system/components/onThisPage';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// Generic sample text for a made-up service. A real page uses text written for the company.\nconst sections = [\n  { id: 'legal-page-using', title: '1. Using Acme' },\n  { id: 'legal-page-accounts', title: '2. Your account' },\n  { id: 'legal-page-content', title: '3. Your content' },\n  { id: 'legal-page-rules', title: '4. Rules of use' },\n  { id: 'legal-page-ending', title: '5. Ending your account' },\n  { id: 'legal-page-contact', title: '6. Contact' },\n];\n\nconst items = sections.map(({ id, title }) => ({ id, label: title }));\n\nexport default function LegalPageSections() {\n  return (\n    <PageShell aside={<OnThisPage items={items} />}>\n      <Stack gap=\"giant\">\n        <Alert type=\"info\" variant=\"inline\" message=\"Sample text. This is not a real agreement.\" autoDismiss={false} />\n        <PageHeader level={1} title=\"Terms of Service\" facts={[{ label: 'Last updated', value: 'Nov 16, 2026' }]} />\n        <Stack gap=\"xxlarge\">\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-using\">1. Using Acme</Heading>\n            <Paragraph>These terms are between Acme and you. By using the service you agree to them. If you use it for a team, you say you may agree for that team.</Paragraph>\n            <Paragraph>We may change the service and these terms. We tell you before a change that matters to you.</Paragraph>\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-accounts\">2. Your account</Heading>\n            <Paragraph>You keep your login details to yourself and tell us when you think someone else knows them. You are responsible for what happens under your account.</Paragraph>\n            <List marker=\"dot\" size=\"body1\" items={['Give true details when you sign up.', 'Use one account for yourself.', 'Tell us if you lose access.']} />\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-content\">3. Your content</Heading>\n            <Paragraph>What you write and upload stays yours. You let us store it and show it to the people you choose, so the service can work.</Paragraph>\n            <Paragraph>You can export your content or delete it at any time. Deleted content leaves our systems within 30 days.</Paragraph>\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-rules\">4. Rules of use</Heading>\n            <Paragraph>Use the service for lawful work and treat other people with respect. Do not:</Paragraph>\n            <List marker=\"dot\" size=\"body1\" items={['Break the law or ask others to.', 'Try to get into accounts that are not yours.', 'Send what harms the service or the people on it.']} />\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-ending\">5. Ending your account</Heading>\n            <Paragraph>You can end your account at any time from your settings. We may end it if you break these terms, and we tell you why when we do.</Paragraph>\n            <List marker=\"number\" size=\"body1\" items={['Open Settings and choose Account.', 'Choose End Account and confirm.', 'Export your content first if you want to keep it.']} />\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-contact\">6. Contact</Heading>\n            <Paragraph>Write to hello@acme.example with any question about these terms.</Paragraph>\n          </Stack>\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Heading",
+            "List",
+            "OnThisPage",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "load-failure",
       "title": "Load failure",
       "kind": "design",
@@ -2844,6 +3008,73 @@
             "Stack",
             "Surface",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-form-page",
+      "title": "Long-form page",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A person reads one long piece, such as a post, a case study or a method, from the top down, and may come back to part of it.",
+      "do": [
+        "Follow the case 'Page header': the title is the one level 1 heading. Use `PageHeader` with `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author.",
+        "Write the facts as 'Published' 'Nov 12, 2026', 'Reading time' '6 minutes' and 'Author' 'Dana Lee'. A number shows its unit, as the rule 'A number shows its unit and never shows 0 for unknown' says.",
+        "Put one hero `Figure` after the header, with an `Image` that has alt text and a caption when it needs one.",
+        "Make each section a `SectionIntro`, whose name is the level 2 heading and gets an id for a link. Put the body under it as `Paragraph`s at reading width.",
+        "Show the decisions or steps of a case study as `NumberedRow`s, each with a short title and the reason beneath it.",
+        "Put further reading in a `List` of `Link`s, each named for the page it goes to.",
+        "End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads'.",
+        "For `with-contents`, put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.",
+        "Make the page read in order without the list. Below the `xl` breakpoint the list is not shown, and a phone scrolls."
+      ],
+      "dont": [
+        "Do not use the list of sections for a page with fewer than five sections. Two or three sections are found by scrolling.",
+        "Do not put the list of sections in the page as well as beside it.",
+        "Do not set the text wider than reading width. Let the figure and the numbered rows use the column.",
+        "Do not end the page on a sign-up banner. A reader who finished the page wants the next thing to read.",
+        "Do not hide a section behind an accordion. A reader who is in the middle of the page needs to find a word with find in page.",
+        "Do not use a second level 1 heading in a section."
+      ],
+      "native": "On Apple use a `ScrollView` with a large title, and a `Menu` of sections that scrolls to one. On Android use a `LazyColumn` under a collapsing top app bar.",
+      "options": [
+        {
+          "id": "article",
+          "title": "An article read top to bottom",
+          "useWhen": "A post or a case study that most people read from the first line to the last.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport NumberedRow from 'oneslash-design-system/components/numberedRow';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Link from 'oneslash-design-system/components/link';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// A stand-in for the hero picture. A real page passes its own.\nconst hero =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3Crect x='160' y='170' width='240' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='160' y='220' width='360' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='160' y='260' width='320' height='16' rx='8' fill='%23c2cfdb'/%3E%3C/svg%3E\";\n\nexport default function LongFormPageArticle() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader\n          level={1}\n          title=\"Why we keep decisions in threads\"\n          lede=\"A decision made in a meeting is gone by Friday. We moved ours into the thread where the work happens, and this is what changed.\"\n          facts={[\n            { label: 'Published', value: 'Nov 12, 2026' },\n            { label: 'Reading time', value: '6 minutes' },\n            { label: 'Author', value: 'Dana Lee' },\n          ]}\n        />\n        <Figure crop={16 / 9} caption=\"The thread for one decision, with the notes that led to it.\">\n          <Image src={hero} alt=\"A thread on the left and a note on the right, with the decision marked in green\" width={1280} height={720} />\n        </Figure>\n        <PageSection>\n          <SectionIntro id=\"long-form-page-problem\" name=\"The problem\" statement=\"People remembered the decision. They did not remember why.\">\n            <Paragraph>Every month someone asked why a screen worked the way it did. The answer was in a call that nobody wrote down.</Paragraph>\n            <Paragraph>So the team spent the first ten minutes of each review arguing about a choice that was already made.</Paragraph>\n          </SectionIntro>\n        </PageSection>\n        <PageSection>\n          <SectionIntro id=\"long-form-page-decisions\" name=\"What we decided\" />\n          <Stack gap=\"xlarge\">\n            <NumberedRow index={0} title=\"A decision lives in the thread it came from.\">\n              <Paragraph>Anyone who opens the work sees the choice and the messages around it, so nobody has to ask.</Paragraph>\n            </NumberedRow>\n            <NumberedRow index={1} title=\"Each decision has one owner.\">\n              <Paragraph>The owner writes it in a sentence and says what would change it. Ben Carter reviews it the same day.</Paragraph>\n            </NumberedRow>\n            <NumberedRow index={2} title=\"A decision can be reopened, with a reason.\" proof=\"The thread keeps both versions and the reason for the change.\">\n              <Paragraph>Nothing is final for good. A new fact is a reason to look again, and the thread keeps both versions.</Paragraph>\n            </NumberedRow>\n          </Stack>\n        </PageSection>\n        <PageSection>\n          <SectionIntro id=\"long-form-page-reading\" name=\"Further reading\" />\n          <List\n            size=\"body1\"\n            items={[\n              <Link key=\"a\" href=\"#how-channels-work\">How channels work</Link>,\n              <Link key=\"b\" href=\"#writing-a-decision\">Writing a decision in one sentence</Link>,\n              <Link key=\"c\" href=\"#reopening-a-decision\">Reopening a decision</Link>,\n            ]}\n          />\n        </PageSection>\n        {/* A reading page ends by pointing to the next page to read. */}\n        <LinkCard href=\"#task-threads\" title=\"How task threads work\" caption=\"Next: Task threads\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Figure",
+            "Image",
+            "Link",
+            "LinkCard",
+            "List",
+            "NumberedRow",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack"
+          ]
+        },
+        {
+          "id": "with-contents",
+          "title": "With a list of sections beside it",
+          "useWhen": "The page has five sections or more, and people jump between them or come back to one.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport OnThisPage from 'oneslash-design-system/components/onThisPage';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// The same ids and names go to the sections and to the list. A real site builds both from one list.\nconst sections = [\n  { id: 'long-form-page-start', name: 'Before you start', text: 'Pick one workspace for the trial. Invite two people who will use it every day, and keep the rest for later.' },\n  { id: 'long-form-page-channels', name: 'Set up channels', text: 'Make a channel for each team or project. Name it for the subject, so a new member can tell where to write.' },\n  { id: 'long-form-page-notes', name: 'Move your notes', text: 'Paste the notes you still use into a note. Leave old ones where they are until someone asks for them.' },\n  { id: 'long-form-page-agent', name: 'Ask the agent', text: 'Ask a question in a channel. The agent answers from that workspace and names the notes it used.' },\n  { id: 'long-form-page-review', name: 'Review after a week', text: 'Look at what the team used and what it left alone. Remove a channel that has had no message.' },\n];\n\nconst items = sections.map(({ id, name }) => ({ id, label: name }));\n\nconst filler = 'Write what you decide in the thread, in one sentence. Someone who opens the page next month should not need to ask you what happened.';\n\nexport default function LongFormPageWithContents() {\n  return (\n    <PageShell aside={<OnThisPage items={items} />}>\n      <Stack gap=\"giant\">\n        <PageHeader\n          level={1}\n          title=\"A first week with Acme\"\n          lede=\"What to set up on day one, and what to leave until you need it.\"\n          facts={[\n            { label: 'Published', value: 'Nov 12, 2026' },\n            { label: 'Reading time', value: '8 minutes' },\n            { label: 'Author', value: 'Dana Lee' },\n          ]}\n        />\n        {sections.map((s) => (\n          <PageSection key={s.id}>\n            <SectionIntro id={s.id} name={s.name}>\n              <Paragraph>{s.text}</Paragraph>\n              <Paragraph tone=\"secondary\">{filler}</Paragraph>\n              {s.id === 'long-form-page-agent' && (\n                <List marker=\"dot\" size=\"body1\" items={['Ask one question at a time.', 'Say which channel or note it is about.', 'Check the sources it names.']} />\n              )}\n            </SectionIntro>\n          </PageSection>\n        ))}\n        <LinkCard href=\"#task-threads\" title=\"How task threads work\" caption=\"Next: Task threads\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "LinkCard",
+            "List",
+            "OnThisPage",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack"
           ]
         }
       ]

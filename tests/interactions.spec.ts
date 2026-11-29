@@ -1896,7 +1896,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -1983,6 +1983,85 @@ test.describe('Shell cases', () => {
     const { scroll, client } = await row.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeGreaterThan(client);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+  });
+
+  test('long-form page: the list of sections beside the page names five sections and every link has a heading', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/iframe.html?id=cases--long-form-page-with-contents&viewMode=story');
+    const nav = page.getByRole('navigation', { name: 'On this page' });
+    const links = nav.getByRole('link');
+    await expect(links).toHaveCount(5);
+    for (const link of await links.all()) {
+      const id = (await link.getAttribute('href'))!.slice(1);
+      await expect(page.locator(`h2[id="${id}"]`)).toHaveCount(1);
+    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    // at 375px the list is not shown and the page reads in order
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(nav).toBeHidden();
+  });
+
+  test('long-form page: the article ends on the next-page link and has facts, one h1 and a hero with alt text', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--long-form-page-article&viewMode=story');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByText('Dana Lee')).toBeVisible();
+    await expect(page.getByRole('figure').getByRole('img')).toHaveAttribute('alt', /.+/);
+    const last = page.getByRole('link', { name: /How task threads work/ });
+    await expect(last).toContainText('Next: Task threads');
+  });
+
+  test('legal page: the sample-text alert comes first, six numbered sections, no accordion', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/iframe.html?id=cases--legal-page-sections&viewMode=story');
+    await expect(page.getByText('Sample text. This is not a real agreement.')).toBeVisible();
+    await expect(page.getByText('Last updated')).toBeVisible();
+    const headings = page.getByRole('heading', { level: 2 });
+    await expect(headings).toHaveCount(6);
+    await expect(headings.first()).toHaveText('1. Using Acme');
+    await expect(page.locator('[aria-expanded]')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(6);
+  });
+
+  for (const name of ['list', 'cards']) {
+    test(`blog index ${name}: 12 posts a page, Next is a link to the page, page 2 has the last two`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=cases--blog-index-${name}&viewMode=story`);
+      const posts = page.locator('main a[href^="#"]:not([rel])');
+      await expect(posts).toHaveCount(12);
+      const next = page.getByRole('link', { name: 'Next page' });
+      await expect(next).toHaveAttribute('href', '#page-2');
+      await expect(next).toHaveAttribute('rel', 'next');
+      await next.click();
+      await expect(page.getByText('Page 2 of 2')).toBeVisible();
+      await expect(posts).toHaveCount(2);
+      await expect(page.getByRole('navigation', { name: 'Blog pages' })).toBeVisible();
+    });
+  }
+
+  test('changelog on one page: newest first, every entry has an id, a kind and a date', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/iframe.html?id=cases--changelog-one-page&viewMode=story');
+    const headings = page.getByRole('heading', { level: 2 });
+    await expect(headings).toHaveCount(5);
+    await expect(headings.first()).toHaveText('Pin a message to a channel');
+    await expect(headings.first()).toHaveAttribute('id', 'pin-a-message');
+    await expect(page.getByText('Nov 12, 2026')).toBeVisible();
+    await expect(page.getByText('Fixed').first()).toBeVisible();
+    // a link to an entry's id lands on it
+    await page.goto('/iframe.html?id=cases--changelog-one-page&viewMode=story#invite-fix');
+    await expect(page.locator('#invite-fix')).toBeInViewport();
+  });
+
+  test('changelog by month: one month shows, Next is the older month with its own address', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--changelog-by-month&viewMode=story');
+    await expect(page.getByText('November 2026, newest first.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(2);
+    const next = page.getByRole('link', { name: 'Next page' });
+    await expect(next).toHaveAttribute('href', '#month-2026-10');
+    await next.click();
+    await expect(page.getByText('October 2026, newest first.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
+    await expect(page.getByText('Page 2 of 4')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Months' })).toBeVisible();
   });
 
   test('a hero with a long headline at 375px: one h1, every word inside the column, nothing scrolls sideways', async ({ page }) => {
