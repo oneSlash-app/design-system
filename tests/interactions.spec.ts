@@ -1896,12 +1896,72 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(wide, id).toBe(false);
     }
+  });
+
+  test('the pricing section: three plan links, Pro primary, the sign-up address names the plan', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--pricing-section-cards&viewMode=story');
+    for (const [name, plan] of [['Sign Up for Free', 'free'], ['Sign Up for Pro', 'pro'], ['Sign Up for Business', 'business']]) {
+      const link = page.getByRole('link', { name });
+      await expect(link).toHaveAttribute('href', `https://acme.example/sign-up?plan=${plan}`);
+      await expect(link).not.toHaveAttribute('target', '_blank');
+    }
+    await expect(page.getByText('Prices in USD. Pro and Business bill each member monthly.')).toBeVisible();
+  });
+
+  test('the FAQ: an item opens by keyboard', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--faq-accordion&viewMode=story');
+    const members = page.getByRole('heading', { level: 3 }).getByRole('button', { name: 'Who can join a workspace?' });
+    await expect(members).toHaveAttribute('aria-expanded', 'false');
+    await members.focus();
+    await page.keyboard.press('Enter');
+    await expect(members).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Anyone you invite by email. A workspace on Free')).toBeVisible();
+  });
+
+  test('the FAQ: a #hash in the address opens its item and no other', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--faq-accordion&viewMode=story#faq-refunds');
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'Who can join a workspace?' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('the open FAQ shows every answer under an h3', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--faq-open-list&viewMode=story');
+    await expect(page.getByRole('heading', { level: 3 })).toHaveCount(4);
+    await expect(page.getByText('Yes, within 30 days of a payment.')).toBeVisible();
+  });
+
+  test('tabbed panels: arrow keys move between the tabs and show each panel', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tabbed-panels-tabs&viewMode=story');
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(5);
+    await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { level: 3, name: 'One place for each subject' })).toBeVisible();
+    await tabs.nth(0).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { level: 3, name: 'One thread for each task' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'One place for each subject' })).toHaveCount(0);
+    await page.keyboard.press('End');
+    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabs.nth(3)).toBeFocused();
+    await expect(page.getByRole('heading', { level: 3, name: 'A file next to its talk' })).toBeVisible();
+  });
+
+  test('five tabs at 375px scroll inside their row, not the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--tabbed-panels-tabs&viewMode=story');
+    const row = page.getByRole('tablist');
+    const { scroll, client } = await row.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(scroll).toBeGreaterThan(client);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
   });
 
   test('a hero with a long headline at 375px: one h1, every word inside the column, nothing scrolls sideways', async ({ page }) => {

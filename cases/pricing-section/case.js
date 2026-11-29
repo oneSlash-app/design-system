@@ -1,0 +1,42 @@
+module.exports = {
+  id: 'pricing-section',
+  title: 'Pricing section',
+  kind: 'design',
+  level: 'organism',
+  area: 'marketing',
+  situation: 'A visitor to the public site compares the plans and signs up for one.',
+  options: [
+    {
+      id: 'cards',
+      title: 'Plan cards side by side',
+      useWhen: 'The plans a visitor can sign up for are shown on the public site, two or three at once.',
+      example: 'cards.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
+    "Show the same plans as the case 'Plan picker', word for word: the names, the prices and what each includes. A price comes from `formatMoney`, as the rule 'A number shows its unit and never shows 0 for unknown' says.",
+    "Make each plan a `Surface` with its name as a level 3 heading, its price, a `List` of what it includes and one `Button`. Put them in `Grid columns={3}`, which stacks them on a phone.",
+    "Name each Button for the plan: 'Sign Up for Free', 'Sign Up for Pro', 'Sign Up for Business'. Give it an `href` to the sign-up page with the plan in the address, so it works as a link.",
+    "Make the plan to start with primary and the others secondary. A visitor has no current plan, so no card carries 'Current plan'.",
+    "Put the section's name in `SectionIntro`, so the section has a level 2 heading and a link of its own.",
+    "Put one line under the cards that says what the prices are in and who pays: 'Prices in USD. Pro and Business bill each member monthly.'",
+    "Add a `SegmentedControl` for monthly and yearly as the case 'Range switch' says once a plan bills by the year. Leave it out while every plan bills monthly.",
+  ],
+  dont: [
+    "Do not name a Button 'Get Started', 'Choose' or 'Select'. Name the plan it signs up for.",
+    "Do not open the sign-up page in a new tab.",
+    'Do not give two plans a primary Button.',
+    'Do not change a price or a limit here without changing it in the case \'Plan picker\' too. A visitor sees one set of plans.',
+    "Do not add a monthly and yearly switch when no plan bills yearly.",
+    'Do not make a card clickable as a whole. Its Button is the one control.',
+  ],
+  native: 'On Apple an app has no pricing section. The plans are in the app as a `List` with the system purchase sheet, as the case \'Plan picker\' says.',
+  notBuiltYet: "Verified at origin/main. Scindo's marketing page (apps/marketing/src/app/page.tsx, `#pricing`) draws its three tiers by hand in `PriceColumn`, with bordered list rows and no `Surface`, and labels the Buttons 'Start free' and 'Choose Team' or 'Choose Pro'. They go through `CtaButton` (cta-button.tsx), which sets `window.location.href`, so no plan is a link. pricing-cta.tsx has a Button with an empty click handler and nothing imports it. Commentify's website (src/components/Landing/Closing.tsx, `Pricing`) draws two plan cards by hand with `!` class overrides on its Buttons, labels them 'Get started free' and 'Start with Pro', and opens the app with `window.open(url, '_blank', 'noopener')` in a new tab. Neither site writes the billing basis under the cards in one line, and neither uses `formatMoney`.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/page.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/cta-button.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/pricing-cta.tsx' },
+    { product: 'Commentify website', path: 'src/components/Landing/Closing.tsx' },
+  ],
+};

@@ -1933,6 +1933,60 @@
       ]
     },
     {
+      "id": "faq",
+      "title": "FAQ",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A marketing page answers the questions a visitor asks before signing up.",
+      "do": [
+        "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Write each question as the visitor would ask it, in sentence case, ending in a question mark.",
+        "For `accordion`, use `Accordion` with the questions as the titles and `headingLevel={3}`, one level below the section's heading.",
+        "Add `linkable` to the Accordion, so a link such as `#faq-refunds` opens that item and scrolls it under the `SiteHeader`, also on a page that only renders in the browser.",
+        "Keep `multiple` on, its default, so a visitor can read two answers side by side. Use `multiple={false}` only when the answers are long.",
+        "For `open-list`, make each question a level 3 `Heading` with its answer in a `Paragraph` under it.",
+        "Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.",
+        "Put a question that most visitors have first, and one that few have last."
+      ],
+      "dont": [
+        "Do not build the open and close by hand. `Accordion` does the heading, the Button, `aria-expanded` and the keys.",
+        "Do not use `<details>`, which has no heading and no deep link.",
+        "Do not hide up to five short answers behind a click. Show them.",
+        "Do not put a Button or a form inside an answer. An answer is for reading.",
+        "Do not write answers that sound like a sales page."
+      ],
+      "native": "On Apple use a `List` of `DisclosureGroup` rows. On Android use a list with an expandable row. A short list is plain text under a heading.",
+      "options": [
+        {
+          "id": "accordion",
+          "title": "Questions that open",
+          "useWhen": "There are more than about five questions, or the answers are long, and a visitor reads only some of them.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Accordion from 'oneslash-design-system/components/accordion';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\n// Made-up questions about Acme. A real site writes the ones its visitors ask.\nconst questions = [\n  { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds up to 3 members. Pro and Business have no limit.' },\n  { id: 'agent', title: 'What can the agent do?', content: 'It answers questions in a channel or a task thread and says which notes and messages it used. It only reads what the person who asked can read.' },\n  { id: 'responses', title: 'What counts as an AI agent response?', content: 'One reply from the agent. A long reply is still one. A question you ask and then cancel is not counted.' },\n  { id: 'refunds', title: 'Can I get a refund?', content: 'Yes, within 30 days of a payment. Write to hello@acme.example and say which workspace it was for.' },\n  { id: 'export', title: 'Can I take my notes with me?', content: 'Yes. Export a note or a whole workspace as PDF on Pro and Business. On Free, copy the text of any note.' },\n  { id: 'cancel', title: 'What happens when I cancel?', content: 'The workspace stays on its plan until the end of the period you paid for, then moves to Free. Nothing is deleted.' },\n  { id: 'storage', title: 'What happens when storage is full?', content: 'You can still read everything. New files wait until you remove some or move to a plan with more room.' },\n];\n\nexport default function FaqAccordion() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"questions\" name=\"Questions\" statement=\"What people ask before they sign up.\" />\n        {/* The section's heading is an h2, so each question is an h3. `linkable` opens the item named by #faq-refunds and scrolls it under the header. */}\n        <Accordion\n          id=\"faq\"\n          headingLevel={3}\n          linkable\n          items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone=\"secondary\" measure=\"none\">{q.content}</Paragraph> }))}\n        />\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Accordion",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "open-list",
+          "title": "Questions with their answers showing",
+          "useWhen": "There are up to five short answers that everyone should read.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Four short answers that everyone should read, so none is hidden.\nconst questions = [\n  { id: 'free', question: 'Is there a free plan?', answer: 'Yes. Free holds up to 3 members and needs no card.' },\n  { id: 'members', question: 'Who can join a workspace?', answer: 'Anyone you invite by email.' },\n  { id: 'refunds', question: 'Can I get a refund?', answer: 'Yes, within 30 days of a payment. Write to hello@acme.example.' },\n  { id: 'cancel', question: 'What happens when I cancel?', answer: 'The workspace moves to Free at the end of the period you paid for. Nothing is deleted.' },\n];\n\nexport default function FaqOpenList() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"questions\" name=\"Questions\" statement=\"What people ask before they sign up.\" />\n        <Stack gap=\"xlarge\">\n          {questions.map((q) => (\n            <Stack key={q.id} gap=\"small\">\n              {/* The section's heading is an h2, so each question is an h3 and its answer is read in order. */}\n              <Heading level={3} size=\"h6\">{q.question}</Heading>\n              <Paragraph tone=\"secondary\" measure=\"none\">{q.answer}</Paragraph>\n            </Stack>\n          ))}\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Heading",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "feature-grid",
       "title": "Feature grid",
       "kind": "design",
@@ -4302,6 +4356,54 @@
       ]
     },
     {
+      "id": "pricing-section",
+      "title": "Pricing section",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A visitor to the public site compares the plans and signs up for one.",
+      "do": [
+        "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
+        "Show the same plans as the case 'Plan picker', word for word: the names, the prices and what each includes. A price comes from `formatMoney`, as the rule 'A number shows its unit and never shows 0 for unknown' says.",
+        "Make each plan a `Surface` with its name as a level 3 heading, its price, a `List` of what it includes and one `Button`. Put them in `Grid columns={3}`, which stacks them on a phone.",
+        "Name each Button for the plan: 'Sign Up for Free', 'Sign Up for Pro', 'Sign Up for Business'. Give it an `href` to the sign-up page with the plan in the address, so it works as a link.",
+        "Make the plan to start with primary and the others secondary. A visitor has no current plan, so no card carries 'Current plan'.",
+        "Put the section's name in `SectionIntro`, so the section has a level 2 heading and a link of its own.",
+        "Put one line under the cards that says what the prices are in and who pays: 'Prices in USD. Pro and Business bill each member monthly.'",
+        "Add a `SegmentedControl` for monthly and yearly as the case 'Range switch' says once a plan bills by the year. Leave it out while every plan bills monthly."
+      ],
+      "dont": [
+        "Do not name a Button 'Get Started', 'Choose' or 'Select'. Name the plan it signs up for.",
+        "Do not open the sign-up page in a new tab.",
+        "Do not give two plans a primary Button.",
+        "Do not change a price or a limit here without changing it in the case 'Plan picker' too. A visitor sees one set of plans.",
+        "Do not add a monthly and yearly switch when no plan bills yearly.",
+        "Do not make a card clickable as a whole. Its Button is the one control."
+      ],
+      "native": "On Apple an app has no pricing section. The plans are in the app as a `List` with the system purchase sheet, as the case 'Plan picker' says.",
+      "options": [
+        {
+          "id": "cards",
+          "title": "Plan cards side by side",
+          "useWhen": "The plans a visitor can sign up for are shown on the public site, two or three at once.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Button from 'oneslash-design-system/components/button';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// The same plans as the case 'Plan picker': names, prices and what each includes. A real site reads them from one place.\nconst plans = [\n  { id: 'free', name: 'Free', price: `${formatMoney(0)} per month`, includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },\n  { id: 'pro', name: 'Pro', price: `${formatMoney(8)} per member per month`, includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },\n  { id: 'business', name: 'Business', price: `${formatMoney(16)} per member per month`, includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },\n];\n\nexport default function PricingSectionCards() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"pricing\" name=\"Pricing\" statement=\"Start free. Pay when the team grows.\" />\n        <Stack gap=\"medium\">\n          {/* Three across from md, stacked on a phone. A visitor has no current plan, so each plan asks to sign up. */}\n          <Grid columns={3}>\n            {plans.map((p) => (\n              <Surface key={p.id} padding=\"medium\">\n                <Stack gap=\"large\">\n                  <Stack gap=\"small\">\n                    <Heading level={3} size=\"h6\">{p.name}</Heading>\n                    <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{p.price}</Paragraph>\n                  </Stack>\n                  <List items={p.includes} size=\"body2\" marker=\"dot\" />\n                  {/* The one primary Button is the plan to start with. Each is a link, so it works without a script. */}\n                  <Button\n                    size=\"medium\"\n                    type={p.id === 'pro' ? 'primary' : 'secondary'}\n                    state=\"enabled\"\n                    label={`Sign Up for ${p.name}`}\n                    href={`https://acme.example/sign-up?plan=${p.id}`}\n                  />\n                </Stack>\n              </Surface>\n            ))}\n          </Grid>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Prices in USD. Pro and Business bill each member monthly.</Paragraph>\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Grid",
+            "Heading",
+            "List",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "Surface",
+            "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
       "id": "product-cards",
       "title": "Product cards",
       "kind": "design",
@@ -5485,6 +5587,50 @@
         "Do not make the person close a success message."
       ],
       "native": "On Apple there is no toast. Show the result in place."
+    },
+    {
+      "id": "tabbed-panels",
+      "title": "Tabbed panels",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A page shows several views of one thing, and a visitor reads one of them at a time.",
+      "do": [
+        "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Give the panel's title a level 3 `Heading`.",
+        "Use `TabsContainer` with one `Tab` for each view. Write each label in Title Case, as one short word.",
+        "Keep the selected tab in state and show its panel under the tabs. Put the view most visitors need first: it is the one panel in the page before the script runs.",
+        "Keep two to five tabs. On a phone the row scrolls inside itself and the page does not.",
+        "Give every panel the same shape: a title, a line and a short `List`, so the page does not jump when a visitor changes tab.",
+        "For more than five views, or views everyone must read, use stacked sections, each with its own level 2 heading.",
+        "Use `SegmentedControl` instead when the choice changes a value, as the case 'Range switch' says."
+      ],
+      "dont": [
+        "Do not hide something a visitor must read behind a tab.",
+        "Do not use tabs to move between pages. A link to each page is the better choice.",
+        "Do not give a tab an icon or a long label. It will not fit on a phone.",
+        "Do not change the tab on a timer.",
+        "Do not nest tabs inside a panel."
+      ],
+      "native": "On Apple use a segmented `Picker` for two to five views, and a `TabView` only for the app's own areas. On Android use a `TabRow`.",
+      "options": [
+        {
+          "id": "tabs",
+          "title": "Tabs over one panel",
+          "useWhen": "There are two to five views of one thing, and a visitor reads one.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Five views of one thing, and a visitor reads one. The first is the one most visitors need.\nconst views = [\n  { id: 'channels', label: 'Channels', title: 'One place for each subject', line: 'A channel holds the talk about one team or project.', points: ['Everyone in a channel sees every message.', 'Pin the messages people need again.', 'Turn a message into a task when it needs an owner.'] },\n  { id: 'tasks', label: 'Tasks', title: 'One thread for each task', line: 'A task keeps its owner, its status and its talk together.', points: ['Give a task one owner and one due date.', 'Reply in the task, not in the channel.', 'Close the task when the work is done.'] },\n  { id: 'notes', label: 'Notes', title: 'Notes the whole team can search', line: 'Write a decision once and find it later.', points: ['Link a note to the task it came from.', 'Search every note from one box.', 'Export a note to PDF on Pro and Business.'] },\n  { id: 'files', label: 'Files', title: 'A file next to its talk', line: 'Add a file to a channel or a task and it stays with that talk.', points: ['Each plan has its own storage limit.', 'Open a file without leaving the thread.', 'Remove a file to make room.'] },\n  { id: 'agent', label: 'Agent', title: 'Answers with their sources', line: 'Ask the agent a question in any channel or task.', points: ['It says which notes and messages it used.', 'It reads only what you can read.', 'Each reply counts as one AI agent response.'] },\n];\n\nexport default function TabbedPanelsTabs() {\n  const [selected, setSelected] = useState('channels');\n  const view = views.find((v) => v.id === selected) ?? views[0];\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"how-it-works\" name=\"How it works\" statement=\"Five parts, each for one kind of work.\" />\n        <Stack gap=\"xlarge\">\n          {/* Title Case, one short word each. Five tabs are wider than a phone, so the row scrolls inside itself and the page does not. */}\n          <TabsContainer>\n            {views.map((v) => (\n              <Tab key={v.id} label={v.label} isSelected={v.id === selected} onClickTab={() => setSelected(v.id)} />\n            ))}\n          </TabsContainer>\n          <Stack gap=\"medium\">\n            <Heading level={3} size=\"h5\">{view.title}</Heading>\n            <Paragraph tone=\"secondary\" measure=\"none\">{view.line}</Paragraph>\n            <List items={view.points} marker=\"dot\" />\n          </Stack>\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Heading",
+            "List",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "Tab",
+            "TabsContainer"
+          ]
+        }
+      ]
     },
     {
       "id": "tag-filter",
