@@ -54,8 +54,8 @@ export const Danger: Story = {
 };
 
 // At 375px only the nav shows until an item is chosen, then only the content and a back Button (tests/interactions.spec.ts checks it).
-function LayoutProbe() {
-  const [open, setOpen] = React.useState(false);
+function LayoutProbe({ initialOpen = false }: { initialOpen?: boolean }) {
+  const [open, setOpen] = React.useState(initialOpen);
   return (
     <SettingsLayout
       showContent={open}
@@ -63,7 +63,7 @@ function LayoutProbe() {
       nav={
         <Navigation aria-label="Settings">
           <NavigationGroup label="Account">
-            <MenuItem label="Profile" iconName="User" onClick={() => setOpen(true)} />
+            <MenuItem label="Profile" iconName="User" role="button" aria-current={open ? "page" : undefined} onClick={() => setOpen(true)} />
           </NavigationGroup>
         </Navigation>
       }
@@ -77,4 +77,15 @@ function LayoutProbe() {
 
 export const Layout: Story = {
   render: () => <LayoutProbe />,
+};
+
+// For tests/interactions.spec.ts only: under StrictMode the mount effect runs twice, and a load at 375px must still focus nothing
+export const LayoutStrictMode: StoryObj<{ initialOpen: boolean }> = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  args: { initialOpen: false },
+  render: (args) => (
+    <React.StrictMode>
+      <LayoutProbe {...args} />
+    </React.StrictMode>
+  ),
 };

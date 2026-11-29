@@ -38,11 +38,12 @@ export var Danger = {
     </div>); },
 };
 // At 375px only the nav shows until an item is chosen, then only the content and a back Button (tests/interactions.spec.ts checks it).
-function LayoutProbe() {
-    var _a = React.useState(false), open = _a[0], setOpen = _a[1];
+function LayoutProbe(_a) {
+    var _b = _a.initialOpen, initialOpen = _b === void 0 ? false : _b;
+    var _c = React.useState(initialOpen), open = _c[0], setOpen = _c[1];
     return (<SettingsLayout showContent={open} back={<Button type="tertiary" size="small" state="enabled" label="Back to Settings" onClickButton={function () { return setOpen(false); }}/>} nav={<Navigation aria-label="Settings">
           <NavigationGroup label="Account">
-            <MenuItem label="Profile" iconName="User" onClick={function () { return setOpen(true); }}/>
+            <MenuItem label="Profile" iconName="User" role="button" aria-current={open ? "page" : undefined} onClick={function () { return setOpen(true); }}/>
           </NavigationGroup>
         </Navigation>}>
       <SettingsSection title="Profile" description="How others see you in Acme.">
@@ -52,4 +53,12 @@ function LayoutProbe() {
 }
 export var Layout = {
     render: function () { return <LayoutProbe />; },
+};
+// For tests/interactions.spec.ts only: under StrictMode the mount effect runs twice, and a load at 375px must still focus nothing
+export var LayoutStrictMode = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { initialOpen: false },
+    render: function (args) { return (<React.StrictMode>
+      <LayoutProbe {...args}/>
+    </React.StrictMode>); },
 };

@@ -1,5 +1,6 @@
 interface HotkeyEvent {
     key: string;
+    code?: string;
     metaKey: boolean;
     ctrlKey: boolean;
     altKey: boolean;

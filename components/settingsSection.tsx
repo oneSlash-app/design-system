@@ -59,22 +59,21 @@ interface SettingsLayoutProps {
 }
 
 // A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
-const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const isHidden = (el: HTMLElement | null) => !el || getComputedStyle(el).display === 'none';
 
 export function SettingsLayout({ nav, children, showContent, back }: SettingsLayoutProps) {
   const navRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
+  const prev = useRef(showContent);
 
   // On a phone one side hides the other, and the focused control goes with it. Move focus to the side that shows:
   // the back Button (or the first control) when the content opens, the open item when the nav returns.
   // From md up both sides show, so focus stays where it is.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    // Compare with the last value, not a first-run flag: StrictMode runs the effect twice on mount.
+    if (prev.current === showContent) return;
+    prev.current = showContent;
     if (showContent && isHidden(navRef.current)) {
       contentRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
     } else if (!showContent && isHidden(contentRef.current)) {

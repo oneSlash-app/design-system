@@ -1653,6 +1653,12 @@ test('isHotkey matches Cmd or Ctrl with the key and nothing else; isTypingTarget
   assert.equal(isHotkey(key({ metaKey: true, key: 'j' }), 'k'), false);
   assert.equal(isHotkey(key({ metaKey: true, repeat: true }), 'k'), false);
   assert.equal(isHotkey(key({ metaKey: true, isComposing: true }), 'k'), false);
+  // A non-Latin layout: e.key is the layout's letter, e.code is the physical key
+  assert.equal(isHotkey(key({ metaKey: true, key: 'л', code: 'KeyK' }), 'k'), true);
+  assert.equal(isHotkey(key({ ctrlKey: true, key: 'ㅏ', code: 'KeyK' }), 'k'), true);
+  assert.equal(isHotkey(key({ metaKey: true, key: 'л', code: 'KeyJ' }), 'k'), false);
+  assert.equal(isHotkey(key({ key: 'л', code: 'KeyK' }), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, shiftKey: true, key: 'л', code: 'KeyK' }), 'k'), false);
   const el = (tagName, extra = {}) => ({ tagName, isContentEditable: false, ...extra });
   assert.equal(isTypingTarget(el('INPUT')), true);
   assert.equal(isTypingTarget(el('TEXTAREA')), true);

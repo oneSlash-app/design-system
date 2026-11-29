@@ -4,6 +4,8 @@ import IconButton from './iconButton';
 import { shouldAutoDismiss } from '../internal/alert';
 
 interface AlertProps {
+  /** Lets a control point at the alert with `aria-describedby`, such as a Select whose save failed. */
+  id?: string;
   open?: boolean;
   type: 'success' | 'warning' | 'error' | 'info' | 'default';
   message: string;
@@ -33,6 +35,7 @@ const motionClasses = {
 };
 
 export default function Alert({
+  id,
   open = true,
   type,
   message,
@@ -94,6 +97,7 @@ export default function Alert({
 
   const alertContent = (
     <div
+      id={id}
       // Errors interrupt screen readers; everything else is announced politely
       role={type === 'error' ? 'alert' : 'status'}
       onMouseEnter={() => setIsPaused(true)}

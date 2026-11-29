@@ -160,10 +160,12 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       {actionIcon && (
         <span
           onClick={(e) => {
+            // With no handler of its own, the icon is part of the button and the click goes through
+            if (!onClickActionIcon) return;
             // Don't also trigger the button's own click, or follow the link
             e.stopPropagation();
-            if (isLink && onClickActionIcon) e.preventDefault();
-            onClickActionIcon?.();
+            if (isLink) e.preventDefault();
+            onClickActionIcon();
           }}
           className="cursor-pointer"
         >

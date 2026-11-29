@@ -93,7 +93,7 @@ const components = [
   { ods: 'select', swiftui: '`Picker` or `Menu`', compose: '`ExposedDropdownMenuBox`' },
   { ods: 'settingsSection', swiftui: 'A `Section` with a header `Text` and footer `Text` in a grouped `Form`',
     compose: 'A `Column` with a title `Text`, a supporting `Text` and the controls under a `HorizontalDivider`',
-    note: 'A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone.' },
+    note: 'A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`.' },
   { ods: 'sourceCard', swiftui: '`Link` or `Button` with a `Label` (icon, title) and the meta as a secondary line',
     compose: 'A `Card` with `onClick`, or a `ListItem` with a leading `Icon`',
     note: 'With no destination it is a plain `Label`, not a button.' },

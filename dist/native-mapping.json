@@ -207,7 +207,7 @@
       "ods": "settingsSection",
       "swiftui": "A `Section` with a header `Text` and footer `Text` in a grouped `Form`",
       "compose": "A `Column` with a title `Text`, a supporting `Text` and the controls under a `HorizontalDivider`",
-      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone."
+      "note": "A danger zone gets its own `Section` with the error color on the header. Settings Columns is a screen layout: one column on a phone. For Settings Layout, on a phone the nav is its own screen, pushed with `NavigationStack` / `NavHost`."
     },
     {
       "ods": "sourceCard",

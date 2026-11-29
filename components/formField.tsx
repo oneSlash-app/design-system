@@ -21,10 +21,11 @@ interface FormFieldProps {
   required?: boolean;
   /**
    * A function that returns the control, e.g.
-   * `{(f) => <Select id={f.id} aria-describedby={f['aria-describedby']} aria-label="Plan" … />}`.
+   * `{(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} … />}`.
    * A render prop, not a cloned child: the ids reach the control through props you can see, so
    * nothing needs a `className`, a spread or a wrapper, and it works with any ODS control that
-   * takes `id` and `aria-describedby` (TextField, Textarea, Select, RadioGroup, Checkbox, Switch).
+   * takes `id` and `aria-describedby` (TextField, Textarea, Select, RadioGroup, Checkbox). Only
+   * TextField and Textarea take `aria-invalid`.
    * The `<label for>` only names an input, textarea or button. Give a Select or RadioGroup the same
    * text as its `aria-label`.
    */

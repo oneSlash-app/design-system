@@ -23,22 +23,22 @@ export function SettingsColumns(_a) {
     return <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-2">{children}</div>;
 }
 // A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
-var FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 var isHidden = function (el) { return !el || getComputedStyle(el).display === 'none'; };
 export function SettingsLayout(_a) {
     var nav = _a.nav, children = _a.children, showContent = _a.showContent, back = _a.back;
     var navRef = useRef(null);
     var contentRef = useRef(null);
-    var first = useRef(true);
+    var prev = useRef(showContent);
     // On a phone one side hides the other, and the focused control goes with it. Move focus to the side that shows:
     // the back Button (or the first control) when the content opens, the open item when the nav returns.
     // From md up both sides show, so focus stays where it is.
     useEffect(function () {
         var _a, _b, _c, _d;
-        if (first.current) {
-            first.current = false;
+        // Compare with the last value, not a first-run flag: StrictMode runs the effect twice on mount.
+        if (prev.current === showContent)
             return;
-        }
+        prev.current = showContent;
         if (showContent && isHidden(navRef.current)) {
             (_b = (_a = contentRef.current) === null || _a === void 0 ? void 0 : _a.querySelector(FOCUSABLE)) === null || _b === void 0 ? void 0 : _b.focus();
         }
