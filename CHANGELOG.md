@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.20.0] - 2026-11-29
+
+Design cases, batch 6: dashboards and billing. Web only.
+
+### Added
+
+- A rule for numbers: a number shows its unit and never shows 0 for unknown.
+- 12 design cases with working examples built only from this package: dashboard, stat row, breakdown list, short list on a dashboard, data table page, status in a row, invoices, billing page, plan picker, plan change confirm, usage against limits, payment method.
+- `Progress` (`components/progress`): a meter with its label and value in words. `kind` is `'limit'` (warns from `warnAt`, says 'Almost at the limit' and 'Limit reached') or `'share'` (a part of a total). `max={null}` shows text only. `hideLabel`, `size`.
+- `Skeleton` (`components/skeleton`): a stand-in at the size of the content it replaces, with one status for screen readers. `variant`, `width`, `lines`, `height`, `label`.
+- `StatTile` (`components/statTile`): one number, its label and its change in words. Short forms from 10,000 with the exact number for screen readers, `loading`, and 'No data yet' when there is no value.
+- `Pagination` (`components/pagination`): Previous, 'Page x of y' and Next, or `variant="compact"`. `getHref` makes links with `rel` prev and next. `scrollTargetId` scrolls to the table after a press. Nothing renders for one page. Focus stays on Next.
+- `formatCount`, `formatMoney`, `formatPercent`, `formatBytes`, `formatDuration` and `formatChange`, with the types `ChangePeriod` and `Change`, from `oneslash-design-system/components/formatNumber` and the package index. The locale is fixed to en-US, so the server and the browser print the same text. They print '–' for a value they cannot read and never print a negative zero.
+- `TableContainer`: `aria-label` makes a named, focusable region that scrolls sideways, and `minWidth`. `TableHeaderCell`: `sort` sets `aria-sort`. `TitleBar`: `actionsBelow` puts the actions on their own line below md.
+
+### Changed
+
+- A loading `Button` or `IconButton` stays focusable and keeps its name. It is `aria-disabled` and ignores presses, so a form still cannot be sent twice. Before, it was `disabled`, so focus fell to the page, and a screen reader heard 'Loading Save' (an IconButton read only 'Loading'). Tests that check `disabled` or `:disabled` on a loading button, or jest-dom `toBeDisabled`, will see the change.
+- The cases members list, upgrade prompt, range switch, load failure, composer limit and settings page now use these parts and the same words for money and dates.
+- Case stories in the dashboard area are also shot at 375px.
+
+### Notes
+
+- Without the new props, `TableContainer`, `TableHeaderCell` and `TitleBar` render as before.
+- `formatMoney` assumes a currency with two decimals.
+- There is no chart part: a share is a list of meters, and a trend is a tile's change line.
+- Known issue: on a phone, a small `Modal`'s title row does not wrap, so a long action label can be cut off. A patch follows.
+
+---
+
 ## [2.19.0] - 2026-11-29
 
 Design cases, batch 5: shells and navigation. Web only.
