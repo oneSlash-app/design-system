@@ -23,7 +23,7 @@ module.exports = {
     "Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.",
     'Show the sender, the date and the first lines of each message. Write the date as plain text, such as Nov 12, 2026.',
     "Mark an unread message with a `Tag` that says 'Unread', so it does not rely on color.",
-    "Give each row an `IconButton` that toggles read and unread. Name it for the sender: 'Mark as read, Ben Carter'.",
+    "Give each row an `IconButton` that toggles read and unread. Name it for the row's message: 'Mark message from Ben Carter as read'.",
     "For `split`, follow the case 'List and detail'. Name its Button 'Mark as Read' or 'Mark as Unread'.",
     "While the list loads, keep the header and show `Skeleton` rows, with one label: 'Loading messages'.",
     "When the list fails to load, follow the case 'Load failure': an inline error `Alert` with 'Try Again' that is `loading` while it retries.",
@@ -32,7 +32,7 @@ module.exports = {
   dont: [
     'Do not replace the whole page with a loading screen while the list loads.',
     "Do not show 'No messages yet' when the list failed to load.",
-    "Do not name every IconButton 'Mark as read'. Name the sender.",
+    "Do not name every IconButton 'Mark as read'. Name the message it acts on.",
     'Do not mark a message read only by opening it, with no way to undo.',
     'Do not leave a failed read or unread change with no message.',
   ],

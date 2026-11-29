@@ -27,7 +27,7 @@ export default function AboutPageProfile() {
             level={1}
             eyebrow="About"
             title="Dana Lee"
-            lede="Designer at Acme, working on how people and AI agents share a workspace."
+            lede="Designer at Acme, working on billing and account settings."
             facts={[
               { label: 'Role', value: 'Designer' },
               { label: 'Company', value: 'Acme' },
@@ -44,7 +44,7 @@ export default function AboutPageProfile() {
           <SectionIntro id="about-page-work" name="Work" statement="I design the parts of a product that people have to trust." />
           <Stack gap="xlarge">
             <NumberedRow index={0} title="Designer, Acme, 2023 to now">
-              <Paragraph tone="secondary" measure="none">I lead the design of threads and tasks, and of how an agent asks before it acts.</Paragraph>
+              <Paragraph tone="secondary" measure="none">I lead the design of billing, plans and the settings people change most.</Paragraph>
             </NumberedRow>
             <NumberedRow index={1} title="Product designer, Lantern Studio, 2019 to 2023">
               <Paragraph tone="secondary" measure="none">I built a design system for six teams and wrote the rules for forms and errors.</Paragraph>

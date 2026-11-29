@@ -2207,6 +2207,7 @@ test.describe('Shell cases', () => {
     await page.getByRole('button', { name: 'Read the Task Threads Case Study' }).click();
     const dialog = page.getByRole('dialog', { name: 'View Work' });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Password' })).toBeFocused();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
     await page.getByRole('button', { name: 'Read the Task Threads Case Study' }).click();
@@ -2219,15 +2220,16 @@ test.describe('Shell cases', () => {
     await field.press('Enter');
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText('It is open for you now.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Read the Task Threads Case Study' })).toBeFocused();
   });
 
   test('admin inbox list: marking a message read changes the count and the name, and a failed refresh offers Try Again', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--admin-inbox-list&viewMode=story');
     await expect(page.getByText('3 of 12 unread', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Mark as read, Ben Carter' }).click();
+    await page.getByRole('button', { name: 'Mark message from Ben Carter as read' }).click();
     await expect(page.getByText('2 of 12 unread', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mark as unread, Ben Carter' })).toBeVisible();
-    await page.getByRole('button', { name: 'Mark as unread, Ben Carter' }).click();
+    await expect(page.getByRole('button', { name: 'Mark message from Ben Carter as unread' })).toBeVisible();
+    await page.getByRole('button', { name: 'Mark message from Ben Carter as unread' }).click();
     await expect(page.getByText('3 of 12 unread', { exact: true })).toBeVisible();
     // The header stays while the list loads; the second refresh fails
     await page.getByRole('button', { name: 'Refresh' }).click();
@@ -2238,7 +2240,7 @@ test.describe('Shell cases', () => {
     await expect(page.getByText('Could not load messages.')).toBeVisible({ timeout: 3000 });
     await expect(page.getByText('No messages yet')).toHaveCount(0);
     await page.getByRole('button', { name: 'Try Again' }).click();
-    await expect(page.getByRole('button', { name: 'Mark as read, Ben Carter' })).toBeVisible({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Mark message from Ben Carter as read' })).toBeVisible({ timeout: 3000 });
   });
 
   test('admin inbox split: a message opens and is marked read', async ({ page }) => {

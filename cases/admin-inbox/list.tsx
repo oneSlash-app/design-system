@@ -19,7 +19,7 @@ const first: Message[] = [
   { id: 'm1', from: 'Ben Carter', date: 'Nov 28, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
   { id: 'm2', from: 'Omar Reyes', date: 'Nov 27, 2026', text: 'Is the Task threads case study open to everyone? I would like to share it with my team.', read: false },
   { id: 'm3', from: 'Maya Brooks', date: 'Nov 26, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
-  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I am preparing for an interview.', read: true },
+  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I would like to show it to my team.', read: true },
   { id: 'm5', from: 'Sara Idris', date: 'Nov 22, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },
   { id: 'm6', from: 'Noah Quinn', date: 'Nov 21, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },
   { id: 'm7', from: 'Ana Silva', date: 'Nov 19, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },
@@ -95,7 +95,7 @@ export default function AdminInboxList() {
                       <Paragraph tone="secondary" size="caption">{m.date}</Paragraph>
                       <IconButton
                         iconName="CircleCheck"
-                        ariaLabel={`${m.read ? 'Mark as unread' : 'Mark as read'}, ${m.from}`}
+                        ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
                         color={m.read ? 'iconOnly' : 'primary'}
                         state="enabled"
                         size="medium"

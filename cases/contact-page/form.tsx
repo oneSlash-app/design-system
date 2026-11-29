@@ -44,7 +44,7 @@ export default function ContactPageForm() {
     setErrors(next);
     if (next.name || next.email || next.message) return;
     setSending(true);
-    // The real page also has a hidden field named `website`, out of the tab order. A bot fills it in, and the server drops the message.
+    // A real page also has a hidden spam-trap input named `website`, in its own code. ODS has no hidden field, so the example leaves it out.
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
       setSending(false);
@@ -58,7 +58,7 @@ export default function ContactPageForm() {
   return (
     <PageShell>
       <Stack gap="xxlarge">
-        <PageHeader level={1} title="Get in touch" lede="For a role, a project or a question, send Dana a message." />
+        <PageHeader level={1} title="Get in touch" lede="Dana reads every message and replies within two days." />
         <Form aria-label="Contact" onSubmit={handleSubmit}>
           {/* The confirmation stays until the next edit, so it has no close button and does not close on its own. */}
           {sent && <Alert type="success" variant="inline" message="Message sent. Dana replies within two days." autoDismiss={false} />}

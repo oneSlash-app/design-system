@@ -61,15 +61,12 @@ export default function PasswordGateModal() {
   return (
     <PageShell>
       <Stack gap="xlarge">
-        <PageHeader level={1} title="Selected work" lede="Three case studies. The first is open. The others are shared with the people Dana is talking to." />
+        <PageHeader level={1} title="Selected work" lede="Three case studies. The first is open. The others need a password." />
         <Stack gap="large" align="start">
           <Link href="#how-we-write-errors">How we write error messages</Link>
-          {unlocked ? (
-            <Paragraph>Task threads, a case study. It is open for you now.</Paragraph>
-          ) : (
-            // A link to private work asks for the password first. A real page keeps the link's address, so the work opens there after the check.
-            <Button size="medium" type="textOnly" state="enabled" label="Read the Task Threads Case Study" onClickButton={() => setOpen(true)} />
-          )}
+          {/* A link to private work asks for the password first. A real page keeps the link's address, so the work opens there after the check. The trigger stays, so focus has somewhere to go back to. */}
+          <Button size="medium" type="textOnly" state="enabled" label="Read the Task Threads Case Study" onClickButton={() => { if (!unlocked) setOpen(true); }} />
+          {unlocked && <Paragraph>It is open for you now.</Paragraph>}
         </Stack>
       </Stack>
       <Modal
@@ -86,10 +83,10 @@ export default function PasswordGateModal() {
         }
       >
         <Form aria-label="Private work" onSubmit={handleSubmit}>
-          <Paragraph tone="secondary" size="body2" measure="none">
-            This work is behind a password. If you do not have it, <Link href="#contact">ask for it</Link>.
-          </Paragraph>
           <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
+          <Paragraph tone="secondary" size="body2" measure="none">
+            This work is behind a password. Dana sends it on request. <Link href="#contact">Ask for the password</Link>.
+          </Paragraph>
         </Form>
       </Modal>
     </PageShell>

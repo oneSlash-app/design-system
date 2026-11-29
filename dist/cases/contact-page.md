@@ -9,7 +9,8 @@ A visitor wants to reach the person behind a site.
 - Keep the label 'Send' while sending, and make the Button `loading`. Disable the fields.
 - Show success in an inline success `Alert` with `autoDismiss={false}`: 'Message sent. Dana replies within two days.' Clear it on the next edit, and clear the fields.
 - Say how long a reply takes, in the lede or in the confirmation.
-- Add a hidden spam-trap field named `website`, out of the tab order with `tabIndex={-1}` and hidden from screen readers. The server drops a message that fills it. Hide it in a part, never with a style in the page.
+- Add a spam-trap input named `website` in your own code, hidden from sight and from screen readers, with `tabIndex={-1}` and `autoComplete="off"`. The server drops a message that fills it. ODS has no hidden field, so the example leaves it out. Never show it as a visible `TextField`.
+- Show a failed send above the fields in `<Alert type="error" variant="inline" showCloseButton>`: 'Could not send your message. Try again.' Keep what the visitor typed.
 - For `links`, give the address as a `Link` with `mailto:` and as a `CopyField`, so a visitor with no mail app can copy it.
 - Use one address only: 'hello@acme.example'.
 
@@ -74,7 +75,7 @@ export default function ContactPageForm() {
     setErrors(next);
     if (next.name || next.email || next.message) return;
     setSending(true);
-    // The real page also has a hidden field named `website`, out of the tab order. A bot fills it in, and the server drops the message.
+    // A real page also has a hidden spam-trap input named `website`, in its own code. ODS has no hidden field, so the example leaves it out.
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
       setSending(false);
@@ -88,7 +89,7 @@ export default function ContactPageForm() {
   return (
     <PageShell>
       <Stack gap="xxlarge">
-        <PageHeader level={1} title="Get in touch" lede="For a role, a project or a question, send Dana a message." />
+        <PageHeader level={1} title="Get in touch" lede="Dana reads every message and replies within two days." />
         <Form aria-label="Contact" onSubmit={handleSubmit}>
           {/* The confirmation stays until the next edit, so it has no close button and does not close on its own. */}
           {sent && <Alert type="success" variant="inline" message="Message sent. Dana replies within two days." autoDismiss={false} />}
@@ -123,7 +124,7 @@ export default function ContactPageLinks() {
   return (
     <PageShell>
       <Stack gap="xxlarge">
-        <PageHeader level={1} title="Get in touch" lede="For a role, a project or a question, write to Dana by email. Replies come within two days." />
+        <PageHeader level={1} title="Get in touch" lede="Write to Dana at this address. Replies come within two days." />
         <Stack gap="large">
           {/* A mailto link opens the visitor's own mail app. */}
           <Link href="mailto:hello@acme.example">hello@acme.example</Link>

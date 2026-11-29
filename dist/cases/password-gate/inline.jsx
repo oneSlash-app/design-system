@@ -79,7 +79,7 @@ export default function PasswordGateInline() {
             <Stack gap="large">
               <Heading level={2} size="h6">This work is behind a password</Heading>
               <Paragraph>
-                The screens are shared with the people Dana is talking to. If you do not have the password, <Link href="#contact">ask for it</Link>.
+                Dana sends the password for the screens on request. <Link href="#contact">Ask for the password</Link>.
               </Paragraph>
               <Form aria-label="Private work" onSubmit={handleSubmit}>
                 <TextField key={attempt} id="password-gate-inline-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={function (e) { setPassword(e.target.value); setError(''); }}/>

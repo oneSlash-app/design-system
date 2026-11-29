@@ -24,7 +24,7 @@ var first = [
     { id: 'talk', from: 'Ben Carter', subject: 'A talk in January?', date: 'Nov 28, 2026', body: ['I saw your page about error messages. Do you give talks?', 'We are planning a day for our design team in January.'], read: false },
     { id: 'share', from: 'Omar Reyes', subject: 'Sharing the case study', date: 'Nov 27, 2026', body: ['Is the Task threads case study open to everyone?', 'I would like to share it with my team.'], read: false },
     { id: 'thanks', from: 'Maya Brooks', subject: 'Thank you for the reading list', date: 'Nov 26, 2026', body: ['I read the piece on poor connections twice.'], read: false },
-    { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 24, 2026', body: ['Could you share the password for the case studies?', 'I am preparing for an interview.'], read: true },
+    { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 24, 2026', body: ['Could you share the password for the case studies?', 'I would like to show it to my team.'], read: true },
     { id: 'hiring', from: 'Sara Idris', subject: 'We are hiring in the spring', date: 'Nov 22, 2026', body: ['We are hiring a designer in the spring. Would you like to talk?'], read: true },
     { id: 'newsletter', from: 'Noah Quinn', subject: 'Is there a newsletter?', date: 'Nov 21, 2026', body: ['Your design system notes helped our team.'], read: true },
 ];

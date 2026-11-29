@@ -7,7 +7,7 @@ The owner of a site reads the messages that visitors sent through its contact fo
 - Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.
 - Show the sender, the date and the first lines of each message. Write the date as plain text, such as Nov 12, 2026.
 - Mark an unread message with a `Tag` that says 'Unread', so it does not rely on color.
-- Give each row an `IconButton` that toggles read and unread. Name it for the sender: 'Mark as read, Ben Carter'.
+- Give each row an `IconButton` that toggles read and unread. Name it for the row's message: 'Mark message from Ben Carter as read'.
 - For `split`, follow the case 'List and detail'. Name its Button 'Mark as Read' or 'Mark as Unread'.
 - While the list loads, keep the header and show `Skeleton` rows, with one label: 'Loading messages'.
 - When the list fails to load, follow the case 'Load failure': an inline error `Alert` with 'Try Again' that is `loading` while it retries.
@@ -17,7 +17,7 @@ The owner of a site reads the messages that visitors sent through its contact fo
 
 - Do not replace the whole page with a loading screen while the list loads.
 - Do not show 'No messages yet' when the list failed to load.
-- Do not name every IconButton 'Mark as read'. Name the sender.
+- Do not name every IconButton 'Mark as read'. Name the message it acts on.
 - Do not mark a message read only by opening it, with no way to undo.
 - Do not leave a failed read or unread change with no message.
 
@@ -49,7 +49,7 @@ const first: Message[] = [
   { id: 'm1', from: 'Ben Carter', date: 'Nov 28, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
   { id: 'm2', from: 'Omar Reyes', date: 'Nov 27, 2026', text: 'Is the Task threads case study open to everyone? I would like to share it with my team.', read: false },
   { id: 'm3', from: 'Maya Brooks', date: 'Nov 26, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
-  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I am preparing for an interview.', read: true },
+  { id: 'm4', from: 'Leo Park', date: 'Nov 24, 2026', text: 'Could you share the password for the case studies? I would like to show it to my team.', read: true },
   { id: 'm5', from: 'Sara Idris', date: 'Nov 22, 2026', text: 'We are hiring a designer in the spring. Would you like to talk?', read: true },
   { id: 'm6', from: 'Noah Quinn', date: 'Nov 21, 2026', text: 'Your design system notes helped our team. Is there a newsletter?', read: true },
   { id: 'm7', from: 'Ana Silva', date: 'Nov 19, 2026', text: 'A small thing: the link to the second case study on the About page does not open.', read: true },
@@ -125,7 +125,7 @@ export default function AdminInboxList() {
                       <Paragraph tone="secondary" size="caption">{m.date}</Paragraph>
                       <IconButton
                         iconName="CircleCheck"
-                        ariaLabel={`${m.read ? 'Mark as unread' : 'Mark as read'}, ${m.from}`}
+                        ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
                         color={m.read ? 'iconOnly' : 'primary'}
                         state="enabled"
                         size="medium"
@@ -170,7 +170,7 @@ const first: Message[] = [
   { id: 'talk', from: 'Ben Carter', subject: 'A talk in January?', date: 'Nov 28, 2026', body: ['I saw your page about error messages. Do you give talks?', 'We are planning a day for our design team in January.'], read: false },
   { id: 'share', from: 'Omar Reyes', subject: 'Sharing the case study', date: 'Nov 27, 2026', body: ['Is the Task threads case study open to everyone?', 'I would like to share it with my team.'], read: false },
   { id: 'thanks', from: 'Maya Brooks', subject: 'Thank you for the reading list', date: 'Nov 26, 2026', body: ['I read the piece on poor connections twice.'], read: false },
-  { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 24, 2026', body: ['Could you share the password for the case studies?', 'I am preparing for an interview.'], read: true },
+  { id: 'password', from: 'Leo Park', subject: 'The case study password', date: 'Nov 24, 2026', body: ['Could you share the password for the case studies?', 'I would like to show it to my team.'], read: true },
   { id: 'hiring', from: 'Sara Idris', subject: 'We are hiring in the spring', date: 'Nov 22, 2026', body: ['We are hiring a designer in the spring. Would you like to talk?'], read: true },
   { id: 'newsletter', from: 'Noah Quinn', subject: 'Is there a newsletter?', date: 'Nov 21, 2026', body: ['Your design system notes helped our team.'], read: true },
 ];
