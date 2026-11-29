@@ -3455,3 +3455,202 @@ test.describe('ItemList', () => {
     await expect(page.locator('[id^="inbox-"]:focus')).toHaveCount(0);
   });
 });
+
+test.describe('DateField and Calendar', () => {
+  const probe = '/iframe.html?id=components-datefield--date-field-probe&viewMode=story';
+  // "Today" is Nov 16, 2026 at noon on the test machine's own clock
+  const open = async (page: Page) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
+    await page.goto(probe);
+    const field = page.locator('#probe');
+    await field.waitFor();
+    return field;
+  };
+  const last = (page: Page) => page.getByTestId('last');
+  const choose = (page: Page) => page.locator('#probe-choose');
+  const day = (page: Page, iso: string) => page.locator(`#probe-calendar-${iso}`);
+  const grid = (page: Page) => page.getByRole('grid');
+
+  test('typing a date and Tab commits it', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('1/5/2027');
+    // Kept as typed until the field is left
+    await expect(last(page)).toHaveText('(none)');
+    await page.keyboard.press('Tab');
+    await expect(field).toHaveValue('01/05/2027');
+    await expect(last(page)).toHaveText('2027-01-05');
+    await expect(choose(page)).toBeFocused();
+    await expect(choose(page)).toHaveAccessibleName('Choose date, Jan 5, 2027');
+    await expect(page.locator('#probe-helper')).toHaveText('MM/DD/YYYY');
+  });
+
+  test('a bad or out-of-range date keeps the text and says why', async ({ page }) => {
+    const field = await open(page);
+    const error = page.locator('#probe-error');
+    for (const typed of ['02/30/2026', '2/29/2027']) {
+      await field.fill(typed);
+      await field.blur();
+      await expect(field).toHaveValue(typed);
+      await expect(error).toHaveText('Enter a real date as MM/DD/YYYY.');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAttribute('aria-describedby', 'probe-error');
+      await expect(last(page)).toHaveText('(empty)');
+    }
+    // Enter reads the text too
+    await field.fill('11/15/2026');
+    await field.press('Enter');
+    await expect(field).toHaveValue('11/15/2026');
+    await expect(error).toHaveText('Choose Nov 16, 2026 or later.');
+    await expect(last(page)).toHaveText('(empty)');
+    // A leap day that exists is accepted and the error goes
+    await field.fill('2/29/2028');
+    await field.blur();
+    await expect(field).toHaveValue('02/29/2028');
+    await expect(last(page)).toHaveText('2028-02-29');
+    await expect(error).toHaveCount(0);
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('the calendar opens on the chosen day, arrows move, Enter picks and focus returns to Choose date', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('11/20/2026');
+    await page.keyboard.press('Tab');
+    await expect(choose(page)).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(choose(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(day(page, '2026-11-20')).toBeFocused();
+    await expect(page.locator('td[aria-selected="true"] button')).toHaveId('probe-calendar-2026-11-20');
+    await page.keyboard.press('ArrowRight');
+    await expect(day(page, '2026-11-21')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(day(page, '2026-11-28')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(day(page, '2026-11-22')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(day(page, '2026-11-28')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(day(page, '2026-11-21')).toBeFocused();
+    await expect(day(page, '2026-11-21')).toHaveAttribute('tabindex', '0');
+    await expect(day(page, '2026-11-20')).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Enter');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(field).toHaveValue('11/21/2026');
+    await expect(last(page)).toHaveText('2026-11-21');
+    await expect(choose(page)).toBeFocused();
+    await expect(choose(page)).toHaveAccessibleName('Choose date, Nov 21, 2026');
+    // Space picks too, and Escape closes without a change
+    await page.keyboard.press('Enter');
+    await expect(day(page, '2026-11-21')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(last(page)).toHaveText('2026-11-22');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Escape');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(choose(page)).toBeFocused();
+    await expect(last(page)).toHaveText('2026-11-22');
+  });
+
+  test('PageDown and Shift+PageDown change month and year, and the heading is announced', async ({ page }) => {
+    await open(page);
+    await choose(page).click();
+    const heading = page.locator('#probe-calendar-heading');
+    await expect(heading).toHaveAttribute('aria-live', 'polite');
+    await expect(heading).toHaveText('November 2026');
+    await expect(grid(page)).toHaveAttribute('aria-labelledby', 'probe-calendar-heading');
+    // No value: the tab stop starts on today
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    await expect(day(page, '2026-11-16')).toHaveAttribute('aria-current', 'date');
+    await page.keyboard.press('PageDown');
+    await expect(heading).toHaveText('December 2026');
+    await expect(day(page, '2026-12-16')).toBeFocused();
+    await page.keyboard.press('Shift+PageDown');
+    await expect(heading).toHaveText('December 2027');
+    await expect(day(page, '2027-12-16')).toBeFocused();
+    await page.keyboard.press('PageUp');
+    await expect(heading).toHaveText('November 2027');
+    await page.keyboard.press('Shift+PageUp');
+    await expect(heading).toHaveText('November 2026');
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    // The month buttons move the month and leave focus on themselves
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(heading).toHaveText('December 2026');
+    await expect(page.getByRole('button', { name: 'Next month' })).toBeFocused();
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await expect(heading).toHaveText('October 2026');
+  });
+
+  test('a day before min cannot be picked', async ({ page }) => {
+    await open(page);
+    await choose(page).click();
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    // Focus can land on it, but Enter, Space and a click do nothing
+    await expect(day(page, '2026-11-15')).toBeFocused();
+    await expect(day(page, '2026-11-15')).toHaveAttribute('aria-disabled', 'true');
+    await expect(day(page, '2026-11-16')).not.toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    // Playwright treats aria-disabled as disabled and would wait; a real pointer still clicks it
+    await day(page, '2026-11-10').click({ force: true });
+    await expect(grid(page)).toBeVisible();
+    await expect(last(page)).toHaveText('(none)');
+    await day(page, '2026-11-16').click();
+    await expect(grid(page)).toHaveCount(0);
+    await expect(last(page)).toHaveText('2026-11-16');
+  });
+
+  test('the open calendar fits at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page);
+    await choose(page).click();
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    // Measure once the Popover has finished scaling in
+    await expect.poll(async () => (await day(page, '2026-11-18').boundingBox())!.width).toBe(40);
+    const panel = (await page.locator('#probe-popover').boundingBox())!;
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(375);
+    const box = (await day(page, '2026-11-18').boundingBox())!;
+    expect(box.width).toBe(40);
+    expect(box.height).toBe(40);
+    const saturday = (await day(page, '2026-11-21').boundingBox())!;
+    expect(saturday.x + saturday.width).toBeLessThanOrEqual(375);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  // Review Focus 1: the arrows step whole days across a daylight-saving change in any time zone
+  for (const timezoneId of ['America/New_York', 'Pacific/Auckland']) {
+    test.describe(timezoneId, () => {
+      test.use({ timezoneId });
+      test(`ArrowDown from Mar 1, 2026 lands on Mar 8 and ArrowRight from Nov 1 on Nov 2 (${timezoneId})`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date('2026-11-16T12:00:00Z'));
+        await page.goto('/iframe.html?id=components-calendar--inline&viewMode=story');
+        const cal = (iso: string) => page.locator(`#start-${iso}`);
+        await cal('2026-11-16').focus();
+        // Nov 16, 2026 is a Monday: up two weeks to Nov 2, left to Sunday Nov 1
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowLeft');
+        await expect(cal('2026-11-01')).toBeFocused();
+        await page.keyboard.press('ArrowRight');
+        await expect(cal('2026-11-02')).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        for (let i = 0; i < 8; i++) await page.keyboard.press('PageUp');
+        await expect(page.locator('#start-heading')).toHaveText('March 2026');
+        await expect(cal('2026-03-01')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(cal('2026-03-08')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(cal('2026-03-15')).toBeFocused();
+        // Auckland's change, Apr 5
+        await page.keyboard.press('PageDown');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowLeft');
+        await expect(cal('2026-04-11')).toBeFocused();
+      });
+    });
+  }
+});

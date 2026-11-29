@@ -3367,3 +3367,67 @@ test('MenuItem puts an explicit tabIndex on its link and adds nothing when none 
   assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs', tabIndex: -1 })), menuItem216.href.replace('<a class=', '<a tabindex="-1" class='));
   assert.match(html(h(MenuItem, { label: 'Copy' })), /role="menuitem" tabindex="0"/);
 });
+
+// Calendar and DateField
+const { todayIso: dateToday, addDays: dateAddDays } = require(path.join(dist, 'internal', 'date.js'));
+
+test('Calendar marks the chosen day, today and the days outside the range, with one tab stop', () => {
+  const Calendar = load('calendar');
+  const out = html(h(Calendar, { id: 'cal', value: '2026-11-16', min: '2026-11-10', max: '2026-11-20', onChange: () => {}, 'aria-label': 'Expiry date' }));
+  assert.match(out, /^<div id="cal" role="group" aria-label="Expiry date"/);
+  assert.match(out, /<div id="cal-heading" aria-live="polite"[^>]*>November 2026<\/div>/);
+  assert.match(out, /<table role="grid" aria-labelledby="cal-heading"/);
+  assert.match(out, /<th scope="col" abbr="Sunday"[^>]*>Su<\/th>/);
+  assert.match(out, /aria-label="Previous month"/);
+  assert.match(out, /aria-label="Next month"/);
+  // 30 days, the 16th selected and the only tab stop
+  assert.equal((out.match(/<button type="button" id="cal-2026-11-/g) || []).length, 30);
+  assert.equal((out.match(/tabindex="0"/g) || []).length, 1);
+  assert.match(out, /<td role="gridcell" aria-selected="true" class="p-0"><button type="button" id="cal-2026-11-16" tabindex="0" aria-label="Nov 16, 2026"[^>]*class="[^"]*bg-primary-dark text-primary-contrast/);
+  assert.equal((out.match(/aria-selected="true"/g) || []).length, 1);
+  // The 9th is before min and the 21st after max: disabled but still a button focus can land on
+  assert.match(out, /id="cal-2026-11-09" tabindex="-1" aria-label="Nov 9, 2026" aria-disabled="true"/);
+  assert.match(out, /id="cal-2026-11-21" tabindex="-1" aria-label="Nov 21, 2026" aria-disabled="true"/);
+  assert.doesNotMatch(out, /id="cal-2026-11-10"[^>]*aria-disabled/);
+  assert.doesNotMatch(out, /disabled=""/);
+  // Every day button is 40px square, so seven fit at 375px
+  assert.equal((out.match(/class="w-10 h-10 /g) || []).length, 30);
+});
+
+test('Calendar puts the tab stop on today with no value, and marks it aria-current date', () => {
+  const Calendar = load('calendar');
+  const today = dateToday();
+  const out = html(h(Calendar, { id: 'cal', value: '', onChange: () => {}, 'aria-label': 'Date' }));
+  assert.match(out, new RegExp(`id="cal-${today}" tabindex="0" aria-label="[^"]+" aria-current="date"[^>]*class="[^"]*border border-fg-primary`));
+  assert.equal((out.match(/aria-current="date"/g) || []).length, 1);
+  assert.doesNotMatch(out, /aria-selected="true"/);
+  // Today before min: the tab stop starts on min
+  const later = dateAddDays(today, 40);
+  const withMin = html(h(Calendar, { id: 'cal', value: '', min: later, onChange: () => {}, 'aria-label': 'Date' }));
+  assert.match(withMin, new RegExp(`id="cal-${later}" tabindex="0"`));
+});
+
+test('DateField shows MM/DD/YYYY under the field and names its button after the chosen day', () => {
+  const DateField = load('dateField');
+  const empty = html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '', onChange: () => {} }));
+  assert.match(empty, /<label for="expiry" class="mb-1 text-body2 text-fg-secondary">Expiry date<\/label>/);
+  assert.match(empty, /<input id="expiry" type="text"[^>]*value=""[^>]*autoComplete="off"|<input id="expiry" type="text"[^>]*autocomplete="off"/i);
+  assert.match(empty, /aria-describedby="expiry-helper"/);
+  assert.match(empty, /<p id="expiry-helper" class="mt-1 text-fg-secondary text-body2">MM\/DD\/YYYY<\/p>/);
+  assert.match(empty, /<button[^>]*id="expiry-choose"[^>]*aria-label="Choose date"/);
+  assert.match(empty, /aria-haspopup="dialog" aria-expanded="false"/);
+  const chosen = html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '2026-11-16', onChange: () => {} }));
+  assert.match(chosen, /value="11\/16\/2026"/);
+  assert.match(chosen, /aria-label="Choose date, Nov 16, 2026"/);
+  // Without the calendar it is one TextField with its own label, and no button
+  const typed = html(h(DateField, { id: 'birth', label: 'Date of birth', value: '1990-04-12', calendar: false, helperText: 'For example, 04/12/1990', onChange: () => {} }));
+  assert.match(typed, /^<div class="flex flex-col w-full"><label for="birth"/);
+  assert.match(typed, /value="04\/12\/1990"/);
+  assert.match(typed, />For example, 04\/12\/1990<\/p>/);
+  assert.doesNotMatch(typed, /<button/);
+  // An errorText from the form replaces the helper
+  const required = html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '', required: true, errorText: 'Enter an expiry date.', onChange: () => {} }));
+  assert.match(required, /aria-invalid="true"/);
+  assert.match(required, /<p id="expiry-error" class="mt-1 text-error-text text-body2">Enter an expiry date.<\/p>/);
+  assert.doesNotMatch(required, /MM\/DD\/YYYY<\/p>/);
+});

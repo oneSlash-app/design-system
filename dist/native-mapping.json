@@ -42,6 +42,12 @@
       "note": "The system back button and the navigation title say where the person is."
     },
     {
+      "ods": "calendar",
+      "swiftui": "`DatePicker` with `.datePickerStyle(.graphical)` and `in:` for the range",
+      "compose": "`DatePicker` with a `DatePickerState` whose `selectableDates` holds the range",
+      "note": "The system calendar draws the month, today and the chosen day, and moves with the keyboard. Inside a field, use `dateField`."
+    },
+    {
       "ods": "checkBox",
       "swiftui": "`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS)",
       "compose": "`Checkbox`"
@@ -63,6 +69,12 @@
       "swiftui": "A `LabeledContent` row with the value in a `Text` (`.textSelection(.enabled)`) and a `Button` that sets `UIPasteboard` / `NSPasteboard`",
       "compose": "An `OutlinedTextField` with `readOnly = true` and a `trailingIcon` `TextButton` that calls `LocalClipboard`",
       "note": "Show \"Copied\" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it."
+    },
+    {
+      "ods": "dateField",
+      "swiftui": "`DatePicker` with `.datePickerStyle(.compact)` and `in:` for the range",
+      "compose": "`DatePicker` in a `DatePickerDialog`, opened from a read-only `OutlinedTextField`, with `selectableDates` for the range",
+      "note": "The system picker cannot hold a day outside the range, so there is no out-of-range message. Store the day as `YYYY-MM-DD`, not a time."
     },
     {
       "ods": "drawer",
