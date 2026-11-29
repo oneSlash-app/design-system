@@ -47,6 +47,7 @@ module.exports = {
     "Move focus to the field when 'Edit' or 'Request Changes' opens it, and back to that button after 'Discard', or after 'Save' in an edit.",
     "Move focus to 'Stop' when the run's progress row appears.",
     "Move focus to the message box when the card's buttons or 'Stop' go away and nothing takes their place.",
+    "Use the case 'Plan sign-off' when several people must approve one plan, or the plan is a document beside the task.",
   ],
   dont: [
     'Do not carry out any step before the person approves.',

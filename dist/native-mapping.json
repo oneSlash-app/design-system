@@ -25,6 +25,12 @@
       "note": "To list everyone, make the stack a `Button` that opens a popover (iPad, Mac) or a sheet (iPhone) / a `DropdownMenu` or `ModalBottomSheet`."
     },
     {
+      "ods": "barChart",
+      "swiftui": "Swift Charts `Chart` of `BarMark`s with `.accessibilityLabel` and `.accessibilityValue` per mark",
+      "compose": "No system chart: draw the bars on a `Canvas` with `semantics` per bar, or show the table",
+      "note": "Bars in `primary.main`, the highlighted one in `text.primary`, gridlines in `misc.divider`. The y axis starts at 0; ticks are short (`.compact`), the value and the table exact. A missing day draws no bar and reads \"No data\". Keep a way to show the values as a table."
+    },
+    {
       "ods": "button",
       "swiftui": "`Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary",
       "compose": "`Button`, `OutlinedButton`",
@@ -172,6 +178,12 @@
       "ods": "line",
       "swiftui": "`Divider`",
       "compose": "`HorizontalDivider`, `VerticalDivider`"
+    },
+    {
+      "ods": "lineChart",
+      "swiftui": "Swift Charts `Chart` of `LineMark`s, the second series told apart by `.lineStyle(StrokeStyle(dash:))` in place of `.foregroundStyle(by:)`, with an `AXChartDescriptor`",
+      "compose": "No system chart: draw each line as a `Path` on a `Canvas` with `semantics` per point, or show the table",
+      "note": "One or two series: the first solid in `primary.main`, the second dashed in `text.secondary`, with a legend. A missing day breaks the line and reads \"No data\"; never draw it as 0. The y axis starts at 0; ticks are short (`.compact`), the readout and the table exact. Keep a way to show the values as a table."
     },
     {
       "ods": "link",
@@ -429,10 +441,16 @@
       "compose": "`Text` with `DateUtils.getRelativeTimeSpanString` or `DateTimeFormatter.ofLocalizedDateTime`"
     },
     {
+      "ods": "timeline",
+      "swiftui": "A `List` of rows with a leading `Circle` and a connecting `Rectangle` in an `.overlay`; a selectable row is a `Button`",
+      "compose": "A `LazyColumn` of rows with the dot and the connecting line drawn in `Modifier.drawBehind`; a selectable row is `Modifier.clickable`",
+      "note": "The dot is the same for every row: color carries nothing. No line after the last row. Mark the selected row with `.accessibilityAddTraits(.isSelected)` / `semantics { selected = true }`. Format the time with `Text(_:format:)` / `DateTimeFormatter.ofLocalizedDateTime`."
+    },
+    {
       "ods": "titleBar",
       "swiftui": "`.navigationTitle` with `.toolbar` items",
       "compose": "`TopAppBar` with `navigationIcon` and `actions`",
-      "note": "The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`."
+      "note": "The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`. The `meta` line is a `.navigationSubtitle` on Mac and a toolbar `principal` item on iPhone; on Android a second `Text` in the top bar's `title` slot."
     },
     {
       "ods": "toaster",

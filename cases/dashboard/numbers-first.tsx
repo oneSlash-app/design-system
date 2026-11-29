@@ -14,6 +14,7 @@ import Button from '../../components/button';
 import Paragraph from '../../components/paragraph';
 import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
+import BarChart from '../../components/barChart';
 import { formatCount } from '../../components/formatNumber';
 import { Cluster, Grid, Stack } from '../../components/layout';
 
@@ -63,6 +64,35 @@ const data = {
 
 const noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };
 
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 'Nov 14' for the day `back` days before Nov 16, 2026. Written from UTC, so the server and the browser agree.
+function day(back: number) {
+  const d = new Date(Date.UTC(2026, 10, 16 - back));
+  return `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+// New comments per day, adding up to the tile above. The quarter is counted by week: 13 weeks, the last from Nov 10 to Nov 16.
+const week = [152, 168, 149, 181, 190, 186, 214];
+const month = [144, 157, 148, 162, 153, 145, 159, 150, 164, 155, 147, 160, 152, 166, 157, 149, 162, 153, 168, 159, 151, 164, 155, ...week];
+const quarter = [1181, 1234, 1216, 1198, 1251, 1233, 1215, 1197, 1250, 1232, 1214, 1219, 1240];
+const perDay: Record<Range, { label: string; value: number }[]> = {
+  week: week.map((value, i) => ({ label: day(6 - i), value })),
+  month: month.map((value, i) => ({ label: day(29 - i), value })),
+  quarter: quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value })),
+};
+
+// The summary says what changed, written from the same data the chart draws.
+function summary(range: Range) {
+  const points = perDay[range];
+  const first = points[0];
+  const last = points[points.length - 1];
+  const when = (p: { label: string }) => (range === 'quarter' ? `in the week of ${p.label}` : `on ${p.label}`);
+  const move = last.value > first.value ? 'rose' : last.value < first.value ? 'fell' : 'stayed';
+  return move === 'stayed'
+    ? `Comments stayed at ${formatCount(first.value)} from ${first.label} to ${last.label}.`
+    : `Comments ${move} from ${formatCount(first.value)} ${when(first)} to ${formatCount(last.value)} ${when(last)}.`;
+}
+
 export default function DashboardNumbersFirst() {
   const [range, setRange] = useState<Range>('week');
   // The numbers load again when the range changes.
@@ -70,14 +100,19 @@ export default function DashboardNumbersFirst() {
   // The projects section fails first, so the rest of the page shows that one section can fail alone.
   const [projectsFailed, setProjectsFailed] = useState(true);
   const [retrying, setRetrying] = useState(false);
+  // The chart starts loaded. A real app sets this when the chart's request fails.
+  const [trendFailed, setTrendFailed] = useState(false);
+  const [trendRetrying, setTrendRetrying] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const retryTimer = useRef<ReturnType<typeof setTimeout>>();
+  const trendTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops the requests if the example goes away before they end.
   useEffect(() => () => {
     clearTimeout(timer.current);
     clearTimeout(retryTimer.current);
+    clearTimeout(trendTimer.current);
   }, []);
 
   function changeRange(next: string) {
@@ -94,6 +129,15 @@ export default function DashboardNumbersFirst() {
     retryTimer.current = setTimeout(() => {
       setRetrying(false);
       setProjectsFailed(false);
+    }, 1200);
+  }
+
+  function tryTrendAgain() {
+    if (trendRetrying) return;
+    setTrendRetrying(true);
+    trendTimer.current = setTimeout(() => {
+      setTrendRetrying(false);
+      setTrendFailed(false);
     }, 1200);
   }
 
@@ -135,6 +179,32 @@ export default function DashboardNumbersFirst() {
         <StatTile label="People engaged" value={d.stats.people[0]} previous={d.stats.people[1]} period={period} loading={loading} />
         <StatTile label="Average reply time" value={d.stats.reply[0]} format="duration" previous={d.stats.reply[1]} period={period} loading={loading} />
       </Grid>
+    </SettingsSection>
+  );
+
+  // A trend over the range goes under the stat row, over the same range.
+  const trend = (
+    <SettingsSection key="trend" title={`Comments ${noun[range]}`} id="dashboard-trend">
+      {trendFailed ? (
+        <>
+          {/* Only the chart failed, as the case 'Load failure' says. The rest of the page still shows. */}
+          <Alert type="error" variant="inline" message="Could not load comments." autoDismiss={false} />
+          <Cluster>
+            <Button size="small" type="primary" state="enabled" label="Try Again" loading={trendRetrying} onClickButton={tryTrendAgain} />
+          </Cluster>
+        </>
+      ) : (
+        <BarChart
+          id="dashboard-comments-per-day"
+          title={range === 'quarter' ? 'Comments per week' : 'Comments per day'}
+          summary={summary(range)}
+          data={perDay[range]}
+          unit="comments"
+          labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
+          loading={loading}
+          emptyText={`No comments ${noun[range]}`}
+        />
+      )}
     </SettingsSection>
   );
 
@@ -221,6 +291,7 @@ export default function DashboardNumbersFirst() {
           actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange} />}
         />
         {statRow}
+        {trend}
         {projects}
         {waiting}
         {questions}

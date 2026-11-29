@@ -56,6 +56,9 @@ function pairsFor(set, { increased = false } = {}) {
   add('accent.contrast', 'accent.main', 4.5, true);
   add('primary.contrast', 'primary.dark', 4.5, true);
   add('secondary.contrast', 'secondary.main', 4.5, true);
+  // Chart marks (bars, series 1) are non-text: 3:1 on the page and on the lightest surface.
+  add('primary.main', 'background.default', 3, true);
+  add('primary.main', 'background.accent100', 3, true);
   if (increased) {
     // Checked under increased contrast only.
     // Dividers and outlined borders reach 3:1.

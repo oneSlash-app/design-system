@@ -7,7 +7,7 @@ const role = (set, r) => { const [g, k] = r.split('.'); return set[g][k]; };
 
 test('the standard list keeps its pairs, order, minimums and gated flags', () => {
   const pairs = pairsFor(tokens.colors.light);
-  assert.equal(pairs.length, 38);
+  assert.equal(pairs.length, 40);
   assert.deepEqual(pairs.slice(0, 5).map((p) => [p.pair, p.min, p.gated]), [
     ['text.primary on background.default', 4.5, true],
     ['text.primary on background.accent100', 4.5, true],
@@ -19,7 +19,8 @@ test('the standard list keeps its pairs, order, minimums and gated flags', () =>
   assert.equal(by['text.secondary on background.accent300'].gated, false);
   assert.equal(by['text.disabled on background.default'].min, 3);
   assert.equal(by['text.disabled on background.default'].gated, false);
-  assert.equal(pairs.at(-1).pair, 'secondary.contrast on secondary.main');
+  assert.equal(pairs.at(-3).pair, 'secondary.contrast on secondary.main');
+  assert.equal(pairs.at(-1).pair, 'primary.main on background.accent100');
 });
 
 test('every pair names its roles and they resolve to its colors', () => {
@@ -69,4 +70,18 @@ test('report-only exceptions moved with the list', () => {
   assert.equal(isReportOnly('forest', 'light', 'text.primary on secondary.main'), true);
   assert.equal(isReportOnly('default', 'light', 'text.primary on secondary.main'), false);
   assert.equal(isReportOnly('clay', 'dark', 'error.main on background.default'), true);
+});
+
+test('the chart mark pairs are gated', () => {
+  for (const set of [tokens.colors.light, tokens.colors.dark, tokens.themes.forest.light, tokens.themes.wine.dark]) {
+    const by = Object.fromEntries(pairsFor(set).map((p) => [p.pair, p]));
+    // Bars and series 1 are non-text marks: 3:1 on the page and on the lightest surface
+    for (const pair of ['primary.main on background.default', 'primary.main on background.accent100']) {
+      assert.deepEqual([by[pair].min, by[pair].gated, by[pair].moves], [3, true, 'fg'], pair);
+    }
+    // The highlighted bar is drawn in the primary text color, already gated at 4.5
+    assert.deepEqual([by['text.primary on background.default'].min, by['text.primary on background.default'].gated], [4.5, true]);
+  }
+  const inc = Object.fromEntries(pairsFor(tokens.colors.light, { increased: true }).map((p) => [p.pair, p]));
+  assert.equal(inc['primary.main on background.default'].min, 4.5);
 });

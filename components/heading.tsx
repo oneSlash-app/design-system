@@ -21,11 +21,14 @@ const sizes = {
   subtitle1: 'text-subtitle1',
 };
 
-export default function Heading({ children, level = 3, size = 'h6', color = 'default', id, className = '', tabIndex }: HeadingProps) {
+// The ref lands on the heading element, so a screen can move focus to a step's heading (with tabIndex -1).
+const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(function Heading({ children, level = 3, size = 'h6', color = 'default', id, className = '', tabIndex }, ref) {
   const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4';
   return (
-    <Tag id={id} tabIndex={tabIndex} className={`${sizes[size]} ${color === 'danger' ? 'text-error-text' : 'text-fg-primary'} ${className}`}>
+    <Tag ref={ref} id={id} tabIndex={tabIndex} className={`${sizes[size]} ${color === 'danger' ? 'text-error-text' : 'text-fg-primary'} ${className}`}>
       {children}
     </Tag>
   );
-}
+});
+
+export default Heading;

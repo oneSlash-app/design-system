@@ -819,6 +819,341 @@ test('StepList: a 200-character label is unshortened and the row aligns to the s
   assert.match(out, /class="[^"]*break-words[^"]*"><span class="sr-only">Done: <\/span>x{200}</);
 });
 
+const timelineItems = [
+  { id: 'v3', title: 'Changed the launch date', when: 'Nov 16, 2026, 2:40 PM', dateTime: '2026-11-16T14:40', actor: { name: 'Dana Lee' }, tag: { label: 'Late', color: 'warning' } },
+  { id: 'v2', title: 'Drafted the plan', when: 'Nov 15, 2026, 9:05 AM', dateTime: '2026-11-15T09:05', actor: { name: 'Acme Agent', agent: true }, detail: 'Five steps' },
+  { id: 'v1', title: 'Created the task', when: 'Nov 14, 2026, 4:12 PM', dateTime: '2026-11-14T16:12' },
+];
+
+test('Timeline is an ordered list with a time element per row', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: timelineItems, 'aria-label': 'History' }));
+  assert.match(out, /^<ol role="list" aria-label="History"/);
+  assert.equal((out.match(/<li/g) || []).length, 3);
+  assert.equal((out.match(/<time /g) || []).length, 3);
+  assert.match(out, /<time dateTime="2026-11-16T14:40">Nov 16, 2026, 2:40 PM<\/time>/);
+  // The caller's order is kept
+  assert.ok(out.indexOf('Changed the launch date') < out.indexOf('Drafted the plan'));
+  assert.ok(out.indexOf('Drafted the plan') < out.indexOf('Created the task'));
+  assert.match(out, /Dana Lee<\/span><span aria-hidden="true"> · <\/span><time/);
+  assert.match(out, /class="break-words text-body1 text-fg-primary"/);
+  assert.match(out, /class="break-words text-body2 text-fg-secondary">Five steps</);
+  // The tag is a small dot tag with its color
+  assert.match(out, /text-caption px-2 py-0\.5[^"]*"><span class="w-3 h-3 rounded-full flex-shrink-0 bg-warning-main"><\/span><div class="flex flex-col text-center"><span>Late</);
+  assert.equal(html(h(Timeline, { items: [] })), '');
+});
+
+test('the last Timeline row draws no line', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: timelineItems }));
+  assert.equal((out.match(/bg-misc-divider/g) || []).length, 2);
+  const last = out.slice(out.lastIndexOf('<li'));
+  assert.doesNotMatch(last, /bg-misc-divider/);
+  assert.equal((html(h(Timeline, { items: [timelineItems[0]] })).match(/bg-misc-divider/g) || []).length, 0);
+  // The dot is the same for every row: color carries nothing
+  assert.equal((out.match(/rounded-full bg-fg-secondary/g) || []).length, 3);
+});
+
+test('a Timeline row with onSelect is one button, the selected one aria-current', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: timelineItems, selectedId: 'v2', onSelect: () => {}, id: 'plan-history' }));
+  assert.match(out, /^<ol role="list" id="plan-history"/);
+  const buttons = out.match(/<button[^>]*>/g) || [];
+  assert.equal(buttons.length, 3);
+  for (const b of buttons) {
+    assert.match(b, /type="button"/);
+    assert.match(b, /cursor-pointer/);
+    assert.match(b, /w-full/);
+    assert.match(b, /text-left/);
+    assert.match(b, /focus-visible:outline-fg-primary/);
+    assert.doesNotMatch(b, /tabindex/i);
+  }
+  const current = buttons.filter((b) => b.includes('aria-current="true"'));
+  assert.equal(current.length, 1);
+  assert.match(current[0], /bg-background-accent200/);
+  assert.match(out, /<button[^>]*aria-current="true"[^>]*><span[^>]*>Drafted the plan/);
+  // The title, meta and detail are all inside the one button
+  assert.match(out, /<button[^>]*>(?:(?!<\/button>).)*Five steps(?:(?!<\/button>).)*<\/button>/);
+  assert.doesNotMatch(html(h(Timeline, { items: timelineItems })), /<button/);
+});
+
+test('a Timeline row with href links its title', () => {
+  const Timeline = load('timeline');
+  const items = [{ ...timelineItems[0], href: '/tasks/launch' }, timelineItems[2]];
+  const out = html(h(Timeline, { items }));
+  assert.match(out, /<a [^>]*href="\/tasks\/launch"[^>]*>Changed the launch date<\/a>/);
+  assert.equal((out.match(/<a /g) || []).length, 1);
+});
+
+test('the agent row shows the agent face and no picture', () => {
+  const Timeline = load('timeline');
+  const out = html(h(Timeline, { items: [{ ...timelineItems[1], actor: { name: 'Acme Agent', agent: true, imageUrl: 'https://example.com/a.png' } }] }));
+  assert.match(out, /lucide-bot/);
+  assert.doesNotMatch(out, /<img/);
+  assert.match(out, /<div aria-hidden="true" style="width:20px;height:20px"/);
+  assert.ok(out.includes('Acme Agent'));
+  const person = html(h(Timeline, { items: [{ ...timelineItems[0], actor: { name: 'Dana Lee', imageUrl: 'https://example.com/d.png' } }] }));
+  assert.match(person, /<img src="https:\/\/example.com\/d.png" alt=""/);
+  assert.doesNotMatch(person, /lucide-bot/);
+});
+
+const week = [
+  { label: 'Nov 10', value: 40 },
+  { label: 'Nov 11', value: 52 },
+  { label: 'Nov 12', value: null },
+  { label: 'Nov 13', value: 58 },
+  { label: 'Nov 14', value: 0 },
+  { label: 'Nov 15', value: 64 },
+  { label: 'Nov 16', value: 72 },
+];
+const barProps = { id: 'comments', title: 'Comments this week', summary: 'Comments rose from 40 on Nov 10 to 72 on Nov 16.', data: week, unit: 'comments' };
+const emptySlot = '<div class="flex h-full min-w-0 flex-1 items-end justify-center"></div>';
+
+test('BarChart draws no bar for a null and never writes 0', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, barProps));
+  assert.match(out, /^<figure id="comments" aria-labelledby="comments-title"/);
+  // Five bars: a 0 and a null both leave the slot empty (the table still lists the 0)
+  const bars = out.match(/<div class="w-full max-w-\[64px\] rounded-t border-2 border-transparent bg-primary-main" style="height:[^"]*"><\/div>/g) || [];
+  assert.equal(bars.length, 5);
+  assert.equal(out.split(emptySlot).length - 1, 2);
+  // Heights are a percent of the top tick (80)
+  assert.match(bars[0], /height:50%/);
+  assert.match(bars[3], /height:80%/);
+  assert.match(bars[4], /height:90%/);
+  // The only 0 on the page is the axis tick; nothing prints a value on a bar
+  assert.equal((out.match(/>0</g) || []).length, 1);
+  assert.doesNotMatch(out, />(52|58|64|72)</);
+  assert.equal((out.match(/border-t border-misc-divider/g) || []).length, 5);
+  assert.match(out, /text-caption text-fg-secondary/);
+  // The readout is empty until a point is chosen, and the table starts closed
+  assert.match(out, /<p role="status" aria-live="polite" class="[^"]*text-body2 text-fg-primary[^"]*"><\/p>/);
+  assert.match(out, /<button aria-expanded="false" aria-controls="comments-table" type="button"[^>]*>(?:(?!<\/button>)[\s\S])*Show Table/);
+  assert.match(out, /<div id="comments-table"><\/div>/);
+  assert.doesNotMatch(out, /No data/);
+});
+
+test('BarChart draws nothing for a negative value and counts ticks in whole steps', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, { ...barProps, data: [{ label: 'Nov 10', value: -5 }, { label: 'Nov 11', value: 2 }] }));
+  assert.equal((out.match(/bg-primary-main/g) || []).length, 1);
+  assert.equal(out.split(emptySlot).length - 1, 1);
+  const ticks = [...out.matchAll(/<span class="flex h-0 items-center justify-end whitespace-nowrap">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(ticks, ['2', '1', '0']);
+  // Money may use fractions
+  const money = html(h(BarChart, { ...barProps, format: 'money', unit: undefined, data: [{ label: 'Nov 10', value: 10 }] }));
+  assert.ok(money.includes('>$7.50<'));
+});
+
+test('BarChart with one bar, all equal, or all zero', () => {
+  const BarChart = load('barChart');
+  const bar = /<div class="w-full max-w-\[64px\] rounded-t border-2 border-transparent bg-primary-main" style="height:([^"]*)"><\/div>/g;
+  const one = html(h(BarChart, { ...barProps, data: [{ label: 'Nov 16', value: 72 }] }));
+  assert.deepEqual([...one.matchAll(bar)].map((m) => m[1]), ['90%']);
+  // The one label is centered across the whole plot
+  assert.match(one, /<span title="Nov 16" class="absolute top-0 truncate text-center" style="left:50%;max-width:min\(100%, calc\(100% \+ 32px\)\);transform:translateX\(-50%\)">Nov 16<\/span>/);
+  const equal = html(h(BarChart, { ...barProps, data: ['Nov 14', 'Nov 15', 'Nov 16'].map((label) => ({ label, value: 5 })) }));
+  assert.deepEqual([...equal.matchAll(bar)].map((m) => m[1]), ['83.33%', '83.33%', '83.33%']);
+  // All zero is data, not empty: no bars, the 0 to 1 axis and the table button
+  const zero = html(h(BarChart, { ...barProps, data: ['Nov 14', 'Nov 15'].map((label) => ({ label, value: 0 })) }));
+  assert.equal((zero.match(/bg-primary-main/g) || []).length, 0);
+  assert.doesNotMatch(zero, /No data for this range yet/);
+  assert.match(zero, /Show Table/);
+  assert.equal((zero.match(/border-t border-misc-divider/g) || []).length, 2);
+});
+
+test('BarChart table header names the labels: Date by default, else the caller\'s', () => {
+  const BarChart = load('barChart');
+  // The table renders only when opened, so read the columns BarChart hands its frame
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const real = frame.default;
+  const seen = [];
+  frame.default = (props) => { seen.push(props.table); return null; };
+  try {
+    html(h(BarChart, barProps));
+    html(h(BarChart, { ...barProps, labelHeader: 'Team', unit: undefined, data: [{ label: 'Support', value: 3 }, { label: 'Sales', value: null }] }));
+  } finally {
+    frame.default = real;
+  }
+  assert.deepEqual(seen[0].columns, ['Date', 'Comments']);
+  assert.deepEqual(seen[0].rows[2], ['Nov 12', 'No data']);
+  assert.deepEqual(seen[0].rows[4], ['Nov 14', '0']);
+  assert.deepEqual(seen[1], { columns: ['Team', 'Value'], rows: [['Support', '3'], ['Sales', 'No data']] });
+});
+
+test('BarChart with all null shows the empty text and no table button', () => {
+  const BarChart = load('barChart');
+  for (const data of [week.map((d) => ({ ...d, value: null })), []]) {
+    const out = html(h(BarChart, { ...barProps, data }));
+    assert.ok(out.includes('No data for this range yet'));
+    assert.doesNotMatch(out, /Show Table/);
+    assert.doesNotMatch(out, /role="group"/);
+    assert.doesNotMatch(out, /bg-primary-main/);
+    assert.match(out, /<h3 id="comments-title" class="text-subtitle1 text-fg-primary ">Comments this week<\/h3>/);
+  }
+  assert.ok(html(h(BarChart, { ...barProps, data: [], emptyText: 'No comments yet' })).includes('No comments yet'));
+});
+
+test('BarChart loading marks the figure busy and shows a Skeleton in the plot\'s place', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, { ...barProps, loading: true }));
+  assert.match(out, /^<figure id="comments" aria-labelledby="comments-title" aria-busy="true"/);
+  assert.match(out, /animate-pulse/);
+  assert.match(out, /<span role="status" class="sr-only">Loading Comments this week<\/span>/);
+  assert.doesNotMatch(out, /role="group"/);
+  assert.doesNotMatch(out, /Show Table/);
+  assert.doesNotMatch(html(h(BarChart, barProps)), /aria-busy/);
+});
+
+test('BarChart plot is one tab stop named by its title', () => {
+  const BarChart = load('barChart');
+  const out = html(h(BarChart, barProps));
+  assert.equal((out.match(/tabindex=/gi) || []).length, 1);
+  assert.match(out, /<div role="group" tabindex="0" aria-labelledby="comments-title" aria-describedby="comments-summary" class="[^"]*focus-visible:outline-fg-primary/i);
+  assert.match(out, /<p id="comments-summary" class="text-body2 text-fg-secondary">Comments rose from 40 on Nov 10 to 72 on Nov 16.<\/p>/);
+  // Everything drawn inside the plot is hidden; the plot itself holds nothing focusable
+  const plot = out.slice(out.indexOf('role="group"'), out.indexOf('<div class="flex"><button'));
+  assert.match(plot, /^role="group"[^>]*><div aria-hidden="true"/);
+  assert.doesNotMatch(plot, /<(button|a) /);
+  const named = html(h(BarChart, { ...barProps, 'aria-label': 'Comments per day' }));
+  assert.match(named, /<div role="group" tabindex="0" aria-label="Comments per day" aria-describedby="comments-summary"/i);
+  // x labels from labelEvery (first, last and every second of seven), in the hidden drawing
+  assert.deepEqual([...plot.matchAll(/title="([^"]+)"/g)].map((m) => m[1]), ['Nov 10', 'Nov 12', 'Nov 14', 'Nov 16']);
+});
+
+const lineLabels = ['Nov 10', 'Nov 11', 'Nov 12', 'Nov 13', 'Nov 14', 'Nov 15', 'Nov 16'];
+const opened = { name: 'opened', values: [40, 52, null, 61, 58, null, 72] };
+const done = { name: 'done', values: [22, 30, null, 44, 41, 39, 47] };
+const lineProps = { id: 'flow', title: 'Tasks opened and done', summary: 'More tasks were opened than done every day.', labels: lineLabels, series: [opened] };
+const paths = (out) => [...out.matchAll(/<path ([^>]*)><\/path>/g)].map((m) => m[1]);
+
+test('LineChart breaks its line at a null and shows a lone point as a dot', () => {
+  const LineChart = load('lineChart');
+  const out = html(h(LineChart, lineProps));
+  assert.match(out, /^<figure id="flow" aria-labelledby="flow-title"/);
+  // One SVG stretched to the plot, hidden, the same on the server and in the browser
+  assert.equal((out.match(/<svg /g) || []).length, 1);
+  assert.match(out, /<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"/);
+  const [line] = paths(out);
+  assert.match(line, /fill="none"/);
+  assert.match(line, /vector-effect="non-scaling-stroke"/);
+  assert.match(line, /stroke-width="2"/);
+  assert.match(line, /class="stroke-current text-primary-main \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]"/);
+  assert.doesNotMatch(line, /stroke-dasharray/);
+  // Top tick 80: three runs; the gaps at Nov 12 and Nov 15 break the line and never drop to 0
+  assert.equal(line.match(/(?:^| )d="([^"]*)"/)[1], 'M0 50L16.67 35M50 23.75L66.67 27.5M100 10');
+  // Nov 16 has no neighbour on either side: a dot, the only one until a point is chosen
+  const dots = out.match(/<span class="absolute h-3 w-3 rounded-full border-2 border-background-default [^"]*" style="[^"]*"><\/span>/g) || [];
+  assert.equal(dots.length, 1);
+  assert.match(dots[0], /bg-primary-main/);
+  assert.match(dots[0], /left:100%;bottom:90%/);
+  assert.doesNotMatch(out, /border-l border-misc-divider/);
+  // One label and one value: a dot in the middle; a lone M draws no line
+  const one = html(h(LineChart, { ...lineProps, labels: ['Nov 16'], series: [{ name: 'opened', values: [72] }] }));
+  assert.match(paths(one)[0], /^d="M50 10"/);
+  assert.match(one, /left:50%;bottom:90%/);
+  // All null or no labels: the empty text, no plot
+  for (const props of [{ series: [{ name: 'opened', values: lineLabels.map(() => null) }] }, { labels: [], series: [{ name: 'opened', values: [] }] }]) {
+    const empty = html(h(LineChart, { ...lineProps, ...props }));
+    assert.ok(empty.includes('No data for this range yet'));
+    assert.doesNotMatch(empty, /<svg viewBox/);
+    assert.doesNotMatch(empty, /Show Table/);
+  }
+});
+
+test('LineChart with two series shows a legend with a dashed swatch; with one, none', () => {
+  const LineChart = load('lineChart');
+  const one = html(h(LineChart, lineProps));
+  assert.doesNotMatch(one, /<ul/);
+  const two = html(h(LineChart, { ...lineProps, series: [opened, done] }));
+  const items = two.match(/<ul [^>]*>([\s\S]*?)<\/ul>/)[1].match(/<li [\s\S]*?<\/li>/g);
+  assert.equal(items.length, 2);
+  assert.match(items[0], /<svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true"/);
+  assert.match(items[0], /class="stroke-current text-primary-main \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]"/);
+  assert.doesNotMatch(items[0], /stroke-dasharray/);
+  assert.match(items[1], /class="stroke-current text-fg-secondary \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]" stroke-dasharray="6 4"/);
+  assert.match(items[0], /<span class="text-body2 text-fg-primary">Opened<\/span>/);
+  assert.match(items[1], /<span class="text-body2 text-fg-primary">Done<\/span>/);
+  // The legend sits above the plot; the second line is dashed text.secondary
+  assert.ok(two.indexOf('<ul') < two.indexOf('role="group"'));
+  const lines = paths(two);
+  assert.equal(lines.length, 2);
+  assert.match(lines[1], /class="stroke-current text-fg-secondary \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]" stroke-dasharray="6 4"/);
+  // One plot, one tab stop
+  assert.equal((two.match(/tabindex=/gi) || []).length, 1);
+  assert.match(two, /<div role="group" tabindex="0" aria-labelledby="flow-title" aria-describedby="flow-summary"/i);
+});
+
+test('LineChart labels four days past 24 points, with room for each', () => {
+  const LineChart = load('lineChart');
+  const days = Array.from({ length: 30 }, (_, i) => `Day ${i + 1}`);
+  const out = html(h(LineChart, { ...lineProps, labels: days, series: [{ name: 'opened', values: days.map((_, i) => i) }] }));
+  assert.deepEqual([...out.matchAll(/title="(Day [0-9]+)"/g)].map((m) => m[1]), ['Day 1', 'Day 9', 'Day 17', 'Day 30']);
+  // Each label may take two thirds of an 8-point step: 8 / 29 * 2 / 3 of the plot
+  assert.match(out, /max-width:18\.39%/);
+  // 24 points keep six labels
+  const twentyFour = html(h(LineChart, { ...lineProps, labels: days.slice(0, 24), series: [{ name: 'opened', values: days.slice(0, 24).map((_, i) => i) }] }));
+  assert.equal([...twentyFour.matchAll(/title="(Day [0-9]+)"/g)].length, 6);
+});
+
+test('LineChart readout names both series', () => {
+  const { seriesReadout } = require(path.join(dist, 'internal', 'chart.js'));
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const series = [opened, done];
+  // A probe: the frame as LineChart renders it with index 3 chosen
+  const probe = (index) => html(h(frame.default, {
+    id: 'flow', title: 'Tasks opened and done', summary: '', emptyText: '', height: 200, plot: null,
+    table: { columns: ['Date'], rows: [] },
+    readout: seriesReadout(lineLabels[index], series.map((s) => ({ name: s.name, value: s.values[index] }))),
+  }));
+  const status = (out) => out.match(/<p role="status" aria-live="polite" [^>]*>([^<]*)<\/p>/)[1];
+  assert.equal(status(probe(3)), 'Nov 13: 61 opened, 44 done');
+  assert.equal(status(probe(2)), 'Nov 12: No data');
+  assert.equal(status(probe(5)), 'Nov 15: No data for opened, 39 done');
+  // With a unit and money, the same exact text as the table
+  assert.equal(seriesReadout('Nov 14', [{ name: 'opened', value: 1234567 }], 'count', 'tasks'), 'Nov 14: 1,234,567 tasks opened');
+  assert.equal(seriesReadout('Nov 14', [{ name: 'in', value: 18.4 }], 'money'), 'Nov 14: $18.40 in');
+  // The table LineChart hands its frame has a column per series with the same exact text
+  const real = frame.default;
+  let seen;
+  frame.default = (props) => { seen = props.table; return null; };
+  try {
+    html(h(load('lineChart'), { ...lineProps, series }));
+  } finally {
+    frame.default = real;
+  }
+  assert.deepEqual(seen.columns, ['Date', 'Opened', 'Done']);
+  assert.deepEqual(seen.rows[3], ['Nov 13', '61', '44']);
+  assert.deepEqual(seen.rows[2], ['Nov 12', 'No data', 'No data']);
+  assert.deepEqual(seen.rows[5], ['Nov 15', 'No data', '39']);
+});
+
+test('LineChart keeps the unit in the table, the legend while loading, and a value below 0 on the axis', () => {
+  const LineChart = load('lineChart');
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const real = frame.default;
+  let seen;
+  frame.default = (props) => { seen = props; return null; };
+  try {
+    html(h(LineChart, { ...lineProps, series: [opened, done], unit: 'tasks' }));
+  } finally {
+    frame.default = real;
+  }
+  // The table says what the readout says: '61 tasks opened' reads 61 tasks under Opened
+  assert.deepEqual(seen.table.rows[3], ['Nov 13', '61 tasks', '44 tasks']);
+  assert.deepEqual(seen.table.rows[2], ['Nov 12', 'No data', 'No data']);
+  // Two series loading: the legend holds its row, so the plot does not move when the data arrives
+  const loading = html(h(LineChart, { ...lineProps, series: [{ name: 'opened', values: [] }, { name: 'done', values: [] }], loading: true }));
+  assert.match(loading, /aria-busy="true"/);
+  assert.match(loading, /<ul [^>]*>[\s\S]*Opened[\s\S]*Done[\s\S]*<\/ul>/);
+  assert.ok(loading.indexOf('<ul') < loading.indexOf('animate-pulse'));
+  // Empty with two series: no legend for lines that are not there
+  assert.doesNotMatch(html(h(LineChart, { ...lineProps, series: [{ name: 'opened', values: [null] }, { name: 'done', values: [null] }] })), /<ul/);
+  // Below 0 is drawn at 0, never under the plot
+  const below = html(h(LineChart, { ...lineProps, labels: ['Nov 15', 'Nov 16'], series: [{ name: 'opened', values: [-4, 8] }] }));
+  assert.equal(paths(below)[0].match(/(?:^| )d="([^"]*)"/)[1], 'M0 100L100 0');
+});
+
 test('StepList is not a client component: it uses no hooks', () => {
   const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
   assert.doesNotMatch(first, /use client/);
@@ -3704,4 +4039,38 @@ test('DropZone drag border uses the primary text color, which the gate already c
   assert.doesNotMatch(html(h(DropZone, { id: 'd', label: 'Drop', onFiles: () => {} })), /border-accent-main|border-fg-primary/);
   assert.match(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-fg-primary/);
   assert.doesNotMatch(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-accent-main/);
+});
+
+// TitleBar and Heading output captured on 2.23.0, before TitleBar took meta and Heading took a ref.
+const titleBar223 = "<div class=\"flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap\"><div class=\"flex shrink-0 basis-full items-center md:basis-auto\"><b>Back</b></div><h1 tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"hidden md:flex shrink-0 items-center gap-2\"><button>New</button></div><div class=\"flex shrink-0 items-center gap-2 md:hidden\"><button>Some</button></div></div>";
+const heading223 = "<h2 tabindex=\"-1\" class=\"text-h6 text-fg-primary \">Step one</h2>";
+
+test('TitleBar renders as on 2.23.0', async () => {
+  const TitleBar = load('titleBar');
+  assert.equal(await htmlWhenReady(h(TitleBar, { title: 'Inbox', back: h('b', null, 'Back'), actions: h('button', null, 'New'), phoneActions: h('button', null, 'Some') })), titleBar223);
+});
+
+test('Heading renders as on 2.23.0', async () => {
+  const Heading = load('heading');
+  assert.equal(await htmlWhenReady(h(Heading, { level: 2, tabIndex: -1 }, 'Step one')), heading223);
+});
+
+test('TitleBar meta sits under the heading, outside it', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Launch checklist', meta: h('span', null, 'Due Nov 20') }));
+  const heading = out.match(/<h1[^>]*>.*?<\/h1>/)[0];
+  assert.doesNotMatch(heading, /Due Nov 20/);
+  assert.ok(out.indexOf('</h1>') < out.indexOf('Due Nov 20'));
+  assert.match(out, /<div class="flex flex-wrap items-center gap-small text-body2 text-fg-secondary"><span>Due Nov 20<\/span><\/div>/);
+});
+
+test('Heading forwards its ref to the heading element', () => {
+  const Heading = load('heading');
+  assert.equal(Heading.$$typeof, Symbol.for('react.forward_ref'));
+  // No DOM in this runner: call the render function and check the ref lands on the h2 element it returns.
+  const ref = React.createRef();
+  const element = Heading.render({ level: 2, children: 'Step' }, ref);
+  assert.equal(element.type, 'h2');
+  assert.equal(element.ref ?? element.props.ref, ref);
+  assert.equal(html(h(Heading, { level: 2, ref }, 'Step')), '<h2 class="text-h6 text-fg-primary ">Step</h2>');
 });

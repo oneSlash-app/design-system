@@ -2038,6 +2038,92 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('no case of batch 9 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['task-header-people-change-status', 'task-header-agent-sets-status', 'plan-sign-off-one-approver', 'plan-sign-off-team', 'activity-timeline-activity', 'activity-timeline-versions', 'comment-thread-card', 'comment-thread-thread', 'onboarding-steps', 'onboarding-checklist', 'ask-page-first-visit', 'ask-page-answered', 'chart-bars', 'chart-lines', 'leaderboard-ranked', 'leaderboard-table']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('comment thread: Mark Done and Reopen are said in a polite status line, from the thread and from the card menu', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--comment-thread-thread&viewMode=story');
+    await page.getByRole('button', { name: 'Mark Done' }).click();
+    await expect(page.getByRole('button', { name: 'Reopen' })).toBeFocused();
+    await expect(page.getByRole('status')).toHaveText('Marked done.');
+    await page.getByRole('button', { name: 'Reopen' }).click();
+    await expect(page.getByRole('status')).toHaveText('Reopened.');
+
+    await page.goto('/iframe.html?id=cases--comment-thread-card&viewMode=story');
+    const more = page.getByRole('button', { name: 'More actions for comment from Mia Park' });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'Mark Done' }).click();
+    await expect(more).toBeFocused();
+    await expect(page.getByRole('status')).toHaveText('Marked done.');
+    await expect(page.getByRole('article', { name: 'Comment from Mia Park' }).getByText('Done', { exact: true })).toBeVisible();
+  });
+
+  test('versions: the current version offers no Restore, and Restore keeps the current plan as a version', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--activity-timeline-versions&viewMode=story');
+    const list = page.getByRole('list', { name: 'Versions of the plan for Launch checklist' });
+    const rows = list.getByRole('button');
+    await expect(rows).toHaveCount(5);
+    const current = rows.filter({ hasText: 'Moved the launch to Nov 20, 2026' });
+    await current.click();
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('button', { name: 'Restore This Version' })).toHaveCount(0);
+
+    const older = rows.filter({ hasText: 'Gave the copy to Omar Reyes' });
+    await older.click();
+    await expect(older).toHaveAttribute('aria-current', 'true');
+    await expect(older).toBeFocused();
+
+    const restoreThis = page.getByRole('button', { name: 'Restore This Version' });
+    await restoreThis.click();
+    const dialog = page.getByRole('dialog', { name: 'Restore Version' });
+    await expect(dialog).toContainText('everyone signs it off again');
+    await dialog.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(rows).toHaveCount(6);
+    await expect(rows.first()).toContainText('Restored the version from Nov 15, 2026, 5:45 PM');
+    await expect(rows.first()).toContainText('Current');
+    await expect(rows.nth(1)).toContainText('Moved the launch to Nov 20, 2026');
+    await expect(rows.nth(1)).not.toContainText('Current');
+    await expect(restoreThis).toBeFocused();
+  });
+
+  test('one approver: Cancel marks the plan cancelled and moves focus to the pane', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-sign-off-one-approver&viewMode=story');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Cancelled. Nothing was changed.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Request Changes' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Plan', level: 2 })).toBeFocused();
+  });
+
+  test('team sign-off: Request Changes rewrites the plan, clears the sign-offs and says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-sign-off-team&viewMode=story');
+    await page.getByRole('button', { name: 'Request Changes' }).click();
+    const field = page.getByLabel('What should change?');
+    await expect(field).toBeFocused();
+    await field.fill('Give the press kit an owner.');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByText('The plan changed, so the 2 sign-offs were removed. Each person signs off again.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('0 of 3 people')).toBeVisible();
+    await expect(page.getByText('Waiting for Ben Carter, Omar Reyes and Dana Lee.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Plan', level: 2 })).toBeFocused();
+    // The rewrite closed the gaps, so Sign Off signs at once and Withdraw takes its place
+    await page.getByRole('button', { name: 'Sign Off' }).click();
+    await expect(page.getByRole('button', { name: 'Withdraw Sign-Off' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('1 of 3 people')).toBeVisible();
+  });
+
   test('the pricing section: three plan links, Pro primary, the sign-up address names the plan', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--pricing-section-cards&viewMode=story');
     for (const [name, plan] of [['Sign Up for Free', 'free'], ['Sign Up for Pro', 'pro'], ['Sign Up for Business', 'business']]) {
@@ -2678,6 +2764,153 @@ test.describe('Shell cases', () => {
     // The margin is what puts it there: the header's height, on level 2 and 3 headings with an id
     const margin = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('on-this-page-sharing')!).scrollMarginTop));
     expect(margin).toBeCloseTo(bottom, 0);
+  });
+});
+
+test.describe('Onboarding case', () => {
+  const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
+
+  test('Back keeps the typed workspace name and focus moves to each step heading', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await expect(page.getByText('Step 1 of 3')).toBeVisible();
+    // Continue is never disabled: an empty name shows its error on submit
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await expect(cont).toBeEnabled();
+    await cont.click();
+    await expect(page.getByText('Enter a name for your workspace.')).toBeVisible();
+    const name = page.getByLabel('Workspace name');
+    await name.fill('Acme Design');
+    await cont.click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Step 2 of 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(heading(page, 'Name your workspace')).toBeFocused();
+    await expect(page.getByLabel('Workspace name')).toHaveValue('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Step 3 of 3')).toBeVisible();
+    await expect(page.getByText('Invites went to 2 people.')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused();
+    await expect(page.getByLabel('Email addresses')).toHaveValue('ben@acme.example, omar@acme.example');
+  });
+
+  test('a failed step keeps its values and shows the error above the Buttons', async ({ page }) => {
+    await page.goto('/iframe.html?id=onboarding--steps-probe&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await cont.click();
+    // The pressed Button is loading with its label, and stays focusable
+    await expect(cont).toHaveAttribute('aria-busy', 'true');
+    const alert = page.getByRole('alert').filter({ hasText: 'The workspace was not created. Try again.' });
+    await expect(alert).toBeVisible({ timeout: 3000 });
+    await expect(heading(page, 'Name your workspace')).toBeVisible();
+    await expect(page.getByLabel('Workspace name')).toHaveValue('Acme Design');
+    const alertBox = (await alert.boundingBox())!;
+    const buttonBox = (await cont.boundingBox())!;
+    expect(alertBox.y + alertBox.height).toBeLessThanOrEqual(buttonBox.y);
+    // The request fails once, then goes through, and the next submit clears the old message
+    await cont.click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('The workspace was not created. Try again.')).toHaveCount(0);
+  });
+
+  test('Back and Continue again do not repeat a done step: no second workspace, no second invite', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    // The workspace exists: Back, then Continue with the same name goes on at once, with no request
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 300 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    // The same addresses again send nothing
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 300 });
+    await expect(page.getByText('Invites went to 2 people.')).toBeVisible();
+    // A new address is the only one sent
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example, mia@acme.example');
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await cont.click();
+    await expect(cont).toHaveAttribute('aria-busy', 'true');
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Invites went to 3 people.')).toBeVisible();
+    // A changed name is a rename, sent as a request
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByLabel('Workspace name').fill('Acme Studio');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('button', { name: 'Continue' })).toHaveAttribute('aria-busy', 'true');
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Invite the people you work with to Acme Studio.')).toBeVisible();
+  });
+
+  test('Skip for Now after Back keeps the invites already sent', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Skip for Now' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 300 });
+    await expect(page.getByText('Invites went to 2 people.')).toBeVisible();
+    await expect(page.getByText(/No invites were sent/)).toHaveCount(0);
+  });
+
+  test('Skip for Now goes on without sending', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example');
+    const skip = page.getByRole('button', { name: 'Skip for Now' });
+    await skip.click();
+    // Nothing is sent, so the step changes at once with no request
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 500 });
+    await expect(page.getByText('No invites were sent. You can invite your team later in Settings, under Members.')).toBeVisible();
+    await expect(page.getByText(/Invites went to/)).toHaveCount(0);
+  });
+});
+
+test.describe('Ask page case', () => {
+  test('the next question shows the progress row with Stop, then an answer that found nothing; Stop says it stopped', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--ask-page-answered&viewMode=story');
+    const box = page.getByRole('textbox', { name: 'Ask Acme Agent' });
+    await box.fill('What is the launch budget?');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Looking in the docs, chats and tasks of all 3 of your workspaces')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await expect(page.getByText('I found nothing about this in the docs, chats and tasks of all 3 of your workspaces. Try other words, or change where I look.')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'Stop' })).toHaveCount(0);
+
+    await box.fill('Who signs off the launch?');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByText('Stopped. Nothing was changed.')).toBeVisible({ timeout: 3000 });
+    await expect(box).toBeFocused();
+  });
+});
+
+test.describe('Chart case', () => {
+  test('a month of lines at 375px labels four days, none of them cut', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--chart-lines&viewMode=story');
+    const plot = page.getByRole('group', { name: 'Opened and done this month' });
+    await plot.waitFor();
+    const labels = await plot.locator('span[title]').evaluateAll((els) => els.map((el) => ({ text: el.textContent, cut: el.scrollWidth > el.clientWidth })));
+    expect(labels.map((l) => l.text)).toEqual(['Oct 18', 'Oct 26', 'Nov 3', 'Nov 16']);
+    expect(labels.filter((l) => l.cut)).toEqual([]);
   });
 });
 
@@ -4572,5 +4805,342 @@ test.describe('Popover returnFocus when the caller clears the anchor', () => {
     await inside.press('Tab');
     await expect(inside).toHaveCount(0);
     await expect(button).toBeFocused();
+  });
+});
+
+test.describe('Heading ref', () => {
+  test('a button moves focus to the heading through its ref, and Tab leaves it for the next control', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-heading--ref-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Go to step' }).click();
+    const heading = page.getByRole('heading', { level: 2, name: 'Step two' });
+    await expect(heading).toBeFocused();
+    expect(await heading.evaluate((el) => el.tagName)).toBe('H2');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Go to step' })).toBeFocused();
+  });
+});
+
+test.describe('Timeline', () => {
+  test('one item draws no line and a long title wraps with the dot at its first line', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-timeline--edges&viewMode=story');
+    const one = page.locator('#edges-one');
+    await one.waitFor();
+    await expect(one.locator('li')).toHaveCount(1);
+    await expect(one.locator('.bg-misc-divider')).toHaveCount(0);
+    const long = page.locator('#edges-long');
+    const row = long.locator('li').first();
+    await expect(row.locator('.bg-misc-divider')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    const title = row.locator('.text-body1').first();
+    const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+    const titleBox = (await title.boundingBox())!;
+    // The title wraps onto more than one line
+    expect(titleBox.height).toBeGreaterThan(lineHeight * 1.5);
+    // The dot sits level with the first line: its box starts where the first line starts
+    const dotBox = (await row.locator('.rounded-full.bg-fg-secondary').boundingBox())!;
+    const firstLineCenter = titleBox.y + lineHeight / 2;
+    expect(Math.abs(dotBox.y + dotBox.height / 2 - firstLineCenter)).toBeLessThanOrEqual(2);
+    const dotLineTop = (await row.locator('.rounded-full.bg-fg-secondary').locator('..').boundingBox())!.y;
+    expect(Math.abs(dotLineTop - titleBox.y)).toBeLessThanOrEqual(2);
+  });
+
+  test('selecting a version moves aria-current and keeps focus on that row', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-timeline--versions&viewMode=story');
+    const version = (n: number) => page.getByRole('button', { name: new RegExp(`^Version ${n}\\b`) });
+    await version(5).waitFor();
+    await expect(version(5)).toHaveAttribute('aria-current', 'true');
+    await version(5).focus();
+    // Every row is a tab stop
+    await page.keyboard.press('Tab');
+    await expect(version(4)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(version(3)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(version(3)).toHaveAttribute('aria-current', 'true');
+    await expect(version(5)).not.toHaveAttribute('aria-current', /.*/);
+    await expect(page.locator('#versions [aria-current]')).toHaveCount(1);
+    await expect(version(3)).toBeFocused();
+    await version(1).click();
+    await expect(version(1)).toHaveAttribute('aria-current', 'true');
+    await expect(version(1)).toBeFocused();
+    await expect(version(3)).not.toHaveAttribute('aria-current', /.*/);
+  });
+});
+
+test.describe('BarChart', () => {
+  const readout = (page: Page, id: string) => page.locator(`#${id} [role="status"][aria-live="polite"]`);
+  const slots = (page: Page, id: string) => page.locator(`#${id} [role="group"] .items-end.justify-center`);
+
+  test('thirty bars fit at 375px with at most six labels and no sideways scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
+    const plot = page.locator('#month [role="group"]');
+    await plot.waitFor();
+    await expect(slots(page, 'month')).toHaveCount(30);
+    // Two days have no data and draw no bar
+    await expect(page.locator('#month .bg-primary-main')).toHaveCount(28);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    // At most six x labels: the first, the last and every fifth day between; none overlap or leave the plot
+    const labels = page.locator('#month [role="group"] span[title]');
+    await expect(labels).toHaveText(['Oct 18', 'Oct 23', 'Oct 28', 'Nov 2', 'Nov 7', 'Nov 16']);
+    const plotBox = (await plot.boundingBox())!;
+    const boxes = await labels.evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, full: el.scrollWidth <= el.clientWidth };
+    }));
+    for (const [i, b] of boxes.entries()) {
+      expect(b.left).toBeGreaterThanOrEqual(plotBox.x - 0.5);
+      expect(b.right).toBeLessThanOrEqual(plotBox.x + plotBox.width + 0.5);
+      // Dates fit whole at 375
+      expect(b.full).toBe(true);
+      if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+    }
+    // The bars keep a 2px gap
+    const first = (await slots(page, 'month').nth(0).boundingBox())!;
+    const second = (await slots(page, 'month').nth(1).boundingBox())!;
+    expect(Math.round((second.x - (first.x + first.width)) * 10) / 10).toBe(2);
+    // The readout line wraps inside the page
+    await plot.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout(page, 'month')).toHaveText('Nov 16: 54 comments');
+    const line = (await readout(page, 'month').boundingBox())!;
+    expect(line.x + line.width).toBeLessThanOrEqual(375);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('Tab reaches the plot once, arrows and Home and End move the readout', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--week&viewMode=story');
+    const plot = page.getByRole('group', { name: 'Comments this week' });
+    await plot.waitFor();
+    await expect(plot).toHaveAccessibleDescription('Comments rose from 40 on Nov 10 to 72 on Nov 16.');
+    await page.keyboard.press('Tab');
+    await expect(plot).toBeFocused();
+    // A visible focus outline
+    expect(await plot.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    await expect(readout(page, 'week')).toHaveText('');
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'week')).toHaveText('Nov 10: 40 comments');
+    await expect(page.locator('#week .bg-fg-primary')).toHaveCount(1);
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'week')).toHaveText('Nov 11: 52 comments');
+    await page.keyboard.press('End');
+    await expect(readout(page, 'week')).toHaveText('Nov 16: 72 comments');
+    // No wrap at either end
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'week')).toHaveText('Nov 16: 72 comments');
+    await page.keyboard.press('Home');
+    await expect(readout(page, 'week')).toHaveText('Nov 10: 40 comments');
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout(page, 'week')).toHaveText('Nov 10: 40 comments');
+    await expect(plot).toBeFocused();
+    // The plot never traps Tab: the next stop is Show Table, and back is the plot again
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Show Table' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(plot).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(plot).not.toBeFocused();
+  });
+
+  test('Show Table shows the same exact values and says it is expanded', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
+    const show = page.getByRole('button', { name: 'Show Table' });
+    await show.waitFor();
+    await expect(show).toHaveAttribute('aria-expanded', 'false');
+    await expect(show).toHaveAttribute('aria-controls', 'month-table');
+    await show.click();
+    const hide = page.getByRole('button', { name: 'Hide Table' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    const table = page.getByRole('table', { name: 'Comments this month' });
+    await expect(page.locator('#month-table').getByRole('table')).toHaveCount(1);
+    await expect(table.getByRole('columnheader')).toHaveText(['Date', 'Comments']);
+    const rows = table.getByRole('row');
+    await expect(rows).toHaveCount(31);
+    const cells = await rows.evaluateAll((els) => els.slice(1).map((r) => Array.from(r.querySelectorAll('[role="cell"]')).map((c) => c.textContent)));
+    expect(cells[7]).toEqual(['Oct 25', 'No data']);
+    expect(cells[21]).toEqual(['Nov 8', 'No data']);
+    // Numbers are right-aligned
+    expect(await table.getByRole('cell').nth(1).evaluate((el) => getComputedStyle(el).textAlign)).toBe('right');
+    // Every day's readout says what its table row says
+    const plot = page.getByRole('group', { name: 'Comments this month' });
+    await plot.focus();
+    await page.keyboard.press('Home');
+    for (const [i, [label, value]] of cells.entries()) {
+      if (i > 0) await page.keyboard.press('ArrowRight');
+      await expect(readout(page, 'month')).toHaveText(value === 'No data' ? `${label}: No data` : `${label}: ${value} comments`);
+    }
+    await hide.click();
+    await expect(page.getByRole('button', { name: 'Show Table' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#month-table').getByRole('table')).toHaveCount(0);
+  });
+
+  test('hovering a bar writes the readout and a null day reads No data', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
+    await slots(page, 'month').first().waitFor();
+    await slots(page, 'month').nth(0).hover();
+    await expect(readout(page, 'month')).toHaveText('Oct 18: 31 comments');
+    await expect(slots(page, 'month').nth(0).locator('.bg-fg-primary')).toHaveCount(1);
+    await slots(page, 'month').nth(7).hover();
+    await expect(readout(page, 'month')).toHaveText('Oct 25: No data');
+    await expect(page.locator('#month .bg-fg-primary')).toHaveCount(0);
+    // Leaving the plot clears it when the plot does not have focus
+    await page.mouse.move(5, 5);
+    await expect(readout(page, 'month')).toHaveText('');
+    // With focus, leaving keeps the bar the keys or the pointer chose
+    await page.getByRole('group', { name: 'Comments this month' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await slots(page, 'month').nth(3).hover();
+    await expect(readout(page, 'month')).toHaveText('Oct 21: 40 comments');
+    await page.mouse.move(5, 5);
+    await expect(readout(page, 'month')).toHaveText('Oct 21: 40 comments');
+  });
+});
+
+test.describe('LineChart', () => {
+  const readout = (page: Page, id: string) => page.locator(`#${id} [role="status"][aria-live="polite"]`);
+  const story = (name: string) => `/iframe.html?id=components-linechart--${name}&viewMode=story`;
+
+  test('a gap breaks the line and reads No data; one point draws a dot; a huge value reads short on the axis and exact in the readout', async ({ page }) => {
+    await page.goto(story('two-series'));
+    const plot = page.getByRole('group', { name: 'Tasks opened and done' });
+    await plot.waitFor();
+    // Nov 8 breaks both lines into two runs; neither drops to 0
+    const ds = await page.locator('#two-series [role="group"] svg path').evaluateAll((els) => els.map((el) => el.getAttribute('d') ?? ''));
+    expect(ds).toHaveLength(2);
+    for (const d of ds) {
+      expect(d.match(/M/g)).toHaveLength(2);
+      expect(d).not.toMatch(/ 100(L|M|$)/);
+    }
+    await plot.focus();
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 8: No data');
+    // A day with no data draws no dot
+    await expect(page.locator('#two-series .rounded-full')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show Table' }).click();
+    const row = page.getByRole('table', { name: 'Tasks opened and done' }).getByRole('row').nth(6);
+    await expect(row.getByRole('cell')).toHaveText(['Nov 8', 'No data', 'No data']);
+
+    await page.goto(story('one-point'));
+    const dot = page.locator('#one-point .rounded-full');
+    await expect(dot).toHaveCount(1);
+    const box = (await dot.boundingBox())!;
+    expect(box.width).toBe(12);
+    const svg = (await page.locator('#one-point [role="group"] svg').boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - (svg.x + svg.width / 2))).toBeLessThanOrEqual(0.5);
+
+    await page.goto(story('huge'));
+    const huge = page.getByRole('group', { name: 'Comments per day' });
+    await huge.waitFor();
+    await expect(page.locator('#huge [role="group"] span.h-0')).toHaveText(['1.5M', '1M', '500K', '0']);
+    await huge.focus();
+    await page.keyboard.press('End');
+    await expect(readout(page, 'huge')).toHaveText('Nov 16: 1,234,567 comments');
+    await page.getByRole('button', { name: 'Show Table' }).click();
+    await expect(page.getByRole('table', { name: 'Comments per day' }).getByRole('row').last().getByRole('cell')).toHaveText(['Nov 16', '1,234,567']);
+  });
+
+  test('arrows move the highlighted day and the readout names both series', async ({ page }) => {
+    await page.goto(story('two-series'));
+    const plot = page.getByRole('group', { name: 'Tasks opened and done' });
+    await plot.waitFor();
+    await expect(plot).toHaveAccessibleDescription('More tasks were opened than done on every day. Nov 8 has no data.');
+    // The legend names both lines above the plot
+    await expect(page.locator('#two-series ul li')).toHaveText(['Opened', 'Done']);
+    await page.keyboard.press('Tab');
+    await expect(plot).toBeFocused();
+    expect(await plot.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    await expect(readout(page, 'two-series')).toHaveText('');
+    await expect(page.locator('#two-series .border-l')).toHaveCount(0);
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 3: 24 opened, 15 done');
+    // One dot per series and the day's line, at the plot's left edge
+    await expect(page.locator('#two-series .rounded-full')).toHaveCount(2);
+    const svg = (await page.locator('#two-series [role="group"] svg').boundingBox())!;
+    const marker = page.locator('#two-series .border-l.border-misc-divider');
+    expect(Math.abs((await marker.boundingBox())!.x - svg.x)).toBeLessThanOrEqual(1);
+    await page.keyboard.press('End');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
+    expect(Math.abs((await marker.boundingBox())!.x - (svg.x + svg.width))).toBeLessThanOrEqual(1);
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
+    // The readout says what the table says, day by day
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Show Table' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const rows = page.getByRole('table', { name: 'Tasks opened and done' }).getByRole('row');
+    await expect(rows.first().getByRole('columnheader')).toHaveText(['Date', 'Opened', 'Done']);
+    await expect(rows).toHaveCount(15);
+    const cells = await rows.evaluateAll((els) => els.slice(1).map((r) => Array.from(r.querySelectorAll('[role="cell"]')).map((c) => c.textContent ?? '')));
+    await plot.focus();
+    await page.keyboard.press('Home');
+    for (const [i, [label, a, b]] of cells.entries()) {
+      if (i > 0) await page.keyboard.press('ArrowRight');
+      await expect(readout(page, 'two-series')).toHaveText(a === 'No data' && b === 'No data' ? `${label}: No data` : `${label}: ${a} opened, ${b} done`);
+    }
+    // Tab leaves the plot
+    await page.keyboard.press('Shift+Tab');
+    await expect(plot).not.toBeFocused();
+    await expect(readout(page, 'two-series')).toHaveText('');
+  });
+
+  test('in forced colors the lines are CanvasText', async ({ page }) => {
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      await page.goto(story('two-series'));
+      const paths = page.locator('#two-series svg path, #two-series svg line');
+      await expect(paths).toHaveCount(4);
+      const canvasText = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'CanvasText';
+        document.body.append(probe);
+        const c = getComputedStyle(probe).color;
+        probe.remove();
+        return c;
+      });
+      expect(canvasText).toBe(colorScheme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)');
+      // Both lines and both legend swatches; the dash still tells the series apart
+      expect(await paths.evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke))).toEqual(Array(4).fill(canvasText));
+    }
+  });
+
+  test('the line stays 2px wide at 375 and 1024', async ({ page }) => {
+    for (const width of [375, 1024]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(story('two-series'));
+      const svg = page.locator('#two-series [role="group"] svg');
+      await svg.waitFor();
+      const svgBox = (await svg.boundingBox())!;
+      const lines = await page.locator('#two-series [role="group"] svg path').evaluateAll((els) => els.map((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return { width: s.strokeWidth, effect: s.vectorEffect, left: r.left, right: r.right, height: r.height };
+      }));
+      for (const l of lines) {
+        expect(l.width).toBe('2px');
+        expect(l.effect).toBe('non-scaling-stroke');
+        // The path spans the plot from the first day to the last
+        expect(Math.abs(l.left - svgBox.x)).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(l.right - (svgBox.x + svgBox.width))).toBeLessThanOrEqual(0.5);
+        expect(l.height).toBeGreaterThan(10);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // At most six x labels, none overlapping or leaving the plot
+      const labels = page.locator('#two-series [role="group"] span[title]');
+      await expect(labels).toHaveText(['Nov 3', 'Nov 6', 'Nov 9', 'Nov 12', 'Nov 16']);
+      const boxes = await labels.evaluateAll((els) => els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, full: el.scrollWidth <= el.clientWidth };
+      }));
+      for (const [i, b] of boxes.entries()) {
+        expect(b.left).toBeGreaterThanOrEqual(svgBox.x - 0.5);
+        expect(b.right).toBeLessThanOrEqual(svgBox.x + svgBox.width + 0.5);
+        expect(b.full).toBe(true);
+        if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+      }
+    }
   });
 });

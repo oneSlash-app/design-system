@@ -12,8 +12,10 @@ interface TitleBarProps {
     actionsBelow?: boolean;
     /** Below md these replace `actions`: the main action and a More menu holding the rest */
     phoneActions?: React.ReactNode;
+    /** One line under the title: a status Tag, an AvatarStack, short facts. It wraps at every width and is not part of the heading. */
+    meta?: React.ReactNode;
     /** The heading's id */
     id?: string;
 }
-export default function TitleBar({ title, level, back, actions, actionsBelow, phoneActions, id }: TitleBarProps): React.JSX.Element;
+export default function TitleBar({ title, level, back, actions, actionsBelow, phoneActions, meta, id }: TitleBarProps): React.JSX.Element;
 export { TitleBar };

@@ -1,0 +1,10 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import BarChart from "../components/barChart";
+declare const meta: Meta<typeof BarChart>;
+export default meta;
+type Story = StoryObj<typeof BarChart>;
+export declare const Week: Story;
+export declare const Month: Story;
+export declare const Empty: Story;
+export declare const Loading: Story;
+export declare const Highlighted: Story;
