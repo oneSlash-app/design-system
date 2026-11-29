@@ -1,11 +1,21 @@
 import React from 'react';
+/** What `onChange` says besides the day: the text in the field, and why it is not a date, or `null` */
+export interface DateFieldChange {
+    text: string;
+    error: string | null;
+}
 interface DateFieldProps {
     id: string;
     label?: string;
     /** The day as `'YYYY-MM-DD'`, or `''` for none. */
     value: string;
-    /** Called with `'YYYY-MM-DD'` when a good date is typed (on blur or Enter) or picked, and with `''` when the typed text is empty or not a date that can be chosen. */
-    onChange: (value: string) => void;
+    /**
+     * Called with `'YYYY-MM-DD'` when a good date is typed (on blur or Enter) or picked, and with `''` when the typed text
+     * is empty or not a date that can be chosen. The second argument tells the two apart: `error` is `null` for an empty
+     * field and for a good date, and the field's own message ('Enter a real date as MM/DD/YYYY.') for a date typed wrong
+     * or out of range. A form blocks its submit while `error` is set.
+     */
+    onChange: (value: string, detail: DateFieldChange) => void;
     /** The first day that can be chosen, `'YYYY-MM-DD'`. */
     min?: string;
     /** The last day that can be chosen, `'YYYY-MM-DD'`. */

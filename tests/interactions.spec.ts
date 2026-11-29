@@ -3788,6 +3788,37 @@ test.describe('DateField and Calendar', () => {
     await expect(last(page)).toHaveText('(empty)');
   });
 
+  test('onChange tells an empty field from a date typed wrong', async ({ page }) => {
+    const field = await open(page);
+    const error = page.getByTestId('error');
+    // Empty: no day and no error
+    await field.fill('');
+    await field.blur();
+    await expect(last(page)).toHaveText('(empty)');
+    await expect(error).toHaveText('(null)');
+    // Not a real date: no day, and the reason
+    await field.fill('02/30/2026');
+    await field.blur();
+    await expect(last(page)).toHaveText('(empty)');
+    await expect(error).toHaveText('Enter a real date as MM/DD/YYYY.');
+    // A two-digit year: no day, and the four-digit reason
+    await field.fill('11/16/26');
+    await field.blur();
+    await expect(error).toHaveText('Enter the year in four digits, like 2026.');
+    // A good date: the ISO day and no error
+    await field.fill('12/1/2026');
+    await field.blur();
+    await expect(last(page)).toHaveText('2026-12-01');
+    await expect(error).toHaveText('(null)');
+    // A picked day: no error either
+    await field.fill('02/30/2026');
+    await field.blur();
+    await choose(page).click();
+    await page.keyboard.press('Enter');
+    await expect(last(page)).toHaveText('2026-11-16');
+    await expect(error).toHaveText('(null)');
+  });
+
   test('Enter in the field submits its form with the date just typed', async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
     await page.goto('/iframe.html?id=components-datefield--date-field-form-probe&viewMode=story');
@@ -4206,24 +4237,39 @@ test.describe('Batch 8 new cases', () => {
     await expect(page.getByRole('img')).toHaveCount(0);
   });
 
-  test('the date field: a day before today says why, and an empty date creates a token with no end', async ({ page }) => {
+  test('the date field: a date typed wrong blocks Create, an empty date means no end date', async ({ page }) => {
     await page.goto(story('date-field-calendar'));
     await expect(page.locator('#date-field-expires-helper')).toHaveText('MM/DD/YYYY. Leave empty for no end date.');
     const field = page.locator('#date-field-expires');
+    const create = page.getByRole('button', { name: 'Create Token' });
+    const error = page.locator('#date-field-expires-error');
     await field.fill('11/15/2026');
     await field.blur();
-    await expect(page.locator('#date-field-expires-error')).toHaveText('Choose Nov 16, 2026 or later.');
+    await expect(error).toHaveText('Choose Nov 16, 2026 or later.');
+    await create.click();
+    await expect(page.getByText('Enter a name for the token.')).toBeVisible();
+    // A name and a date that is not real: the date's message stays under the field and no token is made
+    await page.getByLabel('Name').fill('Deploy script');
+    await field.fill('02/30/2026');
+    await create.click();
+    await expect(error).toHaveText('Enter a real date as MM/DD/YYYY.');
+    await page.waitForTimeout(1500);
+    await expect(page.getByText('Never expires.')).toHaveCount(0);
+    await expect(create).toBeVisible();
+    // A good date makes the token. Leave the field first: the error line gives way to the two-line helper, which moves the Button.
     await field.fill('12/16/2026');
     await field.blur();
-    await expect(page.locator('#date-field-expires-error')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Create Token' }).click();
-    await expect(page.getByText('Enter a name for the token.')).toBeVisible();
-    await page.getByLabel('Name').fill('Deploy script');
-    await page.getByRole('button', { name: 'Create Token' }).click();
+    await expect(error).toHaveCount(0);
+    await create.click();
     await expect(page.getByText('Expires Dec 16, 2026.')).toBeVisible();
+    // An empty date makes a token with no end date
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByLabel('Name').fill('Reporting script');
+    await create.click();
+    await expect(page.getByText('Never expires.')).toBeVisible();
   });
 
-  test('the typed date of birth: after today says why, a date left wrong is asked for again, and a new date saves', async ({ page }) => {
+  test('the typed date of birth: after today says why, a date typed wrong is not saved, an empty one is asked for, and a new date saves', async ({ page }) => {
     await page.goto(story('date-field-typed'));
     const field = page.locator('#date-field-birth');
     const save = page.getByRole('button', { name: 'Save' });
@@ -4232,9 +4278,14 @@ test.describe('Batch 8 new cases', () => {
     await field.fill('11/17/2026');
     await field.blur();
     await expect(page.locator('#date-field-birth-error')).toHaveText('Choose Nov 16, 2026 or earlier.');
+    // A date typed wrong keeps its message and is not saved
     await field.fill('02/30/1990');
-    await field.blur();
+    await save.click();
     await expect(page.locator('#date-field-birth-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('button', { name: 'Saved' })).toHaveCount(0);
+    // An empty field is asked for by the form
+    await field.fill('');
     await save.click();
     await expect(page.locator('#date-field-birth-error')).toHaveText('Enter your date of birth as MM/DD/YYYY.');
     // Typed and then Save at once: leaving the field reads the date before the Button is pressed

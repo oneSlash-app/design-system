@@ -77,13 +77,16 @@ export var Typed = {
 function Probe() {
     var _a = useState(""), value = _a[0], setValue = _a[1];
     var _b = useState("(none)"), last = _b[0], setLast = _b[1];
+    var _c = useState("(none)"), error = _c[0], setError = _c[1];
     return (<Stack gap="large">
-      <DateField id="probe" label="Expiry date" value={value} min={todayIso()} onChange={function (v) {
+      <DateField id="probe" label="Expiry date" value={value} min={todayIso()} onChange={function (v, detail) {
+            var _a;
             setValue(v);
             setLast(v === "" ? "(empty)" : v);
+            setError((_a = detail.error) !== null && _a !== void 0 ? _a : "(null)");
         }}/>
       <Paragraph>
-        Last change: <span data-testid="last">{last}</span>
+        Last change: <span data-testid="last">{last}</span>. Error: <span data-testid="error">{error}</span>
       </Paragraph>
     </Stack>);
 }

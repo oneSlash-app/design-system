@@ -11,6 +11,8 @@ A person gives one day, such as when a token expires or their date of birth.
 - Let the field say how to fix a date that is not real, such as '02/30/2026': 'Enter a real date as MM/DD/YYYY.' A two-digit year says 'Enter the year in four digits, like 2026.'
 - Name the format in the helper text, and say what an empty field means: 'MM/DD/YYYY. Leave empty for no end date.'
 - Pass `calendar={false}` for a date years away, such as a date of birth. Paging a calendar back 30 years takes too long.
+- Read the second argument of `onChange`: `''` with `error: null` is an empty field, and `''` with an error is a date typed wrong. Do not submit while `error` is set. The field already shows why under itself.
+- Treat an empty optional date as no date, such as no end date for a token.
 - Show a problem from the form, such as a required date left empty, through `errorText`, as the rule 'A form error shows next to the problem' says: 'Enter your date of birth as MM/DD/YYYY.'
 - Save a date in a group of fields with one Save Button, as the rule 'A setting saves in place, or with one Save Button' says.
 
@@ -57,6 +59,8 @@ export default function DateFieldCalendar() {
   const [nameError, setNameError] = useState('');
   // The day as 'YYYY-MM-DD', or '' for no end date
   const [expires, setExpires] = useState('');
+  // The field's own message for a date typed wrong. While it is set, the token is not created.
+  const [expiresError, setExpiresError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [made, setMade] = useState<{ name: string; expires: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -66,11 +70,9 @@ export default function DateFieldCalendar() {
 
   function handleCreate() {
     if (creating) return;
-    if (!name.trim()) {
-      setNameError('Enter a name for the token.');
-      return;
-    }
-    setNameError('');
+    setNameError(name.trim() ? '' : 'Enter a name for the token.');
+    // A date typed wrong shows its message under the field. An empty date means no end date.
+    if (!name.trim() || expiresError) return;
     setCreating(true);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
@@ -83,6 +85,7 @@ export default function DateFieldCalendar() {
     setMade(null);
     setName('');
     setExpires('');
+    setExpiresError(null);
   }
 
   return (
@@ -115,12 +118,13 @@ export default function DateFieldCalendar() {
                 />
               )}
             </FormField>
-            {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.' */}
+            {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.'
+                The second argument of onChange tells an empty field (no error) from a date typed wrong. */}
             <DateField
               id="date-field-expires"
               label="Expires on"
               value={expires}
-              onChange={setExpires}
+              onChange={(day, detail) => { setExpires(day); setExpiresError(detail.error); }}
               min={today}
               disabled={creating}
               helperText="MM/DD/YYYY. Leave empty for no end date."
@@ -155,9 +159,12 @@ import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout
 const today = '2026-11-16';
 
 export default function DateFieldTyped() {
-  // The day as 'YYYY-MM-DD'. A date typed wrong reports '', so the form can ask for it again.
+  // The day as 'YYYY-MM-DD'
   const [saved, setSaved] = useState('1990-04-12');
   const [birth, setBirth] = useState('1990-04-12');
+  // The field's own message for a date typed wrong or after today. While it is set, nothing is saved.
+  const [birthError, setBirthError] = useState<string | null>(null);
+  // The form's message for an empty field
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -171,7 +178,7 @@ export default function DateFieldTyped() {
   }, []);
 
   function handleSave() {
-    if (saving) return;
+    if (saving || birthError) return;
     if (!birth) {
       setError('Enter your date of birth as MM/DD/YYYY.');
       return;
@@ -200,7 +207,7 @@ export default function DateFieldTyped() {
             id="date-field-birth"
             label="Date of birth"
             value={birth}
-            onChange={(day) => { setBirth(day); setJustSaved(false); if (day) setError(''); }}
+            onChange={(day, detail) => { setBirth(day); setBirthError(detail.error); setJustSaved(false); setError(''); }}
             max={today}
             required
             calendar={false}

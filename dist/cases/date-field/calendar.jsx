@@ -24,19 +24,20 @@ export default function DateFieldCalendar() {
     var _b = useState(''), nameError = _b[0], setNameError = _b[1];
     // The day as 'YYYY-MM-DD', or '' for no end date
     var _c = useState(''), expires = _c[0], setExpires = _c[1];
-    var _d = useState(false), creating = _d[0], setCreating = _d[1];
-    var _e = useState(null), made = _e[0], setMade = _e[1];
+    // The field's own message for a date typed wrong. While it is set, the token is not created.
+    var _d = useState(null), expiresError = _d[0], setExpiresError = _d[1];
+    var _e = useState(false), creating = _e[0], setCreating = _e[1];
+    var _f = useState(null), made = _f[0], setMade = _f[1];
     var timer = useRef();
     // Stops the request if the example goes away before it ends.
     useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
     function handleCreate() {
         if (creating)
             return;
-        if (!name.trim()) {
-            setNameError('Enter a name for the token.');
+        setNameError(name.trim() ? '' : 'Enter a name for the token.');
+        // A date typed wrong shows its message under the field. An empty date means no end date.
+        if (!name.trim() || expiresError)
             return;
-        }
-        setNameError('');
         setCreating(true);
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
@@ -48,6 +49,7 @@ export default function DateFieldCalendar() {
         setMade(null);
         setName('');
         setExpires('');
+        setExpiresError(null);
     }
     return (<Center width="form">
       <Stack gap="large">
@@ -65,8 +67,9 @@ export default function DateFieldCalendar() {
             <FormField id="date-field-name" label="Name" help="Say what will use it, such as Deploy script." error={nameError}>
               {function (f) { return (<TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} value={name} disabled={creating} autoComplete="off" onChange={function (e) { setName(e.target.value); setNameError(''); }}/>); }}
             </FormField>
-            {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.' */}
-            <DateField id="date-field-expires" label="Expires on" value={expires} onChange={setExpires} min={today} disabled={creating} helperText="MM/DD/YYYY. Leave empty for no end date."/>
+            {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.'
+                The second argument of onChange tells an empty field (no error) from a date typed wrong. */}
+            <DateField id="date-field-expires" label="Expires on" value={expires} onChange={function (day, detail) { setExpires(day); setExpiresError(detail.error); }} min={today} disabled={creating} helperText="MM/DD/YYYY. Leave empty for no end date."/>
             <Cluster>
               <Button size="medium" type="primary" state="enabled" label="Create Token" htmlType="submit" loading={creating}/>
             </Cluster>

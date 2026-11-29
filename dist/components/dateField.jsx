@@ -6,7 +6,7 @@ import IconButton from './iconButton';
 import Popover from './popover';
 import Calendar from './calendar';
 import { Cluster } from './layout';
-import { compare, formatLong, parseTyped, shortYear, toTyped } from '../internal/date';
+import { formatLong, readTyped, toTyped } from '../internal/date';
 var labelClass = 'mb-1 text-body2 text-fg-secondary';
 // A date typed as MM/DD/YYYY, or picked from a Calendar in a Popover. The text stays as typed until the
 // field loses focus or Enter is pressed; then it is read, and a date that is not real or not in range says why.
@@ -25,36 +25,22 @@ export default function DateField(_a) {
         setText(value ? toTyped(value) : '');
         setOwnError('');
     }, [value]);
-    var report = function (next) {
+    var report = function (next, detail) {
         reported.current = next;
-        onChange(next);
+        onChange(next, detail);
     };
     var commit = function () {
-        if (!text.trim()) {
-            setOwnError('');
-            report('');
-            return;
-        }
-        var day = parseTyped(text);
-        var problem = !day
-            ? shortYear(text) ? 'Enter the year in four digits, like 2026.' : 'Enter a real date as MM/DD/YYYY.'
-            : min && compare(day, min) < 0
-                ? "Choose ".concat(formatLong(min), " or later.")
-                : max && compare(day, max) > 0
-                    ? "Choose ".concat(formatLong(max), " or earlier.")
-                    : '';
-        setOwnError(problem);
-        if (problem || !day) {
-            report('');
-            return;
-        }
-        setText(toTyped(day));
-        report(day);
+        var _a;
+        var read = readTyped(text, min, max);
+        setOwnError((_a = read.error) !== null && _a !== void 0 ? _a : '');
+        if (read.value)
+            setText(read.text);
+        report(read.value, { text: read.text, error: read.error });
     };
     var pick = function (day) {
         setText(toTyped(day));
         setOwnError('');
-        report(day);
+        report(day, { text: toTyped(day), error: null });
         setOpen(false);
         button === null || button === void 0 ? void 0 : button.focus();
     };

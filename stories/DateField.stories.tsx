@@ -49,6 +49,7 @@ export const Typed: Story = {
 function Probe() {
   const [value, setValue] = useState("");
   const [last, setLast] = useState("(none)");
+  const [error, setError] = useState("(none)");
   return (
     <Stack gap="large">
       <DateField
@@ -56,13 +57,14 @@ function Probe() {
         label="Expiry date"
         value={value}
         min={todayIso()}
-        onChange={(v) => {
+        onChange={(v, detail) => {
           setValue(v);
           setLast(v === "" ? "(empty)" : v);
+          setError(detail.error ?? "(null)");
         }}
       />
       <Paragraph>
-        Last change: <span data-testid="last">{last}</span>
+        Last change: <span data-testid="last">{last}</span>. Error: <span data-testid="error">{error}</span>
       </Paragraph>
     </Stack>
   );

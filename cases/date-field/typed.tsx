@@ -10,9 +10,12 @@ import { Center, Cluster, Stack } from '../../components/layout';
 const today = '2026-11-16';
 
 export default function DateFieldTyped() {
-  // The day as 'YYYY-MM-DD'. A date typed wrong reports '', so the form can ask for it again.
+  // The day as 'YYYY-MM-DD'
   const [saved, setSaved] = useState('1990-04-12');
   const [birth, setBirth] = useState('1990-04-12');
+  // The field's own message for a date typed wrong or after today. While it is set, nothing is saved.
+  const [birthError, setBirthError] = useState<string | null>(null);
+  // The form's message for an empty field
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -26,7 +29,7 @@ export default function DateFieldTyped() {
   }, []);
 
   function handleSave() {
-    if (saving) return;
+    if (saving || birthError) return;
     if (!birth) {
       setError('Enter your date of birth as MM/DD/YYYY.');
       return;
@@ -55,7 +58,7 @@ export default function DateFieldTyped() {
             id="date-field-birth"
             label="Date of birth"
             value={birth}
-            onChange={(day) => { setBirth(day); setJustSaved(false); if (day) setError(''); }}
+            onChange={(day, detail) => { setBirth(day); setBirthError(detail.error); setJustSaved(false); setError(''); }}
             max={today}
             required
             calendar={false}

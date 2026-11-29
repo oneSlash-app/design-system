@@ -41,6 +41,25 @@ export function parseTyped(text) {
 export function shortYear(text) {
     return /^\d{1,2}\/\d{1,2}\/\d{1,3}$/.test(text.trim());
 }
+/**
+ * Reads what was typed into a date field. Empty text is `{ value: '', error: null }`; text that is not a real date,
+ * or is outside `min`/`max`, is `{ value: '', error: <why> }`; a good date is its ISO day, its text as MM/DD/YYYY and no error.
+ */
+export function readTyped(text, min, max) {
+    if (!text.trim())
+        return { value: '', text: '', error: null };
+    var day = parseTyped(text);
+    var error = !day
+        ? shortYear(text) ? 'Enter the year in four digits, like 2026.' : 'Enter a real date as MM/DD/YYYY.'
+        : min && compare(day, min) < 0
+            ? "Choose ".concat(formatLong(min), " or later.")
+            : max && compare(day, max) > 0
+                ? "Choose ".concat(formatLong(max), " or earlier.")
+                : null;
+    if (error || !day)
+        return { value: '', text: text, error: error };
+    return { value: day, text: toTyped(day), error: null };
+}
 /** '2026-11-16' to '11/16/2026' */
 export function toTyped(value) {
     var _a = parts(value), y = _a[0], m = _a[1], d = _a[2];

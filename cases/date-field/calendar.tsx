@@ -27,6 +27,8 @@ export default function DateFieldCalendar() {
   const [nameError, setNameError] = useState('');
   // The day as 'YYYY-MM-DD', or '' for no end date
   const [expires, setExpires] = useState('');
+  // The field's own message for a date typed wrong. While it is set, the token is not created.
+  const [expiresError, setExpiresError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [made, setMade] = useState<{ name: string; expires: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -36,11 +38,9 @@ export default function DateFieldCalendar() {
 
   function handleCreate() {
     if (creating) return;
-    if (!name.trim()) {
-      setNameError('Enter a name for the token.');
-      return;
-    }
-    setNameError('');
+    setNameError(name.trim() ? '' : 'Enter a name for the token.');
+    // A date typed wrong shows its message under the field. An empty date means no end date.
+    if (!name.trim() || expiresError) return;
     setCreating(true);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
@@ -53,6 +53,7 @@ export default function DateFieldCalendar() {
     setMade(null);
     setName('');
     setExpires('');
+    setExpiresError(null);
   }
 
   return (
@@ -85,12 +86,13 @@ export default function DateFieldCalendar() {
                 />
               )}
             </FormField>
-            {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.' */}
+            {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.'
+                The second argument of onChange tells an empty field (no error) from a date typed wrong. */}
             <DateField
               id="date-field-expires"
               label="Expires on"
               value={expires}
-              onChange={setExpires}
+              onChange={(day, detail) => { setExpires(day); setExpiresError(detail.error); }}
               min={today}
               disabled={creating}
               helperText="MM/DD/YYYY. Leave empty for no end date."

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { dist } = require('./compile-dist');
 
-const { parseTyped, shortYear, toTyped, formatLong, addDays, addMonths, compare, todayIso, monthGrid } = require(path.join(dist, 'internal', 'date.js'));
+const { parseTyped, shortYear, readTyped, toTyped, formatLong, addDays, addMonths, compare, todayIso, monthGrid } = require(path.join(dist, 'internal', 'date.js'));
 
 test('parseTyped accepts three forms and rejects days that do not exist', () => {
   assert.equal(parseTyped('11/16/2026'), '2026-11-16');
@@ -90,4 +90,20 @@ test('a year must have four digits', () => {
   for (const bad of ['11/16/26', '11/16/6', '11/16/202', '11/16/0050', '0050-01-01']) assert.equal(parseTyped(bad), null, bad);
   for (const short of ['11/16/26', '1/5/6', '11/16/202', ' 11/16/26 ']) assert.equal(shortYear(short), true, short);
   for (const other of ['11/16/2026', '02/30/2026', 'tomorrow', '11/16', '11/16/20266', '']) assert.equal(shortYear(other), false, other);
+});
+
+test('readTyped tells an empty field from a date typed wrong', () => {
+  // Empty, or only spaces: no day and no error, so an optional date means "none"
+  assert.deepEqual(readTyped(''), { value: '', text: '', error: null });
+  assert.deepEqual(readTyped('   '), { value: '', text: '', error: null });
+  // Typed but not a real date: no day, and the reason
+  assert.deepEqual(readTyped('02/30/2026'), { value: '', text: '02/30/2026', error: 'Enter a real date as MM/DD/YYYY.' });
+  assert.deepEqual(readTyped('tomorrow'), { value: '', text: 'tomorrow', error: 'Enter a real date as MM/DD/YYYY.' });
+  assert.deepEqual(readTyped('11/16/26'), { value: '', text: '11/16/26', error: 'Enter the year in four digits, like 2026.' });
+  // A real date: the ISO day, the text in MM/DD/YYYY, no error
+  assert.deepEqual(readTyped('1/5/2027'), { value: '2027-01-05', text: '01/05/2027', error: null });
+  // Out of range: no day, and the limit in words
+  assert.deepEqual(readTyped('11/15/2026', '2026-11-16'), { value: '', text: '11/15/2026', error: 'Choose Nov 16, 2026 or later.' });
+  assert.deepEqual(readTyped('11/17/2026', undefined, '2026-11-16'), { value: '', text: '11/17/2026', error: 'Choose Nov 16, 2026 or earlier.' });
+  assert.deepEqual(readTyped('11/16/2026', '2026-11-16', '2026-11-16'), { value: '2026-11-16', text: '11/16/2026', error: null });
 });

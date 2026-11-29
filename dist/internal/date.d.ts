@@ -5,6 +5,15 @@ export declare function daysInMonth(year: number, month: number): number;
 export declare function parseTyped(text: string): string | null;
 /** Whether the text is M/D/Y with a year of one to three digits, such as '11/16/26' */
 export declare function shortYear(text: string): boolean;
+/**
+ * Reads what was typed into a date field. Empty text is `{ value: '', error: null }`; text that is not a real date,
+ * or is outside `min`/`max`, is `{ value: '', error: <why> }`; a good date is its ISO day, its text as MM/DD/YYYY and no error.
+ */
+export declare function readTyped(text: string, min?: string, max?: string): {
+    value: string;
+    text: string;
+    error: string | null;
+};
 /** '2026-11-16' to '11/16/2026' */
 export declare function toTyped(value: string): string;
 /** '2026-11-16' to 'Nov 16, 2026' */

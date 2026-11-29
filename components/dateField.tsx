@@ -6,15 +6,26 @@ import IconButton from './iconButton';
 import Popover from './popover';
 import Calendar from './calendar';
 import { Cluster } from './layout';
-import { compare, formatLong, parseTyped, shortYear, toTyped } from '../internal/date';
+import { formatLong, readTyped, toTyped } from '../internal/date';
+
+/** What `onChange` says besides the day: the text in the field, and why it is not a date, or `null` */
+export interface DateFieldChange {
+  text: string;
+  error: string | null;
+}
 
 interface DateFieldProps {
   id: string;
   label?: string;
   /** The day as `'YYYY-MM-DD'`, or `''` for none. */
   value: string;
-  /** Called with `'YYYY-MM-DD'` when a good date is typed (on blur or Enter) or picked, and with `''` when the typed text is empty or not a date that can be chosen. */
-  onChange: (value: string) => void;
+  /**
+   * Called with `'YYYY-MM-DD'` when a good date is typed (on blur or Enter) or picked, and with `''` when the typed text
+   * is empty or not a date that can be chosen. The second argument tells the two apart: `error` is `null` for an empty
+   * field and for a good date, and the field's own message ('Enter a real date as MM/DD/YYYY.') for a date typed wrong
+   * or out of range. A form blocks its submit while `error` is set.
+   */
+  onChange: (value: string, detail: DateFieldChange) => void;
   /** The first day that can be chosen, `'YYYY-MM-DD'`. */
   min?: string;
   /** The last day that can be chosen, `'YYYY-MM-DD'`. */
@@ -63,38 +74,22 @@ export default function DateField({
     setOwnError('');
   }, [value]);
 
-  const report = (next: string) => {
+  const report = (next: string, detail: DateFieldChange) => {
     reported.current = next;
-    onChange(next);
+    onChange(next, detail);
   };
 
   const commit = () => {
-    if (!text.trim()) {
-      setOwnError('');
-      report('');
-      return;
-    }
-    const day = parseTyped(text);
-    const problem = !day
-      ? shortYear(text) ? 'Enter the year in four digits, like 2026.' : 'Enter a real date as MM/DD/YYYY.'
-      : min && compare(day, min) < 0
-        ? `Choose ${formatLong(min)} or later.`
-        : max && compare(day, max) > 0
-          ? `Choose ${formatLong(max)} or earlier.`
-          : '';
-    setOwnError(problem);
-    if (problem || !day) {
-      report('');
-      return;
-    }
-    setText(toTyped(day));
-    report(day);
+    const read = readTyped(text, min, max);
+    setOwnError(read.error ?? '');
+    if (read.value) setText(read.text);
+    report(read.value, { text: read.text, error: read.error });
   };
 
   const pick = (day: string) => {
     setText(toTyped(day));
     setOwnError('');
-    report(day);
+    report(day, { text: toTyped(day), error: null });
     setOpen(false);
     button?.focus();
   };

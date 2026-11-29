@@ -27,6 +27,8 @@ module.exports = {
     "Let the field say how to fix a date that is not real, such as '02/30/2026': 'Enter a real date as MM/DD/YYYY.' A two-digit year says 'Enter the year in four digits, like 2026.'",
     "Name the format in the helper text, and say what an empty field means: 'MM/DD/YYYY. Leave empty for no end date.'",
     "Pass `calendar={false}` for a date years away, such as a date of birth. Paging a calendar back 30 years takes too long.",
+    "Read the second argument of `onChange`: `''` with `error: null` is an empty field, and `''` with an error is a date typed wrong. Do not submit while `error` is set. The field already shows why under itself.",
+    "Treat an empty optional date as no date, such as no end date for a token.",
     "Show a problem from the form, such as a required date left empty, through `errorText`, as the rule 'A form error shows next to the problem' says: 'Enter your date of birth as MM/DD/YYYY.'",
     "Save a date in a group of fields with one Save Button, as the rule 'A setting saves in place, or with one Save Button' says.",
   ],
