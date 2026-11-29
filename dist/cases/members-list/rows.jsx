@@ -84,6 +84,8 @@ export default function MembersListRows() {
     var copyTimer = useRef();
     var mounted = useRef(true);
     var toastIds = useRef([]);
+    // Gives each new invite its own id, so no two rows share a key.
+    var inviteCount = useRef(0);
     // On unmount it stops every request and closes every toast it opened.
     useEffect(function () {
         mounted.current = true;
@@ -99,7 +101,7 @@ export default function MembersListRows() {
     function later(callback, ms) {
         timers.current.push(setTimeout(callback, ms));
     }
-    // A pending invite holds a seat until it is accepted or canceled.
+    // A pending invite holds a seat until it is accepted or revoked.
     var seatsUsed = members.length + invites.length;
     var atSeatLimit = seatsUsed >= seatLimit;
     var address = email.trim();
@@ -147,7 +149,7 @@ export default function MembersListRows() {
             toastIds.current.push(toast({ type: 'success', message: "".concat(member.name, " removed from Acme.") }));
         }, 1200);
     }
-    function handleCancelInvite(invite) {
+    function handleRevokeInvite(invite) {
         if (busyRow)
             return;
         setBusyRow(invite.id);
@@ -155,7 +157,7 @@ export default function MembersListRows() {
             setBusyRow(null);
             setConfirmingInvite(null);
             setInvites(function (list) { return list.filter(function (i) { return i.id !== invite.id; }); });
-            toastIds.current.push(toast({ type: 'success', message: "Invite for ".concat(invite.email, " canceled.") }));
+            toastIds.current.push(toast({ type: 'success', message: "Invite for ".concat(invite.email, " revoked.") }));
         }, 1200);
     }
     // Only reads 'Copied' when the link reached the clipboard. When the browser has no
@@ -212,7 +214,9 @@ export default function MembersListRows() {
         later(function () {
             setSending(false);
             setInviteOpen(false);
-            setInvites(function (list) { return __spreadArray(__spreadArray([], list, true), [{ id: "i".concat(list.length + 10), email: address, sent: 'Sent just now', link: 'https://acme.example/join/p9Rd3cYs' }], false); });
+            inviteCount.current += 1;
+            var id = "new-".concat(inviteCount.current);
+            setInvites(function (list) { return __spreadArray(__spreadArray([], list, true), [{ id: id, email: address, sent: 'Sent just now', link: 'https://acme.example/join/p9Rd3cYs' }], false); });
             toastIds.current.push(toast({ type: 'success', message: "Invite sent to ".concat(address, ".") }));
         }, 1200);
     }
@@ -249,8 +253,8 @@ export default function MembersListRows() {
                 <TableCell width="170px">
                   {/* Only an admin gets the Select, and nobody changes their own role. */}
                   {canManage && !isYou ? (<Stack gap="small">
-                      <Select width={140} aria-label={"Role for ".concat(m.name)} value={roles[m.id]} options={roleOptions} disabled={savingRole === m.id || busyRow === m.id} onChange={function (v) { return handleRoleChange(m, typeof v === 'string' ? v : v[0]); }}/>
-                      {roleErrors[m.id] && <Alert type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]}/>}
+                      <Select width={140} aria-label={"Role for ".concat(m.name)} aria-describedby={roleErrors[m.id] ? "members-list-rows-".concat(m.id, "-role-error") : undefined} value={roles[m.id]} options={roleOptions} disabled={savingRole === m.id || busyRow === m.id} onChange={function (v) { return handleRoleChange(m, typeof v === 'string' ? v : v[0]); }}/>
+                      {roleErrors[m.id] && <Alert id={"members-list-rows-".concat(m.id, "-role-error")} type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]}/>}
                     </Stack>) : (roles[m.id])}
                 </TableCell>
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
@@ -278,15 +282,15 @@ export default function MembersListRows() {
                   <TableCell width="170px">{i.sent}</TableCell>
                   <TableCell width="340px">
                     {confirmingInvite === i.id ? (<Cluster gap="small">
-                        <Paragraph size="body2" measure="none">Cancel this invite?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel, keep the invite for ".concat(i.email)} onClickButton={function () { return setConfirmingInvite(null); }}/>
-                        <Button size="small" type="primary" color="danger" state="enabled" label="Cancel Invite" aria-label={"Cancel invite for ".concat(i.email)} loading={busyRow === i.id} onClickButton={function () { return handleCancelInvite(i); }}/>
+                        <Paragraph size="body2" measure="none">Revoke this invite?</Paragraph>
+                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel revoking the invite for ".concat(i.email)} onClickButton={function () { return setConfirmingInvite(null); }}/>
+                        <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={"Revoke invite for ".concat(i.email)} loading={busyRow === i.id} onClickButton={function () { return handleRevokeInvite(i); }}/>
                       </Cluster>) : (<Stack gap="small">
                         <Cluster gap="small">
                           <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={"".concat(copiedInvite === i.id ? 'Copied' : 'Copy Link', " for ").concat(i.email)} onClickButton={function () { return handleCopy(i); }}/>
-                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Cancel Invite" aria-label={"Cancel invite for ".concat(i.email)} onClickButton={function () { return startConfirm('invite', i.id); }}/>
+                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={"Revoke invite for ".concat(i.email)} onClickButton={function () { return startConfirm('invite', i.id); }}/>
                         </Cluster>
-                        {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it.</Paragraph>}
+                        {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it: {i.link}</Paragraph>}
                       </Stack>)}
                   </TableCell>
                 </TableRow>); })}

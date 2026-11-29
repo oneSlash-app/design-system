@@ -43,8 +43,15 @@ export default function AgentSettingsForm() {
     var _q = useState(false), savingBudget = _q[0], setSavingBudget = _q[1];
     var _r = useState(false), budgetSaved = _r[0], setBudgetSaved = _r[1];
     var timers = useRef([]);
+    // One 'Saved' timer per group, cleared before a new one starts, so an old one cannot end a new 'Saved' early.
+    var instructionsSavedTimer = useRef();
+    var budgetSavedTimer = useRef();
     // Stops every request and every 'Saved' if the example goes away before they end.
-    useEffect(function () { return function () { return timers.current.forEach(clearTimeout); }; }, []);
+    useEffect(function () { return function () {
+        timers.current.forEach(clearTimeout);
+        clearTimeout(instructionsSavedTimer.current);
+        clearTimeout(budgetSavedTimer.current);
+    }; }, []);
     // Stands in for the request to the server.
     function later(callback, ms) {
         timers.current.push(setTimeout(callback, ms));
@@ -89,7 +96,8 @@ export default function AgentSettingsForm() {
             setSavedInstructions(instructions);
             setSavingInstructions(false);
             setInstructionsSaved(true);
-            later(function () { return setInstructionsSaved(false); }, 2000);
+            clearTimeout(instructionsSavedTimer.current);
+            instructionsSavedTimer.current = setTimeout(function () { return setInstructionsSaved(false); }, 2000);
         }, 1200);
     }
     function handleSaveBudget() {
@@ -106,7 +114,8 @@ export default function AgentSettingsForm() {
             setBudget(budget.trim());
             setSavingBudget(false);
             setBudgetSaved(true);
-            later(function () { return setBudgetSaved(false); }, 2000);
+            clearTimeout(budgetSavedTimer.current);
+            budgetSavedTimer.current = setTimeout(function () { return setBudgetSaved(false); }, 2000);
         }, 1200);
     }
     var instructionsChanged = instructions !== savedInstructions;

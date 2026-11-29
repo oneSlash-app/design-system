@@ -44,6 +44,8 @@ export default function ApiKeysList() {
     var _g = useState(null), confirming = _g[0], setConfirming = _g[1];
     var _h = useState(null), revoking = _h[0], setRevoking = _h[1];
     var timers = useRef([]);
+    // Gives each new key its own id, so no two rows share a key.
+    var keyCount = useRef(0);
     var toastIds = useRef([]);
     // On unmount it stops every request and closes every toast it opened.
     useEffect(function () { return function () {
@@ -84,7 +86,9 @@ export default function ApiKeysList() {
         setCreating(true);
         later(function () {
             setCreating(false);
-            setKeys(function (list) { return __spreadArray([{ id: "k".concat(list.length + 10), name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }], list, true); });
+            keyCount.current += 1;
+            var id = "new-".concat(keyCount.current);
+            setKeys(function (list) { return __spreadArray([{ id: id, name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }], list, true); });
             setShownKey(madeKey);
         }, 1200);
     }
@@ -133,7 +137,7 @@ export default function ApiKeysList() {
                   {confirming === k.id ? (<Stack gap="small">
                       <Paragraph size="body2" measure="none">Revoke {k.name}?</Paragraph>
                       <Cluster gap="small">
-                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel, keep ".concat(k.name)} onClickButton={function () { return setConfirming(null); }}/>
+                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel revoking ".concat(k.name)} onClickButton={function () { return setConfirming(null); }}/>
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={"Revoke ".concat(k.name)} loading={revoking === k.id} onClickButton={function () { return handleRevoke(k); }}/>
                       </Cluster>
                     </Stack>) : (<Button size="small" type="tertiary" state={revoking ? 'disabled' : 'enabled'} label="Revoke" aria-label={"Revoke ".concat(k.name)} onClickButton={function () { return setConfirming(k.id); }}/>)}

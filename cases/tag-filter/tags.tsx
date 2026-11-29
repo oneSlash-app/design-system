@@ -49,6 +49,8 @@ export default function TagFilterTags() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // The tag the confirm is about, kept until the Modal is closed, so its text stays while it fades out.
+  const [doomed, setDoomed] = useState<{ name: string; count: number }>({ name: '', count: 0 });
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
   const moreButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
@@ -131,6 +133,7 @@ export default function TagFilterTags() {
 
   function askToDelete() {
     setMenuOpen(false);
+    if (tag) setDoomed({ name: tag.name, count: items.filter((i) => i.tagId === tag.id).length });
     setConfirming(true);
   }
 
@@ -153,12 +156,10 @@ export default function TagFilterTags() {
       setTags((list) => list.filter((t) => t.id !== gone.id));
       setItems((list) => list.map((i) => (i.tagId === gone.id ? { ...i, tagId: null } : i)));
       setSelected(null);
-      toastIds.current.push(toast({ type: 'success', message: `Tag '${gone.name}' deleted.` }));
+      toastIds.current.push(toast({ type: 'success', message: `${gone.name} tag deleted.` }));
       focusNext.current = () => addButton.current?.focus();
     }, 1200);
   }
-
-  const taggedCount = tag ? items.filter((i) => i.tagId === tag.id).length : 0;
 
   return (
     <Center width="page">
@@ -251,9 +252,9 @@ export default function TagFilterTags() {
           </>
         }
       >
-        <Paragraph measure="none">{`This deletes the tag '${tag?.name ?? ''}'.`}</Paragraph>
+        <Paragraph measure="none">{`This deletes the tag '${doomed.name}'.`}</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">
-          {taggedCount === 1 ? 'Its 1 item stays in All, with no tag.' : `Its ${taggedCount} items stay in All, with no tag.`}
+          {doomed.count === 1 ? 'Its 1 item stays in All, with no tag.' : `Its ${doomed.count} items stay in All, with no tag.`}
         </Paragraph>
       </Modal>
     </Center>

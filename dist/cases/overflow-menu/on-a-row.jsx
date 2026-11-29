@@ -49,6 +49,8 @@ export default function OverflowMenuOnARow() {
     var focusNext = useRef();
     // The clipboard answers later; by then the example may be gone.
     var mounted = useRef(true);
+    // Gives each copy its own id, so no two rows share a key.
+    var copies = useRef(0);
     // On unmount it stops the request and closes every toast it opened.
     useEffect(function () { return function () {
         mounted.current = false;
@@ -78,21 +80,24 @@ export default function OverflowMenuOnARow() {
         setMenuOpen(false);
         action(r);
     }
+    // The copy shows under the row, so it needs no toast. Focus goes to the copy's More button.
     function duplicate(r) {
+        copies.current += 1;
+        var copy = { id: "".concat(r.id, "-copy-").concat(copies.current), name: "".concat(r.name, " copy"), updated: 'Updated just now' };
         setReports(function (list) {
             var at = list.findIndex(function (x) { return x.id === r.id; });
-            var copy = { id: "".concat(r.id, "-copy-").concat(list.length), name: "".concat(r.name, " copy"), updated: 'Updated just now' };
             return __spreadArray(__spreadArray(__spreadArray([], list.slice(0, at + 1), true), [copy], false), list.slice(at + 1), true);
         });
-        toastIds.current.push(toast({ type: 'success', message: "".concat(r.name, " duplicated.") }));
+        focusNext.current = function () { var _a; return (_a = moreButtons.current[copy.id]) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
-    // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
+    // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand,
+    // in an error toast that stays until the person closes it.
     function copyLink(r) {
         var link = "https://example.com/reports/".concat(r.id);
         var failed = function () {
             if (!mounted.current)
                 return;
-            toastIds.current.push(toast({ type: 'error', message: "Could not copy the link. Copy it by hand: ".concat(link) }));
+            toastIds.current.push(toast({ type: 'error', message: "Copying is blocked here. Select the link and copy it: ".concat(link) }));
         };
         if (!navigator.clipboard)
             return failed();

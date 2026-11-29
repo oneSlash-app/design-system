@@ -5,13 +5,15 @@ A person narrows a list by one choice, such as a date range, or turns the filter
 ## Do
 
 - Open a navigable menu from an `IconButton`: `<Popover returnFocus>` around `<Menu navigable aria-label="Filter by date">` with `onClick` items.
-- Pass `event.currentTarget` to the Popover as `anchorEl`, and keep the button on screen while the menu is open with `state="selected"`.
-- Say the current filter in the button's `ariaLabel`: 'Filter by date: Last 7 Days'.
-- Show the current filter in a `Tooltip` on the button, such as 'Last 7 Days'.
+- Pass `event.currentTarget` to the Popover as `anchorEl`, and set `state="selected"` on the button while the menu is open.
+- Give the button `color="secondary"` while a filter is on.
+- Say the current filter in the button's `ariaLabel`: 'Filter by date: Last 7 days'.
+- Show the current filter in a `Tooltip` on the button, such as 'Last 7 days'.
 - Give each item `role="menuitemradio"` and mark the current one with `isSelected`. It sets `aria-checked`, so a screen reader says which one is on.
 - Write each choice in Title Case, such as 'Last 24 Hours', and close the menu when one is chosen.
 - Add 'Clear Filter' last, after a `Line`, when the filter can be off. Show it only while a filter is on.
 - Show what the list holds under the heading, such as how many comments the filter leaves.
+- Use the case 'Range switch' instead when two to four ranges are the page's main view and the header has room.
 
 ## Don't
 
@@ -39,13 +41,14 @@ import Menu from 'oneslash-design-system/components/menu';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-// A real app counts these on the server.
+// A real app counts these on the server. `label` is the menu item, in Title Case. `current` names the
+// choice in the button's name, its tooltip and the line, in sentence case.
 const filters = [
-  { value: 'day', label: 'Last 24 Hours', count: 4 },
-  { value: 'week', label: 'Last 7 Days', count: 18 },
-  { value: 'month', label: 'Last 30 Days', count: 64 },
-  { value: 'quarter', label: 'Last 90 Days', count: 171 },
-  { value: 'all', label: 'All Time', count: 240 },
+  { value: 'day', label: 'Last 24 Hours', current: 'Last 24 hours', count: 4 },
+  { value: 'week', label: 'Last 7 Days', current: 'Last 7 days', count: 18 },
+  { value: 'month', label: 'Last 30 Days', current: 'Last 30 days', count: 64 },
+  { value: 'quarter', label: 'Last 90 Days', current: 'Last 90 days', count: 171 },
+  { value: 'all', label: 'All Time', current: 'All time', count: 240 },
 ];
 
 export default function FilterMenuPresets() {
@@ -70,21 +73,22 @@ export default function FilterMenuPresets() {
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={1} size="h5">Comments</Heading>
-          {/* The tooltip names the current filter, and so does the button's name. */}
-          <Tooltip title={current.label}>
+          {/* The tooltip names the current filter, and so does the button's name. A filter that is on
+              shows in a filled button; 'All Time' filters nothing, so the button is plain. */}
+          <Tooltip title={current.current}>
             <IconButton
-              color="iconOnly"
+              color={value === 'all' ? 'iconOnly' : 'secondary'}
               state={open ? 'selected' : 'enabled'}
               size="small"
               iconName="ListFilter"
-              ariaLabel={`Filter by date: ${current.label}`}
+              ariaLabel={`Filter by date: ${current.current}`}
               aria-haspopup="menu"
               aria-expanded={open}
               onClick={(e: { currentTarget: HTMLElement }) => toggle(e.currentTarget)}
             />
           </Tooltip>
         </Cluster>
-        <Paragraph tone="secondary" size="body2" measure="none">{current.count} comments, {current.label}.</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">{current.count} comments, {current.current.toLowerCase()}.</Paragraph>
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Filter by date" width={200}>
@@ -124,11 +128,12 @@ import MenuItem from 'oneslash-design-system/components/menuItem';
 import Line from 'oneslash-design-system/components/line';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-// A real app reads these from the server.
+// A real app reads these from the server. `label` is the menu item, in Title Case. `current` names the
+// choice in the button's name, its tooltip and the line, in sentence case.
 const filters = [
-  { value: 'mentions', label: 'Mentions', count: 3 },
-  { value: 'unread', label: 'Unread', count: 5 },
-  { value: 'assigned', label: 'Assigned to Me', count: 2 },
+  { value: 'mentions', label: 'Mentions', current: 'Mentions', count: 3 },
+  { value: 'unread', label: 'Unread', current: 'Unread', count: 5 },
+  { value: 'assigned', label: 'Assigned to Me', current: 'Assigned to me', count: 2 },
 ];
 const total = 12;
 
@@ -155,13 +160,13 @@ export default function FilterMenuWithClear() {
         <Cluster justify="between">
           <Heading level={1} size="h5">Inbox</Heading>
           {/* A filter that is on shows in a filled button. When it is off the button is plain. */}
-          <Tooltip title={current ? current.label : 'No filter'}>
+          <Tooltip title={current ? current.current : 'Filter messages'}>
             <IconButton
               color={current ? 'secondary' : 'iconOnly'}
               state={open ? 'selected' : 'enabled'}
               size="small"
               iconName="ListFilter"
-              ariaLabel={`Filter messages: ${current ? current.label : 'None'}`}
+              ariaLabel={current ? `Filter messages: ${current.current}` : 'Filter messages'}
               aria-haspopup="menu"
               aria-expanded={open}
               onClick={(e: { currentTarget: HTMLElement }) => toggle(e.currentTarget)}
@@ -169,7 +174,7 @@ export default function FilterMenuWithClear() {
           </Tooltip>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">
-          {current ? `${current.count} of ${total} messages, ${current.label}.` : `All ${total} messages.`}
+          {current ? `${current.count} of ${total} messages, ${current.current.toLowerCase()}.` : `All ${total} messages.`}
         </Paragraph>
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>

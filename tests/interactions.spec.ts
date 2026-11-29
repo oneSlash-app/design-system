@@ -577,7 +577,7 @@ test.describe('SettingsLayout', () => {
       await expect(nav).toBeVisible();
       await expect(back).toBeHidden();
       await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeHidden();
-      await nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('menuitem', { name: 'Profile' })).click();
+      await nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('button', { name: 'Profile' })).click();
       await expect(nav).toBeHidden();
       await expect(back).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
@@ -586,19 +586,32 @@ test.describe('SettingsLayout', () => {
       await back.click();
       await expect(nav).toBeVisible();
       await expect(back).toBeHidden();
-      await expect(nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('menuitem', { name: 'Profile' }))).toBeFocused();
+      await expect(nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('button', { name: 'Profile' }))).toBeFocused();
     });
 
     test(`${id}: from 768px the nav and the area sit side by side with no back Button`, async ({ page }) => {
-      await page.setViewportSize({ width: 1024, height: 768 });
+      await page.setViewportSize({ width: 768, height: 1024 });
       await page.goto(`/iframe.html?id=${id}&viewMode=story`);
       await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Back to Settings' })).toBeHidden();
       // At this width nothing hides, so focus stays on the item that was chosen
-      const item = page.getByRole('navigation', { name: 'Settings' }).getByRole('link', { name: 'Notifications' }).or(page.getByRole('menuitem', { name: 'Profile' }));
-      await item.first().click();
-      await expect(item.first()).toBeFocused();
+      const nav = page.getByRole('navigation', { name: 'Settings' });
+      const item = id === 'cases--settings-page-side-nav' ? nav.getByRole('link', { name: 'Notifications' }) : nav.getByRole('button', { name: 'Profile' });
+      await item.click();
+      await expect(item).toBeFocused();
+    });
+  }
+
+  // StrictMode runs the mount effect twice; a load must still leave focus alone, on the nav and on a deep link
+  for (const open of [false, true]) {
+    test(`under StrictMode at 375px nothing is focused after load (${open ? 'content' : 'nav'} showing)`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`/iframe.html?id=components-settingssection--layout-strict-mode&viewMode=story${open ? '&args=initialOpen:!true' : ''}`);
+      const shown = open ? page.getByRole('button', { name: 'Back to Settings' }) : page.getByRole('navigation', { name: 'Settings' });
+      await expect(shown).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
     });
   }
 });
@@ -632,12 +645,19 @@ test.describe('Settings cases', () => {
     await expect(page.getByRole('button', { name: 'Saved' })).toBeDisabled({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled({ timeout: 4000 });
   });
+
+  test('a role that failed to save is described by its error Alert', async ({ page }) => {
+    // The rows example opens with Omar Reyes's role save failed
+    await page.goto('/iframe.html?id=cases--members-list-rows&viewMode=story');
+    await expect(page.getByRole('combobox', { name: 'Role for Omar Reyes' })).toHaveAccessibleDescription('Could not save. Try again.');
+    await expect(page.getByRole('combobox', { name: 'Role for Ben Carter' })).not.toHaveAttribute('aria-describedby');
+  });
 });
 
 test.describe('Menu cases', () => {
   test('a filter menu marks the current choice, names it on the button and gives focus back', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--filter-menu-presets&viewMode=story');
-    const trigger = page.getByRole('button', { name: 'Filter by date: Last 7 Days' });
+    const trigger = page.getByRole('button', { name: 'Filter by date: Last 7 days' });
     await trigger.click();
     const menu = page.getByRole('menu', { name: 'Filter by date' });
     await expect(menu).toBeVisible();
@@ -652,7 +672,7 @@ test.describe('Menu cases', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(menu).toBeHidden();
-    const next = page.getByRole('button', { name: 'Filter by date: Last 30 Days' });
+    const next = page.getByRole('button', { name: 'Filter by date: Last 30 days' });
     await expect(next).toBeFocused();
   });
 
@@ -660,10 +680,18 @@ test.describe('Menu cases', () => {
     await page.goto('/iframe.html?id=cases--filter-menu-with-clear&viewMode=story');
     await page.getByRole('button', { name: 'Filter messages: Unread' }).click();
     await page.getByRole('menuitem', { name: 'Clear Filter' }).click();
-    const trigger = page.getByRole('button', { name: 'Filter messages: None' });
+    const trigger = page.getByRole('button', { name: 'Filter messages', exact: true });
     await expect(trigger).toBeFocused();
     await trigger.click();
     await expect(page.getByRole('menuitem', { name: 'Clear Filter' })).toHaveCount(0);
+  });
+
+  test('a click on the scope picker chevron opens the menu', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--scope-picker-menu&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'All Workspaces, change where to search' });
+    // The chevron is the Button's action icon, the span after the label
+    await trigger.locator(':scope > span.cursor-pointer').click();
+    await expect(page.getByRole('menu')).toBeVisible();
   });
 
   test('the scope picker button says the scope and the menu has a line after All Workspaces', async ({ page }) => {
@@ -683,7 +711,7 @@ test.describe('Menu cases', () => {
     await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toHaveAttribute('aria-busy', 'false', { timeout: 3000 });
     await expect(page.getByText('Could not save your notification setting. Try again.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Notifications: Mentions only' }).click();
-    await page.getByRole('menuitemradio', { name: 'Nothing' }).click();
+    await page.getByRole('menuitemradio', { name: 'Muted' }).click();
     await expect(page.getByText('Could not save your notification setting. Try again.')).toBeVisible({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toBeVisible();
   });
@@ -705,7 +733,7 @@ test.describe('Menu cases', () => {
 test.describe('Menu cases, part 2', () => {
   test('Cmd or Ctrl+K opens the quick switcher, the arrows and Enter go to a place, and Escape gives focus back', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--quick-switcher-modal&viewMode=story');
-    const dialog = page.getByRole('dialog', { name: 'Go To' });
+    const dialog = page.getByRole('dialog', { name: 'Go to' });
     await expect(dialog).toBeVisible();
     const field = dialog.getByRole('combobox', { name: 'Go to' });
     await expect(field).toBeFocused();
@@ -720,7 +748,7 @@ test.describe('Menu cases, part 2', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Launch checklist' })).toBeVisible();
     // Escape closes it, and focus returns to the Button it was opened from.
-    const goTo = page.getByRole('button', { name: 'Go To' });
+    const goTo = page.getByRole('button', { name: 'Go to' });
     await goTo.click();
     await expect(dialog).toBeVisible();
     await expect(field).toHaveValue('');
@@ -746,7 +774,7 @@ test.describe('Menu cases, part 2', () => {
 
   test('a quick switcher search with no match shows the words and Clear Search puts focus back in the field', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--quick-switcher-modal&viewMode=story');
-    const dialog = page.getByRole('dialog', { name: 'Go To' });
+    const dialog = page.getByRole('dialog', { name: 'Go to' });
     const field = dialog.getByRole('combobox', { name: 'Go to' });
     await field.fill('zzz');
     await expect(field).toHaveAttribute('aria-expanded', 'false');
@@ -812,7 +840,7 @@ test.describe('Menu cases, part 2', () => {
     const dialog = page.getByRole('dialog', { name: 'Delete Tag' });
     await expect(dialog.getByText('Its 2 items stay in All, with no tag.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText("Tag 'Visual' deleted.")).toBeVisible({ timeout: 4000 });
+    await expect(page.getByText('Visual tag deleted.')).toBeVisible({ timeout: 4000 });
     await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
     await expect(page.getByText('Color tokens for dark mode')).toBeVisible();
@@ -904,6 +932,38 @@ test.describe('Menu cases, review fixes', () => {
     await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
     await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
     await page.getByRole('menuitem', { name: 'Copy Link' }).click();
-    await expect(page.getByText('Could not copy the link. Copy it by hand: https://example.com/reports/q3')).toBeVisible();
+    await expect(page.getByText('Copying is blocked here. Select the link and copy it: https://example.com/reports/q3')).toBeVisible();
+  });
+
+  test('Duplicate on a row shows the copy under it, with no toast, and focuses its More button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--overflow-menu-on-a-row&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+    await expect(page.getByRole('button', { name: 'More actions for Q3 report copy' })).toBeFocused();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('button', { name: 'More actions for Q3 report copy' })).toBeFocused();
+    await expect(page.getByText('Q3 report duplicated.')).toHaveCount(0);
+  });
+});
+
+test.describe('Profile password', () => {
+  test('Update Password needs both fields, and a wrong current password shows under that field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--profile-form-form&viewMode=story');
+    const update = page.getByRole('button', { name: 'Update Password' });
+    const current = page.getByLabel('Current password');
+    const next = page.getByLabel('New password');
+    await expect(update).toBeDisabled();
+    await next.fill('a-long-new-one');
+    await expect(update).toBeDisabled();
+    await current.fill('incorrect');
+    await expect(update).toBeEnabled();
+    await update.click();
+    await expect(current).toHaveAccessibleDescription('This is not your current password. Enter it again.', { timeout: 3000 });
+    await expect(next).toHaveValue('a-long-new-one');
+    await current.fill('the-right-one');
+    await update.click();
+    await expect(page.getByRole('button', { name: 'Saved' }).last()).toBeVisible({ timeout: 3000 });
+    await expect(current).toHaveValue('');
+    await expect(next).toHaveValue('');
   });
 });

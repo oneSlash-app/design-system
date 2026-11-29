@@ -30,7 +30,7 @@ module.exports = {
     "Put 'Log Out' last in the nav, and ask first as the case 'Log-out confirm' says.",
     "Use `SettingsLayout` for the side nav. From `md` the nav sits beside the area. On a phone the nav is the page, and choosing an item opens that area alone.",
     "Show a 'Back to Settings' Button above the area on a phone, and nothing at `md` and up. It goes back to the nav.",
-    "Show a setting a person cannot change as read-only, with one line that says who can: 'Only an owner can change this.'",
+    "Show a setting a person cannot change as read-only, with one line that says who can: 'Only owners can change this.'",
   ],
   dont: [
     'Do not use tabs for more than four areas. They run off a phone screen.',

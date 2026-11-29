@@ -41,6 +41,8 @@ export default function ApiKeysList() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Gives each new key its own id, so no two rows share a key.
+  const keyCount = useRef(0);
   const toastIds = useRef<string[]>([]);
 
   // On unmount it stops every request and closes every toast it opened.
@@ -85,7 +87,9 @@ export default function ApiKeysList() {
     setCreating(true);
     later(() => {
       setCreating(false);
-      setKeys((list) => [{ id: `k${list.length + 10}`, name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }, ...list]);
+      keyCount.current += 1;
+      const id = `new-${keyCount.current}`;
+      setKeys((list) => [{ id, name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }, ...list]);
       setShownKey(madeKey);
     }, 1200);
   }
@@ -139,7 +143,7 @@ export default function ApiKeysList() {
                     <Stack gap="small">
                       <Paragraph size="body2" measure="none">Revoke {k.name}?</Paragraph>
                       <Cluster gap="small">
-                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel, keep ${k.name}`} onClickButton={() => setConfirming(null)} />
+                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking ${k.name}`} onClickButton={() => setConfirming(null)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke ${k.name}`} loading={revoking === k.id} onClickButton={() => handleRevoke(k)} />
                       </Cluster>
                     </Stack>

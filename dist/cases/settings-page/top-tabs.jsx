@@ -26,7 +26,7 @@ import { Center, Cluster, Stack } from '../../components/layout';
 // Four areas or fewer. Each tab is a page of its own in a real app, so it has an `href`.
 var areas = [
     { id: 'profile', label: 'Profile' },
-    { id: 'notifications', label: 'Alerts' },
+    { id: 'notifications', label: 'Notifications' },
     { id: 'team', label: 'Team' },
     { id: 'billing', label: 'Billing' },
 ];
@@ -35,26 +35,39 @@ export default function SettingsPageTopTabs() {
     var _a = useState('profile'), area = _a[0], setArea = _a[1];
     var _b = useState('Dana Lee'), savedName = _b[0], setSavedName = _b[1];
     var _c = useState('Dana Lee'), name = _c[0], setName = _c[1];
-    var _d = useState(false), saving = _d[0], setSaving = _d[1];
-    var _e = useState(false), saved = _e[0], setSaved = _e[1];
-    var _f = useState({ mentions: true, digest: false }), values = _f[0], setValues = _f[1];
-    var _g = useState({ mentions: false, digest: false }), busy = _g[0], setBusy = _g[1];
+    var _d = useState(''), nameError = _d[0], setNameError = _d[1];
+    var _e = useState(false), saving = _e[0], setSaving = _e[1];
+    var _f = useState(false), saved = _f[0], setSaved = _f[1];
+    var _g = useState({ mentions: true, digest: false }), values = _g[0], setValues = _g[1];
+    var _h = useState({ mentions: false, digest: false }), busy = _h[0], setBusy = _h[1];
     // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open area.
     var router = { push: function (url) { return setArea(url.split('/').pop()); } };
     var timers = useRef([]);
+    // Cleared before a new 'Saved' starts, so an old timer cannot end it early.
+    var savedTimer = useRef();
     // Stops every request and the 'Saved' if the example goes away before they end.
-    useEffect(function () { return function () { return timers.current.forEach(clearTimeout); }; }, []);
+    useEffect(function () { return function () {
+        timers.current.forEach(clearTimeout);
+        clearTimeout(savedTimer.current);
+    }; }, []);
     // A group of fields has one Save Button: `loading`, then 'Saved' for 2 seconds.
     function handleSave() {
         if (saving)
             return;
+        if (!name.trim()) {
+            setNameError('Enter your name.');
+            return;
+        }
+        setNameError('');
         setSaving(true);
         // Stands in for the request to the server.
         timers.current.push(setTimeout(function () {
-            setSavedName(name);
+            setSavedName(name.trim());
+            setName(name.trim());
             setSaving(false);
             setSaved(true);
-            timers.current.push(setTimeout(function () { return setSaved(false); }, 2000));
+            clearTimeout(savedTimer.current);
+            savedTimer.current = setTimeout(function () { return setSaved(false); }, 2000);
         }, 1200));
     }
     // A switch on its own saves as soon as it changes, and shows nothing when it works.
@@ -75,8 +88,8 @@ export default function SettingsPageTopTabs() {
     var profile = (<SettingsColumns>
       <SettingsSection id="settings-page-tabs-name" title="Name" description="How people see you in messages and on tasks.">
         <Form aria-label="Name" gap="medium" onSubmit={handleSave}>
-          <FormField id="settings-page-tabs-name-field" label="Name">
-            {function (f) { return <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={function (e) { setName(e.target.value); setSaved(false); }}/>; }}
+          <FormField id="settings-page-tabs-name-field" label="Name" error={nameError}>
+            {function (f) { return <TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} value={name} disabled={saving} onChange={function (e) { setName(e.target.value); setNameError(''); setSaved(false); }}/>; }}
           </FormField>
           <Cluster>
             <Button size="medium" type="primary" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType="submit" loading={saving}/>
@@ -97,14 +110,14 @@ export default function SettingsPageTopTabs() {
     </SettingsColumns>);
     var team = (<SettingsColumns>
       <SettingsSection id="settings-page-tabs-team" title="Team name" description="Shown to everyone on the team.">
-        <FormField id="settings-page-tabs-team-field" label="Name" help="Only an owner can change this.">
+        <FormField id="settings-page-tabs-team-field" label="Name" help="Only owners can change this.">
           {function (f) { return <TextField id={f.id} aria-describedby={f['aria-describedby']} value="Acme" readOnly onChange={function () { }}/>; }}
         </FormField>
       </SettingsSection>
     </SettingsColumns>);
     var billing = (<SettingsColumns>
       <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
-        <Paragraph size="body2" measure="none">Renews on January 15. Only an owner can change the plan.</Paragraph>
+        <Paragraph size="body2" measure="none">Renews on January 15. Only owners can change the plan.</Paragraph>
       </SettingsSection>
       <SettingsSection id="settings-page-tabs-invoices" title="Invoices" description="The last three months.">
         <List items={invoices} size="body2"/>

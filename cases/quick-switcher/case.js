@@ -14,7 +14,7 @@ module.exports = {
     },
   ],
   do: [
-    "Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go To' Button. A shortcut alone is not found.",
+    "Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go to' Button. A shortcut alone is not found.",
     "Add the shortcut with `useHotkey('k', …)`. It is removed when the page goes away, and it does nothing while the person types in a field.",
     'Open a small `Modal` with `initialFocus="body"`, so focus lands in the search field. Closing gives focus back to where it was.',
     "Build it as a combobox, as the case 'Mention list' says. The field gets `role=\"combobox\"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`.",

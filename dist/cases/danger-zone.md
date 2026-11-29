@@ -1,17 +1,17 @@
 # Danger zone
 
-A settings page offers actions that cannot be undone, such as deleting an account or a workspace, or leaving one.
+A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one.
 
 ## Do
 
 - Put the actions in a `SettingsSection tone="danger"` titled 'Danger zone', or titled with the action, such as 'Delete workspace'. It is the last section on the page.
-- Hide them behind a 'Show Danger Zone' Button when the page has more above it. Give the Button `aria-expanded`, and change its label to 'Hide Danger Zone' while they show.
+- Hide them behind a 'Show Danger Zone' Button when the page has more above it. Give the Button `aria-expanded`, and change its label to 'Hide Danger Zone' while they show. This label says what a press does next. It is not a status, so it may change.
 - Say what is deleted and what is kept, above the action: 'Messages and tasks you shared stay with your team.'
 - Delete an account or a workspace as the case 'Type to confirm' says: the field shows in place, 'Cancel' comes first, and the danger Button stays disabled until the text matches exactly.
 - Type a fixed word such as DELETE for an account. Type the name for a workspace: 'Type Acme to confirm'.
-- Leave a workspace with a plain confirm in a small Modal, as the case 'Delete confirm' says. Name the action with the title's verb: the title is 'Leave Workspace' and the Button is 'Leave'.
-- Give 'Leave' the plain primary color. Leaving destroys nothing, and an owner can invite the person again.
-- Show a page that says it is done when the account or workspace is gone. The page that showed it is gone too.
+- Leave a workspace with a plain confirm in a small Modal, as the rule 'A confirm says exactly what will happen' says. Name the action with the title's verb: the title is 'Leave Workspace' and the Button is 'Leave'.
+- Give 'Leave' the plain primary color. Leaving destroys nothing: the workspace and its work stay.
+- Show a page that says it is done when the account or workspace is gone, in place of the toast in the rule 'A confirm says exactly what will happen'. The page that showed it is gone too, and the person may be logged out.
 - Mark the section with the danger color on the title and the hairline. `SettingsSection` does both.
 
 ## Don't

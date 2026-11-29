@@ -7,8 +7,8 @@ An admin sets which model the agent uses, how it picks one, what it should know 
 - Follow the rule 'A setting saves in place, or with one Save Button'. Keep the choices and the two groups of fields in their own `SettingsSection`s.
 - Show the provider as `<RadioGroup variant="card">`, with the models in the `secondLabel`. It saves as soon as the person chooses.
 - Disable the group while it saves and show nothing when it works. When the save fails, put the old choice back and say why under it: 'Could not save. Try again.'
-- Show the routing as a `RadioGroup` too. Each choice needs a line that says what it does, such as 'Use cheaper models when they can do the job.' A `SegmentedControl` fits two or three short choices with no line.
-- Wrap each field in a `FormField` and pass `id`, `aria-describedby` and `aria-invalid` to the control. Give a `RadioGroup` an `aria-label` that starts with the visible label: 'AI provider'.
+- Show the routing as a `RadioGroup` too. Each choice needs a line that says what it does, such as 'Use cheaper models when they can do the job.' A `SegmentedControl` fits two to four short choices that need no line.
+- Wrap each field in a `FormField` and pass `id` and `aria-describedby` to the control, and `aria-invalid` to a `TextField` or `Textarea`. Give a `RadioGroup` an `aria-label` that starts with the visible label: 'AI provider'.
 - Put the instructions in a `Textarea` inside a `Form` with one Save Button. Say the limit in the help line, and show a problem with it under the field.
 - Put the budget cap in a `TextField type="number"` inside its own `Form` with one Save Button. Say what happens at the cap and when it resets.
 - Keep each Save Button `state="disabled"` while nothing has changed. It shows `loading`, keeps its label, then reads 'Saved' for 2 seconds. Name each one with an `aria-label`: 'Save instructions' and 'Save budget'.
@@ -17,7 +17,7 @@ An admin sets which model the agent uses, how it picks one, what it should know 
 ## Don't
 
 - Do not mix a choice that saves on change and a Save Button in one section.
-- Do not label the Button 'Saving...'. It keeps its label.
+- Do not label the Button 'Saving…'. It keeps its label.
 - Do not show a toast or a green caption when a setting saves. The control shows the new value, and the Button says Saved.
 - Do not hide a choice from a person who cannot change it with `pointer-events-none`. Show it disabled, with the line.
 - Do not use a `Select` for three choices that need a line each. Show them all in a `RadioGroup`.
@@ -82,9 +82,16 @@ export default function AgentSettingsForm() {
   const [budgetSaved, setBudgetSaved] = useState(false);
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // One 'Saved' timer per group, cleared before a new one starts, so an old one cannot end a new 'Saved' early.
+  const instructionsSavedTimer = useRef<ReturnType<typeof setTimeout>>();
+  const budgetSavedTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops every request and every 'Saved' if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    clearTimeout(instructionsSavedTimer.current);
+    clearTimeout(budgetSavedTimer.current);
+  }, []);
 
   // Stands in for the request to the server.
   function later(callback: () => void, ms: number) {
@@ -130,7 +137,8 @@ export default function AgentSettingsForm() {
       setSavedInstructions(instructions);
       setSavingInstructions(false);
       setInstructionsSaved(true);
-      later(() => setInstructionsSaved(false), 2000);
+      clearTimeout(instructionsSavedTimer.current);
+      instructionsSavedTimer.current = setTimeout(() => setInstructionsSaved(false), 2000);
     }, 1200);
   }
 
@@ -147,7 +155,8 @@ export default function AgentSettingsForm() {
       setBudget(budget.trim());
       setSavingBudget(false);
       setBudgetSaved(true);
-      later(() => setBudgetSaved(false), 2000);
+      clearTimeout(budgetSavedTimer.current);
+      budgetSavedTimer.current = setTimeout(() => setBudgetSaved(false), 2000);
     }, 1200);
   }
 

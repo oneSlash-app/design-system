@@ -6,11 +6,11 @@ A person filters a list by a tag, and adds, renames and deletes the tags themsel
 
 - Use a row of `Tag` with `variant="contained"` and `size="medium"` in a `Cluster`. Put 'All' first, then each tag. The row wraps.
 - Mark the chosen one with `state="selected"`. A clickable `Tag` is a toggle and reports `aria-pressed`.
-- Choose Tags over a `SegmentedControl`. A `SegmentedControl` is for a fixed set of two to five, as in the case 'Range switch'. It cannot grow, wrap or hold a field.
+- Choose Tags over a `SegmentedControl`. A `SegmentedControl` is for a fixed set of two to four, as in the case 'Range switch'. It cannot grow, wrap or hold a field.
 - Show one More `IconButton` after the selected tag: `ariaLabel="More actions for tag Design"`. The row gets one extra stop, not one for each tag.
 - Open a navigable menu from it: `<Popover returnFocus>` around `<Menu navigable aria-label="Tag actions">` with 'Rename', then a danger 'Delete'.
 - Rename in place, as the case 'Rename' says. The row becomes a field with `aria-label="Rename tag Design"`. Enter and a click away save, and Escape cancels.
-- Add a tag with a 'Add Tag' Button that turns the row into the same field, with `aria-label="New tag name"`. The new tag is chosen once it is added.
+- Add a tag with an 'Add Tag' Button that turns the row into the same field, with `aria-label="New tag name"`. The new tag is chosen once it is added.
 - Show a name that is taken under the field with `error` and `errorText`, and keep what the person typed.
 - Confirm Delete in a small Modal, as the case 'Delete confirm' says: 'Cancel' first, then a danger 'Delete'.
 - Say where the items go: 'Its 3 items stay in All, with no tag.' Name the tag in a toast when it is gone.
@@ -80,6 +80,8 @@ export default function TagFilterTags() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // The tag the confirm is about, kept until the Modal is closed, so its text stays while it fades out.
+  const [doomed, setDoomed] = useState<{ name: string; count: number }>({ name: '', count: 0 });
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
   const moreButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
@@ -162,6 +164,7 @@ export default function TagFilterTags() {
 
   function askToDelete() {
     setMenuOpen(false);
+    if (tag) setDoomed({ name: tag.name, count: items.filter((i) => i.tagId === tag.id).length });
     setConfirming(true);
   }
 
@@ -184,12 +187,10 @@ export default function TagFilterTags() {
       setTags((list) => list.filter((t) => t.id !== gone.id));
       setItems((list) => list.map((i) => (i.tagId === gone.id ? { ...i, tagId: null } : i)));
       setSelected(null);
-      toastIds.current.push(toast({ type: 'success', message: `Tag '${gone.name}' deleted.` }));
+      toastIds.current.push(toast({ type: 'success', message: `${gone.name} tag deleted.` }));
       focusNext.current = () => addButton.current?.focus();
     }, 1200);
   }
-
-  const taggedCount = tag ? items.filter((i) => i.tagId === tag.id).length : 0;
 
   return (
     <Center width="page">
@@ -282,9 +283,9 @@ export default function TagFilterTags() {
           </>
         }
       >
-        <Paragraph measure="none">{`This deletes the tag '${tag?.name ?? ''}'.`}</Paragraph>
+        <Paragraph measure="none">{`This deletes the tag '${doomed.name}'.`}</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">
-          {taggedCount === 1 ? 'Its 1 item stays in All, with no tag.' : `Its ${taggedCount} items stay in All, with no tag.`}
+          {doomed.count === 1 ? 'Its 1 item stays in All, with no tag.' : `Its ${doomed.count} items stay in All, with no tag.`}
         </Paragraph>
       </Modal>
     </Center>

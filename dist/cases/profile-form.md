@@ -6,12 +6,14 @@ A person changes how they appear and how they sign in: their picture, their name
 
 - Follow the rule 'A setting saves in place, or with one Save Button'.
 - Put the picture, the name and the password in their own `SettingsSection`s. Do not mix a control that saves on change and a Save Button in one section.
-- Save the picture as soon as the person chooses it, with 'Change Picture' and 'Remove'. Show `loading` on 'Change Picture' while it saves, and nothing when it works.
+- Save the picture as soon as the person chooses it, with 'Change Picture' and 'Remove'. Show `loading` on the Button that was pressed while it saves, and nothing when it works.
+- When the picture fails to save, keep the old one and say why under the Buttons: 'Could not save. Try again.'
 - Give 'Remove' an `aria-label` that names the thing: 'Remove picture'. Show it only when there is a picture to remove.
 - Give the name one Save Button inside a `Form`. It is `state="disabled"` while the name has not changed, shows `loading` while it saves, and reads 'Saved' for 2 seconds.
-- Give the password one 'Update Password' Button. It is disabled while the field is empty, and reads 'Saved' for 2 seconds. Then clear the field.
-- Use `<TextField type="password">` for the password, with `autoComplete="new-password"`.
-- Wrap each field in a `FormField` and pass `id`, `aria-describedby` and `aria-invalid` to the control, so its label, help and error are tied to it.
+- Give the password one 'Update Password' Button. Ask for the current password and the new one. It is disabled while either field is empty, and reads 'Saved' for 2 seconds. Then clear both fields.
+- Show a wrong current password under that field, and keep what the person typed in both.
+- Use `<TextField type="password">` for both, with `autoComplete="current-password"` and `autoComplete="new-password"`.
+- Wrap each field in a `FormField` and pass `id` and `aria-describedby` to the control, and `aria-invalid` to a `TextField` or `Textarea`. This ties its label, help and error to it.
 - Show a problem with a field under it, as the rule 'A form error shows next to the problem' says: 'Enter your name.' and 'Use at least 8 characters.'
 - Disable the field while its request runs, and keep what the person typed when the save fails.
 - Use `UserImage` with the person's name as `userHandle`, so a person with no picture sees their initial.
@@ -19,14 +21,14 @@ A person changes how they appear and how they sign in: their picture, their name
 ## Don't
 
 - Do not add one Save Button for the whole page. Each group saves by itself.
-- Do not label the Button 'Saving...' while it runs. It keeps its label.
+- Do not label the Button 'Saving…' while it runs. It keeps its label.
 - Do not show a toast when the name or the password is saved. The Button says it.
-- Do not keep the password in the field after it is saved.
-- Do not ask for the new password twice. Show the field and the length rule.
+- Do not keep the passwords in the fields after they are saved.
+- Do not ask for the new password twice. Show one field and the length rule.
 
 ## Example: Picture, name and password
 
-Uses: `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `SettingsSection`, `Stack`, `TextField`, `UserImage`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `SettingsSection`, `Stack`, `TextField`, `UserImage`
 
 ```tsx
 'use client';
@@ -36,6 +38,7 @@ import Form from 'oneslash-design-system/components/form';
 import FormField from 'oneslash-design-system/components/formField';
 import TextField from 'oneslash-design-system/components/textField';
 import Button from 'oneslash-design-system/components/button';
+import Alert from 'oneslash-design-system/components/alert';
 import UserImage from 'oneslash-design-system/components/userImage';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -45,10 +48,14 @@ const chosenPicture =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232f6b4f'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23fff'/%3E%3Cpath d='M10 64c2-15 11-22 22-22s20 7 22 22z' fill='%23fff'/%3E%3C/svg%3E";
 
 const minPasswordLength = 8;
+// Stands in for the server's check. In this example every current password is right except this one.
+const wrongCurrentPassword = 'incorrect';
 
 export default function ProfileForm() {
   const [picture, setPicture] = useState<string | undefined>(undefined);
-  const [savingPicture, setSavingPicture] = useState(false);
+  // Which picture Button was pressed, so only that one shows `loading`.
+  const [savingPicture, setSavingPicture] = useState<'change' | 'remove' | null>(null);
+  const [pictureError, setPictureError] = useState('');
 
   const [savedName, setSavedName] = useState('Dana Lee');
   const [name, setName] = useState('Dana Lee');
@@ -56,15 +63,26 @@ export default function ProfileForm() {
   const [savingName, setSavingName] = useState(false);
   const [nameSaved, setNameSaved] = useState(false);
 
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [currentPasswordError, setCurrentPasswordError] = useState('');
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordSaved, setPasswordSaved] = useState(false);
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // One 'Saved' timer per group, cleared before a new one starts, so an old one cannot end a new 'Saved' early.
+  const nameSavedTimer = useRef<ReturnType<typeof setTimeout>>();
+  const passwordSavedTimer = useRef<ReturnType<typeof setTimeout>>();
+  // The first picture save fails, as if the upload dropped, so the example shows both paths.
+  const pictureFails = useRef(true);
 
   // Stops every request and every 'Saved' if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    clearTimeout(nameSavedTimer.current);
+    clearTimeout(passwordSavedTimer.current);
+  }, []);
 
   // Stands in for the request to the server.
   function later(callback: () => void, ms: number) {
@@ -72,12 +90,19 @@ export default function ProfileForm() {
   }
 
   // The picture is one control on its own, so it saves as soon as it is chosen or removed. Nothing shows when it works.
-  function savePicture(next: string | undefined) {
+  // When it fails, the old picture stays and a line under the Buttons says why.
+  function savePicture(next: string | undefined, pressed: 'change' | 'remove') {
     if (savingPicture) return;
-    setSavingPicture(true);
+    setPictureError('');
+    setSavingPicture(pressed);
     later(() => {
+      setSavingPicture(null);
+      if (pictureFails.current) {
+        pictureFails.current = false;
+        setPictureError('Could not save. Try again.');
+        return;
+      }
       setPicture(next);
-      setSavingPicture(false);
     }, 900);
   }
 
@@ -95,12 +120,14 @@ export default function ProfileForm() {
       setName(name.trim());
       setSavingName(false);
       setNameSaved(true);
-      later(() => setNameSaved(false), 2000);
+      clearTimeout(nameSavedTimer.current);
+      nameSavedTimer.current = setTimeout(() => setNameSaved(false), 2000);
     }, 1200);
   }
 
   function handleUpdatePassword() {
-    if (savingPassword) return;
+    if (savingPassword || !currentPassword || !password) return;
+    setCurrentPasswordError('');
     if (password.length < minPasswordLength) {
       setPasswordError(`Use at least ${minPasswordLength} characters.`);
       return;
@@ -108,10 +135,17 @@ export default function ProfileForm() {
     setPasswordError('');
     setSavingPassword(true);
     later(() => {
-      setPassword('');
       setSavingPassword(false);
+      // A wrong current password shows under that field, and both fields keep what the person typed.
+      if (currentPassword === wrongCurrentPassword) {
+        setCurrentPasswordError('This is not your current password. Enter it again.');
+        return;
+      }
+      setCurrentPassword('');
+      setPassword('');
       setPasswordSaved(true);
-      later(() => setPasswordSaved(false), 2000);
+      clearTimeout(passwordSavedTimer.current);
+      passwordSavedTimer.current = setTimeout(() => setPasswordSaved(false), 2000);
     }, 1200);
   }
 
@@ -125,10 +159,13 @@ export default function ProfileForm() {
         <SettingsSection title="Picture" description="Shown beside your name in Acme.">
           <Cluster gap="large">
             <UserImage userHandle={savedName} userImgUrl={picture} size={64} />
-            <Cluster gap="small">
-              <Button size="small" type="secondary" state="enabled" label="Change Picture" loading={savingPicture} onClickButton={() => savePicture(chosenPicture)} />
-              {picture && <Button size="small" type="tertiary" state={savingPicture ? 'disabled' : 'enabled'} label="Remove" aria-label="Remove picture" onClickButton={() => savePicture(undefined)} />}
-            </Cluster>
+            <Stack gap="small">
+              <Cluster gap="small">
+                <Button size="small" type="secondary" state={savingPicture === 'remove' ? 'disabled' : 'enabled'} label="Change Picture" loading={savingPicture === 'change'} onClickButton={() => savePicture(chosenPicture, 'change')} />
+                {picture && <Button size="small" type="tertiary" state={savingPicture === 'change' ? 'disabled' : 'enabled'} label="Remove" aria-label="Remove picture" loading={savingPicture === 'remove'} onClickButton={() => savePicture(undefined, 'remove')} />}
+              </Cluster>
+              {pictureError && <Alert type="error" variant="inline" autoDismiss={false} message={pictureError} />}
+            </Stack>
           </Cluster>
         </SettingsSection>
 
@@ -155,6 +192,20 @@ export default function ProfileForm() {
 
         <SettingsSection title="Password" description="Sign in with dana@acme.example and a password.">
           <Form aria-label="Password" gap="medium" onSubmit={handleUpdatePassword}>
+            <FormField id="profile-form-current-password" label="Current password" error={currentPasswordError}>
+              {(f) => (
+                <TextField
+                  id={f.id}
+                  type="password"
+                  aria-describedby={f['aria-describedby']}
+                  aria-invalid={f['aria-invalid']}
+                  value={currentPassword}
+                  disabled={savingPassword}
+                  autoComplete="current-password"
+                  onChange={(e) => { setCurrentPassword(e.target.value); setCurrentPasswordError(''); setPasswordSaved(false); }}
+                />
+              )}
+            </FormField>
             <FormField id="profile-form-password" label="New password" help={`Use at least ${minPasswordLength} characters.`} error={passwordError}>
               {(f) => (
                 <TextField
@@ -170,7 +221,7 @@ export default function ProfileForm() {
               )}
             </FormField>
             <Cluster>
-              <Button size="medium" type="primary" state={password || savingPassword ? 'enabled' : 'disabled'} label={passwordSaved ? 'Saved' : 'Update Password'} htmlType="submit" loading={savingPassword} />
+              <Button size="medium" type="primary" state={(currentPassword && password) || savingPassword ? 'enabled' : 'disabled'} label={passwordSaved ? 'Saved' : 'Update Password'} htmlType="submit" loading={savingPassword} />
             </Cluster>
           </Form>
         </SettingsSection>

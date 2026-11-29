@@ -90,13 +90,13 @@ export default function QuickSwitcherModal() {
         <Cluster justify="between">
           <Heading level={1} size="h5">{here.title}</Heading>
           {/* A shortcut alone is not found by most people, so a Button opens it too. */}
-          <Button size="small" type="secondary" state="enabled" label="Go To" decoIcon="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClickButton={openSwitcher}/>
+          <Button size="small" type="secondary" state="enabled" label="Go to" decoIcon="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClickButton={openSwitcher}/>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">
           {here.workspace}. Press Cmd+K, or Ctrl+K on Windows, to go to a channel, task or document.
         </Paragraph>
       </Stack>
-      <Modal isOpen={open} size="small" title="Go To" initialFocus="body" onClose={function () { return setOpen(false); }}>
+      <Modal isOpen={open} size="small" title="Go to" initialFocus="body" onClose={function () { return setOpen(false); }}>
         <Stack gap="medium">
           <TextField key={fieldKey} id="quick-switcher-query" type="search" 
     // The Modal focuses the field when it opens. `autoFocus` only after 'Clear Search', which remounts the field.

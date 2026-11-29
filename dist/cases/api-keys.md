@@ -11,7 +11,7 @@ A person makes keys that let a script or a service use the product as them, and 
 - Keep the Modal open when the key is made, change its title to 'Key Created' and show the key in a `CopyField` with `reveal="once"` and `mono`. The field says 'Copy it now. You will not see it again.'
 - Give the Modal one Button, 'Done'. Ignore Escape and a click outside while the key shows, so a stray click cannot lose it.
 - Confirm 'Revoke' in the row, as the case 'Delete confirm' does: the row asks 'Revoke CI pipeline?' and shows 'Cancel' and a danger 'Revoke'. Then show a toast: 'CI pipeline key revoked.'
-- Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the key: 'Revoke CI pipeline' and 'Cancel, keep CI pipeline'.
+- Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the key: 'Revoke CI pipeline' and 'Cancel revoking CI pipeline'.
 - Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what is empty' says.
 - Disable the name field while the key is made, and show `loading` on the Button without changing its label.
 
@@ -72,6 +72,8 @@ export default function ApiKeysList() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Gives each new key its own id, so no two rows share a key.
+  const keyCount = useRef(0);
   const toastIds = useRef<string[]>([]);
 
   // On unmount it stops every request and closes every toast it opened.
@@ -116,7 +118,9 @@ export default function ApiKeysList() {
     setCreating(true);
     later(() => {
       setCreating(false);
-      setKeys((list) => [{ id: `k${list.length + 10}`, name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }, ...list]);
+      keyCount.current += 1;
+      const id = `new-${keyCount.current}`;
+      setKeys((list) => [{ id, name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }, ...list]);
       setShownKey(madeKey);
     }, 1200);
   }
@@ -170,7 +174,7 @@ export default function ApiKeysList() {
                     <Stack gap="small">
                       <Paragraph size="body2" measure="none">Revoke {k.name}?</Paragraph>
                       <Cluster gap="small">
-                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel, keep ${k.name}`} onClickButton={() => setConfirming(null)} />
+                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking ${k.name}`} onClickButton={() => setConfirming(null)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke ${k.name}`} loading={revoking === k.id} onClickButton={() => handleRevoke(k)} />
                       </Cluster>
                     </Stack>

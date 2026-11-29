@@ -8,7 +8,7 @@ A person connects the product to other tools, sees which ones are connected and 
 - Use `BrandIcon` for a logo it has, and a Lucide icon in `Icon` for the others. Both are decorative, because the name sits beside them.
 - Show 'Connect' on a provider that is not connected, and its account beside 'Disconnect' once it is. Name the provider in each `aria-label`: 'Connect Slack'.
 - Show a `Tag` with `color="warning"` that reads 'Needs attention', and a primary 'Reconnect', on a connection whose access ran out. Say in the line what is wrong.
-- Confirm 'Disconnect' in a small Modal titled with the provider, as the rule 'A confirm says exactly what will happen' says: 'Disconnect Slack'. Say what stops and that the person can connect again.
+- Confirm 'Disconnect' in a small Modal, as the rule 'A confirm says exactly what will happen' says, because what it stops does not come back by itself. Title it with the verb and the thing: 'Disconnect Slack', or 'Disconnect acme-labs' for one account. Say what stops and that the person can connect again.
 - Show `loading` on 'Connect' and 'Reconnect' while the sign-in runs, and keep the label. Disable the other Buttons until it ends.
 - Group the accounts under their provider, with 'Add Account' on the provider's row, for a provider that holds several. Each account has its own 'Reconnect' and 'Disconnect'.
 - Name the account in each account's `aria-label`: 'Disconnect acme-labs'. Disconnecting one account leaves the others connected.
@@ -17,7 +17,7 @@ A person connects the product to other tools, sees which ones are connected and 
 ## Don't
 
 - Do not use an icon-only Button for Disconnect. It names no provider.
-- Do not label a running Button 'Connecting...'. It keeps its label and shows `loading`.
+- Do not label a running Button 'Connecting…'. It keeps its label and shows `loading`.
 - Do not disconnect on the first click.
 - Do not show red text as the only sign that access ran out. Add the 'Needs attention' Tag and a 'Reconnect' Button.
 - Do not give each provider its own page section with a heading and no logo. Put them in one list.

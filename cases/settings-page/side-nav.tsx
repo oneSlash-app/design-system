@@ -34,6 +34,7 @@ export default function SettingsPageSideNav() {
   const [opened, setOpened] = useState(false);
   const [savedName, setSavedName] = useState('Dana Lee');
   const [name, setName] = useState('Dana Lee');
+  const [nameError, setNameError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [values, setValues] = useState({ mentions: true, digest: false });
@@ -42,9 +43,14 @@ export default function SettingsPageSideNav() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Cleared before a new 'Saved' starts, so an old timer cannot end it early.
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops every request and the 'Saved' if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    clearTimeout(savedTimer.current);
+  }, []);
 
   const area = areas.find((a) => a.id === areaId) ?? areas[0];
 
@@ -72,13 +78,20 @@ export default function SettingsPageSideNav() {
   // A group of fields has one Save Button: `loading`, then 'Saved' for 2 seconds.
   function handleSave() {
     if (saving) return;
+    if (!name.trim()) {
+      setNameError('Enter your name.');
+      return;
+    }
+    setNameError('');
     setSaving(true);
     // Stands in for the request to the server.
     timers.current.push(setTimeout(() => {
-      setSavedName(name);
+      setSavedName(name.trim());
+      setName(name.trim());
       setSaving(false);
       setSaved(true);
-      timers.current.push(setTimeout(() => setSaved(false), 2000));
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSaved(false), 2000);
     }, 1200));
   }
 
@@ -92,8 +105,8 @@ export default function SettingsPageSideNav() {
   const profile = (
     <SettingsSection id="settings-page-nav-name" title="Name" description="How people see you in messages and on tasks.">
       <Form aria-label="Name" gap="medium" onSubmit={handleSave}>
-        <FormField id="settings-page-nav-name-field" label="Name">
-          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setSaved(false); }} />}
+        <FormField id="settings-page-nav-name-field" label="Name" error={nameError}>
+          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setNameError(''); setSaved(false); }} />}
         </FormField>
         <Cluster>
           <Button size="medium" type="primary" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType="submit" loading={saving} />
@@ -144,7 +157,7 @@ export default function SettingsPageSideNav() {
         </NavigationGroup>
       ))}
       <NavigationGroup label="Session">
-        <MenuItem size="small" label="Log Out" iconName="LogOut" onClick={() => setConfirmingLogOut(true)} />
+        <MenuItem size="small" label="Log Out" iconName="LogOut" role="button" onClick={() => setConfirmingLogOut(true)} />
       </NavigationGroup>
     </Navigation>
   );

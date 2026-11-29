@@ -62,7 +62,7 @@ export default function OverflowMenuInAHeader() {
     const link = 'https://example.com/reports/q3';
     const failed = () => {
       if (!mounted.current) return;
-      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+      toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
     };
     if (!navigator.clipboard) return failed();
     navigator.clipboard.writeText(link).then(() => {

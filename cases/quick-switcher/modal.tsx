@@ -103,7 +103,7 @@ export default function QuickSwitcherModal() {
             size="small"
             type="secondary"
             state="enabled"
-            label="Go To"
+            label="Go to"
             decoIcon="Search"
             aria-haspopup="dialog"
             aria-keyshortcuts="Meta+K Control+K"
@@ -114,7 +114,7 @@ export default function QuickSwitcherModal() {
           {here.workspace}. Press Cmd+K, or Ctrl+K on Windows, to go to a channel, task or document.
         </Paragraph>
       </Stack>
-      <Modal isOpen={open} size="small" title="Go To" initialFocus="body" onClose={() => setOpen(false)}>
+      <Modal isOpen={open} size="small" title="Go to" initialFocus="body" onClose={() => setOpen(false)}>
         <Stack gap="medium">
           <TextField
             key={fieldKey}

@@ -41,16 +41,22 @@ export default function SettingsPageSideNav() {
     var _c = useState(false), opened = _c[0], setOpened = _c[1];
     var _d = useState('Dana Lee'), savedName = _d[0], setSavedName = _d[1];
     var _e = useState('Dana Lee'), name = _e[0], setName = _e[1];
-    var _f = useState(false), saving = _f[0], setSaving = _f[1];
-    var _g = useState(false), saved = _g[0], setSaved = _g[1];
-    var _h = useState({ mentions: true, digest: false }), values = _h[0], setValues = _h[1];
-    var _j = useState({ mentions: false, digest: false }), busy = _j[0], setBusy = _j[1];
-    var _k = useState(false), confirmingLogOut = _k[0], setConfirmingLogOut = _k[1];
-    var _l = useState(false), loggingOut = _l[0], setLoggingOut = _l[1];
-    var _m = useState(false), loggedOut = _m[0], setLoggedOut = _m[1];
+    var _f = useState(''), nameError = _f[0], setNameError = _f[1];
+    var _g = useState(false), saving = _g[0], setSaving = _g[1];
+    var _h = useState(false), saved = _h[0], setSaved = _h[1];
+    var _j = useState({ mentions: true, digest: false }), values = _j[0], setValues = _j[1];
+    var _k = useState({ mentions: false, digest: false }), busy = _k[0], setBusy = _k[1];
+    var _l = useState(false), confirmingLogOut = _l[0], setConfirmingLogOut = _l[1];
+    var _m = useState(false), loggingOut = _m[0], setLoggingOut = _m[1];
+    var _o = useState(false), loggedOut = _o[0], setLoggedOut = _o[1];
     var timers = useRef([]);
+    // Cleared before a new 'Saved' starts, so an old timer cannot end it early.
+    var savedTimer = useRef();
     // Stops every request and the 'Saved' if the example goes away before they end.
-    useEffect(function () { return function () { return timers.current.forEach(clearTimeout); }; }, []);
+    useEffect(function () { return function () {
+        timers.current.forEach(clearTimeout);
+        clearTimeout(savedTimer.current);
+    }; }, []);
     var area = (_a = areas.find(function (a) { return a.id === areaId; })) !== null && _a !== void 0 ? _a : areas[0];
     function handleOpen(id) {
         setAreaId(id);
@@ -76,13 +82,20 @@ export default function SettingsPageSideNav() {
     function handleSave() {
         if (saving)
             return;
+        if (!name.trim()) {
+            setNameError('Enter your name.');
+            return;
+        }
+        setNameError('');
         setSaving(true);
         // Stands in for the request to the server.
         timers.current.push(setTimeout(function () {
-            setSavedName(name);
+            setSavedName(name.trim());
+            setName(name.trim());
             setSaving(false);
             setSaved(true);
-            timers.current.push(setTimeout(function () { return setSaved(false); }, 2000));
+            clearTimeout(savedTimer.current);
+            savedTimer.current = setTimeout(function () { return setSaved(false); }, 2000);
         }, 1200));
     }
     // A switch on its own saves as soon as it changes, and shows nothing when it works.
@@ -102,8 +115,8 @@ export default function SettingsPageSideNav() {
     }
     var profile = (<SettingsSection id="settings-page-nav-name" title="Name" description="How people see you in messages and on tasks.">
       <Form aria-label="Name" gap="medium" onSubmit={handleSave}>
-        <FormField id="settings-page-nav-name-field" label="Name">
-          {function (f) { return <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={function (e) { setName(e.target.value); setSaved(false); }}/>; }}
+        <FormField id="settings-page-nav-name-field" label="Name" error={nameError}>
+          {function (f) { return <TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} value={name} disabled={saving} onChange={function (e) { setName(e.target.value); setNameError(''); setSaved(false); }}/>; }}
         </FormField>
         <Cluster>
           <Button size="medium" type="primary" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType="submit" loading={saving}/>
@@ -132,7 +145,7 @@ export default function SettingsPageSideNav() {
                 }}/>); })}
         </NavigationGroup>); })}
       <NavigationGroup label="Session">
-        <MenuItem size="small" label="Log Out" iconName="LogOut" onClick={function () { return setConfirmingLogOut(true); }}/>
+        <MenuItem size="small" label="Log Out" iconName="LogOut" role="button" onClick={function () { return setConfirmingLogOut(true); }}/>
       </NavigationGroup>
     </Navigation>);
     return (<Center width="page">

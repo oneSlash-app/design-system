@@ -9,11 +9,12 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import Line from '../../components/line';
 import { Center, Cluster, Stack } from '../../components/layout';
-// A real app reads these from the server.
+// A real app reads these from the server. `label` is the menu item, in Title Case. `current` names the
+// choice in the button's name, its tooltip and the line, in sentence case.
 var filters = [
-    { value: 'mentions', label: 'Mentions', count: 3 },
-    { value: 'unread', label: 'Unread', count: 5 },
-    { value: 'assigned', label: 'Assigned to Me', count: 2 },
+    { value: 'mentions', label: 'Mentions', current: 'Mentions', count: 3 },
+    { value: 'unread', label: 'Unread', current: 'Unread', count: 5 },
+    { value: 'assigned', label: 'Assigned to Me', current: 'Assigned to me', count: 2 },
 ];
 var total = 12;
 export default function FilterMenuWithClear() {
@@ -35,12 +36,12 @@ export default function FilterMenuWithClear() {
         <Cluster justify="between">
           <Heading level={1} size="h5">Inbox</Heading>
           {/* A filter that is on shows in a filled button. When it is off the button is plain. */}
-          <Tooltip title={current ? current.label : 'No filter'}>
-            <IconButton color={current ? 'secondary' : 'iconOnly'} state={open ? 'selected' : 'enabled'} size="small" iconName="ListFilter" ariaLabel={"Filter messages: ".concat(current ? current.label : 'None')} aria-haspopup="menu" aria-expanded={open} onClick={function (e) { return toggle(e.currentTarget); }}/>
+          <Tooltip title={current ? current.current : 'Filter messages'}>
+            <IconButton color={current ? 'secondary' : 'iconOnly'} state={open ? 'selected' : 'enabled'} size="small" iconName="ListFilter" ariaLabel={current ? "Filter messages: ".concat(current.current) : 'Filter messages'} aria-haspopup="menu" aria-expanded={open} onClick={function (e) { return toggle(e.currentTarget); }}/>
           </Tooltip>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">
-          {current ? "".concat(current.count, " of ").concat(total, " messages, ").concat(current.label, ".") : "All ".concat(total, " messages.")}
+          {current ? "".concat(current.count, " of ").concat(total, " messages, ").concat(current.current.toLowerCase(), ".") : "All ".concat(total, " messages.")}
         </Paragraph>
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>

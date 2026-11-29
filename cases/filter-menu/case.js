@@ -21,13 +21,15 @@ module.exports = {
   ],
   do: [
     'Open a navigable menu from an `IconButton`: `<Popover returnFocus>` around `<Menu navigable aria-label="Filter by date">` with `onClick` items.',
-    'Pass `event.currentTarget` to the Popover as `anchorEl`, and keep the button on screen while the menu is open with `state="selected"`.',
-    "Say the current filter in the button's `ariaLabel`: 'Filter by date: Last 7 Days'.",
-    "Show the current filter in a `Tooltip` on the button, such as 'Last 7 Days'.",
+    'Pass `event.currentTarget` to the Popover as `anchorEl`, and set `state="selected"` on the button while the menu is open.',
+    'Give the button `color="secondary"` while a filter is on.',
+    "Say the current filter in the button's `ariaLabel`: 'Filter by date: Last 7 days'.",
+    "Show the current filter in a `Tooltip` on the button, such as 'Last 7 days'.",
     'Give each item `role="menuitemradio"` and mark the current one with `isSelected`. It sets `aria-checked`, so a screen reader says which one is on.',
     "Write each choice in Title Case, such as 'Last 24 Hours', and close the menu when one is chosen.",
     "Add 'Clear Filter' last, after a `Line`, when the filter can be off. Show it only while a filter is on.",
     'Show what the list holds under the heading, such as how many comments the filter leaves.',
+    "Use the case 'Range switch' instead when two to four ranges are the page's main view and the header has room.",
   ],
   dont: [
     'Do not use a Tooltip as the only place that names the current filter.',

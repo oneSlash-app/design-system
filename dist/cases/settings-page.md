@@ -14,7 +14,7 @@ A person opens the settings of the product and looks for one area, such as Profi
 - Put 'Log Out' last in the nav, and ask first as the case 'Log-out confirm' says.
 - Use `SettingsLayout` for the side nav. From `md` the nav sits beside the area. On a phone the nav is the page, and choosing an item opens that area alone.
 - Show a 'Back to Settings' Button above the area on a phone, and nothing at `md` and up. It goes back to the nav.
-- Show a setting a person cannot change as read-only, with one line that says who can: 'Only an owner can change this.'
+- Show a setting a person cannot change as read-only, with one line that says who can: 'Only owners can change this.'
 
 ## Don't
 
@@ -51,7 +51,7 @@ type Area = 'profile' | 'notifications' | 'team' | 'billing';
 // Four areas or fewer. Each tab is a page of its own in a real app, so it has an `href`.
 const areas: { id: Area; label: string }[] = [
   { id: 'profile', label: 'Profile' },
-  { id: 'notifications', label: 'Alerts' },
+  { id: 'notifications', label: 'Notifications' },
   { id: 'team', label: 'Team' },
   { id: 'billing', label: 'Billing' },
 ];
@@ -62,6 +62,7 @@ export default function SettingsPageTopTabs() {
   const [area, setArea] = useState<Area>('profile');
   const [savedName, setSavedName] = useState('Dana Lee');
   const [name, setName] = useState('Dana Lee');
+  const [nameError, setNameError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [values, setValues] = useState({ mentions: true, digest: false });
@@ -69,20 +70,32 @@ export default function SettingsPageTopTabs() {
   // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open area.
   const router = { push: (url: string) => setArea(url.split('/').pop() as Area) };
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Cleared before a new 'Saved' starts, so an old timer cannot end it early.
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops every request and the 'Saved' if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    clearTimeout(savedTimer.current);
+  }, []);
 
   // A group of fields has one Save Button: `loading`, then 'Saved' for 2 seconds.
   function handleSave() {
     if (saving) return;
+    if (!name.trim()) {
+      setNameError('Enter your name.');
+      return;
+    }
+    setNameError('');
     setSaving(true);
     // Stands in for the request to the server.
     timers.current.push(setTimeout(() => {
-      setSavedName(name);
+      setSavedName(name.trim());
+      setName(name.trim());
       setSaving(false);
       setSaved(true);
-      timers.current.push(setTimeout(() => setSaved(false), 2000));
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSaved(false), 2000);
     }, 1200));
   }
 
@@ -97,8 +110,8 @@ export default function SettingsPageTopTabs() {
     <SettingsColumns>
       <SettingsSection id="settings-page-tabs-name" title="Name" description="How people see you in messages and on tasks.">
         <Form aria-label="Name" gap="medium" onSubmit={handleSave}>
-          <FormField id="settings-page-tabs-name-field" label="Name">
-            {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setSaved(false); }} />}
+          <FormField id="settings-page-tabs-name-field" label="Name" error={nameError}>
+            {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setNameError(''); setSaved(false); }} />}
           </FormField>
           <Cluster>
             <Button size="medium" type="primary" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType="submit" loading={saving} />
@@ -125,7 +138,7 @@ export default function SettingsPageTopTabs() {
   const team = (
     <SettingsColumns>
       <SettingsSection id="settings-page-tabs-team" title="Team name" description="Shown to everyone on the team.">
-        <FormField id="settings-page-tabs-team-field" label="Name" help="Only an owner can change this.">
+        <FormField id="settings-page-tabs-team-field" label="Name" help="Only owners can change this.">
           {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value="Acme" readOnly onChange={() => {}} />}
         </FormField>
       </SettingsSection>
@@ -135,7 +148,7 @@ export default function SettingsPageTopTabs() {
   const billing = (
     <SettingsColumns>
       <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
-        <Paragraph size="body2" measure="none">Renews on January 15. Only an owner can change the plan.</Paragraph>
+        <Paragraph size="body2" measure="none">Renews on January 15. Only owners can change the plan.</Paragraph>
       </SettingsSection>
       <SettingsSection id="settings-page-tabs-invoices" title="Invoices" description="The last three months.">
         <List items={invoices} size="body2" />
@@ -205,6 +218,7 @@ export default function SettingsPageSideNav() {
   const [opened, setOpened] = useState(false);
   const [savedName, setSavedName] = useState('Dana Lee');
   const [name, setName] = useState('Dana Lee');
+  const [nameError, setNameError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [values, setValues] = useState({ mentions: true, digest: false });
@@ -213,9 +227,14 @@ export default function SettingsPageSideNav() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Cleared before a new 'Saved' starts, so an old timer cannot end it early.
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops every request and the 'Saved' if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    clearTimeout(savedTimer.current);
+  }, []);
 
   const area = areas.find((a) => a.id === areaId) ?? areas[0];
 
@@ -243,13 +262,20 @@ export default function SettingsPageSideNav() {
   // A group of fields has one Save Button: `loading`, then 'Saved' for 2 seconds.
   function handleSave() {
     if (saving) return;
+    if (!name.trim()) {
+      setNameError('Enter your name.');
+      return;
+    }
+    setNameError('');
     setSaving(true);
     // Stands in for the request to the server.
     timers.current.push(setTimeout(() => {
-      setSavedName(name);
+      setSavedName(name.trim());
+      setName(name.trim());
       setSaving(false);
       setSaved(true);
-      timers.current.push(setTimeout(() => setSaved(false), 2000));
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSaved(false), 2000);
     }, 1200));
   }
 
@@ -263,8 +289,8 @@ export default function SettingsPageSideNav() {
   const profile = (
     <SettingsSection id="settings-page-nav-name" title="Name" description="How people see you in messages and on tasks.">
       <Form aria-label="Name" gap="medium" onSubmit={handleSave}>
-        <FormField id="settings-page-nav-name-field" label="Name">
-          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setSaved(false); }} />}
+        <FormField id="settings-page-nav-name-field" label="Name" error={nameError}>
+          {(f) => <TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} value={name} disabled={saving} onChange={(e) => { setName(e.target.value); setNameError(''); setSaved(false); }} />}
         </FormField>
         <Cluster>
           <Button size="medium" type="primary" state={name !== savedName || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType="submit" loading={saving} />
@@ -315,7 +341,7 @@ export default function SettingsPageSideNav() {
         </NavigationGroup>
       ))}
       <NavigationGroup label="Session">
-        <MenuItem size="small" label="Log Out" iconName="LogOut" onClick={() => setConfirmingLogOut(true)} />
+        <MenuItem size="small" label="Log Out" iconName="LogOut" role="button" onClick={() => setConfirmingLogOut(true)} />
       </NavigationGroup>
     </Navigation>
   );

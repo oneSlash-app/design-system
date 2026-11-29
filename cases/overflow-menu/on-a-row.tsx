@@ -45,6 +45,8 @@ export default function OverflowMenuOnARow() {
   const focusNext = useRef<() => void>();
   // The clipboard answers later; by then the example may be gone.
   const mounted = useRef(true);
+  // Gives each copy its own id, so no two rows share a key.
+  const copies = useRef(0);
 
   // On unmount it stops the request and closes every toast it opened.
   useEffect(() => () => {
@@ -78,21 +80,24 @@ export default function OverflowMenuOnARow() {
     action(r);
   }
 
+  // The copy shows under the row, so it needs no toast. Focus goes to the copy's More button.
   function duplicate(r: Report) {
+    copies.current += 1;
+    const copy = { id: `${r.id}-copy-${copies.current}`, name: `${r.name} copy`, updated: 'Updated just now' };
     setReports((list) => {
       const at = list.findIndex((x) => x.id === r.id);
-      const copy = { id: `${r.id}-copy-${list.length}`, name: `${r.name} copy`, updated: 'Updated just now' };
       return [...list.slice(0, at + 1), copy, ...list.slice(at + 1)];
     });
-    toastIds.current.push(toast({ type: 'success', message: `${r.name} duplicated.` }));
+    focusNext.current = () => moreButtons.current[copy.id]?.focus();
   }
 
-  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
+  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand,
+  // in an error toast that stays until the person closes it.
   function copyLink(r: Report) {
     const link = `https://example.com/reports/${r.id}`;
     const failed = () => {
       if (!mounted.current) return;
-      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+      toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
     };
     if (!navigator.clipboard) return failed();
     navigator.clipboard.writeText(link).then(() => {

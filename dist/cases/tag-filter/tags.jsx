@@ -51,18 +51,19 @@ var firstItems = [
     { id: 'i6', title: 'Keyboard shortcut cheat sheet', tagId: null },
 ];
 export default function TagFilterTags() {
-    var _a;
-    var _b = useState(firstTags), tags = _b[0], setTags = _b[1];
-    var _c = useState(firstItems), items = _c[0], setItems = _c[1];
+    var _a = useState(firstTags), tags = _a[0], setTags = _a[1];
+    var _b = useState(firstItems), items = _b[0], setItems = _b[1];
     // null is 'All'.
-    var _d = useState('design'), selected = _d[0], setSelected = _d[1];
-    var _e = useState(null), editing = _e[0], setEditing = _e[1];
-    var _f = useState(''), draft = _f[0], setDraft = _f[1];
-    var _g = useState(false), taken = _g[0], setTaken = _g[1];
-    var _h = useState(null), menuAnchor = _h[0], setMenuAnchor = _h[1];
-    var _j = useState(false), menuOpen = _j[0], setMenuOpen = _j[1];
-    var _k = useState(false), confirming = _k[0], setConfirming = _k[1];
-    var _l = useState(false), deleting = _l[0], setDeleting = _l[1];
+    var _c = useState('design'), selected = _c[0], setSelected = _c[1];
+    var _d = useState(null), editing = _d[0], setEditing = _d[1];
+    var _e = useState(''), draft = _e[0], setDraft = _e[1];
+    var _f = useState(false), taken = _f[0], setTaken = _f[1];
+    var _g = useState(null), menuAnchor = _g[0], setMenuAnchor = _g[1];
+    var _h = useState(false), menuOpen = _h[0], setMenuOpen = _h[1];
+    var _j = useState(false), confirming = _j[0], setConfirming = _j[1];
+    var _k = useState(false), deleting = _k[0], setDeleting = _k[1];
+    // The tag the confirm is about, kept until the Modal is closed, so its text stays while it fades out.
+    var _l = useState({ name: '', count: 0 }), doomed = _l[0], setDoomed = _l[1];
     var timer = useRef();
     var toastIds = useRef([]);
     var moreButton = useRef(null);
@@ -140,6 +141,8 @@ export default function TagFilterTags() {
     }
     function askToDelete() {
         setMenuOpen(false);
+        if (tag)
+            setDoomed({ name: tag.name, count: items.filter(function (i) { return i.tagId === tag.id; }).length });
         setConfirming(true);
     }
     // 'Cancel' ends the confirm; the More button is still there, so focus goes back to it.
@@ -162,11 +165,10 @@ export default function TagFilterTags() {
             setTags(function (list) { return list.filter(function (t) { return t.id !== gone.id; }); });
             setItems(function (list) { return list.map(function (i) { return (i.tagId === gone.id ? __assign(__assign({}, i), { tagId: null }) : i); }); });
             setSelected(null);
-            toastIds.current.push(toast({ type: 'success', message: "Tag '".concat(gone.name, "' deleted.") }));
+            toastIds.current.push(toast({ type: 'success', message: "".concat(gone.name, " tag deleted.") }));
             focusNext.current = function () { var _a; return (_a = addButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200);
     }
-    var taggedCount = tag ? items.filter(function (i) { return i.tagId === tag.id; }).length : 0;
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
@@ -215,9 +217,9 @@ export default function TagFilterTags() {
             <Button size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" onClickButton={keepTag}/>
             <Button size="small" type="primary" color="danger" state="enabled" label="Delete" loading={deleting} onClickButton={confirmDelete}/>
           </>}>
-        <Paragraph measure="none">{"This deletes the tag '".concat((_a = tag === null || tag === void 0 ? void 0 : tag.name) !== null && _a !== void 0 ? _a : '', "'.")}</Paragraph>
+        <Paragraph measure="none">{"This deletes the tag '".concat(doomed.name, "'.")}</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">
-          {taggedCount === 1 ? 'Its 1 item stays in All, with no tag.' : "Its ".concat(taggedCount, " items stay in All, with no tag.")}
+          {doomed.count === 1 ? 'Its 1 item stays in All, with no tag.' : "Its ".concat(doomed.count, " items stay in All, with no tag.")}
         </Paragraph>
       </Modal>
     </Center>);

@@ -9,7 +9,7 @@ module.exports = {
     {
       id: 'list',
       title: 'A list of keys with a create Modal',
-      useWhen: 'The default. Each key shows only its start, and the whole key shows once, when it is made.',
+      useWhen: 'Scripts or services act as the person with a key they paste.',
       example: 'list.tsx',
     },
   ],
@@ -21,7 +21,7 @@ module.exports = {
     "Keep the Modal open when the key is made, change its title to 'Key Created' and show the key in a `CopyField` with `reveal=\"once\"` and `mono`. The field says 'Copy it now. You will not see it again.'",
     "Give the Modal one Button, 'Done'. Ignore Escape and a click outside while the key shows, so a stray click cannot lose it.",
     "Confirm 'Revoke' in the row, as the case 'Delete confirm' does: the row asks 'Revoke CI pipeline?' and shows 'Cancel' and a danger 'Revoke'. Then show a toast: 'CI pipeline key revoked.'",
-    "Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the key: 'Revoke CI pipeline' and 'Cancel, keep CI pipeline'.",
+    "Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the key: 'Revoke CI pipeline' and 'Cancel revoking CI pipeline'.",
     "Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what is empty' says.",
     'Disable the name field while the key is made, and show `loading` on the Button without changing its label.',
   ],

@@ -16,13 +16,13 @@ module.exports = {
   do: [
     "Use `SegmentedControl` with `size=\"small\"` and `aria-label=\"Range\"`: 'Week', 'Month', 'Quarter'.",
     'Put it beside the heading of the chart or list it changes, with `width="fit"` so it is as wide as its options.',
-    'Keep one option on at all times. Start on the shortest range.',
+    "Keep one option on at all times. Start on 'Week', the newest numbers, unless the page is about a longer period.",
     'Change the numbers in place and keep the page, the heading and the scroll position.',
     'Move between options with the arrow keys. They select as they move.',
   ],
   dont: [
     "Do not use tabs. Tabs switch panels, and this changes one value on the same page.",
-    'Do not use more than four options. Use a `Select` instead.',
+    "Do not use more than four options. Use a menu, as the case 'Filter menu' says.",
     'Do not let the person turn every option off.',
     'Do not hide a range of three choices behind a menu.',
   ],

@@ -52,9 +52,16 @@ export default function AgentSettingsForm() {
   const [budgetSaved, setBudgetSaved] = useState(false);
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // One 'Saved' timer per group, cleared before a new one starts, so an old one cannot end a new 'Saved' early.
+  const instructionsSavedTimer = useRef<ReturnType<typeof setTimeout>>();
+  const budgetSavedTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Stops every request and every 'Saved' if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    clearTimeout(instructionsSavedTimer.current);
+    clearTimeout(budgetSavedTimer.current);
+  }, []);
 
   // Stands in for the request to the server.
   function later(callback: () => void, ms: number) {
@@ -100,7 +107,8 @@ export default function AgentSettingsForm() {
       setSavedInstructions(instructions);
       setSavingInstructions(false);
       setInstructionsSaved(true);
-      later(() => setInstructionsSaved(false), 2000);
+      clearTimeout(instructionsSavedTimer.current);
+      instructionsSavedTimer.current = setTimeout(() => setInstructionsSaved(false), 2000);
     }, 1200);
   }
 
@@ -117,7 +125,8 @@ export default function AgentSettingsForm() {
       setBudget(budget.trim());
       setSavingBudget(false);
       setBudgetSaved(true);
-      later(() => setBudgetSaved(false), 2000);
+      clearTimeout(budgetSavedTimer.current);
+      budgetSavedTimer.current = setTimeout(() => setBudgetSaved(false), 2000);
     }, 1200);
   }
 

@@ -44,7 +44,7 @@ type Pref = 'all' | 'mentions' | 'none';
 const choices: { value: Pref; label: string; line: string; current: string }[] = [
   { value: 'all', label: 'All Messages', line: 'Every message in this channel.', current: 'All messages' },
   { value: 'mentions', label: 'Mentions Only', line: 'Only when someone mentions you.', current: 'Mentions only' },
-  { value: 'none', label: 'Nothing', line: 'Mute this channel.', current: 'Muted' },
+  { value: 'none', label: 'Muted', line: 'No notifications from this channel.', current: 'Muted' },
 ];
 
 export default function NotificationMenuExample() {
@@ -77,7 +77,7 @@ export default function NotificationMenuExample() {
     if (next === previous) return;
     setPref(next);
     setSaving(true);
-    // Stands in for the request to the server. 'Nothing' never saves, as if the connection were down.
+    // Stands in for the request to the server. 'Muted' never saves, as if the connection were down.
     timer.current = setTimeout(() => {
       setSaving(false);
       if (next === 'none') {

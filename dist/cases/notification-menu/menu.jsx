@@ -12,7 +12,7 @@ import { Center, Cluster, Stack } from '../../components/layout';
 var choices = [
     { value: 'all', label: 'All Messages', line: 'Every message in this channel.', current: 'All messages' },
     { value: 'mentions', label: 'Mentions Only', line: 'Only when someone mentions you.', current: 'Mentions only' },
-    { value: 'none', label: 'Nothing', line: 'Mute this channel.', current: 'Muted' },
+    { value: 'none', label: 'Muted', line: 'No notifications from this channel.', current: 'Muted' },
 ];
 export default function NotificationMenuExample() {
     var _a;
@@ -44,7 +44,7 @@ export default function NotificationMenuExample() {
             return;
         setPref(next);
         setSaving(true);
-        // Stands in for the request to the server. 'Nothing' never saves, as if the connection were down.
+        // Stands in for the request to the server. 'Muted' never saves, as if the connection were down.
         timer.current = setTimeout(function () {
             setSaving(false);
             if (next === 'none') {

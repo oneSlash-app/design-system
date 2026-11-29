@@ -5,15 +5,17 @@ A person opens a menu of less common actions, behind one button, for a thing or 
 ## Do
 
 - Use an `IconButton` with `iconName="Ellipsis"` and a `Tooltip` of 'More'.
-- Name the thing in the button's `ariaLabel`, verb first, in sentence case: 'More actions for Q3 report'. In a list, each row names its own item.
+- Name the thing in the button's `ariaLabel`, in sentence case: 'More actions for Q3 report'. In a list, each row names its own item.
 - Open `<Popover returnFocus>` around `<Menu navigable aria-label="Actions for Q3 report">` with `onClick` items, from the button the person pressed: pass `event.currentTarget` as `anchorEl`.
 - Set `aria-haspopup="menu"` and `aria-expanded` on the button, and `state="selected"` while the menu is open.
 - Order the items by how often they are used. Put a destructive item last, after a `Line`, as a `MenuItem` with `color="danger"`.
 - Show a toast when an item has no other sign, such as 'Link copied.', since the menu is gone.
+- Show no toast for Duplicate on a row: the copy shows under it. Move focus to the copy's More button.
 - Confirm a delete on a row in the row, as the case 'Delete confirm' says: 'Cancel' and a danger 'Delete' take the place of the button, and focus goes to 'Cancel'.
 - Move focus after a row is deleted to the next row's More button, or the one before it when it was the last.
 - Confirm a delete from a header in a small Modal: 'Delete Report', 'Cancel' first, then a danger 'Delete'. 'Cancel' puts focus back on the More button.
-- Show an error toast when Copy Link fails, because the clipboard is missing or refuses: 'Could not copy the link. Copy it by hand:' and the link.
+- Go back to the list the thing was in after a delete from a header, and show a toast that names it.
+- Show an error toast when Copy Link fails, because the clipboard is missing or refuses: 'Copying is blocked here. Select the link and copy it:' and the link. It stays until the person closes it.
 - Check that the example is still mounted before the clipboard promise starts a toast, for success and failure.
 
 ## Don't
@@ -78,6 +80,8 @@ export default function OverflowMenuOnARow() {
   const focusNext = useRef<() => void>();
   // The clipboard answers later; by then the example may be gone.
   const mounted = useRef(true);
+  // Gives each copy its own id, so no two rows share a key.
+  const copies = useRef(0);
 
   // On unmount it stops the request and closes every toast it opened.
   useEffect(() => () => {
@@ -111,21 +115,24 @@ export default function OverflowMenuOnARow() {
     action(r);
   }
 
+  // The copy shows under the row, so it needs no toast. Focus goes to the copy's More button.
   function duplicate(r: Report) {
+    copies.current += 1;
+    const copy = { id: `${r.id}-copy-${copies.current}`, name: `${r.name} copy`, updated: 'Updated just now' };
     setReports((list) => {
       const at = list.findIndex((x) => x.id === r.id);
-      const copy = { id: `${r.id}-copy-${list.length}`, name: `${r.name} copy`, updated: 'Updated just now' };
       return [...list.slice(0, at + 1), copy, ...list.slice(at + 1)];
     });
-    toastIds.current.push(toast({ type: 'success', message: `${r.name} duplicated.` }));
+    focusNext.current = () => moreButtons.current[copy.id]?.focus();
   }
 
-  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
+  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand,
+  // in an error toast that stays until the person closes it.
   function copyLink(r: Report) {
     const link = `https://example.com/reports/${r.id}`;
     const failed = () => {
       if (!mounted.current) return;
-      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+      toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
     };
     if (!navigator.clipboard) return failed();
     navigator.clipboard.writeText(link).then(() => {
@@ -303,7 +310,7 @@ export default function OverflowMenuInAHeader() {
     const link = 'https://example.com/reports/q3';
     const failed = () => {
       if (!mounted.current) return;
-      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+      toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
     };
     if (!navigator.clipboard) return failed();
     navigator.clipboard.writeText(link).then(() => {

@@ -16,11 +16,11 @@ module.exports = {
   do: [
     "Use a row of `Tag` with `variant=\"contained\"` and `size=\"medium\"` in a `Cluster`. Put 'All' first, then each tag. The row wraps.",
     'Mark the chosen one with `state="selected"`. A clickable `Tag` is a toggle and reports `aria-pressed`.',
-    "Choose Tags over a `SegmentedControl`. A `SegmentedControl` is for a fixed set of two to five, as in the case 'Range switch'. It cannot grow, wrap or hold a field.",
+    "Choose Tags over a `SegmentedControl`. A `SegmentedControl` is for a fixed set of two to four, as in the case 'Range switch'. It cannot grow, wrap or hold a field.",
     "Show one More `IconButton` after the selected tag: `ariaLabel=\"More actions for tag Design\"`. The row gets one extra stop, not one for each tag.",
     "Open a navigable menu from it: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Tag actions\">` with 'Rename', then a danger 'Delete'.",
     "Rename in place, as the case 'Rename' says. The row becomes a field with `aria-label=\"Rename tag Design\"`. Enter and a click away save, and Escape cancels.",
-    "Add a tag with a 'Add Tag' Button that turns the row into the same field, with `aria-label=\"New tag name\"`. The new tag is chosen once it is added.",
+    "Add a tag with an 'Add Tag' Button that turns the row into the same field, with `aria-label=\"New tag name\"`. The new tag is chosen once it is added.",
     "Show a name that is taken under the field with `error` and `errorText`, and keep what the person typed.",
     "Confirm Delete in a small Modal, as the case 'Delete confirm' says: 'Cancel' first, then a danger 'Delete'.",
     "Say where the items go: 'Its 3 items stay in All, with no tag.' Name the tag in a toast when it is gone.",

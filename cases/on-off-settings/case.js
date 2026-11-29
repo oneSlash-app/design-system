@@ -21,7 +21,7 @@ module.exports = {
     "Put the switch back to its old value when the save fails, and set `error` to a short line: 'Could not save. Try again.'",
     'Clear the `error` when the person presses the switch again.',
     'Use a `Checkbox` for an on/off choice only inside a form that has a Save Button, such as a consent line above a Submit Button.',
-    'Give each switch an id that starts with the page, such as `on-off-settings-mentions`.',
+    'Give each switch a unique `id`.',
   ],
   dont: [
     'Do not use a `Checkbox` for an on/off setting that saves on change. Use a `Switch`.',

@@ -76,6 +76,8 @@ export default function MembersListRows() {
   const copyTimer = useRef<ReturnType<typeof setTimeout>>();
   const mounted = useRef(true);
   const toastIds = useRef<string[]>([]);
+  // Gives each new invite its own id, so no two rows share a key.
+  const inviteCount = useRef(0);
 
   // On unmount it stops every request and closes every toast it opened.
   useEffect(() => {
@@ -94,7 +96,7 @@ export default function MembersListRows() {
     timers.current.push(setTimeout(callback, ms));
   }
 
-  // A pending invite holds a seat until it is accepted or canceled.
+  // A pending invite holds a seat until it is accepted or revoked.
   const seatsUsed = members.length + invites.length;
   const atSeatLimit = seatsUsed >= seatLimit;
   const address = email.trim();
@@ -132,14 +134,14 @@ export default function MembersListRows() {
     }, 1200);
   }
 
-  function handleCancelInvite(invite: Invite) {
+  function handleRevokeInvite(invite: Invite) {
     if (busyRow) return;
     setBusyRow(invite.id);
     later(() => {
       setBusyRow(null);
       setConfirmingInvite(null);
       setInvites((list) => list.filter((i) => i.id !== invite.id));
-      toastIds.current.push(toast({ type: 'success', message: `Invite for ${invite.email} canceled.` }));
+      toastIds.current.push(toast({ type: 'success', message: `Invite for ${invite.email} revoked.` }));
     }, 1200);
   }
 
@@ -196,7 +198,9 @@ export default function MembersListRows() {
     later(() => {
       setSending(false);
       setInviteOpen(false);
-      setInvites((list) => [...list, { id: `i${list.length + 10}`, email: address, sent: 'Sent just now', link: 'https://acme.example/join/p9Rd3cYs' }]);
+      inviteCount.current += 1;
+      const id = `new-${inviteCount.current}`;
+      setInvites((list) => [...list, { id, email: address, sent: 'Sent just now', link: 'https://acme.example/join/p9Rd3cYs' }]);
       toastIds.current.push(toast({ type: 'success', message: `Invite sent to ${address}.` }));
     }, 1200);
   }
@@ -240,12 +244,13 @@ export default function MembersListRows() {
                       <Select
                         width={140}
                         aria-label={`Role for ${m.name}`}
+                        aria-describedby={roleErrors[m.id] ? `members-list-rows-${m.id}-role-error` : undefined}
                         value={roles[m.id]}
                         options={roleOptions}
                         disabled={savingRole === m.id || busyRow === m.id}
                         onChange={(v) => handleRoleChange(m, typeof v === 'string' ? v : v[0])}
                       />
-                      {roleErrors[m.id] && <Alert type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]} />}
+                      {roleErrors[m.id] && <Alert id={`members-list-rows-${m.id}-role-error`} type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]} />}
                     </Stack>
                   ) : (
                     roles[m.id]
@@ -286,17 +291,17 @@ export default function MembersListRows() {
                   <TableCell width="340px">
                     {confirmingInvite === i.id ? (
                       <Cluster gap="small">
-                        <Paragraph size="body2" measure="none">Cancel this invite?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel, keep the invite for ${i.email}`} onClickButton={() => setConfirmingInvite(null)} />
-                        <Button size="small" type="primary" color="danger" state="enabled" label="Cancel Invite" aria-label={`Cancel invite for ${i.email}`} loading={busyRow === i.id} onClickButton={() => handleCancelInvite(i)} />
+                        <Paragraph size="body2" measure="none">Revoke this invite?</Paragraph>
+                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking the invite for ${i.email}`} onClickButton={() => setConfirmingInvite(null)} />
+                        <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke invite for ${i.email}`} loading={busyRow === i.id} onClickButton={() => handleRevokeInvite(i)} />
                       </Cluster>
                     ) : (
                       <Stack gap="small">
                         <Cluster gap="small">
                           <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={`${copiedInvite === i.id ? 'Copied' : 'Copy Link'} for ${i.email}`} onClickButton={() => handleCopy(i)} />
-                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Cancel Invite" aria-label={`Cancel invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)} />
+                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={`Revoke invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)} />
                         </Cluster>
-                        {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it.</Paragraph>}
+                        {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it: {i.link}</Paragraph>}
                       </Stack>
                     )}
                   </TableCell>
