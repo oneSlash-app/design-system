@@ -1,0 +1,125 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Toaster, { toast, dismissToast } from '../../components/toaster';
+import Modal from '../../components/modal';
+import Surface from '../../components/surface';
+import Heading from '../../components/heading';
+import Paragraph from '../../components/paragraph';
+import List from '../../components/list';
+import Tag from '../../components/tag';
+import Button from '../../components/button';
+import SettingsSection from '../../components/settingsSection';
+import { Center, Cluster, Grid, Stack } from '../../components/layout';
+
+type PlanId = 'free' | 'pro' | 'business';
+
+// Made-up plans. A real app reads them from the server, with the limits as numbers.
+const plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [
+  { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
+  { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },
+  { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },
+];
+
+const rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
+
+// What the change costs. An upgrade charges now; a downgrade waits for the end of the period. A real app reads the amounts from the server.
+function describe(from: PlanId, to: PlanId) {
+  const name = plans.find((p) => p.id === to)!.name;
+  if (rank[to] > rank[from]) {
+    const body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';
+    return { title: `Upgrade to ${name}`, body, detail: '' };
+  }
+  const was = plans.find((p) => p.id === from)!.name;
+  return { title: `Downgrade to ${name}`, body: `${was} stays on until Dec 1.`, detail: `After that Acme has ${plans.find((p) => p.id === to)!.includes.join(', ')}.` };
+}
+
+export default function PlanPickerCards() {
+  const [current, setCurrent] = useState<PlanId>('free');
+  const [scheduled, setScheduled] = useState<PlanId | null>(null);
+  const [target, setTarget] = useState<PlanId | null>(null);
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const toastIds = useRef<string[]>([]);
+
+  // On unmount it stops the request and closes every toast it opened.
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    toastIds.current.forEach((id) => dismissToast(id));
+    toastIds.current = [];
+  }, []);
+
+  // Escape, a click outside and Cancel all close it, except while the request runs.
+  function handleClose() {
+    if (busy) return;
+    setTarget(null);
+  }
+
+  function handleConfirm() {
+    if (busy || !target) return;
+    const to = target;
+    setBusy(true);
+    // Stands in for the request to the server.
+    timer.current = setTimeout(() => {
+      setBusy(false);
+      setTarget(null);
+      if (rank[to] > rank[current]) {
+        setCurrent(to);
+        setScheduled(null);
+        toastIds.current.push(toast({ type: 'success', message: `Acme upgraded to ${plans.find((p) => p.id === to)!.name}.` }));
+      } else {
+        // A downgrade changes nothing today, so the page says when it starts.
+        setScheduled(to);
+      }
+    }, 1200);
+  }
+
+  const copy = target ? describe(current, target) : null;
+  const currentName = plans.find((p) => p.id === current)!.name;
+
+  return (
+    <Center width="page">
+      {/* A real app mounts one Toaster near its root. */}
+      <Toaster />
+      <SettingsSection title="Plan" description={scheduled ? `${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+        {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}
+        <Grid columns={3}>
+          {plans.map((p) => (
+            <Surface key={p.id} padding="small">
+              <Stack gap="medium">
+                <Stack gap="small">
+                  <Heading level={3} size="h6">{p.name}</Heading>
+                  <Paragraph tone="secondary" size="body2" measure="none">{p.price}</Paragraph>
+                </Stack>
+                <List items={p.includes} size="body2" marker="dot" />
+                {p.id === current ? (
+                  <Cluster><Tag variant="contained" size="small" label="Current Plan" /></Cluster>
+                ) : p.id === scheduled ? (
+                  <Cluster><Tag variant="contained" size="small" label="Starts Dec 1" /></Cluster>
+                ) : rank[p.id] > rank[current] ? (
+                  <Cluster><Button size="small" type="primary" state="enabled" label={`Upgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} /></Cluster>
+                ) : (
+                  <Cluster><Button size="small" type="tertiary" state="enabled" label={`Downgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} /></Cluster>
+                )}
+              </Stack>
+            </Surface>
+          ))}
+        </Grid>
+      </SettingsSection>
+      <Modal
+        isOpen={target !== null}
+        size="small"
+        title={copy?.title ?? ''}
+        onClose={handleClose}
+        actions={
+          <>
+            <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
+            <Button size="small" type="primary" state="enabled" label={copy?.title ?? ''} loading={busy} onClickButton={handleConfirm} />
+          </>
+        }
+      >
+        <Paragraph measure="none">{copy?.body}</Paragraph>
+        {copy?.detail && <Paragraph tone="secondary" size="body2" measure="none">{copy.detail}</Paragraph>}
+      </Modal>
+    </Center>
+  );
+}

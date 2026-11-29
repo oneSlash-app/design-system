@@ -1722,12 +1722,93 @@ test.describe('Shell cases', () => {
 
   test('no dashboard case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all', 'data-table-page-paged', 'data-table-page-all-rows', 'status-label-dot', 'status-label-text', 'invoice-list-table', 'invoice-list-with-upcoming']) {
+    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all', 'data-table-page-paged', 'data-table-page-all-rows', 'status-label-dot', 'status-label-text', 'invoice-list-table', 'invoice-list-with-upcoming', 'billing-page-self-serve', 'billing-page-billed-elsewhere', 'plan-picker-cards', 'plan-picker-list', 'plan-change-confirm-upgrade', 'plan-change-confirm-downgrade', 'plan-change-confirm-blocked', 'usage-meters-meters', 'usage-meters-by-person', 'usage-meters-with-cap', 'payment-method-on-file', 'payment-method-none']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(wide, id).toBe(false);
     }
+  });
+
+  test('plan picker: Upgrade to Pro opens the confirm with its words, and Cancel closes it and returns focus to the Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-picker-cards&viewMode=story');
+    const upgrade = page.getByRole('button', { name: 'Upgrade to Pro', exact: true });
+    await expect(page.getByText('Current Plan')).toBeVisible();
+    await upgrade.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Upgrade to Pro' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('You pay $56 today for the rest of November, then $64 each month.')).toBeVisible();
+    const buttons = dialog.getByRole('button');
+    await expect(buttons.filter({ hasText: /^(Cancel|Upgrade to Pro)$/ })).toHaveText(['Cancel', 'Upgrade to Pro']);
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(upgrade).toBeFocused();
+  });
+
+  test('plan picker: Downgrade to Free says when it starts, and Cancel returns focus to the Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-picker-list&viewMode=story');
+    const downgrade = page.getByRole('button', { name: 'Downgrade to Free', exact: true });
+    await downgrade.click();
+    const dialog = page.getByRole('dialog', { name: 'Downgrade to Free' });
+    await expect(dialog.getByText('Pro stays on until Dec 1.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(downgrade).toBeFocused();
+  });
+
+  test('usage meters: a meter at its limit says Limit reached, the upgrade notice follows with Not Now first, and Not Now keeps the words', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--usage-meters-meters&viewMode=story');
+    const meter = page.getByRole('meter', { name: 'AI agent responses' });
+    await expect(meter).toHaveAttribute('aria-valuetext', '50 of 50 responses, at the limit');
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+    await expect(page.getByText("You've used all 50 AI agent responses this month. They start again on December 1.")).toBeVisible();
+    await expect(page.getByRole('button').filter({ hasText: /^(Not Now|Upgrade to Pro)$/ })).toHaveText(['Not Now', 'Upgrade to Pro']);
+    await page.getByRole('button', { name: 'Not Now' }).click();
+    await expect(page.getByText("You've used all 50 AI agent responses this month.")).toHaveCount(0);
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+  });
+
+  test('usage meters: a meter over its limit fills the bar, says over the limit and Limit reached, and the notice shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--usage-meters-by-person&viewMode=story');
+    const meter = page.getByRole('meter', { name: 'AI agent responses' });
+    await expect(meter).toHaveAttribute('aria-valuetext', '53 of 50 responses, over the limit');
+    await expect(meter).toHaveAttribute('aria-valuenow', '50');
+    await expect(meter).toHaveAttribute('aria-valuemax', '50');
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Upgrade to Pro' })).toBeVisible();
+    const rows = page.getByRole('table', { name: 'Responses by person' }).getByRole('row');
+    await expect(rows.nth(1)).toContainText('Dana Lee');
+    await expect(rows.nth(1)).toContainText('21');
+  });
+
+  test('usage meters: a spend cap saves with one Button, and a cap under the spend says Limit reached and what is paused', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--usage-meters-with-cap&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(save).toBeDisabled();
+    await page.getByLabel('Monthly spend cap (USD)').fill('18');
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(save).toHaveText('Save');
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+    const meter = page.getByRole('meter', { name: 'Spend this month' });
+    await expect(meter).toHaveAttribute('aria-valuetext', '$18.40 of $18.00, over the limit');
+    await expect(page.getByText('Agent replies are paused.')).toBeVisible();
+  });
+
+  test('payment method: Remove asks in the row, focus moves to Cancel, Cancel returns focus to Remove, and no card field is on the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--payment-method-on-file&viewMode=story');
+    await expect(page.getByText('Visa ending in 4821', { exact: true })).toBeVisible();
+    await expect(page.getByText('Expires 08/28')).toBeVisible();
+    await expect(page.getByRole('textbox')).toHaveCount(0);
+    const remove = page.getByRole('button', { name: 'Remove Visa ending in 4821' });
+    await remove.click();
+    await expect(page.getByText('Remove this card?')).toBeVisible();
+    const cancel = page.getByRole('button', { name: 'Cancel removing Visa ending in 4821' });
+    await expect(cancel).toBeFocused();
+    await cancel.click();
+    await expect(page.getByText('Remove this card?')).toHaveCount(0);
+    await expect(remove).toBeFocused();
   });
 
   test('document card: Open opens the pane and focuses its title, again brings it forward, Close returns focus to the card', async ({ page }) => {

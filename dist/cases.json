@@ -818,6 +818,80 @@
       ]
     },
     {
+      "id": "billing-page",
+      "title": "Billing page",
+      "kind": "design",
+      "level": "page",
+      "area": "dashboard",
+      "situation": "A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Put these `SettingsSection`s in this order under a `TitleBar` named 'Billing': Plan, Usage, Payment method, Invoices. The danger section, if any, comes last.",
+        "In Plan show the plan's name, its price, 'Renews on Dec 1, 2026.' and one 'Change Plan' Button. The price names its unit: '$8 per member per month'.",
+        "Show the usage as the case 'Usage against limits' says, the payment method as the case 'Payment method' says, and the last few invoices as a table with a 'See All Invoices' link to the case 'Invoices'.",
+        "Show a plan that ends as a `warning` dot `Tag` 'Canceling', the line 'Pro ends on Dec 1, 2026.' and a primary 'Resume Plan' Button, in place of 'Change Plan'.",
+        "Show a payment that failed as a `warning` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.' Add an error dot `Tag` 'Past due' by the plan name.",
+        "Put 'Cancel plan' in a `SettingsSection tone=\"danger\"` as the case 'Danger zone' says. Confirm it in a small `Modal` that says what stays on until when and what is kept.",
+        "Show a person who cannot change billing every section as text, with no Buttons, and one line: 'Only admins can change billing.'",
+        "For a plan billed elsewhere, say who pays and where: 'Ben Carter pays for this plan through an app store.' Say who can change it, and leave out every control, price, card and invoice.",
+        "Show a status as the case 'Status in a row' says: 'Past due' and 'Canceling' as dots, 'Paid' as text."
+      ],
+      "dont": [
+        "Do not collect or show a card number. A card is only 'Visa ending in 4821', and it changes on the payment provider's own page.",
+        "Do not show Change Plan, Update or Cancel Plan to someone who cannot use them. Show the text and the line that says who can.",
+        "Do not leave a failed payment without the date it must be fixed by.",
+        "Do not cancel on the first click. Ask in a Modal first.",
+        "Do not show a plan billed elsewhere with a 'Change Plan' Button that does nothing. Say where to change it.",
+        "Do not write 'Canceled' for a plan that is still on. Say 'Canceling' and when it ends."
+      ],
+      "native": "On Apple a plan bought in the app is managed in the system subscription sheet. Show who pays and open that sheet from one Button, never a card form.",
+      "options": [
+        {
+          "id": "self-serve",
+          "title": "An admin pays here",
+          "useWhen": "The person who manages billing changes the plan, the card and the cancel on this page.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Link from 'oneslash-design-system/components/link';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// A real app reads this from the person's role. Only an admin can change billing.\nconst isAdmin = true;\n\n// A real app reads this from the server: set when the last payment failed.\nconst failedPayment: { fixBy: string } | null = { fixBy: 'Nov 30, 2026' };\n\nconst invoices = [\n  { id: 'inv-0', date: 'Nov 1, 2026', amount: 64, status: 'Paid' },\n  { id: 'inv-1', date: 'Oct 1, 2026', amount: 56, status: 'Paid' },\n  { id: 'inv-2', date: 'Sep 1, 2026', amount: 56, status: 'Paid' },\n];\n\nexport default function BillingPageSelfServe() {\n  const [canceling, setCanceling] = useState(false);\n  const [confirmOpen, setConfirmOpen] = useState(false);\n  const [busy, setBusy] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Stands in for the request to the server.\n  function request(done: () => void) {\n    if (busy) return;\n    setBusy(true);\n    timer.current = setTimeout(() => {\n      setBusy(false);\n      done();\n    }, 1200);\n  }\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleClose() {\n    if (busy) return;\n    setConfirmOpen(false);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <TitleBar title=\"Billing\" />\n        {failedPayment && (\n          <Alert type=\"warning\" variant=\"inline\" autoDismiss={false} message={`Your last payment did not go through. Update the payment method by ${failedPayment.fixBy} to keep Pro.`} />\n        )}\n        <SettingsSection id=\"billing-page-plan\" title=\"Plan\" description=\"What Acme pays for.\">\n          <Stack gap=\"small\">\n            <Cluster gap=\"small\">\n              <Heading level={3} size=\"h6\">Pro</Heading>\n              {failedPayment && <Tag variant=\"dot\" size=\"small\" color=\"error\" label=\"Past due\" />}\n              {canceling && <Tag variant=\"dot\" size=\"small\" color=\"warning\" label=\"Canceling\" />}\n            </Cluster>\n            <Paragraph size=\"body2\" measure=\"none\">$8 per member per month</Paragraph>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{canceling ? 'Pro ends on Dec 1, 2026.' : 'Renews on Dec 1, 2026.'}</Paragraph>\n          </Stack>\n          {isAdmin ? (\n            <Cluster gap=\"small\">\n              {canceling ? (\n                <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Resume Plan\" loading={busy} onClickButton={() => request(() => setCanceling(false))} />\n              ) : (\n                <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Change Plan\" onClickButton={() => router.push('/settings/billing/plans')} />\n              )}\n            </Cluster>\n          ) : (\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Only admins can change billing.</Paragraph>\n          )}\n        </SettingsSection>\n        <SettingsSection id=\"billing-page-usage\" title=\"Usage\" description=\"This month.\">\n          <Stack gap=\"medium\">\n            <Progress label=\"AI agent responses\" value={312} max={1000} unit=\"responses\" />\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Resets on Dec 1.</Paragraph>\n            <Progress label=\"Members\" value={8} max={null} unit=\"members\" />\n          </Stack>\n        </SettingsSection>\n        <SettingsSection id=\"billing-page-payment\" title=\"Payment method\" description=\"Pays for Acme's plan.\">\n          <Surface padding=\"small\">\n            <Cluster justify=\"between\" gap=\"medium\">\n              <Stack gap=\"small\">\n                <Paragraph measure=\"none\">Visa ending in 4821</Paragraph>\n                <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Expires 08/28</Paragraph>\n              </Stack>\n              {isAdmin && (\n                // A real app hands off to its payment provider's own page here. The page never takes card details.\n                <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Update\" aria-label=\"Update Visa ending in 4821, opens in a new tab\" actionIcon=\"ExternalLink\" href=\"https://acme.example/billing/payment-method\" openInNewTab />\n              )}\n            </Cluster>\n          </Surface>\n        </SettingsSection>\n        <SettingsSection id=\"billing-page-invoices\" title=\"Invoices\" description=\"The last three.\">\n          <TableContainer aria-label=\"Recent invoices\" minWidth=\"360px\">\n            <TableHeader>\n              <TableRow>\n                <TableHeaderCell width=\"140px\">Date</TableHeaderCell>\n                <TableHeaderCell width=\"110px\" align=\"right\">Amount</TableHeaderCell>\n                <TableHeaderCell>Status</TableHeaderCell>\n              </TableRow>\n            </TableHeader>\n            {invoices.map((inv) => (\n              <TableRow key={inv.id}>\n                <TableCell width=\"140px\">{inv.date}</TableCell>\n                <TableCell width=\"110px\" align=\"right\">{formatMoney(inv.amount)}</TableCell>\n                <TableCell><Tag variant=\"textOnly\" size=\"small\" label={inv.status} /></TableCell>\n              </TableRow>\n            ))}\n          </TableContainer>\n          <Link href=\"/settings/billing/invoices\" size=\"body2\">See All Invoices</Link>\n        </SettingsSection>\n        {isAdmin && !canceling && (\n          // The last section on the page, in the danger color, as the case 'Danger zone' says.\n          <SettingsSection id=\"billing-page-cancel\" tone=\"danger\" title=\"Cancel plan\" description=\"Pro stays on until Dec 1, 2026.\">\n            <Paragraph size=\"body2\" measure=\"none\">Acme goes back to Free on Dec 1. Its members and messages stay.</Paragraph>\n            <Cluster>\n              <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Cancel Plan\" onClickButton={() => setConfirmOpen(true)} />\n            </Cluster>\n          </SettingsSection>\n        )}\n      </Stack>\n      <Modal\n        isOpen={confirmOpen}\n        size=\"small\"\n        title=\"Cancel Plan\"\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={busy ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Cancel Plan\" loading={busy} onClickButton={() => request(() => { setConfirmOpen(false); setCanceling(true); })} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">Pro stays on until Dec 1, 2026. After that Acme is on Free, with 3 members and 50 AI agent responses a month.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Nothing is deleted. You can resume the plan until then.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Link",
+            "Modal",
+            "Paragraph",
+            "Progress",
+            "SettingsSection",
+            "Stack",
+            "Surface",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "Tag",
+            "TitleBar",
+            "formatMoney"
+          ]
+        },
+        {
+          "id": "billed-elsewhere",
+          "title": "Billed elsewhere",
+          "useWhen": "An app store bills the plan, or another person pays for it, so this page only says who pays and where to change it.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Progress from 'oneslash-design-system/components/progress';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function BillingPageBilledElsewhere() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <TitleBar title=\"Billing\" />\n        <SettingsSection id=\"billing-elsewhere-plan\" title=\"Plan\" description=\"What Acme pays for.\">\n          <Stack gap=\"small\">\n            <Heading level={3} size=\"h6\">Pro</Heading>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Renews on Dec 1, 2026.</Paragraph>\n          </Stack>\n          {/* No price, card or invoice: the app store that bills this plan keeps them. The page says who pays, where, and who can change it. */}\n          <Paragraph size=\"body2\" measure=\"none\">Ben Carter pays for this plan through an app store. Only Ben Carter can change or cancel it, in the app store settings on the device that bought it.</Paragraph>\n        </SettingsSection>\n        <SettingsSection id=\"billing-elsewhere-usage\" title=\"Usage\" description=\"This month.\">\n          <Stack gap=\"medium\">\n            <Progress label=\"AI agent responses\" value={312} max={1000} unit=\"responses\" />\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Resets on Dec 1.</Paragraph>\n          </Stack>\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "Progress",
+            "SettingsSection",
+            "Stack",
+            "TitleBar"
+          ]
+        }
+      ]
+    },
+    {
       "id": "breakdown-list",
       "title": "Breakdown of a total",
       "kind": "design",
@@ -3779,6 +3853,70 @@
       ]
     },
     {
+      "id": "payment-method",
+      "title": "Payment method",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A workspace pays by card. The admin sees which card, changes it or removes it.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Show only the brand as text, the last four digits and the expiry: 'Visa ending in 4821' and 'Expires 08/28'. Nothing else about the card is on the page.",
+        "Make 'Update' and 'Add Payment Method' links to the payment provider's own page: a `Button` with `href`, `openInNewTab` and an external-link `actionIcon`. Name it with where it goes: 'Update Visa ending in 4821, opens in a new tab'.",
+        "Confirm 'Remove' in the row, as the case 'Delete confirm' says: the row asks 'Remove this card?' with 'Cancel' and a danger 'Remove'. Move focus to Cancel, and back to Remove on Cancel.",
+        "Name the card in each Button's `aria-label`: 'Remove Visa ending in 4821', 'Cancel removing Visa ending in 4821'.",
+        "Show a toast that names the card when it is removed: 'Visa ending in 4821 removed.' Then show the empty state in the same place.",
+        "Offer no Remove while a paid plan needs a card, and say why in one line: 'Pro needs a card on file. Downgrade to Free to remove it.'",
+        "A month before the card expires, add an inline warning `Alert` above the row: 'This card expires on 08/28. Update it before then.'",
+        "With no card, say so in one line, say whether a card is needed, and offer 'Add Payment Method'."
+      ],
+      "dont": [
+        "Do not add a `TextField` for a card number, a security code, a bank account or an address. ODS has no payment form.",
+        "Do not show a full card number, or part of it beyond the last four digits.",
+        "Do not name the payment provider, or copy the look or the words of its page.",
+        "Do not show a card-network logo. The brand is the word.",
+        "Do not ask 'Are you sure?'. Ask what will happen: 'Remove this card?'.",
+        "Do not remove the card on the first click.",
+        "Do not offer Remove while a paid plan needs the card.",
+        "Do not show Update or Remove to a person who cannot change billing."
+      ],
+      "native": "On Apple a plan bought in the app has no card on the page: open the system subscription sheet. For a web card, show the same text and a `Link` out.",
+      "options": [
+        {
+          "id": "on-file",
+          "title": "A card is saved",
+          "useWhen": "The workspace has a card on file.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server. Only the brand, the last four digits and the expiry ever reach the page.\nconst card = { brand: 'Visa', last4: '4821', month: 8, year: 2028 };\nconst today = { month: 11, year: 2026 };\nconst plan: 'Free' | 'Pro' = 'Free';\n\n// A paid plan needs a card, so Remove is not offered. The Free plan needs none.\nconst planNeedsCard = plan !== 'Free';\nconst monthsLeft = (card.year - today.year) * 12 + (card.month - today.month);\nconst expiry = `${String(card.month).padStart(2, '0')}/${String(card.year % 100).padStart(2, '0')}`;\nconst name = `${card.brand} ending in ${card.last4}`;\n\nexport default function PaymentMethodOnFile() {\n  const [removed, setRemoved] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [removing, setRemoving] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const cancelRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const removeRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const backToRemove = useRef(false);\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  // The row's Buttons swap in place, so focus follows: to Cancel when the question opens, back to Remove when it is cancelled.\n  useEffect(() => {\n    if (confirming) cancelRef.current?.focus();\n    else if (backToRemove.current) {\n      backToRemove.current = false;\n      removeRef.current?.focus();\n    }\n  }, [confirming]);\n\n  function handleCancel() {\n    backToRemove.current = true;\n    setConfirming(false);\n  }\n\n  function handleRemove() {\n    if (removing) return;\n    setRemoving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setRemoving(false);\n      setConfirming(false);\n      setRemoved(true);\n      toastIds.current.push(toast({ type: 'success', message: `${name} removed.` }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <SettingsSection title=\"Payment method\" description=\"Pays for Acme's plan.\">\n        {removed ? (\n          <Stack gap=\"medium\" align=\"start\">\n            <Paragraph measure=\"none\">No payment method.</Paragraph>\n            {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}\n            <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Add Payment Method\" aria-label=\"Add payment method, opens in a new tab\" actionIcon=\"ExternalLink\" href=\"https://acme.example/billing/payment-method\" openInNewTab />\n          </Stack>\n        ) : (\n          <Stack gap=\"medium\">\n            <Surface padding=\"small\">\n              <Cluster justify=\"between\" gap=\"medium\">\n                <Stack gap=\"small\">\n                  <Paragraph measure=\"none\">{name}</Paragraph>\n                  <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{`Expires ${expiry}`}</Paragraph>\n                </Stack>\n                {confirming ? (\n                  <Cluster gap=\"small\">\n                    <Paragraph size=\"body2\" measure=\"none\">Remove this card?</Paragraph>\n                    <Button ref={cancelRef} size=\"small\" type=\"tertiary\" state={removing ? 'disabled' : 'enabled'} label=\"Cancel\" aria-label={`Cancel removing ${name}`} onClickButton={handleCancel} />\n                    <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Remove\" aria-label={`Remove ${name}`} loading={removing} onClickButton={handleRemove} />\n                  </Cluster>\n                ) : (\n                  <Cluster gap=\"small\">\n                    {/* Updating the card happens on the provider's page, so Update is a link out. */}\n                    <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Update\" aria-label={`Update ${name}, opens in a new tab`} actionIcon=\"ExternalLink\" href=\"https://acme.example/billing/payment-method\" openInNewTab />\n                    {!planNeedsCard && (\n                      <Button ref={removeRef} size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Remove\" aria-label={`Remove ${name}`} onClickButton={() => setConfirming(true)} />\n                    )}\n                  </Cluster>\n                )}\n              </Cluster>\n            </Surface>\n            {planNeedsCard && <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>}\n            {/* A month ahead of the expiry, the page says so. */}\n            {monthsLeft <= 1 && monthsLeft >= 0 && (\n              <Alert type=\"warning\" variant=\"inline\" autoDismiss={false} message={`This card expires on ${expiry}. Update it before then.`} />\n            )}\n          </Stack>\n        )}\n      </SettingsSection>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "Surface",
+            "Toaster",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "none",
+          "title": "No card yet",
+          "useWhen": "The workspace has never added a card, or removed it.",
+          "source": "'use client';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PaymentMethodNone() {\n  return (\n    <Center width=\"page\">\n      <SettingsSection title=\"Payment method\" description=\"Pays for Acme's plan.\">\n        <Stack gap=\"medium\" align=\"start\">\n          <Paragraph measure=\"none\">No payment method.</Paragraph>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Acme is on Free, so it needs none. Add one to upgrade.</Paragraph>\n          {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}\n          <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Add Payment Method\" aria-label=\"Add payment method, opens in a new tab\" actionIcon=\"ExternalLink\" href=\"https://acme.example/billing/payment-method\" openInNewTab />\n        </Stack>\n      </SettingsSection>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Paragraph",
+            "SettingsSection",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "phone-navigation",
       "title": "On a phone, a sidebar opens as a drawer and a list opens its detail",
       "kind": "rule",
@@ -3803,6 +3941,164 @@
         "Do not leave a drawer that Escape and a tap outside cannot close."
       ],
       "native": "On iPhone use a `TabView` or a `NavigationStack` that pushes the detail with the system back button, and a `.sheet` for a short task. On Android use a navigation drawer or a bottom bar, and push the detail with the system back."
+    },
+    {
+      "id": "plan-change-confirm",
+      "title": "Plan change confirm",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "An admin chose another plan. Before anything changes they need to know what it costs and when it starts.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Follow the rule 'A confirm says exactly what will happen': a `Modal` with `size=\"small\"`, 'Cancel' first, then the action named with the title's verb. The title and the Button are the same words: 'Upgrade to Pro'.",
+        "For an upgrade say the amount today and from when: 'You pay $56 today for the rest of November, then $64 each month.'",
+        "Keep the label of the action Button while it runs ('Upgrade to Pro'), as `loading`. Show a toast when it works: 'Acme upgraded to Pro.'",
+        "For a downgrade say when it starts and what stops: 'Pro stays on until Dec 1.' Then list what Acme loses, each with its number.",
+        "After a downgrade show the date on the page, where the plan is: 'Acme is on Pro until Dec 1, then Free.' A toast would be gone before it starts.",
+        "Check the smaller plan's limits before the Modal opens. Keep the Button's label while it checks.",
+        "When a limit is exceeded, list each one with both numbers: 'Free allows 3 members. Acme has 7.' Put a `Link` to fix it under each, and give the Modal 'Cancel' only.",
+        "Show the card that pays, by its last four digits only: 'The card ending in 4821 pays for it.'",
+        "Show these Buttons only to a person who can change the plan, as the case 'Upgrade prompt' says."
+      ],
+      "dont": [
+        "Do not title the Modal 'Switch to Pro' or 'Confirm'. Name the action: 'Upgrade to Pro'.",
+        "Do not label the action 'Confirm', 'Proceed' or 'Yes, downgrade'.",
+        "Do not write 'prorated charges' with no amount. Say the amount.",
+        "Do not change the Button's label while it runs, such as to 'Upgrading...'.",
+        "Do not open the Modal and then refuse. Check the limits first.",
+        "Do not offer a disabled action Button in the blocked Modal. Offer only Cancel and the links that fix it.",
+        "Do not show a card field or a full card number in the confirm.",
+        "Do not say a downgrade is done today when it starts later."
+      ],
+      "native": "On Apple use the system purchase sheet for an upgrade and a `confirmationDialog` for a downgrade that waits. The sheet shows the price, so the dialog states the date.",
+      "options": [
+        {
+          "id": "upgrade",
+          "title": "An upgrade charges now",
+          "useWhen": "The new plan costs more and starts at once.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PlanChangeConfirmUpgrade() {\n  // Opens on the confirm, as if the person just chose Upgrade to Pro.\n  const [open, setOpen] = useState(true);\n  const [upgrading, setUpgrading] = useState(false);\n  const [plan, setPlan] = useState('Free');\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleClose() {\n    if (upgrading) return;\n    setOpen(false);\n  }\n\n  function handleUpgrade() {\n    if (upgrading) return;\n    setUpgrading(true);\n    // Stands in for the request to the server. A real app charges the card on file here, never in this page.\n    timer.current = setTimeout(() => {\n      setUpgrading(false);\n      setOpen(false);\n      setPlan('Pro');\n      toastIds.current.push(toast({ type: 'success', message: 'Acme upgraded to Pro.' }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"medium\">\n        <Heading level={2} size=\"h5\">Plan</Heading>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{`Acme is on ${plan}.`}</Paragraph>\n        {plan === 'Free' && (\n          <Cluster>\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Upgrade to Pro\" onClickButton={() => setOpen(true)} />\n          </Cluster>\n        )}\n      </Stack>\n      <Modal\n        isOpen={open}\n        size=\"small\"\n        title=\"Upgrade to Pro\"\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={upgrading ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Upgrade to Pro\" loading={upgrading} onClickButton={handleUpgrade} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">You pay $56 today for the rest of November, then $64 each month.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Pro is $8 per member per month. The card ending in 4821 pays for it.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Modal",
+            "Paragraph",
+            "Stack",
+            "Toaster",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "downgrade",
+          "title": "A downgrade waits",
+          "useWhen": "The new plan costs less. It starts when the paid period ends, so nothing is lost today.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PlanChangeConfirmDowngrade() {\n  // Opens on the confirm, as if the person just chose Downgrade to Free.\n  const [open, setOpen] = useState(true);\n  const [downgrading, setDowngrading] = useState(false);\n  const [scheduled, setScheduled] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleClose() {\n    if (downgrading) return;\n    setOpen(false);\n  }\n\n  function handleDowngrade() {\n    if (downgrading) return;\n    setDowngrading(true);\n    // Stands in for the request to the server. Nothing is charged or lost today.\n    timer.current = setTimeout(() => {\n      setDowngrading(false);\n      setOpen(false);\n      setScheduled(true);\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"medium\">\n        <Heading level={2} size=\"h5\">Plan</Heading>\n        {/* The change starts later, so the page says when. A toast would be gone before Dec 1. */}\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{scheduled ? 'Acme is on Pro until Dec 1, then Free.' : 'Acme is on Pro.'}</Paragraph>\n        {!scheduled && (\n          <Cluster>\n            <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Downgrade to Free\" onClickButton={() => setOpen(true)} />\n          </Cluster>\n        )}\n      </Stack>\n      <Modal\n        isOpen={open}\n        size=\"small\"\n        title=\"Downgrade to Free\"\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={downgrading ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Downgrade to Free\" loading={downgrading} onClickButton={handleDowngrade} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">Pro stays on until Dec 1. Acme is not charged again.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">On Dec 1 Acme loses:</Paragraph>\n        <List\n          size=\"body2\"\n          marker=\"dot\"\n          items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']}\n        />\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "List",
+            "Modal",
+            "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "blocked",
+          "title": "The smaller plan does not fit",
+          "useWhen": "The workspace is over a limit of the smaller plan, so the downgrade cannot happen until the person fixes it.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Link from 'oneslash-design-system/components/link';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app counts these on the server. Free allows 3 members and 1 connected repository.\nconst exceeded = [\n  { id: 'members', text: 'Free allows 3 members. Acme has 7.', fix: 'Manage Members', href: '/settings/members' },\n  { id: 'repos', text: 'Free allows 1 connected repository. Acme has 2.', fix: 'Manage Repositories', href: '/settings/repositories' },\n];\n\nexport default function PlanChangeConfirmBlocked() {\n  const [open, setOpen] = useState(true);\n  const [checking, setChecking] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the check if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // The limits are checked before the Modal opens, so the person never reads 'Downgrade' and then a refusal.\n  function handleCheck() {\n    if (checking) return;\n    setChecking(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setChecking(false);\n      setOpen(true);\n    }, 600);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"medium\">\n        <Heading level={2} size=\"h5\">Plan</Heading>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Acme is on Pro.</Paragraph>\n        <Cluster>\n          <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Downgrade to Free\" loading={checking} onClickButton={handleCheck} />\n        </Cluster>\n      </Stack>\n      <Modal\n        isOpen={open}\n        size=\"small\"\n        title=\"Downgrade to Free\"\n        onClose={() => setOpen(false)}\n        actions={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Cancel\" onClickButton={() => setOpen(false)} />}\n      >\n        <Paragraph measure=\"none\">Acme cannot move to Free yet. It is over two limits.</Paragraph>\n        <List\n          size=\"body2\"\n          marker=\"dot\"\n          items={exceeded.map((e) => (\n            <Stack key={e.id} gap=\"small\" align=\"start\">\n              <Paragraph size=\"body2\" measure=\"none\">{e.text}</Paragraph>\n              <Link href={e.href} size=\"body2\">{e.fix}</Link>\n            </Stack>\n          ))}\n        />\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Link",
+            "List",
+            "Modal",
+            "Paragraph",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan-picker",
+      "title": "Plan picker",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "An admin compares the plans a workspace can be on and chooses one.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Make each plan a `Surface` with its name as a heading, its price and a `List` of what it includes. Write each limit as a number with its unit: '3 members', '50 AI agent responses a month'.",
+        "Put the cards in `Grid columns={3}`, which stacks them on a phone. Put the rows in one column.",
+        "Mark the current plan with a 'Current Plan' `Tag` and give it no Button.",
+        "Give every other plan one Button named for the move: 'Upgrade to Pro' as primary, 'Downgrade to Free' as tertiary. It opens the case 'Plan change confirm'.",
+        "Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Pro until Dec 1, then Free.'",
+        "Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.",
+        "When the plans bill by the year too, add a `SegmentedControl` as the case 'Range switch' says. Leave it out while every plan bills monthly."
+      ],
+      "dont": [
+        "Do not make a card clickable as a whole. Its Button is the one control, so a keyboard and a screen reader find it.",
+        "Do not label the Buttons 'Select' or 'Choose'. Say the move: 'Upgrade to Pro'.",
+        "Do not run the limits together in one line with dots between them. Use a `List`, one limit per item.",
+        "Do not add a monthly and yearly switch when no plan bills yearly.",
+        "Do not change a Button label to show it is busy, such as to 'Checking...'.",
+        "Do not charge or change the plan from this page. The confirm does that."
+      ],
+      "native": "On Apple use a `List` of plans with the system purchase sheet, and mark the current plan with a checkmark and the words Current Plan. Never build a card by hand.",
+      "options": [
+        {
+          "id": "cards",
+          "title": "Cards side by side",
+          "useWhen": "Two or three plans are compared at once, on a page with room for columns.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\ntype PlanId = 'free' | 'pro' | 'business';\n\n// Made-up plans. A real app reads them from the server, with the limits as numbers.\nconst plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [\n  { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },\n  { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },\n  { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },\n];\n\nconst rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };\n\n// What the change costs. An upgrade charges now; a downgrade waits for the end of the period. A real app reads the amounts from the server.\nfunction describe(from: PlanId, to: PlanId) {\n  const name = plans.find((p) => p.id === to)!.name;\n  if (rank[to] > rank[from]) {\n    const body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';\n    return { title: `Upgrade to ${name}`, body, detail: '' };\n  }\n  const was = plans.find((p) => p.id === from)!.name;\n  return { title: `Downgrade to ${name}`, body: `${was} stays on until Dec 1.`, detail: `After that Acme has ${plans.find((p) => p.id === to)!.includes.join(', ')}.` };\n}\n\nexport default function PlanPickerCards() {\n  const [current, setCurrent] = useState<PlanId>('free');\n  const [scheduled, setScheduled] = useState<PlanId | null>(null);\n  const [target, setTarget] = useState<PlanId | null>(null);\n  const [busy, setBusy] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleClose() {\n    if (busy) return;\n    setTarget(null);\n  }\n\n  function handleConfirm() {\n    if (busy || !target) return;\n    const to = target;\n    setBusy(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setBusy(false);\n      setTarget(null);\n      if (rank[to] > rank[current]) {\n        setCurrent(to);\n        setScheduled(null);\n        toastIds.current.push(toast({ type: 'success', message: `Acme upgraded to ${plans.find((p) => p.id === to)!.name}.` }));\n      } else {\n        // A downgrade changes nothing today, so the page says when it starts.\n        setScheduled(to);\n      }\n    }, 1200);\n  }\n\n  const copy = target ? describe(current, target) : null;\n  const currentName = plans.find((p) => p.id === current)!.name;\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <SettingsSection title=\"Plan\" description={scheduled ? `${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>\n        {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}\n        <Grid columns={3}>\n          {plans.map((p) => (\n            <Surface key={p.id} padding=\"small\">\n              <Stack gap=\"medium\">\n                <Stack gap=\"small\">\n                  <Heading level={3} size=\"h6\">{p.name}</Heading>\n                  <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{p.price}</Paragraph>\n                </Stack>\n                <List items={p.includes} size=\"body2\" marker=\"dot\" />\n                {p.id === current ? (\n                  <Cluster><Tag variant=\"contained\" size=\"small\" label=\"Current Plan\" /></Cluster>\n                ) : p.id === scheduled ? (\n                  <Cluster><Tag variant=\"contained\" size=\"small\" label=\"Starts Dec 1\" /></Cluster>\n                ) : rank[p.id] > rank[current] ? (\n                  <Cluster><Button size=\"small\" type=\"primary\" state=\"enabled\" label={`Upgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} /></Cluster>\n                ) : (\n                  <Cluster><Button size=\"small\" type=\"tertiary\" state=\"enabled\" label={`Downgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} /></Cluster>\n                )}\n              </Stack>\n            </Surface>\n          ))}\n        </Grid>\n      </SettingsSection>\n      <Modal\n        isOpen={target !== null}\n        size=\"small\"\n        title={copy?.title ?? ''}\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={busy ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label={copy?.title ?? ''} loading={busy} onClickButton={handleConfirm} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">{copy?.body}</Paragraph>\n        {copy?.detail && <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{copy.detail}</Paragraph>}\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Grid",
+            "Heading",
+            "List",
+            "Modal",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "Surface",
+            "Tag",
+            "Toaster",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "list",
+          "title": "Rows in a settings column",
+          "useWhen": "The picker sits in a narrow settings column, or the plans have long lists of what they include.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype PlanId = 'free' | 'pro' | 'business';\n\n// Made-up plans. A real app reads them from the server, with the limits as numbers.\nconst plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [\n  { id: 'free', name: 'Free', price: '$0', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },\n  { id: 'pro', name: 'Pro', price: '$8 per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },\n  { id: 'business', name: 'Business', price: '$16 per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },\n];\n\nconst rank: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };\n\n// What the change costs. An upgrade charges now; a downgrade waits for the end of the period. A real app reads the amounts from the server.\nfunction describe(from: PlanId, to: PlanId) {\n  const name = plans.find((p) => p.id === to)!.name;\n  if (rank[to] > rank[from]) {\n    const body = to === 'pro' ? 'You pay $56 today for the rest of November, then $64 each month.' : from === 'free' ? 'You pay $112 today for the rest of November, then $128 each month.' : 'You pay $56 today for the rest of November, then $128 each month.';\n    return { title: `Upgrade to ${name}`, body, detail: '' };\n  }\n  const was = plans.find((p) => p.id === from)!.name;\n  return { title: `Downgrade to ${name}`, body: `${was} stays on until Dec 1.`, detail: `After that Acme has ${plans.find((p) => p.id === to)!.includes.join(', ')}.` };\n}\n\nexport default function PlanPickerList() {\n  const [current, setCurrent] = useState<PlanId>('pro');\n  const [scheduled, setScheduled] = useState<PlanId | null>(null);\n  const [target, setTarget] = useState<PlanId | null>(null);\n  const [busy, setBusy] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function handleClose() {\n    if (busy) return;\n    setTarget(null);\n  }\n\n  function handleConfirm() {\n    if (busy || !target) return;\n    const to = target;\n    setBusy(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setBusy(false);\n      setTarget(null);\n      if (rank[to] > rank[current]) {\n        setCurrent(to);\n        setScheduled(null);\n        toastIds.current.push(toast({ type: 'success', message: `Acme upgraded to ${plans.find((p) => p.id === to)!.name}.` }));\n      } else {\n        // A downgrade changes nothing today, so the page says when it starts.\n        setScheduled(to);\n      }\n    }, 1200);\n  }\n\n  const copy = target ? describe(current, target) : null;\n  const currentName = plans.find((p) => p.id === current)!.name;\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <SettingsSection title=\"Plan\" description={scheduled ? `${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>\n        {/* Rows in the settings column. The plan and what it includes on the left, the one action on the right. */}\n        <Stack gap=\"medium\">\n          {plans.map((p) => (\n            <Surface key={p.id} padding=\"small\">\n              <Cluster justify=\"between\" align=\"start\" gap=\"medium\">\n                <Stack gap=\"small\">\n                  <Cluster gap=\"small\">\n                    <Heading level={3} size=\"h6\">{p.name}</Heading>\n                    {p.id === current && <Tag variant=\"contained\" size=\"small\" label=\"Current Plan\" />}\n                    {p.id === scheduled && <Tag variant=\"contained\" size=\"small\" label=\"Starts Dec 1\" />}\n                  </Cluster>\n                  <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{p.price}</Paragraph>\n                  <Paragraph size=\"body2\" measure=\"none\">{p.includes.join(', ')}.</Paragraph>\n                </Stack>\n                {p.id !== current && p.id !== scheduled && (\n                  rank[p.id] > rank[current]\n                    ? <Button size=\"small\" type=\"primary\" state=\"enabled\" label={`Upgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} />\n                    : <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label={`Downgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} />\n                )}\n              </Cluster>\n            </Surface>\n          ))}\n        </Stack>\n      </SettingsSection>\n      <Modal\n        isOpen={target !== null}\n        size=\"small\"\n        title={copy?.title ?? ''}\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={busy ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label={copy?.title ?? ''} loading={busy} onClickButton={handleConfirm} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">{copy?.body}</Paragraph>\n        {copy?.detail && <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{copy.detail}</Paragraph>}\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "List",
+            "Modal",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "Surface",
+            "Tag",
+            "Toaster",
+            "dismissToast",
+            "toast"
+          ]
+        }
+      ]
     },
     {
       "id": "profile-form",
@@ -5286,6 +5582,98 @@
             "Stack",
             "Surface",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usage-meters",
+      "title": "Usage against limits",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A plan limits some things, such as AI agent responses, members and storage. The admin checks how close the workspace is.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Show each limit as a `Progress` named for what it counts, with its unit: 'AI agent responses', '50 of 50 responses'. A limit is `kind=\"limit\"`, the default. A share of a total is not a limit.",
+        "Say when a limit resets, for the ones that reset: 'Resets on Dec 1.' Members and storage do not reset, so leave it off them.",
+        "At a limit the meter says 'Limit reached' in words. Put the inline notice of the case 'Upgrade prompt' under that meter, and point the meter at it with `aria-describedby`.",
+        "Say a limit that is passed as it is: '53 of 50 responses, over the limit'. A count can pass its limit by a few, so do not stop it at 100%.",
+        "Give a plan with no limit `max={null}`: the meter becomes text only, '8 members, no limit', with no bar.",
+        "Show who used it in a sorted table under the meters, most first, with exact numbers and the numbers right-aligned.",
+        "Set a spend cap as the rule 'A setting saves in place, or with one Save Button' says: a money `TextField` with one 'Save' Button, 'Saved' for 2 seconds. Empty means no cap, and the help text says so.",
+        "With a cap, show spend against it in the same `Progress`. When the cap is reached say what is paused and when it starts again, in an inline warning `Alert`.",
+        "Show a member who cannot change the cap the amount as text with the line 'Only admins can change it.'"
+      ],
+      "dont": [
+        "Do not write a meter as '12 / 1,000'. Write '12 of 1,000 responses'.",
+        "Do not show a limit by color alone. Say 'Limit reached' or 'Almost at the limit'.",
+        "Do not draw the bar by hand. Use `Progress`.",
+        "Do not show a bar for a plan with no limit, or write 'Unlimited' beside a number.",
+        "Do not round a cost to four decimals. Show money with two: '$18.40'.",
+        "Do not show the upgrade notice for a limit that is not reached.",
+        "Do not show a cap field to a person who cannot set it."
+      ],
+      "native": "On Apple use a `Gauge` or a `ProgressView` for each limit, with its label and value text, and a `LabeledContent` row for a limit with no bar. On Android use a `LinearProgressIndicator` with the value in words beside it.",
+      "options": [
+        {
+          "id": "meters",
+          "title": "A meter for each limit",
+          "useWhen": "The plan has a few limits and the admin needs to see how close each one is.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { formatBytes } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// A real app reads this from the person's role. Only an admin can change the plan.\nconst canChangePlan = true;\n\n// A real app reads the numbers from the server. This is Free: 50 responses, 3 members and 1 GB.\nconst GB = 1024 ** 3;\nconst storage = { used: Math.round(0.85 * GB), limit: GB };\n\nexport default function UsageMetersMeters() {\n  const [showNotice, setShowNotice] = useState(true);\n\n  return (\n    <Center width=\"page\">\n      <SettingsSection title=\"Usage\" description=\"This month, on the Free plan.\">\n        <Stack gap=\"large\">\n          <Stack gap=\"small\">\n            {/* At the limit the meter says 'Limit reached' in words. The notice sits under it and names the limit. */}\n            <Progress id=\"usage-meters-responses\" label=\"AI agent responses\" value={50} max={50} unit=\"responses\" aria-describedby={showNotice ? 'usage-meters-notice' : undefined} />\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Resets on Dec 1.</Paragraph>\n            {showNotice && (\n              <Surface padding=\"small\">\n                <Stack gap=\"medium\">\n                  <Stack gap=\"small\">\n                    <Paragraph id=\"usage-meters-notice\" measure=\"none\">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>\n                    <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">\n                      {canChangePlan\n                        ? 'The Pro plan gives Acme 1,000 AI agent responses a month.'\n                        : 'Ask a workspace admin to upgrade Acme to Pro for more replies.'}\n                    </Paragraph>\n                  </Stack>\n                  <Cluster gap=\"small\">\n                    <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Not Now\" onClickButton={() => setShowNotice(false)} />\n                    {canChangePlan && (\n                      <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Upgrade to Pro\" onClickButton={() => router.push('/settings/billing?plan=pro')} />\n                    )}\n                  </Cluster>\n                </Stack>\n              </Surface>\n            )}\n          </Stack>\n          <Progress label=\"Members\" value={2} max={3} unit=\"members\" />\n          {/* Near the limit the bar turns to a warning, and says so in words. */}\n          <Progress label=\"Storage\" value={storage.used} max={storage.limit} valueText={`${formatBytes(storage.used)} of ${formatBytes(storage.limit)}`} />\n        </Stack>\n      </SettingsSection>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Paragraph",
+            "Progress",
+            "SettingsSection",
+            "Stack",
+            "Surface",
+            "formatBytes"
+          ]
+        },
+        {
+          "id": "by-person",
+          "title": "Who used it, under the meters",
+          "useWhen": "People share one pool, and the admin asks who used it.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Button from 'oneslash-design-system/components/button';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// A real app reads this from the person's role. Only an admin can change the plan.\nconst canChangePlan = true;\n\n// A real app counts these on the server, most first. A count can pass its limit by a few: replies that were\n// already running when the limit was reached still finish.\nconst people = [\n  { id: 'dana', name: 'Dana Lee', responses: 21 },\n  { id: 'ben', name: 'Ben Carter', responses: 19 },\n  { id: 'omar', name: 'Omar Reyes', responses: 13 },\n];\nconst total = people.reduce((sum, p) => sum + p.responses, 0);\n\nexport default function UsageMetersByPerson() {\n  const [showNotice, setShowNotice] = useState(true);\n\n  return (\n    <Center width=\"page\">\n      <SettingsSection title=\"Usage\" description=\"This month, on the Free plan.\">\n        <Stack gap=\"large\">\n          <Stack gap=\"small\">\n            <Progress label=\"AI agent responses\" value={total} max={50} unit=\"responses\" aria-describedby={showNotice ? 'usage-meters-person-notice' : undefined} />\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Resets on Dec 1.</Paragraph>\n            {showNotice && (\n              <Surface padding=\"small\">\n                <Stack gap=\"medium\">\n                  <Stack gap=\"small\">\n                    <Paragraph id=\"usage-meters-person-notice\" measure=\"none\">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>\n                    <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">\n                      {canChangePlan\n                        ? 'The Pro plan gives Acme 1,000 AI agent responses a month.'\n                        : 'Ask a workspace admin to upgrade Acme to Pro for more replies.'}\n                    </Paragraph>\n                  </Stack>\n                  <Cluster gap=\"small\">\n                    <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Not Now\" onClickButton={() => setShowNotice(false)} />\n                    {canChangePlan && (\n                      <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Upgrade to Pro\" onClickButton={() => router.push('/settings/billing?plan=pro')} />\n                    )}\n                  </Cluster>\n                </Stack>\n              </Surface>\n            )}\n          </Stack>\n          {/* Under the meters: who used it, most first, with exact numbers. */}\n          <Stack gap=\"small\">\n            <Heading level={3} size=\"h6\">Responses by person</Heading>\n            <TableContainer aria-label=\"Responses by person\" minWidth=\"320px\">\n              <TableHeader>\n                <TableRow>\n                  <TableHeaderCell>Person</TableHeaderCell>\n                  <TableHeaderCell width=\"130px\" align=\"right\">Responses</TableHeaderCell>\n                </TableRow>\n              </TableHeader>\n              {people.map((p) => (\n                <TableRow key={p.id}>\n                  <TableCell>{p.name}</TableCell>\n                  <TableCell width=\"130px\" align=\"right\">{formatCount(p.responses)}</TableCell>\n                </TableRow>\n              ))}\n            </TableContainer>\n          </Stack>\n        </Stack>\n      </SettingsSection>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Paragraph",
+            "Progress",
+            "SettingsSection",
+            "Stack",
+            "Surface",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "formatCount"
+          ]
+        },
+        {
+          "id": "with-cap",
+          "title": "Billed by the amount, with a cap",
+          "useWhen": "Use is billed by the amount, and the admin sets a monthly spend cap that pauses use when it is reached.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Button from 'oneslash-design-system/components/button';\nimport Form from 'oneslash-design-system/components/form';\nimport FormField from 'oneslash-design-system/components/formField';\nimport TextField from 'oneslash-design-system/components/textField';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server. Extra AI agent responses cost $0.05 each, and $18.40 is spent so far.\nconst spent = 18.4;\n\n// A real app reads this from the person's role. Only an admin sets the cap.\nconst canChangeCap = true;\n\nexport default function UsageMetersWithCap() {\n  const [cap, setCap] = useState<number | null>(20);\n  const [draft, setDraft] = useState('20');\n  const [error, setError] = useState('');\n  const [saving, setSaving] = useState(false);\n  const [saved, setSaved] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  // Cleared before a new 'Saved' starts, so an old timer cannot end it early.\n  const savedTimer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request and the 'Saved' if the example goes away before they end.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    clearTimeout(savedTimer.current);\n  }, []);\n\n  const next = draft.trim() === '' ? null : Number(draft);\n  const changed = next !== cap;\n\n  // The cap is one field with one Save Button. Empty means no cap.\n  function handleSave() {\n    if (saving || !changed) return;\n    if (next !== null && !(Number.isInteger(next) && next >= 1 && next <= 10000)) {\n      setError('Enter a whole amount from $1 to $10,000, or leave it empty for no cap.');\n      return;\n    }\n    setError('');\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setCap(next);\n      setSaving(false);\n      setSaved(true);\n      clearTimeout(savedTimer.current);\n      savedTimer.current = setTimeout(() => setSaved(false), 2000);\n    }, 1200);\n  }\n\n  const reached = cap !== null && spent >= cap;\n\n  return (\n    <Center width=\"page\">\n      <SettingsSection title=\"Usage\" description=\"This month, on the Pro plan. Extra AI agent responses cost $0.05 each.\">\n        <Stack gap=\"large\">\n          <Stack gap=\"small\">\n            {/* A cap is a limit: the bar warns near it and says 'Limit reached' at it. With no cap there is no bar. */}\n            <Progress\n              label=\"Spend this month\"\n              value={spent}\n              max={cap}\n              valueText={cap === null ? `${formatMoney(spent)} so far, no cap` : `${formatMoney(spent)} of ${formatMoney(cap)}`}\n            />\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Resets on Dec 1.</Paragraph>\n            {reached && <Alert type=\"warning\" variant=\"inline\" autoDismiss={false} message=\"Agent replies are paused. Raise the cap, or they start again on Dec 1.\" />}\n          </Stack>\n          {canChangeCap ? (\n            <Form aria-label=\"Monthly spend cap\" gap=\"medium\" onSubmit={handleSave}>\n              <FormField id=\"usage-meters-cap\" label=\"Monthly spend cap (USD)\" help=\"Agent replies pause when the cap is reached. Leave it empty for no cap.\" error={error}>\n                {(f) => (\n                  <TextField\n                    id={f.id}\n                    aria-describedby={f['aria-describedby']}\n                    aria-invalid={f['aria-invalid']}\n                    type=\"number\"\n                    value={draft}\n                    disabled={saving}\n                    onChange={(e) => { setDraft(e.target.value); setError(''); setSaved(false); }}\n                  />\n                )}\n              </FormField>\n              <Cluster>\n                <Button size=\"medium\" type=\"primary\" state={changed || saving ? 'enabled' : 'disabled'} label={saved ? 'Saved' : 'Save'} htmlType=\"submit\" loading={saving} />\n              </Cluster>\n            </Form>\n          ) : (\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{`The monthly spend cap is ${cap === null ? 'not set' : formatMoney(cap)}. Only admins can change it.`}</Paragraph>\n          )}\n        </Stack>\n      </SettingsSection>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Form",
+            "FormField",
+            "Paragraph",
+            "Progress",
+            "SettingsSection",
+            "Stack",
+            "TextField",
+            "formatMoney"
           ]
         }
       ]
