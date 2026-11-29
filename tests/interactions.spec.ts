@@ -1535,3 +1535,118 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
     expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toMatch(/px$/);
   });
 });
+
+test.describe('Shell cases', () => {
+  test('app shell: Cmd or Ctrl+B and the Hide Sidebar button hide the column, and focus goes to the twin button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav).toBeVisible();
+    await page.keyboard.press('Control+b');
+    await expect(nav).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show Sidebar' }).click();
+    await expect(nav).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hide Sidebar' })).toBeFocused();
+    await page.getByRole('button', { name: 'Hide Sidebar' }).click();
+    await expect(nav).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Show Sidebar' })).toBeFocused();
+  });
+
+  test('app shell at 375px: Log Out from the menu in the Drawer, Escape closes the Modal first, Cancel gives focus back', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.click();
+    const account = page.getByRole('button', { name: 'Dana Lee, account menu' });
+    await account.click();
+    await page.getByRole('menuitem', { name: 'Log Out' }).click();
+    await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Log Out' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await expect(account).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(menu).toBeFocused();
+  });
+
+  test('side pane beside: Escape and Close give focus back to the opener, and only the Brief can be resized', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--side-pane-beside&viewMode=story');
+    const members = page.getByRole('button', { name: 'Members', exact: true });
+    await members.click();
+    await expect(page.getByRole('heading', { name: 'Members', level: 2 })).toBeFocused();
+    await expect(page.getByRole('separator')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('complementary')).toHaveCount(0);
+    await expect(members).toBeFocused();
+    await page.getByRole('button', { name: 'Brief', exact: true }).click();
+    await expect(page.getByRole('separator', { name: 'Resize Brief' })).toBeVisible();
+    // Another opener replaces the pane: one at a time
+    await members.click();
+    await expect(page.getByRole('complementary')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Members', level: 2 })).toBeVisible();
+  });
+
+  test('side pane over: the Drawer opens on the first control, ignores Escape while it saves, then shows the result on the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--side-pane-over&viewMode=story');
+    const opener = page.getByRole('button', { name: 'Assign', exact: true });
+    await opener.click();
+    const drawer = page.getByRole('dialog', { name: 'Assign Task' });
+    await expect(drawer.getByRole('radio', { name: 'Dana Lee' })).toBeFocused();
+    await drawer.getByText('Ben Carter').click();
+    await drawer.getByRole('button', { name: 'Assign' }).click();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toHaveCount(0, { timeout: 4000 });
+    await expect(page.getByText('Assigned to Ben Carter.')).toBeVisible();
+    await expect(opener).toBeFocused();
+  });
+
+  test('sidebar nav: a count names the row and goes at zero, and a hidden group stays hidden after a reload', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--sidebar-nav-flat&viewMode=story');
+    await expect(page.getByRole('link', { name: 'Mentions, 1 unread' })).toBeVisible();
+    await page.getByRole('link', { name: 'Mentions, 1 unread' }).click();
+    await expect(page.getByRole('link', { name: 'Mentions', exact: true })).toBeVisible();
+    await page.goto('/iframe.html?id=cases--sidebar-nav-nested&viewMode=story');
+    await page.getByRole('button', { name: 'Acme, hide tasks' }).click();
+    await expect(page.getByRole('link', { name: 'Launch plan' })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: /Acme, show tasks, 2 unread/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Launch plan' })).toHaveCount(0);
+  });
+
+  test('list and detail at 375px: the list first, the detail alone with a named Back, and focus returns to the row', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--master-detail-split&viewMode=story');
+    const list = page.getByRole('navigation', { name: 'Messages' });
+    await expect(list).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeHidden();
+    await list.getByRole('link', { name: /Omar Reyes/ }).click();
+    await expect(list).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Back to Inbox' })).toBeFocused();
+    await page.getByRole('button', { name: 'Back to Inbox' }).click();
+    await expect(list.getByRole('link', { name: /Omar Reyes/ })).toBeFocused();
+  });
+
+  test('page header: the phone More menu holds Search and Filter, the wide one does not', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--page-header-actions&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Website' }).locator('visible=true').click();
+    await expect(page.getByRole('menuitem', { name: 'Search' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'More actions for Website' }).locator('visible=true')).toBeFocused();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.getByRole('button', { name: 'More actions for Website' }).locator('visible=true').click();
+    await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Search' })).toHaveCount(0);
+  });
+
+  test('no shell case scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['app-shell-sidebar', 'app-shell-top-tabs', 'sidebar-nav-flat', 'sidebar-nav-nested', 'side-pane-beside', 'side-pane-over', 'master-detail-split', 'master-detail-list-then-page', 'page-header-actions', 'page-header-sub-page']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+});

@@ -501,6 +501,7 @@ File: cases/success-feedback.md
 | Agent question | The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'. | cases/agent-question.md |
 | Agent settings | An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend. | cases/agent-settings.md |
 | API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
+| App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -526,6 +527,7 @@ File: cases/success-feedback.md
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
+| List and detail | A person opens an item from a list, such as a message or a report, and reads or acts on it. | cases/master-detail.md |
 | Members | An admin sees who is in the workspace, changes their roles, removes people and invites more. | cases/members-list.md |
 | Mention list | A person types @ in the message box to name someone, or the agent. | cases/mention-list.md |
 | Message actions | A person acts on one message: reacts to it, copies it, edits or deletes it. | cases/message-actions.md |
@@ -539,6 +541,7 @@ File: cases/success-feedback.md
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
 | On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
 | More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
+| Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of a chart or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
@@ -549,6 +552,8 @@ File: cases/success-feedback.md
 | Scope picker | A person chooses where a search or a question looks, such as one workspace or all of them. | cases/scope-picker.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
+| Side pane | A person opens more about the page, such as its members, its history or a document, without leaving the page. | cases/side-pane.md |
+| Sidebar with sections and counts | A person looks down the sidebar for a place, and for what has something new in it. | cases/sidebar-nav.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |

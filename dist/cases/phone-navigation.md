@@ -14,7 +14,7 @@ A drawer keeps the page under it, so closing it puts the person back where they 
 
 - Open the sidebar in a `Drawer` from the start side, from a 'Menu' `IconButton` at the start of a top bar that names the page. Use `AppShell`.
 - Close the drawer on a choice, Close, Escape, the scrim and when the window widens past `md`.
-- Turn a list beside its detail into two screens on a phone: the list first, then the detail with a Back Button named for the list, such as 'Back to Inbox'.
+- Turn a list beside its detail into two screens on a phone: the list first, then the detail with a Back Button named for the list.
 - Let a side pane take the whole content area on a phone, with a Close button.
 - Put a site's links in the same kind of menu, and keep at most one main action in the bar.
 - Give every place a way to be reached on a phone, even one that is only a link.

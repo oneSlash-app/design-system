@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'master-detail',
+  title: 'List and detail',
+  kind: 'design',
+  level: 'page',
+  area: 'shell',
+  situation: 'A person opens an item from a list, such as a message or a report, and reads or acts on it.',
+  options: [
+    {
+      id: 'split',
+      title: 'List beside the detail',
+      useWhen: 'The person works down the list, one item after another, such as an inbox.',
+      example: 'split.tsx',
+    },
+    {
+      id: 'list-then-page',
+      title: 'List, then a page for each item',
+      useWhen: 'Each item is long and has its own address, such as a report.',
+      example: 'list-then-page.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
+    'Use `SettingsLayout` with `navWidth="wide"` for a list beside its detail. The list is a `Navigation` of `MenuItem` rows.',
+    "Make each row a link with an `href`, so the open item has an address that can be shared and reloaded. Mark the open row with `isSelected` and `aria-current=\"page\"`.",
+    'Keep one item open at all times from `md` up, the first at the start.',
+    "Name the row with the sender or the title, and put the subject or the summary in `secondLabel`.",
+    "Show the list first on a phone, then the detail alone with a Back Button named for the list: 'Back to Inbox'. Pass it as `back` of `SettingsLayout`.",
+    "Title the page with a level 1 heading, such as 'Inbox'. The open item's title is a level 2 heading.",
+    "Make each row of a list of long items a link to a page of its own. Put 'Back to Reports' in the page's `TitleBar` as `back`.",
+    "Let Back go to the list at the scroll position it was left at. A page with its own address does this with the browser's Back.",
+  ],
+  dont: [
+    'Do not show the list and the detail together on a phone.',
+    'Do not leave the detail empty with nothing open on a wide screen. Open the first item.',
+    'Do not keep the open item only in state. Give it an address.',
+    "Do not name the Back Button 'Back'. Name the list it goes to.",
+    'Do not use a split for long items that need the whole width.',
+  ],
+  native: 'On Apple use a `NavigationSplitView` with a list and a detail. On iPhone it shows the list, then pushes the detail with the system back button. On Android use a list-detail layout that shows one pane on a phone.',
+  notBuiltYet: "Verified at origin/main. Commentify splits its comments and the open thread side by side, and on a narrow screen shows the thread over the list with a Back (CommentSection.tsx, ThreadPanel.tsx). The open thread is kept in a store, not in an address. Nothing is open at the start: the thread panel says 'Please select comment'. The Back is an `IconButton` with a Tooltip and no name of its own, beside the word 'Comments'. Neither the list nor the rows are links, and no arrow key moves the open item. The brief also asked for Up and Down to move the open item. ODS has no list part that does it, so the case does not claim it.",
+  seenIn: [
+    { product: 'Commentify', path: 'src/app/(main)/comments/CommentSection.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/CommentPanel.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/ThreadPanel.tsx' },
+  ],
+};

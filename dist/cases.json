@@ -647,6 +647,89 @@
       ]
     },
     {
+      "id": "app-shell",
+      "title": "App shell",
+      "kind": "design",
+      "level": "page",
+      "area": "shell",
+      "situation": "A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page.",
+      "do": [
+        "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
+        "Build the sidebar frame with `AppShell`. Its places are a `Navigation` of `NavigationGroup`s.",
+        "Make each place a `MenuItem` with an `href`, and mark the open one with `isSelected` and `aria-current=\"page\"`.",
+        "Put the account menu last in the sidebar, as the case 'Account menu' says.",
+        "Give the page's `TitleBar` the page's own name as the level 1 heading, and give `AppShell` the short place name as `title`. A phone then never shows the same words twice.",
+        "Name the hide Button 'Hide Sidebar', an `IconButton` at the top of the sidebar. When the sidebar is hidden, show 'Show Sidebar' in the page's title bar. Pass `sidebarHidden` to `AppShell`.",
+        "Add Cmd+B, or Ctrl+B, with `useHotkey('b', …)`. It does nothing while the person types in a field, where the keys can mean bold.",
+        "Close the phone menu in the `onClick` of an item in a Popover, such as Settings in the account menu. A choice in a Popover does not close the Drawer by itself.",
+        "Keep the state of a Modal that the sidebar opens, such as the 'Log Out' confirm, inside the sidebar. It is mounted once, in the column or in the Drawer.",
+        "Use `TabsContainer fill` with a `Tab` for each place, each with an `href` and the app's `router`, when there are four places or fewer. Name each with one short word.",
+        "Put the name of the app at the start of the top bar and the account menu at the end."
+      ],
+      "dont": [
+        "Do not use tabs for more than four places, or for places the person makes.",
+        "Do not show the sidebar beside the page on a phone.",
+        "Do not hide the sidebar with the shortcut alone. Give a person a visible 'Hide Sidebar' Button as well.",
+        "Do not give the page the same title as the place on a phone, where the top bar already names the place.",
+        "Do not mount the sidebar twice, once for the column and once for the menu."
+      ],
+      "native": "On macOS and iPad use a `NavigationSplitView` with a sidebar `List` in `Section`s. The system adds the hide button and its shortcut. On iPhone use a `TabView` for five places or fewer. On Android use a navigation drawer.",
+      "options": [
+        {
+          "id": "sidebar",
+          "title": "Sidebar in groups",
+          "useWhen": "There are more than four places, or the person makes some of them, such as projects or channels.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport Line from 'oneslash-design-system/components/line';\nimport useHotkey from 'oneslash-design-system/components/useHotkey';\nimport Surface from 'oneslash-design-system/components/surface';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Place = { id: string; label: string; icon: string; group: string; page: string; text: string };\n\n// The places. The top bar on a phone names the place; the page's own title is the level 1 heading, so a phone never shows the same words twice.\nconst places: Place[] = [\n  { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Mail', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },\n  { id: 'sent', label: 'Sent', icon: 'Send', group: 'Mail', page: 'Sent this week', text: 'You sent 4 messages this week.' },\n  { id: 'website', label: 'Website', icon: 'Globe', group: 'Projects', page: 'Home page redesign', text: '12 tasks are open. The next review is on Thursday.' },\n  { id: 'mobile', label: 'Mobile App', icon: 'Smartphone', group: 'Projects', page: 'Version 2 release', text: '5 tasks are open. Dana Lee owns the release.' },\n];\n\nconst groups = ['Mail', 'Projects'];\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\nexport default function AppShellSidebar() {\n  const [placeId, setPlaceId] = useState('inbox');\n  // Below md the sidebar is a Drawer; this says whether it is open.\n  const [navOpen, setNavOpen] = useState(false);\n  // From md up the person can hide the column for room. The phone menu still has it.\n  const [hidden, setHidden] = useState(false);\n  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);\n  const [accountOpen, setAccountOpen] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [loggingOut, setLoggingOut] = useState(false);\n  const [loggedOut, setLoggedOut] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const accountButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const hideButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const showButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // Cmd+B, or Ctrl+B. It does nothing while the person types in a field.\n  useHotkey('b', () => setHidden((h) => !h));\n\n  const place = places.find((p) => p.id === placeId) ?? places[0];\n\n  // The button is the way in for a person who does not know the shortcut. Focus goes to its twin, which the next render shows.\n  function toggleHidden(next: boolean) {\n    setHidden(next);\n    setNavOpen(false);\n    focusNext.current = () => (next ? showButton : hideButton).current?.focus();\n  }\n\n  // Cancel, Escape and a click outside. 'Cancel' puts focus back on the account Button, inside the Drawer on a phone.\n  function cancelLogOut() {\n    if (loggingOut) return;\n    setConfirming(false);\n    focusNext.current = () => accountButton.current?.focus();\n  }\n\n  function logOut() {\n    if (loggingOut) return;\n    setLoggingOut(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setLoggingOut(false);\n      setConfirming(false);\n      setLoggedOut(true);\n    }, 1200);\n  }\n\n  // A real app goes to its login page here. The example shows a short logged-out page instead.\n  if (loggedOut) {\n    return (\n      <Center fill>\n        <Heading level={1} size=\"h5\">You are logged out</Heading>\n        <Cluster>\n          <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Log In\" onClickButton={() => { setLoggedOut(false); setPlaceId('inbox'); }} />\n        </Cluster>\n      </Center>\n    );\n  }\n\n  // The sidebar is mounted once: in the column from md up, in the Drawer below it. Its Modal lives inside it.\n  const sidebar = (\n    <Navigation aria-label=\"Main\">\n      <Cluster justify=\"between\">\n        <Paragraph size=\"body1\" measure=\"none\">Acme</Paragraph>\n        <Tooltip title=\"Hide Sidebar\">\n          <IconButton ref={hideButton} color=\"iconOnly\" state=\"enabled\" size=\"medium\" iconName=\"PanelLeftClose\" ariaLabel=\"Hide Sidebar\" onClick={() => toggleHidden(true)} />\n        </Tooltip>\n      </Cluster>\n      {groups.map((group) => (\n        <NavigationGroup key={group} label={group}>\n          {places.filter((p) => p.group === group).map((p) => (\n            <MenuItem\n              key={p.id}\n              size=\"small\"\n              label={p.label}\n              iconName={p.icon}\n              href={`/${p.id}`}\n              isSelected={p.id === place.id}\n              aria-current={p.id === place.id ? 'page' : undefined}\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to its page. The example keeps the choice in state.\n                event.preventDefault();\n                setPlaceId(p.id);\n              }}\n            />\n          ))}\n        </NavigationGroup>\n      ))}\n      <Line />\n      {/* The account menu is last. */}\n      <Cluster>\n        <Button\n          ref={accountButton}\n          size=\"small\"\n          type=\"tertiary\"\n          state={accountOpen ? 'selected' : 'enabled'}\n          label={me}\n          decoIcon={<UserImage userHandle={me} size={20} decorative />}\n          aria-label={`${me}, account menu`}\n          aria-haspopup=\"menu\"\n          aria-expanded={accountOpen}\n          onClickButton={(e: { currentTarget: HTMLElement }) => {\n            setAccountAnchor(e.currentTarget);\n            setAccountOpen((o) => !o);\n          }}\n        />\n      </Cluster>\n      <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Account\" width={200}>\n          {/* A choice in a Popover does not close the phone menu: close it here. */}\n          <MenuItem size=\"small\" iconName=\"Settings\" label=\"Settings\" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />\n          <Line />\n          <MenuItem size=\"small\" iconName=\"LogOut\" label=\"Log Out\" onClick={() => { setAccountOpen(false); setConfirming(true); }} />\n        </Menu>\n      </Popover>\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title=\"Log Out\"\n        onClose={cancelLogOut}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={loggingOut ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={cancelLogOut} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Log Out\" loading={loggingOut} onClickButton={logOut} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">You will need to log in again to use Acme on this device.</Paragraph>\n      </Modal>\n    </Navigation>\n  );\n\n  const newMessage = <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"New Message\" decoIcon=\"Plus\" />;\n\n  return (\n    <AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden}>\n      <Surface padding=\"small\">\n        <Stack gap=\"large\">\n          <TitleBar\n            title={place.page}\n            actions={\n              <>\n                {hidden && (\n                  <Tooltip title=\"Show Sidebar\">\n                    <IconButton ref={showButton} color=\"iconOnly\" state=\"enabled\" size=\"medium\" iconName=\"PanelLeftOpen\" ariaLabel=\"Show Sidebar\" onClick={() => toggleHidden(false)} />\n                  </Tooltip>\n                )}\n                {newMessage}\n              </>\n            }\n            phoneActions={newMessage}\n          />\n          <Paragraph tone=\"secondary\" measure=\"none\">{place.text}</Paragraph>\n        </Stack>\n      </Surface>\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "AppShell",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "IconButton",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Navigation",
+            "NavigationGroup",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Surface",
+            "TitleBar",
+            "Tooltip",
+            "UserImage",
+            "useHotkey"
+          ]
+        },
+        {
+          "id": "top-tabs",
+          "title": "Tabs across the top",
+          "useWhen": "There are four places or fewer, all fixed, each with a short name that fits on a phone.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Place = { id: string; label: string; page: string; text: string };\n\n// Four fixed places, one short word each, so the tabs fit on a phone.\nconst places: Place[] = [\n  { id: 'inbox', label: 'Inbox', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },\n  { id: 'tasks', label: 'Tasks', page: 'My tasks', text: '7 tasks are open. 2 are due this week.' },\n  { id: 'files', label: 'Files', page: 'Recent files', text: 'Omar Reyes added the new screens an hour ago.' },\n  { id: 'team', label: 'Team', page: 'People and roles', text: 'Dana Lee, Ben Carter and Omar Reyes are in Acme.' },\n];\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\nexport default function AppShellTopTabs() {\n  const [placeId, setPlaceId] = useState('inbox');\n  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);\n  const [accountOpen, setAccountOpen] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [loggingOut, setLoggingOut] = useState(false);\n  const [loggedOut, setLoggedOut] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const accountButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  const place = places.find((p) => p.id === placeId) ?? places[0];\n  // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open place.\n  const router = { push: (url: string) => setPlaceId(url.split('/').pop() ?? 'inbox') };\n\n  // 'Cancel' puts focus back on the account Button.\n  function cancelLogOut() {\n    if (loggingOut) return;\n    setConfirming(false);\n    focusNext.current = () => accountButton.current?.focus();\n  }\n\n  function logOut() {\n    if (loggingOut) return;\n    setLoggingOut(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setLoggingOut(false);\n      setConfirming(false);\n      setLoggedOut(true);\n    }, 1200);\n  }\n\n  // A real app goes to its login page here. The example shows a short logged-out page instead.\n  if (loggedOut) {\n    return (\n      <Center fill>\n        <Heading level={1} size=\"h5\">You are logged out</Heading>\n        <Cluster>\n          <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Log In\" onClickButton={() => { setLoggedOut(false); setPlaceId('inbox'); }} />\n        </Cluster>\n      </Center>\n    );\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        {/* The app's name at the start, the account menu at the end. */}\n        <Cluster justify=\"between\">\n          <Paragraph size=\"body1\" measure=\"none\">Acme</Paragraph>\n          <Button\n            ref={accountButton}\n            size=\"small\"\n            type=\"tertiary\"\n            state={accountOpen ? 'selected' : 'enabled'}\n            label={me}\n            decoIcon={<UserImage userHandle={me} size={20} decorative />}\n            aria-label={`${me}, account menu`}\n            aria-haspopup=\"menu\"\n            aria-expanded={accountOpen}\n            onClickButton={(e: { currentTarget: HTMLElement }) => {\n              setAccountAnchor(e.currentTarget);\n              setAccountOpen((o) => !o);\n            }}\n          />\n        </Cluster>\n        <TabsContainer fill>\n          {places.map((p) => (\n            <Tab key={p.id} label={p.label} href={`/${p.id}`} router={router} isSelected={p.id === place.id} onClickTab={() => setPlaceId(p.id)} />\n          ))}\n        </TabsContainer>\n        <TitleBar title={place.page} actions={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"New Message\" decoIcon=\"Plus\" />} />\n        <Paragraph tone=\"secondary\" measure=\"none\">{place.text}</Paragraph>\n      </Stack>\n      <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Account\" width={200}>\n          <MenuItem size=\"small\" iconName=\"Settings\" label=\"Settings\" onClick={() => setAccountOpen(false)} />\n          <Line />\n          <MenuItem size=\"small\" iconName=\"LogOut\" label=\"Log Out\" onClick={() => { setAccountOpen(false); setConfirming(true); }} />\n        </Menu>\n      </Popover>\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title=\"Log Out\"\n        onClose={cancelLogOut}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={loggingOut ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={cancelLogOut} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Log Out\" loading={loggingOut} onClickButton={logOut} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">You will need to log in again to use Acme on this device.</Paragraph>\n      </Modal>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "PageShell",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Tab",
+            "TabsContainer",
+            "TitleBar",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "artifact-card",
       "title": "Document card",
       "kind": "design",
@@ -2185,6 +2268,68 @@
       ]
     },
     {
+      "id": "master-detail",
+      "title": "List and detail",
+      "kind": "design",
+      "level": "page",
+      "area": "shell",
+      "situation": "A person opens an item from a list, such as a message or a report, and reads or acts on it.",
+      "do": [
+        "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
+        "Use `SettingsLayout` with `navWidth=\"wide\"` for a list beside its detail. The list is a `Navigation` of `MenuItem` rows.",
+        "Make each row a link with an `href`, so the open item has an address that can be shared and reloaded. Mark the open row with `isSelected` and `aria-current=\"page\"`.",
+        "Keep one item open at all times from `md` up, the first at the start.",
+        "Name the row with the sender or the title, and put the subject or the summary in `secondLabel`.",
+        "Show the list first on a phone, then the detail alone with a Back Button named for the list: 'Back to Inbox'. Pass it as `back` of `SettingsLayout`.",
+        "Title the page with a level 1 heading, such as 'Inbox'. The open item's title is a level 2 heading.",
+        "Make each row of a list of long items a link to a page of its own. Put 'Back to Reports' in the page's `TitleBar` as `back`.",
+        "Let Back go to the list at the scroll position it was left at. A page with its own address does this with the browser's Back."
+      ],
+      "dont": [
+        "Do not show the list and the detail together on a phone.",
+        "Do not leave the detail empty with nothing open on a wide screen. Open the first item.",
+        "Do not keep the open item only in state. Give it an address.",
+        "Do not name the Back Button 'Back'. Name the list it goes to.",
+        "Do not use a split for long items that need the whole width."
+      ],
+      "native": "On Apple use a `NavigationSplitView` with a list and a detail. On iPhone it shows the list, then pushes the detail with the system back button. On Android use a list-detail layout that shows one pane on a phone.",
+      "options": [
+        {
+          "id": "split",
+          "title": "List beside the detail",
+          "useWhen": "The person works down the list, one item after another, such as an inbox.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport { SettingsLayout } from 'oneslash-design-system/components/settingsSection';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Message = { id: string; from: string; subject: string; time: string; body: string[] };\n\nconst messages: Message[] = [\n  { id: 'launch-plan', from: 'Ben Carter', subject: 'Launch plan is ready', time: '9:12 AM', body: ['The plan is in the shared folder. It covers the announcement, the pricing page and the support hand-off.', 'Can you read the pricing part before noon? Omar Reyes is waiting on it.'] },\n  { id: 'new-screens', from: 'Omar Reyes', subject: 'New screens for Friday', time: '8:40 AM', body: ['I added the new home page screens. The sign-up form now sits above the pricing table.', 'Tell me what to change by Thursday.'] },\n  { id: 'invoice', from: 'Priya Shah', subject: 'Invoice for October', time: 'Yesterday', body: ['The invoice for October is attached. It includes the three new seats.'] },\n  { id: 'offsite', from: 'Dana Lee', subject: 'Team offsite in March', time: 'Monday', body: ['I found two dates for the offsite. Please say which one works for you.'] },\n];\n\nexport default function MasterDetailSplit() {\n  // One message is always open, the first at the start.\n  const [openId, setOpenId] = useState(messages[0].id);\n  // On a phone the list is the screen until a message is chosen, and Back returns to it.\n  const [showDetail, setShowDetail] = useState(false);\n\n  const message = messages.find((m) => m.id === openId) ?? messages[0];\n\n  const list = (\n    <Navigation aria-label=\"Messages\">\n      {messages.map((m) => (\n        <MenuItem\n          key={m.id}\n          size=\"medium\"\n          label={m.from}\n          secondLabel={m.subject}\n          href={`/inbox/${m.id}`}\n          isSelected={m.id === message.id}\n          aria-current={m.id === message.id ? 'page' : undefined}\n          onClick={(event: { preventDefault: () => void }) => {\n            // A real app lets the link go to the message's own address, so it can be shared and reloaded. The example keeps the choice in state.\n            event.preventDefault();\n            setOpenId(m.id);\n            setShowDetail(true);\n          }}\n        />\n      ))}\n    </Navigation>\n  );\n\n  return (\n    <PageShell>\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Inbox</Heading>\n        <SettingsLayout\n          navWidth=\"wide\"\n          nav={list}\n          showContent={showDetail}\n          back={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" decoIcon=\"ChevronLeft\" label=\"Back to Inbox\" onClickButton={() => setShowDetail(false)} />}\n        >\n          <Stack gap=\"small\">\n            <Heading level={2} size=\"h6\">{message.subject}</Heading>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{message.from}, {message.time}</Paragraph>\n          </Stack>\n          <Stack gap=\"medium\">\n            {message.body.map((paragraph) => (\n              <Paragraph key={paragraph} measure=\"none\">{paragraph}</Paragraph>\n            ))}\n          </Stack>\n          <Cluster>\n            <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Reply\" decoIcon=\"Reply\" />\n          </Cluster>\n        </SettingsLayout>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "MenuItem",
+            "Navigation",
+            "PageShell",
+            "Paragraph",
+            "SettingsLayout",
+            "Stack"
+          ]
+        },
+        {
+          "id": "list-then-page",
+          "title": "List, then a page for each item",
+          "useWhen": "Each item is long and has its own address, such as a report.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\ntype Report = { id: string; title: string; summary: string; body: string[] };\n\nconst reports: Report[] = [\n  {\n    id: 'q3-review',\n    title: 'Q3 review',\n    summary: 'Revenue, churn and what changed since June.',\n    body: [\n      'Revenue grew 12 percent over the quarter, led by the new team plan. Churn fell to 2.1 percent.',\n      'Support tickets about sign-up dropped by a third after the new form shipped in August.',\n      'The main risk is the pricing page, which still sends people to a contact form. Ben Carter owns the fix.',\n    ],\n  },\n  {\n    id: 'hiring-plan',\n    title: 'Hiring plan',\n    summary: 'Roles to open next half, and why.',\n    body: [\n      'Two roles open in January: a designer for the web app and a support lead.',\n      'Omar Reyes will write both job posts. Dana Lee approves the budget on Monday.',\n    ],\n  },\n  {\n    id: 'roadmap',\n    title: 'Roadmap',\n    summary: 'What ships, in order, through March.',\n    body: [\n      'The mobile app and the new billing page ship first. Integrations follow in February.',\n      'Each item lists its owner, its date and what must be true before it starts.',\n    ],\n  },\n];\n\nexport default function MasterDetailListThenPage() {\n  const [openId, setOpenId] = useState<string | null>(null);\n  const report = reports.find((r) => r.id === openId);\n\n  // A real app goes to the page's address, and the browser keeps the list's scroll for Back. The example swaps the view.\n  if (report) {\n    return (\n      <PageShell>\n        <Stack gap=\"large\">\n          <TitleBar\n            title={report.title}\n            back={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" decoIcon=\"ChevronLeft\" label=\"Back to Reports\" onClickButton={() => setOpenId(null)} />}\n          />\n          {report.body.map((paragraph) => (\n            <Paragraph key={paragraph} measure=\"body\">{paragraph}</Paragraph>\n          ))}\n        </Stack>\n      </PageShell>\n    );\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Reports</Heading>\n        <Navigation aria-label=\"Reports\">\n          {reports.map((r) => (\n            <MenuItem\n              key={r.id}\n              size=\"medium\"\n              label={r.title}\n              secondLabel={r.summary}\n              iconRight=\"ChevronRight\"\n              href={`/reports/${r.id}`}\n              onClick={(event: { preventDefault: () => void }) => {\n                event.preventDefault();\n                setOpenId(r.id);\n              }}\n            />\n          ))}\n        </Navigation>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Heading",
+            "MenuItem",
+            "Navigation",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "TitleBar"
+          ]
+        }
+      ]
+    },
+    {
       "id": "members-list",
       "title": "Members",
       "kind": "design",
@@ -3047,6 +3192,69 @@
       ]
     },
     {
+      "id": "page-header",
+      "title": "Page header with actions",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A page names itself at the top and offers what the person can do with it.",
+      "do": [
+        "Use `TitleBar` with the page's name as the level 1 heading. Inside `AppShell` the top bar on a phone names the place, so the page's title is its own name.",
+        "Give the page one primary Button, first in `actions`.",
+        "Put icon buttons after it, each in a `Tooltip` and named for what they act on: 'Search Website'.",
+        "Put a More menu last, as the case 'More menu' says: an `IconButton` with `iconName=\"Ellipsis\"`, `aria-haspopup=\"menu\"` and a name such as 'More actions for Website'.",
+        "Pass `phoneActions` with the primary Button and More. Below `md` they replace `actions`.",
+        "Fold the icon buttons you leave out into the More menu, in the same order, so every action is still there. Put them first, before a `Line`.",
+        "Pass `back` on a sub-page, a tertiary Button named for the page it goes to: 'Back to Website'. Below `md` it takes its own line.",
+        "Let a long title wrap. Never cut it short."
+      ],
+      "dont": [
+        "Do not add a breadcrumb. Back goes one step up, and the title says where the person is.",
+        "Do not show two primary Buttons.",
+        "Do not name an icon button only by its icon, or More only by the word.",
+        "Do not leave an action out on a phone without a way to reach it.",
+        "Do not name the Back Button 'Back'. Name the page."
+      ],
+      "native": "On Apple use a navigation title with `.toolbar` items: the primary action as a `ToolbarItem`, the rest in a `Menu`. The system back button names the page before it. On Android use a top app bar with an overflow menu.",
+      "options": [
+        {
+          "id": "actions",
+          "title": "The page's own actions",
+          "useWhen": "The page is a place of its own, and the person can add to it, search it or change it.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PageHeaderActions() {\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  // Which More button opened the menu: on a phone the menu also holds Search and Filter.\n  const [from, setFrom] = useState<'wide' | 'phone'>('wide');\n  const [open, setOpen] = useState(false);\n  const [chosen, setChosen] = useState('');\n\n  function openMore(kind: 'wide' | 'phone', el: HTMLElement) {\n    setFrom(kind);\n    setAnchor(el);\n    setOpen((o) => !o);\n  }\n\n  // Every item closes the menu. Its Popover gives focus back to the More button.\n  function choose(label: string) {\n    setOpen(false);\n    setChosen(label);\n  }\n\n  const newTask = <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"New Task\" decoIcon=\"Plus\" onClickButton={() => setChosen('New Task')} />;\n\n  const more = (kind: 'wide' | 'phone') => (\n    <Tooltip title=\"More\">\n      <IconButton\n        color=\"iconOnly\"\n        state={open && from === kind ? 'selected' : 'enabled'}\n        size=\"medium\"\n        iconName=\"Ellipsis\"\n        ariaLabel=\"More actions for Website\"\n        aria-haspopup=\"menu\"\n        aria-expanded={open && from === kind}\n        onClick={(e: { currentTarget: HTMLElement }) => openMore(kind, e.currentTarget)}\n      />\n    </Tooltip>\n  );\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        {/* The title is the page's level 1 heading. One primary Button, then icon buttons, then More last. Below md only the primary and More stay. */}\n        <TitleBar\n          title=\"Website\"\n          actions={\n            <>\n              {newTask}\n              <Tooltip title=\"Search\">\n                <IconButton color=\"iconOnly\" state=\"enabled\" size=\"medium\" iconName=\"Search\" ariaLabel=\"Search Website\" onClick={() => setChosen('Search')} />\n              </Tooltip>\n              <Tooltip title=\"Filter\">\n                <IconButton color=\"iconOnly\" state=\"enabled\" size=\"medium\" iconName=\"Filter\" ariaLabel=\"Filter Website\" onClick={() => setChosen('Filter')} />\n              </Tooltip>\n              {more('wide')}\n            </>\n          }\n          phoneActions={\n            <>\n              {newTask}\n              {more('phone')}\n            </>\n          }\n        />\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{chosen ? `You chose ${chosen}.` : '12 tasks are open. Updated 2 days ago by Dana Lee.'}</Paragraph>\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Actions for Website\" width={200}>\n          {from === 'phone' && (\n            <>\n              <MenuItem size=\"small\" iconName=\"Search\" label=\"Search\" onClick={() => choose('Search')} />\n              <MenuItem size=\"small\" iconName=\"Filter\" label=\"Filter\" onClick={() => choose('Filter')} />\n              <Line />\n            </>\n          )}\n          <MenuItem size=\"small\" iconName=\"Pencil\" label=\"Rename\" onClick={() => choose('Rename')} />\n          <MenuItem size=\"small\" iconName=\"Copy\" label=\"Duplicate\" onClick={() => choose('Duplicate')} />\n          <MenuItem size=\"small\" iconName=\"Archive\" label=\"Archive\" onClick={() => choose('Archive')} />\n        </Menu>\n      </Popover>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "IconButton",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "PageShell",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "TitleBar",
+            "Tooltip"
+          ]
+        },
+        {
+          "id": "sub-page",
+          "title": "A page one step down, with Back",
+          "useWhen": "The page opens from another page, such as a task from its project.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Button from 'oneslash-design-system/components/button';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nconst taskTitle = 'Move the sign-up form above the pricing table on the home page';\n\nexport default function PageHeaderSubPage() {\n  // The task is a page one step down from the project's page.\n  const [view, setView] = useState<'task' | 'project'>('task');\n  const [done, setDone] = useState(false);\n\n  if (view === 'project') {\n    return (\n      <PageShell>\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Website</Heading>\n          <Navigation aria-label=\"Tasks\">\n            <MenuItem\n              size=\"medium\"\n              label={taskTitle}\n              secondLabel={done ? 'Done' : 'Open'}\n              iconRight=\"ChevronRight\"\n              href=\"/website/tasks/sign-up-form\"\n              onClick={(event: { preventDefault: () => void }) => {\n                // A real app lets the link go to the task's page. The example keeps the choice in state.\n                event.preventDefault();\n                setView('task');\n              }}\n            />\n          </Navigation>\n        </Stack>\n      </PageShell>\n    );\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        {/* Back names the page it goes to. Below md it takes its own line above the title, and a long title wraps. */}\n        <TitleBar\n          title={taskTitle}\n          back={<Button size=\"small\" type=\"tertiary\" state=\"enabled\" decoIcon=\"ChevronLeft\" label=\"Back to Website\" onClickButton={() => setView('project')} />}\n          actions={<Button size=\"medium\" type=\"primary\" state={done ? 'disabled' : 'enabled'} label=\"Mark Done\" onClickButton={() => setDone(true)} />}\n        />\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{done ? 'Done. Marked by Dana Lee.' : 'Assigned to Ben Carter. Due on Friday.'}</Paragraph>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Heading",
+            "MenuItem",
+            "Navigation",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "TitleBar"
+          ]
+        }
+      ]
+    },
+    {
       "id": "phone-navigation",
       "title": "On a phone, a sidebar opens as a drawer and a list opens its detail",
       "kind": "rule",
@@ -3058,7 +3266,7 @@
       "do": [
         "Open the sidebar in a `Drawer` from the start side, from a 'Menu' `IconButton` at the start of a top bar that names the page. Use `AppShell`.",
         "Close the drawer on a choice, Close, Escape, the scrim and when the window widens past `md`.",
-        "Turn a list beside its detail into two screens on a phone: the list first, then the detail with a Back Button named for the list, such as 'Back to Inbox'.",
+        "Turn a list beside its detail into two screens on a phone: the list first, then the detail with a Back Button named for the list.",
         "Let a side pane take the whole content area on a phone, with a Close button.",
         "Put a site's links in the same kind of menu, and keep at most one main action in the bar.",
         "Give every place a way to be reached on a phone, even one that is only a link."
@@ -3680,6 +3888,130 @@
         "Do not use a `Checkbox` for an on/off setting that saves on change. Use a `Switch`."
       ],
       "native": "On Apple use the system `Toggle` and `Picker` that save as they change, and a `Form` with one Save Button for a group of fields. On Android use a `Switch`."
+    },
+    {
+      "id": "side-pane",
+      "title": "Side pane",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A person opens more about the page, such as its members, its history or a document, without leaving the page.",
+      "do": [
+        "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': on a phone a pane takes the whole content area.",
+        "Put the pane in the `pane` of `AppShell`, as a `SidePane` with a `title` and `onClose`. Render it only while it is open.",
+        "Open it from an `IconButton` with a name and `aria-expanded`, and give it `state=\"selected\"` while the pane is open.",
+        "Show one pane at a time. Opening another replaces the first. Pressing the opener of the open pane calls `focus()` on the pane's ref instead of opening a second one.",
+        "Let Close and Escape close the pane. Focus goes back to the opener.",
+        "Open a pane only from the person's own action. It takes focus when it mounts.",
+        "Make a pane resizable only when it holds a document: pass `width` and `onWidthChange`. The start edge then moves with the pointer and with the arrow keys.",
+        "Use `Drawer side=\"end\"` with a `title` for a short task. On a phone it is a sheet from the bottom.",
+        "Give a Drawer `initialFocus=\"body\"` when it holds a control, so focus lands on the control. Keep the Drawer open while its request runs.",
+        "Show the result of a task in the page behind the Drawer, such as 'Assigned to Ben Carter.' Show no toast."
+      ],
+      "dont": [
+        "Do not squeeze a pane beside the page on a phone.",
+        "Do not open two panes at once.",
+        "Do not open a pane when the page loads, or from a timer. It takes focus away from the person.",
+        "Do not make a list of members resizable. Only a document needs room.",
+        "Do not use a Drawer for something the person reads together with the page."
+      ],
+      "native": "On Apple use an inspector (`.inspector`) for a pane beside the page, and a `.sheet` with `presentationDetents` for a short task. On Android use a `ModalBottomSheet` for a short task.",
+      "options": [
+        {
+          "id": "beside",
+          "title": "Pane beside the page",
+          "useWhen": "The person reads the pane and the page together, such as members, history or a document.",
+          "source": "'use client';\nimport { useRef, useState } from 'react';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Surface from 'oneslash-design-system/components/surface';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype PaneId = 'members' | 'brief';\n\nconst members = [\n  { name: 'Dana Lee', role: 'Owner' },\n  { name: 'Ben Carter', role: 'Editor' },\n  { name: 'Omar Reyes', role: 'Editor' },\n];\n\nconst places = [\n  { id: 'inbox', label: 'Inbox', icon: 'Inbox' },\n  { id: 'tasks', label: 'Tasks', icon: 'ListChecks' },\n  { id: 'files', label: 'Files', icon: 'Files' },\n];\n\nexport default function SidePaneBeside() {\n  const [navOpen, setNavOpen] = useState(false);\n  const [placeId, setPlaceId] = useState('tasks');\n  // One pane at a time. Opening another replaces it.\n  const [open, setOpen] = useState<PaneId | null>(null);\n  // Only the pane that holds a document can be resized.\n  const [briefWidth, setBriefWidth] = useState(448);\n  const pane = useRef<SidePaneHandle>(null);\n\n  const place = places.find((p) => p.id === placeId) ?? places[0];\n\n  // Pressed again while its pane is open, the opener brings the pane forward instead of opening a second one.\n  function opener(id: PaneId, label: string, icon: 'Users' | 'FileText') {\n    return (\n      <Tooltip title={label}>\n        <IconButton\n          color=\"iconOnly\"\n          state={open === id ? 'selected' : 'enabled'}\n          size=\"medium\"\n          iconName={icon}\n          ariaLabel={label}\n          aria-expanded={open === id}\n          onClick={() => (open === id ? pane.current?.focus() : setOpen(id))}\n        />\n      </Tooltip>\n    );\n  }\n\n  const sidebar = (\n    <Navigation aria-label=\"Main\">\n      {places.map((p) => (\n        <MenuItem\n          key={p.id}\n          size=\"small\"\n          label={p.label}\n          iconName={p.icon}\n          href={`/${p.id}`}\n          isSelected={p.id === place.id}\n          aria-current={p.id === place.id ? 'page' : undefined}\n          onClick={(event: { preventDefault: () => void }) => {\n            // A real app lets the link go to its page. The example keeps the choice in state.\n            event.preventDefault();\n            setPlaceId(p.id);\n          }}\n        />\n      ))}\n    </Navigation>\n  );\n\n  return (\n    <AppShell\n      title={place.label}\n      navOpen={navOpen}\n      onNavOpenChange={setNavOpen}\n      sidebar={sidebar}\n      pane={\n        open && (\n          <SidePane\n            key={open}\n            ref={pane}\n            title={open === 'members' ? 'Members' : 'Brief'}\n            onClose={() => setOpen(null)}\n            width={open === 'brief' ? briefWidth : undefined}\n            onWidthChange={open === 'brief' ? setBriefWidth : undefined}\n          >\n            {open === 'members' ? (\n              <Stack gap=\"medium\">\n                {members.map((m) => (\n                  <Cluster key={m.name}>\n                    <UserImage userHandle={m.name} decorative />\n                    <Paragraph size=\"body1\" measure=\"none\">{m.name}</Paragraph>\n                    <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{m.role}</Paragraph>\n                  </Cluster>\n                ))}\n              </Stack>\n            ) : (\n              <Stack gap=\"medium\">\n                <Paragraph measure=\"none\">Acme ships the new home page on Friday. Omar Reyes owns the copy and Dana Lee the screens.</Paragraph>\n                <Paragraph tone=\"secondary\" measure=\"none\">The pane stays beside the page, so the task and the brief are read together. Drag its edge, or use the arrow keys on it, to make it wider.</Paragraph>\n              </Stack>\n            )}\n          </SidePane>\n        )\n      }\n    >\n      <Surface padding=\"small\">\n        <Stack gap=\"large\">\n          <TitleBar title=\"Launch plan\" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>} />\n          <Paragraph tone=\"secondary\" measure=\"none\">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>\n        </Stack>\n      </Surface>\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "AppShell",
+            "Cluster",
+            "IconButton",
+            "MenuItem",
+            "Navigation",
+            "Paragraph",
+            "SidePane",
+            "Stack",
+            "Surface",
+            "TitleBar",
+            "Tooltip",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "over",
+          "title": "Drawer over the page",
+          "useWhen": "The task is short and the page can be hidden for a moment, such as picking a person.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Drawer from 'oneslash-design-system/components/drawer';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport RadioGroup from 'oneslash-design-system/components/radioGroup';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst people = [\n  { label: 'Dana Lee', value: 'dana' },\n  { label: 'Ben Carter', value: 'ben' },\n  { label: 'Omar Reyes', value: 'omar' },\n];\n\nexport default function SidePaneOver() {\n  const [open, setOpen] = useState(false);\n  // The person on the task, and the one picked in the sheet before Assign.\n  const [assigned, setAssigned] = useState('');\n  const [picked, setPicked] = useState('dana');\n  const [saving, setSaving] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // Escape, the scrim, Close and Cancel all close it, except while the request runs.\n  function close() {\n    if (saving) return;\n    setOpen(false);\n  }\n\n  function assign() {\n    if (saving) return;\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setSaving(false);\n      setAssigned(people.find((p) => p.value === picked)?.label ?? '');\n      setOpen(false);\n    }, 1200);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        <TitleBar title=\"Launch plan\" actions={<Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Assign\" decoIcon=\"UserPlus\" onClickButton={() => setOpen(true)} />} />\n        {/* The result shows here, where the person is looking, so there is no toast. */}\n        <Paragraph tone=\"secondary\" measure=\"none\">{assigned ? `Assigned to ${assigned}.` : 'Nobody is assigned yet.'}</Paragraph>\n      </Stack>\n      <Drawer isOpen={open} onClose={close} side=\"end\" size=\"small\" title=\"Assign Task\" initialFocus=\"body\">\n        <Stack gap=\"large\">\n          <RadioGroup aria-label=\"Person\" options={people} selectedValue={picked} disabled={saving} onChange={setPicked} />\n          <Cluster justify=\"end\">\n            <Button size=\"small\" type=\"tertiary\" state={saving ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={close} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Assign\" loading={saving} onClickButton={assign} />\n          </Cluster>\n        </Stack>\n      </Drawer>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Drawer",
+            "PageShell",
+            "Paragraph",
+            "RadioGroup",
+            "Stack",
+            "TitleBar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidebar-nav",
+      "title": "Sidebar with sections and counts",
+      "kind": "design",
+      "level": "organism",
+      "area": "shell",
+      "situation": "A person looks down the sidebar for a place, and for what has something new in it.",
+      "do": [
+        "Build it as a `Navigation` with `aria-label=\"Main\"`, and put the places in `NavigationGroup`s with a short `label`, such as 'Mail' and 'Tasks'.",
+        "Make each place a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current=\"page\"`.",
+        "Show the count of what has not been read, never a total, as a `tag` with `variant=\"textOnly\"`.",
+        "Put the count in the row's name too: `aria-label=\"Inbox, 3 unread\"`. Start the name with the visible label.",
+        "Show nothing at zero. Opening a place reads it, so its count goes away.",
+        "Put 'New Task' at the top of its group, as a `MenuItem` with `role=\"button\"`. The new task opens at the top of the group.",
+        "Make the row that holds the others, in a nested list, a `MenuItem` with `role=\"button\"` and a chevron in `iconRight`. Name it for what it does next: 'Acme, hide tasks'.",
+        "Keep a group the person hid hidden when they return. Save it for the person, such as in local storage or their profile.",
+        "Show the sum of what is unread in a hidden group on its own row, so nothing unread is out of sight.",
+        "Show the children of a place with a `CornerDownRight` icon, since a row cannot be indented."
+      ],
+      "dont": [
+        "Do not show a total of everything, such as every task. A count is what needs the person.",
+        "Do not show '0'. Leave the count out.",
+        "Do not color a count red. A mention is the only place for an error color, and only when the person was named.",
+        "Do not hide a group with no sign of what is inside it. A hidden group keeps its count.",
+        "Do not name a hide row only by its name. Say whether it shows or hides."
+      ],
+      "native": "On Apple use a sidebar `List` with `Section`s, a `.badge(count)` on each row, and a `DisclosureGroup` for places that hold places. On Android use a navigation drawer with a `Badge`.",
+      "options": [
+        {
+          "id": "flat",
+          "title": "One list in a few groups",
+          "useWhen": "Each place is one row, and the places fall into a few groups.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Place = { id: string; label: string; icon: string; group: string };\n\nconst initialPlaces: Place[] = [\n  { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Mail' },\n  { id: 'mentions', label: 'Mentions', icon: 'AtSign', group: 'Mail' },\n  { id: 'sent', label: 'Sent', icon: 'Send', group: 'Mail' },\n  { id: 'launch', label: 'Launch plan', icon: 'ListChecks', group: 'Tasks' },\n  { id: 'review', label: 'Design review', icon: 'ListChecks', group: 'Tasks' },\n  { id: 'pricing', label: 'Pricing page', icon: 'ListChecks', group: 'Tasks' },\n];\n\nconst groups = ['Mail', 'Tasks'];\n\n// What has not been read, by place. A place with none has no entry, and shows no count.\nconst initialUnread: Record<string, number> = { inbox: 3, mentions: 1, launch: 2 };\n\nexport default function SidebarNavFlat() {\n  const [places, setPlaces] = useState(initialPlaces);\n  const [currentId, setCurrentId] = useState('sent');\n  const [unread, setUnread] = useState(initialUnread);\n  const [created, setCreated] = useState(0);\n\n  const current = places.find((p) => p.id === currentId) ?? places[0];\n\n  // Opening a place reads it, so its count goes away.\n  function open(id: string) {\n    setCurrentId(id);\n    setUnread((u) => ({ ...u, [id]: 0 }));\n  }\n\n  // The new task goes to the top of its group, and opens.\n  function newTask() {\n    const id = `new-${created + 1}`;\n    setCreated(created + 1);\n    setPlaces((all) => [{ id, label: `New task ${created + 1}`, icon: 'ListChecks', group: 'Tasks' }, ...all]);\n    setCurrentId(id);\n  }\n\n  return (\n    <Center>\n      <Stack gap=\"large\">\n        <Navigation aria-label=\"Main\">\n          {groups.map((group) => (\n            <NavigationGroup key={group} label={group}>\n              {group === 'Tasks' && <MenuItem size=\"small\" iconName=\"Plus\" label=\"New Task\" role=\"button\" onClick={newTask} />}\n              {places.filter((p) => p.group === group).map((p) => {\n                const count = unread[p.id] ?? 0;\n                return (\n                  <MenuItem\n                    key={p.id}\n                    size=\"small\"\n                    label={p.label}\n                    iconName={p.icon}\n                    href={`/${p.id}`}\n                    isSelected={p.id === current.id}\n                    aria-current={p.id === current.id ? 'page' : undefined}\n                    // A count is what has not been read, as quiet text. Nothing shows at zero, and the name says the count.\n                    tag={count > 0 ? { label: String(count), variant: 'textOnly' } : undefined}\n                    aria-label={count > 0 ? `${p.label}, ${count} unread` : undefined}\n                    onClick={(event: { preventDefault: () => void }) => {\n                      // A real app lets the link go to its page. The example keeps the choice in state.\n                      event.preventDefault();\n                      open(p.id);\n                    }}\n                  />\n                );\n              })}\n            </NavigationGroup>\n          ))}\n        </Navigation>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">You are in {current.label}.</Paragraph>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "MenuItem",
+            "Navigation",
+            "NavigationGroup",
+            "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "nested",
+          "title": "Places that hold places",
+          "useWhen": "A place holds others, such as a workspace and its tasks, and the person wants to hide what they do not use.",
+          "source": "'use client';\nimport { useEffect, useState } from 'react';\nimport Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Task = { id: string; label: string };\ntype Workspace = { id: string; name: string; tasks: Task[] };\n\nconst initialWorkspaces: Workspace[] = [\n  {\n    id: 'acme',\n    name: 'Acme',\n    tasks: [\n      { id: 'launch', label: 'Launch plan' },\n      { id: 'pricing', label: 'Pricing page' },\n    ],\n  },\n  {\n    id: 'studio',\n    name: 'Side Studio',\n    tasks: [\n      { id: 'logo', label: 'New logo' },\n      { id: 'site', label: 'Landing page' },\n    ],\n  },\n];\n\n// What has not been read, by place. A place with none has no entry, and shows no count.\nconst initialUnread: Record<string, number> = { pricing: 2, site: 1 };\n\nconst STORAGE_KEY = 'sidebar-nav-hidden-groups';\n\nexport default function SidebarNavNested() {\n  const [workspaces, setWorkspaces] = useState(initialWorkspaces);\n  const [currentId, setCurrentId] = useState('launch');\n  const [unread, setUnread] = useState(initialUnread);\n  const [created, setCreated] = useState(0);\n  // The groups the person hid. They stay hidden when the person comes back, so a real app saves them per person.\n  const [hiddenGroups, setHiddenGroups] = useState<string[]>([]);\n\n  // Read after the first render, so the server and the browser start from the same page.\n  useEffect(() => {\n    try {\n      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');\n      if (Array.isArray(saved)) setHiddenGroups(saved.filter((id) => typeof id === 'string'));\n    } catch {\n      // Storage can be blocked. The groups then start shown.\n    }\n  }, []);\n\n  function toggleGroup(id: string) {\n    const next = hiddenGroups.includes(id) ? hiddenGroups.filter((g) => g !== id) : [...hiddenGroups, id];\n    setHiddenGroups(next);\n    try {\n      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));\n    } catch {\n      // Storage can be blocked. The choice then lasts until the page closes.\n    }\n  }\n\n  function open(id: string) {\n    setCurrentId(id);\n    setUnread((u) => ({ ...u, [id]: 0 }));\n  }\n\n  // The new task goes to the top of its group, and opens.\n  function newTask(workspaceId: string) {\n    const id = `new-${created + 1}`;\n    setCreated(created + 1);\n    setWorkspaces((all) => all.map((w) => (w.id === workspaceId ? { ...w, tasks: [{ id, label: `New task ${created + 1}` }, ...w.tasks] } : w)));\n    setCurrentId(id);\n  }\n\n  const currentName = workspaces.flatMap((w) => w.tasks).find((t) => t.id === currentId)?.label ?? '';\n\n  return (\n    <Center>\n      <Stack gap=\"large\">\n        <Navigation aria-label=\"Main\">\n          <NavigationGroup label=\"Workspaces\">\n            {workspaces.map((w) => {\n              const hidden = hiddenGroups.includes(w.id);\n              // A hidden group keeps its count, on its own row, so nothing unread is out of sight.\n              const hiddenUnread = hidden ? w.tasks.reduce((sum, t) => sum + (unread[t.id] ?? 0), 0) : 0;\n              return (\n                <Stack key={w.id} gap=\"small\">\n                  {/* The row that holds the others shows or hides them. Its name says what it does next. */}\n                  <MenuItem\n                    size=\"small\"\n                    label={w.name}\n                    iconName=\"Building2\"\n                    iconRight={hidden ? 'ChevronRight' : 'ChevronDown'}\n                    role=\"button\"\n                    // A hidden group keeps its count here, and the name says it.\n                    tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined}\n                    aria-label={`${w.name}, ${hidden ? 'show' : 'hide'} tasks${hiddenUnread > 0 ? `, ${hiddenUnread} unread` : ''}`}\n                    onClick={() => toggleGroup(w.id)}\n                  />\n                  {!hidden && <MenuItem size=\"small\" iconName=\"Plus\" label=\"New Task\" role=\"button\" onClick={() => newTask(w.id)} />}\n                  {!hidden && w.tasks.map((t) => (\n                    <MenuItem\n                      key={t.id}\n                      size=\"small\"\n                      label={t.label}\n                      iconName=\"CornerDownRight\"\n                      href={`/${w.id}/${t.id}`}\n                      isSelected={t.id === currentId}\n                      aria-current={t.id === currentId ? 'page' : undefined}\n                      tag={(unread[t.id] ?? 0) > 0 ? { label: String(unread[t.id]), variant: 'textOnly' } : undefined}\n                      aria-label={(unread[t.id] ?? 0) > 0 ? `${t.label}, ${unread[t.id]} unread` : undefined}\n                      onClick={(event: { preventDefault: () => void }) => {\n                        event.preventDefault();\n                        open(t.id);\n                      }}\n                    />\n                  ))}\n                </Stack>\n              );\n            })}\n          </NavigationGroup>\n        </Navigation>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">You are in {currentName}.</Paragraph>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "MenuItem",
+            "Navigation",
+            "NavigationGroup",
+            "Paragraph",
+            "Stack"
+          ]
+        }
+      ]
     },
     {
       "id": "sign-up-page",

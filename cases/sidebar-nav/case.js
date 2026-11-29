@@ -1,0 +1,48 @@
+module.exports = {
+  id: 'sidebar-nav',
+  title: 'Sidebar with sections and counts',
+  kind: 'design',
+  level: 'organism',
+  area: 'shell',
+  situation: 'A person looks down the sidebar for a place, and for what has something new in it.',
+  options: [
+    {
+      id: 'flat',
+      title: 'One list in a few groups',
+      useWhen: 'Each place is one row, and the places fall into a few groups.',
+      example: 'flat.tsx',
+    },
+    {
+      id: 'nested',
+      title: 'Places that hold places',
+      useWhen: 'A place holds others, such as a workspace and its tasks, and the person wants to hide what they do not use.',
+      example: 'nested.tsx',
+    },
+  ],
+  do: [
+    "Build it as a `Navigation` with `aria-label=\"Main\"`, and put the places in `NavigationGroup`s with a short `label`, such as 'Mail' and 'Tasks'.",
+    'Make each place a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current="page"`.',
+    'Show the count of what has not been read, never a total, as a `tag` with `variant="textOnly"`.',
+    "Put the count in the row's name too: `aria-label=\"Inbox, 3 unread\"`. Start the name with the visible label.",
+    'Show nothing at zero. Opening a place reads it, so its count goes away.',
+    "Put 'New Task' at the top of its group, as a `MenuItem` with `role=\"button\"`. The new task opens at the top of the group.",
+    "Make the row that holds the others, in a nested list, a `MenuItem` with `role=\"button\"` and a chevron in `iconRight`. Name it for what it does next: 'Acme, hide tasks'.",
+    'Keep a group the person hid hidden when they return. Save it for the person, such as in local storage or their profile.',
+    'Show the sum of what is unread in a hidden group on its own row, so nothing unread is out of sight.',
+    "Show the children of a place with a `CornerDownRight` icon, since a row cannot be indented.",
+  ],
+  dont: [
+    'Do not show a total of everything, such as every task. A count is what needs the person.',
+    "Do not show '0'. Leave the count out.",
+    'Do not color a count red. A mention is the only place for an error color, and only when the person was named.',
+    'Do not hide a group with no sign of what is inside it. A hidden group keeps its count.',
+    'Do not name a hide row only by its name. Say whether it shows or hides.',
+  ],
+  native: "On Apple use a sidebar `List` with `Section`s, a `.badge(count)` on each row, and a `DisclosureGroup` for places that hold places. On Android use a navigation drawer with a `Badge`.",
+  notBuiltYet: "Verified at origin/main. Scindo on the web shows counts as 'contained' tags, red when the person was mentioned, and the row's name does not say the count. Its chevron, Plus and Close IconButtons are named only by their icons, its rows are not links, its workspace row is a link and a separate toggle, and its 'New Task' is a Plus icon at the end of the workspace row with no label. Scindo does keep a hidden workspace hidden (local storage) and shows the sum of its tasks on the workspace row. Commentify uses `textOnly` count tags and leaves them out at zero, but its row names do not say the count, and its projects cannot be hidden. The docs site indents nested items with `ml-3` and `ml-6` classes, which no ODS part offers.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/WorkspaceSidebar.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/Navbar.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/ProjectsNav.tsx' },
+  ],
+};

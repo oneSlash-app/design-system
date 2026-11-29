@@ -222,6 +222,12 @@ test('notBuiltYet and seenIn never reach a rule file, a design file or the DESIG
   assert.match(emitCaseMd(d), /Second line\.\n\n## Option: Provider first/);
 });
 
+test('a story of a shell case is tagged shell, so it is also shot at 375px, and no other story is', () => {
+  const out = emitCaseStories([{ ...design, area: 'shell' }, { ...design, id: 'other-case', area: 'menu' }]);
+  assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
+  assert.match(out, /export const OtherCase_ProviderFirst: Story = \{ render:/);
+});
+
 test('the generated stories file carries nothing from notBuiltYet or seenIn', () => {
   const out = emitCaseStories([{ ...design, notBuiltYet: 'Nobody ships it.' }]);
   assert.doesNotMatch(out, /Nobody ships it|Scindo|Commentify|seenIn|notBuiltYet/);
