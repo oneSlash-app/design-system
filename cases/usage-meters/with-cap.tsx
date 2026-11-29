@@ -70,11 +70,11 @@ export default function UsageMetersWithCap() {
               valueText={cap === null ? `${formatMoney(spent)} so far, no cap` : `${formatMoney(spent)} of ${formatMoney(cap)}`}
             />
             <Paragraph tone="secondary" size="body2" measure="none">Resets on Dec 1.</Paragraph>
-            {reached && <Alert type="warning" variant="inline" autoDismiss={false} message="Agent replies are paused. Raise the cap, or they start again on Dec 1." />}
+            {reached && <Alert type="warning" variant="inline" autoDismiss={false} message="AI agent responses are paused. Raise the cap, or they start again on Dec 1." />}
           </Stack>
           {canChangeCap ? (
             <Form aria-label="Monthly spend cap" gap="medium" onSubmit={handleSave}>
-              <FormField id="usage-meters-cap" label="Monthly spend cap (USD)" help="Agent replies pause when the cap is reached. Leave it empty for no cap." error={error}>
+              <FormField id="usage-meters-cap" label="Monthly spend cap (USD)" help="AI agent responses pause when the cap is reached. Leave it empty for no cap." error={error}>
                 {(f) => (
                   <TextField
                     id={f.id}

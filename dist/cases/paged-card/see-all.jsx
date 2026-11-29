@@ -25,7 +25,7 @@ export default function PagedCardSeeAll() {
                 event.preventDefault();
             }}/>); })}
         </Stack>
-        {/* A real app links to the full list, with its search and sorting. */}
+        {/* A real app links to the full list at '/questions', with its search and sorting. Link has no click handler to keep the example here, so it uses '#'. */}
         <Cluster>
           <Link href="#" size="body2">See All Questions</Link>
         </Cluster>

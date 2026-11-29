@@ -31,7 +31,7 @@ module.exports = {
     "Say when a limit resets, for the ones that reset: 'Resets on Dec 1.' Members and storage do not reset, so leave it off them.",
     "Say 'Limit reached' in words at a limit. Put the inline notice of the case 'Upgrade prompt' under that meter, and point the meter at it with `aria-describedby`.",
     "Say a limit that is passed as it is: '53 of 50 responses, over the limit'. A count can pass its limit by a few, so do not stop it at 100%.",
-    "Give a plan with no limit `max={null}`: the meter becomes text only, '8 members, no limit', with no bar.",
+    "Give a plan with no limit `max={null}`: the meter becomes text only, '3 members, no limit', with no bar.",
     "Show who used it in a sorted table under the meters, most first, with exact numbers and the numbers right-aligned.",
     "Set a spend cap as the rule 'A setting saves in place, or with one Save Button' says: a money `TextField` with one 'Save' Button, 'Saved' for 2 seconds. Empty means no cap, and the help text says so.",
     "Show spend against a cap in the same `Progress`. Say what is paused and when it starts again in an inline warning `Alert` once the cap is reached.",

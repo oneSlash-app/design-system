@@ -64,7 +64,7 @@ export default function BillingPageSelfServe() {
       <Stack gap="xlarge">
         <TitleBar title="Billing" />
         {failedPayment && (
-          <Alert type="warning" variant="inline" autoDismiss={false} message={`Your last payment did not go through. Update the payment method by ${failedPayment.fixBy} to keep Pro.`} />
+          <Alert type="error" variant="inline" autoDismiss={false} message={`Your last payment did not go through. Update the payment method by ${failedPayment.fixBy} to keep Pro.`} />
         )}
         <SettingsSection id="billing-page-plan" title="Plan" description="What Acme pays for.">
           <Stack gap="small">
@@ -138,7 +138,7 @@ export default function BillingPageSelfServe() {
         {isAdmin && !canceling && (
           // The last section on the page, in the danger color, as the case 'Danger zone' says.
           <SettingsSection id="billing-page-cancel" tone="danger" title="End plan" description="Pro stays on until Dec 1, 2026.">
-            <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1. Its members and messages stay.</Paragraph>
+            <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1, 2026. Its members and messages stay.</Paragraph>
             <Cluster>
               <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={() => setConfirmOpen(true)} />
             </Cluster>
@@ -157,7 +157,7 @@ export default function BillingPageSelfServe() {
           </>
         }
       >
-        <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, with 3 members and 50 AI agent responses a month.</Paragraph>
+        <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, which allows 3 members and 50 AI agent responses a month.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">Nothing is deleted. You can resume the plan until then.</Paragraph>
       </Modal>
     </Center>

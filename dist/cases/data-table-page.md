@@ -14,13 +14,14 @@ A page is one long table of records, such as invoices or customers, that a perso
 - Give each row one More menu, named for the row: 'More actions for INV-1290'. Follow the case 'More menu'. Keep every action in the menu, not as Buttons in the row.
 - Show the status as the case 'Status in a row' says.
 - Name the table with `TableContainer aria-label="Invoices"` and give it a `minWidth`. A phone scrolls the table inside its named region, never the page.
-- With pages from the server, show 25 rows a page and `Pagination` named for the table below it: 'Invoice pages'. Pass `scrollTargetId` so a press of Next scrolls to the top of the page. Focus stays on Next. Pass `getHref={(p) => `/invoices?page=${p}`}` when each page has its own address.
-- A sort, a search or a filter goes back to page 1, and the pager follows. With all the rows in the page, show no pager and no loading state.
-- While a page loads, keep the header and the pager and show 10 `Skeleton` rows. Give the first Skeleton a `label` such as 'Loading invoices', so a screen reader hears one status. Show a `Skeleton` in place of the count too.
-- With no rows at all, show the case 'Empty list' in the table's place: 'No invoices yet'.
-- When no row matches, show the case 'Empty search' with the words searched for. Its Button is 'Clear Search' when only words are on, and 'Clear Filter' when a filter is on too. It clears both. Focus goes to the search button.
-- When a page fails to load, show the case 'Load failure' in the table's place. 'Try Again' is `loading` while it asks again and keeps its label. Keep the title and the pager.
-- Reach the page from a card's 'See All' link, as the case 'Card with a short list' says.
+- Show 25 rows a page when the pages come from the server, with `Pagination` named for the table below it: 'Invoice pages'. Pass `scrollTargetId` so a press of Next scrolls to the top of the page. Focus stays on Next.
+- Pass ``getHref={(p) => '/invoices?page=' + p}`` when each page has its own address.
+- Go back to page 1 after a sort, a search or a filter, and let the pager follow. With all the rows on the page, show no pager and no loading state.
+- Keep the header and the pager while a page loads, and show 10 `Skeleton` rows. Give the first Skeleton a `label` such as 'Loading invoices', so a screen reader hears one status. Show a `Skeleton` in place of the count too.
+- Show the case 'Empty list' in the table's place when there are no rows at all: 'No invoices yet', with 'Your first invoice appears here after your first payment.'
+- Show the case 'Empty search' with the words searched for when no row matches. Its Button is 'Clear Search' when only words are on, and 'Clear Filter' when a filter is on too. It clears both. Focus goes to the search button.
+- Show the case 'Load failure' in the table's place when a page fails to load. 'Try Again' is `loading` while it asks again and keeps its label. Keep the title and the pager.
+- Reach the page from a card's 'See All' link, as the case 'Short list on a dashboard' says.
 
 ## Don't
 
@@ -175,7 +176,7 @@ export default function DataTablePagePaged() {
 
   // The line under the title says the total, and what the search and the filter leave.
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
-  const countLine = filtering ? `${formatCount(found.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
+  const countLine = filtering ? `${formatCount(found.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} ${all.length === 1 ? 'invoice' : 'invoices'}`;
 
   // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
@@ -290,7 +291,7 @@ export default function DataTablePagePaged() {
         {all.length === 0 ? (
           // A new workspace has none. The case 'Empty list' says what to write.
           <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" text="No invoices yet" secondText="Invoices appear here after the first payment." />
+            <EmptyBox size="large" text="No invoices yet" secondText="Your first invoice appears here after your first payment." />
           </Surface>
         ) : failed ? (
           // The table's place: the header goes too, because nothing is left to sort. The pager stays.
@@ -532,7 +533,7 @@ export default function DataTablePageAllRows() {
 
   // The line under the title says the total, and what the search and the filter leave.
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
-  const countLine = filtering ? `${formatCount(rows.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
+  const countLine = filtering ? `${formatCount(rows.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} ${all.length === 1 ? 'invoice' : 'invoices'}`;
 
   // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
@@ -648,7 +649,7 @@ export default function DataTablePageAllRows() {
         {all.length === 0 ? (
           // A new workspace has none. The case 'Empty list' says what to write.
           <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" text="No invoices yet" secondText="Invoices appear here after the first payment." />
+            <EmptyBox size="large" text="No invoices yet" secondText="Your first invoice appears here after your first payment." />
           </Surface>
         ) : rows.length === 0 ? (
           <Surface minHeight="tall" align="center">

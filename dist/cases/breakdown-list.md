@@ -7,9 +7,9 @@ A page shows how a total splits into parts, such as responses by model or commen
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Say the total and its range above the list: '1,240 responses this week.'
 - Sort by the main number, largest first, in both options.
-- In the bars, use one `Progress kind="share"` for each part, with `max` the total and `unit` the thing counted: '42%, 1,240 responses'. Put them in a `List`.
+- Use one `Progress kind="share"` for each part in the bars, with `max` the total and `unit` the thing counted: '41%, 512 responses'. Put them in a `List`.
 - Show the largest seven parts and fold the rest into 'Other', so the list is never longer than eight rows.
-- In the table, give a `TableContainer` an `aria-label` and a `minWidth`, mark the sorted column with `sort`, and right-align the numbers.
+- Give the table's `TableContainer` an `aria-label` and a `minWidth`, mark the sorted column with `sort`, and right-align the numbers.
 - Show the exact number in a table, a share column from `formatPercent` and a cost from `formatMoney`. A cost under a cent reads '< $0.01'.
 - End the table with a Total row.
 

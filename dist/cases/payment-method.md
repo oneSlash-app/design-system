@@ -7,8 +7,8 @@ A workspace pays by card. The admin sees which card, changes it or removes it.
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Show only the brand as text, the last four digits and the expiry: 'Visa ending in 4821' and 'Expires 08/28'. Nothing else about the card is on the page.
 - Make 'Update' and 'Add Payment Method' links to the payment provider's own page: a `Button` with `href`, `openInNewTab` and an external-link `actionIcon`. Name it with where it goes: 'Update Visa ending in 4821, opens in a new tab'.
-- Confirm 'Remove' in the row, as the case 'Delete confirm' says: the row asks 'Remove this card?' with 'Cancel' and a danger 'Remove'. Move focus to Cancel, and back to Remove on Cancel.
-- Name the card in each Button's `aria-label`: 'Remove Visa ending in 4821', 'Cancel removing Visa ending in 4821'.
+- Confirm 'Remove' in a small `Modal` titled 'Remove Card', as the case 'Delete confirm' says: 'This removes Visa ending in 4821 from Acme. Your plan and invoices are not changed.' 'Cancel' comes first, then a danger 'Remove'.
+- Name the card in the Remove Button's `aria-label`: 'Remove Visa ending in 4821'.
 - Show a toast that names the card when it is removed: 'Visa ending in 4821 removed.' Then show the empty state in the same place.
 - Offer no Remove while a paid plan needs a card, and say why in one line: 'Pro needs a card on file. Downgrade to Free to remove it.'
 - Add an inline warning `Alert` above the row a month before the card expires: 'This card expires on 08/28. Update it before then.'
@@ -20,7 +20,7 @@ A workspace pays by card. The admin sees which card, changes it or removes it.
 - Do not show a full card number, or part of it beyond the last four digits.
 - Do not name the payment provider, or copy the look or the words of its page.
 - Do not show a card-network logo. The brand is the word.
-- Do not ask 'Are you sure?'. Ask what will happen: 'Remove this card?'.
+- Do not title the Modal 'Are you sure?'. Name the action: 'Remove Card'.
 - Do not remove the card on the first click.
 - Do not offer Remove while a paid plan needs the card.
 - Do not show Update or Remove to a person who cannot change billing.
@@ -29,13 +29,14 @@ A workspace pays by card. The admin sees which card, changes it or removes it.
 
 Use when: The workspace has a card on file.
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Toaster`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Toaster`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Alert from 'oneslash-design-system/components/alert';
+import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
@@ -59,9 +60,7 @@ export default function PaymentMethodOnFile() {
   const [removing, setRemoving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
-  const cancelRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  const removeRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  const backToRemove = useRef(false);
+  const addRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
 
   // On unmount it stops the request and closes every toast it opened.
   useEffect(() => () => {
@@ -70,17 +69,14 @@ export default function PaymentMethodOnFile() {
     toastIds.current = [];
   }, []);
 
-  // The row's Buttons swap in place, so focus follows: to Cancel when the question opens, back to Remove when it is cancelled.
+  // The Remove Button is gone with the card, so focus moves to what takes its place.
   useEffect(() => {
-    if (confirming) cancelRef.current?.focus();
-    else if (backToRemove.current) {
-      backToRemove.current = false;
-      removeRef.current?.focus();
-    }
-  }, [confirming]);
+    if (removed) addRef.current?.focus();
+  }, [removed]);
 
-  function handleCancel() {
-    backToRemove.current = true;
+  // Escape, a click outside and Cancel all close it, except while the request runs. The Modal gives focus back to Remove.
+  function handleClose() {
+    if (removing) return;
     setConfirming(false);
   }
 
@@ -105,7 +101,7 @@ export default function PaymentMethodOnFile() {
           <Stack gap="medium" align="start">
             <Paragraph measure="none">No payment method.</Paragraph>
             {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}
-            <Button size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+            <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
           </Stack>
         ) : (
           <Stack gap="medium">
@@ -119,27 +115,34 @@ export default function PaymentMethodOnFile() {
                   <Paragraph measure="none">{name}</Paragraph>
                   <Paragraph tone="secondary" size="body2" measure="none">{`Expires ${expiry}`}</Paragraph>
                 </Stack>
-                {confirming ? (
-                  <Cluster gap="small">
-                    <Paragraph size="body2" measure="none">Remove this card?</Paragraph>
-                    <Button ref={cancelRef} size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${name}`} onClickButton={handleCancel} />
-                    <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={`Remove ${name}`} loading={removing} onClickButton={handleRemove} />
-                  </Cluster>
-                ) : (
-                  <Cluster gap="small">
-                    {/* Updating the card happens on the provider's page, so Update is a link out. */}
-                    <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
-                    {!planNeedsCard && (
-                      <Button ref={removeRef} size="small" type="tertiary" state="enabled" label="Remove" aria-label={`Remove ${name}`} onClickButton={() => setConfirming(true)} />
-                    )}
-                  </Cluster>
-                )}
+                <Cluster gap="small">
+                  {/* Updating the card happens on the provider's page, so Update is a link out. */}
+                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+                  {!planNeedsCard && (
+                    <Button size="small" type="tertiary" state="enabled" label="Remove" aria-label={`Remove ${name}`} onClickButton={() => setConfirming(true)} />
+                  )}
+                </Cluster>
               </Cluster>
             </Surface>
             {planNeedsCard && <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>}
           </Stack>
         )}
       </SettingsSection>
+      {/* One card is not a dense list, so the confirm is a small Modal. */}
+      <Modal
+        isOpen={confirming}
+        size="small"
+        title="Remove Card"
+        onClose={handleClose}
+        actions={
+          <>
+            <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
+            <Button size="small" type="primary" color="danger" state="enabled" label="Remove" loading={removing} onClickButton={handleRemove} />
+          </>
+        }
+      >
+        <Paragraph measure="none">{`This removes ${name} from Acme. Your plan and invoices are not changed.`}</Paragraph>
+      </Modal>
     </Center>
   );
 }

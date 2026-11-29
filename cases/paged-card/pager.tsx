@@ -32,8 +32,8 @@ export default function PagedCardPager() {
         <Line />
         {/* The total is in the title, and the pager is in the title row, named for the card. */}
         <Cluster justify="between">
-          <Heading level={2} size="h6">{formatCount(questions.length)} questions waiting on you</Heading>
-          <Pagination variant="compact" aria-label="Unanswered questions pages" page={page} pageCount={pageCount} onPageChange={setPage} />
+          <Heading level={2} size="h6">{`${formatCount(questions.length)} ${questions.length === 1 ? 'question' : 'questions'} waiting on you`}</Heading>
+          <Pagination variant="compact" aria-label="Pages of questions waiting on you" page={page} pageCount={pageCount} onPageChange={setPage} />
         </Cluster>
         <Stack gap="small">
           {rows.map((q) => (

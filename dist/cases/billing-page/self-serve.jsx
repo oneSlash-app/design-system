@@ -55,7 +55,7 @@ export default function BillingPageSelfServe() {
     return (<Center width="page">
       <Stack gap="xlarge">
         <TitleBar title="Billing"/>
-        {failedPayment && (<Alert type="warning" variant="inline" autoDismiss={false} message={"Your last payment did not go through. Update the payment method by ".concat(failedPayment.fixBy, " to keep Pro.")}/>)}
+        {failedPayment && (<Alert type="error" variant="inline" autoDismiss={false} message={"Your last payment did not go through. Update the payment method by ".concat(failedPayment.fixBy, " to keep Pro.")}/>)}
         <SettingsSection id="billing-page-plan" title="Plan" description="What Acme pays for.">
           <Stack gap="small">
             <Cluster gap="small">
@@ -117,7 +117,7 @@ export default function BillingPageSelfServe() {
         {isAdmin && !canceling && (
         // The last section on the page, in the danger color, as the case 'Danger zone' says.
         <SettingsSection id="billing-page-cancel" tone="danger" title="End plan" description="Pro stays on until Dec 1, 2026.">
-            <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1. Its members and messages stay.</Paragraph>
+            <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1, 2026. Its members and messages stay.</Paragraph>
             <Cluster>
               <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={function () { return setConfirmOpen(true); }}/>
             </Cluster>
@@ -127,7 +127,7 @@ export default function BillingPageSelfServe() {
             <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
             <Button size="small" type="primary" state="enabled" label="End Plan" loading={busy} onClickButton={function () { return request(function () { setConfirmOpen(false); setCanceling(true); }); }}/>
           </>}>
-        <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, with 3 members and 50 AI agent responses a month.</Paragraph>
+        <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, which allows 3 members and 50 AI agent responses a month.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">Nothing is deleted. You can resume the plan until then.</Paragraph>
       </Modal>
     </Center>);

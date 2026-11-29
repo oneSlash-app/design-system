@@ -90,7 +90,7 @@ export default function DataTablePageAllRows() {
 
   // The line under the title says the total, and what the search and the filter leave.
   const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
-  const countLine = filtering ? `${formatCount(rows.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} invoices`;
+  const countLine = filtering ? `${formatCount(rows.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} ${all.length === 1 ? 'invoice' : 'invoices'}`;
 
   // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
   function clearFilter() {
@@ -206,7 +206,7 @@ export default function DataTablePageAllRows() {
         {all.length === 0 ? (
           // A new workspace has none. The case 'Empty list' says what to write.
           <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" text="No invoices yet" secondText="Invoices appear here after the first payment." />
+            <EmptyBox size="large" text="No invoices yet" secondText="Your first invoice appears here after your first payment." />
           </Surface>
         ) : rows.length === 0 ? (
           <Surface minHeight="tall" align="center">

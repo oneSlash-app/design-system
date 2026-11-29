@@ -37,6 +37,7 @@ import Tag from '../../components/tag';
 import Button from '../../components/button';
 import UserImage from '../../components/userImage';
 import { Center, Cluster, Stack } from '../../components/layout';
+import { formatMoney } from '../../components/formatNumber';
 // A real app reads these from the signed-in person and the plan.
 var youId = 'dana';
 var canManage = true;
@@ -343,7 +344,7 @@ export default function MembersListTable() {
             <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setUpgradeOpen(false); }}/>
             <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return setUpgradeOpen(false); }}/>
           </>}>
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>);
 }

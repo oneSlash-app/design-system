@@ -1776,7 +1776,7 @@ test.describe('Shell cases', () => {
   test('plan picker: Upgrade to Pro opens the confirm with its words, and Cancel closes it and returns focus to the Button', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--plan-picker-cards&viewMode=story');
     const upgrade = page.getByRole('button', { name: 'Upgrade to Pro', exact: true });
-    await expect(page.getByText('Current Plan')).toBeVisible();
+    await expect(page.getByText('Current plan', { exact: true })).toBeVisible();
     await upgrade.focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Upgrade to Pro' });
@@ -1794,7 +1794,7 @@ test.describe('Shell cases', () => {
     const downgrade = page.getByRole('button', { name: 'Downgrade to Free', exact: true });
     await downgrade.click();
     const dialog = page.getByRole('dialog', { name: 'Downgrade to Free' });
-    await expect(dialog.getByText('Pro stays on until Dec 1.')).toBeVisible();
+    await expect(dialog.getByText('Pro stays on until Dec 1, 2026.', { exact: false })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(downgrade).toBeFocused();
@@ -1805,7 +1805,7 @@ test.describe('Shell cases', () => {
     const meter = page.getByRole('meter', { name: 'AI agent responses' });
     await expect(meter).toHaveAttribute('aria-valuetext', '50 of 50 responses, at the limit');
     await expect(meter.getByText('Limit reached')).toBeVisible();
-    await expect(page.getByText("You've used all 50 AI agent responses this month. They start again on December 1.")).toBeVisible();
+    await expect(page.getByText("You've used all 50 AI agent responses this month. They start again on Dec 1.")).toBeVisible();
     await expect(page.getByRole('button').filter({ hasText: /^(Not Now|Upgrade to Pro)$/ })).toHaveText(['Not Now', 'Upgrade to Pro']);
     await page.getByRole('button', { name: 'Not Now' }).click();
     await expect(page.getByText("You've used all 50 AI agent responses this month.")).toHaveCount(0);
@@ -1837,22 +1837,34 @@ test.describe('Shell cases', () => {
     const meter = page.getByRole('meter', { name: 'Spend this month' });
     await expect(meter).toHaveAttribute('aria-valuetext', '$18.40 of $18.00, over the limit');
     await expect(meter.getByText('Limit reached')).toBeVisible();
-    await expect(page.getByText('Agent replies are paused.')).toBeVisible();
+    await expect(page.getByText('AI agent responses are paused.', { exact: false })).toBeVisible();
   });
 
-  test('payment method: Remove asks in the row, focus moves to Cancel, Cancel returns focus to Remove, and no card field is on the page', async ({ page }) => {
+  test('payment method: Remove asks in a small Modal, Cancel returns focus to Remove, and no card field is on the page', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--payment-method-on-file&viewMode=story');
     await expect(page.getByText('Visa ending in 4821', { exact: true })).toBeVisible();
     await expect(page.getByText('Expires 08/28')).toBeVisible();
     await expect(page.getByRole('textbox')).toHaveCount(0);
     const remove = page.getByRole('button', { name: 'Remove Visa ending in 4821' });
     await remove.click();
-    await expect(page.getByText('Remove this card?')).toBeVisible();
-    const cancel = page.getByRole('button', { name: 'Cancel removing Visa ending in 4821' });
+    const dialog = page.getByRole('dialog', { name: 'Remove Card' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('This removes Visa ending in 4821 from Acme. Your plan and invoices are not changed.')).toBeVisible();
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
     await expect(cancel).toBeFocused();
     await cancel.click();
-    await expect(page.getByText('Remove this card?')).toHaveCount(0);
+    await expect(dialog).toHaveCount(0);
     await expect(remove).toBeFocused();
+  });
+
+  test('payment method: after Remove the empty state shows and focus is on Add Payment Method', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--payment-method-on-file&viewMode=story');
+    await page.getByRole('button', { name: 'Remove Visa ending in 4821' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Remove Card' });
+    await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText('No payment method.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Add payment method, opens in a new tab' })).toBeFocused();
   });
 
   test('document card: Open opens the pane and focuses its title, again brings it forward, Close returns focus to the card', async ({ page }) => {

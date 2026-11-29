@@ -92,7 +92,7 @@ import List from 'oneslash-design-system/components/list';
 import Button from 'oneslash-design-system/components/button';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-const invoices = ['November 2026: $240', 'October 2026: $240', 'September 2026: $180'];
+const invoices = ['November 2026: $24.00', 'October 2026: $24.00', 'September 2026: $24.00'];
 
 export default function LoadFailureInline() {
   const [error, setError] = useState('Could not load your invoices.');
@@ -118,7 +118,7 @@ export default function LoadFailureInline() {
         <Surface padding="large">
           <Stack gap="medium">
             <Heading level={2} size="h6">Plan</Heading>
-            <Paragraph size="body2" measure="none">Team plan, 12 seats, renews on December 1.</Paragraph>
+            <Paragraph size="body2" measure="none">Pro plan, 3 members, renews on Dec 1, 2026.</Paragraph>
             <Cluster>
               <Button size="small" type="secondary" state="enabled" label="Change Plan" />
             </Cluster>

@@ -34,7 +34,7 @@ export default function UpgradePromptInline() {
         <Surface padding="medium">
             <Stack gap="medium">
               <Stack gap="small">
-                <Paragraph id="upgrade-prompt-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                <Paragraph id="upgrade-prompt-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on Dec 1.</Paragraph>
                 <Paragraph tone="secondary" size="body2" measure="none">
                   {canChangePlan
                 ? 'The Pro plan gives Acme Design 1,000 AI agent responses a month.'
@@ -48,7 +48,7 @@ export default function UpgradePromptInline() {
             </Stack>
           </Surface>) : (
         // After 'Not Now' the message box comes back, closed until the replies start again.
-        <TextField id="upgrade-prompt-message" label="Message the agent" value="" placeholder="Agent replies start again on December 1." disabled onChange={function () { }}/>)}
+        <TextField id="upgrade-prompt-message" label="Message the agent" value="" placeholder="AI agent responses start again on Dec 1." disabled onChange={function () { }}/>)}
       </Stack>
     </Center>);
 }

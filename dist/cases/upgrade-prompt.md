@@ -5,7 +5,7 @@ A person reaches something their plan does not include, or a limit of their plan
 ## Do
 
 - Say what is locked and which plan unlocks it: 'Exporting to PDF is part of the Pro plan.'
-- Say which limit was reached, with the number, and when it resets: "You've used all 50 AI agent responses this month. They start again on December 1."
+- Say which limit was reached, with the number, and when it resets: "You've used all 50 AI agent responses this month. They start again on Dec 1."
 - Offer 'Not Now' as a tertiary Button, then 'Upgrade to Pro' as a primary Button.
 - Show 'Upgrade to Pro' only to a person who can change the plan. Tell everyone else to ask a workspace admin, and give them only 'Not Now'.
 - Title the Modal 'Upgrade to Pro' only for a person who can upgrade. For everyone else, title it 'Pro Feature'.
@@ -26,7 +26,7 @@ A person reaches something their plan does not include, or a limit of their plan
 
 Use when: The person pressed something their plan does not include.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `Modal`, `Paragraph`, `Stack`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `Modal`, `Paragraph`, `Stack`, `formatMoney`
 
 ```tsx
 'use client';
@@ -36,6 +36,7 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 // A real app passes the router from its framework, such as Next's useRouter().
 const router = { push: (url: string) => console.info(`Go to ${url}`) };
@@ -83,7 +84,7 @@ export default function UpgradePromptModal() {
         <Paragraph measure="none">Exporting to PDF is part of the Pro plan. Acme Design is on the Free plan.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">
           {canChangePlan
-            ? 'Pro also adds version history and unlimited guests, for $8 per member each month.'
+            ? `Pro also adds version history and unlimited guests, for ${formatMoney(8)} per member each month.`
             : 'Ask a workspace admin to upgrade Acme Design to Pro.'}
         </Paragraph>
       </Modal>
@@ -143,7 +144,7 @@ export default function UpgradePromptInline() {
           <Surface padding="medium">
             <Stack gap="medium">
               <Stack gap="small">
-                <Paragraph id="upgrade-prompt-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                <Paragraph id="upgrade-prompt-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on Dec 1.</Paragraph>
                 <Paragraph tone="secondary" size="body2" measure="none">
                   {canChangePlan
                     ? 'The Pro plan gives Acme Design 1,000 AI agent responses a month.'
@@ -160,7 +161,7 @@ export default function UpgradePromptInline() {
           </Surface>
         ) : (
           // After 'Not Now' the message box comes back, closed until the replies start again.
-          <TextField id="upgrade-prompt-message" label="Message the agent" value="" placeholder="Agent replies start again on December 1." disabled onChange={() => {}} />
+          <TextField id="upgrade-prompt-message" label="Message the agent" value="" placeholder="AI agent responses start again on Dec 1." disabled onChange={() => {}} />
         )}
       </Stack>
     </Center>

@@ -57,10 +57,10 @@ export default function UsageMetersWithCap() {
             {/* A cap is a limit: the bar warns near it and says 'Limit reached' at it. With no cap there is no bar. */}
             <Progress label="Spend this month" value={spent} max={cap} valueText={cap === null ? "".concat(formatMoney(spent), " so far, no cap") : "".concat(formatMoney(spent), " of ").concat(formatMoney(cap))}/>
             <Paragraph tone="secondary" size="body2" measure="none">Resets on Dec 1.</Paragraph>
-            {reached && <Alert type="warning" variant="inline" autoDismiss={false} message="Agent replies are paused. Raise the cap, or they start again on Dec 1."/>}
+            {reached && <Alert type="warning" variant="inline" autoDismiss={false} message="AI agent responses are paused. Raise the cap, or they start again on Dec 1."/>}
           </Stack>
           {canChangeCap ? (<Form aria-label="Monthly spend cap" gap="medium" onSubmit={handleSave}>
-              <FormField id="usage-meters-cap" label="Monthly spend cap (USD)" help="Agent replies pause when the cap is reached. Leave it empty for no cap." error={error}>
+              <FormField id="usage-meters-cap" label="Monthly spend cap (USD)" help="AI agent responses pause when the cap is reached. Leave it empty for no cap." error={error}>
                 {function (f) { return (<TextField id={f.id} aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} type="number" value={draft} disabled={saving} onChange={function (e) { setDraft(e.target.value); setError(''); setSaved(false); }}/>); }}
               </FormField>
               <Cluster>

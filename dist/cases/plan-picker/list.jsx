@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
@@ -29,7 +28,7 @@ function describe(from, to) {
         return { title: "Upgrade to ".concat(name), body: body, detail: false };
     }
     // A downgrade changes nothing today. It says when it starts and what stops.
-    return { title: "Downgrade to ".concat(name), body: "".concat(plans.find(function (p) { return p.id === from; }).name, " stays on until Dec 1. Acme is not charged again."), detail: true };
+    return { title: "Downgrade to ".concat(name), body: "".concat(plans.find(function (p) { return p.id === from; }).name, " stays on until Dec 1, 2026. Acme is not charged again."), detail: true };
 }
 export default function PlanPickerList() {
     var _a, _b;
@@ -38,13 +37,8 @@ export default function PlanPickerList() {
     var _e = useState(null), target = _e[0], setTarget = _e[1];
     var _f = useState(false), busy = _f[0], setBusy = _f[1];
     var timer = useRef();
-    var toastIds = useRef([]);
-    // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () { return function () {
-        clearTimeout(timer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
-        toastIds.current = [];
-    }; }, []);
+    // On unmount it stops the request.
+    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
     // Escape, a click outside and Cancel all close it, except while the request runs.
     function handleClose() {
         if (busy)
@@ -63,7 +57,7 @@ export default function PlanPickerList() {
             if (rank[to] > rank[current]) {
                 setCurrent(to);
                 setScheduled(null);
-                toastIds.current.push(toast({ type: 'success', message: "Acme upgraded to ".concat(plans.find(function (p) { return p.id === to; }).name, ".") }));
+                // The plan line on the page says it: 'Acme is on Pro.' No toast.
             }
             else {
                 // A downgrade changes nothing today, so the page says when it starts.
@@ -74,9 +68,7 @@ export default function PlanPickerList() {
     var copy = target ? describe(current, target) : null;
     var currentName = plans.find(function (p) { return p.id === current; }).name;
     return (<Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? "Acme is on ".concat(currentName, " until Dec 1, then ").concat(plans.find(function (p) { return p.id === scheduled; }).name, ".") : "Acme is on ".concat(currentName, ".")}>
+      <SettingsSection title="Plan" description={scheduled ? "Acme is on ".concat(currentName, " until Dec 1, 2026, then ").concat(plans.find(function (p) { return p.id === scheduled; }).name, ".") : "Acme is on ".concat(currentName, ".")}>
         {/* Rows in the settings column. The plan and what it includes on the left, the one action on the right. */}
         <Stack gap="medium">
           {plans.map(function (p) { return (<Surface key={p.id} padding="small">
@@ -84,8 +76,8 @@ export default function PlanPickerList() {
                 <Stack gap="small">
                   <Cluster gap="small">
                     <Heading level={3} size="h6">{p.name}</Heading>
-                    {p.id === current && <Tag variant="contained" size="small" label="Current Plan"/>}
-                    {p.id === scheduled && <Tag variant="contained" size="small" label="Starts Dec 1"/>}
+                    {p.id === current && <Tag variant="textOnly" size="small" label="Current plan"/>}
+                    {p.id === scheduled && <Tag variant="dot" size="small" label="Starts Dec 1"/>}
                   </Cluster>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.price}</Paragraph>
                   <List items={p.includes} size="body2" marker="dot"/>
@@ -103,7 +95,7 @@ export default function PlanPickerList() {
           </>}>
         <Paragraph measure="none">{copy === null || copy === void 0 ? void 0 : copy.body}</Paragraph>
         {(copy === null || copy === void 0 ? void 0 : copy.detail) && (<>
-            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1, 2026, Acme loses:</Paragraph>
             <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']}/>
           </>)}
       </Modal>

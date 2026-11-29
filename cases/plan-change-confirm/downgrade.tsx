@@ -39,7 +39,7 @@ export default function PlanChangeConfirmDowngrade() {
       <Stack gap="medium">
         <Heading level={2} size="h5">Plan</Heading>
         {/* The change starts later, so the page says when. A toast would be gone before Dec 1. */}
-        <Paragraph tone="secondary" size="body2" measure="none">{scheduled ? 'Acme is on Pro until Dec 1, then Free.' : 'Acme is on Pro.'}</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">{scheduled ? 'Acme is on Pro until Dec 1, 2026, then Free.' : 'Acme is on Pro.'}</Paragraph>
         {!scheduled && (
           <Cluster>
             <Button size="small" type="tertiary" state="enabled" label="Downgrade to Free" onClickButton={() => setOpen(true)} />
@@ -58,8 +58,8 @@ export default function PlanChangeConfirmDowngrade() {
           </>
         }
       >
-        <Paragraph measure="none">Pro stays on until Dec 1. Acme is not charged again.</Paragraph>
-        <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+        <Paragraph measure="none">Pro stays on until Dec 1, 2026. Acme is not charged again.</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">On Dec 1, 2026, Acme loses:</Paragraph>
         <List
           size="body2"
           marker="dot"

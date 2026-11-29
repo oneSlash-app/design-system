@@ -34,7 +34,7 @@ An admin sees who is in the workspace, changes their roles, removes people and i
 
 Use when: A workspace of a few dozen people, so the whole list fits and a person finds someone by looking.
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `formatMoney`, `toast`
 
 ```tsx
 'use client';
@@ -54,6 +54,7 @@ import Tag from 'oneslash-design-system/components/tag';
 import Button from 'oneslash-design-system/components/button';
 import UserImage from 'oneslash-design-system/components/userImage';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
@@ -382,7 +383,7 @@ export default function MembersListRows() {
           </>
         }
       >
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>
   );
@@ -393,7 +394,7 @@ export default function MembersListRows() {
 
 Use when: More people than a person can scan. The columns Name and Role sort.
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `formatMoney`, `toast`
 
 ```tsx
 'use client';
@@ -415,6 +416,7 @@ import Tag from 'oneslash-design-system/components/tag';
 import Button from 'oneslash-design-system/components/button';
 import UserImage from 'oneslash-design-system/components/userImage';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
@@ -784,7 +786,7 @@ export default function MembersListTable() {
           </>
         }
       >
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>
   );

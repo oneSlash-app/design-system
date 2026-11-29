@@ -103,7 +103,7 @@ export default function SettingsPageTopTabs() {
 
   const billing = (
     <SettingsColumns>
-      <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
+      <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Pro plan, 3 members.">
         <Paragraph size="body2" measure="none">Renews on January 15. Only owners can change the plan.</Paragraph>
       </SettingsSection>
       <SettingsSection id="settings-page-tabs-invoices" title="Invoices" description="The last three months.">

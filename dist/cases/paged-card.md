@@ -1,4 +1,4 @@
-# Card with a short list
+# Short list on a dashboard
 
 A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section.
 
@@ -7,16 +7,16 @@ A dashboard section lists things that wait on the person, such as questions or c
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Say the total in the title, as a number and its unit: '8 questions waiting on you'.
 - Make every row a link to the thing it names, with a second line for when it was asked.
-- With the pager, put `Pagination variant="compact"` in the title row, named for the card: 'Unanswered questions pages'.
+- Put `Pagination variant="compact"` in the title row when the list pages, named for the card: 'Pages of questions waiting on you'.
 - Keep the page length the same on every page. `Pagination` shows nothing when there is one page.
-- Without the pager, show five rows and a 'See All' `Link` after them, to the full list. That list is the case 'Data table page'.
-- Show one line when the list is empty, such as 'No questions waiting on you.' Do not show an empty card.
+- Show five rows and a 'See All Questions' `Link` after them when the list does not page. The link goes to the full list, the case 'Data table page'.
+- Show `EmptyBox size="small"` when the list is empty, such as 'No questions waiting on you', with a `secondText` that says what will appear.
 - Show the card as a hairline, a title and rows. Do not box it.
 
 ## Don't
 
 - Do not page a long list on the dashboard. Show five rows and a link.
-- Do not leave the pager unnamed. Name it for the card, so a screen reader hears 'Unanswered questions pages'.
+- Do not leave the pager unnamed. Name it for the card, so a screen reader hears 'Pages of questions waiting on you'.
 - Do not write the page as '1/3'. `Pagination` writes '1 of 3' in a card and 'Page 1 of 3' elsewhere.
 - Do not make a row that is not a link, or a link with no name.
 - Do not scroll a list inside the card.
@@ -62,8 +62,8 @@ export default function PagedCardPager() {
         <Line />
         {/* The total is in the title, and the pager is in the title row, named for the card. */}
         <Cluster justify="between">
-          <Heading level={2} size="h6">{formatCount(questions.length)} questions waiting on you</Heading>
-          <Pagination variant="compact" aria-label="Unanswered questions pages" page={page} pageCount={pageCount} onPageChange={setPage} />
+          <Heading level={2} size="h6">{`${formatCount(questions.length)} ${questions.length === 1 ? 'question' : 'questions'} waiting on you`}</Heading>
+          <Pagination variant="compact" aria-label="Pages of questions waiting on you" page={page} pageCount={pageCount} onPageChange={setPage} />
         </Cluster>
         <Stack gap="small">
           {rows.map((q) => (
@@ -132,7 +132,7 @@ export default function PagedCardSeeAll() {
             />
           ))}
         </Stack>
-        {/* A real app links to the full list, with its search and sorting. */}
+        {/* A real app links to the full list at '/questions', with its search and sorting. Link has no click handler to keep the example here, so it uses '#'. */}
         <Cluster>
           <Link href="#" size="body2">See All Questions</Link>
         </Cluster>

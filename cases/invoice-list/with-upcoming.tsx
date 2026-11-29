@@ -12,12 +12,12 @@ import TableCell from '../../components/tableCell';
 import { formatMoney } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 
-// A real app reads these from the server. The plan is $8 a member each month; a fourth member
-// joined on Nov 4, so the next charge also covers the 27 days left in November.
+// A real app reads these from the server. The plan is $8.00 a member each month; a fourth member
+// joined on Nov 16, so the next charge also covers the 15 days left in November ($8.00 x 15/30).
 const perMember = 8;
 const members = 4;
 const regular = perMember * members;
-const added = 7.2;
+const added = 4;
 const upcoming = { date: 'Dec 1, 2026', description: 'Pro plan, Dec 2026', amount: regular + added };
 
 const paid = [
@@ -61,7 +61,7 @@ export default function InvoiceListWithUpcoming() {
                 />
                 {explaining && (
                   <Paragraph id="invoice-list-upcoming-why" tone="secondary" size="body2" measure="none">
-                      {`Your regular charge is ${formatMoney(regular)}: ${members} members at ${formatMoney(perMember)}. This one is ${formatMoney(upcoming.amount)} because it also adds ${formatMoney(added)} for Omar Reyes, who joined on Nov 4, for the 27 days left in November. It happens once. The charge after this is ${formatMoney(regular)}.`}
+                      {`Your regular charge is ${formatMoney(regular)}: ${members} members at ${formatMoney(perMember)}. This one is ${formatMoney(upcoming.amount)} because it also adds ${formatMoney(added)} for Omar Reyes, who joined on Nov 16, for the 15 days left in November. It happens once. The charge after this is ${formatMoney(regular)}.`}
                   </Paragraph>
                 )}
               </Stack>

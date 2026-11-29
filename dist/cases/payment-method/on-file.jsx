@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Alert from '../../components/alert';
+import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
@@ -22,27 +23,23 @@ export default function PaymentMethodOnFile() {
     var _c = useState(false), removing = _c[0], setRemoving = _c[1];
     var timer = useRef();
     var toastIds = useRef([]);
-    var cancelRef = useRef(null);
-    var removeRef = useRef(null);
-    var backToRemove = useRef(false);
+    var addRef = useRef(null);
     // On unmount it stops the request and closes every toast it opened.
     useEffect(function () { return function () {
         clearTimeout(timer.current);
         toastIds.current.forEach(function (id) { return dismissToast(id); });
         toastIds.current = [];
     }; }, []);
-    // The row's Buttons swap in place, so focus follows: to Cancel when the question opens, back to Remove when it is cancelled.
+    // The Remove Button is gone with the card, so focus moves to what takes its place.
     useEffect(function () {
-        var _a, _b;
-        if (confirming)
-            (_a = cancelRef.current) === null || _a === void 0 ? void 0 : _a.focus();
-        else if (backToRemove.current) {
-            backToRemove.current = false;
-            (_b = removeRef.current) === null || _b === void 0 ? void 0 : _b.focus();
-        }
-    }, [confirming]);
-    function handleCancel() {
-        backToRemove.current = true;
+        var _a;
+        if (removed)
+            (_a = addRef.current) === null || _a === void 0 ? void 0 : _a.focus();
+    }, [removed]);
+    // Escape, a click outside and Cancel all close it, except while the request runs. The Modal gives focus back to Remove.
+    function handleClose() {
+        if (removing)
+            return;
         setConfirming(false);
     }
     function handleRemove() {
@@ -64,7 +61,7 @@ export default function PaymentMethodOnFile() {
         {removed ? (<Stack gap="medium" align="start">
             <Paragraph measure="none">No payment method.</Paragraph>
             {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}
-            <Button size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
+            <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
           </Stack>) : (<Stack gap="medium">
             {/* A month ahead of the expiry, the page says so. */}
             {monthsLeft <= 1 && monthsLeft >= 0 && (<Alert type="warning" variant="inline" autoDismiss={false} message={"This card expires on ".concat(expiry, ". Update it before then.")}/>)}
@@ -74,19 +71,22 @@ export default function PaymentMethodOnFile() {
                   <Paragraph measure="none">{name}</Paragraph>
                   <Paragraph tone="secondary" size="body2" measure="none">{"Expires ".concat(expiry)}</Paragraph>
                 </Stack>
-                {confirming ? (<Cluster gap="small">
-                    <Paragraph size="body2" measure="none">Remove this card?</Paragraph>
-                    <Button ref={cancelRef} size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel removing ".concat(name)} onClickButton={handleCancel}/>
-                    <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={"Remove ".concat(name)} loading={removing} onClickButton={handleRemove}/>
-                  </Cluster>) : (<Cluster gap="small">
-                    {/* Updating the card happens on the provider's page, so Update is a link out. */}
-                    <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={"Update ".concat(name, ", opens in a new tab")} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
-                    {!planNeedsCard && (<Button ref={removeRef} size="small" type="tertiary" state="enabled" label="Remove" aria-label={"Remove ".concat(name)} onClickButton={function () { return setConfirming(true); }}/>)}
-                  </Cluster>)}
+                <Cluster gap="small">
+                  {/* Updating the card happens on the provider's page, so Update is a link out. */}
+                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={"Update ".concat(name, ", opens in a new tab")} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
+                  {!planNeedsCard && (<Button size="small" type="tertiary" state="enabled" label="Remove" aria-label={"Remove ".concat(name)} onClickButton={function () { return setConfirming(true); }}/>)}
+                </Cluster>
               </Cluster>
             </Surface>
             {planNeedsCard && <Paragraph tone="secondary" size="body2" measure="none">Pro needs a card on file. Downgrade to Free to remove it.</Paragraph>}
           </Stack>)}
       </SettingsSection>
+      {/* One card is not a dense list, so the confirm is a small Modal. */}
+      <Modal isOpen={confirming} size="small" title="Remove Card" onClose={handleClose} actions={<>
+            <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
+            <Button size="small" type="primary" color="danger" state="enabled" label="Remove" loading={removing} onClickButton={handleRemove}/>
+          </>}>
+        <Paragraph measure="none">{"This removes ".concat(name, " from Acme. Your plan and invoices are not changed.")}</Paragraph>
+      </Modal>
     </Center>);
 }

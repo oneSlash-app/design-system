@@ -1,11 +1,12 @@
 # Range switch
 
-A person changes the time range of a chart or a list on the same page, such as Week, Month or Quarter.
+A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter.
 
 ## Do
 
+- Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Use `SegmentedControl` with `size="small"` and `aria-label="Range"`: 'Week', 'Month', 'Quarter'.
-- Put it beside the heading of the chart or list it changes, with `width="fit"` so it is as wide as its options.
+- Put it beside the heading of the numbers or list it changes, with `width="fit"` so it is as wide as its options.
 - Keep one option on at all times. Start on 'Week', the newest numbers, unless the page is about a longer period.
 - Change the numbers in place and keep the page, the heading and the scroll position.
 - Move between options with the arrow keys. They select as they move.

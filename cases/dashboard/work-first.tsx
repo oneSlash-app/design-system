@@ -12,6 +12,7 @@ import Skeleton from '../../components/skeleton';
 import Alert from '../../components/alert';
 import Button from '../../components/button';
 import Paragraph from '../../components/paragraph';
+import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
 import { formatCount } from '../../components/formatNumber';
 import { Cluster, Grid, Stack } from '../../components/layout';
@@ -27,7 +28,7 @@ const ranges = [
 const data = {
   week: {
     stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },
-    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
+    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 320]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
       ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
@@ -99,6 +100,7 @@ export default function DashboardWorkFirst() {
   const d = data[range];
   const period = range;
   const projectTotal = d.projects.reduce((sum, p) => sum + p[1], 0);
+  const waitingCount: number = d.waiting.length;
 
   const sidebar = (
     <Navigation aria-label="Main">
@@ -137,7 +139,7 @@ export default function DashboardWorkFirst() {
   );
 
   const projects = (
-    <SettingsSection key="projects" title="Projects" description={`Comments by project ${noun[range]}`} id="dashboard-projects">
+    <SettingsSection key="projects" title="Projects" description={`${formatCount(projectTotal)} comments ${noun[range]}, by project`} id="dashboard-projects">
       {projectsFailed ? (
         <>
           {/* Only this section failed. The rest of the page still shows. */}
@@ -160,7 +162,7 @@ export default function DashboardWorkFirst() {
   );
 
   const waiting = (
-    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(d.waiting.length)} comments waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
+    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(waitingCount)} ${waitingCount === 1 ? 'comment' : 'comments'} waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
       {loading ? (
         <Skeleton variant="text" lines={3} label="Loading what waits on you" />
       ) : (
@@ -187,8 +189,8 @@ export default function DashboardWorkFirst() {
       {loading ? (
         <Skeleton variant="text" lines={2} label="Loading questions" />
       ) : d.questions.length === 0 ? (
-        // A section with nothing shows one line, never an empty box.
-        <Paragraph tone="secondary" size="body2" measure="none">{`No questions from your agents ${noun[range]}.`}</Paragraph>
+        // A section with nothing keeps its place and says what will fill it.
+        <EmptyBox size="small" text={`No questions from your agents ${noun[range]}`} secondText="Questions your agents ask you appear here." />
       ) : (
         <Stack gap="small">
           {d.questions.map(([text, href]) => (

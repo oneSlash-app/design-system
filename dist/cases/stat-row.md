@@ -8,11 +8,11 @@ A page opens with the few numbers that say how things are going, counted over on
 - Put the tiles in `<Grid compact columns={4}>`: two across on a phone, up to four from md up.
 - Use four tiles at most. A fifth number goes in a table.
 - Make each tile count one thing, with its unit in the label or the `unit` prop: 'New comments', 'Responses'.
-- Count every tile over the same range, and say the range in the heading above the row: "This week".
+- Count every tile over the same range, and say the range in the heading above the row: 'This week'.
 - Pass `previous` and `period` to get the change line, such as 'Up 12% from last week'. Leave `previous` out when there is nothing to compare with.
 - Pass `loading` while the numbers load, so a `Skeleton` holds each place. Pass `value={null}` when there is no data: the tile says 'No data yet'.
 - Pass `format` for money, a percent, a size or a time, such as `format="money"`. Do not format a number by hand.
-- For one number that matters most, give it `size="large"` and a row of its own, with the others under it.
+- Give the one number that matters most `size="large"` and a row of its own, with the others under it.
 
 ## Don't
 

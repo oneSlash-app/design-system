@@ -7,9 +7,9 @@ An admin compares the plans a workspace can be on and chooses one.
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Make each plan a `Surface` with its name as a heading, its price and a `List` of what it includes. Write each limit as a number with its unit: '3 members', '50 AI agent responses a month'.
 - Put the cards in `Grid columns={3}`, which stacks them on a phone. Put the rows in one column.
-- Mark the current plan with a 'Current Plan' `Tag` and give it no Button.
+- Mark the current plan with `Tag variant="textOnly"` 'Current plan', and give it no Button.
 - Give every other plan one Button named for the move: 'Upgrade to Pro' as primary, 'Downgrade to Free' as tertiary. It opens the case 'Plan change confirm'.
-- Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, then Free.'
+- Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, 2026, then Free.'
 - Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.
 - Add a `SegmentedControl` as the case 'Range switch' says once the plans bill by the year too. Leave it out while every plan bills monthly.
 
@@ -26,12 +26,11 @@ An admin compares the plans a workspace can be on and chooses one.
 
 Use when: Two or three plans are compared at once, on a page with room for columns.
 
-Uses: `Button`, `Center`, `Cluster`, `Grid`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `Toaster`, `dismissToast`, `formatMoney`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `Grid`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `formatMoney`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
@@ -65,7 +64,7 @@ function describe(from: PlanId, to: PlanId) {
     return { title: `Upgrade to ${name}`, body, detail: false };
   }
   // A downgrade changes nothing today. It says when it starts and what stops.
-  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1. Acme is not charged again.`, detail: true };
+  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1, 2026. Acme is not charged again.`, detail: true };
 }
 
 export default function PlanPickerCards() {
@@ -74,14 +73,9 @@ export default function PlanPickerCards() {
   const [target, setTarget] = useState<PlanId | null>(null);
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const toastIds = useRef<string[]>([]);
 
-  // On unmount it stops the request and closes every toast it opened.
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
-  }, []);
+  // On unmount it stops the request.
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Escape, a click outside and Cancel all close it, except while the request runs.
   function handleClose() {
@@ -100,7 +94,7 @@ export default function PlanPickerCards() {
       if (rank[to] > rank[current]) {
         setCurrent(to);
         setScheduled(null);
-        toastIds.current.push(toast({ type: 'success', message: `Acme upgraded to ${plans.find((p) => p.id === to)!.name}.` }));
+        // The plan line on the page says it: 'Acme is on Pro.' No toast.
       } else {
         // A downgrade changes nothing today, so the page says when it starts.
         setScheduled(to);
@@ -113,9 +107,7 @@ export default function PlanPickerCards() {
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, 2026, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
         {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}
         <Grid columns={3}>
           {plans.map((p) => (
@@ -127,9 +119,9 @@ export default function PlanPickerCards() {
                 </Stack>
                 <List items={p.includes} size="body2" marker="dot" />
                 {p.id === current ? (
-                  <Cluster><Tag variant="contained" size="small" label="Current Plan" /></Cluster>
+                  <Cluster><Tag variant="textOnly" size="small" label="Current plan" /></Cluster>
                 ) : p.id === scheduled ? (
-                  <Cluster><Tag variant="contained" size="small" label="Starts Dec 1" /></Cluster>
+                  <Cluster><Tag variant="dot" size="small" label="Starts Dec 1" /></Cluster>
                 ) : rank[p.id] > rank[current] ? (
                   <Cluster><Button size="small" type="primary" state="enabled" label={`Upgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} /></Cluster>
                 ) : (
@@ -155,7 +147,7 @@ export default function PlanPickerCards() {
         <Paragraph measure="none">{copy?.body}</Paragraph>
         {copy?.detail && (
           <>
-            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1, 2026, Acme loses:</Paragraph>
             <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']} />
           </>
         )}
@@ -169,12 +161,11 @@ export default function PlanPickerCards() {
 
 Use when: The picker sits in a narrow settings column, or the plans have long lists of what they include.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `Toaster`, `dismissToast`, `formatMoney`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `List`, `Modal`, `Paragraph`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `formatMoney`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
@@ -208,7 +199,7 @@ function describe(from: PlanId, to: PlanId) {
     return { title: `Upgrade to ${name}`, body, detail: false };
   }
   // A downgrade changes nothing today. It says when it starts and what stops.
-  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1. Acme is not charged again.`, detail: true };
+  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1, 2026. Acme is not charged again.`, detail: true };
 }
 
 export default function PlanPickerList() {
@@ -217,14 +208,9 @@ export default function PlanPickerList() {
   const [target, setTarget] = useState<PlanId | null>(null);
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const toastIds = useRef<string[]>([]);
 
-  // On unmount it stops the request and closes every toast it opened.
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
-  }, []);
+  // On unmount it stops the request.
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Escape, a click outside and Cancel all close it, except while the request runs.
   function handleClose() {
@@ -243,7 +229,7 @@ export default function PlanPickerList() {
       if (rank[to] > rank[current]) {
         setCurrent(to);
         setScheduled(null);
-        toastIds.current.push(toast({ type: 'success', message: `Acme upgraded to ${plans.find((p) => p.id === to)!.name}.` }));
+        // The plan line on the page says it: 'Acme is on Pro.' No toast.
       } else {
         // A downgrade changes nothing today, so the page says when it starts.
         setScheduled(to);
@@ -256,9 +242,7 @@ export default function PlanPickerList() {
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, 2026, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
         {/* Rows in the settings column. The plan and what it includes on the left, the one action on the right. */}
         <Stack gap="medium">
           {plans.map((p) => (
@@ -267,8 +251,8 @@ export default function PlanPickerList() {
                 <Stack gap="small">
                   <Cluster gap="small">
                     <Heading level={3} size="h6">{p.name}</Heading>
-                    {p.id === current && <Tag variant="contained" size="small" label="Current Plan" />}
-                    {p.id === scheduled && <Tag variant="contained" size="small" label="Starts Dec 1" />}
+                    {p.id === current && <Tag variant="textOnly" size="small" label="Current plan" />}
+                    {p.id === scheduled && <Tag variant="dot" size="small" label="Starts Dec 1" />}
                   </Cluster>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.price}</Paragraph>
                   <List items={p.includes} size="body2" marker="dot" />
@@ -298,7 +282,7 @@ export default function PlanPickerList() {
         <Paragraph measure="none">{copy?.body}</Paragraph>
         {copy?.detail && (
           <>
-            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1, 2026, Acme loses:</Paragraph>
             <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']} />
           </>
         )}
@@ -310,4 +294,4 @@ export default function PlanPickerList() {
 
 ## Native
 
-On Apple use a `List` of plans with the system purchase sheet, and mark the current plan with a checkmark and the words Current Plan. Never build a card by hand.
+On Apple use a `List` of plans with the system purchase sheet, and mark the current plan with a checkmark and the words 'Current plan'. Never build a card by hand.

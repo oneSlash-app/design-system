@@ -9,7 +9,7 @@ A plan limits some things, such as AI agent responses, members and storage. The 
 - Say when a limit resets, for the ones that reset: 'Resets on Dec 1.' Members and storage do not reset, so leave it off them.
 - Say 'Limit reached' in words at a limit. Put the inline notice of the case 'Upgrade prompt' under that meter, and point the meter at it with `aria-describedby`.
 - Say a limit that is passed as it is: '53 of 50 responses, over the limit'. A count can pass its limit by a few, so do not stop it at 100%.
-- Give a plan with no limit `max={null}`: the meter becomes text only, '8 members, no limit', with no bar.
+- Give a plan with no limit `max={null}`: the meter becomes text only, '3 members, no limit', with no bar.
 - Show who used it in a sorted table under the meters, most first, with exact numbers and the numbers right-aligned.
 - Set a spend cap as the rule 'A setting saves in place, or with one Save Button' says: a money `TextField` with one 'Save' Button, 'Saved' for 2 seconds. Empty means no cap, and the help text says so.
 - Show spend against a cap in the same `Progress`. Say what is paused and when it starts again in an inline warning `Alert` once the cap is reached.
@@ -67,7 +67,7 @@ export default function UsageMetersMeters() {
               <Surface padding="small">
                 <Stack gap="medium">
                   <Stack gap="small">
-                    <Paragraph id="usage-meters-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                    <Paragraph id="usage-meters-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on Dec 1.</Paragraph>
                     <Paragraph tone="secondary" size="body2" measure="none">
                       {canChangePlan
                         ? 'The Pro plan gives Acme 1,000 AI agent responses a month.'
@@ -146,7 +146,7 @@ export default function UsageMetersByPerson() {
               <Surface padding="small">
                 <Stack gap="medium">
                   <Stack gap="small">
-                    <Paragraph id="usage-meters-person-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                    <Paragraph id="usage-meters-person-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on Dec 1.</Paragraph>
                     <Paragraph tone="secondary" size="body2" measure="none">
                       {canChangePlan
                         ? 'The Pro plan gives Acme 1,000 AI agent responses a month.'
@@ -267,11 +267,11 @@ export default function UsageMetersWithCap() {
               valueText={cap === null ? `${formatMoney(spent)} so far, no cap` : `${formatMoney(spent)} of ${formatMoney(cap)}`}
             />
             <Paragraph tone="secondary" size="body2" measure="none">Resets on Dec 1.</Paragraph>
-            {reached && <Alert type="warning" variant="inline" autoDismiss={false} message="Agent replies are paused. Raise the cap, or they start again on Dec 1." />}
+            {reached && <Alert type="warning" variant="inline" autoDismiss={false} message="AI agent responses are paused. Raise the cap, or they start again on Dec 1." />}
           </Stack>
           {canChangeCap ? (
             <Form aria-label="Monthly spend cap" gap="medium" onSubmit={handleSave}>
-              <FormField id="usage-meters-cap" label="Monthly spend cap (USD)" help="Agent replies pause when the cap is reached. Leave it empty for no cap." error={error}>
+              <FormField id="usage-meters-cap" label="Monthly spend cap (USD)" help="AI agent responses pause when the cap is reached. Leave it empty for no cap." error={error}>
                 {(f) => (
                   <TextField
                     id={f.id}

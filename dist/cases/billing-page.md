@@ -7,11 +7,12 @@ A workspace pays for a plan. One page says what it pays for, what it has used, h
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Put these `SettingsSection`s in this order under a `TitleBar` named 'Billing': Plan, Usage, Payment method, Invoices. The danger section, if any, comes last.
 - Show in Plan the plan's name, its price, 'Renews on Dec 1, 2026.' and one 'Change Plan' Button. The price names its unit: '$8.00 per member per month'.
-- Show the usage as the case 'Usage against limits' says, the payment method as the case 'Payment method' says, and the last few invoices as a short table with a Download link on each row and a 'See All Invoices' link to the case 'Invoices'.
+- Show the usage as the case 'Usage against limits' says, and the payment method as the case 'Payment method' says.
+- Show the last three invoices in a short table with a Download link on each row, and a 'See All Invoices' link to the case 'Invoices'.
 - Show a plan that ends as a `warning` dot `Tag` 'Canceling'. Add the line 'Pro ends on Dec 1, 2026.' and a primary 'Resume Plan' Button in place of 'Change Plan'.
-- Show a payment that failed as a `warning` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.'
+- Show a payment that failed as an `error` inline `Alert` at the top, with the date to fix it by: 'Your last payment did not go through. Update the payment method by Nov 30, 2026 to keep Pro.'
 - Add an error dot `Tag` 'Past due' by the plan name.
-- Put 'End plan' in a `SettingsSection tone="danger"` as the case 'Danger zone' says. Confirm 'End Plan' in a small `Modal` that says what stays on until when and what is kept. Do not name the action 'Cancel Plan': it sits beside 'Cancel'.
+- Put 'End plan' in a `SettingsSection tone="danger"` as the case 'Danger zone' says. Confirm 'End Plan' in a small `Modal` that says what stays on until when and what is kept. It is confirmed because paid features stop on a date the person must see.
 - Show a person who cannot change billing every section as text, with no Buttons, and one line: 'Only admins can change billing.'
 - Say who pays and where for a plan billed elsewhere: 'Ben Carter pays for this plan through an app store.' Say who can change it.
 - Leave out every control, price, card and invoice on a plan billed elsewhere.
@@ -22,7 +23,8 @@ A workspace pays for a plan. One page says what it pays for, what it has used, h
 - Do not collect or show a card number. A card is only 'Visa ending in 4821', and it changes on the payment provider's own page.
 - Do not show Change Plan, Update or End Plan to someone who cannot use them. Show the text and the line that says who can.
 - Do not leave a failed payment without the date it must be fixed by.
-- Do not cancel on the first click. Ask in a Modal first.
+- Do not end the plan on the first click. Ask in a Modal first.
+- Do not name the action 'Cancel Plan'. It would sit beside 'Cancel' in the confirm.
 - Do not show a plan billed elsewhere with a 'Change Plan' Button that does nothing. Say where to change it.
 - Do not write 'Canceled' for a plan that is still on. Say 'Canceling' and when it ends.
 
@@ -99,7 +101,7 @@ export default function BillingPageSelfServe() {
       <Stack gap="xlarge">
         <TitleBar title="Billing" />
         {failedPayment && (
-          <Alert type="warning" variant="inline" autoDismiss={false} message={`Your last payment did not go through. Update the payment method by ${failedPayment.fixBy} to keep Pro.`} />
+          <Alert type="error" variant="inline" autoDismiss={false} message={`Your last payment did not go through. Update the payment method by ${failedPayment.fixBy} to keep Pro.`} />
         )}
         <SettingsSection id="billing-page-plan" title="Plan" description="What Acme pays for.">
           <Stack gap="small">
@@ -173,7 +175,7 @@ export default function BillingPageSelfServe() {
         {isAdmin && !canceling && (
           // The last section on the page, in the danger color, as the case 'Danger zone' says.
           <SettingsSection id="billing-page-cancel" tone="danger" title="End plan" description="Pro stays on until Dec 1, 2026.">
-            <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1. Its members and messages stay.</Paragraph>
+            <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1, 2026. Its members and messages stay.</Paragraph>
             <Cluster>
               <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={() => setConfirmOpen(true)} />
             </Cluster>
@@ -192,7 +194,7 @@ export default function BillingPageSelfServe() {
           </>
         }
       >
-        <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, with 3 members and 50 AI agent responses a month.</Paragraph>
+        <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, which allows 3 members and 50 AI agent responses a month.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">Nothing is deleted. You can resume the plan until then.</Paragraph>
       </Modal>
     </Center>

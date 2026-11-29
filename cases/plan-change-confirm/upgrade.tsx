@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -14,14 +13,9 @@ export default function PlanChangeConfirmUpgrade() {
   const [upgrading, setUpgrading] = useState(false);
   const [plan, setPlan] = useState('Free');
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const toastIds = useRef<string[]>([]);
 
-  // On unmount it stops the request and closes every toast it opened.
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
-  }, []);
+  // On unmount it stops the request.
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Escape, a click outside and Cancel all close it, except while the request runs.
   function handleClose() {
@@ -36,15 +30,13 @@ export default function PlanChangeConfirmUpgrade() {
     timer.current = setTimeout(() => {
       setUpgrading(false);
       setOpen(false);
+      // The plan line on the page says it: 'Acme is on Pro.' No toast.
       setPlan('Pro');
-      toastIds.current.push(toast({ type: 'success', message: 'Acme upgraded to Pro.' }));
     }, 1200);
   }
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
       <Stack gap="medium">
         <Heading level={2} size="h5">Plan</Heading>
         <Paragraph tone="secondary" size="body2" measure="none">{`Acme is on ${plan}.`}</Paragraph>

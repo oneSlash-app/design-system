@@ -10,7 +10,8 @@ A page that opens an app and says how things are going and what waits on the per
 - Show the stat row as the case 'Stat row' says, and a share of a total as the case 'Breakdown of a total' says.
 - Make each section a `SettingsSection`: a hairline, a title and its content. Do not put a section in a box.
 - Put the list of what waits on the person in a section titled with its count and unit: '3 comments waiting on you'. Make each row a link.
-- Show one line in a section with nothing, such as 'No questions from your agents this week.' Do not show an empty box.
+- Show a list that can be longer than its section as the case 'Short list on a dashboard' says.
+- Show `EmptyBox size="small"` in a section with nothing, as the rule 'An empty list says what will fill it' says: 'No questions from your agents this week'. Keep the section.
 - Show a failed section as the case 'Load failure' says, inline with 'Try Again', and keep the rest of the page.
 - Show a `Skeleton` or the tile's own loading state while the range changes. Do not show 0.
 
@@ -20,14 +21,14 @@ A page that opens an app and says how things are going and what waits on the per
 - Do not count different sections over different ranges.
 - Do not replace the whole page when one section failed.
 - Do not put more than four tiles in the stat row.
-- Do not hide a section that has nothing. Say so in one line.
+- Do not hide a section that has nothing, or leave it blank.
 - Do not box the sections in cards.
 
 ## Option: Numbers first
 
 Use when: The page reports how things went, for a lead who checks on a team.
 
-Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
+Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `EmptyBox`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
 
 ```tsx
 'use client';
@@ -44,6 +45,7 @@ import Skeleton from 'oneslash-design-system/components/skeleton';
 import Alert from 'oneslash-design-system/components/alert';
 import Button from 'oneslash-design-system/components/button';
 import Paragraph from 'oneslash-design-system/components/paragraph';
+import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import List from 'oneslash-design-system/components/list';
 import { formatCount } from 'oneslash-design-system/components/formatNumber';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
@@ -59,7 +61,7 @@ const ranges = [
 const data = {
   week: {
     stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },
-    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
+    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 320]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
       ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
@@ -131,6 +133,7 @@ export default function DashboardNumbersFirst() {
   const d = data[range];
   const period = range;
   const projectTotal = d.projects.reduce((sum, p) => sum + p[1], 0);
+  const waitingCount: number = d.waiting.length;
 
   const sidebar = (
     <Navigation aria-label="Main">
@@ -169,7 +172,7 @@ export default function DashboardNumbersFirst() {
   );
 
   const projects = (
-    <SettingsSection key="projects" title="Projects" description={`Comments by project ${noun[range]}`} id="dashboard-projects">
+    <SettingsSection key="projects" title="Projects" description={`${formatCount(projectTotal)} comments ${noun[range]}, by project`} id="dashboard-projects">
       {projectsFailed ? (
         <>
           {/* Only this section failed. The rest of the page still shows. */}
@@ -192,7 +195,7 @@ export default function DashboardNumbersFirst() {
   );
 
   const waiting = (
-    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(d.waiting.length)} comments waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
+    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(waitingCount)} ${waitingCount === 1 ? 'comment' : 'comments'} waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
       {loading ? (
         <Skeleton variant="text" lines={3} label="Loading what waits on you" />
       ) : (
@@ -219,8 +222,8 @@ export default function DashboardNumbersFirst() {
       {loading ? (
         <Skeleton variant="text" lines={2} label="Loading questions" />
       ) : d.questions.length === 0 ? (
-        // A section with nothing shows one line, never an empty box.
-        <Paragraph tone="secondary" size="body2" measure="none">{`No questions from your agents ${noun[range]}.`}</Paragraph>
+        // A section with nothing keeps its place and says what will fill it.
+        <EmptyBox size="small" text={`No questions from your agents ${noun[range]}`} secondText="Questions your agents ask you appear here." />
       ) : (
         <Stack gap="small">
           {d.questions.map(([text, href]) => (
@@ -264,7 +267,7 @@ export default function DashboardNumbersFirst() {
 
 Use when: The person starts their day here, so what waits on them comes before the numbers.
 
-Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
+Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `EmptyBox`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
 
 ```tsx
 'use client';
@@ -281,6 +284,7 @@ import Skeleton from 'oneslash-design-system/components/skeleton';
 import Alert from 'oneslash-design-system/components/alert';
 import Button from 'oneslash-design-system/components/button';
 import Paragraph from 'oneslash-design-system/components/paragraph';
+import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import List from 'oneslash-design-system/components/list';
 import { formatCount } from 'oneslash-design-system/components/formatNumber';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
@@ -296,7 +300,7 @@ const ranges = [
 const data = {
   week: {
     stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8_640_000, 9_200_000] },
-    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
+    projects: [['Website', 540], ['Mobile App', 380], ['Docs', 320]],
     waiting: [
       ['Ben Carter asked for the new screens', '/comments/1'],
       ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
@@ -368,6 +372,7 @@ export default function DashboardWorkFirst() {
   const d = data[range];
   const period = range;
   const projectTotal = d.projects.reduce((sum, p) => sum + p[1], 0);
+  const waitingCount: number = d.waiting.length;
 
   const sidebar = (
     <Navigation aria-label="Main">
@@ -406,7 +411,7 @@ export default function DashboardWorkFirst() {
   );
 
   const projects = (
-    <SettingsSection key="projects" title="Projects" description={`Comments by project ${noun[range]}`} id="dashboard-projects">
+    <SettingsSection key="projects" title="Projects" description={`${formatCount(projectTotal)} comments ${noun[range]}, by project`} id="dashboard-projects">
       {projectsFailed ? (
         <>
           {/* Only this section failed. The rest of the page still shows. */}
@@ -429,7 +434,7 @@ export default function DashboardWorkFirst() {
   );
 
   const waiting = (
-    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(d.waiting.length)} comments waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
+    <SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(waitingCount)} ${waitingCount === 1 ? 'comment' : 'comments'} waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
       {loading ? (
         <Skeleton variant="text" lines={3} label="Loading what waits on you" />
       ) : (
@@ -456,8 +461,8 @@ export default function DashboardWorkFirst() {
       {loading ? (
         <Skeleton variant="text" lines={2} label="Loading questions" />
       ) : d.questions.length === 0 ? (
-        // A section with nothing shows one line, never an empty box.
-        <Paragraph tone="secondary" size="body2" measure="none">{`No questions from your agents ${noun[range]}.`}</Paragraph>
+        // A section with nothing keeps its place and says what will fill it.
+        <EmptyBox size="small" text={`No questions from your agents ${noun[range]}`} secondText="Questions your agents ask you appear here." />
       ) : (
         <Stack gap="small">
           {d.questions.map(([text, href]) => (

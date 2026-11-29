@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
@@ -34,7 +33,7 @@ function describe(from: PlanId, to: PlanId) {
     return { title: `Upgrade to ${name}`, body, detail: false };
   }
   // A downgrade changes nothing today. It says when it starts and what stops.
-  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1. Acme is not charged again.`, detail: true };
+  return { title: `Downgrade to ${name}`, body: `${plans.find((p) => p.id === from)!.name} stays on until Dec 1, 2026. Acme is not charged again.`, detail: true };
 }
 
 export default function PlanPickerCards() {
@@ -43,14 +42,9 @@ export default function PlanPickerCards() {
   const [target, setTarget] = useState<PlanId | null>(null);
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const toastIds = useRef<string[]>([]);
 
-  // On unmount it stops the request and closes every toast it opened.
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
-  }, []);
+  // On unmount it stops the request.
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Escape, a click outside and Cancel all close it, except while the request runs.
   function handleClose() {
@@ -69,7 +63,7 @@ export default function PlanPickerCards() {
       if (rank[to] > rank[current]) {
         setCurrent(to);
         setScheduled(null);
-        toastIds.current.push(toast({ type: 'success', message: `Acme upgraded to ${plans.find((p) => p.id === to)!.name}.` }));
+        // The plan line on the page says it: 'Acme is on Pro.' No toast.
       } else {
         // A downgrade changes nothing today, so the page says when it starts.
         setScheduled(to);
@@ -82,9 +76,7 @@ export default function PlanPickerCards() {
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
-      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
+      <SettingsSection title="Plan" description={scheduled ? `Acme is on ${currentName} until Dec 1, 2026, then ${plans.find((p) => p.id === scheduled)!.name}.` : `Acme is on ${currentName}.`}>
         {/* Two or three plans side by side from md up, stacked on a phone. A card is not itself clickable. */}
         <Grid columns={3}>
           {plans.map((p) => (
@@ -96,9 +88,9 @@ export default function PlanPickerCards() {
                 </Stack>
                 <List items={p.includes} size="body2" marker="dot" />
                 {p.id === current ? (
-                  <Cluster><Tag variant="contained" size="small" label="Current Plan" /></Cluster>
+                  <Cluster><Tag variant="textOnly" size="small" label="Current plan" /></Cluster>
                 ) : p.id === scheduled ? (
-                  <Cluster><Tag variant="contained" size="small" label="Starts Dec 1" /></Cluster>
+                  <Cluster><Tag variant="dot" size="small" label="Starts Dec 1" /></Cluster>
                 ) : rank[p.id] > rank[current] ? (
                   <Cluster><Button size="small" type="primary" state="enabled" label={`Upgrade to ${p.name}`} onClickButton={() => setTarget(p.id)} /></Cluster>
                 ) : (
@@ -124,7 +116,7 @@ export default function PlanPickerCards() {
         <Paragraph measure="none">{copy?.body}</Paragraph>
         {copy?.detail && (
           <>
-            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+            <Paragraph tone="secondary" size="body2" measure="none">On Dec 1, 2026, Acme loses:</Paragraph>
             <List size="body2" marker="dot" items={['More than 3 members.', 'More than 50 AI agent responses a month. Pro gives 1,000.', 'More than 1 GB of storage. Pro gives 50 GB.', 'Export to PDF.']} />
           </>
         )}

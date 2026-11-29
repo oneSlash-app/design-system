@@ -7,9 +7,9 @@ An admin chose another plan. Before anything changes they need to know what it c
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
 - Follow the rule 'A confirm says exactly what will happen': a `Modal` with `size="small"`, 'Cancel' first, then the action named with the title's verb. The title and the Button are the same words: 'Upgrade to Pro'.
 - Say the amount today and for how long for an upgrade: 'You pay $12.00 today for the 15 days left in November, then $24.00 each month.'
-- Keep the label of the action Button while it runs ('Upgrade to Pro'), as `loading`. Show a toast when it works: 'Acme upgraded to Pro.'
-- Say when a downgrade starts and what stops: 'Pro stays on until Dec 1.' Then list what Acme loses, each with its number.
-- Show the date on the page after a downgrade, where the plan is: 'Acme is on Pro until Dec 1, then Free.' A toast would be gone before it starts.
+- Keep the label of the action Button while it runs ('Upgrade to Pro'), as `loading`. When it works, close the Modal and show the new plan where the plan is: 'Acme is on Pro.' Show no toast.
+- Say when a downgrade starts and what stops: 'Pro stays on until Dec 1, 2026.' Then list what Acme loses, each with its number.
+- Show the date on the page after a downgrade, where the plan is: 'Acme is on Pro until Dec 1, 2026, then Free.' A toast would be gone before it starts.
 - Check the smaller plan's limits before the Modal opens. Keep the Button's label while it checks.
 - List each exceeded limit with both numbers: 'Free allows 3 members. Acme has 7.' Put a `Link` to fix it under each, and give the Modal 'Cancel' only.
 - Show the card that pays, by its last four digits only: 'The card ending in 4821 pays for it.'
@@ -30,12 +30,11 @@ An admin chose another plan. Before anything changes they need to know what it c
 
 Use when: The new plan costs more and starts at once.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `Modal`, `Paragraph`, `Stack`, `Toaster`, `dismissToast`, `formatMoney`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `Modal`, `Paragraph`, `Stack`, `formatMoney`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -49,14 +48,9 @@ export default function PlanChangeConfirmUpgrade() {
   const [upgrading, setUpgrading] = useState(false);
   const [plan, setPlan] = useState('Free');
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const toastIds = useRef<string[]>([]);
 
-  // On unmount it stops the request and closes every toast it opened.
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
-  }, []);
+  // On unmount it stops the request.
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Escape, a click outside and Cancel all close it, except while the request runs.
   function handleClose() {
@@ -71,15 +65,13 @@ export default function PlanChangeConfirmUpgrade() {
     timer.current = setTimeout(() => {
       setUpgrading(false);
       setOpen(false);
+      // The plan line on the page says it: 'Acme is on Pro.' No toast.
       setPlan('Pro');
-      toastIds.current.push(toast({ type: 'success', message: 'Acme upgraded to Pro.' }));
     }, 1200);
   }
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
       <Stack gap="medium">
         <Heading level={2} size="h5">Plan</Heading>
         <Paragraph tone="secondary" size="body2" measure="none">{`Acme is on ${plan}.`}</Paragraph>
@@ -157,7 +149,7 @@ export default function PlanChangeConfirmDowngrade() {
       <Stack gap="medium">
         <Heading level={2} size="h5">Plan</Heading>
         {/* The change starts later, so the page says when. A toast would be gone before Dec 1. */}
-        <Paragraph tone="secondary" size="body2" measure="none">{scheduled ? 'Acme is on Pro until Dec 1, then Free.' : 'Acme is on Pro.'}</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">{scheduled ? 'Acme is on Pro until Dec 1, 2026, then Free.' : 'Acme is on Pro.'}</Paragraph>
         {!scheduled && (
           <Cluster>
             <Button size="small" type="tertiary" state="enabled" label="Downgrade to Free" onClickButton={() => setOpen(true)} />
@@ -176,8 +168,8 @@ export default function PlanChangeConfirmDowngrade() {
           </>
         }
       >
-        <Paragraph measure="none">Pro stays on until Dec 1. Acme is not charged again.</Paragraph>
-        <Paragraph tone="secondary" size="body2" measure="none">On Dec 1 Acme loses:</Paragraph>
+        <Paragraph measure="none">Pro stays on until Dec 1, 2026. Acme is not charged again.</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">On Dec 1, 2026, Acme loses:</Paragraph>
         <List
           size="body2"
           marker="dot"

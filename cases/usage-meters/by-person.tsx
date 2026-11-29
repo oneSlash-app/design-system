@@ -43,7 +43,7 @@ export default function UsageMetersByPerson() {
               <Surface padding="small">
                 <Stack gap="medium">
                   <Stack gap="small">
-                    <Paragraph id="usage-meters-person-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on December 1.</Paragraph>
+                    <Paragraph id="usage-meters-person-notice" measure="none">You&apos;ve used all 50 AI agent responses this month. They start again on Dec 1.</Paragraph>
                     <Paragraph tone="secondary" size="body2" measure="none">
                       {canChangePlan
                         ? 'The Pro plan gives Acme 1,000 AI agent responses a month.'

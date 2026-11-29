@@ -117,7 +117,7 @@ export default function DataTablePagePaged() {
     var filtering = words !== '' || status !== null;
     // The line under the title says the total, and what the search and the filter leave.
     var matching = [words !== '' ? "\"".concat(words, "\"") : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
-    var countLine = filtering ? "".concat(formatCount(found.length), " of ").concat(formatCount(all.length), " invoices match ").concat(matching, ".") : "".concat(formatCount(all.length), " invoices");
+    var countLine = filtering ? "".concat(formatCount(found.length), " of ").concat(formatCount(all.length), " invoices match ").concat(matching, ".") : "".concat(formatCount(all.length), " ").concat(all.length === 1 ? 'invoice' : 'invoices');
     // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
     function clearFilter() {
         var _a;
@@ -198,7 +198,7 @@ export default function DataTablePagePaged() {
         {all.length === 0 ? (
         // A new workspace has none. The case 'Empty list' says what to write.
         <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" text="No invoices yet" secondText="Invoices appear here after the first payment."/>
+            <EmptyBox size="large" text="No invoices yet" secondText="Your first invoice appears here after your first payment."/>
           </Surface>) : failed ? (
         // The table's place: the header goes too, because nothing is left to sort. The pager stays.
         <Surface minHeight="tall" align="center">

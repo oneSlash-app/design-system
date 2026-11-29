@@ -12,6 +12,7 @@ import Skeleton from '../../components/skeleton';
 import Alert from '../../components/alert';
 import Button from '../../components/button';
 import Paragraph from '../../components/paragraph';
+import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
 import { formatCount } from '../../components/formatNumber';
 import { Cluster, Grid, Stack } from '../../components/layout';
@@ -24,7 +25,7 @@ var ranges = [
 var data = {
     week: {
         stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8640000, 9200000] },
-        projects: [['Website', 540], ['Mobile App', 380], ['Docs', 210]],
+        projects: [['Website', 540], ['Mobile App', 380], ['Docs', 320]],
         waiting: [
             ['Ben Carter asked for the new screens', '/comments/1'],
             ['Omar Reyes mentioned you in Launch plan', '/comments/2'],
@@ -91,6 +92,7 @@ export default function DashboardNumbersFirst() {
     var d = data[range];
     var period = range;
     var projectTotal = d.projects.reduce(function (sum, p) { return sum + p[1]; }, 0);
+    var waitingCount = d.waiting.length;
     var sidebar = (<Navigation aria-label="Main">
       <Paragraph size="body1" measure="none">Acme</Paragraph>
       {[
@@ -113,7 +115,7 @@ export default function DashboardNumbersFirst() {
         <StatTile label="Average reply time" value={d.stats.reply[0]} format="duration" previous={d.stats.reply[1]} period={period} loading={loading}/>
       </Grid>
     </SettingsSection>);
-    var projects = (<SettingsSection key="projects" title="Projects" description={"Comments by project ".concat(noun[range])} id="dashboard-projects">
+    var projects = (<SettingsSection key="projects" title="Projects" description={"".concat(formatCount(projectTotal), " comments ").concat(noun[range], ", by project")} id="dashboard-projects">
       {projectsFailed ? (<>
           {/* Only this section failed. The rest of the page still shows. */}
           <Alert type="error" variant="inline" message="Could not load projects." autoDismiss={false}/>
@@ -125,7 +127,7 @@ export default function DashboardNumbersFirst() {
                 return (<Progress key={name} kind="share" label={name} value={count} max={projectTotal} unit="comments"/>);
             })}/>)}
     </SettingsSection>);
-    var waiting = (<SettingsSection key="waiting" title={loading ? 'Waiting on you' : "".concat(formatCount(d.waiting.length), " comments waiting on you")} description={"Asked of you ".concat(noun[range])} id="dashboard-waiting">
+    var waiting = (<SettingsSection key="waiting" title={loading ? 'Waiting on you' : "".concat(formatCount(waitingCount), " ").concat(waitingCount === 1 ? 'comment' : 'comments', " waiting on you")} description={"Asked of you ".concat(noun[range])} id="dashboard-waiting">
       {loading ? (<Skeleton variant="text" lines={3} label="Loading what waits on you"/>) : (<Stack gap="small">
         {d.waiting.map(function (_a) {
                 var text = _a[0], href = _a[1];
@@ -138,8 +140,8 @@ export default function DashboardNumbersFirst() {
     </SettingsSection>);
     var questions = (<SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
       {loading ? (<Skeleton variant="text" lines={2} label="Loading questions"/>) : d.questions.length === 0 ? (
-        // A section with nothing shows one line, never an empty box.
-        <Paragraph tone="secondary" size="body2" measure="none">{"No questions from your agents ".concat(noun[range], ".")}</Paragraph>) : (<Stack gap="small">
+        // A section with nothing keeps its place and says what will fill it.
+        <EmptyBox size="small" text={"No questions from your agents ".concat(noun[range])} secondText="Questions your agents ask you appear here."/>) : (<Stack gap="small">
           {d.questions.map(function (_a) {
                 var text = _a[0], href = _a[1];
                 return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {

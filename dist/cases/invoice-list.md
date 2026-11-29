@@ -10,16 +10,16 @@ A billing page lists what the workspace has paid, so an admin can find an invoic
 - Show the status as the case 'Status in a row' says: 'Paid' and 'Refunded' as `Tag variant="textOnly"`, and 'Past due' as a dot.
 - Show the newest first. Add `Pagination` named 'Invoice pages' past 12 invoices, and show none under that.
 - Give each 'Download' link a name with the date: 'Download invoice for Nov 1, 2026, opens in a new tab'. Use `Button` with `type="tertiary"`, `href` and `openInNewTab`, with an external-link `actionIcon`.
-- With an upcoming charge, put it in the first row with an 'Upcoming' `Tag variant="dot" color="info"`. Give it no Download link, because no invoice exists yet.
+- Put an upcoming charge in the first row with an 'Upcoming' `Tag variant="dot" color="info"`. Give it no Download link, because no invoice exists yet.
 - Add a tertiary 'Why Is This Higher?' Button to that row when the charge is above the plan price. It shows the sum in words in the row, and sets `aria-expanded`. Its label never changes.
-- In that explanation say the regular charge, what is added and why, whether it happens once, and the charge after: 'Your regular charge is $32.00: 4 members at $8.'
+- Say in that explanation the regular charge, what is added and why, whether it happens once, and the charge after: 'Your regular charge is $32.00: 4 members at $8.00.'
 - Show 'No invoices yet' in an `EmptyBox`, with one line on when the first arrives: 'Your first invoice appears here after your first payment.'
 - Show only an amount and a status. Keep a card number, an account number and the name of the payment provider off the page.
 
 ## Don't
 
 - Do not show the amount as '$24' or '24.00'. A table shows the exact amount, with its symbol and two decimals.
-- Do not show a card number, even a part of it, in a row.
+- Do not show a card number, even a part of it, in an invoice row.
 - Do not make the upcoming charge look like a paid invoice, or leave it out of the table when it differs from the plan price.
 - Do not name every Download link 'Download'. A screen reader lists the links apart from their rows.
 - Do not use an icon-only link named by its icon. Every row would read the same.
@@ -142,12 +142,12 @@ import TableCell from 'oneslash-design-system/components/tableCell';
 import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
-// A real app reads these from the server. The plan is $8 a member each month; a fourth member
-// joined on Nov 4, so the next charge also covers the 27 days left in November.
+// A real app reads these from the server. The plan is $8.00 a member each month; a fourth member
+// joined on Nov 16, so the next charge also covers the 15 days left in November ($8.00 x 15/30).
 const perMember = 8;
 const members = 4;
 const regular = perMember * members;
-const added = 7.2;
+const added = 4;
 const upcoming = { date: 'Dec 1, 2026', description: 'Pro plan, Dec 2026', amount: regular + added };
 
 const paid = [
@@ -191,7 +191,7 @@ export default function InvoiceListWithUpcoming() {
                 />
                 {explaining && (
                   <Paragraph id="invoice-list-upcoming-why" tone="secondary" size="body2" measure="none">
-                      {`Your regular charge is ${formatMoney(regular)}: ${members} members at ${formatMoney(perMember)}. This one is ${formatMoney(upcoming.amount)} because it also adds ${formatMoney(added)} for Omar Reyes, who joined on Nov 4, for the 27 days left in November. It happens once. The charge after this is ${formatMoney(regular)}.`}
+                      {`Your regular charge is ${formatMoney(regular)}: ${members} members at ${formatMoney(perMember)}. This one is ${formatMoney(upcoming.amount)} because it also adds ${formatMoney(added)} for Omar Reyes, who joined on Nov 16, for the 15 days left in November. It happens once. The charge after this is ${formatMoney(regular)}.`}
                   </Paragraph>
                 )}
               </Stack>
