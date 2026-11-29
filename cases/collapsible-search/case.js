@@ -22,7 +22,7 @@ module.exports = {
     'Focus the field with `autoFocus` when the Popover opens, and name it with `aria-label`, such as `aria-label="Search invoices"`.',
     'Clear the search and close the Popover on Escape. Focus goes back to the button.',
     'Keep the search when the Popover closes any other way: Enter, a click outside, or Tab.',
-"Follow the case 'Empty search' when nothing matches. Its 'Clear Search' Button clears the filter. Focus goes to the search button, not the field, because the field is in the closed Popover.",
+    "Follow the case 'Empty search' when nothing matches. Its 'Clear Search' Button clears the filter. Focus goes to the search button, not the field, because the field is in the closed Popover.",
   ],
   dont: [
     'Do not clear the search when the Popover closes, except with Escape.',

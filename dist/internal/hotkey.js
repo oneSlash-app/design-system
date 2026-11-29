@@ -1,7 +1,8 @@
 // useHotkey's pure helpers, kept out of the public API (index.ts and the package exports do not reach internal/)
 // True for Cmd+key or Ctrl+key and nothing more: not with Shift or Alt, not while an input method
-// composes, and not for a key held down. A single letter also matches its physical key (e.code 'KeyK'),
-// so the shortcut works with a non-Latin layout, where e.key is 'л' or 'ㅏ'.
+// composes, and not for a key held down. When e.key is not a Latin letter (a non-Latin layout, where it is
+// 'л' or 'ㅏ'), a single letter also matches its physical key (e.code 'KeyK'). A Latin e.key always wins, so
+// Dvorak's Cmd+T (physical KeyK) and AZERTY's Cmd+A (physical KeyQ) do not fire the K or Q shortcut.
 export function isHotkey(e, key) {
     if (e.altKey || e.shiftKey || e.isComposing || e.repeat)
         return false;
@@ -9,7 +10,7 @@ export function isHotkey(e, key) {
         return false;
     if (e.key.toLowerCase() === key.toLowerCase())
         return true;
-    return /^[a-z]$/i.test(key) && e.code === "Key".concat(key.toUpperCase());
+    return !/^[a-z]$/i.test(e.key) && /^[a-z]$/i.test(key) && e.code === "Key".concat(key.toUpperCase());
 }
 // True when the target takes typed text, where a shortcut could be meant as text editing.
 export function isTypingTarget(target) {

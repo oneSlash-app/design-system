@@ -1659,6 +1659,10 @@ test('isHotkey matches Cmd or Ctrl with the key and nothing else; isTypingTarget
   assert.equal(isHotkey(key({ metaKey: true, key: 'л', code: 'KeyJ' }), 'k'), false);
   assert.equal(isHotkey(key({ key: 'л', code: 'KeyK' }), 'k'), false);
   assert.equal(isHotkey(key({ metaKey: true, shiftKey: true, key: 'л', code: 'KeyK' }), 'k'), false);
+  // Other Latin layouts: e.key wins. Dvorak's Cmd+T is the physical KeyK; AZERTY's Cmd+A is the physical KeyQ.
+  assert.equal(isHotkey(key({ metaKey: true, key: 't', code: 'KeyK' }), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, key: 'a', code: 'KeyQ' }), 'q'), false);
+  assert.equal(isHotkey(key({ metaKey: true, key: 'k', code: 'KeyV' }), 'k'), true);
   const el = (tagName, extra = {}) => ({ tagName, isContentEditable: false, ...extra });
   assert.equal(isTypingTarget(el('INPUT')), true);
   assert.equal(isTypingTarget(el('TEXTAREA')), true);
