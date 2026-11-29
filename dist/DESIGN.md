@@ -467,6 +467,14 @@ Answer: A problem with one field shows under that field, through the field's `er
 
 File: cases/form-errors.md
 
+### On a phone, a sidebar opens as a drawer and a list opens its detail
+
+A layout with a sidebar, a list beside its detail, or a side pane meets a phone screen.
+
+Answer: An app's sidebar opens in a `Drawer` from the start side, from a 'Menu' `IconButton` at the start of a top bar that also names the page. `AppShell` does this. The Drawer closes on a choice, on Close, on Escape, on the scrim and when the window widens. A list beside its detail becomes two screens: the list, then the detail with a Back Button named for the list, as `SettingsLayout` does. A side pane takes the whole content area and has Close. It is never squeezed beside the content. A site's links go into the same kind of menu, and one main action may stay in the bar. Nothing is hidden on a phone without a way to reach it. There is no bottom tab bar on the web.
+
+File: cases/phone-navigation.md
+
 ### A setting saves in place, or with one Save Button
 
 A person changes a setting.
