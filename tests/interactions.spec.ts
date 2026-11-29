@@ -3621,6 +3621,44 @@ test.describe('DateField and Calendar', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
+  test('a two-digit year says to type four digits', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('11/16/26');
+    await field.blur();
+    await expect(field).toHaveValue('11/16/26');
+    await expect(page.locator('#probe-error')).toHaveText('Enter the year in four digits, like 2026.');
+    await expect(last(page)).toHaveText('(empty)');
+  });
+
+  test('Enter in the field submits its form with the date just typed', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
+    await page.goto('/iframe.html?id=components-datefield--date-field-form-probe&viewMode=story');
+    const field = page.locator('#form-date');
+    await field.fill('11/20/2026');
+    await field.press('Enter');
+    await expect(page.getByTestId('submitted')).toHaveText('2026-11-20');
+    await expect(field).toHaveValue('11/20/2026');
+    // A changed date and Enter again submits the new one, not the old
+    await field.fill('1/2/2027');
+    await field.press('Enter');
+    await expect(page.getByTestId('submitted')).toHaveText('2027-01-02');
+  });
+
+  test('opening the calendar low on a long page does not scroll the page', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 16, 12, 0, 0));
+    await page.goto('/iframe.html?id=components-datefield--date-field-low-probe&viewMode=story');
+    const button = page.locator('#low-choose');
+    await button.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(500);
+    await button.click();
+    await expect(page.locator('#low-calendar-2026-11-16')).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await page.keyboard.press('PageDown');
+    await expect(page.locator('#low-calendar-2026-12-16')).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
   // Review Focus 1: the arrows step whole days across a daylight-saving change in any time zone
   for (const timezoneId of ['America/New_York', 'Pacific/Auckland']) {
     test.describe(timezoneId, () => {

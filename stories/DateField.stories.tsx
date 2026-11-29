@@ -72,3 +72,49 @@ export const DateFieldProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <Probe />,
 };
+
+// Test-only: the field inside a form; the submit prints the value the form's state holds
+function FormProbe() {
+  const [value, setValue] = useState("");
+  const [submitted, setSubmitted] = useState("(none)");
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        setSubmitted(value === "" ? "(empty)" : value);
+      }}
+    >
+      <Stack gap="large">
+        <DateField id="form-date" label="Start date" value={value} onChange={setValue} />
+        <button type="submit">Save</button>
+        <Paragraph>
+          Submitted: <span data-testid="submitted">{submitted}</span>
+        </Paragraph>
+      </Stack>
+    </form>
+  );
+}
+
+export const DateFieldFormProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <FormProbe />,
+};
+
+// Test-only: the field at the bottom of a long page
+function LowProbe() {
+  const [value, setValue] = useState("");
+  return (
+    <div>
+      <div style={{ height: "1600px" }} />
+      <div style={{ maxWidth: "360px" }}>
+        <DateField id="low" label="Expiry date" value={value} onChange={setValue} />
+      </div>
+      <div style={{ height: "400px" }} />
+    </div>
+  );
+}
+
+export const DateFieldLowProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <LowProbe />,
+};

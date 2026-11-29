@@ -6,7 +6,7 @@ import IconButton from './iconButton';
 import Popover from './popover';
 import Calendar from './calendar';
 import { Cluster } from './layout';
-import { compare, formatLong, parseTyped, toTyped } from '../internal/date';
+import { compare, formatLong, parseTyped, shortYear, toTyped } from '../internal/date';
 
 interface DateFieldProps {
   id: string;
@@ -76,7 +76,7 @@ export default function DateField({
     }
     const day = parseTyped(text);
     const problem = !day
-      ? 'Enter a real date as MM/DD/YYYY.'
+      ? shortYear(text) ? 'Enter the year in four digits, like 2026.' : 'Enter a real date as MM/DD/YYYY.'
       : min && compare(day, min) < 0
         ? `Choose ${formatLong(min)} or later.`
         : max && compare(day, max) > 0

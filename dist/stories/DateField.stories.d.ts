@@ -6,3 +6,5 @@ type Story = StoryObj<typeof DateField>;
 export declare const Expiry: Story;
 export declare const Typed: Story;
 export declare const DateFieldProbe: Story;
+export declare const DateFieldFormProbe: Story;
+export declare const DateFieldLowProbe: Story;

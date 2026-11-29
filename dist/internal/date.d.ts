@@ -3,6 +3,8 @@ export declare const MONTH_NAMES: string[];
 export declare function daysInMonth(year: number, month: number): number;
 /** 'M/D/YYYY', 'MM/DD/YYYY' or 'YYYY-MM-DD' to an ISO day; null for any other text or a day that does not exist */
 export declare function parseTyped(text: string): string | null;
+/** Whether the text is M/D/Y with a year of one to three digits, such as '11/16/26' */
+export declare function shortYear(text: string): boolean;
 /** '2026-11-16' to '11/16/2026' */
 export declare function toTyped(value: string): string;
 /** '2026-11-16' to 'Nov 16, 2026' */

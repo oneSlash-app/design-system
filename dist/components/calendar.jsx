@@ -36,7 +36,8 @@ export default function Calendar(_a) {
         if (!moved.current)
             return;
         moved.current = false;
-        (_a = document.getElementById("".concat(id, "-").concat(active))) === null || _a === void 0 ? void 0 : _a.focus();
+        // The Popover may not be positioned yet on the first focus, so the page must not scroll to it
+        (_a = document.getElementById("".concat(id, "-").concat(active))) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true });
     }, [active, id]);
     var onKeyDown = function (e) {
         if (!(e.target instanceof HTMLButtonElement) || e.altKey || e.ctrlKey || e.metaKey)

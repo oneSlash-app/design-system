@@ -25,7 +25,8 @@ function fromUtc(d: Date): string {
 }
 
 function valid(year: number, month: number, day: number): string | null {
-  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null;
+  // Date.UTC reads years 0 to 99 as 1900 to 1999, and no one types a year before 1000
+  if (year < 1000 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null;
   return iso(year, month, day);
 }
 
@@ -37,6 +38,11 @@ export function parseTyped(text: string): string | null {
   const isoForm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
   if (isoForm) return valid(Number(isoForm[1]), Number(isoForm[2]), Number(isoForm[3]));
   return null;
+}
+
+/** Whether the text is M/D/Y with a year of one to three digits, such as '11/16/26' */
+export function shortYear(text: string): boolean {
+  return /^\d{1,2}\/\d{1,2}\/\d{1,3}$/.test(text.trim());
 }
 
 /** '2026-11-16' to '11/16/2026' */

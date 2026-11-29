@@ -51,7 +51,8 @@ export default function Calendar({ id, value, onChange, min, max, 'aria-label': 
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    document.getElementById(`${id}-${active}`)?.focus();
+    // The Popover may not be positioned yet on the first focus, so the page must not scroll to it
+    document.getElementById(`${id}-${active}`)?.focus({ preventScroll: true });
   }, [active, id]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTableElement>) => {

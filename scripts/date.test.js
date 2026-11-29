@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { dist } = require('./compile-dist');
 
-const { parseTyped, toTyped, formatLong, addDays, addMonths, compare, todayIso, monthGrid } = require(path.join(dist, 'internal', 'date.js'));
+const { parseTyped, shortYear, toTyped, formatLong, addDays, addMonths, compare, todayIso, monthGrid } = require(path.join(dist, 'internal', 'date.js'));
 
 test('parseTyped accepts three forms and rejects days that do not exist', () => {
   assert.equal(parseTyped('11/16/2026'), '2026-11-16');
@@ -84,4 +84,10 @@ test('todayIso is the local date, also just before midnight', () => {
   } finally {
     global.Date = RealDate;
   }
+});
+
+test('a year must have four digits', () => {
+  for (const bad of ['11/16/26', '11/16/6', '11/16/202', '11/16/0050', '0050-01-01']) assert.equal(parseTyped(bad), null, bad);
+  for (const short of ['11/16/26', '1/5/6', '11/16/202', ' 11/16/26 ']) assert.equal(shortYear(short), true, short);
+  for (const other of ['11/16/2026', '02/30/2026', 'tomorrow', '11/16', '11/16/20266', '']) assert.equal(shortYear(other), false, other);
 });
