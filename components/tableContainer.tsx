@@ -4,7 +4,7 @@ import { focusRing } from './sharedStyles';
 
 interface TableContainerProps{
 		children: React.ReactNode;
-		/** Names the table. With a name the table sits in a scrollable `role="region"` of the same name that a keyboard can focus and scroll, for a table wider than a phone. */
+		/** Names the table. Name it when it can overflow; a named table is a Tab stop. With a name the table sits in a scrollable `role="region"` of the same name that a keyboard can focus and scroll, for a table wider than a phone. */
 		'aria-label'?: string;
 		/** With `aria-label`: the width the table keeps, e.g. '640px', so its columns do not squeeze and the region scrolls sideways. Ignored without a name. */
 		minWidth?: string;

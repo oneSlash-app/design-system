@@ -98,17 +98,22 @@ export const CenteredContent: Story = {
 };
 
 const people = [
-  { name: "Dana Lee", role: "Admin", seen: "Today", seats: 3 },
-  { name: "Ben Carter", role: "Member", seen: "Yesterday", seats: 1 },
-  { name: "Omar Reyes", role: "Member", seen: "3 days ago", seats: 2 },
-  { name: "Mei Tanaka", role: "Guest", seen: "Last week", seats: 1 },
+  { name: "Dana Lee", role: "Admin", seen: "Today at 9:41 am", seats: 3 },
+  { name: "Ben Carter", role: "Member", seen: "Yesterday at 4:12 pm", seats: 1 },
+  { name: "Omar Reyes", role: "Member", seen: "Mon at 11:05 am", seats: 2 },
+  { name: "Mei Tanaka", role: "Guest", seen: "Last week at 2:30 pm", seats: 1 },
 ];
+
+// Plain header text as tall as the sort Button beside it, so the row lines up
+const HeaderText = ({ children, end }: { children: React.ReactNode; end?: boolean }) => (
+  <div style={{ minHeight: 32, display: "flex", alignItems: "center", justifyContent: end ? "flex-end" : "flex-start" }}>{children}</div>
+);
 
 function ScrollsDemo() {
   const [dir, setDir] = useState<"ascending" | "descending">("ascending");
   const rows = [...people].sort((a, b) => (dir === "ascending" ? 1 : -1) * a.name.localeCompare(b.name));
   return (
-    <TableContainer aria-label="Team members" minWidth="640px">
+    <TableContainer aria-label="Team members" minWidth="560px">
       <TableHeader>
         <TableRow>
           <TableHeaderCell sort={dir}>
@@ -121,9 +126,9 @@ function ScrollsDemo() {
               onClickButton={() => setDir(dir === "ascending" ? "descending" : "ascending")}
             />
           </TableHeaderCell>
-          <TableHeaderCell width="120px">Role</TableHeaderCell>
-          <TableHeaderCell width="160px">Last seen</TableHeaderCell>
-          <TableHeaderCell width="120px" align="right">Seats</TableHeaderCell>
+          <TableHeaderCell width="120px"><HeaderText>Role</HeaderText></TableHeaderCell>
+          <TableHeaderCell width="160px"><HeaderText>Last seen</HeaderText></TableHeaderCell>
+          <TableHeaderCell width="120px" align="right"><HeaderText end>Seats</HeaderText></TableHeaderCell>
         </TableRow>
       </TableHeader>
       {rows.map((p) => (

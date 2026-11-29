@@ -47,7 +47,7 @@ export const RowPhone: Story = {
     <Grid compact columns={4}>
       <StatTile id="stattile-phone-revenue" label="Revenue" value={9999999} format="money" previous={9000000} />
       <StatTile id="stattile-phone-responses" label="Responses" value={1234567} previous={1000000} />
-      <StatTile id="stattile-phone-seats" label="Seats" value={9999} previous={9998} />
+      <StatTile id="stattile-phone-price" label="Average order" value={9999.99} format="money" previous={9000} />
       <StatTile id="stattile-phone-latency" label="Average time" value={4170000} format="duration" />
     </Grid>
   ),

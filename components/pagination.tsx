@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from 'react';
 import Button from './button';
 import IconButton from './iconButton';
+import { formatCount } from './formatNumber';
 
 interface PaginationProps {
   /** The page being shown, counted from 1. */
@@ -16,7 +17,11 @@ interface PaginationProps {
   variant?: 'default' | 'compact';
   /** Makes Previous and Next links to the address of that page, with `rel="prev"` and `rel="next"`. `onPageChange` is still called. */
   getHref?: (page: number) => string;
-  /** The id of the element (the table) to scroll to the top of the view after a page change. Instant under reduced motion. */
+  /**
+   * The id of the element (the table) to scroll to the top of the view after a press of Previous or Next. Instant under
+   * reduced motion. Focus stays on Next so a keyboard user keeps paging, and the live region announces the page.
+   * A page set from outside (a filter reset) does not scroll.
+   */
   scrollTargetId?: string;
 }
 
@@ -41,6 +46,8 @@ export default function Pagination({
   const onChange = useRef(onPageChange);
   onChange.current = onPageChange;
   const lastPage = useRef(page);
+  // Set by a press of Previous or Next, so only that scrolls: a parent resetting the page, the clamp and the first render do not
+  const pressed = useRef(false);
 
   const last = Math.max(1, pageCount);
   const shown = Math.max(1, Math.min(page, last));
@@ -63,7 +70,9 @@ export default function Pagination({
   useEffect(() => {
     if (lastPage.current === shown) return;
     lastPage.current = shown;
-    if (!scrollTargetId) return;
+    const byPress = pressed.current;
+    pressed.current = false;
+    if (!scrollTargetId || !byPress) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(scrollTargetId)?.scrollIntoView({ block: 'start', behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' });
   }, [shown, scrollTargetId]);
@@ -76,6 +85,7 @@ export default function Pagination({
   const go = (to: number, from: 'prev' | 'next') => {
     if (to < 1 || to > last || to === shown) return;
     if (to === 1 || to === last) pending.current = { to, focus: from === 'prev' ? 'next' : 'prev' };
+    pressed.current = true;
     onChange.current?.(to);
   };
   const prevHref = getHref && !atFirst ? getHref(shown - 1) : undefined;
@@ -83,7 +93,8 @@ export default function Pagination({
   // `rel` is not a Button prop; it lands on the anchor with the rest
   const prevRel = prevHref ? ({ rel: 'prev' } as object) : {};
   const nextRel = nextHref ? ({ rel: 'next' } as object) : {};
-  const text = variant === 'compact' ? `${shown} of ${pageCount}` : `Page ${shown} of ${pageCount}`;
+  const of = `${formatCount(shown)} of ${formatCount(pageCount)}`;
+  const text = variant === 'compact' ? of : `Page ${of}`;
   const live = (
     <span aria-live="polite" aria-atomic="true" className={`tabular-nums text-fg-secondary ${variant === 'compact' ? 'text-caption' : 'text-body2'}`}>
       {text}

@@ -6,7 +6,7 @@ interface TableHeaderCellProps{
 		width?: string; // e.g., '200px', '25%', 'auto'
 		minWidth?: string;
 		align?: 'left' | 'center' | 'right';
-		/** Marks the column the table is sorted by. Set it on the one sorted column only; the others carry none. A sort Button inside is named by its label alone, and its arrow stays. */
+		/** Marks the column the table is sorted by. Set it on the one sorted column. Leave `sort` unset on the other columns. A sort Button inside is named by its label alone, and its arrow stays. */
 		sort?: 'ascending' | 'descending' | 'none';
 	}
 

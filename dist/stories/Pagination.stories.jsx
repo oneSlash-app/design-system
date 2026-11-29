@@ -53,11 +53,16 @@ export var Probe = {
     args: { page: 1, pageCount: 500 },
     render: function (args) { return <ProbeDemo page={args.page} pageCount={args.pageCount}/>; },
 };
-// For tests/interactions.spec.ts only: the table (here a heading) is far below the controls, so a page change scrolls to it
-function ScrollProbeDemo() {
-    var _a = useState(1), page = _a[0], setPage = _a[1];
+// For tests/interactions.spec.ts only: the table (here a heading) is far below the controls, so a press scrolls to it.
+// The buttons change the page and the count from outside, which must not scroll.
+function ScrollProbeDemo(_a) {
+    var first = _a.page, firstCount = _a.pageCount;
+    var _b = useState(first), page = _b[0], setPage = _b[1];
+    var _c = useState(firstCount), count = _c[0], setCount = _c[1];
     return (<div>
-      <Pagination page={page} pageCount={5} onPageChange={setPage} scrollTargetId="pagination-probe-table"/>
+      <button type="button" onClick={function () { return setPage(1); }}>Reset page</button>
+      <button type="button" onClick={function () { return setCount(2); }}>Fewer pages</button>
+      <Pagination page={page} pageCount={count} onPageChange={setPage} scrollTargetId="pagination-probe-table"/>
       <div style={{ height: 2400 }}/>
       <h2 id="pagination-probe-table">Table</h2>
       <div style={{ height: 2400 }}/>
@@ -65,5 +70,6 @@ function ScrollProbeDemo() {
 }
 export var ScrollProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
-    render: function () { return <ScrollProbeDemo />; },
+    args: { page: 1, pageCount: 5 },
+    render: function (args) { return <ScrollProbeDemo page={args.page} pageCount={args.pageCount}/>; },
 };

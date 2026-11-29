@@ -12,7 +12,11 @@ interface PaginationProps {
     variant?: 'default' | 'compact';
     /** Makes Previous and Next links to the address of that page, with `rel="prev"` and `rel="next"`. `onPageChange` is still called. */
     getHref?: (page: number) => string;
-    /** The id of the element (the table) to scroll to the top of the view after a page change. Instant under reduced motion. */
+    /**
+     * The id of the element (the table) to scroll to the top of the view after a press of Previous or Next. Instant under
+     * reduced motion. Focus stays on Next so a keyboard user keeps paging, and the live region announces the page.
+     * A page set from outside (a filter reset) does not scroll.
+     */
     scrollTargetId?: string;
 }
 /**

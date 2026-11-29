@@ -2672,3 +2672,8 @@ test('Pagination with getHref makes links with rel prev and next', async () => {
   assert.match(compact[0], /rel="prev"/);
   assert.match(compact[1], /rel="next"/);
 });
+
+test('Pagination formats big page numbers with separators', async () => {
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 1200 })), />Page 1 of 1,200</);
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1200, pageCount: 1200, variant: 'compact' })), />1,200 of 1,200</);
+});

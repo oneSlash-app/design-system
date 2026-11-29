@@ -1964,12 +1964,46 @@ test.describe('StatTile, Pagination and named tables', () => {
     await expect(page.getByText('Page 3 of 3')).toBeVisible();
   });
 
-  test('a page change scrolls the target into view, instantly under reduced motion', async ({ page }) => {
+  const probeTop = (page: Page) =>
+    page.locator('#pagination-probe-table').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+
+  test('a press scrolls the target to the top at once under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story');
+    expect(await probeTop(page)).toBeGreaterThan(1000);
     await page.getByRole('button', { name: 'Next page' }).click();
-    // 'instant' ignores any smooth scrolling: the heading is at the top at once
-    await expect.poll(() => page.locator('#pagination-probe-table').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(5);
+    // One frame later, not a poll: a smooth scroll would still be far away
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+    expect(await probeTop(page)).toBeLessThan(5);
+  });
+
+  test('without reduced motion the smooth scroll ends with the target at the top', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect.poll(() => probeTop(page)).toBeLessThan(5);
+  });
+
+  test('a page set from outside, a clamp and an out-of-range first render do not scroll', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story&args=page:4;pageCount:5');
+    await page.getByRole('button', { name: 'Reset page' }).click();
+    await expect(page.getByText('Page 1 of 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect.poll(() => probeTop(page)).toBeLessThan(5);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('button', { name: 'Fewer pages' }).click();
+    await expect(page.getByText('Page 2 of 2')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.getByRole('button', { name: 'Reset page' }).click();
+    await expect(page.getByText('Page 1 of 2')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Mounted with a page past the count: it clamps to the last page and stays put
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story&args=page:9;pageCount:5');
+    await expect(page.getByText('Page 5 of 5')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test('the compact Pagination is tiny named arrows and 2 of 5', async ({ page }) => {

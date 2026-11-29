@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from 'react';
 import Button from './button';
 import IconButton from './iconButton';
+import { formatCount } from './formatNumber';
 /**
  * Previous and Next with the page named in words. There are no numbered buttons: they do not fit a phone or 500 pages.
  * The page text is a polite live region. When the press that reaches the first or last page leaves focus on a
@@ -16,6 +17,8 @@ export default function Pagination(_a) {
     var onChange = useRef(onPageChange);
     onChange.current = onPageChange;
     var lastPage = useRef(page);
+    // Set by a press of Previous or Next, so only that scrolls: a parent resetting the page, the clamp and the first render do not
+    var pressed = useRef(false);
     var last = Math.max(1, pageCount);
     var shown = Math.max(1, Math.min(page, last));
     // A filter that leaves fewer pages than the one being shown
@@ -41,7 +44,9 @@ export default function Pagination(_a) {
         if (lastPage.current === shown)
             return;
         lastPage.current = shown;
-        if (!scrollTargetId)
+        var byPress = pressed.current;
+        pressed.current = false;
+        if (!scrollTargetId || !byPress)
             return;
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         (_a = document.getElementById(scrollTargetId)) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' });
@@ -56,6 +61,7 @@ export default function Pagination(_a) {
             return;
         if (to === 1 || to === last)
             pending.current = { to: to, focus: from === 'prev' ? 'next' : 'prev' };
+        pressed.current = true;
         (_a = onChange.current) === null || _a === void 0 ? void 0 : _a.call(onChange, to);
     };
     var prevHref = getHref && !atFirst ? getHref(shown - 1) : undefined;
@@ -63,7 +69,8 @@ export default function Pagination(_a) {
     // `rel` is not a Button prop; it lands on the anchor with the rest
     var prevRel = prevHref ? { rel: 'prev' } : {};
     var nextRel = nextHref ? { rel: 'next' } : {};
-    var text = variant === 'compact' ? "".concat(shown, " of ").concat(pageCount) : "Page ".concat(shown, " of ").concat(pageCount);
+    var of = "".concat(formatCount(shown), " of ").concat(formatCount(pageCount));
+    var text = variant === 'compact' ? of : "Page ".concat(of);
     var live = (<span aria-live="polite" aria-atomic="true" className={"tabular-nums text-fg-secondary ".concat(variant === 'compact' ? 'text-caption' : 'text-body2')}>
       {text}
     </span>);
