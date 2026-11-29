@@ -1038,7 +1038,7 @@ test('LineChart breaks its line at a null and shows a lone point as a dot', () =
   assert.match(line, /fill="none"/);
   assert.match(line, /vector-effect="non-scaling-stroke"/);
   assert.match(line, /stroke-width="2"/);
-  assert.match(line, /class="stroke-current text-primary-main"/);
+  assert.match(line, /class="stroke-current text-primary-main \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]"/);
   assert.doesNotMatch(line, /stroke-dasharray/);
   // Top tick 80: three runs; the gaps at Nov 12 and Nov 15 break the line and never drop to 0
   assert.equal(line.match(/(?:^| )d="([^"]*)"/)[1], 'M0 50L16.67 35M50 23.75L66.67 27.5M100 10');
@@ -1069,16 +1069,16 @@ test('LineChart with two series shows a legend with a dashed swatch; with one, n
   const items = two.match(/<ul [^>]*>([\s\S]*?)<\/ul>/)[1].match(/<li [\s\S]*?<\/li>/g);
   assert.equal(items.length, 2);
   assert.match(items[0], /<svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true"/);
-  assert.match(items[0], /class="stroke-current text-primary-main"/);
+  assert.match(items[0], /class="stroke-current text-primary-main \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]"/);
   assert.doesNotMatch(items[0], /stroke-dasharray/);
-  assert.match(items[1], /class="stroke-current text-fg-secondary" stroke-dasharray="6 4"/);
+  assert.match(items[1], /class="stroke-current text-fg-secondary \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]" stroke-dasharray="6 4"/);
   assert.match(items[0], /<span class="text-body2 text-fg-primary">Opened<\/span>/);
   assert.match(items[1], /<span class="text-body2 text-fg-primary">Done<\/span>/);
   // The legend sits above the plot; the second line is dashed text.secondary
   assert.ok(two.indexOf('<ul') < two.indexOf('role="group"'));
   const lines = paths(two);
   assert.equal(lines.length, 2);
-  assert.match(lines[1], /class="stroke-current text-fg-secondary" stroke-dasharray="6 4"/);
+  assert.match(lines[1], /class="stroke-current text-fg-secondary \[@media\(forced-colors:active\)\]:\[stroke:CanvasText\]" stroke-dasharray="6 4"/);
   // One plot, one tab stop
   assert.equal((two.match(/tabindex=/gi) || []).length, 1);
   assert.match(two, /<div role="group" tabindex="0" aria-labelledby="flow-title" aria-describedby="flow-summary"/i);
@@ -1114,6 +1114,32 @@ test('LineChart readout names both series', () => {
   assert.deepEqual(seen.rows[3], ['Nov 13', '61', '44']);
   assert.deepEqual(seen.rows[2], ['Nov 12', 'No data', 'No data']);
   assert.deepEqual(seen.rows[5], ['Nov 15', 'No data', '39']);
+});
+
+test('LineChart keeps the unit in the table, the legend while loading, and a value below 0 on the axis', () => {
+  const LineChart = load('lineChart');
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const real = frame.default;
+  let seen;
+  frame.default = (props) => { seen = props; return null; };
+  try {
+    html(h(LineChart, { ...lineProps, series: [opened, done], unit: 'tasks' }));
+  } finally {
+    frame.default = real;
+  }
+  // The table says what the readout says: '61 tasks opened' reads 61 tasks under Opened
+  assert.deepEqual(seen.table.rows[3], ['Nov 13', '61 tasks', '44 tasks']);
+  assert.deepEqual(seen.table.rows[2], ['Nov 12', 'No data', 'No data']);
+  // Two series loading: the legend holds its row, so the plot does not move when the data arrives
+  const loading = html(h(LineChart, { ...lineProps, series: [{ name: 'opened', values: [] }, { name: 'done', values: [] }], loading: true }));
+  assert.match(loading, /aria-busy="true"/);
+  assert.match(loading, /<ul [^>]*>[\s\S]*Opened[\s\S]*Done[\s\S]*<\/ul>/);
+  assert.ok(loading.indexOf('<ul') < loading.indexOf('animate-pulse'));
+  // Empty with two series: no legend for lines that are not there
+  assert.doesNotMatch(html(h(LineChart, { ...lineProps, series: [{ name: 'opened', values: [null] }, { name: 'done', values: [null] }] })), /<ul/);
+  // Below 0 is drawn at 0, never under the plot
+  const below = html(h(LineChart, { ...lineProps, labels: ['Nov 15', 'Nov 16'], series: [{ name: 'opened', values: [-4, 8] }] }));
+  assert.equal(paths(below)[0].match(/(?:^| )d="([^"]*)"/)[1], 'M0 100L100 0');
 });
 
 test('StepList is not a client component: it uses no hooks', () => {

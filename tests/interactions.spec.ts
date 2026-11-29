@@ -4854,6 +4854,26 @@ test.describe('LineChart', () => {
     await expect(readout(page, 'two-series')).toHaveText('');
   });
 
+  test('in forced colors the lines are CanvasText', async ({ page }) => {
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      await page.goto(story('two-series'));
+      const paths = page.locator('#two-series svg path, #two-series svg line');
+      await expect(paths).toHaveCount(4);
+      const canvasText = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'CanvasText';
+        document.body.append(probe);
+        const c = getComputedStyle(probe).color;
+        probe.remove();
+        return c;
+      });
+      expect(canvasText).toBe(colorScheme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)');
+      // Both lines and both legend swatches; the dash still tells the series apart
+      expect(await paths.evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke))).toEqual(Array(4).fill(canvasText));
+    }
+  });
+
   test('the line stays 2px wide at 375 and 1024', async ({ page }) => {
     for (const width of [375, 1024]) {
       await page.setViewportSize({ width, height: 812 });

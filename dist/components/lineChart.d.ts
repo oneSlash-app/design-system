@@ -3,7 +3,10 @@ import { type ChartFormat } from '../internal/chart';
 export interface LineSeries {
     /** Read after each value, so a lower-case word fits: 'opened' reads '58 opened'. The legend and the table capitalize it. */
     name: string;
-    /** One value per label. `null` is no data: the line breaks there, and the readout and the table say 'No data'. */
+    /**
+     * One value per label. `null` is no data: the line breaks there, and the readout and the table say 'No data'.
+     * The y axis starts at 0, so a value below 0 is drawn at 0; the readout and the table keep the value.
+     */
     values: (number | null)[];
 }
 export interface LineChartProps {
@@ -15,7 +18,7 @@ export interface LineChartProps {
     labels: string[];
     /** One or two series. The first is a solid `primary.main` line, the second a dashed `text.secondary` one. */
     series: [LineSeries] | [LineSeries, LineSeries];
-    /** What is counted, after each number in the readout: unit 'tasks' reads '58 tasks opened' */
+    /** What is counted, after each number in the readout and the table: unit 'tasks' reads '58 tasks opened' */
     unit?: string;
     /** The table's first column, naming the labels */
     labelHeader?: string;

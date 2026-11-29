@@ -15,10 +15,12 @@ import { focusRing } from './sharedStyles';
 var pct = function (n) { return "".concat(Math.round(n * 10000) / 100, "%"); };
 var has = function (v) { return typeof v === 'number' && Number.isFinite(v); };
 var capitalize = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
-// Series 1 solid in primary.main, series 2 dashed in text.secondary, so they never rely on hue
+// Series 1 solid in primary.main, series 2 dashed in text.secondary, so they never rely on hue. In forced colors
+// the stroke is CanvasText: the system keeps an SVG's own colour, which can be dark grey on a black Canvas
+var forced = '[@media(forced-colors:active)]:[stroke:CanvasText]';
 var looks = [
-    { stroke: 'stroke-current text-primary-main', dot: 'bg-primary-main', dash: undefined },
-    { stroke: 'stroke-current text-fg-secondary', dot: 'bg-fg-secondary', dash: '6 4' },
+    { stroke: "stroke-current text-primary-main ".concat(forced), dot: 'bg-primary-main', dash: undefined },
+    { stroke: "stroke-current text-fg-secondary ".concat(forced), dot: 'bg-fg-secondary', dash: '6 4' },
 ];
 /**
  * A line chart of one or two trends, drawn by ODS: one SVG path per series stretched over the plot with a
@@ -46,7 +48,7 @@ export default function LineChart(_a) {
         : '';
     var table = {
         columns: __spreadArray([labelHeader], series.map(function (s) { return capitalize(s.name); }), true),
-        rows: labels.map(function (label, i) { return __spreadArray([label], series.map(function (s) { var _a; return exactText((_a = s.values[i]) !== null && _a !== void 0 ? _a : null, format); }), true); }),
+        rows: labels.map(function (label, i) { return __spreadArray([label], series.map(function (s) { var _a; return exactText((_a = s.values[i]) !== null && _a !== void 0 ? _a : null, format, unit); }), true); }),
     };
     var onKeyDown = function (e) {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key))
@@ -61,7 +63,8 @@ export default function LineChart(_a) {
             return;
         setActive(-1);
     };
-    var legend = series.length > 1 && !loading && !empty ? (<ul className="flex flex-wrap gap-x-large gap-y-small">
+    // Shown while loading too, so the plot does not move down when the data arrives
+    var legend = series.length > 1 && (loading || !empty) ? (<ul className="flex flex-wrap gap-x-large gap-y-small">
       {series.map(function (s, k) { return (<li key={k} className="flex items-center gap-small">
           <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
             <line x1="0" y1="4" x2="24" y2="4" className={looks[k].stroke} strokeDasharray={looks[k].dash} strokeWidth={2}/>
@@ -92,7 +95,7 @@ export default function LineChart(_a) {
                 var lone = !has(s.values[i - 1]) && !has(s.values[i + 1]);
                 if (!lone && i !== active)
                     return null;
-                return (<span key={"".concat(k, "-").concat(i)} className={"absolute h-3 w-3 rounded-full border-2 border-background-default ".concat(looks[k].dot)} style={{ left: pct(pointX(i, n) / 100), bottom: pct(v / top), transform: 'translate(-50%, 50%)' }}/>);
+                return (<span key={"".concat(k, "-").concat(i)} className={"absolute h-3 w-3 rounded-full border-2 border-background-default ".concat(looks[k].dot)} style={{ left: pct(pointX(i, n) / 100), bottom: pct(Math.max(0, v) / top), transform: 'translate(-50%, 50%)' }}/>);
             });
         })}
             {/* One hit area per day, reaching halfway to its neighbours */}

@@ -67,7 +67,7 @@ var short = function (n) { return String(Math.round(n * 100) / 100); };
 export var pointX = function (i, n) { return (n <= 1 ? 50 : (i / (n - 1)) * 100); };
 /**
  * An SVG `d` in a 0 to 100 box, 0 at the bottom and `top` at the top. Each run of values starts with `M`, so a
- * `null` breaks the line.
+ * `null` breaks the line. The axis starts at 0, so a value below 0 is drawn at 0 and never below the plot.
  */
 export function linePath(values, top) {
     var d = '';
@@ -77,7 +77,7 @@ export function linePath(values, top) {
             drawing = false;
             return;
         }
-        var y = 100 - (top > 0 ? (v / top) * 100 : 0);
+        var y = 100 - (top > 0 ? (Math.max(0, v) / top) * 100 : 0);
         d += "".concat(drawing ? 'L' : 'M').concat(short(pointX(i, values.length)), " ").concat(short(y));
         drawing = true;
     });

@@ -7,7 +7,10 @@ import { focusRing } from './sharedStyles';
 export interface LineSeries {
   /** Read after each value, so a lower-case word fits: 'opened' reads '58 opened'. The legend and the table capitalize it. */
   name: string;
-  /** One value per label. `null` is no data: the line breaks there, and the readout and the table say 'No data'. */
+  /**
+   * One value per label. `null` is no data: the line breaks there, and the readout and the table say 'No data'.
+   * The y axis starts at 0, so a value below 0 is drawn at 0; the readout and the table keep the value.
+   */
   values: (number | null)[];
 }
 
@@ -20,7 +23,7 @@ export interface LineChartProps {
   labels: string[];
   /** One or two series. The first is a solid `primary.main` line, the second a dashed `text.secondary` one. */
   series: [LineSeries] | [LineSeries, LineSeries];
-  /** What is counted, after each number in the readout: unit 'tasks' reads '58 tasks opened' */
+  /** What is counted, after each number in the readout and the table: unit 'tasks' reads '58 tasks opened' */
   unit?: string;
   /** The table's first column, naming the labels */
   labelHeader?: string;
@@ -35,10 +38,12 @@ export interface LineChartProps {
 const pct = (n: number) => `${Math.round(n * 10000) / 100}%`;
 const has = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v);
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-// Series 1 solid in primary.main, series 2 dashed in text.secondary, so they never rely on hue
+// Series 1 solid in primary.main, series 2 dashed in text.secondary, so they never rely on hue. In forced colors
+// the stroke is CanvasText: the system keeps an SVG's own colour, which can be dark grey on a black Canvas
+const forced = '[@media(forced-colors:active)]:[stroke:CanvasText]';
 const looks = [
-  { stroke: 'stroke-current text-primary-main', dot: 'bg-primary-main', dash: undefined },
-  { stroke: 'stroke-current text-fg-secondary', dot: 'bg-fg-secondary', dash: '6 4' },
+  { stroke: `stroke-current text-primary-main ${forced}`, dot: 'bg-primary-main', dash: undefined },
+  { stroke: `stroke-current text-fg-secondary ${forced}`, dot: 'bg-fg-secondary', dash: '6 4' },
 ];
 
 /**
@@ -79,7 +84,7 @@ export default function LineChart({
     : '';
   const table = {
     columns: [labelHeader, ...series.map((s) => capitalize(s.name))],
-    rows: labels.map((label, i) => [label, ...series.map((s) => exactText(s.values[i] ?? null, format))]),
+    rows: labels.map((label, i) => [label, ...series.map((s) => exactText(s.values[i] ?? null, format, unit))]),
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -94,7 +99,8 @@ export default function LineChart({
     setActive(-1);
   };
 
-  const legend = series.length > 1 && !loading && !empty ? (
+  // Shown while loading too, so the plot does not move down when the data arrives
+  const legend = series.length > 1 && (loading || !empty) ? (
     <ul className="flex flex-wrap gap-x-large gap-y-small">
       {series.map((s, k) => (
         <li key={k} className="flex items-center gap-small">
@@ -161,7 +167,7 @@ export default function LineChart({
                   <span
                     key={`${k}-${i}`}
                     className={`absolute h-3 w-3 rounded-full border-2 border-background-default ${looks[k].dot}`}
-                    style={{ left: pct(pointX(i, n) / 100), bottom: pct(v / top), transform: 'translate(-50%, 50%)' }}
+                    style={{ left: pct(pointX(i, n) / 100), bottom: pct(Math.max(0, v) / top), transform: 'translate(-50%, 50%)' }}
                   />
                 );
               }),

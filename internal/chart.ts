@@ -68,7 +68,7 @@ export const pointX = (i: number, n: number) => (n <= 1 ? 50 : (i / (n - 1)) * 1
 
 /**
  * An SVG `d` in a 0 to 100 box, 0 at the bottom and `top` at the top. Each run of values starts with `M`, so a
- * `null` breaks the line.
+ * `null` breaks the line. The axis starts at 0, so a value below 0 is drawn at 0 and never below the plot.
  */
 export function linePath(values: (number | null)[], top: number): string {
   let d = '';
@@ -78,7 +78,7 @@ export function linePath(values: (number | null)[], top: number): string {
       drawing = false;
       return;
     }
-    const y = 100 - (top > 0 ? (v / top) * 100 : 0);
+    const y = 100 - (top > 0 ? (Math.max(0, v) / top) * 100 : 0);
     d += `${drawing ? 'L' : 'M'}${short(pointX(i, values.length))} ${short(y)}`;
     drawing = true;
   });

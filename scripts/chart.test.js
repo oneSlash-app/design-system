@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { dist } = require('./compile-dist');
 
-const { niceTicks, labelEvery, nextPoint, linePath, axisText, exactText } = require(path.join(dist, 'internal', 'chart.js'));
+const { niceTicks, labelEvery, nextPoint, linePath, axisText, exactText, seriesReadout } = require(path.join(dist, 'internal', 'chart.js'));
 
 test('niceTicks starts at 0 and covers the max in 3 to 5 round steps', () => {
   assert.deepEqual(niceTicks(72), [0, 20, 40, 60, 80]);
@@ -87,6 +87,8 @@ test('linePath breaks at a null', () => {
   assert.equal(d, 'M0 75M100 25');
   assert.equal(linePath([0, 2, 4], 4), 'M0 100L50 50L100 0');
   assert.equal(linePath([null, null], 4), '');
+  // Below 0 is drawn on the axis, never under the plot
+  assert.equal(linePath([-3, 2, 4], 4), 'M0 100L50 50L100 0');
   // One point sits in the middle, as one bar does
   assert.equal(linePath([5], 10), 'M50 50');
   assert.equal(linePath([1, 2, 3, 3], 3), 'M0 66.67L33.33 33.33L66.67 0L100 0');
@@ -105,4 +107,12 @@ test('axisText is compact from 10,000 and exactText is exact with its unit', () 
   assert.equal(exactText(58, 'count'), '58');
   assert.equal(exactText(null, 'count', 'comments'), 'No data');
   assert.equal(exactText(null, 'money'), 'No data');
+});
+
+test('seriesReadout reads No data for a gap, with a unit or a value that is not a number', () => {
+  assert.equal(seriesReadout('Nov 14', [{ name: 'opened', value: null }, { name: 'done', value: null }], 'count', 'tasks'), 'Nov 14: No data');
+  assert.equal(seriesReadout('Nov 14', [{ name: 'opened', value: NaN }, { name: 'done', value: Infinity }]), 'Nov 14: No data');
+  assert.equal(seriesReadout('Nov 14', [{ name: 'opened', value: 58 }, { name: 'done', value: NaN }], 'count', 'tasks'), 'Nov 14: 58 tasks opened, No data for done');
+  // A value below 0 keeps its value in words
+  assert.equal(seriesReadout('Nov 14', [{ name: 'in', value: -3 }]), 'Nov 14: -3 in');
 });

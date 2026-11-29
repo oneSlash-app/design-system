@@ -22,7 +22,7 @@ export declare function nextPoint(key: string, current: number, count: number): 
 export declare const pointX: (i: number, n: number) => number;
 /**
  * An SVG `d` in a 0 to 100 box, 0 at the bottom and `top` at the top. Each run of values starts with `M`, so a
- * `null` breaks the line.
+ * `null` breaks the line. The axis starts at 0, so a value below 0 is drawn at 0 and never below the plot.
  */
 export declare function linePath(values: (number | null)[], top: number): string;
 /** A tick: compact from 10,000 up ('12.4K', '$12.4K'), else exact. */
