@@ -3516,7 +3516,11 @@ test('EmojiPicker names each emoji and marks the selected ones pressed', () => {
   // The selected ones, in 'Frequently used' and in their group
   assert.equal((out.match(/aria-pressed="true"/g) || []).length, 4);
   assert.equal((out.match(/aria-label="Party popper" aria-pressed="true"[^>]*class="[^"]*bg-background-accent200/g) || []).length, 2);
-  assert.doesNotMatch(out, /aria-label="Rocket" aria-pressed/);
+  // Given selected, every emoji is a toggle; without it, none is
+  assert.equal((out.match(/aria-pressed="false"/g) || []).length, 98);
+  assert.match(out, /aria-label="Rocket" aria-pressed="false"/);
+  assert.match(out, /<input id="react-search" type="search"[^>]*aria-describedby="react-status"/);
+  assert.doesNotMatch(html(h(EmojiPicker, { id: 'plain', onPick: () => {} })), /aria-pressed/);
   // An app's own set and name
   const own = html(h(EmojiPicker, { id: 'own', onPick: () => {}, frequent: [], groups: [{ id: 'team', label: 'Team', emojis: [{ char: '🦄', name: 'Unicorn', keywords: [] }] }], 'aria-label': 'Team emoji' }));
   assert.match(own, /aria-label="Team emoji"/);

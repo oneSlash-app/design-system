@@ -3791,6 +3791,37 @@ test.describe('EmojiPicker', () => {
     await expect(page.getByTestId('picks')).toHaveText('0');
   });
 
+  test('inside a returnFocus Popover, Tab reaches the grid and Shift+Tab returns, and Escape closes', async ({ page }) => {
+    const field = await open(page);
+    await expect(field).toHaveAccessibleDescription('96 emoji');
+    // Tab goes to the emoji that holds the tab stop, and the picker stays open
+    await field.press('Tab');
+    await expect(emoji(page, 'Frequently used', 'Thumbs up')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(emoji(page, 'Frequently used', 'Tears of joy')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(emoji(page, 'Frequently used', 'Tears of joy')).toBeFocused();
+    await expect(addReaction(page)).toHaveAttribute('aria-expanded', 'true');
+    // Escape from the grid closes it and focus returns to the button
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    // Tab from the grid and Shift+Tab from the field leave, as in any returnFocus Popover
+    await page.keyboard.press('Enter');
+    await page.getByRole('searchbox', { name: 'Search emoji' }).press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.getByRole('searchbox', { name: 'Search emoji' }).press('Shift+Tab');
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(addReaction(page)).toBeFocused();
+    await expect(page.getByTestId('picks')).toHaveText('0');
+  });
+
   test('a pick calls onPick once and closes', async ({ page }) => {
     const field = await open(page);
     await field.fill('rocket');

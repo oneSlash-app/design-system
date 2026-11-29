@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import TextField from './textField';
 import { focusRing, stateTransition } from './sharedStyles';
 import { emojiGroups, quickEmoji, searchEmoji, type EmojiEntry, type EmojiGroup } from '../internal/emoji';
@@ -9,7 +9,10 @@ interface EmojiPickerProps {
   id: string;
   /** Called with the emoji on a click, Enter or Space. Inside a `<Popover returnFocus>`, close the Popover here. */
   onPick: (emoji: EmojiEntry) => void;
-  /** The emoji (`char`) the person has already used, shown pressed. */
+  /**
+   * The emoji (`char`) the person has already used, shown pressed. Given (even `[]`), every emoji is a toggle
+   * button with `aria-pressed`, as for reactions; left out, they are plain buttons, as for inserting text.
+   */
   selected?: string[];
   /** The groups to show. Defaults to the 96 built-in emoji in six groups. */
   groups?: EmojiGroup[];
@@ -51,11 +54,12 @@ function move(sizes: number[], index: number, key: string): number | 'field' {
 
 // A search field over a grid of emoji in groups, eight to a row. ArrowDown from the field enters the grid;
 // in the grid the arrows move in two directions, Home and End go to the first and last emoji, and Enter or
-// Space picks. The field and one emoji are the only tab stops. Escape is left to the Popover around it.
+// Space picks. The field and one emoji are the only tab stops: Tab from the field and Shift+Tab from the grid
+// move between them and stay inside a `returnFocus` Popover. Escape is left to the Popover around it.
 export default function EmojiPicker({
   id,
   onPick,
-  selected = [],
+  selected,
   groups = emojiGroups,
   frequent = quickEmoji,
   'aria-label': ariaLabel = 'Emoji',
@@ -70,6 +74,7 @@ export default function EmojiPicker({
     document.getElementById(searchId)?.focus({ preventScroll: true });
   }, [searchId]);
 
+  const count = useMemo(() => searchEmoji(groups, '').length, [groups]);
   const searching = query.trim() !== '';
   const results = searching ? searchEmoji(groups, query) : [];
   const sections: Section[] = (searching
@@ -82,7 +87,7 @@ export default function EmojiPicker({
 
   const status = searching
     ? results.length > 0 ? `${results.length} emoji` : `No emoji match "${query.trim()}"`
-    : `${searchEmoji(groups, '').length} emoji`;
+    : `${count} emoji`;
 
   // Focus a cell without scrolling the page, then scroll only the grid so the cell (and, in a first row,
   // its group's heading) shows
@@ -102,14 +107,30 @@ export default function EmojiPicker({
     else if (bottom > view.bottom) box.scrollTop += bottom - view.bottom;
   };
 
+  // ArrowDown goes to the first emoji, Tab to the one that holds the tab stop. Tab stops here so a
+  // `returnFocus` Popover does not take it as leaving; Shift+Tab is left to the Popover.
   const onFieldKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (e.key !== 'ArrowDown' || total === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
-    e.preventDefault();
-    focusCell(0);
+    if (total === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusCell(0);
+    } else if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      focusCell(stop);
+    }
   };
 
   const onGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!(e.target instanceof HTMLButtonElement) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!(e.target instanceof HTMLButtonElement) || e.altKey || e.ctrlKey || e.metaKey) return;
+    // Shift+Tab goes back to the field; Tab from the grid is left to the Popover
+    if (e.key === 'Tab' && e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById(searchId)?.focus({ preventScroll: true });
+      return;
+    }
+    if (e.shiftKey) return;
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
     const next = move(sizes, stop, e.key);
@@ -126,6 +147,7 @@ export default function EmojiPicker({
         type="search"
         size="small"
         aria-label="Search emoji"
+        aria-describedby={`${id}-status`}
         placeholder="Search emoji"
         value={query}
         onChange={(e) => {
@@ -136,7 +158,7 @@ export default function EmojiPicker({
       />
       <p id={`${id}-status`} role="status" aria-live="polite" className="px-1 text-caption text-fg-primary">{status}</p>
       {total > 0 && (
-        <div ref={scroller} className="max-h-72 overflow-y-auto" onKeyDown={onGridKeyDown}>
+        <div ref={scroller} className="max-h-72 overflow-y-auto" style={{ scrollbarWidth: 'thin' }} onKeyDown={onGridKeyDown}>
           {sections.map((section) => {
             const headingId = `${id}-group-${section.id}`;
             return (
@@ -145,14 +167,14 @@ export default function EmojiPicker({
                 <div className="grid grid-cols-8 w-80">
                   {section.emojis.map((emoji) => {
                     const index = flat++;
-                    const on = selected.includes(emoji.char);
+                    const on = selected?.includes(emoji.char) ?? false;
                     return (
                       <button
                         key={emoji.char}
                         type="button"
                         tabIndex={index === stop ? 0 : -1}
                         aria-label={emoji.name}
-                        aria-pressed={on || undefined}
+                        aria-pressed={selected ? on : undefined}
                         className={`w-10 h-10 flex items-center justify-center rounded-control ${on ? 'bg-background-accent200' : 'hover:bg-background-accent100'} ${stateTransition} ${focusRing}`}
                         onFocus={() => setActive(index)}
                         onClick={() => onPick(emoji)}

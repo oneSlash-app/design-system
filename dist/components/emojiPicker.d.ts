@@ -5,7 +5,10 @@ interface EmojiPickerProps {
     id: string;
     /** Called with the emoji on a click, Enter or Space. Inside a `<Popover returnFocus>`, close the Popover here. */
     onPick: (emoji: EmojiEntry) => void;
-    /** The emoji (`char`) the person has already used, shown pressed. */
+    /**
+     * The emoji (`char`) the person has already used, shown pressed. Given (even `[]`), every emoji is a toggle
+     * button with `aria-pressed`, as for reactions; left out, they are plain buttons, as for inserting text.
+     */
     selected?: string[];
     /** The groups to show. Defaults to the 96 built-in emoji in six groups. */
     groups?: EmojiGroup[];
