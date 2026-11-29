@@ -544,4 +544,4 @@ export default function MessageReactionsPicker() {
 
 ## Native
 
-On Apple a reaction is added from the row's `contextMenu`, with Add Reaction.
+On Apple a reaction is added from the row's `contextMenu`, with Add Reaction, offering a few presets. For any emoji, use the system emoji keyboard (Apple) or `EmojiPickerView` (Android).

@@ -187,4 +187,4 @@ export default function ImageViewerWithVideo() {
 
 ## Native
 
-On Apple use a `fullScreenCover` with a `TabView` in `page` style, and `accessibilityLabel` on each image. On Android use a full-screen dialog with a `HorizontalPager` and a content description on each image.
+On Apple use a `fullScreenCover` with a `TabView` in `page` style, and `accessibilityLabel` on each image. On Android use a full-screen dialog with a `HorizontalPager` and a content description on each image. A video page uses the system player (`VideoPlayer`, or Media3 on Android) with its captions on, and does not start by itself.

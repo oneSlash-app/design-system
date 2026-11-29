@@ -44,7 +44,7 @@ module.exports = {
     'Do not wait for the server before the count changes.',
     'Do not open the quick pick on hover. Open it on a press.',
   ],
-  native: 'On Apple a reaction is added from the row\'s `contextMenu`, with Add Reaction.',
+  native: 'On Apple a reaction is added from the row\'s `contextMenu`, with Add Reaction, offering a few presets. For any emoji, use the system emoji keyboard (Apple) or `EmojiPickerView` (Android).',
   notBuiltYet: "Verified at origin/main. Commentify's reaction chips do not show which are the person's, and cannot be pressed. Commentify adds a reaction from `emoji-picker-react` in a Popover, dark theme only, with skin tones off. Its button has no `ariaLabel`, only a Tooltip that says 'Emoji', and the Popover does not give focus back.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageItem.tsx' },

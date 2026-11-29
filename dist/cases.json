@@ -2868,7 +2868,7 @@
         "Do not start a video by itself or loop it.",
         "Do not hide the arrows on a phone. A swipe is a second way to step, not the only one."
       ],
-      "native": "On Apple use a `fullScreenCover` with a `TabView` in `page` style, and `accessibilityLabel` on each image. On Android use a full-screen dialog with a `HorizontalPager` and a content description on each image.",
+      "native": "On Apple use a `fullScreenCover` with a `TabView` in `page` style, and `accessibilityLabel` on each image. On Android use a full-screen dialog with a `HorizontalPager` and a content description on each image. A video page uses the system player (`VideoPlayer`, or Media3 on Android) with its captions on, and does not start by itself.",
       "options": [
         {
           "id": "gallery",
@@ -4148,7 +4148,7 @@
         "Do not wait for the server before the count changes.",
         "Do not open the quick pick on hover. Open it on a press."
       ],
-      "native": "On Apple a reaction is added from the row's `contextMenu`, with Add Reaction.",
+      "native": "On Apple a reaction is added from the row's `contextMenu`, with Add Reaction, offering a few presets. For any emoji, use the system emoji keyboard (Apple) or `EmojiPickerView` (Android).",
       "options": [
         {
           "id": "chips",
