@@ -3987,3 +3987,42 @@ test.describe('DropZone', () => {
     expect(again.isMultiple()).toBe(false);
   });
 });
+
+test.describe('DropZone announcements', () => {
+  const drop = (page: Page, selector: string, files: { name: string; type: string; size: number }[]) =>
+    page.evaluate(
+      ({ selector, files }) => {
+        const transfer = new DataTransfer();
+        for (const f of files) transfer.items.add(new File([new Uint8Array(f.size)], f.name, { type: f.type }));
+        document.querySelector(selector)!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+      },
+      { selector, files },
+    );
+
+  test('a drop is announced in a polite status line', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-dropzone--drop-zone-probe&viewMode=story&args=multiple:!true');
+    const status = page.locator('#probe [role="status"]');
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(status).toHaveText('');
+    await drop(page, '#probe', [{ name: 'a.png', type: 'image/png', size: 10 }]);
+    await expect(status).toHaveText('a.png added');
+    await drop(page, '#probe', [{ name: 'b.png', type: 'image/png', size: 10 }, { name: 'c.png', type: 'image/png', size: 10 }]);
+    await expect(status).toHaveText('2 files added');
+    await drop(page, '#probe', [{ name: 'x.txt', type: 'text/plain', size: 10 }]);
+    await expect(status).toHaveText('File not added');
+  });
+
+  test('the caller error is tied to the group and the Button, and is announced', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-dropzone--picture&viewMode=story');
+    const group = page.locator('#picture-zone');
+    await expect(group).not.toHaveAttribute('aria-describedby', /./);
+    await drop(page, '#picture-zone', [{ name: 'notes.txt', type: 'text/plain', size: 10 }]);
+    const error = page.locator('#picture-error');
+    await expect(error).toHaveText('notes.txt is not a JPG, PNG or WebP picture.');
+    await expect(group).toHaveAttribute('aria-describedby', 'picture-error');
+    await expect(group).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByRole('button', { name: 'Choose File' })).toHaveAccessibleDescription(/JPG, PNG or WebP, up to 5 MB notes\.txt is not a JPG, PNG or WebP picture\./);
+    // The caller's words are the live text
+    await expect(page.locator('#picture-zone [role="status"]')).toHaveText('notes.txt is not a JPG, PNG or WebP picture.');
+  });
+});

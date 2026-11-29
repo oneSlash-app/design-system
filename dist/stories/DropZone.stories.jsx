@@ -60,7 +60,7 @@ function PictureBox() {
     var _b = useState(), name = _b[0], setName = _b[1];
     return (<div style={{ maxWidth: "420px" }}>
       <FormField id="picture" label="Profile picture" error={error} help={name ? "Chosen: ".concat(name) : undefined}>
-        {function () { return (<DropZone id="picture-zone" label="Drop a picture here" hint="JPG, PNG or WebP, up to 5 MB" accept={["image/jpeg", "image/png", "image/webp"]} maxBytes={5 * MB} onFiles={function (files) {
+        {function (f) { return (<DropZone id="picture-zone" aria-describedby={f['aria-describedby']} aria-invalid={f['aria-invalid']} status={error} label="Drop a picture here" hint="JPG, PNG or WebP, up to 5 MB" accept={["image/jpeg", "image/png", "image/webp"]} maxBytes={5 * MB} onFiles={function (files) {
                 setError(undefined);
                 setName(files[0].name);
             }} onReject={function (r) { return setError(say(r)); }}/>); }}

@@ -31,9 +31,12 @@ function PictureBox() {
   return (
     <div style={{ maxWidth: "420px" }}>
       <FormField id="picture" label="Profile picture" error={error} help={name ? `Chosen: ${name}` : undefined}>
-        {() => (
+        {(f) => (
           <DropZone
             id="picture-zone"
+            aria-describedby={f['aria-describedby']}
+            aria-invalid={f['aria-invalid']}
+            status={error}
             label="Drop a picture here"
             hint="JPG, PNG or WebP, up to 5 MB"
             accept={["image/jpeg", "image/png", "image/webp"]}

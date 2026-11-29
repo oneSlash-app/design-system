@@ -36,6 +36,19 @@ interface DropZoneProps {
   onReject?: (rejections: FileRejection[]) => void;
   /** In `compact`: shown before the Button, such as a `UserImage` */
   children?: ReactNode;
+  /**
+   * The id of the caller's error or help text (from `FormField`'s `aria-describedby`). It describes the group and the
+   * Button, so the error is read with the control.
+   */
+  'aria-describedby'?: string;
+  /** `true` while the caller shows an error (from `FormField`'s `aria-invalid`) */
+  'aria-invalid'?: boolean;
+  /**
+   * What a screen reader hears after a drop or a choice, in a polite live line that is never drawn. Left out, the zone
+   * says what it added ('dana.png added', '2 files added') or that files were not added. Pass the caller's own error
+   * words so a rejection is announced as the caller wrote it; pass them again as the error changes.
+   */
+  status?: string;
 }
 
 const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
@@ -58,11 +71,15 @@ export default function DropZone({
   onFiles,
   onReject,
   children,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  status,
 }: DropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   // Entering a child fires dragenter before the parent's dragleave, so count them to keep the state steady
   const depth = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const [said, setSaid] = useState('');
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
 
@@ -94,6 +111,11 @@ export default function DropZone({
   const handle = (list: File[]) => {
     if (list.length === 0) return;
     const { accepted, rejected } = checkFiles(list, { accept, maxBytes, multiple, maxFiles });
+    if (accepted.length > 0) {
+      setSaid(accepted.length === 1 ? `${list[accepted[0]].name} added` : `${accepted.length} files added`);
+    } else {
+      setSaid(rejected.length === 1 ? 'File not added' : `${rejected.length} files not added`);
+    }
     if (accepted.length > 0) onFiles(accepted.map((i) => list[i]));
     if (rejected.length > 0) onReject?.(rejected);
   };
@@ -127,7 +149,7 @@ export default function DropZone({
       type="secondary"
       state={disabled ? 'disabled' : 'enabled'}
       label={buttonLabel}
-      aria-describedby={hint ? hintId : undefined}
+      aria-describedby={[hint ? hintId : '', describedBy ?? ''].filter(Boolean).join(' ') || undefined}
       onClickButton={() => inputRef.current?.click()}
     />
   );
@@ -151,7 +173,12 @@ export default function DropZone({
     />
   );
   // The drag border is the primary text color: the accent is 1.6:1 on the default and clay light pages
-  const border = dragging ? 'border-fg-primary' : 'border-misc-divider';
+  const live = (
+    <span role="status" aria-live="polite" className="sr-only">
+      {status ?? said}
+    </span>
+  );
+  const border = dragging ? 'border-fg-primary' : size === 'compact' ? 'border-transparent' : 'border-misc-divider';
 
   if (size === 'compact') {
     return (
@@ -159,7 +186,9 @@ export default function DropZone({
         id={id}
         role="group"
         aria-labelledby={labelId}
-        className={`flex flex-row flex-wrap items-center gap-3 rounded-control border-2 border-dashed p-2 ${dragging ? 'border-fg-primary' : 'border-transparent'}`}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
+        className={`flex flex-row flex-wrap items-center gap-3 rounded-control border-2 border-dashed p-2 ${border}`}
         {...dropProps}
       >
         {children}
@@ -175,6 +204,7 @@ export default function DropZone({
           )}
         </div>
         {input}
+        {live}
       </div>
     );
   }
@@ -184,6 +214,8 @@ export default function DropZone({
       id={id}
       role="group"
       aria-labelledby={labelId}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
       className={`flex flex-col items-center gap-2 rounded-control border-2 border-dashed px-4 py-6 text-center ${border}`}
       {...dropProps}
     >
@@ -201,6 +233,7 @@ export default function DropZone({
         </span>
       )}
       {input}
+      {live}
     </div>
   );
 }

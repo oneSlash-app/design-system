@@ -31,5 +31,18 @@ interface DropZoneProps {
     onReject?: (rejections: FileRejection[]) => void;
     /** In `compact`: shown before the Button, such as a `UserImage` */
     children?: ReactNode;
+    /**
+     * The id of the caller's error or help text (from `FormField`'s `aria-describedby`). It describes the group and the
+     * Button, so the error is read with the control.
+     */
+    'aria-describedby'?: string;
+    /** `true` while the caller shows an error (from `FormField`'s `aria-invalid`) */
+    'aria-invalid'?: boolean;
+    /**
+     * What a screen reader hears after a drop or a choice, in a polite live line that is never drawn. Left out, the zone
+     * says what it added ('dana.png added', '2 files added') or that files were not added. Pass the caller's own error
+     * words so a rejection is announced as the caller wrote it; pass them again as the error changes.
+     */
+    status?: string;
 }
-export default function DropZone({ id, label, buttonLabel, hint, accept, maxBytes, multiple, maxFiles, disabled, size, onFiles, onReject, children, }: DropZoneProps): React.JSX.Element;
+export default function DropZone({ id, label, buttonLabel, hint, accept, maxBytes, multiple, maxFiles, disabled, size, onFiles, onReject, children, 'aria-describedby': describedBy, 'aria-invalid': invalid, status, }: DropZoneProps): React.JSX.Element;

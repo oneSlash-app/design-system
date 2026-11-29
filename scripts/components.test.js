@@ -3593,6 +3593,9 @@ test('DropZone compact renders its children before the button', () => {
 });
 
 test('DropZone drag border uses the primary text color, which the gate already checks', () => {
+  const { pairsFor } = require(path.join(__dirname, 'tokens', 'contrast-pairs.js'));
+  const pair = pairsFor(require(path.join(__dirname, '..', 'designTokens.js')).colors.light).find((p) => p.pair === 'text.primary on background.default');
+  assert.ok(pair && pair.gated && pair.min === 4.5);
   const DropZone = load('dropZone');
   assert.doesNotMatch(html(h(DropZone, { id: 'd', label: 'Drop', onFiles: () => {} })), /border-accent-main|border-fg-primary/);
   assert.match(fs.readFileSync(path.join(dist, 'components', 'dropZone.jsx'), 'utf8'), /border-fg-primary/);
