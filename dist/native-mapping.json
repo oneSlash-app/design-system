@@ -180,6 +180,12 @@
       "compose": "`HorizontalDivider`, `VerticalDivider`"
     },
     {
+      "ods": "lineChart",
+      "swiftui": "Swift Charts `Chart` of `LineMark`s, the second series told apart by `.lineStyle(StrokeStyle(dash:))` in place of `.foregroundStyle(by:)`, with an `AXChartDescriptor`",
+      "compose": "No system chart: draw each line as a `Path` on a `Canvas` with `semantics` per point, or show the table",
+      "note": "One or two series: the first solid in `primary.main`, the second dashed in `text.secondary`, with a legend. A missing day breaks the line and reads \"No data\"; never draw it as 0. The y axis starts at 0; ticks are short (`.compact`), the readout and the table exact. Keep a way to show the values as a table."
+    },
+    {
       "ods": "link",
       "swiftui": "`Link`",
       "compose": "`Text` with a `LinkAnnotation.Url` in its `AnnotatedString`"

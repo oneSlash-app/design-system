@@ -96,3 +96,14 @@ export function exactText(n: number | null, format: ChartFormat = 'count', unit?
   const text = format === 'money' ? formatMoney(n) : formatCount(n);
   return unit ? `${text} ${unit}` : text;
 }
+
+/**
+ * A point of named series in words, each value's exact text before its name: 'Nov 14: 58 opened, 41 done'.
+ * A gap in one series reads 'No data for done'; a point with no value in any series reads 'Nov 14: No data'.
+ */
+export function seriesReadout(label: string, points: { name: string; value: number | null }[], format: ChartFormat = 'count', unit?: string): string {
+  const has = (v: number | null): v is number => v !== null && Number.isFinite(v);
+  if (!points.some((p) => has(p.value))) return `${label}: No data`;
+  const parts = points.map((p) => (has(p.value) ? `${exactText(p.value, format, unit)} ${p.name}` : `No data for ${p.name}`));
+  return `${label}: ${parts.join(', ')}`;
+}

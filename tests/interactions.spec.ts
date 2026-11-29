@@ -4765,3 +4765,129 @@ test.describe('BarChart', () => {
     await expect(readout(page, 'month')).toHaveText('Oct 21: 40 comments');
   });
 });
+
+test.describe('LineChart', () => {
+  const readout = (page: Page, id: string) => page.locator(`#${id} [role="status"][aria-live="polite"]`);
+  const story = (name: string) => `/iframe.html?id=components-linechart--${name}&viewMode=story`;
+
+  test('a gap breaks the line and reads No data; one point draws a dot; a huge value reads short on the axis and exact in the readout', async ({ page }) => {
+    await page.goto(story('two-series'));
+    const plot = page.getByRole('group', { name: 'Tasks opened and done' });
+    await plot.waitFor();
+    // Nov 8 breaks both lines into two runs; neither drops to 0
+    const ds = await page.locator('#two-series [role="group"] svg path').evaluateAll((els) => els.map((el) => el.getAttribute('d') ?? ''));
+    expect(ds).toHaveLength(2);
+    for (const d of ds) {
+      expect(d.match(/M/g)).toHaveLength(2);
+      expect(d).not.toMatch(/ 100(L|M|$)/);
+    }
+    await plot.focus();
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 8: No data');
+    // A day with no data draws no dot
+    await expect(page.locator('#two-series .rounded-full')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show Table' }).click();
+    const row = page.getByRole('table', { name: 'Tasks opened and done' }).getByRole('row').nth(6);
+    await expect(row.getByRole('cell')).toHaveText(['Nov 8', 'No data', 'No data']);
+
+    await page.goto(story('one-point'));
+    const dot = page.locator('#one-point .rounded-full');
+    await expect(dot).toHaveCount(1);
+    const box = (await dot.boundingBox())!;
+    expect(box.width).toBe(12);
+    const svg = (await page.locator('#one-point [role="group"] svg').boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - (svg.x + svg.width / 2))).toBeLessThanOrEqual(0.5);
+
+    await page.goto(story('huge'));
+    const huge = page.getByRole('group', { name: 'Comments per day' });
+    await huge.waitFor();
+    await expect(page.locator('#huge [role="group"] span.h-0')).toHaveText(['1.5M', '1M', '500K', '0']);
+    await huge.focus();
+    await page.keyboard.press('End');
+    await expect(readout(page, 'huge')).toHaveText('Nov 16: 1,234,567 comments');
+    await page.getByRole('button', { name: 'Show Table' }).click();
+    await expect(page.getByRole('table', { name: 'Comments per day' }).getByRole('row').last().getByRole('cell')).toHaveText(['Nov 16', '1,234,567']);
+  });
+
+  test('arrows move the highlighted day and the readout names both series', async ({ page }) => {
+    await page.goto(story('two-series'));
+    const plot = page.getByRole('group', { name: 'Tasks opened and done' });
+    await plot.waitFor();
+    await expect(plot).toHaveAccessibleDescription('More tasks were opened than done on every day. Nov 8 has no data.');
+    // The legend names both lines above the plot
+    await expect(page.locator('#two-series ul li')).toHaveText(['Opened', 'Done']);
+    await page.keyboard.press('Tab');
+    await expect(plot).toBeFocused();
+    expect(await plot.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    await expect(readout(page, 'two-series')).toHaveText('');
+    await expect(page.locator('#two-series .border-l')).toHaveCount(0);
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 3: 24 opened, 15 done');
+    // One dot per series and the day's line, at the plot's left edge
+    await expect(page.locator('#two-series .rounded-full')).toHaveCount(2);
+    const svg = (await page.locator('#two-series [role="group"] svg').boundingBox())!;
+    const marker = page.locator('#two-series .border-l.border-misc-divider');
+    expect(Math.abs((await marker.boundingBox())!.x - svg.x)).toBeLessThanOrEqual(1);
+    await page.keyboard.press('End');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
+    expect(Math.abs((await marker.boundingBox())!.x - (svg.x + svg.width))).toBeLessThanOrEqual(1);
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
+    // The readout says what the table says, day by day
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Show Table' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const rows = page.getByRole('table', { name: 'Tasks opened and done' }).getByRole('row');
+    await expect(rows.first().getByRole('columnheader')).toHaveText(['Date', 'Opened', 'Done']);
+    await expect(rows).toHaveCount(15);
+    const cells = await rows.evaluateAll((els) => els.slice(1).map((r) => Array.from(r.querySelectorAll('[role="cell"]')).map((c) => c.textContent ?? '')));
+    await plot.focus();
+    await page.keyboard.press('Home');
+    for (const [i, [label, a, b]] of cells.entries()) {
+      if (i > 0) await page.keyboard.press('ArrowRight');
+      await expect(readout(page, 'two-series')).toHaveText(a === 'No data' && b === 'No data' ? `${label}: No data` : `${label}: ${a} opened, ${b} done`);
+    }
+    // Tab leaves the plot
+    await page.keyboard.press('Shift+Tab');
+    await expect(plot).not.toBeFocused();
+    await expect(readout(page, 'two-series')).toHaveText('');
+  });
+
+  test('the line stays 2px wide at 375 and 1024', async ({ page }) => {
+    for (const width of [375, 1024]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(story('two-series'));
+      const svg = page.locator('#two-series [role="group"] svg');
+      await svg.waitFor();
+      const svgBox = (await svg.boundingBox())!;
+      const lines = await page.locator('#two-series [role="group"] svg path').evaluateAll((els) => els.map((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return { width: s.strokeWidth, effect: s.vectorEffect, left: r.left, right: r.right, height: r.height };
+      }));
+      for (const l of lines) {
+        expect(l.width).toBe('2px');
+        expect(l.effect).toBe('non-scaling-stroke');
+        // The path spans the plot from the first day to the last
+        expect(Math.abs(l.left - svgBox.x)).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(l.right - (svgBox.x + svgBox.width))).toBeLessThanOrEqual(0.5);
+        expect(l.height).toBeGreaterThan(10);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // At most six x labels, none overlapping or leaving the plot
+      const labels = page.locator('#two-series [role="group"] span[title]');
+      await expect(labels).toHaveText(['Nov 3', 'Nov 6', 'Nov 9', 'Nov 12', 'Nov 16']);
+      const boxes = await labels.evaluateAll((els) => els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, full: el.scrollWidth <= el.clientWidth };
+      }));
+      for (const [i, b] of boxes.entries()) {
+        expect(b.left).toBeGreaterThanOrEqual(svgBox.x - 0.5);
+        expect(b.right).toBeLessThanOrEqual(svgBox.x + svgBox.width + 0.5);
+        expect(b.full).toBe(true);
+        if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+      }
+    }
+  });
+});

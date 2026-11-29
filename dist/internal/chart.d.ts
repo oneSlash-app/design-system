@@ -29,3 +29,11 @@ export declare function linePath(values: (number | null)[], top: number): string
 export declare function axisText(n: number, format?: ChartFormat): string;
 /** The exact value with its unit, for the readout and the table: '1,234,567 comments', '$18.40', 'No data'. */
 export declare function exactText(n: number | null, format?: ChartFormat, unit?: string): string;
+/**
+ * A point of named series in words, each value's exact text before its name: 'Nov 14: 58 opened, 41 done'.
+ * A gap in one series reads 'No data for done'; a point with no value in any series reads 'Nov 14: No data'.
+ */
+export declare function seriesReadout(label: string, points: {
+    name: string;
+    value: number | null;
+}[], format?: ChartFormat, unit?: string): string;

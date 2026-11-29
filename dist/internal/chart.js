@@ -96,3 +96,15 @@ export function exactText(n, format, unit) {
     var text = format === 'money' ? formatMoney(n) : formatCount(n);
     return unit ? "".concat(text, " ").concat(unit) : text;
 }
+/**
+ * A point of named series in words, each value's exact text before its name: 'Nov 14: 58 opened, 41 done'.
+ * A gap in one series reads 'No data for done'; a point with no value in any series reads 'Nov 14: No data'.
+ */
+export function seriesReadout(label, points, format, unit) {
+    if (format === void 0) { format = 'count'; }
+    var has = function (v) { return v !== null && Number.isFinite(v); };
+    if (!points.some(function (p) { return has(p.value); }))
+        return "".concat(label, ": No data");
+    var parts = points.map(function (p) { return (has(p.value) ? "".concat(exactText(p.value, format, unit), " ").concat(p.name) : "No data for ".concat(p.name)); });
+    return "".concat(label, ": ").concat(parts.join(', '));
+}

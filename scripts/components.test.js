@@ -1021,6 +1021,101 @@ test('BarChart plot is one tab stop named by its title', () => {
   assert.deepEqual([...plot.matchAll(/title="([^"]+)"/g)].map((m) => m[1]), ['Nov 10', 'Nov 12', 'Nov 14', 'Nov 16']);
 });
 
+const lineLabels = ['Nov 10', 'Nov 11', 'Nov 12', 'Nov 13', 'Nov 14', 'Nov 15', 'Nov 16'];
+const opened = { name: 'opened', values: [40, 52, null, 61, 58, null, 72] };
+const done = { name: 'done', values: [22, 30, null, 44, 41, 39, 47] };
+const lineProps = { id: 'flow', title: 'Tasks opened and done', summary: 'More tasks were opened than done every day.', labels: lineLabels, series: [opened] };
+const paths = (out) => [...out.matchAll(/<path ([^>]*)><\/path>/g)].map((m) => m[1]);
+
+test('LineChart breaks its line at a null and shows a lone point as a dot', () => {
+  const LineChart = load('lineChart');
+  const out = html(h(LineChart, lineProps));
+  assert.match(out, /^<figure id="flow" aria-labelledby="flow-title"/);
+  // One SVG stretched to the plot, hidden, the same on the server and in the browser
+  assert.equal((out.match(/<svg /g) || []).length, 1);
+  assert.match(out, /<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"/);
+  const [line] = paths(out);
+  assert.match(line, /fill="none"/);
+  assert.match(line, /vector-effect="non-scaling-stroke"/);
+  assert.match(line, /stroke-width="2"/);
+  assert.match(line, /class="stroke-current text-primary-main"/);
+  assert.doesNotMatch(line, /stroke-dasharray/);
+  // Top tick 80: three runs; the gaps at Nov 12 and Nov 15 break the line and never drop to 0
+  assert.equal(line.match(/(?:^| )d="([^"]*)"/)[1], 'M0 50L16.67 35M50 23.75L66.67 27.5M100 10');
+  // Nov 16 has no neighbour on either side: a dot, the only one until a point is chosen
+  const dots = out.match(/<span class="absolute h-3 w-3 rounded-full border-2 border-background-default [^"]*" style="[^"]*"><\/span>/g) || [];
+  assert.equal(dots.length, 1);
+  assert.match(dots[0], /bg-primary-main/);
+  assert.match(dots[0], /left:100%;bottom:90%/);
+  assert.doesNotMatch(out, /border-l border-misc-divider/);
+  // One label and one value: a dot in the middle; a lone M draws no line
+  const one = html(h(LineChart, { ...lineProps, labels: ['Nov 16'], series: [{ name: 'opened', values: [72] }] }));
+  assert.match(paths(one)[0], /^d="M50 10"/);
+  assert.match(one, /left:50%;bottom:90%/);
+  // All null or no labels: the empty text, no plot
+  for (const props of [{ series: [{ name: 'opened', values: lineLabels.map(() => null) }] }, { labels: [], series: [{ name: 'opened', values: [] }] }]) {
+    const empty = html(h(LineChart, { ...lineProps, ...props }));
+    assert.ok(empty.includes('No data for this range yet'));
+    assert.doesNotMatch(empty, /<svg viewBox/);
+    assert.doesNotMatch(empty, /Show Table/);
+  }
+});
+
+test('LineChart with two series shows a legend with a dashed swatch; with one, none', () => {
+  const LineChart = load('lineChart');
+  const one = html(h(LineChart, lineProps));
+  assert.doesNotMatch(one, /<ul/);
+  const two = html(h(LineChart, { ...lineProps, series: [opened, done] }));
+  const items = two.match(/<ul [^>]*>([\s\S]*?)<\/ul>/)[1].match(/<li [\s\S]*?<\/li>/g);
+  assert.equal(items.length, 2);
+  assert.match(items[0], /<svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true"/);
+  assert.match(items[0], /class="stroke-current text-primary-main"/);
+  assert.doesNotMatch(items[0], /stroke-dasharray/);
+  assert.match(items[1], /class="stroke-current text-fg-secondary" stroke-dasharray="6 4"/);
+  assert.match(items[0], /<span class="text-body2 text-fg-primary">Opened<\/span>/);
+  assert.match(items[1], /<span class="text-body2 text-fg-primary">Done<\/span>/);
+  // The legend sits above the plot; the second line is dashed text.secondary
+  assert.ok(two.indexOf('<ul') < two.indexOf('role="group"'));
+  const lines = paths(two);
+  assert.equal(lines.length, 2);
+  assert.match(lines[1], /class="stroke-current text-fg-secondary" stroke-dasharray="6 4"/);
+  // One plot, one tab stop
+  assert.equal((two.match(/tabindex=/gi) || []).length, 1);
+  assert.match(two, /<div role="group" tabindex="0" aria-labelledby="flow-title" aria-describedby="flow-summary"/i);
+});
+
+test('LineChart readout names both series', () => {
+  const { seriesReadout } = require(path.join(dist, 'internal', 'chart.js'));
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const series = [opened, done];
+  // A probe: the frame as LineChart renders it with index 3 chosen
+  const probe = (index) => html(h(frame.default, {
+    id: 'flow', title: 'Tasks opened and done', summary: '', emptyText: '', height: 200, plot: null,
+    table: { columns: ['Date'], rows: [] },
+    readout: seriesReadout(lineLabels[index], series.map((s) => ({ name: s.name, value: s.values[index] }))),
+  }));
+  const status = (out) => out.match(/<p role="status" aria-live="polite" [^>]*>([^<]*)<\/p>/)[1];
+  assert.equal(status(probe(3)), 'Nov 13: 61 opened, 44 done');
+  assert.equal(status(probe(2)), 'Nov 12: No data');
+  assert.equal(status(probe(5)), 'Nov 15: No data for opened, 39 done');
+  // With a unit and money, the same exact text as the table
+  assert.equal(seriesReadout('Nov 14', [{ name: 'opened', value: 1234567 }], 'count', 'tasks'), 'Nov 14: 1,234,567 tasks opened');
+  assert.equal(seriesReadout('Nov 14', [{ name: 'in', value: 18.4 }], 'money'), 'Nov 14: $18.40 in');
+  // The table LineChart hands its frame has a column per series with the same exact text
+  const real = frame.default;
+  let seen;
+  frame.default = (props) => { seen = props.table; return null; };
+  try {
+    html(h(load('lineChart'), { ...lineProps, series }));
+  } finally {
+    frame.default = real;
+  }
+  assert.deepEqual(seen.columns, ['Date', 'Opened', 'Done']);
+  assert.deepEqual(seen.rows[3], ['Nov 13', '61', '44']);
+  assert.deepEqual(seen.rows[2], ['Nov 12', 'No data', 'No data']);
+  assert.deepEqual(seen.rows[5], ['Nov 15', 'No data', '39']);
+});
+
 test('StepList is not a client component: it uses no hooks', () => {
   const first = fs.readFileSync(path.join(dist, 'components', 'stepList.jsx'), 'utf8').split('\n')[0];
   assert.doesNotMatch(first, /use client/);
