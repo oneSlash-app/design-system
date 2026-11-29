@@ -1896,7 +1896,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -2064,6 +2064,101 @@ test.describe('Shell cases', () => {
     await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
     await expect(page.getByText('Page 2 of 4')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Months' })).toBeVisible();
+  });
+
+  test('site search: the Button and Ctrl+K open it, typing shows marked results in groups, Enter follows the highlighted one', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--site-search-dialog&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    const field = dialog.getByRole('combobox');
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+    await expect(dialog).toBeVisible();
+    await expect(field).toBeFocused();
+    // Before anything is typed it lists recent places
+    await expect(dialog.getByRole('group', { name: 'Recent' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    // The shortcut opens it from the page, and the page gets no Cmd+K of its own
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await field.fill('tab');
+    await expect(dialog.getByRole('group', { name: 'Components' })).toBeVisible();
+    await expect(dialog.getByRole('group', { name: 'Cases' })).toBeVisible();
+    await expect(dialog.getByRole('status')).toHaveText('3 results');
+    // The words typed are marked in the title
+    await expect(dialog.getByRole('option', { name: /Tabs/ }).locator('mark').first()).toHaveText('Tab');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(field).toHaveAttribute('aria-activedescendant', /option-table$/);
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    expect(new URL(page.url()).hash).toBe('#table');
+  });
+
+  test('site search: nothing found says the words and Clear Search empties the field and keeps focus in it', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--site-search-dialog&viewMode=story');
+    await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    const field = dialog.getByRole('combobox');
+    await field.fill('zzz');
+    await expect(dialog.getByText('No results for "zzz"').first()).toBeVisible();
+    await dialog.getByRole('button', { name: 'Clear Search' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await expect(dialog).toBeVisible();
+  });
+
+  test('image viewer: a thumbnail opens it, the arrows and ArrowRight step, the first has no Previous, Escape gives focus back to the thumbnail', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--image-viewer-gallery&viewMode=story');
+    const thumbs = page.getByRole('button', { name: /^Open image: / });
+    await expect(thumbs).toHaveCount(3);
+    const second = thumbs.nth(1);
+    await second.click();
+    const dialog = page.getByRole('dialog', { name: 'Pictures' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Previous image' }).click();
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Previous image' })).toBeDisabled();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(second).toBeFocused();
+  });
+
+  test('image viewer: one image shows no arrows and no count', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--image-viewer-single&viewMode=story');
+    const thumb = page.getByRole('button', { name: /^Open image: / });
+    await thumb.click();
+    const dialog = page.getByRole('dialog', { name: 'Decision picture' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Next image' })).toHaveCount(0);
+    await expect(dialog.getByText(/ of \d/)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(thumb).toBeFocused();
+  });
+
+  test('code sample: the block is a named region with its Copy Button, the command is a read-only field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--code-sample-block&viewMode=story');
+    await expect(page.getByRole('region', { name: 'ask.ts' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy ask.ts' })).toBeVisible();
+    await page.goto('/iframe.html?id=cases--code-sample-command&viewMode=story');
+    await expect(page.getByRole('textbox', { name: 'Install command' })).toHaveValue('npm install acme-sdk');
+  });
+
+  test('docs component page: the Code tab shows the code and keeps both panels in the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/iframe.html?id=cases--docs-component-page-reference&viewMode=story');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.locator('[role="tabpanel"]')).toHaveCount(2);
+    await expect(page.getByRole('region', { name: 'Tag example' })).toBeHidden();
+    await page.getByRole('tab', { name: 'Code' }).click();
+    await expect(page.getByRole('region', { name: 'Tag example' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Tag props' })).toBeVisible();
+    await expect(page.getByRole('columnheader')).toHaveText(['Prop', 'Type', 'Default', 'Description']);
   });
 
   test('a hero with a long headline at 375px: one h1, every word inside the column, nothing scrolls sideways', async ({ page }) => {

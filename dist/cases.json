@@ -1135,6 +1135,61 @@
       ]
     },
     {
+      "id": "code-sample",
+      "title": "Code sample",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "situation": "A page shows code that a person reads, or copies to run.",
+      "do": [
+        "For `block`, use `CodeBlock` with a `label` that names what the code is, such as 'ask.ts' or 'Install command'. The label names the block, its scroll region and its Copy Button.",
+        "Pass `language` as words for the reader ('TypeScript'). It does not color the code.",
+        "Write the `code` as it will be copied, with its line breaks. Keep a block to about twenty lines; split a longer one under headings.",
+        "Let a long line scroll inside the block. The block is a region that a keyboard can focus and scroll with the arrow keys; the page never scrolls sideways.",
+        "Use `wrap` only for a short block whose lines are prose-like, such as a prompt, because a wrapped block still takes a Tab stop.",
+        "For `command`, use `CopyField` with `mono` and the `label` 'Install command'. A person sees the whole line and copies it with one Button.",
+        "Say 'Copied' only after the clipboard took the text. `CodeBlock` and `CopyField` do this, and show a line to copy by hand when the browser refuses.",
+        "When a task has steps that each have code, make each step a `NumberedRow` with its title and put a `CodeBlock` or a `CopyField` under it, so the order is clear and every command copies on its own."
+      ],
+      "dont": [
+        "Do not put code in a `Paragraph` or a bare `pre`. It has no name, no Copy Button and no scroll region.",
+        "Do not put a prompt `$` before a command people copy. It is pasted too.",
+        "Do not use `CodeBlock` for one line. Use `CopyField`.",
+        "Do not set the label to a sentence. Name the thing, as a file name or a task does.",
+        "Do not show a screenshot of code. It cannot be copied, searched or read aloud."
+      ],
+      "native": "On Apple show code in a `Text` with a monospaced font in a horizontal `ScrollView`, and a `Button` that sets the pasteboard. On Android use a text block with a monospace font that scrolls sideways, and a button that copies.",
+      "options": [
+        {
+          "id": "block",
+          "title": "A block of code",
+          "useWhen": "Several lines that a person reads or copies.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport CodeBlock from 'oneslash-design-system/components/codeBlock';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Made-up code for a made-up client. A real page shows code that runs.\nconst code = `const acme = createClient({ workspace: 'design' });\n\nconst answer = await acme.agent.ask({\n  channel: 'launch-plan',\n  question: 'What is left before the launch?',\n});\n\nconsole.log(answer.text, answer.sources);`;\n\nexport default function CodeSampleBlock() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xlarge\">\n        <SectionIntro id=\"code-sample-block-intro\" name=\"Ask the agent\" statement=\"Make a client, then ask a question in a channel.\">\n          <Paragraph tone=\"secondary\">The answer comes back with the notes and messages it used.</Paragraph>\n        </SectionIntro>\n        <Stack gap=\"medium\">\n          {/* The label names the block, its scroll region and its Copy Button. A long line scrolls inside the block, never the page. */}\n          <CodeBlock id=\"code-sample-block\" label=\"ask.ts\" language=\"TypeScript\" code={code} />\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "CodeBlock",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack"
+          ]
+        },
+        {
+          "id": "command",
+          "title": "A command to paste",
+          "useWhen": "One line to paste in a terminal.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\nexport default function CodeSampleCommand() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xlarge\">\n        <SectionIntro id=\"code-sample-command-intro\" name=\"Install\" statement=\"Add the client to your project.\">\n          <Paragraph tone=\"secondary\">Run this in the folder of your project.</Paragraph>\n        </SectionIntro>\n        {/* One line to paste. The field shows it whole, the Button copies it, and 'Copied' shows only once the clipboard took it. */}\n        <CopyField id=\"code-sample-command\" label=\"Install command\" value=\"npm install acme-sdk\" mono />\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "CopyField",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro"
+          ]
+        }
+      ]
+    },
+    {
       "id": "collapsible-search",
       "title": "Collapsible search",
       "kind": "design",
@@ -1793,6 +1848,62 @@
       ]
     },
     {
+      "id": "docs-component-page",
+      "title": "Docs component page",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "situation": "A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes.",
+      "do": [
+        "Follow the case 'Page header': the part's name is the one level 1 heading in `PageHeader`, with an `eyebrow` for its group and a `lede` of one sentence that says what it is for.",
+        "Show the part live first, in a `Surface` with `align=\"center\"`, so a person sees it before reading about it.",
+        "Put the code of that same example in a `CodeBlock` with a `label` such as 'Tag example', so the Copy Button and the scroll region have a name.",
+        "Switch between the example and its code with `TabsContainer`, `Tab` and `TabPanel`: give each `Tab` an `id` and `controls`, and keep both panels in the page.",
+        "Show the props in a `TableContainer` with an `aria-label` such as 'Tag props' and a `minWidth`, with the columns Prop, Type, Default and Description. A wide table then scrolls inside its own region.",
+        "Write 'None, required' in Default for a prop that has no default, so an empty cell never means two things.",
+        "Show Do and Don't as two lists side by side in a `Grid columns={2}`, each under a level 3 `Heading`. Start each Don't with \"Do not\".",
+        "Put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with an `id` on each `SectionIntro`."
+      ],
+      "dont": [
+        "Do not draw the example from a picture. A person must be able to click and tab it.",
+        "Do not hide the code behind a tab that removes it from the page. Both panels stay in the page, so find in page reaches the code.",
+        "Do not let a wide props table scroll the page. Name the table so it scrolls inside its region.",
+        "Do not leave a Default cell empty or write a dash.",
+        "Do not copy the look or the wording of another documentation site. Use the parts and the words of this one."
+      ],
+      "native": "On Apple use a `List` with a `NavigationLink` to a detail view of the part, its preview on top. On Android use a detail screen under a top app bar, with the code in a text block that scrolls.",
+      "options": [
+        {
+          "id": "reference",
+          "title": "A page that documents one part",
+          "useWhen": "Each part of a library has a page with an example, its code and its props.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport OnThisPage from 'oneslash-design-system/components/onThisPage';\nimport Surface from 'oneslash-design-system/components/surface';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport TabPanel from 'oneslash-design-system/components/tabPanel';\nimport CodeBlock from 'oneslash-design-system/components/codeBlock';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Heading from 'oneslash-design-system/components/heading';\nimport List from 'oneslash-design-system/components/list';\nimport { Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// One part, documented. A real site builds the props and the code from the part's own source.\nconst sections = [\n  { id: 'docs-component-page-example', label: 'Example' },\n  { id: 'docs-component-page-props', label: 'Props' },\n  { id: 'docs-component-page-use', label: 'When to use it' },\n];\n\nconst code = `<Tag\n  variant=\"contained\"\n  size=\"medium\"\n  color=\"success\"\n  label=\"Paid\"\n/>`;\n\n// Prop, Type, Default, Description\nconst props = [\n  { name: 'variant', type: \"'contained' | 'textOnly' | 'dot'\", initial: 'None, required', text: 'How it is drawn: a filled pill, text only, or a dot before the text.' },\n  { name: 'size', type: \"'medium' | 'small' | 'tiny'\", initial: 'None, required', text: 'How large it is set.' },\n  { name: 'color', type: \"'default' | 'success' | 'warning' | 'error' | 'info'\", initial: \"'default'\", text: 'What the tag says about its subject. Never the only way to say it.' },\n  { name: 'label', type: 'ReactNode', initial: 'None, required', text: 'The words in the tag.' },\n];\n\nexport default function DocsComponentPageReference() {\n  const [view, setView] = useState<'example' | 'code'>('example');\n  return (\n    <PageShell aside={<OnThisPage items={sections} />}>\n      <Stack gap=\"giant\">\n        <PageHeader\n          level={1}\n          eyebrow=\"Components\"\n          title=\"Tag\"\n          lede=\"A short label that says what state something is in, such as Paid or Draft.\"\n        />\n        <PageSection gap=\"xlarge\">\n          <SectionIntro id=\"docs-component-page-example\" name=\"Example\" />\n          <Stack gap=\"large\">\n            {/* The tabs only switch what is shown. Both panels are in the page, so find in page reads the code too. */}\n            <TabsContainer aria-label=\"Example views\">\n              <Tab id=\"docs-component-page-tab-example\" controls=\"docs-component-page-panel-example\" size=\"small\" label=\"Example\" isSelected={view === 'example'} onClickTab={() => setView('example')} />\n              <Tab id=\"docs-component-page-tab-code\" controls=\"docs-component-page-panel-code\" size=\"small\" label=\"Code\" isSelected={view === 'code'} onClickTab={() => setView('code')} />\n            </TabsContainer>\n            <TabPanel id=\"docs-component-page-panel-example\" labelledBy=\"docs-component-page-tab-example\" selected={view === 'example'}>\n              <Surface align=\"center\" minHeight=\"short\">\n                <Tag variant=\"contained\" size=\"medium\" color=\"success\" label=\"Paid\" />\n              </Surface>\n            </TabPanel>\n            <TabPanel id=\"docs-component-page-panel-code\" labelledBy=\"docs-component-page-tab-code\" selected={view === 'code'}>\n              <CodeBlock id=\"docs-component-page-code\" label=\"Tag example\" language=\"tsx\" code={code} />\n            </TabPanel>\n          </Stack>\n        </PageSection>\n        <PageSection gap=\"xlarge\">\n          <SectionIntro id=\"docs-component-page-props\" name=\"Props\" />\n          {/* The name says which part's props these are. A wide table scrolls inside this region, not the page. */}\n          <TableContainer aria-label=\"Tag props\" minWidth=\"720px\">\n            <TableHeader>\n              <TableRow>\n                <TableHeaderCell width=\"120px\">Prop</TableHeaderCell>\n                <TableHeaderCell width=\"260px\">Type</TableHeaderCell>\n                <TableHeaderCell width=\"140px\">Default</TableHeaderCell>\n                <TableHeaderCell>Description</TableHeaderCell>\n              </TableRow>\n            </TableHeader>\n            {props.map((p) => (\n              <TableRow key={p.name}>\n                <TableCell width=\"120px\">{p.name}</TableCell>\n                <TableCell width=\"260px\">{p.type}</TableCell>\n                <TableCell width=\"140px\">{p.initial}</TableCell>\n                <TableCell>{p.text}</TableCell>\n              </TableRow>\n            ))}\n          </TableContainer>\n        </PageSection>\n        <PageSection gap=\"xlarge\">\n          <SectionIntro id=\"docs-component-page-use\" name=\"When to use it\" />\n          <Grid columns={2} gap=\"xxlarge\">\n            <Stack gap=\"medium\">\n              <Heading level={3} size=\"h6\">Do</Heading>\n              <List marker=\"dot\" items={['Say the state in the words, and use the color to back it up.', 'Keep a tag to one or two words.']} />\n            </Stack>\n            <Stack gap=\"medium\">\n              <Heading level={3} size=\"h6\">Don't</Heading>\n              <List marker=\"dot\" items={['Do not use a tag as a button. Use a Button.', 'Do not rely on the color alone to say the state.']} />\n            </Stack>\n          </Grid>\n        </PageSection>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "CodeBlock",
+            "Grid",
+            "Heading",
+            "List",
+            "OnThisPage",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "SectionIntro",
+            "Stack",
+            "Surface",
+            "Tab",
+            "TabPanel",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "TabsContainer",
+            "Tag"
+          ]
+        }
+      ]
+    },
+    {
       "id": "email-confirmed",
       "title": "Email confirmed",
       "kind": "design",
@@ -2367,6 +2478,65 @@
         "Do not use the browser's `alert()`.",
         "Do not clear the form after a failed submit.",
         "Do not change the submit Button's label while it is loading, such as to 'Saving…'."
+      ]
+    },
+    {
+      "id": "image-viewer",
+      "title": "Image viewer",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "situation": "A page shows images small, and a person wants to see one larger without leaving the page.",
+      "do": [
+        "Show each image as a `LightboxThumbnail` and keep the open state and the index of the shown image in your page. For `gallery`, put the thumbnails in a `Grid compact`, two across on a phone.",
+        "Render one `Lightbox` for the page with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`. Give it an `aria-label` that names the set, such as \"Pictures\".",
+        "Write alt text that says what the image shows, such as \"A laptop on a wooden desk, its screen blue\". It names the thumbnail and stands in for an image that fails to load.",
+        "Add a `caption` when the image needs words. The viewer shows it under the image and uses it as its title.",
+        "With two or more images the viewer shows 'Previous image' and 'Next image' and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step; the first and the last image stop there.",
+        "With one image the viewer shows no arrows and no count. Pass the one image in a list, so the page keeps one way to open an image.",
+        "Let Escape, the backdrop and 'Close' close the viewer. Focus goes back to the thumbnail that opened it.",
+        "When an image fails to load, the viewer shows 'This image could not be loaded.' with its alt text, and the arrows still work.",
+        "For images that sit in a message, follow the case 'Message attachments'."
+      ],
+      "dont": [
+        "Do not open an image from a click on an `Image`. Use `LightboxThumbnail`, a button that a keyboard reaches.",
+        "Do not leave the alt text empty on a thumbnail, or write \"image\" or a file name.",
+        "Do not build a full-screen layer with a portal of your own. `Lightbox` is a dialog with a focus trap and the focus return.",
+        "Do not handle Escape or the arrow keys with a listener of your own. The viewer does.",
+        "Do not use the viewer for video, or for a page that has one image and nothing to see larger.",
+        "Do not hide the arrows on a phone. A swipe is a second way to step, not the only one."
+      ],
+      "native": "On Apple use a `fullScreenCover` with a `TabView` in `page` style, and `accessibilityLabel` on each image. On Android use a full-screen dialog with a `HorizontalPager` and a content description on each image.",
+      "options": [
+        {
+          "id": "gallery",
+          "title": "Several images opened from thumbnails",
+          "useWhen": "Two or more images that a person may want to step through.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Lightbox, { LightboxThumbnail } from 'oneslash-design-system/components/lightbox';\nimport { Grid, PageSection } from 'oneslash-design-system/components/layout';\n\n// Three drawings stand in for the photos. A real page passes its own files.\nconst hillside =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23dfe9f2'/%3E%3Ccircle cx='120' cy='32' r='14' fill='%23f2c46d'/%3E%3Cpath d='M0 90 50 60l40 22 30-18 40 24v32H0z' fill='%232f6b4f'/%3E%3C/svg%3E\";\nconst desk =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23efe6da'/%3E%3Crect x='30' y='30' width='100' height='60' rx='6' fill='%23333d47'/%3E%3Crect x='38' y='38' width='84' height='44' rx='2' fill='%2389b4d9'/%3E%3Crect x='20' y='92' width='120' height='6' rx='3' fill='%238a6d4b'/%3E%3C/svg%3E\";\nconst board =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3Crect x='160' y='170' width='240' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='160' y='220' width='360' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='160' y='260' width='320' height='16' rx='8' fill='%23c2cfdb'/%3E%3C/svg%3E\";\n\nconst images = [\n  { src: hillside, alt: 'A green hillside under a pale sky with the sun on the right', caption: 'The hill behind the new office.' },\n  { src: desk, alt: 'A laptop on a wooden desk, its screen blue', caption: 'A desk set up for the first day.' },\n  { src: board, alt: 'A thread on the left and a note on the right, with the decision marked in green', caption: 'A decision, with the notes that led to it.' },\n];\n\nexport default function ImageViewerGallery() {\n  const [open, setOpen] = useState(false);\n  const [index, setIndex] = useState(0);\n  return (\n    <PageShell>\n      <PageSection gap=\"xlarge\">\n        <SectionIntro id=\"image-viewer-gallery-intro\" name=\"Pictures\" statement=\"The office and a decision.\" />\n        {/* Each thumbnail is a button named 'Open image: <alt>'. Closing the viewer gives focus back to the one that opened it. */}\n        <Grid compact columns={3}>\n          {images.map((image, i) => (\n            <LightboxThumbnail\n              key={image.alt}\n              image={image}\n              onOpen={() => {\n                setIndex(i);\n                setOpen(true);\n              }}\n            />\n          ))}\n        </Grid>\n      </PageSection>\n      <Lightbox images={images} index={index} onIndexChange={setIndex} isOpen={open} onClose={() => setOpen(false)} aria-label=\"Pictures\" />\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "Lightbox",
+            "LightboxThumbnail",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "single",
+          "title": "One image opened larger",
+          "useWhen": "One image whose detail is too small to read in the page.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Lightbox, { LightboxThumbnail } from 'oneslash-design-system/components/lightbox';\nimport { Grid, PageSection } from 'oneslash-design-system/components/layout';\n\n// One drawing stands in for the photo. A real page passes its own file.\nconst board =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3Crect x='160' y='170' width='240' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='160' y='220' width='360' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='160' y='260' width='320' height='16' rx='8' fill='%23c2cfdb'/%3E%3C/svg%3E\";\n\nconst image = { src: board, alt: 'A thread on the left and a note on the right, with the decision marked in green', caption: 'A decision, with the notes that led to it.' };\n\nexport default function ImageViewerSingle() {\n  const [open, setOpen] = useState(false);\n  return (\n    <PageShell>\n      <PageSection gap=\"xlarge\">\n        <SectionIntro id=\"image-viewer-single-intro\" name=\"A decision\" statement=\"The thread and the note, side by side.\">\n          <Paragraph tone=\"secondary\">Open the picture to read it at full size.</Paragraph>\n        </SectionIntro>\n        {/* One image: the viewer shows no arrows and no count. */}\n        <Grid columns={2}>\n          <LightboxThumbnail image={image} onOpen={() => setOpen(true)} />\n        </Grid>\n      </PageSection>\n      <Lightbox images={[image]} index={0} onIndexChange={() => {}} isOpen={open} onClose={() => setOpen(false)} aria-label=\"Decision picture\" />\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "Lightbox",
+            "LightboxThumbnail",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro"
+          ]
+        }
       ]
     },
     {
@@ -5114,6 +5284,61 @@
       ]
     },
     {
+      "id": "section-index",
+      "title": "Section index",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "situation": "A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one.",
+      "do": [
+        "Follow the case 'Page header': the section's name is the one level 1 heading, with a `lede` of one sentence.",
+        "For `cards`, put the places in a `Grid columns={3}`: three across from the medium breakpoint, one on a phone. Make each a `LinkCard` with a `title` and a `description` of one short line.",
+        "Write the title as the name of the page it goes to, and the description as what a person finds there, not as a call to action.",
+        "Keep a card that leaves the site, a `LinkCard` with `external`, in a group of its own, so a person is not sent away by surprise.",
+        "For `list`, group the places under level 2 `SectionIntro`s, and make each place a `Link` with `size=\"subtitle1\"` and a `Paragraph` line under it. Put the places a new person needs first.",
+        "Order the places the way a person does the work, not alphabetically, unless there are more than about twenty.",
+        "When a place has an image, pass `image` to the `LinkCard` with alt text that says what it shows, or `alt=\"\"` when the title says it all."
+      ],
+      "dont": [
+        "Do not put more than about nine cards in a grid. A person cannot compare more, so use `list`.",
+        "Do not repeat the section name in every title.",
+        "Do not write a description that repeats its title.",
+        "Do not make a card out of a place with nothing in it yet. Leave it out until it has a page.",
+        "Do not wrap a `LinkCard` in a second link or put a Button inside it."
+      ],
+      "native": "On Apple use a `List` of `NavigationLink` rows with a subtitle, grouped in `Section`s. On Android use a `LazyColumn` of list items with supporting text, or a grid of cards for a few places.",
+      "options": [
+        {
+          "id": "cards",
+          "title": "Cards with a line each",
+          "useWhen": "Up to about nine places, each with a short line that says what is there.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { Grid, Stack } from 'oneslash-design-system/components/layout';\n\n// Six places, each with a line that says what is there. A real site lists its own pages.\nconst guides = [\n  { id: 'start', title: 'Get started', line: 'Make a workspace and invite your team.' },\n  { id: 'channels', title: 'Channels', line: 'One place for the talk about each subject.' },\n  { id: 'tasks', title: 'Tasks', line: 'Give work an owner and a due date.' },\n  { id: 'notes', title: 'Notes', line: 'Write a decision once and find it later.' },\n  { id: 'agent', title: 'The agent', line: 'Ask a question and see the sources it used.' },\n  { id: 'billing', title: 'Plans and billing', line: 'Change plan and download invoices.' },\n];\n\nexport default function SectionIndexCards() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Guides\" lede=\"How to do each thing in Acme, one page for each.\" />\n        {/* Three across from md, one on a phone. Every card is one link, named by its title and its line. */}\n        <Grid columns={3}>\n          {guides.map((g) => (\n            <LinkCard key={g.id} href={`#${g.id}`} title={g.title} description={g.line} />\n          ))}\n        </Grid>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "LinkCard",
+            "PageHeader",
+            "PageShell",
+            "Stack"
+          ]
+        },
+        {
+          "id": "list",
+          "title": "A list of links in groups",
+          "useWhen": "More places than nine, or names that say enough without a line of their own.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Link from 'oneslash-design-system/components/link';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Many places, in groups. A real site builds this from its own list of pages.\nconst groups = [\n  {\n    id: 'section-index-start',\n    name: 'Start here',\n    pages: [\n      { id: 'workspace', title: 'Make a workspace', line: 'Name it and choose a plan.' },\n      { id: 'invite', title: 'Invite people', line: 'Invite by email and choose what each person can do.' },\n      { id: 'tour', title: 'A tour of Acme', line: 'Channels, tasks, notes and the agent in one page.' },\n    ],\n  },\n  {\n    id: 'section-index-work',\n    name: 'Everyday work',\n    pages: [\n      { id: 'channels', title: 'Channels', line: 'One place for the talk about each subject.' },\n      { id: 'threads', title: 'Threads', line: 'Reply to one message without filling the channel.' },\n      { id: 'tasks', title: 'Tasks', line: 'Give work an owner and a due date.' },\n      { id: 'notes', title: 'Notes', line: 'Write a decision once and find it later.' },\n      { id: 'search', title: 'Search', line: 'Find a message, a note or a file from one box.' },\n    ],\n  },\n  {\n    id: 'section-index-admin',\n    name: 'Run a workspace',\n    pages: [\n      { id: 'members', title: 'Members and roles', line: 'Who can read, write and change settings.' },\n      { id: 'billing', title: 'Plans and billing', line: 'Change plan and download invoices.' },\n      { id: 'export', title: 'Export your notes', line: 'Take a note or a whole workspace as PDF.' },\n      { id: 'delete', title: 'Delete a workspace', line: 'What is removed, and what you can get back.' },\n    ],\n  },\n];\n\nexport default function SectionIndexList() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Guides\" lede=\"How to do each thing in Acme, one page for each.\" />\n        {groups.map((group) => (\n          <PageSection key={group.id} gap=\"xlarge\">\n            {/* The group's name is the level 2 heading. Each link has its line under it. */}\n            <SectionIntro id={group.id} name={group.name} />\n            <Stack gap=\"xlarge\">\n              {group.pages.map((p) => (\n                <Stack key={p.id} gap=\"small\">\n                  <Link href={`#${p.id}`} size=\"subtitle1\">{p.title}</Link>\n                  <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{p.line}</Paragraph>\n                </Stack>\n              ))}\n            </Stack>\n          </PageSection>\n        ))}\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Link",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "set-new-password",
       "title": "Set new password",
       "kind": "design",
@@ -5619,6 +5844,52 @@
             "Tab",
             "TabsContainer",
             "Tooltip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-search",
+      "title": "Site search",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "situation": "A site has many pages, and a person wants to reach one by its name or by a word in it, from any page.",
+      "do": [
+        "Put a 'Search' `Button` with `decoIcon=\"Search\"` in the `SiteHeader`, in `phoneAction`, so it stays in the bar at every width. Give it `aria-haspopup=\"dialog\"` and `aria-keyshortcuts=\"Meta+K Control+K\"`.",
+        "Open the same dialog with Cmd+K, or Ctrl+K on Windows, using `useHotkey('k', …)`. The shortcut does nothing while a person types in a field. Say it on the page in words, as the case 'Quick switcher' does.",
+        "Use `SearchDialog`. Keep the query and the results in your page and pass them in with `status`. Focus stays in the field; the arrow keys move the highlight, Enter follows the highlighted link and Escape closes it.",
+        "Group the results under names such as 'Components' and 'Cases', and give each a `secondLabel` that says where it is and an `excerpt` of the text around the match. The words typed are marked in the title and the excerpt, as written, so 'c++ (beta)' is not read as a pattern.",
+        "Set `status` to 'loading' when you ask and 'done' when the answer comes. After 300 ms the dialog says 'Searching' once and keeps the old results, marked `aria-busy`. A search that is faster than that shows no flash.",
+        "Number each request and drop an answer that comes for an older query, or one that comes after the page went away. Keep timers in a ref and clear them on unmount.",
+        "Show `recent` places before anything is typed, at most six, newest first.",
+        "When nothing matches, the dialog says what was searched and shows 'Clear Search' that puts focus back in the field, as the case 'Empty search' says. When the request fails, set `status` to 'error': it says 'Search is not working right now.' with 'Try Again'; pass `onRetry`.",
+        "Inside an app, with workspaces, channels and people, use the case 'Quick switcher' instead."
+      ],
+      "dont": [
+        "Do not put the Search Button in `actions`. It moves into the Menu below the medium breakpoint and the dialog would close with it.",
+        "Do not search on every key with no wait for the answer. Drop an answer that is out of date instead.",
+        "Do not build the dialog, the list and the keys by hand. `SearchDialog` does the roles, the focus and the status.",
+        "Do not write the match as a pattern. A person may type brackets or a plus sign.",
+        "Do not show a spinner in place of the results. Keep the old results on screen while the new ones load.",
+        "Do not close the dialog when 'Clear Search' is pressed. A person who cleared the words wants to search again."
+      ],
+      "native": "On Apple use `searchable` on a `NavigationStack`, with `searchSuggestions` for recent places and `searchScopes` for the groups. On Android use a `SearchBar` with a `DockedSearchBar` or a full-screen search view.",
+      "options": [
+        {
+          "id": "dialog",
+          "title": "Search in a dialog",
+          "useWhen": "A site with many pages, searched from anywhere.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport SearchDialog, { type SearchGroup, type SearchResult } from 'oneslash-design-system/components/searchDialog';\nimport useHotkey from 'oneslash-design-system/components/useHotkey';\nimport Button from 'oneslash-design-system/components/button';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\ntype Entry = SearchResult & { group: 'Components' | 'Cases'; text: string };\n\n// A real site asks its server, which has every page. These are the pages of a made-up docs site.\nconst entries: Entry[] = [\n  { id: 'button', group: 'Components', title: 'Button', secondLabel: 'Components', href: '#button', iconName: 'MousePointerClick', text: 'The control that starts an action, in four sizes.' },\n  { id: 'tag', group: 'Components', title: 'Tag', secondLabel: 'Components', href: '#tag', iconName: 'Tag', text: 'A short label for a state, such as Paid or Draft.' },\n  { id: 'tabs', group: 'Components', title: 'Tabs', secondLabel: 'Components', href: '#tabs', iconName: 'PanelTop', text: 'Switch between views of one thing on one page.' },\n  { id: 'table', group: 'Components', title: 'Table', secondLabel: 'Components', href: '#table', iconName: 'Table', text: 'Rows and columns that scroll inside their own region.' },\n  { id: 'accordion', group: 'Components', title: 'Accordion', secondLabel: 'Components', href: '#accordion', iconName: 'ChevronsUpDown', text: 'Headings that open a panel under them.' },\n  { id: 'faq', group: 'Cases', title: 'FAQ', secondLabel: 'Cases', href: '#faq', iconName: 'CircleHelp', text: 'Answer the questions a visitor asks before signing up.' },\n  { id: 'pricing', group: 'Cases', title: 'Pricing section', secondLabel: 'Cases', href: '#pricing', iconName: 'CreditCard', text: 'Show the plans side by side with one price each.' },\n  { id: 'login', group: 'Cases', title: 'Login page', secondLabel: 'Cases', href: '#login', iconName: 'LogIn', text: 'Let a person log in with an email or a provider.' },\n  { id: 'tabbed', group: 'Cases', title: 'Tabbed panels', secondLabel: 'Cases', href: '#tabbed', iconName: 'PanelTop', text: 'Four views of one thing, and a visitor reads one.' },\n];\n\nconst SEARCH_MS = 300;\n\n// A stand-in for the request. A real site calls its server here and may fail.\nfunction searchPages(query: string): Promise<SearchGroup[]> {\n  return new Promise((resolve) => {\n    setTimeout(() => {\n      const words = query.toLowerCase().split(/\\s+/).filter(Boolean);\n      const found = entries.filter((e) => words.every((w) => `${e.title} ${e.text}`.toLowerCase().includes(w)));\n      const groups = (['Components', 'Cases'] as const)\n        .map((label) => ({ label, items: found.filter((e) => e.group === label).map(({ group, text, ...item }) => ({ ...item, excerpt: text })) }))\n        .filter((g) => g.items.length > 0);\n      resolve(groups);\n    }, SEARCH_MS);\n  });\n}\n\n// Visited pages, most recent first. A real site keeps them for the person.\nconst recent: SearchResult[] = entries.slice(0, 3).map(({ group, text, ...item }) => item);\n\nexport default function SiteSearchDialog() {\n  const [open, setOpen] = useState(false);\n  const [query, setQuery] = useState('');\n  const [groups, setGroups] = useState<SearchGroup[]>([]);\n  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');\n  // Each request has a number; only the newest one may answer.\n  const latest = useRef(0);\n  const mounted = useRef(true);\n  useEffect(() => () => {\n    mounted.current = false;\n  }, []);\n\n  function run(next: string) {\n    const id = ++latest.current;\n    if (next.trim() === '') {\n      setStatus('idle');\n      setGroups([]);\n      return;\n    }\n    setStatus('loading');\n    searchPages(next)\n      .then((found) => {\n        // A reply for an older query is dropped, as is one that comes after the page went away\n        if (!mounted.current || id !== latest.current) return;\n        setGroups(found);\n        setStatus('done');\n      })\n      .catch(() => {\n        if (!mounted.current || id !== latest.current) return;\n        setStatus('error');\n      });\n  }\n\n  function change(next: string) {\n    setQuery(next);\n    run(next);\n  }\n\n  function show() {\n    setQuery('');\n    run('');\n    setOpen(true);\n  }\n\n  // Cmd+K, or Ctrl+K on Windows, from anywhere on the page except a text field\n  useHotkey('k', () => {\n    if (!open) show();\n  });\n\n  return (\n    <>\n      {/* The Search Button is the main action of the bar, so it stays beside the brand at every width. */}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={[\n          { label: 'Guides', href: '#guides' },\n          { label: 'Components', href: '#components', current: true },\n          { label: 'Cases', href: '#cases' },\n        ]}\n        phoneAction={\n          <Button\n            size=\"medium\"\n            type=\"secondary\"\n            state=\"enabled\"\n            label=\"Search\"\n            decoIcon=\"Search\"\n            aria-haspopup=\"dialog\"\n            aria-keyshortcuts=\"Meta+K Control+K\"\n            onClickButton={show}\n          />\n        }\n        mainId=\"site-search-main\"\n      />\n      <PageShell id=\"site-search-main\" tabIndex={-1}>\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Components</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Press Cmd+K, or Ctrl+K on Windows, to search every page.</Paragraph>\n        </Stack>\n      </PageShell>\n      <SearchDialog\n        isOpen={open}\n        onClose={() => setOpen(false)}\n        query={query}\n        onQueryChange={change}\n        groups={groups}\n        status={status}\n        onRetry={() => run(query)}\n        recent={recent}\n        placeholder=\"Search components and cases\"\n      />\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Heading",
+            "PageShell",
+            "Paragraph",
+            "SearchDialog",
+            "SiteHeader",
+            "Stack",
+            "useHotkey"
           ]
         }
       ]

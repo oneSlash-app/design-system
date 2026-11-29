@@ -534,6 +534,7 @@ File: cases/success-feedback.md
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
+| Code sample | A page shows code that a person reads, or copies to run. | cases/code-sample.md |
 | Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
@@ -543,6 +544,7 @@ File: cases/success-feedback.md
 | Dashboard | A page that opens an app and says how things are going and what waits on the person. | cases/dashboard.md |
 | Data table page | A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on. | cases/data-table-page.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
+| Docs component page | A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes. | cases/docs-component-page.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
 | Empty list | A list has loaded, and there is nothing in it yet. | cases/empty-list.md |
 | Empty until set up | A pane is empty because something it needs is not set up yet, such as a connected account. | cases/empty-not-set-up.md |
@@ -553,6 +555,7 @@ File: cases/success-feedback.md
 | Feedback form | A person sends feedback about the product from inside it. | cases/feedback-form.md |
 | Filter menu | A person narrows a list by one choice, such as a date range, or turns the filter off. | cases/filter-menu.md |
 | Forgot password | A person cannot remember their password and asks for a link to set a new one. | cases/forgot-password.md |
+| Image viewer | A page shows images small, and a person wants to see one larger without leaving the page. | cases/image-viewer.md |
 | Import checklist | A person picks which items to bring in from another place, such as pages from a wiki. | cases/import-checklist.md |
 | Form feedback | A person submits a small form, such as a settings field, and the request ends. The three options are the three outcomes of one save: it worked in place, it failed, or the result is elsewhere. | cases/inline-form-feedback.md |
 | Integrations | A person connects the product to other tools, sees which ones are connected and disconnects them. | cases/integrations-list.md |
@@ -596,6 +599,7 @@ File: cases/success-feedback.md
 | Reply sources | The agent answered from things it read, and the person may want to check them. | cases/reply-sources.md |
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Scope picker | A person chooses where a search or a question looks, such as one workspace or all of them. | cases/scope-picker.md |
+| Section index | A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one. | cases/section-index.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
 | Side pane | A person opens more about the page, such as its members, its history or a document, without leaving the page. | cases/side-pane.md |
@@ -603,6 +607,7 @@ File: cases/success-feedback.md
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
 | Site footer | A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site. | cases/site-footer.md |
 | Site header | A site's pages name the site at the top and show the person where to go and what to do next. | cases/site-header.md |
+| Site search | A site has many pages, and a person wants to reach one by its name or by a word in it, from any page. | cases/site-search.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Stat row | A page opens with the few numbers that say how things are going, counted over one range. | cases/stat-row.md |
 | Status in a row | A row in a table or a list says what state its thing is in, such as an invoice, a plan or a connection. ODS has no separate Badge part, because `Tag` does a Badge's job. | cases/status-label.md |

@@ -1,0 +1,41 @@
+module.exports = {
+  id: 'site-search',
+  title: 'Site search',
+  kind: 'design',
+  level: 'organism',
+  area: 'content',
+  situation: 'A site has many pages, and a person wants to reach one by its name or by a word in it, from any page.',
+  options: [
+    {
+      id: 'dialog',
+      title: 'Search in a dialog',
+      useWhen: 'A site with many pages, searched from anywhere.',
+      example: 'dialog.tsx',
+    },
+  ],
+  do: [
+    "Put a 'Search' `Button` with `decoIcon=\"Search\"` in the `SiteHeader`, in `phoneAction`, so it stays in the bar at every width. Give it `aria-haspopup=\"dialog\"` and `aria-keyshortcuts=\"Meta+K Control+K\"`.",
+    "Open the same dialog with Cmd+K, or Ctrl+K on Windows, using `useHotkey('k', …)`. The shortcut does nothing while a person types in a field. Say it on the page in words, as the case 'Quick switcher' does.",
+    'Use `SearchDialog`. Keep the query and the results in your page and pass them in with `status`. Focus stays in the field; the arrow keys move the highlight, Enter follows the highlighted link and Escape closes it.',
+    "Group the results under names such as 'Components' and 'Cases', and give each a `secondLabel` that says where it is and an `excerpt` of the text around the match. The words typed are marked in the title and the excerpt, as written, so 'c++ (beta)' is not read as a pattern.",
+    "Set `status` to 'loading' when you ask and 'done' when the answer comes. After 300 ms the dialog says 'Searching' once and keeps the old results, marked `aria-busy`. A search that is faster than that shows no flash.",
+    'Number each request and drop an answer that comes for an older query, or one that comes after the page went away. Keep timers in a ref and clear them on unmount.',
+    "Show `recent` places before anything is typed, at most six, newest first.",
+    "When nothing matches, the dialog says what was searched and shows 'Clear Search' that puts focus back in the field, as the case 'Empty search' says. When the request fails, set `status` to 'error': it says 'Search is not working right now.' with 'Try Again'; pass `onRetry`.",
+    "Inside an app, with workspaces, channels and people, use the case 'Quick switcher' instead.",
+  ],
+  dont: [
+    'Do not put the Search Button in `actions`. It moves into the Menu below the medium breakpoint and the dialog would close with it.',
+    'Do not search on every key with no wait for the answer. Drop an answer that is out of date instead.',
+    'Do not build the dialog, the list and the keys by hand. `SearchDialog` does the roles, the focus and the status.',
+    'Do not write the match as a pattern. A person may type brackets or a plus sign.',
+    'Do not show a spinner in place of the results. Keep the old results on screen while the new ones load.',
+    "Do not close the dialog when 'Clear Search' is pressed. A person who cleared the words wants to search again.",
+  ],
+  native: 'On Apple use `searchable` on a `NavigationStack`, with `searchSuggestions` for recent places and `searchScopes` for the groups. On Android use a `SearchBar` with a `DockedSearchBar` or a full-screen search view.',
+  notBuiltYet: "Verified at origin/main. The ODS docs search (src/app/ui/docs/search.tsx) opens with Cmd or Ctrl+K and has a field, filter chips, grouped options and a marked match, but it builds the dialog by hand in a portal: `role=\"dialog\"` and `aria-modal`, with its own Escape and arrow keys, and no `aria-live` status line for the count or for a wait. Its 'Clear search' is an IconButton in the field, and its empty line ('No results for “…”') has no Button to clear the words. It searches a list held in the page, so it never waits, fails or drops an old reply. Scindo's blog sidebar (apps/marketing/src/app/blog/sidebar.tsx) is not a site search: it filters the titles of the blog's posts in a field that focuses with Cmd or Ctrl+K, on desktop only, and it has no results list and no grouping; when nothing matches it says 'No posts match.' with no Button to clear the words.",
+  seenIn: [
+    { product: 'ODS docs', path: 'src/app/ui/docs/search.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/blog/sidebar.tsx' },
+  ],
+};
