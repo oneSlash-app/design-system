@@ -86,14 +86,21 @@ export default function OverflowMenuOnARow() {
         });
         toastIds.current.push(toast({ type: 'success', message: "".concat(r.name, " duplicated.") }));
     }
-    // The menu is gone, so a copy shows a toast.
+    // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
     function copyLink(r) {
-        var _a;
-        (_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText("https://example.com/reports/".concat(r.id)).then(function () {
+        var link = "https://example.com/reports/".concat(r.id);
+        var failed = function () {
+            if (!mounted.current)
+                return;
+            toastIds.current.push(toast({ type: 'error', message: "Could not copy the link. Copy it by hand: ".concat(link) }));
+        };
+        if (!navigator.clipboard)
+            return failed();
+        navigator.clipboard.writeText(link).then(function () {
             if (!mounted.current)
                 return;
             toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
-        }, function () { });
+        }, failed);
     }
     // The confirm opens in the row, with focus on 'Cancel'.
     function askToDelete(r) {

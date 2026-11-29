@@ -87,12 +87,18 @@ export default function OverflowMenuOnARow() {
     toastIds.current.push(toast({ type: 'success', message: `${r.name} duplicated.` }));
   }
 
-  // The menu is gone, so a copy shows a toast.
+  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
   function copyLink(r: Report) {
-    navigator.clipboard?.writeText(`https://example.com/reports/${r.id}`).then(() => {
+    const link = `https://example.com/reports/${r.id}`;
+    const failed = () => {
+      if (!mounted.current) return;
+      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+    };
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText(link).then(() => {
       if (!mounted.current) return;
       toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
-    }, () => {});
+    }, failed);
   }
 
   // The confirm opens in the row, with focus on 'Cancel'.

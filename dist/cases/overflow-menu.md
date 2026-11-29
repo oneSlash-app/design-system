@@ -15,7 +15,8 @@ A person opens a menu of less common actions, behind one button, for a thing or 
 - Confirm a delete on a row in the row, as the case 'Delete confirm' says: 'Cancel' and a danger 'Delete' take the place of the button, and focus goes to 'Cancel'.
 - Move focus after a row is deleted to the next row's More button, or the one before it when it was the last.
 - Confirm a delete from a header in a small Modal: 'Delete Report', 'Cancel' first, then a danger 'Delete'. 'Cancel' puts focus back on the More button.
-- Check that the example is still mounted before the clipboard promise starts a toast.
+- Show an error toast when Copy Link fails, because the clipboard is missing or refuses: 'Could not copy the link. Copy it by hand:' and the link.
+- Check that the example is still mounted before the clipboard promise starts a toast, for success and failure.
 
 ## Don't
 
@@ -121,12 +122,18 @@ export default function OverflowMenuOnARow() {
     toastIds.current.push(toast({ type: 'success', message: `${r.name} duplicated.` }));
   }
 
-  // The menu is gone, so a copy shows a toast.
+  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
   function copyLink(r: Report) {
-    navigator.clipboard?.writeText(`https://example.com/reports/${r.id}`).then(() => {
+    const link = `https://example.com/reports/${r.id}`;
+    const failed = () => {
+      if (!mounted.current) return;
+      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+    };
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText(link).then(() => {
       if (!mounted.current) return;
       toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
-    }, () => {});
+    }, failed);
   }
 
   // The confirm opens in the row, with focus on 'Cancel'.
@@ -292,13 +299,19 @@ export default function OverflowMenuInAHeader() {
     toastIds.current.push(toast({ type: 'success', message: 'Q3 report duplicated.' }));
   }
 
-  // The menu is gone, so a copy shows a toast.
+  // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
   function copyLink() {
     setOpen(false);
-    navigator.clipboard?.writeText('https://example.com/reports/q3').then(() => {
+    const link = 'https://example.com/reports/q3';
+    const failed = () => {
+      if (!mounted.current) return;
+      toastIds.current.push(toast({ type: 'error', message: `Could not copy the link. Copy it by hand: ${link}` }));
+    };
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText(link).then(() => {
       if (!mounted.current) return;
       toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
-    }, () => {});
+    }, failed);
   }
 
   function askToDelete() {

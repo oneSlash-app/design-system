@@ -264,3 +264,38 @@ test('the stories file says it is generated from cases/', () => {
   assert.match(src, /^\/\/ Generated from cases\/ by npm run build\. Do not edit\./);
   assert.doesNotMatch(src, /designTokens/);
 });
+
+// Every import in a published example must resolve through the package's exports map to a file that exists.
+test('every import in every published example resolves through package exports', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..', '..');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const { cases } = JSON.parse(fs.readFileSync(path.join(root, 'dist', 'cases.json'), 'utf8'));
+  const resolve = (spec) => {
+    const sub = `.${spec.slice(pkg.name.length)}`;
+    let target = pkg.exports[sub];
+    if (!target) {
+      for (const [key, value] of Object.entries(pkg.exports)) {
+        const star = key.indexOf('*');
+        if (star === -1 || !sub.startsWith(key.slice(0, star))) continue;
+        target = { default: (value.default || value).replace('*', sub.slice(star)) };
+        break;
+      }
+    }
+    const file = target && (typeof target === 'string' ? target : target.default);
+    return file ? path.join(root, file) : null;
+  };
+  const bad = [];
+  for (const c of cases) {
+    for (const o of c.options || []) {
+      for (const m of (o.source || '').matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+        const spec = m[1];
+        if (spec === 'react' || spec === 'lucide-react') continue;
+        const file = spec.startsWith(pkg.name) ? resolve(spec) : null;
+        if (!file || !fs.existsSync(file)) bad.push(`${c.id}/${o.id}: ${spec}`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+});

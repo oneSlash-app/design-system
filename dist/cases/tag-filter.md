@@ -2,7 +2,7 @@
 
 A person filters a list by a tag, and adds, renames and deletes the tags themselves.
 
-**Not built yet:** Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. A tag is renamed and saved when the field loses focus, and a new tag is called 'Untitled' with no field to name it.
+**Not built yet:** Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. Escape does nothing in its rename field, and the Check and X buttons beside it have no names. A new tag is called 'Untitled' with no field to name it.
 
 ## Do
 
@@ -122,7 +122,7 @@ export default function TagFilterTags() {
     const name = draft.trim();
     const unchanged = editing === 'rename' && name === tag?.name;
     if (!name || unchanged) return cancel(byKey);
-    if (tags.some((t) => t.id !== selected && t.name.toLowerCase() === name.toLowerCase())) {
+    if (tags.some((t) => !(editing === 'rename' && t.id === selected) && t.name.toLowerCase() === name.toLowerCase())) {
       setTaken(true);
       return;
     }

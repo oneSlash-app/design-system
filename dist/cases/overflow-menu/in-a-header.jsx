@@ -49,15 +49,22 @@ export default function OverflowMenuInAHeader() {
         setOpen(false);
         toastIds.current.push(toast({ type: 'success', message: 'Q3 report duplicated.' }));
     }
-    // The menu is gone, so a copy shows a toast.
+    // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
     function copyLink() {
-        var _a;
         setOpen(false);
-        (_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText('https://example.com/reports/q3').then(function () {
+        var link = 'https://example.com/reports/q3';
+        var failed = function () {
+            if (!mounted.current)
+                return;
+            toastIds.current.push(toast({ type: 'error', message: "Could not copy the link. Copy it by hand: ".concat(link) }));
+        };
+        if (!navigator.clipboard)
+            return failed();
+        navigator.clipboard.writeText(link).then(function () {
             if (!mounted.current)
                 return;
             toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
-        }, function () { });
+        }, failed);
     }
     function askToDelete() {
         setOpen(false);

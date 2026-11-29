@@ -888,3 +888,22 @@ test.describe('Menu cases, part 2', () => {
     await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
   });
 });
+
+test.describe('Menu cases, review fixes', () => {
+  test('Add Tag refuses a name that is taken, even while a tag is selected', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tag-filter-tags&viewMode=story');
+    await page.getByRole('button', { name: 'Add Tag' }).click();
+    await page.keyboard.type('design');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('A tag with this name already exists.')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'New tag name' })).toHaveValue('design');
+  });
+
+  test('Copy Link says to copy by hand when the clipboard is missing', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }));
+    await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    await page.getByRole('menuitem', { name: 'Copy Link' }).click();
+    await expect(page.getByText('Could not copy the link. Copy it by hand: https://example.com/reports/q3')).toBeVisible();
+  });
+});

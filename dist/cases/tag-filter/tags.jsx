@@ -100,7 +100,7 @@ export default function TagFilterTags() {
         var unchanged = editing === 'rename' && name === (tag === null || tag === void 0 ? void 0 : tag.name);
         if (!name || unchanged)
             return cancel(byKey);
-        if (tags.some(function (t) { return t.id !== selected && t.name.toLowerCase() === name.toLowerCase(); })) {
+        if (tags.some(function (t) { return !(editing === 'rename' && t.id === selected) && t.name.toLowerCase() === name.toLowerCase(); })) {
             setTaken(true);
             return;
         }

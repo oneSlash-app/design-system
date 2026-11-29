@@ -89,7 +89,7 @@ export default function TagFilterTags() {
     const name = draft.trim();
     const unchanged = editing === 'rename' && name === tag?.name;
     if (!name || unchanged) return cancel(byKey);
-    if (tags.some((t) => t.id !== selected && t.name.toLowerCase() === name.toLowerCase())) {
+    if (tags.some((t) => !(editing === 'rename' && t.id === selected) && t.name.toLowerCase() === name.toLowerCase())) {
       setTaken(true);
       return;
     }

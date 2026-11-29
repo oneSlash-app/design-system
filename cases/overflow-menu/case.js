@@ -29,7 +29,8 @@ module.exports = {
     "Confirm a delete on a row in the row, as the case 'Delete confirm' says: 'Cancel' and a danger 'Delete' take the place of the button, and focus goes to 'Cancel'.",
     'Move focus after a row is deleted to the next row\'s More button, or the one before it when it was the last.',
     "Confirm a delete from a header in a small Modal: 'Delete Report', 'Cancel' first, then a danger 'Delete'. 'Cancel' puts focus back on the More button.",
-    'Check that the example is still mounted before the clipboard promise starts a toast.',
+    "Show an error toast when Copy Link fails, because the clipboard is missing or refuses: 'Could not copy the link. Copy it by hand:' and the link.",
+    'Check that the example is still mounted before the clipboard promise starts a toast, for success and failure.',
   ],
   dont: [
     "Do not name the button only 'More'. Say what it acts on.",

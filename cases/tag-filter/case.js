@@ -34,7 +34,7 @@ module.exports = {
     'Do not leave the row on a tag that was just deleted. It goes back to All.',
   ],
   native: 'On Apple use a horizontal `ScrollView` of toggle `Button`s, with a `.contextMenu` on each tag: Rename, then Delete in the `.destructive` role, which asks in a `confirmationDialog`. On Android use `FilterChip`s in a `LazyRow`.',
-  notBuiltYet: "Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. A tag is renamed and saved when the field loses focus, and a new tag is called 'Untitled' with no field to name it.",
+  notBuiltYet: "Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. Escape does nothing in its rename field, and the Check and X buttons beside it have no names. A new tag is called 'Untitled' with no field to name it.",
   seenIn: [
     { product: 'Commentify', path: 'src/app/(main)/saved/ScrapSection.tsx' },
   ],

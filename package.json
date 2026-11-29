@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./components/useHotkey": {
+      "types": "./dist/components/useHotkey.d.ts",
+      "default": "./dist/components/useHotkey.js"
+    },
     "./components/*": {
       "types": "./dist/components/*.d.ts",
       "default": "./dist/components/*.jsx"
