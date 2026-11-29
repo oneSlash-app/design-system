@@ -29,7 +29,7 @@ interface MenuProps {
   'aria-label'?: string;
 }
 
-const ITEMS = '[role="menuitem"]:not([aria-disabled="true"])';
+const ITEMS = '[role="menuitem"]:not([aria-disabled="true"]), [role="menuitemradio"]:not([aria-disabled="true"])';
 
 const Menu = forwardRef<HTMLDivElement, MenuProps>(
   ({ children, width, className = '', navigable = false, role, id, 'aria-label': ariaLabel }, ref) => {
@@ -45,7 +45,7 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>(
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const list = items();
-      const item = (e.target as HTMLElement).closest<HTMLElement>('[role="menuitem"]');
+      const item = (e.target as HTMLElement).closest<HTMLElement>('[role="menuitem"], [role="menuitemradio"]');
       const current = item ? list.indexOf(item) : -1;
       const labels = list.map((el) => el.textContent ?? '');
       const next = nextIndex({ key: e.key, current, count: list.length, labels });

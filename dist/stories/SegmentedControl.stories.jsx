@@ -27,3 +27,7 @@ export var Small = {
     render: function (args) { return <Wrapper {...args}/>; },
     args: { options: options, value: "week", "aria-label": "Range", size: "small" },
 };
+export var Fit = {
+    render: function (args) { return <Wrapper {...args}/>; },
+    args: { options: options, value: "week", "aria-label": "Range", size: "small", width: "fit" },
+};

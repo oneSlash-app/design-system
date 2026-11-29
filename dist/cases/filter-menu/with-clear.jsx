@@ -45,7 +45,7 @@ export default function FilterMenuWithClear() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
         <Menu navigable aria-label="Filter messages" width={200}>
-          {filters.map(function (f) { return (<MenuItem key={f.value} size="small" label={f.label} isSelected={f.value === value} aria-current={f.value === value} onClick={function () { return choose(f.value); }}/>); })}
+          {filters.map(function (f) { return (<MenuItem key={f.value} size="small" label={f.label} isSelected={f.value === value} role="menuitemradio" onClick={function () { return choose(f.value); }}/>); })}
           {/* Clear is last, and shows only while a filter is on. */}
           {current && <Line />}
           {current && <MenuItem size="small" iconName="X" label="Clear Filter" onClick={function () { return choose(null); }}/>}

@@ -20,7 +20,7 @@ interface MenuItemProps {
     };
     iconRight?: string;
     rightAction?: React.ReactNode;
-    /** ARIA role; Select passes 'option'. Defaults to 'menuitem'. */
+    /** ARIA role; Select passes 'option'. Defaults to 'menuitem'. Pass 'menuitemradio' for one current choice among several: `isSelected` then sets `aria-checked`. */
     role?: string;
     id?: string;
     /** Keyboard highlight used by Select's listbox */

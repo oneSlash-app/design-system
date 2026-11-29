@@ -7,7 +7,7 @@ A person changes the time range of a chart or a list on the same page, such as W
 ## Do
 
 - Use `SegmentedControl` with `size="small"` and `aria-label="Range"`: 'Week', 'Month', 'Quarter'.
-- Put it beside the heading of the chart or list it changes.
+- Put it beside the heading of the chart or list it changes, with `width="fit"` so it is as wide as its options.
 - Keep one option on at all times. Start on the shortest range.
 - Change the numbers in place and keep the page, the heading and the scroll position.
 - Move between options with the arrow keys. They select as they move.
@@ -17,7 +17,7 @@ A person changes the time range of a chart or a list on the same page, such as W
 - Do not use tabs. Tabs switch panels, and this changes one value on the same page.
 - Do not use more than four options. Use a `Select` instead.
 - Do not let the person turn every option off.
-- Do not open a menu for three choices.
+- Do not hide a range of three choices behind a menu.
 
 ## Example: Segmented control
 
@@ -49,6 +49,7 @@ export default function RangeSwitchSegmented() {
           <Heading level={1} size="h5">Overview</Heading>
           <SegmentedControl
             size="small"
+            width="fit"
             aria-label="Range"
             options={ranges.map(({ value, label }) => ({ value, label }))}
             value={range}

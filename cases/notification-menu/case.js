@@ -18,10 +18,10 @@ module.exports = {
     "Say the current value in the button's `ariaLabel`: 'Notifications: All messages'. Show it in a `Tooltip` too.",
     "Open a navigable menu of three choices: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Notifications\">`.",
     "Give each choice a `secondLabel` of one line: 'All Messages', then 'Every message in this channel.'",
-    'Mark the current choice with `isSelected` and `aria-current`.',
+    'Give each item `role="menuitemradio"` and mark the current choice with `isSelected`, which sets `aria-checked`.',
     'Save as soon as a choice is made, as the rule \'A setting saves in place, or with one Save Button\' says. Close the menu and show nothing when it works.',
     "Set `aria-busy` on the bell while the request runs.",
-    "Put the bell back to its old value when the save fails, and show an error toast: 'Could not save your notification setting. Try again.' The menu is gone, so a toast is the only place left.",
+    "Put the bell back to its old value when the save fails, and show an error toast: 'Could not save your notification setting. Try again.' This is the exception in the rule 'A setting saves in place, or with one Save Button': a setting chosen from a menu shows a failed save in a toast, because the menu closes.",
     'Dismiss the toast when the example goes away.',
   ],
   dont: [

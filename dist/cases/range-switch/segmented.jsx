@@ -18,7 +18,7 @@ export default function RangeSwitchSegmented() {
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={1} size="h5">Overview</Heading>
-          <SegmentedControl size="small" aria-label="Range" options={ranges.map(function (_a) {
+          <SegmentedControl size="small" width="fit" aria-label="Range" options={ranges.map(function (_a) {
         var value = _a.value, label = _a.label;
         return ({ value: value, label: label });
     })} value={range} onChange={setRange}/>

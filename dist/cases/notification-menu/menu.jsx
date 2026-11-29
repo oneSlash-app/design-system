@@ -67,7 +67,7 @@ export default function NotificationMenuExample() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
         <Menu navigable aria-label="Notifications" width={260}>
-          {choices.map(function (c) { return (<MenuItem key={c.value} size="small" label={c.label} secondLabel={c.line} isSelected={c.value === pref} aria-current={c.value === pref} onClick={function () { return choose(c.value); }}/>); })}
+          {choices.map(function (c) { return (<MenuItem key={c.value} size="small" label={c.label} secondLabel={c.line} isSelected={c.value === pref} role="menuitemradio" onClick={function () { return choose(c.value); }}/>); })}
         </Menu>
       </Popover>
     </Center>);

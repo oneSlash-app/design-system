@@ -17,7 +17,7 @@ module.exports = {
     "Use a small tertiary `Button` whose label is the current scope, with `actionIcon=\"ChevronDown\"` so it looks like it opens a menu.",
     'Open a navigable menu from it: `<Popover returnFocus>` around `<Menu navigable aria-label="Where to search">` with `onClick` items.',
     "Put 'All Workspaces' first, then a `Line`, then one item for each workspace.",
-    "Mark the current scope with `isSelected` and `aria-current`.",
+    "Give each item `role=\"menuitemradio\"` and mark the current scope with `isSelected`, which sets `aria-checked`.",
     "Give the Button an `aria-label` that starts with its label and says what it does: 'Acme Design, change where to search'.",
     'Set `aria-haspopup="menu"` and `aria-expanded` on the Button, and `state="selected"` while the menu is open.',
     'Say what the scope means under the control, such as which workspaces the answers use.',

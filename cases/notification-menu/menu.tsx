@@ -90,7 +90,7 @@ export default function NotificationMenuExample() {
               label={c.label}
               secondLabel={c.line}
               isSelected={c.value === pref}
-              aria-current={c.value === pref}
+              role="menuitemradio"
               onClick={() => choose(c.value)}
             />
           ))}

@@ -44,7 +44,7 @@ export default function FilterMenuPresets() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
         <Menu navigable aria-label="Filter by date" width={200}>
-          {filters.map(function (f) { return (<MenuItem key={f.value} size="small" label={f.label} isSelected={f.value === value} aria-current={f.value === value} onClick={function () { return choose(f.value); }}/>); })}
+          {filters.map(function (f) { return (<MenuItem key={f.value} size="small" label={f.label} isSelected={f.value === value} role="menuitemradio" onClick={function () { return choose(f.value); }}/>); })}
         </Menu>
       </Popover>
     </Center>);

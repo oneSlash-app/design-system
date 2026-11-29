@@ -54,10 +54,10 @@ export default function ScopePickerMenu() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Where to search" width={220}>
-          <MenuItem size="small" label={all} isSelected={scope === null} aria-current={scope === null} onClick={() => choose(null)} />
+          <MenuItem size="small" label={all} isSelected={scope === null} role="menuitemradio" onClick={() => choose(null)} />
           <Line />
           {workspaces.map((w) => (
-            <MenuItem key={w} size="small" label={w} isSelected={scope === w} aria-current={scope === w} onClick={() => choose(w)} />
+            <MenuItem key={w} size="small" label={w} isSelected={scope === w} role="menuitemradio" onClick={() => choose(w)} />
           ))}
         </Menu>
       </Popover>

@@ -38,9 +38,9 @@ export default function ScopePickerMenu() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
         <Menu navigable aria-label="Where to search" width={220}>
-          <MenuItem size="small" label={all} isSelected={scope === null} aria-current={scope === null} onClick={function () { return choose(null); }}/>
+          <MenuItem size="small" label={all} isSelected={scope === null} role="menuitemradio" onClick={function () { return choose(null); }}/>
           <Line />
-          {workspaces.map(function (w) { return (<MenuItem key={w} size="small" label={w} isSelected={scope === w} aria-current={scope === w} onClick={function () { return choose(w); }}/>); })}
+          {workspaces.map(function (w) { return (<MenuItem key={w} size="small" label={w} isSelected={scope === w} role="menuitemradio" onClick={function () { return choose(w); }}/>); })}
         </Menu>
       </Popover>
     </Center>);

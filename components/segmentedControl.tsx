@@ -19,6 +19,8 @@ interface SegmentedControlProps {
   /** Names the group, e.g. "Range". Required: the options alone do not say what they choose. */
   'aria-label': string;
   size?: 'medium' | 'small' | 'tiny';
+  /** `fill` takes the width of its container. `fit` is as wide as its options, for a control that sits beside a heading. */
+  width?: 'fill' | 'fit';
 }
 
 /**
@@ -32,6 +34,7 @@ export default function SegmentedControl({
   onChange,
   'aria-label': ariaLabel,
   size = 'medium',
+  width = 'fill',
 }: SegmentedControlProps) {
   const { containerRef, indicator } = useSlidingIndicator(options);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -68,7 +71,7 @@ export default function SegmentedControl({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
-      className={segmentTrackClasses(true, options.length > 0)}
+      className={segmentTrackClasses(width === 'fill', options.length > 0)}
       style={segmentTrackStyle}
     >
       <SlidingPill indicator={indicator} />
@@ -86,7 +89,7 @@ export default function SegmentedControl({
             tabIndex={i === tabStop ? 0 : -1}
             data-tab-selected={selected}
             onClick={() => onChange(option.value)}
-            className={segmentItemClasses(true, sizeClasses.tab, selected ? segmentSelectedClasses : segmentIdleClasses)}
+            className={segmentItemClasses(width === 'fill', sizeClasses.tab, selected ? segmentSelectedClasses : segmentIdleClasses)}
           >
             <div className={`flex flex-col text-center ${sizeClasses.label}`}>
               <span className="whitespace-nowrap">{option.label}</span>

@@ -1599,3 +1599,21 @@ test('SettingsLayout shows the nav and the content side by side from md, and one
   assert.match(open, /<div class="[^"]*flex"><div class="md:hidden"><b>Back<\/b><\/div><i>c<\/i>/);
   assert.doesNotMatch(html(h(SettingsLayout, { nav, showContent: true }, 'c')), /md:hidden/);
 });
+
+test('MenuItem role="menuitemradio" gets aria-checked from isSelected; the default role has none', () => {
+  const MenuItem = load('menuItem');
+  assert.match(html(h(MenuItem, { label: 'A', role: 'menuitemradio', isSelected: true })), /role="menuitemradio"[^>]*aria-checked="true"/);
+  assert.match(html(h(MenuItem, { label: 'A', role: 'menuitemradio' })), /role="menuitemradio"[^>]*aria-checked="false"/);
+  assert.doesNotMatch(html(h(MenuItem, { label: 'A', isSelected: true })), /aria-checked/);
+});
+
+test('SegmentedControl width="fit" drops the full-width classes; the default still fills', () => {
+  const SegmentedControl = load('segmentedControl');
+  const props = { options: segmentOptions, value: 'month', onChange() {}, 'aria-label': 'Range' };
+  const fill = html(h(SegmentedControl, props));
+  assert.equal(html(h(SegmentedControl, { ...props, width: 'fill' })), fill);
+  const fit = html(h(SegmentedControl, { ...props, width: 'fit' }));
+  assert.doesNotMatch(fit, /\bw-full\b/);
+  assert.doesNotMatch(fit, /flex-1/);
+  assert.match(fill, /\bw-full\b/);
+});

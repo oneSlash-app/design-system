@@ -10,7 +10,7 @@ A person narrows a list by one choice, such as a date range, or turns the filter
 - Pass `event.currentTarget` to the Popover as `anchorEl`, and keep the button on screen while the menu is open with `state="selected"`.
 - Say the current filter in the button's `ariaLabel`: 'Filter by date: Last 7 Days'.
 - Show the current filter in a `Tooltip` on the button, such as 'Last 7 Days'.
-- Mark the current choice with `isSelected` and `aria-current`, so a screen reader says which one is on.
+- Give each item `role="menuitemradio"` and mark the current one with `isSelected`. It sets `aria-checked`, so a screen reader says which one is on.
 - Write each choice in Title Case, such as 'Last 24 Hours', and close the menu when one is chosen.
 - Add 'Clear Filter' last, after a `Line`, when the filter can be off. Show it only while a filter is on.
 - Show what the list holds under the heading, such as how many comments the filter leaves.
@@ -96,7 +96,7 @@ export default function FilterMenuPresets() {
               size="small"
               label={f.label}
               isSelected={f.value === value}
-              aria-current={f.value === value}
+              role="menuitemradio"
               onClick={() => choose(f.value)}
             />
           ))}
@@ -182,7 +182,7 @@ export default function FilterMenuWithClear() {
               size="small"
               label={f.label}
               isSelected={f.value === value}
-              aria-current={f.value === value}
+              role="menuitemradio"
               onClick={() => choose(f.value)}
             />
           ))}

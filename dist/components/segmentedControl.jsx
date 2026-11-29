@@ -7,8 +7,8 @@ import { SlidingPill, segmentIdleClasses, segmentItemClasses, segmentSelectedCla
  * selected option is in the tab order.
  */
 export default function SegmentedControl(_a) {
-    var options = _a.options, value = _a.value, onChange = _a.onChange, ariaLabel = _a["aria-label"], _b = _a.size, size = _b === void 0 ? 'medium' : _b;
-    var _c = useSlidingIndicator(options), containerRef = _c.containerRef, indicator = _c.indicator;
+    var options = _a.options, value = _a.value, onChange = _a.onChange, ariaLabel = _a["aria-label"], _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.width, width = _c === void 0 ? 'fill' : _c;
+    var _d = useSlidingIndicator(options), containerRef = _d.containerRef, indicator = _d.indicator;
     var refs = useRef([]);
     var sizeClasses = segmentSizes[size];
     var selectedIndex = options.findIndex(function (o) { return o.value === value; });
@@ -37,13 +37,13 @@ export default function SegmentedControl(_a) {
         e.preventDefault();
         move(next);
     };
-    return (<div ref={containerRef} role="radiogroup" aria-label={ariaLabel} onKeyDown={handleKeyDown} className={segmentTrackClasses(true, options.length > 0)} style={segmentTrackStyle}>
+    return (<div ref={containerRef} role="radiogroup" aria-label={ariaLabel} onKeyDown={handleKeyDown} className={segmentTrackClasses(width === 'fill', options.length > 0)} style={segmentTrackStyle}>
       <SlidingPill indicator={indicator}/>
       {options.map(function (option, i) {
             var selected = i === selectedIndex;
             return (<button key={option.value} ref={function (el) {
                     refs.current[i] = el;
-                }} type="button" role="radio" aria-checked={selected} tabIndex={i === tabStop ? 0 : -1} data-tab-selected={selected} onClick={function () { return onChange(option.value); }} className={segmentItemClasses(true, sizeClasses.tab, selected ? segmentSelectedClasses : segmentIdleClasses)}>
+                }} type="button" role="radio" aria-checked={selected} tabIndex={i === tabStop ? 0 : -1} data-tab-selected={selected} onClick={function () { return onChange(option.value); }} className={segmentItemClasses(width === 'fill', sizeClasses.tab, selected ? segmentSelectedClasses : segmentIdleClasses)}>
             <div className={"flex flex-col text-center ".concat(sizeClasses.label)}>
               <span className="whitespace-nowrap">{option.label}</span>
             </div>

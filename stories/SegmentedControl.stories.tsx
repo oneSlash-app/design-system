@@ -35,3 +35,8 @@ export const Small: Story = {
   render: (args) => <Wrapper {...args} />,
   args: { options, value: "week", "aria-label": "Range", size: "small" },
 };
+
+export const Fit: Story = {
+  render: (args) => <Wrapper {...args} />,
+  args: { options, value: "week", "aria-label": "Range", size: "small", width: "fit" },
+};

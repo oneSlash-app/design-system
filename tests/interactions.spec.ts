@@ -641,8 +641,13 @@ test.describe('Menu cases', () => {
     await trigger.click();
     const menu = page.getByRole('menu', { name: 'Filter by date' });
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('menuitem', { name: 'Last 7 Days' })).toHaveAttribute('aria-current', 'true');
-    await expect(menu.getByRole('menuitem', { name: 'Last 24 Hours' })).toBeFocused();
+    await expect(menu.getByRole('menuitemradio', { name: 'Last 7 Days' })).toHaveAttribute('aria-checked', 'true');
+    await expect(menu.getByRole('menuitemradio', { name: 'Last 30 Days' })).toHaveAttribute('aria-checked', 'false');
+    await expect(menu.getByRole('menuitemradio', { name: 'Last 24 Hours' })).toBeFocused();
+    // Arrow keys reach menuitemradio items: ArrowDown twice from the first, End goes to the last, Home back
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitemradio', { name: 'All Time' })).toBeFocused();
+    await page.keyboard.press('Home');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
@@ -664,7 +669,7 @@ test.describe('Menu cases', () => {
   test('the scope picker button says the scope and the menu has a line after All Workspaces', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--scope-picker-menu&viewMode=story');
     await page.getByRole('button', { name: 'All Workspaces, change where to search' }).click();
-    await page.getByRole('menuitem', { name: 'Acme Design' }).click();
+    await page.getByRole('menuitemradio', { name: 'Acme Design' }).click();
     await expect(page.getByRole('button', { name: 'Acme Design, change where to search' })).toBeFocused();
     await expect(page.getByText('Answers use only Acme Design.')).toBeVisible();
   });
@@ -674,11 +679,11 @@ test.describe('Menu cases', () => {
     const bell = page.getByRole('button', { name: 'Notifications: All messages' });
     await bell.click();
     // A choice that works keeps its value and shows nothing
-    await page.getByRole('menuitem', { name: 'Mentions Only' }).click();
+    await page.getByRole('menuitemradio', { name: 'Mentions Only' }).click();
     await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toHaveAttribute('aria-busy', 'false', { timeout: 3000 });
     await expect(page.getByText('Could not save your notification setting. Try again.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Notifications: Mentions only' }).click();
-    await page.getByRole('menuitem', { name: 'Nothing' }).click();
+    await page.getByRole('menuitemradio', { name: 'Nothing' }).click();
     await expect(page.getByText('Could not save your notification setting. Try again.')).toBeVisible({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toBeVisible();
   });
@@ -689,6 +694,10 @@ test.describe('Menu cases', () => {
     await group.getByRole('radio', { name: 'Week' }).focus();
     await page.keyboard.press('ArrowRight');
     await expect(group.getByRole('radio', { name: 'Month' })).toBeChecked();
+    // Fit width: the control sits beside the heading on one row
+    const heading = await page.getByRole('heading', { name: 'Overview' }).boundingBox();
+    const box = await group.boundingBox();
+    expect(Math.abs((heading!.y + heading!.height / 2) - (box!.y + box!.height / 2))).toBeLessThan(20);
     await expect(page.getByText('64 comments this month.')).toBeVisible();
   });
 });

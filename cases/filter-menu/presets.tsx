@@ -64,7 +64,7 @@ export default function FilterMenuPresets() {
               size="small"
               label={f.label}
               isSelected={f.value === value}
-              aria-current={f.value === value}
+              role="menuitemradio"
               onClick={() => choose(f.value)}
             />
           ))}

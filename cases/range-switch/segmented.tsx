@@ -23,6 +23,7 @@ export default function RangeSwitchSegmented() {
           <Heading level={1} size="h5">Overview</Heading>
           <SegmentedControl
             size="small"
+            width="fit"
             aria-label="Range"
             options={ranges.map(({ value, label }) => ({ value, label }))}
             value={range}

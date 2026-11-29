@@ -15,7 +15,7 @@ module.exports = {
   ],
   do: [
     "Use `SegmentedControl` with `size=\"small\"` and `aria-label=\"Range\"`: 'Week', 'Month', 'Quarter'.",
-    'Put it beside the heading of the chart or list it changes.',
+    'Put it beside the heading of the chart or list it changes, with `width="fit"` so it is as wide as its options.',
     'Keep one option on at all times. Start on the shortest range.',
     'Change the numbers in place and keep the page, the heading and the scroll position.',
     'Move between options with the arrow keys. They select as they move.',
@@ -24,7 +24,7 @@ module.exports = {
     "Do not use tabs. Tabs switch panels, and this changes one value on the same page.",
     'Do not use more than four options. Use a `Select` instead.',
     'Do not let the person turn every option off.',
-    'Do not open a menu for three choices.',
+    'Do not hide a range of three choices behind a menu.',
   ],
   native: 'On Apple use a `Picker` with the `.segmented` style, and on Android a `SingleChoiceSegmentedButtonRow`.',
   notBuiltYet: 'Commentify and Scindo on the web both build this as tabs: `TabsContainer` with a `Tab` for each range. They look the same, but a screen reader hears tabs with no panels.',
