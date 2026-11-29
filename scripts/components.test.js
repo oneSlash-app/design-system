@@ -2462,3 +2462,68 @@ test('formatNumber is exported by an exact path, and the progress and skeleton p
   for (const part of ['progress', 'skeleton', 'formatNumber']) assert.match(index, new RegExp(`components/${part}`));
   assert.equal(fs.readFileSync(path.join(dist, 'components', 'progress.jsx'), 'utf8').split('\n')[0], "'use client';");
 });
+
+test('Progress: the visible value text is not hidden, and the meter holds the row and the bar', () => {
+  const m = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' }));
+  assert.match(m, /^<div id="p" role="meter"/);
+  assert.doesNotMatch(m, /aria-hidden/);
+  assert.match(m, /<span class="text-fg-secondary">85 of 100 seats</);
+  assert.ok(m.indexOf('>Seats<') > m.indexOf('role="meter"'));
+  // exactly at warnAt warns
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 80, max: 100 })), /bg-warning-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 79, max: 100 })), /bg-accent-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 5, max: 10, warnAt: 0.5 })), /bg-warning-main/);
+  // no limit: no meter, so aria-describedby is not set on a plain div
+  assert.doesNotMatch(html(h(Progress, { id: 'p', label: 'S', value: 5, max: null, 'aria-describedby': 'x' })), /aria-describedby/);
+});
+
+test('Skeleton text lines sit in 24px slots', () => {
+  const one = html(h(Skeleton, {}));
+  assert.match(one, /h-6[^"]*items-center/);
+  const three = html(h(Skeleton, { lines: 3 }));
+  assert.equal((three.match(/h-6/g) || []).length, 3);
+  assert.doesNotMatch(three, /gap-1/);
+});
+
+test('formatChange words a day as yesterday and today', () => {
+  assert.equal(fmt.formatChange(125, 100, 'day').text, 'Up 25% from yesterday');
+  assert.equal(fmt.formatChange(75, 100, 'day').text, 'Down 25% from yesterday');
+  assert.equal(fmt.formatChange(5, 5, 'day').text, 'No change from yesterday');
+  assert.equal(fmt.formatChange(5, 0, 'day').text, 'New today');
+});
+
+test('small negatives keep their sign, and a share that is not full never reads 100%', () => {
+  assert.equal(fmt.formatMoney(-0.004), '> -$0.01');
+  assert.equal(fmt.formatMoney(-5), '-$5.00');
+  assert.equal(fmt.formatPercent(-0.003), '> -1%');
+  assert.equal(fmt.formatPercent(0.995), '99%');
+  assert.equal(fmt.formatPercent(0.9999), '99%');
+  assert.equal(fmt.formatPercent(1), '100%');
+  assert.equal(fmt.formatPercent(1.2), '120%');
+  assert.equal(fmt.formatPercent(-0.995), '-99%');
+  assert.equal(fmt.formatPercent(0.994), '99%');
+  assert.equal(fmt.formatPercent(0.01), '1%');
+});
+
+test('every formatter gives an en dash for NaN and Infinity', () => {
+  for (const bad of [NaN, Infinity, -Infinity]) {
+    assert.equal(fmt.formatCount(bad), '–');
+    assert.equal(fmt.formatCount(bad, { compact: true }), '–');
+    assert.equal(fmt.formatMoney(bad), '–');
+    assert.equal(fmt.formatPercent(bad), '–');
+    assert.equal(fmt.formatBytes(bad), '–');
+    assert.equal(fmt.formatDuration(bad), '–');
+    assert.deepEqual(fmt.formatChange(bad, 1, 'week'), { direction: null, text: '' });
+    assert.deepEqual(fmt.formatChange(1, bad, 'week'), { direction: null, text: '' });
+  }
+});
+
+test('formatBytes at its edges', () => {
+  assert.equal(fmt.formatBytes(1023), '1,023 B');
+  assert.equal(fmt.formatBytes(1024), '1 KB');
+  assert.equal(fmt.formatBytes(9.94 * 1024), '9.9 KB');
+  assert.equal(fmt.formatBytes(9.96 * 1024), '10 KB');
+  assert.equal(fmt.formatBytes(10 * 1024), '10 KB');
+  assert.equal(fmt.formatBytes(-1536), '-1.5 KB');
+  assert.equal(fmt.formatBytes(-512), '-512 B');
+});

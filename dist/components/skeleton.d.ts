@@ -15,7 +15,7 @@ interface SkeletonProps {
 /**
  * A still block in the shape of what will load, so a table or a tile keeps its size while it loads.
  * It is hidden from the accessibility tree; give it a `label` once per region so the loading is announced once.
- * The slow pulse stops under reduced motion.
+ * The slow pulse stops under reduced motion. A status region announces most reliably when it stays mounted and its text changes.
  */
 export default function Skeleton({ variant, width, lines, height, label }: SkeletonProps): React.JSX.Element;
 export {};

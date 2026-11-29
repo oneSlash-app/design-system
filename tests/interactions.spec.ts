@@ -1834,7 +1834,7 @@ test.describe('Skeleton and Progress motion', () => {
 
   test('the skeleton pulses, and stops under reduced motion', async ({ page }) => {
     await page.goto('/iframe.html?id=components-skeleton--default&viewMode=story');
-    await page.locator('[aria-hidden="true"].animate-pulse').first().waitFor();
+    await page.locator('[aria-hidden="true"] .animate-pulse').first().waitFor();
     expect(await animationName(page, '.animate-pulse')).toBe('pulse');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await animationName(page, '.animate-pulse')).toBe('none');
@@ -1844,13 +1844,13 @@ test.describe('Skeleton and Progress motion', () => {
     await page.goto('/iframe.html?id=components-skeleton--default&viewMode=story');
     await expect(page.getByRole('status')).toHaveCount(1);
     await expect(page.getByRole('status')).toHaveText('Loading invoices');
-    await expect(page.locator('.animate-pulse')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('[aria-hidden="true"] .animate-pulse')).toHaveCount(1);
   });
 
   test('the meter bar does not animate its width under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/iframe.html?id=components-progress--default&viewMode=story');
-    const bar = page.getByRole('meter', { name: 'Responses' }).locator('div');
+    const bar = page.getByRole('meter', { name: 'Responses' }).locator('div.h-full');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     expect(await bar.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('width');
     await page.emulateMedia({ reducedMotion: 'reduce' });

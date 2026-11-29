@@ -13,7 +13,9 @@ export default function Progress(_a) {
     var rowClasses = "flex items-baseline justify-between gap-2 text-body2".concat(hideLabel ? ' sr-only' : '');
     if (max === null) {
         var text_1 = valueText !== null && valueText !== void 0 ? valueText : "".concat(withUnit(formatCount(value)), ", no limit");
-        return (<div id={id} className="w-full" aria-describedby={describedBy}>
+        return (
+        // No meter here, so there is nothing for aria-describedby to describe: it is ignored
+        <div id={id} className="w-full">
         <div className={rowClasses}>
           <span className="text-fg-primary">{label}</span>
           <span className="text-fg-secondary">{text_1}</span>
@@ -29,15 +31,18 @@ export default function Progress(_a) {
     var bar = { error: 'bg-error-main', warning: 'bg-warning-main', primary: 'bg-accent-main' }[status];
     var wordColor = { error: 'text-error-text', warning: 'text-warning-text', primary: '' }[status];
     var percent = Math.min(100, Math.max(0, fraction * 100));
-    return (<div id={id} className="w-full">
+    return (
+    // The wrapper is the meter: a meter's children are presentational, so a reader that supports the role says the
+    // name and value text once, and one that does not reads the visible words
+    <div id={id} role="meter" aria-labelledby={labelId} aria-valuemin={0} aria-valuenow={now} aria-valuemax={max} aria-valuetext={"".concat(text).concat(suffix)} aria-describedby={describedBy} className="w-full">
       <div className={rowClasses}>
         <span id={labelId} className="text-fg-primary">{label}</span>
-        <span aria-hidden="true" className="text-fg-secondary">
+        <span className="text-fg-secondary">
           {text}
           {statusWords && <span className={"ml-1 ".concat(wordColor)}>{statusWords}</span>}
         </span>
       </div>
-      <div role="meter" aria-labelledby={labelId} aria-valuemin={0} aria-valuenow={now} aria-valuemax={max} aria-valuetext={"".concat(text).concat(suffix)} aria-describedby={describedBy} className={"".concat(hideLabel ? '' : 'mt-1 ', "w-full overflow-hidden rounded-full bg-fg-primary/10 ").concat(size === 'small' ? 'h-1' : 'h-[6px]')}>
+      <div className={"".concat(hideLabel ? '' : 'mt-1 ', "w-full overflow-hidden rounded-full bg-fg-primary/10 ").concat(size === 'small' ? 'h-1' : 'h-[6px]')}>
         <div className={"h-full rounded-full ".concat(bar, " transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none")} style={{ width: "".concat(percent, "%") }}/>
       </div>
     </div>);

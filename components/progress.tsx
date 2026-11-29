@@ -47,7 +47,8 @@ export default function Progress({
   if (max === null) {
     const text = valueText ?? `${withUnit(formatCount(value))}, no limit`;
     return (
-      <div id={id} className="w-full" aria-describedby={describedBy}>
+      // No meter here, so there is nothing for aria-describedby to describe: it is ignored
+      <div id={id} className="w-full">
         <div className={rowClasses}>
           <span className="text-fg-primary">{label}</span>
           <span className="text-fg-secondary">{text}</span>
@@ -67,22 +68,27 @@ export default function Progress({
   const percent = Math.min(100, Math.max(0, fraction * 100));
 
   return (
-    <div id={id} className="w-full">
+    // The wrapper is the meter: a meter's children are presentational, so a reader that supports the role says the
+    // name and value text once, and one that does not reads the visible words
+    <div
+      id={id}
+      role="meter"
+      aria-labelledby={labelId}
+      aria-valuemin={0}
+      aria-valuenow={now}
+      aria-valuemax={max}
+      aria-valuetext={`${text}${suffix}`}
+      aria-describedby={describedBy}
+      className="w-full"
+    >
       <div className={rowClasses}>
         <span id={labelId} className="text-fg-primary">{label}</span>
-        <span aria-hidden="true" className="text-fg-secondary">
+        <span className="text-fg-secondary">
           {text}
           {statusWords && <span className={`ml-1 ${wordColor}`}>{statusWords}</span>}
         </span>
       </div>
       <div
-        role="meter"
-        aria-labelledby={labelId}
-        aria-valuemin={0}
-        aria-valuenow={now}
-        aria-valuemax={max}
-        aria-valuetext={`${text}${suffix}`}
-        aria-describedby={describedBy}
         className={`${hideLabel ? '' : 'mt-1 '}w-full overflow-hidden rounded-full bg-fg-primary/10 ${size === 'small' ? 'h-1' : 'h-[6px]'}`}
       >
         <div
