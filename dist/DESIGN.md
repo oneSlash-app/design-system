@@ -499,6 +499,8 @@ File: cases/success-feedback.md
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
 | Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
 | Agent question | The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'. | cases/agent-question.md |
+| Agent settings | An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend. | cases/agent-settings.md |
+| API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -517,10 +519,12 @@ File: cases/success-feedback.md
 | Forgot password | A person cannot remember their password and asks for a link to set a new one. | cases/forgot-password.md |
 | Import checklist | A person picks which items to bring in from another place, such as pages from a wiki. | cases/import-checklist.md |
 | Form feedback | A person submits a small form, such as a settings field, and the request ends. The three options are the three outcomes of one save: it worked in place, it failed, or the result is elsewhere. | cases/inline-form-feedback.md |
+| Integrations | A person connects the product to other tools, sees which ones are connected and disconnects them. | cases/integrations-list.md |
 | Member invite | A person invites someone to join a workspace. | cases/invite-member.md |
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
+| Members | An admin sees who is in the workspace, changes their roles, removes people and invites more. | cases/members-list.md |
 | Mention list | A person types @ in the message box to name someone, or the agent. | cases/mention-list.md |
 | Message actions | A person acts on one message: reacts to it, copies it, edits or deletes it. | cases/message-actions.md |
 | Attachments | A person adds files to a message, and people open the files in a message that was sent. | cases/message-attachments.md |

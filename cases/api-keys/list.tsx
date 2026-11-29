@@ -1,0 +1,189 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Toaster, { toast, dismissToast } from '../../components/toaster';
+import Modal from '../../components/modal';
+import Heading from '../../components/heading';
+import Paragraph from '../../components/paragraph';
+import TableContainer from '../../components/tableContainer';
+import TableHeader from '../../components/tableHeader';
+import TableHeaderCell from '../../components/tableHeaderCell';
+import TableRow from '../../components/tableRow';
+import TableCell from '../../components/tableCell';
+import Form from '../../components/form';
+import TextField from '../../components/textField';
+import CopyField from '../../components/copyField';
+import EmptyBox from '../../components/emptyBox';
+import Button from '../../components/button';
+import { Center, Cluster, Stack } from '../../components/layout';
+
+type Key = { id: string; name: string; prefix: string; created: string; lastUsed: string };
+
+const firstKeys: Key[] = [
+  { id: 'k1', name: 'CI pipeline', prefix: 'acme_live_7Hd2', created: 'Oct 3, 2026', lastUsed: 'Today' },
+  { id: 'k2', name: 'Reporting script', prefix: 'acme_live_Qm4x', created: 'Aug 19, 2026', lastUsed: 'Nov 20, 2026' },
+];
+
+// The key the server made. A real app gets it once, in the reply to the create request, and never again.
+const madeKey = 'acme_live_4f9kQ27xLmT4vB8cRw1ZdN6yHs3P';
+const prefixLength = 14;
+
+export default function ApiKeysList() {
+  // Opens on the new key, as if the person just chose Create. The list already holds it, without the key.
+  const [keys, setKeys] = useState<Key[]>(() => [
+    { id: 'k3', name: 'Deploy bot', prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' },
+    ...firstKeys,
+  ]);
+  const [open, setOpen] = useState(true);
+  const [shownKey, setShownKey] = useState<string | null>(madeKey);
+  const [name, setName] = useState('');
+  const [nameError, setNameError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [revoking, setRevoking] = useState<string | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const toastIds = useRef<string[]>([]);
+
+  // On unmount it stops every request and closes every toast it opened.
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    toastIds.current.forEach((id) => dismissToast(id));
+    toastIds.current = [];
+  }, []);
+
+  // Stands in for the request to the server.
+  function later(callback: () => void, ms: number) {
+    timers.current.push(setTimeout(callback, ms));
+  }
+
+  function handleOpen() {
+    setName('');
+    setNameError('');
+    setShownKey(null);
+    setOpen(true);
+  }
+
+  // Escape, a click outside and Cancel close the first step, except while the request runs.
+  // Once the key shows, only 'Done' closes it, so a stray click cannot throw the key away.
+  function handleClose() {
+    if (creating || shownKey) return;
+    setOpen(false);
+  }
+
+  // 'Done' drops the key from the page. It is not kept anywhere else.
+  function handleDone() {
+    setOpen(false);
+    setShownKey(null);
+  }
+
+  function handleCreate() {
+    if (creating) return;
+    if (!name.trim()) {
+      setNameError('Enter a name for the key.');
+      return;
+    }
+    setNameError('');
+    setCreating(true);
+    later(() => {
+      setCreating(false);
+      setKeys((list) => [{ id: `k${list.length + 10}`, name: name.trim(), prefix: madeKey.slice(0, prefixLength), created: 'Today', lastUsed: 'Never used' }, ...list]);
+      setShownKey(madeKey);
+    }, 1200);
+  }
+
+  function handleRevoke(key: Key) {
+    if (revoking) return;
+    setRevoking(key.id);
+    later(() => {
+      setRevoking(null);
+      setConfirming(null);
+      setKeys((list) => list.filter((k) => k.id !== key.id));
+      toastIds.current.push(toast({ type: 'success', message: `${key.name} key revoked.` }));
+    }, 1200);
+  }
+
+  return (
+    <Center width="page">
+      {/* A real app mounts one Toaster near its root. */}
+      <Toaster />
+      <Stack gap="large">
+        <Stack gap="small">
+          <Cluster justify="between">
+            <Heading level={1} size="h5">API keys</Heading>
+            <Button size="small" type="primary" state="enabled" label="Create Key" decoIcon="Plus" onClickButton={handleOpen} />
+          </Cluster>
+          <Paragraph tone="secondary" size="body2" measure="none">Keys let a script or a service use Acme as you. The list shows the start of each key, never the whole key.</Paragraph>
+        </Stack>
+
+        {keys.length > 0 ? (
+          <TableContainer>
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell>Name</TableHeaderCell>
+                <TableHeaderCell width="150px">Key</TableHeaderCell>
+                <TableHeaderCell width="100px">Created</TableHeaderCell>
+                <TableHeaderCell width="100px">Last used</TableHeaderCell>
+                <TableHeaderCell width="200px">Actions</TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            {keys.map((k) => (
+              <TableRow key={k.id}>
+                <TableCell>{k.name}</TableCell>
+                <TableCell width="150px">
+                  <Paragraph mono size="body2" measure="none">{k.prefix}…</Paragraph>
+                </TableCell>
+                <TableCell width="100px">{k.created}</TableCell>
+                <TableCell width="100px">{k.lastUsed}</TableCell>
+                {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
+                <TableCell width="200px">
+                  {confirming === k.id ? (
+                    <Stack gap="small">
+                      <Paragraph size="body2" measure="none">Revoke {k.name}?</Paragraph>
+                      <Cluster gap="small">
+                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel, keep ${k.name}`} onClickButton={() => setConfirming(null)} />
+                        <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke ${k.name}`} loading={revoking === k.id} onClickButton={() => handleRevoke(k)} />
+                      </Cluster>
+                    </Stack>
+                  ) : (
+                    <Button size="small" type="tertiary" state={revoking ? 'disabled' : 'enabled'} label="Revoke" aria-label={`Revoke ${k.name}`} onClickButton={() => setConfirming(k.id)} />
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableContainer>
+        ) : (
+          <EmptyBox size="small" icon="KeyRound" text="No API keys" secondText="Keys you create appear here." />
+        )}
+      </Stack>
+
+      <Modal
+        isOpen={open}
+        size="medium"
+        initialFocus="body"
+        title={shownKey ? 'Key Created' : 'Create Key'}
+        onClose={handleClose}
+        actions={
+          shownKey ? (
+            <Button size="small" type="primary" state="enabled" label="Done" onClickButton={handleDone} />
+          ) : (
+            <>
+              <Button size="small" type="tertiary" state={creating ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
+              <Button size="small" type="primary" state="enabled" label="Create" loading={creating} onClickButton={handleCreate} />
+            </>
+          )
+        }
+      >
+        {shownKey ? (
+          <Stack gap="medium">
+            <Paragraph measure="none">Use this key where the service asks for one. Anyone who has it can use Acme as you.</Paragraph>
+            {/* `reveal="once"` adds the line that says the key will not show again. */}
+            <CopyField id="api-keys-key" label="API key" value={shownKey} mono reveal="once" />
+          </Stack>
+        ) : (
+          <Form aria-label="Create key" onSubmit={handleCreate}>
+            <TextField id="api-keys-name" label="Name" value={name} disabled={creating} error={Boolean(nameError)} errorText={nameError} helperText="Say what will use it, such as CI pipeline." onChange={(e) => { setName(e.target.value); setNameError(''); }} />
+          </Form>
+        )}
+      </Modal>
+    </Center>
+  );
+}
