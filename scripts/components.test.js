@@ -3264,3 +3264,63 @@ test('a dot or textOnly tag on a selected MenuItem row uses primary-contrast', (
   assert.equal(html(h(MenuItem, { label: 'Inbox', isSelected: true, tag: { label: 'Pro', color: 'info' } })), tagRow221.menuSelectedContained);
   assert.ok(html(h(Tag, { size: 'small', label: 'New', variant: 'textOnly', state: 'selected', onSelectedRow: true })).includes('border-primary-contrast'));
 });
+
+// Breadcrumb and AvatarStack
+const { peopleLabel } = require(path.join(dist, 'internal', 'people.js'));
+const names6 = ['Dana Lee', 'Ben Carter', 'Omar Reyes', 'Mia Park', 'Leo Grant', 'Ana Silva'];
+const crowd = (n) => names6.slice(0, n).map((name) => ({ name }));
+
+test('peopleLabel names up to three people, then two and a count', () => {
+  assert.equal(peopleLabel(['Dana Lee']), 'Dana Lee');
+  assert.equal(peopleLabel(['Dana Lee', 'Ben Carter']), 'Dana Lee and Ben Carter');
+  assert.equal(peopleLabel(['Dana Lee', 'Ben Carter', 'Omar Reyes']), 'Dana Lee, Ben Carter and Omar Reyes');
+  assert.equal(peopleLabel(names6.slice(0, 6)), 'Dana Lee, Ben Carter and 4 others');
+  assert.equal(peopleLabel(names6.slice(0, 5)), 'Dana Lee, Ben Carter and 3 others');
+  assert.equal(peopleLabel([]), '');
+});
+
+test('Breadcrumb marks the last item as the current page and links the others', () => {
+  const Breadcrumb = load('breadcrumb');
+  const out = html(h(Breadcrumb, { items: [{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Code Block', href: '/docs/components/code-block' }] }));
+  assert.match(out, /^<nav aria-label="Breadcrumb"><ol /);
+  assert.equal((out.match(/<a /g) || []).length, 2);
+  assert.match(out, /<a [^>]*href="\/docs"[^>]*>Docs<\/a>/);
+  assert.match(out, /<a [^>]*href="\/docs\/components"[^>]*>Components<\/a>/);
+  assert.match(out, /<span aria-current="page" class="[^"]*text-fg-primary[^"]*">Code Block<\/span>/);
+  assert.doesNotMatch(out, /code-block"/);
+  assert.equal((out.match(/<svg [^>]*aria-hidden="true"/g) || []).length, 2);
+  assert.match(html(h(Breadcrumb, { 'aria-label': 'You are here', items: [{ label: 'A', href: '/a' }, { label: 'B' }] })), /aria-label="You are here"/);
+});
+
+test('Breadcrumb with one item renders nothing', () => {
+  const Breadcrumb = load('breadcrumb');
+  assert.equal(html(h(Breadcrumb, { items: [{ label: 'Docs', href: '/docs' }] })), '');
+  assert.equal(html(h(Breadcrumb, { items: [] })), '');
+});
+
+test('AvatarStack shows max - 1 faces and +N past max', () => {
+  const AvatarStack = load('avatarStack');
+  const out = html(h(AvatarStack, { people: crowd(6) }));
+  assert.match(out, /^<span role="img" aria-label="Dana Lee, Ben Carter and 4 others"/);
+  assert.equal((out.match(/rounded-full border-2 border-background-default/g) || []).length, 4);
+  assert.equal((out.match(/--light-bg/g) || []).length, 3 * 2);
+  assert.match(out, /<span aria-hidden="true"[^>]*>\+3<\/span>/);
+  assert.equal((out.match(/ -ml-2/g) || []).length, 3);
+});
+
+test('AvatarStack with onClick is one button with the same name', () => {
+  const AvatarStack = load('avatarStack');
+  const out = html(h(AvatarStack, { people: crowd(6), onClick: () => {} }));
+  assert.match(out, /^<button type="button" aria-label="Dana Lee, Ben Carter and 4 others"/);
+  assert.equal((out.match(/<button /g) || []).length, 1);
+  assert.doesNotMatch(out, /role="img"/);
+  assert.match(html(h(AvatarStack, { people: crowd(2), 'aria-label': 'Reviewers' })), /aria-label="Reviewers"/);
+});
+
+test('AvatarStack shows everyone at or under max', () => {
+  const AvatarStack = load('avatarStack');
+  const out = html(h(AvatarStack, { people: crowd(4) }));
+  assert.equal((out.match(/--light-bg/g) || []).length, 4 * 2);
+  assert.doesNotMatch(out, /\+/);
+  assert.equal(html(h(AvatarStack, { people: [] })), '');
+});

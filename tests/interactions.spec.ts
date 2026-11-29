@@ -3284,3 +3284,26 @@ test.describe('SearchDialog', () => {
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 });
+
+test.describe('Breadcrumb and AvatarStack', () => {
+  test('a long breadcrumb wraps at 375px and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-breadcrumb--long-labels&viewMode=story');
+    const current = page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]');
+    await expect(current).toBeVisible();
+    const box = (await current.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(375);
+    expect(box.height).toBeGreaterThan(30);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('the AvatarStack button opens its list and Escape gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-avatarstack--with-popover&viewMode=story');
+    const button = page.getByRole('button', { name: 'Dana Lee, Ben Carter and 4 others' });
+    await button.click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Ana Silva' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listitem').filter({ hasText: 'Ana Silva' })).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+});

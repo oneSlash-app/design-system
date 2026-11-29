@@ -19,6 +19,12 @@
       "note": "The split view collapses to a stack on iPhone and shows and hides the sidebar itself. The skip link is web only."
     },
     {
+      "ods": "avatarStack",
+      "swiftui": "An `HStack(spacing: -8)` of avatars, each with a ring in the background color and a count `Text` in a circle past the limit, with `.accessibilityElement(children: .combine)` and a label naming the people",
+      "compose": "A `Row` with `Arrangement.spacedBy((-8).dp)` of avatars and a count circle, with `semantics(mergeDescendants = true)` and a label naming the people",
+      "note": "To list everyone, make the stack a `Button` that opens a popover (iPad, Mac) or a sheet (iPhone) / a `DropdownMenu` or `ModalBottomSheet`."
+    },
+    {
       "ods": "button",
       "swiftui": "`Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary",
       "compose": "`Button`, `OutlinedButton`",
@@ -28,6 +34,12 @@
       "ods": "brandIcon",
       "swiftui": "the provider's own button where one exists (`SignInWithAppleButton`), else an asset in the app",
       "compose": "an asset in the app"
+    },
+    {
+      "ods": "breadcrumb",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "The system back button and the navigation title say where the person is."
     },
     {
       "ods": "checkBox",
