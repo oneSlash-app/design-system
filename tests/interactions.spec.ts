@@ -3307,3 +3307,104 @@ test.describe('Breadcrumb and AvatarStack', () => {
     await expect(button).toBeFocused();
   });
 });
+
+test.describe('ItemList', () => {
+  const probe = '/iframe.html?id=components-itemlist--inbox-probe&viewMode=story';
+  const row = (page: Page, id: string) => page.locator(`#inbox-${id}`);
+  const title = (page: Page) => page.getByRole('heading', { level: 1 });
+
+  test('from md the arrows open the next item and focus follows', async ({ page }) => {
+    await page.goto(probe);
+    await row(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, 'offsite')).toBeFocused();
+    await expect(row(page, 'offsite')).toHaveAttribute('aria-current', 'true');
+    await expect(row(page, 'offsite')).toHaveAttribute('tabindex', '0');
+    await expect(row(page, 'launch')).toHaveAttribute('tabindex', '-1');
+    await expect(title(page)).toHaveText('Team offsite in March');
+    await page.keyboard.press('ArrowUp');
+    await expect(row(page, 'invoice')).toBeFocused();
+    await expect(title(page)).toHaveText('Invoice for October');
+  });
+
+  test('below md the arrows move focus only and Enter opens', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(probe);
+    await row(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, 'screens')).toBeFocused();
+    await expect(row(page, 'launch')).toHaveAttribute('aria-current', 'true');
+    await expect(row(page, 'screens')).not.toHaveAttribute('aria-current', /.*/);
+    await expect(title(page)).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(title(page)).toBeVisible();
+    await expect(title(page)).toHaveText('New screens for Friday');
+    await expect(row(page, 'screens')).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('arrows in a detail field do not move the list', async ({ page }) => {
+    await page.goto(probe);
+    const field = page.getByLabel('Reply');
+    await field.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('End');
+    await expect(field).toBeFocused();
+    await expect(row(page, 'launch')).toHaveAttribute('aria-current', 'true');
+    await expect(title(page)).toHaveText('Launch plan is ready');
+  });
+
+  test('Home and End go to the first and the last row, and type-ahead finds a row', async ({ page }) => {
+    await page.goto(probe);
+    await row(page, 'screens').focus();
+    await page.keyboard.press('End');
+    await expect(row(page, 'review')).toBeFocused();
+    await expect(title(page)).toHaveText('Review of the new home page');
+    // No wrap at the ends
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, 'review')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(row(page, 'launch')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(row(page, 'launch')).toBeFocused();
+    await page.keyboard.press('l');
+    await expect(row(page, 'survey')).toBeFocused();
+    await expect(title(page)).toHaveText('Survey results are in');
+  });
+
+  test('removing the open row moves focus to the row that took its place', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-itemlist--remove-probe&viewMode=story');
+    const archive = page.getByRole('button', { name: 'Archive' });
+    await row(page, 'screens').click();
+    await expect(row(page, 'screens')).toBeFocused();
+    // As a shortcut would: the row keeps focus while it is archived
+    await archive.dispatchEvent('click');
+    await expect(row(page, 'screens')).toHaveCount(0);
+    await expect(row(page, 'invoice')).toBeFocused();
+    await expect(row(page, 'invoice')).toHaveAttribute('aria-current', 'true');
+    // The last row: focus goes to the one before
+    await page.keyboard.press('End');
+    await expect(row(page, 'offsite')).toBeFocused();
+    await archive.dispatchEvent('click');
+    await expect(row(page, 'offsite')).toHaveCount(0);
+    await expect(row(page, 'invoice')).toBeFocused();
+    // Archived from the Button itself, focus stays on the Button
+    await archive.click();
+    await expect(row(page, 'invoice')).toHaveCount(0);
+    await expect(archive).toBeFocused();
+  });
+
+  test('Tab from the list goes to the detail, Shift+Tab comes back to the selected row', async ({ page }) => {
+    await page.goto(probe);
+    await row(page, 'invoice').click();
+    await expect(row(page, 'invoice')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Reply')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(row(page, 'invoice')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('[id^="inbox-"]:focus')).toHaveCount(0);
+  });
+});

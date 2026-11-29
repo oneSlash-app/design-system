@@ -30,7 +30,7 @@ interface MenuItemProps {
      * list (mentions, commands) pass `aria-selected={isActive}` so it follows the highlighted row.
      */
     'aria-selected'?: boolean;
-    /** Select keeps focus on its trigger and passes -1 */
+    /** Select keeps focus on its trigger and passes -1. On a link it goes on the `<a>`, and only when given. */
     tabIndex?: number;
     /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
     color?: 'default' | 'danger';

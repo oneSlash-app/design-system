@@ -3324,3 +3324,46 @@ test('AvatarStack shows everyone at or under max', () => {
   assert.doesNotMatch(out, /\+/);
   assert.equal(html(h(AvatarStack, { people: [] })), '');
 });
+
+// ItemList
+const inboxItems = [
+  { id: 'launch', label: 'Ben Carter', secondLabel: 'Launch plan is ready' },
+  { id: 'screens', label: 'Omar Reyes', secondLabel: 'New screens for Friday' },
+  { id: 'invoice', label: 'Mia Park', secondLabel: 'Invoice for October' },
+];
+
+test('ItemList puts only the selected row in the tab order', () => {
+  const ItemList = load('itemList');
+  const tabStops = (out) => (out.match(/tabindex="(-1|0)"/g) || []).map((m) => m.match(/-?\d+/)[0]);
+  const buttons = html(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'screens', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.match(buttons, /^<nav aria-label="Messages"/);
+  assert.deepEqual(tabStops(buttons), ['-1', '0', '-1']);
+  assert.match(buttons, /id="inbox-screens" role="button" tabindex="0"/);
+  assert.match(buttons, /id="inbox-launch" role="button" tabindex="-1"/);
+  // With no selectedId the first row is the tab stop
+  assert.deepEqual(tabStops(html(h(ItemList, { id: 'inbox', items: inboxItems, onSelect: () => {}, 'aria-label': 'Messages' }))), ['0', '-1', '-1']);
+  // Link rows: the tab stop is on the link
+  const links = html(h(ItemList, { id: 'inbox', items: inboxItems.map((i) => ({ ...i, href: `/inbox/${i.id}` })), selectedId: 'invoice', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.equal((links.match(/<a [^>]*tabindex="-1"/g) || []).length, 2);
+  assert.match(links, /<a [^>]*href="\/inbox\/invoice"[^>]*tabindex="0"|<a [^>]*tabindex="0"[^>]*href="\/inbox\/invoice"/);
+  assert.equal((links.match(/tabindex=/g) || []).length, 3);
+});
+
+test('ItemList marks a selected link row aria-current page and a selected button row aria-current true', () => {
+  const ItemList = load('itemList');
+  const links = html(h(ItemList, { id: 'inbox', items: inboxItems.map((i) => ({ ...i, href: `/inbox/${i.id}` })), selectedId: 'launch', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.equal((links.match(/aria-current=/g) || []).length, 1);
+  assert.match(links, /<a [^>]*aria-current="page"[^>]*>/);
+  assert.match(links.match(/<a [^>]*aria-current="page"[^>]*>/)[0], /href="\/inbox\/launch"/);
+  assert.match(links, /bg-primary-dark/);
+  const buttons = html(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'invoice', onSelect: () => {}, 'aria-label': 'Messages' }));
+  assert.equal((buttons.match(/aria-current=/g) || []).length, 1);
+  assert.match(buttons, /id="inbox-invoice" role="button" tabindex="0" aria-current="true"/);
+});
+
+test('MenuItem puts an explicit tabIndex on its link and adds nothing when none is given', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);
+  assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs', tabIndex: -1 })), menuItem216.href.replace('<a class=', '<a tabindex="-1" class='));
+  assert.match(html(h(MenuItem, { label: 'Copy' })), /role="menuitem" tabindex="0"/);
+});

@@ -38,7 +38,7 @@ interface MenuItemProps {
    * list (mentions, commands) pass `aria-selected={isActive}` so it follows the highlighted row.
    */
   'aria-selected'?: boolean;
-  /** Select keeps focus on its trigger and passes -1 */
+  /** Select keeps focus on its trigger and passes -1. On a link it goes on the `<a>`, and only when given. */
   tabIndex?: number;
   /** `danger` gives the label and the left icon the error text color, for Delete and the like. `isSelected` wins over it. */
   color?: 'default' | 'danger';
@@ -71,7 +71,7 @@ export default function MenuItem({
   id,
   isActive = false,
   'aria-selected': ariaSelected,
-  tabIndex = 0,
+  tabIndex,
   color = 'default',
   'aria-current': ariaCurrent,
   'aria-label': ariaLabel,
@@ -92,7 +92,7 @@ export default function MenuItem({
       id={id}
       role={href ? undefined : role}
       // A link wrapper is already focusable; otherwise the row itself takes focus
-      tabIndex={href ? undefined : tabIndex}
+      tabIndex={href ? undefined : tabIndex ?? 0}
       aria-selected={role === 'option' ? ariaSelected ?? !!isSelected : undefined}
       aria-checked={!href && role === 'menuitemradio' ? !!isSelected : undefined}
       aria-current={href ? undefined : ariaCurrent}
@@ -164,6 +164,6 @@ export default function MenuItem({
     </div>
   );
 
-  const row = href ? <NextLink href={href} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
+  const row = href ? <NextLink href={href} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} tabIndex={tabIndex} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
   return level === 2 ? <div className="pl-6">{row}</div> : row;
 }

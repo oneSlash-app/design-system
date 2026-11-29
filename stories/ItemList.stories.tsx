@@ -1,0 +1,95 @@
+import React from "react";
+import type { Meta, StoryObj } from "@storybook/react";
+import ItemList from "../components/itemList";
+import { SettingsLayout } from "../components/settingsSection";
+import Button from "../components/button";
+import Paragraph from "../components/paragraph";
+import TitleBar from "../components/titleBar";
+import TextField from "../components/textField";
+
+const meta: Meta<typeof ItemList> = {
+  title: "Components/ItemList",
+  component: ItemList,
+};
+
+export default meta;
+type Story = StoryObj<typeof ItemList>;
+
+type Mail = { id: string; label: string; secondLabel: string };
+
+const mail: Mail[] = [
+  { id: "launch", label: "Ben Carter", secondLabel: "Launch plan is ready" },
+  { id: "screens", label: "Omar Reyes", secondLabel: "New screens for Friday" },
+  { id: "invoice", label: "Mia Park", secondLabel: "Invoice for October" },
+  { id: "offsite", label: "Ana Silva", secondLabel: "Team offsite in March" },
+  { id: "pricing", label: "Ben Carter", secondLabel: "Pricing table copy" },
+  { id: "hiring", label: "Omar Reyes", secondLabel: "Two new designers" },
+  { id: "budget", label: "Mia Park", secondLabel: "Budget for next year" },
+  { id: "survey", label: "Leo Grant", secondLabel: "Survey results are in" },
+  { id: "travel", label: "Ana Silva", secondLabel: "Travel for the offsite" },
+  { id: "logo", label: "Ben Carter", secondLabel: "Logo files" },
+  { id: "notes", label: "Omar Reyes", secondLabel: "Notes from Monday" },
+  { id: "review", label: "Mia Park", secondLabel: "Review of the new home page" },
+];
+
+function InboxBox({ rows, field = false, archive = false }: { rows: Mail[]; field?: boolean; archive?: boolean }) {
+  const [list, setList] = React.useState(rows);
+  const [current, setCurrent] = React.useState(rows[0].id);
+  const [open, setOpen] = React.useState(false);
+  const [reply, setReply] = React.useState("");
+  const item = list.find((m) => m.id === current);
+
+  const onArchive = () => {
+    const at = list.findIndex((m) => m.id === current);
+    const next = list.filter((m) => m.id !== current);
+    setList(next);
+    if (next.length) setCurrent(next[Math.min(at, next.length - 1)].id);
+  };
+
+  return (
+    <SettingsLayout
+      navWidth="wide"
+      showContent={open}
+      back={<Button type="tertiary" size="small" state="enabled" label="Back to Inbox" decoIcon="ChevronLeft" onClickButton={() => setOpen(false)} />}
+      nav={
+        <ItemList
+          id="inbox"
+          aria-label="Inbox"
+          items={list}
+          selectedId={current}
+          onSelect={(id) => {
+            setCurrent(id);
+            setOpen(true);
+          }}
+        />
+      }
+    >
+      {item && (
+        <>
+          <TitleBar title={item.secondLabel} />
+          <Paragraph>{item.label}: the details are in the brief. Reply here when you have read it.</Paragraph>
+          {field && <TextField id="inbox-reply" label="Reply" value={reply} onChange={(e) => setReply(e.target.value)} />}
+          {archive && <Button type="secondary" size="small" state="enabled" label="Archive" decoIcon="Archive" onClickButton={onArchive} />}
+        </>
+      )}
+    </SettingsLayout>
+  );
+}
+
+// Also shot at 375px, where the list is the whole screen until a row is opened
+export const Inbox: Story = {
+  tags: ["shell"],
+  render: () => <InboxBox rows={mail.slice(0, 5)} />,
+};
+
+// Test-only: twelve rows and a field in the detail.
+export const InboxProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <InboxBox rows={mail} field />,
+};
+
+// Test-only: an Archive Button removes the open row.
+export const RemoveProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <InboxBox rows={mail.slice(0, 4)} archive />,
+};
