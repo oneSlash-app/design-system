@@ -1542,6 +1542,125 @@ test('copyText says whether the clipboard write went through', async () => {
   assert.equal(await copyText({ writeText: () => { throw new Error('denied'); } }, 'abc'), false);
 });
 
+test('CopyField output is byte-identical to 2.20.0 after CodeBlock shares copyText', () => {
+  const crypto = require('node:crypto');
+  const CopyField = load('copyField');
+  const sha = (markup) => crypto.createHash('sha256').update(markup).digest('hex');
+  assert.equal(sha(html(h(CopyField, { id: 'k', label: 'API key', value: 'sk_test_123' }))), 'f80023b7fe6f5dc48993bee1f3d06a618cbb27d5f60a062633c31cda67a42d44');
+  assert.equal(
+    sha(html(h(CopyField, { id: 'k', label: 'Invite link', value: 'https://x.test/i/1', copyLabel: 'Copy Link', copiedLabel: 'Link Copied', mono: true, reveal: 'once' }))),
+    'f03908862c6bec1b764373bd0a683589b826b732a1350a62724072dae8f6e3e8',
+  );
+});
+
+const faqItems = [
+  { id: 'plans', title: 'Plans', content: 'About plans' },
+  { id: 'refunds', title: 'Refunds', content: 'About refunds' },
+  { id: 'members', title: 'Members', content: 'About members' },
+];
+
+test('Accordion renders each item as a heading holding a full-width button, with its panel hidden in the server HTML', () => {
+  const Accordion = load('accordion');
+  const markup = html(h(Accordion, { id: 'faq', items: faqItems }));
+  assert.match(markup, /<h3 id="faq-plans" class="[^"]*"><button id="faq-plans-button" type="button" aria-expanded="false" aria-controls="faq-plans-panel"/);
+  assert.match(markup, /<div id="faq-plans-panel" hidden="" role="region" aria-labelledby="faq-plans-button"[^>]*>About plans<\/div>/);
+  assert.equal((markup.match(/ hidden=""/g) || []).length, 3);
+  assert.match(markup, /aria-hidden="true"/); // the chevron
+});
+
+test('Accordion opens defaultOpen items, the heading level follows headingLevel, and one item is still a heading with a Button', () => {
+  const Accordion = load('accordion');
+  const markup = html(h(Accordion, { id: 'faq', items: faqItems, defaultOpen: ['refunds'], headingLevel: 2 }));
+  assert.match(markup, /<h2 id="faq-refunds"[^>]*><button[^>]*aria-expanded="true"/);
+  assert.match(markup, /<div id="faq-refunds-panel"( role="region" aria-labelledby="faq-refunds-button")?/);
+  assert.doesNotMatch(markup, /<div id="faq-refunds-panel" hidden/);
+  const one = html(h(Accordion, { id: 'faq', items: faqItems.slice(0, 1), headingLevel: 4 }));
+  assert.match(one, /<h4 id="faq-plans"[^>]*><button[^>]*aria-expanded="false" aria-controls="faq-plans-panel"/);
+});
+
+test('Accordion in one-open mode keeps the first of several defaultOpen, and unknown ids open nothing', () => {
+  const Accordion = load('accordion');
+  const markup = html(h(Accordion, { id: 'faq', items: faqItems, multiple: false, defaultOpen: ['members', 'plans', 'nope'] }));
+  assert.equal((markup.match(/aria-expanded="true"/g) || []).length, 1);
+  assert.match(markup, /id="faq-plans-button"[^>]*aria-expanded="true"/);
+  assert.equal((html(h(Accordion, { id: 'faq', items: faqItems, defaultOpen: ['nope'] })).match(/aria-expanded="true"/g) || []).length, 0);
+});
+
+test('Accordion panels are regions only for 6 items or fewer, and a controlled open wins', () => {
+  const Accordion = load('accordion');
+  const many = Array.from({ length: 7 }, (_, i) => ({ id: `q${i}`, title: `Q${i}`, content: 'a' }));
+  const markup = html(h(Accordion, { id: 'f', items: many }));
+  assert.doesNotMatch(markup, /role="region"|aria-labelledby/);
+  assert.equal((html(h(Accordion, { id: 'f', items: many.slice(0, 6) })).match(/role="region"/g) || []).length, 6);
+  const controlled = html(h(Accordion, { id: 'f', items: faqItems, open: ['members'], defaultOpen: ['plans'] }));
+  assert.match(controlled, /id="f-members-button"[^>]*aria-expanded="true"/);
+  assert.match(controlled, /id="f-plans-button"[^>]*aria-expanded="false"/);
+});
+
+test('Accordion touches no window or location while rendering', () => {
+  const Accordion = load('accordion');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  let touched = false;
+  Object.defineProperty(globalThis, 'location', { configurable: true, get() { touched = true; return { hash: '' }; } });
+  try {
+    html(h(Accordion, { id: 'faq', items: faqItems, linkable: true }));
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'location', original); else delete globalThis.location;
+  }
+  assert.equal(touched, false);
+});
+
+test('Accordion helpers: toggle, normalize, hash and heading keys', () => {
+  const { normalizeOpen, toggleOpen, hashItem, nextHeading } = require(path.join(dist, 'internal', 'accordion.js'));
+  const ids = ['a', 'b', 'c'];
+  assert.deepEqual(toggleOpen(['a'], 'b', true), ['a', 'b']);
+  assert.deepEqual(toggleOpen(['a'], 'b', false), ['b']);
+  assert.deepEqual(toggleOpen(['a', 'b'], 'a', true), ['b']);
+  assert.deepEqual(toggleOpen(['a'], 'a', false), []);
+  assert.deepEqual(normalizeOpen(['c', 'a', 'x'], ids, true), ['a', 'c']);
+  assert.deepEqual(normalizeOpen(['c', 'a'], ids, false), ['a']);
+  assert.equal(hashItem('#faq-b', 'faq', ids), 'b');
+  assert.equal(hashItem('#faq-x', 'faq', ids), null);
+  assert.equal(hashItem('#', 'faq', ids), null);
+  assert.equal(hashItem('#%E0%A4%A', 'faq', ids), null);
+  assert.equal(nextHeading('ArrowDown', 2, 3), 0);
+  assert.equal(nextHeading('ArrowUp', 0, 3), 2);
+  assert.equal(nextHeading('Home', 2, 3), 0);
+  assert.equal(nextHeading('End', 0, 3), 2);
+  assert.equal(nextHeading('Enter', 0, 3), -1);
+});
+
+test('CodeBlock is a figure with a visible label, a focusable named region and a Copy button that names the block', () => {
+  const CodeBlock = load('codeBlock');
+  const markup = html(h(CodeBlock, { id: 'cb', label: 'Install command', code: 'npm install oneslash-design-system' }));
+  assert.match(markup, /^<figure /);
+  assert.match(markup, /<figcaption[^>]*>Install command<\/figcaption>/);
+  assert.match(markup, /<pre id="cb-code" tabindex="0" role="region" aria-label="Install command" class="[^"]*overflow-x-auto[^"]*"><code>npm install oneslash-design-system<\/code><\/pre>/);
+  assert.match(markup, /<button aria-label="Copy Install command" type="button"[^>]*>[\s\S]*>Copy<\/span>/);
+  assert.doesNotMatch(markup, /whitespace-pre-wrap|Copied|Copying is blocked/);
+});
+
+test('CodeBlock wraps with wrap, shows the language as a label, and takes its own button words', () => {
+  const CodeBlock = load('codeBlock');
+  const markup = html(h(CodeBlock, { id: 'cb', label: 'button.tsx', language: 'tsx', wrap: true, copyLabel: 'Copy Code', code: 'a' }));
+  assert.match(markup, /<pre [^>]*whitespace-pre-wrap break-words/);
+  assert.match(markup, />tsx<\/span>/);
+  assert.match(markup, /aria-label="Copy Code button\.tsx"/);
+});
+
+test('CodeBlock touches no clipboard on render', () => {
+  const CodeBlock = load('codeBlock');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  let touched = false;
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, get() { touched = true; return {}; } });
+  try {
+    html(h(CodeBlock, { id: 'cb', label: 'x', code: 'y' }));
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original); else delete globalThis.navigator;
+  }
+  assert.equal(touched, false);
+});
+
 // Output captured from 2.17.0 before Navigation took aria-label and MenuItem took aria-current.
 const before12 = {
  "navigation": "<nav class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        \n      \"><i>x</i></nav>",

@@ -1,9 +1,11 @@
 import './designTokens';
 
+export * from './components/accordion';
 export * from './components/alert';
 export * from './components/appShell';
 export * from './components/button';
 export * from './components/checkBox';
+export * from './components/codeBlock';
 export * from './components/copyField';
 export * from './components/drawer';
 export * from './components/emptyBox';

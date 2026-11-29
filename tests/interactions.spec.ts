@@ -587,6 +587,133 @@ test.describe('CopyField', () => {
   });
 });
 
+test.describe('Accordion', () => {
+  const faqUrl = (story: string) => `/iframe.html?id=components-accordion--${story}&viewMode=story`;
+
+  test('one item still renders a heading with an expandable Button', async ({ page }) => {
+    await page.goto(faqUrl('single'));
+    const button = page.getByRole('heading', { level: 3 }).getByRole('button', { name: 'What is the difference between the plans?' });
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toHaveAttribute('aria-controls');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Free is for trying Acme')).toBeVisible();
+  });
+
+  test('Enter and Space toggle, and Up, Down, Home and End move between headings', async ({ page }) => {
+    await page.goto(faqUrl('faq'));
+    const buttons = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await buttons.nth(1).focus();
+    await page.keyboard.press('Enter');
+    await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('ArrowDown');
+    await expect(buttons.nth(2)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(buttons.nth(3)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(buttons.nth(0)).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(buttons.nth(3)).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(buttons.nth(0)).toBeFocused();
+  });
+
+  test('in one-open mode opening an item closes the other without moving focus', async ({ page }) => {
+    await page.goto(faqUrl('one-open'));
+    const refunds = page.getByRole('button', { name: 'Can I get a refund?' });
+    const members = page.getByRole('button', { name: 'How do I add a member?' });
+    await expect(refunds).toHaveAttribute('aria-expanded', 'true');
+    await members.click();
+    await expect(members).toHaveAttribute('aria-expanded', 'true');
+    await expect(refunds).toHaveAttribute('aria-expanded', 'false');
+    await expect(members).toBeFocused();
+    await expect(page.getByText('Write to hello@acme.example')).toBeHidden();
+  });
+
+  test('closed panels are in the page, hidden', async ({ page }) => {
+    await page.goto(faqUrl('faq'));
+    await expect(page.locator('[id^="accordion-faq-"][id$="-panel"][hidden]')).toHaveCount(3);
+  });
+
+  test('a #hash opens that item on load and scrolls it under the site header', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link')}#faq-refunds`);
+    const button = page.getByRole('button', { name: 'Can I get a refund?' });
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Write to hello@acme.example')).toBeVisible();
+    const barHeight = await page.locator('header').first().evaluate((el) => el.getBoundingClientRect().height);
+    await expect.poll(async () => (await page.locator('#faq-refunds').boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(barHeight - 2);
+    await expect.poll(async () => (await page.locator('#faq-refunds').boundingBox())?.y ?? -1).toBeLessThan(barHeight + 40);
+  });
+
+  test('a hashchange opens another item and closes the first in one-open mode', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link')}#faq-refunds`);
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
+    await page.evaluate(() => { window.location.hash = '#faq-export'; });
+    await expect(page.getByRole('button', { name: 'Can I export my data?' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a #hash that names no item opens nothing', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link')}#faq-nope`);
+    await page.getByRole('button', { name: 'Can I get a refund?' }).waitFor();
+    await expect(page.locator('[aria-expanded="true"]')).toHaveCount(0);
+  });
+});
+
+test.describe('CodeBlock', () => {
+  const open = async (page: Page, args: string, width = 375) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(`/iframe.html?id=components-codeblock--probe&viewMode=story&args=${args}`);
+    const button = page.getByRole('button', { name: 'Copy Install command' });
+    await button.waitFor();
+    return button;
+  };
+  const blocked = (page: Page) => page.getByText('Copying is blocked here. Select the text and copy it.');
+
+  test('a 300-character line at 375px scrolls inside a named region, never the page', async ({ page }) => {
+    await open(page, 'clipboard:accept');
+    const region = page.getByRole('region', { name: 'Install command' });
+    const m = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    // Tab reaches it and the arrow keys scroll it
+    await page.getByRole('button', { name: 'Copy Install command' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test('wrap wraps the line instead of scrolling it', async ({ page }) => {
+    await open(page, 'clipboard:accept;wrap:!true');
+    const region = page.getByRole('region', { name: 'Install command' });
+    const m = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll).toBeLessThanOrEqual(m.client);
+  });
+
+  test('a write that works says Copied for 2 seconds, then Copy again', async ({ page }) => {
+    const button = await open(page, 'clipboard:accept');
+    await button.click();
+    await expect(page.getByRole('button', { name: 'Copied Install command' })).toBeVisible();
+    await expect(blocked(page)).toHaveCount(0);
+    await expect(page.getByTestId('writes')).toHaveText('1');
+    await expect(page.getByRole('button', { name: 'Copy Install command' })).toBeVisible({ timeout: 4000 });
+  });
+
+  for (const clipboard of ['refuse', 'missing']) {
+    test(`a ${clipboard === 'refuse' ? 'refused' : 'missing'} clipboard shows the line to copy by hand and never "Copied"`, async ({ page }) => {
+      const button = await open(page, `clipboard:${clipboard}`);
+      await button.click();
+      await expect(blocked(page)).toBeVisible();
+      await expect(page.getByRole('button', { name: /Copied/ })).toHaveCount(0);
+      await expect(page.getByTestId('writes')).toHaveText('0');
+    });
+  }
+});
+
 test.describe('SettingsLayout', () => {
   // The same drill-in is checked on the component's story and on the settings page case that uses it
   for (const id of ['components-settingssection--layout', 'cases--settings-page-side-nav']) {

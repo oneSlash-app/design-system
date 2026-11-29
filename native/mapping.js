@@ -21,6 +21,9 @@ const typeRoles = {
 const NA = 'Not applicable: web page pattern';
 
 const components = [
+  { ods: 'accordion', swiftui: '`DisclosureGroup` per item, with the title as its label',
+    compose: 'A `Column` of rows with `AnimatedVisibility` for the panel and `semantics { stateDescription }` on the row',
+    note: 'One-open is app state (a selection the groups bind to). Deep links and the heading level are web only.' },
   { ods: 'alert', swiftui: '`ODSBanner` for an inline message; `.alert` for one that needs a decision', compose: '`OdsBanner` for an inline message; `AlertDialog` for one that needs a decision',
     note: 'ODS has no native toast: on Android use `Snackbar` in a `SnackbarHost`.' },
   // {prominentLabel} is filled by the build from the tokens (scripts/tokens/button-note.js).
@@ -33,6 +36,9 @@ const components = [
   { ods: 'brandIcon', swiftui: 'the provider\'s own button where one exists (`SignInWithAppleButton`), else an asset in the app',
     compose: 'an asset in the app' },
   { ods: 'checkBox', swiftui: '`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS)', compose: '`Checkbox`' },
+  { ods: 'codeBlock', swiftui: '`ScrollView(.horizontal)` with `Text(code).monospaced().textSelection(.enabled)` and a Copy `Button`',
+    compose: '`SelectionContainer` around a `Text` in the code family with `horizontalScroll`, and a Copy `TextButton`',
+    note: 'Show "Copied" for 2 seconds only after the write succeeds. No highlighting and no line numbers. One line to paste is a `copyField`.' },
   { ods: 'composer', swiftui: '`TextField(_:text:axis: .vertical)` with `.lineLimit(1...6)` over a toolbar `HStack` of the tool `Button`s and a send `Button`',
     compose: '`OutlinedTextField` with `maxLines = 6` over a `Row` of the tool `IconButton`s and a send `IconButton`',
     note: 'On iPhone and Android, Return adds a line and the send button sends. While an agent works, send becomes Stop.' },
