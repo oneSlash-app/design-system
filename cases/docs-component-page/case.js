@@ -1,0 +1,41 @@
+module.exports = {
+  id: 'docs-component-page',
+  title: 'Docs component page',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  situation: 'A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes.',
+  options: [
+    {
+      id: 'reference',
+      title: 'A page that documents one part',
+      useWhen: 'Each part of a library has a page with an example, its code and its props.',
+      example: 'reference.tsx',
+    },
+  ],
+  do: [
+    "Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with an `eyebrow` for its group and a `lede` of one sentence that says what it is for.",
+    'Show the part live first, in a `Surface` with `align="center"`, so a person sees it before reading about it.',
+    "Put the code of that same example in a `CodeBlock` with a `label` such as 'Tag example', so the Copy Button and the scroll region have a name.",
+    "Switch between the example and its code with `TabsContainer`, `Tab` and `TabPanel`: give each `Tab` an `id` and `controls`, and keep both panels in the page.",
+    "Show the props in a `TableContainer` with an `aria-label` such as 'Tag props' and a `minWidth`, with the columns Prop, Type, Default and Description. A wide table then scrolls inside its own region.",
+    "Write 'None, required' in Default for a prop that has no default, so an empty cell never means two things.",
+    'Show Do and Don\'t as two lists side by side in a `Grid columns={2}`, each under a level 3 `Heading`. Start each Don\'t with "Do not".',
+    "Put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with an `id` on each `SectionIntro`.",
+  ],
+  dont: [
+    'Do not draw the example from a picture. A person must be able to click and tab it.',
+    'Do not mount only the selected view. Keep both panels in the page with `TabPanel`, so the code is in the server HTML before scripts run.',
+    'Do not let a wide props table scroll the page. Name the table so it scrolls inside its region.',
+    'Do not leave a Default cell empty or write a dash.',
+    'Do not copy the look or the wording of another documentation site. Use the parts and the words of this one.',
+  ],
+  native: 'On Apple use a `List` with a `NavigationLink` to a detail view of the part, its preview on top. On Android use a detail screen under a top app bar, with the code in a text block that scrolls.',
+  notBuiltYet: "Verified at origin/main. The ODS docs page (src/app/ui/docs/docPage.tsx) builds its own parts: a header with an h1 and a path line, a props table made of a bare `<table>` in an `overflow-x-auto` div with no name on the scroll region and columns Prop, Type, Required and Description, so a prop with no default says nothing about one, and its own On this page list (pageNav) instead of `OnThisPage`. Its example (example.tsx, `Example`) switches Preview and Code with `TabsContainer` and `Tab` but gives no `id` or `controls` and no `TabPanel`: it mounts only the selected view, so the other is not in the page. Its code is drawn by `react-syntax-highlighter` (helper/codeBlock.tsx), with a Copy button that is invisible until the pointer is over the block (`opacity-0`, no focus style), so a keyboard user lands on a button they cannot see, and when the clipboard refuses it only logs the error to the console and says nothing to the person. Its anatomy section (anatomy.tsx) draws numbered markers over the part, which has no counterpart here.",
+  seenIn: [
+    { product: 'ODS docs', path: 'src/app/ui/docs/docPage.tsx' },
+    { product: 'ODS docs', path: 'src/app/ui/docs/example.tsx' },
+    { product: 'ODS docs', path: 'src/app/ui/docs/codeSample.tsx' },
+    { product: 'ODS docs', path: 'src/app/ui/docs/anatomy.tsx' },
+  ],
+};

@@ -233,6 +233,13 @@ test('a story of a dashboard case is tagged shell too, so it is also shot at 375
   assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
 });
 
+test('a story of a content or marketing case is tagged shell too, so it is also shot at 375px', () => {
+  for (const area of ['content', 'marketing']) {
+    const out = emitCaseStories([{ ...design, area }]);
+    assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
+  }
+});
+
 test('the generated stories file carries nothing from notBuiltYet or seenIn', () => {
   const out = emitCaseStories([{ ...design, notBuiltYet: 'Nobody ships it.' }]);
   assert.doesNotMatch(out, /Nobody ships it|Scindo|Commentify|seenIn|notBuiltYet/);
@@ -273,6 +280,21 @@ test('the stories file says it is generated from cases/', () => {
   assert.doesNotMatch(src, /designTokens/);
 });
 
+// The module names of real import and export statements. A `from '…'` inside a string is code text, not an import.
+function moduleSpecifiers(source) {
+  const ts = require('typescript');
+  const sf = ts.createSourceFile('example.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const specs = [];
+  sf.forEachChild((node) => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) specs.push(node.moduleSpecifier.text);
+  });
+  return specs;
+}
+
+test('a from clause inside a string is not an import', () => {
+  assert.deepEqual(moduleSpecifiers("import a from 'react';\nconst c = `import { x } from '@acme/sdk';`;"), ['react']);
+});
+
 // Every import in a published example must resolve through the package's exports map to a file that exists.
 test('every import in every published example resolves through package exports', () => {
   const fs = require('node:fs');
@@ -297,8 +319,7 @@ test('every import in every published example resolves through package exports',
   const bad = [];
   for (const c of cases) {
     for (const o of c.options || []) {
-      for (const m of (o.source || '').matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-        const spec = m[1];
+      for (const spec of moduleSpecifiers(o.source || '')) {
         if (spec === 'react' || spec === 'lucide-react') continue;
         const file = spec.startsWith(pkg.name) ? resolve(spec) : null;
         if (!file || !fs.existsSync(file)) bad.push(`${c.id}/${o.id}: ${spec}`);

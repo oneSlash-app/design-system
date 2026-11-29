@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'code-sample',
+  title: 'Code sample',
+  kind: 'design',
+  level: 'organism',
+  area: 'content',
+  situation: 'A page shows code that a person reads, or copies to run.',
+  options: [
+    {
+      id: 'block',
+      title: 'A block of code',
+      useWhen: 'Several lines that a person reads or copies.',
+      example: 'block.tsx',
+    },
+    {
+      id: 'command',
+      title: 'A command to paste',
+      useWhen: 'One line to paste in a terminal.',
+      example: 'command.tsx',
+    },
+  ],
+  do: [
+    "Use `CodeBlock` for `block`, with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.",
+    "Pass `language` as words for the reader ('TypeScript'). It does not color the code.",
+    'Write the `code` as it will be copied, with its line breaks. Keep a block to about twenty lines; split a longer one under headings.',
+    'Let a long line scroll inside the block. The block is a region that a keyboard can focus and scroll with the arrow keys; the page never scrolls sideways.',
+    "Use `wrap` only for a short block of prose, such as a prompt, where every word should stay in view. Code keeps its lines and scrolls.",
+    "Use `CopyField` for `command`, with `mono` and the `label` 'Install command'. A person sees the whole line and copies it with one Button.",
+    "Say 'Copied' only after the clipboard took the text. `CodeBlock` and `CopyField` do this, and show a line to copy by hand when the browser refuses.",
+    'Make each step of a task a `NumberedRow` with its title when the steps have code, and put its `CodeBlock` or `CopyField` under it. The order is clear and every command copies on its own.',
+  ],
+  dont: [
+    'Do not put code in a `Paragraph` or a bare `pre`. It has no name, no Copy Button and no scroll region.',
+    'Do not put a prompt `$` before a command people copy. It is pasted too.',
+    'Do not use `CodeBlock` for one line. Use `CopyField`.',
+    'Do not set the label to a sentence. Name the thing, as a file name or a task does.',
+    'Do not show a screenshot of code. It cannot be copied, searched or read aloud.',
+  ],
+  native: 'On Apple show code in a `Text` with a monospaced font in a horizontal `ScrollView`, and a `Button` that sets the pasteboard. On Android use a text block with a monospace font that scrolls sideways, and a button that copies.',
+  notBuiltYet: "Verified at origin/main. The ODS docs (src/app/ui/helper/codeBlock.tsx, src/app/ui/docs/codeSample.tsx) draw code with `react-syntax-highlighter` and give it no name: no label, no scroll region role and no tab stop for the long lines. Its Copy button shows only while the pointer is over the block (`opacity-0 group-hover:opacity-100`), says 'Copied!' only after the clipboard took the text, but when it refuses it only logs the error to the console and tells the person nothing. Scindo's docs page (apps/marketing/src/app/docs/quick-start.tsx) shows no code: its steps are a list of `role=\"button\"` rows with an animated mock. jinhwankim.com's `CopyPrompt` (components/CopyPrompt.js) is the nearest to `block`: a `Surface` with the text and a 'Copy prompt' Button, but when the clipboard refuses, its catch is empty and the person is told nothing, and the text wraps with no scroll region. I could not find a setup-steps file in Scindo at origin/main, so the steps rule rests on the ODS part, not a product.",
+  seenIn: [
+    { product: 'ODS docs', path: 'src/app/ui/docs/codeSample.tsx' },
+    { product: 'ODS docs', path: 'src/app/ui/helper/codeBlock.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/docs/quick-start.tsx' },
+    { product: 'jinhwankim.com', path: 'components/CopyPrompt.js' },
+  ],
+};

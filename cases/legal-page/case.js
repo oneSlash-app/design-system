@@ -1,0 +1,42 @@
+module.exports = {
+  id: 'legal-page',
+  title: 'Legal page',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  situation: 'A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree.',
+  options: [
+    {
+      id: 'sections',
+      title: 'Numbered sections with a list beside them',
+      useWhen: 'Terms or a privacy policy, which a person searches for one answer.',
+      example: 'sections.tsx',
+    },
+  ],
+  do: [
+    "Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.",
+    "Use `PageHeader` with `level={1}`: one level 1 title, 'Terms of service', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.",
+    "Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page.",
+    "Put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with the same labels as the headings.",
+    'Write paragraphs and `List`s at reading width, one idea to a paragraph. Use `marker="dot"` for what a term covers and `marker="number"` for steps in order.',
+    "Name who the text is between, once, in the first section: 'Acme' and 'you'.",
+    "End with a Contact section that names `help@acme.example` as the only address.",
+    'Leave every section open. A person finds a word with find in page, and a closed panel hides what they look for.',
+  ],
+  dont: [
+    'Do not put the sections in an accordion. Find in page does not search closed panels.',
+    'Do not set each section in a card. A long text reads best in one column, with the headings doing the work.',
+    'Do not copy the text of another company. A real page uses text a lawyer wrote for the company.',
+    'Do not write a date without a year, or only "recently updated".',
+    'Do not rely on the list of sections to make the page readable. It sits beside the page from the `xl` breakpoint, and a phone reads in order.',
+  ],
+  native: 'On Apple open the text in an `SFSafariViewController`, so the address is the real one. On Android open it in a Custom Tab.',
+  notBuiltYet: "Verified at origin/main. Scindo (apps/marketing/src/app/legal.tsx, terms/page.tsx, privacy/page.tsx) already numbers its sections and has a sticky index on md and up, with a 'Last updated' line in the hero; but each section is a rounded card in a stack, the index is its own markup and not `OnThisPage`, and nothing marks the section being read. Commentify's website terms page (src/app/terms-of-service/page.tsx) is an h1 and a stack of h2 headings with no index and no ids, so a section has no link. Neither has a sample-text line, because both are real agreements; this case is for example and template pages, and a real company keeps its own wording.",
+  seenIn: [
+    { product: 'Commentify website', path: 'src/app/terms-of-service/page.tsx' },
+    { product: 'Commentify website', path: 'src/app/privacy-policy/page.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/legal.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/terms/page.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/privacy/page.tsx' },
+  ],
+};

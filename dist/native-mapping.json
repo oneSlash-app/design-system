@@ -1,6 +1,12 @@
 {
   "components": [
     {
+      "ods": "accordion",
+      "swiftui": "`DisclosureGroup` per item, with the title as its label",
+      "compose": "A `Column` of rows with `AnimatedVisibility` for the panel and `semantics { stateDescription }` on the row",
+      "note": "One-open is app state (a selection the groups bind to). Deep links and the heading level are web only."
+    },
+    {
       "ods": "alert",
       "swiftui": "`ODSBanner` for an inline message; `.alert` for one that needs a decision",
       "compose": "`OdsBanner` for an inline message; `AlertDialog` for one that needs a decision",
@@ -27,6 +33,12 @@
       "ods": "checkBox",
       "swiftui": "`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS)",
       "compose": "`Checkbox`"
+    },
+    {
+      "ods": "codeBlock",
+      "swiftui": "`ScrollView(.horizontal)` with `Text(code).monospaced().textSelection(.enabled)` and a Copy `Button`",
+      "compose": "`SelectionContainer` around a `Text` in the code family with `horizontalScroll`, and a Copy `TextButton`",
+      "note": "Show \"Copied\" for 2 seconds only after the write succeeds. No highlighting and no line numbers. One line to paste is a `copyField`."
     },
     {
       "ods": "composer",
@@ -109,6 +121,12 @@
       "note": "In an app screen: `VStack` / `HStack` / `Grid`; Compose `Column` / `Row` / `LazyVerticalGrid`. `Center` and `Split` are for web pages; a native screen is already one column."
     },
     {
+      "ods": "lightbox",
+      "swiftui": "`.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image",
+      "compose": "A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager`",
+      "note": "Images only. The system pager gives the swipe; keep a Close button and say \"2 of 5\" in the title."
+    },
+    {
       "ods": "line",
       "swiftui": "`Divider`",
       "compose": "`HorizontalDivider`, `VerticalDivider`"
@@ -156,7 +174,7 @@
       "ods": "modal",
       "swiftui": "`.sheet` or `.alert`",
       "compose": "`ModalBottomSheet` or `AlertDialog`",
-      "note": "`ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`."
+      "note": "`ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`. `size=\"fill\"` is the full-screen cover: `.fullScreenCover` / a full-width `Dialog` (`usePlatformDefaultWidth = false`)."
     },
     {
       "ods": "navigation",
@@ -215,6 +233,12 @@
       "swiftui": "`Picker` (`.inline` on iOS, `.radioGroup` on macOS)",
       "compose": "`RadioButton`s in a `Column` with `Modifier.selectableGroup()`",
       "note": "`variant=\"card\"`: each option is a bordered card with the radio in it, a `Picker` with custom rows on iOS / selectable `Card`s with a `RadioButton` in a `selectableGroup` on Android."
+    },
+    {
+      "ods": "searchDialog",
+      "swiftui": "`.searchable` on the screen that lists the results, with `.searchSuggestions` for recent items",
+      "compose": "`SearchBar` with its results in the expanded content",
+      "note": "The system places the field and moves focus. Say the count, \"Searching\" and a failure as text, not color alone."
     },
     {
       "ods": "sectionIntro",
@@ -298,6 +322,12 @@
       "swiftui": "`TabView` or segmented `Picker`",
       "compose": "`PrimaryTabRow`",
       "note": "One `Tab` inside `TabView` or one segment / one `Tab`. `TabRow` is deprecated in Material 3."
+    },
+    {
+      "ods": "tabPanel",
+      "swiftui": "The content view of a `TabView` page, or the view under a segmented `Picker`",
+      "compose": "The content under a `PrimaryTabRow`, shown for the selected index",
+      "note": "The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role=\"tabpanel\"`."
     },
     {
       "ods": "tableCell",

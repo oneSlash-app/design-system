@@ -32,3 +32,19 @@ for (const c of cases) {
 test('there is at least one design case', () => {
   assert.ok(cases.some((c) => (c.options || []).length > 0));
 });
+
+// StrictMode runs a mount effect, its cleanup, then the effect again: a ref the cleanup sets
+// to false has to be set back to true by the effect, or the example drops every reply.
+test('every example that clears a mounted ref sets it again on mount', () => {
+  const root = path.join(__dirname, '..', '..', 'cases');
+  const missing = [];
+  for (const id of fs.readdirSync(root)) {
+    const dir = path.join(root, id);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
+      const src = fs.readFileSync(path.join(dir, f), 'utf8');
+      if (src.includes('mounted.current = false') && !src.includes('mounted.current = true')) missing.push(`${id}/${f}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});

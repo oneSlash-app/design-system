@@ -1,0 +1,48 @@
+module.exports = {
+  id: 'landing-hero',
+  title: 'Hero',
+  kind: 'design',
+  level: 'organism',
+  area: 'marketing',
+  situation: "A marketing page opens by saying what the product is and asking for one thing.",
+  options: [
+    {
+      id: 'centered',
+      title: 'Words in one column',
+      useWhen: 'The words carry the page: the product is easy to say and a picture would add little.',
+      example: 'centered.tsx',
+    },
+    {
+      id: 'split',
+      title: 'Words beside a picture',
+      useWhen: 'A picture of the product explains it faster than words.',
+      example: 'split.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
+    'Use `PageHeader` with `level={1}`, an `eyebrow` that says what kind of product it is, a title and a lede. The page has one h1.',
+    "Put the main action first, a primary `Button` labeled 'Sign Up', then one secondary action such as 'See How It Works'. Use `size=\"large\"`.",
+    "Put a short line under the actions that removes a doubt: 'Start on Free with 3 members. No card needed.'",
+    'Put the two actions in a `Cluster`. On a phone they sit side by side, and the second moves to its own line when they do not fit.',
+    'Keep the words left aligned, also in `centered`. A centered block of text is hard to read past two lines.',
+    'Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.',
+    'Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.',
+    "Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them.",
+  ],
+  dont: [
+    'Do not add a second primary Button to the hero, or a third action.',
+    'Do not put a second h1 on the page.',
+    'Do not move the title or swap its words with a timer.',
+    'Do not hide the main action under the picture on a phone.',
+  ],
+  native: 'On Apple and Android an app has no hero. The first screen is the product, or a short sign-in.',
+  notBuiltYet: "Verified at origin/main. Commentify's website builds its h1 by hand and swaps the end of it among three phrases with `setInterval` (Hero.tsx): all three phrases are in the page at once, so a screen reader reads them all, and the swap has no reduced-motion rule. Its two calls are Buttons recolored with `!` classes that run `window.open`. Scindo's marketing page builds its h1 and its action row by hand in page.tsx, with a header CTA, an App Store badge and a secondary Button, and no `PageHeader`. The oneSlash homepage builds its h1 by hand and its one Button scrolls with `document.querySelector(...).click()`. The ODS docs home page builds its h1 by hand with two large Buttons. jinhwankim.com already uses `PageHeader` over a `Surface` on its home page (app/page.js) but has no main action, because it is a portfolio.",
+  seenIn: [
+    { product: 'Commentify website', path: 'src/components/Landing/Hero.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/page.tsx' },
+    { product: 'oneSlash homepage', path: 'src/app/page.tsx' },
+    { product: 'ODS docs', path: 'src/app/page.tsx' },
+    { product: 'jinhwankim.com', path: 'app/page.js' },
+  ],
+};

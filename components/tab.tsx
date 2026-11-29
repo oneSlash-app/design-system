@@ -19,6 +19,10 @@ type TabProps = {
   actionIcon?: string;
   router?: RouterLike;
   size?: 'medium' | 'small' | 'tiny';
+  /** The tab's id, for a `TabPanel`'s `labelledBy` */
+  id?: string;
+  /** The id of the `TabPanel` this tab shows (`aria-controls`) */
+  controls?: string;
 };
 
 export default function Tab({
@@ -32,6 +36,8 @@ export default function Tab({
   actionIcon,
   router,
   size = 'medium',
+  id,
+  controls,
 }: TabProps) {
   const inContainer = useContext(TabsContainerContext);
   const fill = useContext(TabsFillContext);
@@ -54,6 +60,8 @@ export default function Tab({
     <div
       data-tab-selected={isSelected}
       role="tab"
+      id={id}
+      aria-controls={controls}
       aria-selected={isSelected}
       // Inside a container only the selected tab is in the Tab order; arrow keys move between tabs
       tabIndex={inContainer && !isSelected ? -1 : 0}

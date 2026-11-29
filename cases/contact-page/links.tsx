@@ -1,0 +1,22 @@
+'use client';
+import PageShell from '../../components/pageShell';
+import PageHeader from '../../components/pageHeader';
+import Link from '../../components/link';
+import CopyField from '../../components/copyField';
+import { Stack } from '../../components/layout';
+
+export default function ContactPageLinks() {
+  return (
+    <PageShell>
+      <Stack gap="xxlarge">
+        <PageHeader level={1} title="Contact" lede="Write to me at this address. I reply within two days." />
+        <Stack gap="large">
+          {/* A mailto link opens the visitor's own mail app. */}
+          <Link href="mailto:hello@acme.example">hello@acme.example</Link>
+          {/* For a visitor with no mail app: copy the address. */}
+          <CopyField id="contact-page-address" label="Email address" value="hello@acme.example" />
+        </Stack>
+      </Stack>
+    </PageShell>
+  );
+}

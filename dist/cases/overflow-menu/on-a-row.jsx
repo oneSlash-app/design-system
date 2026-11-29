@@ -52,12 +52,15 @@ export default function OverflowMenuOnARow() {
     // Gives each copy its own id, so no two rows share a key.
     var copies = useRef(0);
     // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () { return function () {
-        mounted.current = false;
-        clearTimeout(timer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
-        toastIds.current = [];
-    }; }, []);
+    useEffect(function () {
+        mounted.current = true;
+        return function () {
+            mounted.current = false;
+            clearTimeout(timer.current);
+            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current = [];
+        };
+    }, []);
     useEffect(function () {
         var move = focusNext.current;
         focusNext.current = undefined;

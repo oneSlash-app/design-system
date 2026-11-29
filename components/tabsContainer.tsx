@@ -6,6 +6,10 @@ interface TabsContainerProps {
   children: React.ReactNode;
   /** The container is as wide as its parent and every tab takes an equal share, label centered. */
   fill?: boolean;
+  /** Names the tablist */
+  'aria-label'?: string;
+  /** The id of the heading that names the tablist */
+  'aria-labelledby'?: string;
 }
 
 // Lets a Tab know a container draws its selected background (the sliding pill)
@@ -16,6 +20,8 @@ export const TabsFillContext = createContext(false);
 export default function TabsContainer({
   children,
   fill = false,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
 }: TabsContainerProps) {
   const tabCount = React.Children.count(children);
   const { containerRef, indicator } = useSlidingIndicator(children);
@@ -26,6 +32,8 @@ export default function TabsContainer({
       <div
         ref={containerRef}
         role="tablist"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
         onKeyDown={(e) => {
           // Arrow keys move focus to the next tab and select it
           const tabs = Array.from(containerRef.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);

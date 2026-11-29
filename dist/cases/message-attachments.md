@@ -15,10 +15,10 @@ A person adds files to a message, and people open the files in a message that wa
 - Pass `canSubmit` so a message with files and no text can be sent.
 - Keep the files and the text when a send fails. Show an inline error Alert above the message box, as the rule 'A form error shows next to the problem' says.
 - Move focus to the next chip after a chip is removed, or to the message box when none is left, since the chip that had it is gone.
-- Show images in a sent message as thumbnails: a `Grid` of `<Figure crop>` with an `Image` each. Write `alt` text that says what the image shows.
+- Show images in a sent message as thumbnails: a `Grid` of `LightboxThumbnail`s. Write `alt` text that says what the image shows.
 - Show other files as `FileChip`s that open the file, with the kind ('PDF'), the name and the size.
-- Show a `FileChip` with the file's name in place of an image that fails to load, so the file can still be opened.
-- Let the person open an image at full size. The example shows the thumbnails only.
+- Keep each image's file reachable: when an image fails to load, the `Lightbox` shows 'This image could not be loaded.' with its alt text.
+- Open an image at full size in a `Lightbox`: render one with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`, as the case 'Image viewer' says. Closing it gives focus back to the thumbnail.
 
 ## Don't
 
@@ -55,8 +55,8 @@ type Upload = { id: string; name: string; kind: string; size: string; state: 're
 type Row = { id: string; from: string; at: Date; text: string; files?: Upload[] };
 
 const firstThread: Row[] = [
-  { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' },
-  { id: 'm2', from: 'Omar Reyes', at: new Date('2025-01-15T11:42:00Z'), text: 'Dana has the final versions.' },
+  { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T11:40:00Z'), text: 'Can someone send the launch assets?' },
+  { id: 'm2', from: 'Omar Reyes', at: new Date('2026-11-16T11:42:00Z'), text: 'Dana has the final versions.' },
 ];
 
 // Opens with one file ready, one still uploading and one the server refused.
@@ -228,18 +228,18 @@ export default function MessageAttachmentsInComposer() {
 
 Use when: Files are part of a message in the thread.
 
-Uses: `Center`, `Cluster`, `Figure`, `FileChip`, `Grid`, `Heading`, `Image`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `UserImage`
+Uses: `Center`, `Cluster`, `FileChip`, `Grid`, `Heading`, `Lightbox`, `LightboxThumbnail`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `UserImage`
 
 ```tsx
 'use client';
+import { useState } from 'react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import FileChip from 'oneslash-design-system/components/fileChip';
-import Figure from 'oneslash-design-system/components/figure';
-import Image from 'oneslash-design-system/components/image';
+import Lightbox, { LightboxThumbnail } from 'oneslash-design-system/components/lightbox';
 import { Center, Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
 
 // Two small drawings stand in for the uploaded photos.
@@ -248,12 +248,19 @@ const hillside =
 const desk =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Crect width='160' height='120' fill='%23efe6da'/%3E%3Crect x='30' y='30' width='100' height='60' rx='6' fill='%23333d47'/%3E%3Crect x='38' y='38' width='84' height='44' rx='2' fill='%2389b4d9'/%3E%3Crect x='20' y='92' width='120' height='6' rx='3' fill='%238a6d4b'/%3E%3C/svg%3E";
 
+const photos = [
+  { src: hillside, alt: 'Hero option A, a green hillside under a pale sky with the sun on the right' },
+  { src: desk, alt: 'Hero option B, a laptop on a wooden desk, its screen blue' },
+];
+
 type Row = { id: string; from: string; at: Date; text: string };
 
-const before: Row = { id: 'm1', from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'Can someone send the launch assets?' };
-const withFiles: Row = { id: 'm2', from: 'Dana Lee', at: new Date('2025-01-15T11:44:00Z'), text: 'Here are the two hero options and the brief.' };
+const before: Row = { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T11:40:00Z'), text: 'Can someone send the launch assets?' };
+const withFiles: Row = { id: 'm2', from: 'Dana Lee', at: new Date('2026-11-16T11:44:00Z'), text: 'Here are the two hero options and the brief.' };
 
 export default function MessageAttachmentsInMessage() {
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
   return (
     <Center width="page">
       <Stack gap="large">
@@ -275,14 +282,18 @@ export default function MessageAttachmentsInMessage() {
             meta={<TimeStamp createdAt={withFiles.at} dateFormat="absolute" data="time" />}
             footer={
               <Stack gap="small">
-                {/* Small thumbnails: four columns, two of them used. A real app opens the full image on click. */}
+                {/* Small thumbnails: four columns, two of them used. Each opens the Lightbox; closing it gives focus back to that thumbnail. */}
                 <Grid columns={4} compact gap="small">
-                  <Figure crop={4 / 3} radius="control">
-                    <Image src={hillside} alt="Hero option A: a green hillside under a pale sky with the sun on the right" width={160} height={120} />
-                  </Figure>
-                  <Figure crop={4 / 3} radius="control">
-                    <Image src={desk} alt="Hero option B: a laptop on a wooden desk, its screen blue" width={160} height={120} />
-                  </Figure>
+                  {photos.map((photo, i) => (
+                    <LightboxThumbnail
+                      key={photo.alt}
+                      image={photo}
+                      onOpen={() => {
+                        setIndex(i);
+                        setOpen(true);
+                      }}
+                    />
+                  ))}
                 </Grid>
                 <Cluster gap="small">
                   {/* Each chip opens the file. */}
@@ -296,6 +307,7 @@ export default function MessageAttachmentsInMessage() {
           </Message>
         </Stack>
       </Stack>
+      <Lightbox images={photos} index={index} onIndexChange={setIndex} isOpen={open} onClose={() => setOpen(false)} aria-label="Launch images" />
     </Center>
   );
 }

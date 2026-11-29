@@ -6,12 +6,12 @@ export var TabsContainerContext = createContext(false);
 // Lets a Tab know every tab in the container takes an equal share of the width
 export var TabsFillContext = createContext(false);
 export default function TabsContainer(_a) {
-    var children = _a.children, _b = _a.fill, fill = _b === void 0 ? false : _b;
+    var children = _a.children, _b = _a.fill, fill = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"], ariaLabelledBy = _a["aria-labelledby"];
     var tabCount = React.Children.count(children);
     var _c = useSlidingIndicator(children), containerRef = _c.containerRef, indicator = _c.indicator;
     return (<TabsContainerContext.Provider value={true}>
       <TabsFillContext.Provider value={fill}>
-      <div ref={containerRef} role="tablist" onKeyDown={function (e) {
+      <div ref={containerRef} role="tablist" aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} onKeyDown={function (e) {
             var _a, _b;
             // Arrow keys move focus to the next tab and select it
             var tabs = Array.from((_b = (_a = containerRef.current) === null || _a === void 0 ? void 0 : _a.querySelectorAll('[role="tab"]')) !== null && _b !== void 0 ? _b : []);

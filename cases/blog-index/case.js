@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'blog-index',
+  title: 'Blog index',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  situation: 'A visitor opens the blog to see what was written lately and to pick a post to read.',
+  options: [
+    {
+      id: 'list',
+      title: 'A list of posts, newest first',
+      useWhen: 'The posts have no pictures, and a person scans the titles and the dates.',
+      example: 'list.tsx',
+    },
+    {
+      id: 'cards',
+      title: 'Cards with a cover',
+      useWhen: 'Every post has a cover picture, and the picture helps a person choose.',
+      example: 'cards.tsx',
+    },
+  ],
+  do: [
+    "Use `PageHeader` with `level={1}`: the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.",
+    'Put the newest post first and say so nowhere. The order is the date.',
+    "Make each row of `list` the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.",
+    "Use `LinkCard` for `cards`, with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=\"\"` when the title says what the post is about, because a cover's alt text joins the link's name.",
+    "Show 12 posts to a page. Past 12, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
+    "Show `EmptyBox` with `size=\"large\"` when there are no posts yet: 'No posts yet', with `secondText` 'New posts appear here.' and no action.",
+    "Follow the cases 'Empty search' and 'Load failure' for a search or a filter on the blog.",
+  ],
+  dont: [
+    "Do not use `TimeStamp` for a post date. It writes '11/12/2026 Thu', and the site writes dates as 'Nov 12, 2026'.",
+    'Do not show a post count or a count of readers.',
+    'Do not mix a list and cards on one page. Pick the one that fits the posts.',
+    'Do not put the whole text of a post in the index. One line is enough to choose.',
+    'Do not use a picture of a person as a cover. A cover is a picture of the subject.',
+    'Do not page by infinite scroll. A person cannot reach the footer, or come back to the same place.',
+  ],
+  native: 'On Apple use a `List` of `NavigationLink`s for posts, or a `LazyVGrid` of cards for covers. On Android use a `LazyColumn` or `LazyVerticalGrid`.',
+  notBuiltYet: "Verified at origin/main. Scindo's blog index (apps/marketing/src/app/blog/page.tsx, blog-index.tsx) loads every post at once with no paging, adds a search field with a post count above it, and sets the first post as a wide lead card and the rest in a three-column grid of cards. Its covers (blog-cover.tsx) are drawn decoration with `aria-hidden`, not pictures. A search with no match shows an `EmptyBox`, and so would a blog with no posts. The card is a hand-made link, not `LinkCard`. The post sidebar (blog/sidebar.tsx) is a second list of the same posts, with a filter that takes the document's keys.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/blog/page.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/blog/blog-index.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/blog/blog-cover.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/blog/sidebar.tsx' },
+  ],
+};

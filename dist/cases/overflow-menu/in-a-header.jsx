@@ -29,12 +29,15 @@ export default function OverflowMenuInAHeader() {
     // The clipboard answers later; by then the example may be gone.
     var mounted = useRef(true);
     // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () { return function () {
-        mounted.current = false;
-        clearTimeout(timer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
-        toastIds.current = [];
-    }; }, []);
+    useEffect(function () {
+        mounted.current = true;
+        return function () {
+            mounted.current = false;
+            clearTimeout(timer.current);
+            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current = [];
+        };
+    }, []);
     useEffect(function () {
         var move = focusNext.current;
         focusNext.current = undefined;

@@ -95,13 +95,16 @@ export default function MessageActionsHoverToolbar() {
   const mounted = useRef(true);
 
   // On unmount it stops the timers and closes every toast it opened.
-  useEffect(() => () => {
-    mounted.current = false;
-    clearTimeout(copyTimer.current);
-    clearTimeout(saveTimer.current);
-    clearTimeout(deleteTimer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(copyTimer.current);
+      clearTimeout(saveTimer.current);
+      clearTimeout(deleteTimer.current);
+      toastIds.current.forEach((id) => dismissToast(id));
+      toastIds.current = [];
+    };
   }, []);
 
   useEffect(() => {
@@ -387,12 +390,15 @@ export default function MessageActionsMenu() {
   const mounted = useRef(true);
 
   // On unmount it stops the timers and closes every toast it opened.
-  useEffect(() => () => {
-    mounted.current = false;
-    clearTimeout(saveTimer.current);
-    clearTimeout(deleteTimer.current);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(saveTimer.current);
+      clearTimeout(deleteTimer.current);
+      toastIds.current.forEach((id) => dismissToast(id));
+      toastIds.current = [];
+    };
   }, []);
 
   useEffect(() => {
