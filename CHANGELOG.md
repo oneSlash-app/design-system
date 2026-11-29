@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.22.0] - 2026-11-29
+
+Part fixes: a tag on a selected menu row, full-width Buttons, a failure tile for thumbnails, a section's pages in the phone menu, and top tabs that control their panels.
+
+### Added
+
+- `Button` `fullWidth`: fills its container, as a `<button>` and as a link. Without it a link Button is as wide as its label, even in a stretching `Stack`.
+- `SiteHeader` `sectionLinks`, with the `SiteHeaderSection` type: the pages of the open section. Below md they show in the menu under the main links, titled, with the current page marked. From md they are not shown: the page lists them itself. With no `links` and no `actions`, they alone give the bar a Menu.
+- `Tag` `onSelectedRow`: set by a row with the selected fill, such as a selected `MenuItem`. A `dot` or `textOnly` tag then uses `primary-contrast` for its text, dot and border. A `contained` tag keeps its own fill.
+- `LightboxThumbnail`: when its image fails, a tile with 'Image not loaded' takes its place in the same box. It keeps its name and still opens the viewer, which says the image could not be loaded. This also works when the image failed before the page hydrated.
+
+### Changed
+
+- The pricing section's plan Buttons fill their cards, and the cards use the small padding so the longest label fits at every width.
+- The settings page and app shell top tabs control their panels with `TabPanel`. Every area is in the page; only the selected one shows.
+
+### Fixed
+
+- A `dot` or `textOnly` tag on a selected `MenuItem` row now reads: it uses the row's contrast color. A status dot there takes the contrast color too, so it loses its status color on that row. The tag's label still says the status.
+
+### Notes
+
+- Without the new props, `Button`, `Tag`, `SiteHeader` and `LightboxThumbnail` (whose image loads) render as before. `MenuItem` renders as before, except for a `dot` or `textOnly` tag on a selected row.
+- The `site-header` and `mobile-menu` `sections` examples keep their own menus. The first has no menu, and the second switches sections inside its Drawer, which `sectionLinks` cannot show.
+- `className="w-full"` still stretches a `<button>` Button. Use `fullWidth` so a link stretches too.
+- No new dependency.
+
 ## [2.21.0] - 2026-11-29
 
 Design cases, batch 7: content and marketing. Web only.
