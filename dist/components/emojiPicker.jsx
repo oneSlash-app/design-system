@@ -12,6 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import TextField from './textField';
 import { focusRing, stateTransition } from './sharedStyles';
 import { emojiGroups, quickEmoji, searchEmoji } from '../internal/emoji';
+export { emojiGroups, quickEmoji };
 var COLUMNS = 8;
 // Where an arrow key moves from cell `index`, given each section's size. Left and Right step one cell in
 // reading order; Up and Down step a row in the same column, into the next or previous section at its edge,
@@ -148,7 +149,7 @@ export default function EmojiPicker(_a) {
                         var _a;
                         var index = flat++;
                         var on = (_a = selected === null || selected === void 0 ? void 0 : selected.includes(emoji.char)) !== null && _a !== void 0 ? _a : false;
-                        return (<button key={emoji.char} type="button" tabIndex={index === stop ? 0 : -1} aria-label={emoji.name} aria-pressed={selected ? on : undefined} className={"w-10 h-10 flex items-center justify-center rounded-control ".concat(on ? 'bg-background-accent200' : 'hover:bg-background-accent100', " ").concat(stateTransition, " ").concat(focusRing)} onFocus={function () { return setActive(index); }} onClick={function () { return onPick(emoji); }}>
+                        return (<button key={emoji.char} type="button" tabIndex={index === stop ? 0 : -1} aria-label={emoji.name} aria-pressed={selected ? on : undefined} className={"w-10 h-10 flex items-center justify-center rounded-control cursor-pointer ".concat(on ? 'bg-background-accent200' : 'hover:bg-background-accent100', " ").concat(stateTransition, " ").concat(focusRing)} onFocus={function () { return setActive(index); }} onClick={function () { return onPick(emoji); }}>
                         <span aria-hidden="true" className="text-h5 leading-none">{emoji.char}</span>
                       </button>);
                     })}

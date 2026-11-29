@@ -1961,6 +1961,24 @@ test('scroll lock is counted: the first lock saves body overflow, the last unloc
   }
 });
 
+test('PICKABLE takes a video or an audio with controls, and not one without', () => {
+  const { PICKABLE } = stack();
+  const parts = PICKABLE.split(', ');
+  assert.ok(parts.includes('video[controls]'));
+  assert.ok(parts.includes('audio[controls]'));
+  assert.ok(!parts.includes('video'));
+  assert.ok(!parts.includes('audio'));
+});
+
+test('emojiPicker re-exports the emoji types and data for apps that pass their own groups', () => {
+  const dts = fs.readFileSync(path.join(dist, 'components', 'emojiPicker.d.ts'), 'utf8');
+  assert.match(dts, /export type \{ EmojiEntry, EmojiGroup \}/);
+  assert.match(dts, /export \{ emojiGroups, quickEmoji \}/);
+  const mod = require(path.join(dist, 'components', 'emojiPicker.jsx'));
+  assert.equal(mod.emojiGroups.length, 6);
+  assert.ok(Array.isArray(mod.quickEmoji));
+});
+
 test('trapTab wraps Tab and Shift+Tab inside the panel and holds focus when nothing in it can take it', () => {
   const { trapTab } = stack();
   const focused = [];

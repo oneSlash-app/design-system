@@ -4,6 +4,9 @@ import TextField from './textField';
 import { focusRing, stateTransition } from './sharedStyles';
 import { emojiGroups, quickEmoji, searchEmoji, type EmojiEntry, type EmojiGroup } from '../internal/emoji';
 
+export type { EmojiEntry, EmojiGroup };
+export { emojiGroups, quickEmoji };
+
 interface EmojiPickerProps {
   /** Prefix for the ids: the search field is `<id>-search`, the status line `<id>-status`, a group's heading `<id>-group-<group id>`. */
   id: string;
@@ -175,7 +178,7 @@ export default function EmojiPicker({
                         tabIndex={index === stop ? 0 : -1}
                         aria-label={emoji.name}
                         aria-pressed={selected ? on : undefined}
-                        className={`w-10 h-10 flex items-center justify-center rounded-control ${on ? 'bg-background-accent200' : 'hover:bg-background-accent100'} ${stateTransition} ${focusRing}`}
+                        className={`w-10 h-10 flex items-center justify-center rounded-control cursor-pointer ${on ? 'bg-background-accent200' : 'hover:bg-background-accent100'} ${stateTransition} ${focusRing}`}
                         onFocus={() => setActive(index)}
                         onClick={() => onPick(emoji)}
                       >

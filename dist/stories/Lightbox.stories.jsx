@@ -85,6 +85,11 @@ export var BrokenVideoProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return (<GalleryDemo images={[__assign(__assign({}, video), { src: "data:video/webm;base64,bm90IGEgdmlkZW8=" }), images[0], images[1]]} open/>); },
 };
+// Test-only: open on a lone video, so the viewer has no arrows and Close is the only button.
+export var OneVideoProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <GalleryDemo images={[video]} open/>; },
+};
 // Test-only: the thumbnail's server markup is put on the page, its image fails (or, with a good image, loads), and
 // only then does React hydrate it.
 function HydrateProbe(_a) {

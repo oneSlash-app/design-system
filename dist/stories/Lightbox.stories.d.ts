@@ -10,5 +10,6 @@ export declare const BrokenThumbnail: Story;
 export declare const WithVideo: Story;
 export declare const BrokenPosterProbe: Story;
 export declare const BrokenVideoProbe: Story;
+export declare const OneVideoProbe: Story;
 export declare const ThumbnailHydrateProbe: Story;
 export declare const ThumbnailHydrateGoodProbe: Story;

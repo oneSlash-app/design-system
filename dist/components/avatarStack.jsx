@@ -14,7 +14,7 @@ export default function AvatarStack(_a) {
     var label = ariaLabel !== null && ariaLabel !== void 0 ? ariaLabel : peopleLabel(people.map(function (p) { return p.name; }));
     var overlap = function (i) { return (i > 0 ? ' -ml-2' : ''); };
     var faces = (<>
-      {shown.map(function (p, i) { return (<span key={i} className={"inline-flex ".concat(ring).concat(overlap(i))}>
+      {shown.map(function (p, i) { return (<span key={i} className={"inline-flex shrink-0 ".concat(ring).concat(overlap(i))}>
           <UserImage userHandle={p.name} userImgUrl={p.imageUrl} size={size} decorative/>
         </span>); })}
       {over && (<span aria-hidden="true" style={{ width: size + 4, height: size + 4 }} className={"inline-flex shrink-0 items-center justify-center bg-background-accent200 text-fg-primary text-caption ".concat(ring).concat(overlap(shown.length))}>
@@ -22,7 +22,7 @@ export default function AvatarStack(_a) {
         </span>)}
     </>);
     if (onClick) {
-        return (<button type="button" aria-label={label} aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded} onClick={onClick} className={"inline-flex items-center rounded-full ".concat(focusRing)}>
+        return (<button type="button" aria-label={label} aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded} onClick={onClick} className={"inline-flex cursor-pointer items-center rounded-full ".concat(focusRing)}>
         {faces}
       </button>);
     }

@@ -110,6 +110,12 @@ export const BrokenVideoProbe: Story = {
   ),
 };
 
+// Test-only: open on a lone video, so the viewer has no arrows and Close is the only button.
+export const OneVideoProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <GalleryDemo images={[video]} open />,
+};
+
 // Test-only: the thumbnail's server markup is put on the page, its image fails (or, with a good image, loads), and
 // only then does React hydrate it.
 function HydrateProbe({ image = brokenFirst[0], after = "error" }: { image?: LightboxImage; after?: "error" | "load" }) {

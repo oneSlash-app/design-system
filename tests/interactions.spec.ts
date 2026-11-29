@@ -3195,6 +3195,20 @@ test.describe('Lightbox', () => {
     await expect(dialog.getByRole('button', { name: 'Previous image' })).toBeDisabled();
   });
 
+  test('a lone video is reached by Tab and Shift+Tab from Close', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--one-video-probe&viewMode=story');
+    const dialog = viewer(page);
+    const close = dialog.getByRole('button', { name: 'Close' });
+    const video = dialog.locator('video');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(video).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(video).toBeFocused();
+  });
+
   test('a video thumbnail whose poster fails shows the tile without the Play badge', async ({ page }) => {
     await page.goto('/iframe.html?id=components-lightbox--broken-poster-probe&viewMode=story');
     const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
@@ -3464,6 +3478,21 @@ test.describe('Breadcrumb and AvatarStack', () => {
     await expect(page.getByRole('listitem').filter({ hasText: 'Ana Silva' })).toHaveCount(0);
     await expect(button).toBeFocused();
   });
+  test('the AvatarStack button opens its list with Enter and with Space', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-avatarstack--with-popover&viewMode=story');
+    const button = page.getByRole('button', { name: 'Dana Lee, Ben Carter and 4 others' });
+    const item = page.getByRole('listitem').filter({ hasText: 'Ana Silva' });
+    await button.waitFor();
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(item).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(item).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(item).toBeVisible();
+  });
 });
 
 test.describe('ItemList', () => {
@@ -3709,6 +3738,38 @@ test.describe('DateField and Calendar', () => {
     await expect(grid(page)).toHaveCount(0);
     await expect(choose(page)).toBeFocused();
     await expect(last(page)).toHaveText('2026-11-22');
+  });
+
+  test('inside the Popover, Shift+Tab from a day reaches Next month then Previous month, Tab comes back, and Tab from the day closes', async ({ page }) => {
+    await open(page);
+    await choose(page).click();
+    const prev = page.getByRole('button', { name: 'Previous month' });
+    const next = page.getByRole('button', { name: 'Next month' });
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(prev).toBeFocused();
+    await expect(grid(page)).toBeVisible();
+    // The month buttons work from the keyboard, and the tab stop moves with the month
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#probe-calendar-heading')).toHaveText('October 2026');
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#probe-calendar-heading')).toHaveText('November 2026');
+    await page.keyboard.press('Tab');
+    await expect(day(page, '2026-11-16')).toBeFocused();
+    // Tab from the day and Shift+Tab from Previous month leave, as in any returnFocus Popover
+    await page.keyboard.press('Tab');
+    await expect(grid(page)).toHaveCount(0);
+    await choose(page).click();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(prev).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(grid(page)).toHaveCount(0);
+    await expect(last(page)).toHaveText('(none)');
   });
 
   test('PageDown and Shift+PageDown change month and year, and the heading is announced', async ({ page }) => {

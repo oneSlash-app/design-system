@@ -79,14 +79,32 @@ export default function Calendar({ id, value, onChange, min, max, 'aria-label': 
     if (inRange(day, min, max)) onChange(day);
   };
 
+  // Tab and Shift+Tab move between the month buttons and the day, so a Popover around the calendar does not
+  // close first. Tab from the day and Shift+Tab from 'Previous month' keep their normal behaviour.
+  const onTab = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+    const order = [
+      document.getElementById(`${id}-prev`),
+      document.getElementById(`${id}-next`),
+      document.getElementById(`${id}-${active}`),
+    ];
+    const index = order.indexOf(e.target as HTMLElement);
+    if (index < 0) return;
+    const to = e.shiftKey ? index - 1 : index + 1;
+    if (to < 0 || to > 2) return;
+    e.preventDefault();
+    e.stopPropagation();
+    order[to]?.focus();
+  };
+
   const headingId = `${id}-heading`;
 
   return (
-    <div id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit">
+    <div id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
       <div className="flex items-center justify-between">
-        <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronLeft} ariaLabel="Previous month" onClick={() => setActive(addMonths(active, -1))} />
+        <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronLeft} id={`${id}-prev`} ariaLabel="Previous month" onClick={() => setActive(addMonths(active, -1))} />
         <div id={headingId} aria-live="polite" className="text-subtitle2 text-fg-primary">{monthLabel(active)}</div>
-        <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronRight} ariaLabel="Next month" onClick={() => setActive(addMonths(active, 1))} />
+        <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronRight} id={`${id}-next`} ariaLabel="Next month" onClick={() => setActive(addMonths(active, 1))} />
       </div>
       <table role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
         <thead>
@@ -104,9 +122,9 @@ export default function Calendar({ id, value, onChange, min, max, 'aria-label': 
                 const selected = day === value;
                 const allowed = inRange(day, min, max);
                 const color = selected
-                  ? 'bg-primary-dark text-primary-contrast'
+                  ? 'bg-primary-dark text-primary-contrast cursor-pointer'
                   : allowed
-                    ? 'text-fg-primary hover:bg-background-accent200'
+                    ? 'text-fg-primary hover:bg-background-accent200 cursor-pointer'
                     : 'text-fg-disabled cursor-not-allowed';
                 return (
                   <td key={d} role="gridcell" aria-selected={selected} className="p-0">

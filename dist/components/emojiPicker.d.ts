@@ -1,5 +1,7 @@
 import React from 'react';
-import { type EmojiEntry, type EmojiGroup } from '../internal/emoji';
+import { emojiGroups, quickEmoji, type EmojiEntry, type EmojiGroup } from '../internal/emoji';
+export type { EmojiEntry, EmojiGroup };
+export { emojiGroups, quickEmoji };
 interface EmojiPickerProps {
     /** Prefix for the ids: the search field is `<id>-search`, the status line `<id>-status`, a group's heading `<id>-group-<group id>`. */
     id: string;
@@ -18,4 +20,3 @@ interface EmojiPickerProps {
     'aria-label'?: string;
 }
 export default function EmojiPicker({ id, onPick, selected, groups, frequent, 'aria-label': ariaLabel, }: EmojiPickerProps): React.JSX.Element;
-export {};

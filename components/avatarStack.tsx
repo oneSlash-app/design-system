@@ -46,7 +46,7 @@ export default function AvatarStack({
   const faces = (
     <>
       {shown.map((p, i) => (
-        <span key={i} className={`inline-flex ${ring}${overlap(i)}`}>
+        <span key={i} className={`inline-flex shrink-0 ${ring}${overlap(i)}`}>
           <UserImage userHandle={p.name} userImgUrl={p.imageUrl} size={size} decorative />
         </span>
       ))}
@@ -64,7 +64,7 @@ export default function AvatarStack({
 
   if (onClick) {
     return (
-      <button type="button" aria-label={label} aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded} onClick={onClick} className={`inline-flex items-center rounded-full ${focusRing}`}>
+      <button type="button" aria-label={label} aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded} onClick={onClick} className={`inline-flex cursor-pointer items-center rounded-full ${focusRing}`}>
         {faces}
       </button>
     );
