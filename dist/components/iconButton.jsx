@@ -69,10 +69,10 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
             : color === 'secondary'
                 ? 'hover:bg-secondary-dark/75' // Secondary
                 : 'hover:bg-background-accent200/75'; // Tertiary and iconOnly
-    // Background hover color; `enabled:` skips it while disabled or loading
+    // Background hover color; `enabled:` skips it while disabled, and a loading button gets none
     var bgColorHover = isLink
         ? bgColorHoverLink
-        : state === 'selected'
+        : state === 'selected' || loading
             ? '' // No hover effect when selected
             : color === 'primary'
                 ? 'enabled:hover:bg-accent-dark/75' // Primary
@@ -103,13 +103,15 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
                 : 'cursor-pointer';
     // A <button> shrinks to its content and `enabled:` matches it. An <a> does neither, so a link
     // gets the press feedback for non-buttons and a zero-specificity fit width a width class overrides.
-    var press = isLink ? "[:where(&)]:w-fit ".concat(isDisabled || loading ? '' : pressFeedbackAny) : pressFeedback;
+    var press = isLink ? "[:where(&)]:w-fit ".concat(isDisabled || loading ? '' : pressFeedbackAny) : loading ? '' : pressFeedback;
     var className = "".concat(baseClasses, " ").concat(bgColor, " ").concat(iconColor, " ").concat(bgColorHover, " ").concat(stateClasses, " ").concat(stateTransition, " ").concat(press, " ").concat(focusRing, " flex items-center justify-center");
-    var content = loading ? (<LoadingSmall size={size}/>) : (<IconSlot icon={icon !== null && icon !== void 0 ? icon : iconName} className={iconSizeClasses[size]}/>);
+    var content = loading ? (
+    // The spinner's own "Loading" status is hidden: the button keeps its name and says it is busy
+    <div aria-hidden="true"><LoadingSmall size={size}/></div>) : (<IconSlot icon={icon !== null && icon !== void 0 ? icon : iconName} className={iconSizeClasses[size]}/>);
     if (isLink) {
         // A link cannot be disabled: without an href it is not focusable and does nothing
         if (isDisabled || loading) {
-            return (<a {...rest} ref={ref} role="link" aria-disabled="true" className={className} aria-label={loading ? 'Loading' : label}>
+            return (<a {...rest} ref={ref} role="link" aria-disabled="true" aria-busy={loading || undefined} className={className} aria-label={label}>
           {content}
         </a>);
         }
@@ -120,8 +122,9 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
         }
         return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} ref={ref} type="button" className={className} disabled={isDisabled || loading} // Disable button during loading
-     onClick={onClick} aria-label={loading ? 'Loading' : label}>
+    return (<button {...rest} ref={ref} type="button" className={className} disabled={isDisabled} {...(loading ? { 'aria-disabled': true } : {})} aria-busy={loading || undefined} 
+    // While loading the button stays focusable but ignores presses
+    onClick={loading ? function (e) { return e.preventDefault(); } : onClick} aria-label={label}>
       {content}
     </button>);
 });

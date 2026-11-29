@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { ChevronDown, ChevronRight, ExternalLink, Plus, Star } from "lucide-react";
 import Button from "../components/button";
 var meta = {
@@ -214,4 +214,22 @@ export var FocusFromOutside = {
     // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <FocusFromOutsideDemo />; },
+};
+// For tests/interactions.spec.ts: a submit Button that stays loading after the first submit,
+// so a second press or Enter in the field must not submit again
+function SubmitWhileLoadingDemo() {
+    var _a = useState(0), submits = _a[0], setSubmits = _a[1];
+    return (<form style={{ display: "flex", gap: "16px", alignItems: "center" }} onSubmit={function (e) {
+            e.preventDefault();
+            setSubmits(function (n) { return n + 1; });
+        }}>
+      <input aria-label="Name" defaultValue="Acme"/>
+      <Button size="small" type="primary" state="enabled" label="Save" htmlType="submit" loading={submits > 0}/>
+      <output data-testid="submits">{submits}</output>
+    </form>);
+}
+export var SubmitWhileLoading = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <SubmitWhileLoadingDemo />; },
 };

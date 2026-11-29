@@ -23,7 +23,7 @@ interface ButtonProps extends React.AriaAttributes {
   onClickButton?: any;
   onClickActionIcon?: () => void;
   className?: string;
-  /** Shows a spinner in the icon slot, keeps the label, and disables the button */
+  /** Shows a spinner in the icon slot and keeps the label. The button stays focusable (`aria-disabled`) and ignores presses, so a form cannot submit twice. */
   loading?: boolean;
   /** Renders a link that looks like the button. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
   href?: string;
@@ -131,7 +131,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
 
   // Hover is pure CSS; `state="hovered"` and `state="focused"` only exist to show those states in docs
   const buttonClasses = `
-    flex flex-row items-center rounded-control ${justify} ${stateTransition} ${isLink ? linkClasses : pressFeedback}
+    flex flex-row items-center rounded-control ${justify} ${stateTransition} ${isLink ? linkClasses : loading ? '' : pressFeedback}
     ${color === 'danger' ? focusRingDanger : focusRing}
     ${sizeClasses}
     ${state === 'selected' ? stateClasses.selected : ''}
@@ -146,7 +146,8 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       {/* Group IconLeft and label in a flex container for left alignment */}
       <div className={`flex items-center ${size === 'tiny' ? 'gap-0.5' : 'gap-1'}`}>
         {loading ? (
-          <LoadingSmall size={spinnerSize} />
+          // The spinner's own "Loading" status is hidden: the button keeps its name and says it is busy
+          <div aria-hidden="true"><LoadingSmall size={spinnerSize} /></div>
         ) : (
           <IconSlot icon={decoIcon} className={`${sizeIcon} flex-shrink-0`} />
         )}
@@ -161,7 +162,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
         <span
           onClick={(e) => {
             // With no handler of its own, the icon is part of the button and the click goes through
-            if (!onClickActionIcon) return;
+            if (!onClickActionIcon || loading) return;
             // Don't also trigger the button's own click, or follow the link
             e.stopPropagation();
             if (isLink) e.preventDefault();
@@ -203,9 +204,11 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       ref={ref as React.Ref<HTMLButtonElement>}
       type={htmlType}
       className={buttonClasses}
-      disabled={state === 'disabled' || loading}
+      disabled={state === 'disabled'}
+      {...(loading ? { 'aria-disabled': true } : {})}
       aria-busy={loading || undefined}
-      onClick={onClickButton}
+      // While loading the button stays focusable but ignores presses; preventDefault also stops a form submit
+      onClick={loading ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClickButton}
     >
       {content}
     </button>

@@ -437,6 +437,27 @@ test.describe('Button', () => {
     await page.getByRole('button', { name: 'Focus Link' }).click();
     await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
   });
+
+  test('a loading Save keeps focus and its exact name, and the form does not submit again', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--submit-while-loading&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    const submits = page.getByTestId('submits');
+    await save.click();
+    await expect(submits).toHaveText('1');
+    await expect(save).toHaveAttribute('aria-busy', 'true');
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).not.toHaveAttribute('disabled', /.*/);
+    await expect(save).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Loading' })).toHaveCount(0);
+    // A second press, Space and Enter on the button, and Enter in the field all do nothing
+    // force: Playwright waits for an aria-disabled element to be enabled before a plain click
+    await save.click({ force: true });
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
+    await expect(save).toBeFocused();
+    await page.getByRole('textbox', { name: 'Name' }).press('Enter');
+    await expect(submits).toHaveText('1');
+  });
 });
 
 // Switch/Probe: the parent sets busy, then keeps the new value or, with `fails`, puts it back and sets the error
@@ -2151,7 +2172,8 @@ test.describe('StatTile, Pagination and named tables', () => {
     await expect(retry).toBeVisible();
     await retry.focus();
     await page.keyboard.press('Enter');
-    await expect(retry).toHaveAttribute('disabled', '');
+    await expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await expect(retry).toBeFocused();
     await expect(retry).toBeVisible();
     await expect(retry).toHaveText('Try Again');
     await expect(page.getByRole('cell', { name: 'INV-1240', exact: true })).toBeVisible();

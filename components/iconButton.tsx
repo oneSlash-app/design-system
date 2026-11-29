@@ -90,10 +90,10 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
     ? 'hover:bg-secondary-dark/75' // Secondary
     : 'hover:bg-background-accent200/75'; // Tertiary and iconOnly
 
-  // Background hover color; `enabled:` skips it while disabled or loading
+  // Background hover color; `enabled:` skips it while disabled, and a loading button gets none
   const bgColorHover = isLink
     ? bgColorHoverLink
-    : state === 'selected'
+    : state === 'selected' || loading
     ? '' // No hover effect when selected
     : color === 'primary'
     ? 'enabled:hover:bg-accent-dark/75' // Primary
@@ -127,11 +127,12 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
 
   // A <button> shrinks to its content and `enabled:` matches it. An <a> does neither, so a link
   // gets the press feedback for non-buttons and a zero-specificity fit width a width class overrides.
-  const press = isLink ? `[:where(&)]:w-fit ${isDisabled || loading ? '' : pressFeedbackAny}` : pressFeedback;
+  const press = isLink ? `[:where(&)]:w-fit ${isDisabled || loading ? '' : pressFeedbackAny}` : loading ? '' : pressFeedback;
   const className = `${baseClasses} ${bgColor} ${iconColor} ${bgColorHover} ${stateClasses} ${stateTransition} ${press} ${focusRing} flex items-center justify-center`;
 
   const content = loading ? (
-    <LoadingSmall size={size} />
+    // The spinner's own "Loading" status is hidden: the button keeps its name and says it is busy
+    <div aria-hidden="true"><LoadingSmall size={size} /></div>
   ) : (
     <IconSlot icon={icon ?? iconName} className={iconSizeClasses[size]} />
   );
@@ -140,7 +141,7 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
     // A link cannot be disabled: without an href it is not focusable and does nothing
     if (isDisabled || loading) {
       return (
-        <a {...rest} ref={ref as React.Ref<HTMLAnchorElement>} role="link" aria-disabled="true" className={className} aria-label={loading ? 'Loading' : label}>
+        <a {...rest} ref={ref as React.Ref<HTMLAnchorElement>} role="link" aria-disabled="true" aria-busy={loading || undefined} className={className} aria-label={label}>
           {content}
         </a>
       );
@@ -165,9 +166,12 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
       ref={ref as React.Ref<HTMLButtonElement>}
       type="button"
       className={className}
-      disabled={isDisabled || loading} // Disable button during loading
-      onClick={onClick}
-      aria-label={loading ? 'Loading' : label}
+      disabled={isDisabled}
+      {...(loading ? { 'aria-disabled': true } : {})}
+      aria-busy={loading || undefined}
+      // While loading the button stays focusable but ignores presses
+      onClick={loading ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClick}
+      aria-label={label}
     >
       {content}
     </button>
