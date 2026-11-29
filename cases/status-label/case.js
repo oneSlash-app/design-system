@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'status-label',
+  title: 'Status in a row',
+  kind: 'design',
+  level: 'organism',
+  area: 'dashboard',
+  situation: 'A row in a table or a list says what state its thing is in, such as an invoice, a plan or a connection. ODS has no separate Badge part, because `Tag` does a Badge\'s job.',
+  options: [
+    {
+      id: 'dot',
+      title: 'A dot and a word',
+      useWhen: 'The state changes and may need the person: Past due, Canceling, Connected.',
+      example: 'dot.tsx',
+    },
+    {
+      id: 'text',
+      title: 'A word alone',
+      useWhen: 'The record is settled and nothing is left to do: Paid, Refunded.',
+      example: 'text.tsx',
+    },
+  ],
+  do: [
+    'Use `Tag` for a state in a row, with `size="small"`. ODS has no Badge part: a second part for the same job would mark the same states two ways.',
+    'Show the word every time. The dot alone means nothing to a screen reader or to a person who cannot tell the colors apart.',
+    "Use `variant=\"dot\"` for a state that changes and may need the person: 'Past due', 'Canceling', 'Connected'.",
+    "Give the dot a color only when the state needs action: `color=\"error\"` for 'Past due', `color=\"warning\"` for 'Canceling'. One exception: `color=\"info\"` for a charge that has not happened yet, 'Upcoming', so it does not read as paid. A usual state, such as 'Connected', keeps the grey dot.",
+    "Use `variant=\"textOnly\"` with no color for a settled record: 'Paid', 'Refunded'.",
+    "Write one word or two, in sentence case: 'Past due', 'Needs reconnecting'.",
+    "Put the Tag in a 'Status' column, or at the end of the row's text. It is not clickable.",
+  ],
+  dont: [
+    'Do not show a dot with no word, or a color with no word.',
+    "Do not color a settled state. A green 'Paid' on every row hides the one red 'Past due'.",
+    "Do not write the word in Title Case ('Past Due') or as a sentence ('Your payment is late').",
+    'Do not fill the Tag with `variant="contained"` for a status in a row. A filled Tag is a label the person picks.',
+    'Do not make the Tag a button. A status that opens something is a row action, in the More menu.',
+    'Do not draw the dot by hand.',
+  ],
+  native: 'On Apple use a `Label` with a small filled circle as its image and the word, colored with a semantic style only when the state needs action. On Android use a leading dot and the word in a `Text`.',
+  notBuiltYet: "Verified at origin/main. Scindo (apps/web/src/components/billing/BillingSettings.tsx) uses `Tag` with `variant=\"dot\"`, but writes 'Past Due' in Title Case, gives both 'Past Due' and 'Canceling' the same grey dot with no `color`, and colors an invoice's 'Paid' green and 'Open' amber, so a settled state is colored. Commentify's subscription page (src/app/(main)/settings/[[...user-profile]]/Subscription.tsx) uses `Tag variant=\"textOnly\"` with no color, which is right, and shows 'Void' and 'Uncollectible' as the provider names them. Commentify's `ConnectionStatus` (src/components/connections/ConnectionStatus.tsx) draws its own dot with a `span` and has its own colors, not `Tag`.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/billing/BillingSettings.tsx' },
+    { product: 'Commentify', path: 'src/app/(main)/settings/[[...user-profile]]/Subscription.tsx' },
+    { product: 'Commentify', path: 'src/components/connections/ConnectionStatus.tsx' },
+  ],
+};

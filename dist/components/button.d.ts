@@ -18,7 +18,7 @@ interface ButtonProps extends React.AriaAttributes {
     onClickButton?: any;
     onClickActionIcon?: () => void;
     className?: string;
-    /** Shows a spinner in the icon slot, keeps the label, and disables the button */
+    /** Shows a spinner in the icon slot and keeps the label. The button stays focusable (`aria-disabled`) and ignores presses, so a form cannot submit twice. */
     loading?: boolean;
     /** Renders a link that looks like the button. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
     href?: string;

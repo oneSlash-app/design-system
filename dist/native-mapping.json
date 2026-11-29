@@ -193,10 +193,22 @@
       "compose": "`Text` with `MaterialTheme.typography.bodyLarge`"
     },
     {
+      "ods": "pagination",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A list loads more as it scrolls: a `List` with `.onAppear` on the last row on Apple, Paging with a `LazyColumn` on Android. No page buttons in an app."
+    },
+    {
       "ods": "popover",
       "swiftui": "`.popover`",
       "compose": "`DropdownMenu`",
       "note": "Larger anchored content on Android: `ModalBottomSheet`."
+    },
+    {
+      "ods": "progress",
+      "swiftui": "`Gauge(value:in:)` with `.gaugeStyle(.accessoryLinearCapacity)`, or `ProgressView(value:)` with a `currentValueLabel`",
+      "compose": "`LinearProgressIndicator(progress = { … })` with `semantics { progressBarRangeInfo; stateDescription }`",
+      "note": "A meter of use against a limit, not a task progress bar. Say \"Almost at the limit\" and \"Limit reached\" in words, not by color alone. With no limit show the text only. Numbers: `.number.notation(.compactName)` / `.currency(code:)` / `ByteCountFormatStyle(style: .memory)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` / `Formatter.formatShortFileSize` on Android."
     },
     {
       "ods": "radioGroup",
@@ -246,6 +258,12 @@
       "note": "A site is web only. In an app: `NavigationStack` with a toolbar, and a `TabView` or `NavigationSuiteScaffold` for the places."
     },
     {
+      "ods": "skeleton",
+      "swiftui": "`.redacted(reason: .placeholder)` on the real view",
+      "compose": "A `Box` shape filled with `surfaceVariant`",
+      "note": "Compose has no stock part. No shimmer: keep it still, or a slow pulse that stops with reduced motion. Hide it from TalkBack and announce the loading once for the region."
+    },
+    {
       "ods": "sourceCard",
       "swiftui": "`Link` or `Button` with a `Label` (icon, title) and the meta as a secondary line",
       "compose": "A `Card` with `onClick`, or a `ListItem` with a leading `Icon`",
@@ -270,6 +288,12 @@
       "note": "While a change saves, disable the control or show a `ProgressView` / `CircularProgressIndicator` beside it and put the value back if it fails."
     },
     {
+      "ods": "statTile",
+      "swiftui": "A `VStack` of `Text`s with `.accessibilityElement(children: .combine)`",
+      "compose": "A `Column` with `Modifier.semantics(mergeDescendants = true)`",
+      "note": "Not colored by good or bad. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`."
+    },
+    {
       "ods": "tab",
       "swiftui": "`TabView` or segmented `Picker`",
       "compose": "`PrimaryTabRow`",
@@ -285,7 +309,7 @@
       "ods": "tableContainer",
       "swiftui": "`Table`",
       "compose": "`LazyColumn` of `Row`s",
-      "note": "Material 3 has no table. A compact-width iPhone `Table` shows only its first column."
+      "note": "Material 3 has no table. A compact-width iPhone `Table` shows only its first column. `aria-label` names it: `.accessibilityLabel`. `minWidth` makes it scroll sideways inside its region: a horizontal `ScrollView` / `Modifier.horizontalScroll`. A sorted column uses `TableColumn(…, sortUsing:)` / `semantics { stateDescription }`."
     },
     {
       "ods": "tableHeader",
@@ -297,7 +321,7 @@
       "ods": "tableHeaderCell",
       "swiftui": "A `TableColumn` title",
       "compose": "`Text` in the header `Row`",
-      "note": "Material 3 has no table."
+      "note": "Material 3 has no table. `sort`: `TableColumn(…, sortUsing:)` with a `KeyPathComparator`; on Android a clickable header `Text` with `semantics { stateDescription = \"Sorted ascending\" }`."
     },
     {
       "ods": "tableRow",

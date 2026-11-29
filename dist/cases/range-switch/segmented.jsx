@@ -1,14 +1,14 @@
 'use client';
 import { useState } from 'react';
 import Heading from '../../components/heading';
-import Paragraph from '../../components/paragraph';
+import StatTile from '../../components/statTile';
 import SegmentedControl from '../../components/segmentedControl';
-import { Center, Cluster, Stack } from '../../components/layout';
+import { Center, Cluster, Grid, Stack } from '../../components/layout';
 // A real app counts these on the server.
 var ranges = [
-    { value: 'week', label: 'Week', count: 18 },
-    { value: 'month', label: 'Month', count: 64 },
-    { value: 'quarter', label: 'Quarter', count: 171 },
+    { value: 'week', label: 'Week', period: 'week', comments: [18, 15], done: [11, 12], people: [7, 7] },
+    { value: 'month', label: 'Month', period: 'month', comments: [64, 52], done: [40, 41], people: [12, 10] },
+    { value: 'quarter', label: 'Quarter', period: 'quarter', comments: [171, 160], done: [118, 109], people: [19, 21] },
 ];
 export default function RangeSwitchSegmented() {
     var _a;
@@ -23,8 +23,12 @@ export default function RangeSwitchSegmented() {
         return ({ value: value, label: label });
     })} value={range} onChange={setRange}/>
         </Cluster>
-        {/* The chart or list below changes with the range. This page stays the same. */}
-        <Paragraph size="body2" measure="none">{current.count} comments this {current.label.toLowerCase()}.</Paragraph>
+        {/* The numbers change with the range. This page stays the same. */}
+        <Grid compact columns={3}>
+          <StatTile label="New comments" value={current.comments[0]} previous={current.comments[1]} period={current.period}/>
+          <StatTile label="Marked done" value={current.done[0]} previous={current.done[1]} period={current.period}/>
+          <StatTile label="People engaged" value={current.people[0]} previous={current.people[1]} period={current.period}/>
+        </Grid>
       </Stack>
     </Center>);
 }

@@ -66,12 +66,12 @@ export default function ComposerLimitNoticeWithAction() {
             </Message>); })}
         </Stack>
         <Composer ref={field} id="composer-limit-action-message" aria-label="Message" 
-    // After 'Not Now' the placeholder says when agent replies start again.
-    placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'} value={text} onChange={setText} onSubmit={send} 
+    // After 'Not Now' the placeholder says when AI agent responses start again.
+    placeholder={showNotice ? 'Message the team' : 'Message the team. AI agent responses start again on Dec 1.'} value={text} onChange={setText} onSubmit={send} 
     // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
     // This person can change the plan, so they get the button that lifts the limit. Alert has no action slot.
     above={showNotice ? (<Stack gap="small">
-                <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all 50 AI agent responses this month." secondMessage="They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."/>
+                <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all 50 AI agent responses this month." secondMessage="They start again on Dec 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."/>
                 <Cluster gap="small">
                   <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow}/>
                   <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return router.push('/settings/billing?plan=pro'); }}/>

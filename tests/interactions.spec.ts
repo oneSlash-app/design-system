@@ -437,6 +437,27 @@ test.describe('Button', () => {
     await page.getByRole('button', { name: 'Focus Link' }).click();
     await expect(page.getByRole('link', { name: 'New Project' })).toBeFocused();
   });
+
+  test('a loading Save keeps focus and its exact name, and the form does not submit again', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--submit-while-loading&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    const submits = page.getByTestId('submits');
+    await save.click();
+    await expect(submits).toHaveText('1');
+    await expect(save).toHaveAttribute('aria-busy', 'true');
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).not.toHaveAttribute('disabled', /.*/);
+    await expect(save).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Loading' })).toHaveCount(0);
+    // A second press, Space and Enter on the button, and Enter in the field all do nothing
+    // force: Playwright waits for an aria-disabled element to be enabled before a plain click
+    await save.click({ force: true });
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
+    await expect(save).toBeFocused();
+    await page.getByRole('textbox', { name: 'Name' }).press('Enter');
+    await expect(submits).toHaveText('1');
+  });
 });
 
 // Switch/Probe: the parent sets busy, then keeps the new value or, with `fails`, puts it back and sets the error
@@ -735,7 +756,8 @@ test.describe('Menu cases', () => {
     const heading = await page.getByRole('heading', { name: 'Overview' }).boundingBox();
     const box = await group.boundingBox();
     expect(Math.abs((heading!.y + heading!.height / 2) - (box!.y + box!.height / 2))).toBeLessThan(20);
-    await expect(page.getByText('64 comments this month.')).toBeVisible();
+    await expect(page.getByText('64', { exact: true })).toBeVisible();
+    await expect(page.getByText('Up 23% from last month')).toBeVisible();
   });
 });
 
@@ -1720,6 +1742,131 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('no dashboard case scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['dashboard-numbers-first', 'dashboard-work-first', 'stat-row-tiles', 'stat-row-featured', 'breakdown-list-bars', 'breakdown-list-table', 'paged-card-pager', 'paged-card-see-all', 'data-table-page-paged', 'data-table-page-all-rows', 'status-label-dot', 'status-label-text', 'invoice-list-table', 'invoice-list-with-upcoming', 'billing-page-self-serve', 'billing-page-billed-elsewhere', 'plan-picker-cards', 'plan-picker-list', 'plan-change-confirm-upgrade', 'plan-change-confirm-downgrade', 'plan-change-confirm-blocked', 'usage-meters-meters', 'usage-meters-by-person', 'usage-meters-with-cap', 'payment-method-on-file', 'payment-method-none', 'members-list-table', 'upgrade-prompt-inline', 'range-switch-segmented']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('dashboard numbers first at 1024px: every StatTile value is on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/iframe.html?id=cases--dashboard-numbers-first&viewMode=story');
+    const values = page.locator('dl dd > span.font-mono');
+    await expect(values.first()).toBeVisible();
+    expect(await values.count()).toBe(4);
+    const lines = await values.evaluateAll((spans) =>
+      spans.map((s) => ({ text: s.textContent, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) })),
+    );
+    for (const v of lines) expect(v.lines, v.text ?? '').toBe(1);
+    await expect(page.getByText('2 h 24 min')).toBeVisible();
+  });
+
+  test('upgrade prompt inline: the limit meter is described by the notice while it shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--upgrade-prompt-inline&viewMode=story');
+    const meter = page.getByRole('meter', { name: 'AI agent responses' });
+    await expect(meter).toHaveAccessibleDescription(/You've used all 50 AI agent responses this month/);
+    await page.getByRole('button', { name: 'Not Now' }).click();
+    await expect(meter).toHaveAccessibleDescription('');
+  });
+
+  test('plan picker: Upgrade to Pro opens the confirm with its words, and Cancel closes it and returns focus to the Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-picker-cards&viewMode=story');
+    const upgrade = page.getByRole('button', { name: 'Upgrade to Pro', exact: true });
+    await expect(page.getByText('Current plan', { exact: true })).toBeVisible();
+    await upgrade.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Upgrade to Pro' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('You pay $12.00 today for the 15 days left in November, then $24.00 each month.')).toBeVisible();
+    const buttons = dialog.getByRole('button');
+    await expect(buttons.filter({ hasText: /^(Cancel|Upgrade to Pro)$/ })).toHaveText(['Cancel', 'Upgrade to Pro']);
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(upgrade).toBeFocused();
+  });
+
+  test('plan picker: Downgrade to Free says when it starts, and Cancel returns focus to the Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-picker-list&viewMode=story');
+    const downgrade = page.getByRole('button', { name: 'Downgrade to Free', exact: true });
+    await downgrade.click();
+    const dialog = page.getByRole('dialog', { name: 'Downgrade to Free' });
+    await expect(dialog.getByText('Pro stays on until Dec 1, 2026.', { exact: false })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(downgrade).toBeFocused();
+  });
+
+  test('usage meters: a meter at its limit says Limit reached, the upgrade notice follows with Not Now first, and Not Now keeps the words', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--usage-meters-meters&viewMode=story');
+    const meter = page.getByRole('meter', { name: 'AI agent responses' });
+    await expect(meter).toHaveAttribute('aria-valuetext', '50 of 50 responses, at the limit');
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+    await expect(page.getByText("You've used all 50 AI agent responses this month. They start again on Dec 1.")).toBeVisible();
+    await expect(page.getByRole('button').filter({ hasText: /^(Not Now|Upgrade to Pro)$/ })).toHaveText(['Not Now', 'Upgrade to Pro']);
+    await page.getByRole('button', { name: 'Not Now' }).click();
+    await expect(page.getByText("You've used all 50 AI agent responses this month.")).toHaveCount(0);
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+  });
+
+  test('usage meters: a meter over its limit fills the bar, says over the limit and Limit reached, and the notice shows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--usage-meters-by-person&viewMode=story');
+    const meter = page.getByRole('meter', { name: 'AI agent responses' });
+    await expect(meter).toHaveAttribute('aria-valuetext', '53 of 50 responses, over the limit');
+    await expect(meter).toHaveAttribute('aria-valuenow', '50');
+    await expect(meter).toHaveAttribute('aria-valuemax', '50');
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Upgrade to Pro' })).toBeVisible();
+    const rows = page.getByRole('table', { name: 'Responses by person' }).getByRole('row');
+    await expect(rows.nth(1)).toContainText('Dana Lee');
+    await expect(rows.nth(1)).toContainText('21');
+  });
+
+  test('usage meters: a spend cap saves with one Button, and a cap under the spend says Limit reached and what is paused', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--usage-meters-with-cap&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(save).toBeDisabled();
+    await page.getByLabel('Monthly spend cap (USD)').fill('18');
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(save).toHaveText('Save');
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
+    const meter = page.getByRole('meter', { name: 'Spend this month' });
+    await expect(meter).toHaveAttribute('aria-valuetext', '$18.40 of $18.00, over the limit');
+    await expect(meter.getByText('Limit reached')).toBeVisible();
+    await expect(page.getByText('AI agent responses are paused.', { exact: false })).toBeVisible();
+  });
+
+  test('payment method: Remove asks in a small Modal, Cancel returns focus to Remove, and no card field is on the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--payment-method-on-file&viewMode=story');
+    await expect(page.getByText('Visa ending in 4821', { exact: true })).toBeVisible();
+    await expect(page.getByText('Expires 08/28')).toBeVisible();
+    await expect(page.getByRole('textbox')).toHaveCount(0);
+    const remove = page.getByRole('button', { name: 'Remove Visa ending in 4821' });
+    await remove.click();
+    const dialog = page.getByRole('dialog', { name: 'Remove Card' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('This removes Visa ending in 4821 from Acme. Your plan and invoices are not changed.')).toBeVisible();
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+    await expect(cancel).toBeFocused();
+    await cancel.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(remove).toBeFocused();
+  });
+
+  test('payment method: after Remove the empty state shows and focus is on Add Payment Method', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--payment-method-on-file&viewMode=story');
+    await page.getByRole('button', { name: 'Remove Visa ending in 4821' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Remove Card' });
+    await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText('No payment method.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Add payment method, opens in a new tab' })).toBeFocused();
+  });
+
   test('document card: Open opens the pane and focuses its title, again brings it forward, Close returns focus to the card', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--artifact-card-card&viewMode=story');
     const card = page.getByRole('button', { name: /^Launch plan for March 3, Document/ });
@@ -1825,5 +1972,257 @@ test.describe('Shell cases', () => {
     // The margin is what puts it there: the header's height, on level 2 and 3 headings with an id
     const margin = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('on-this-page-sharing')!).scrollMarginTop));
     expect(margin).toBeCloseTo(bottom, 0);
+  });
+});
+
+test.describe('Skeleton and Progress motion', () => {
+  const animationName = (page: Page, selector: string) =>
+    page.locator(selector).first().evaluate((el) => getComputedStyle(el).animationName);
+
+  test('the skeleton pulses, and stops under reduced motion', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-skeleton--default&viewMode=story');
+    await page.locator('[aria-hidden="true"] .animate-pulse').first().waitFor();
+    expect(await animationName(page, '.animate-pulse')).toBe('pulse');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await animationName(page, '.animate-pulse')).toBe('none');
+  });
+
+  test('a skeleton with a label is one status and nothing else is read', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-skeleton--default&viewMode=story');
+    await expect(page.getByRole('status')).toHaveCount(1);
+    await expect(page.getByRole('status')).toHaveText('Loading invoices');
+    await expect(page.locator('[aria-hidden="true"] .animate-pulse')).toHaveCount(1);
+  });
+
+  test('the meter bar does not animate its width under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=components-progress--default&viewMode=story');
+    const bar = page.getByRole('meter', { name: 'Responses' }).locator('div.h-full');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await bar.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('width');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await bar.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+  });
+
+  test('the Levels story names four meters and the no-limit story has none', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-progress--levels&viewMode=story');
+    await expect(page.getByRole('meter')).toHaveCount(4);
+    await expect(page.getByRole('meter').nth(3)).toHaveAttribute('aria-valuetext', '1,240 of 1,000 responses, over the limit');
+    await page.goto('/iframe.html?id=components-progress--no-limit&viewMode=story');
+    await expect(page.getByText('340 responses, no limit')).toBeVisible();
+    await expect(page.getByRole('meter')).toHaveCount(0);
+  });
+});
+
+test.describe('StatTile, Pagination and named tables', () => {
+  const noSideways = (page: Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+  test('four tiles at their widest numbers sit two across at 375px and do not overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-stattile--row-phone&viewMode=story');
+    const tiles = page.locator('dl');
+    await expect(tiles).toHaveCount(4);
+    expect(await noSideways(page)).toBe(true);
+    const boxes = await tiles.evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, scroll: el.scrollWidth, client: el.clientWidth };
+    }));
+    for (const b of boxes) {
+      expect(b.right).toBeLessThanOrEqual(375);
+      expect(b.scroll).toBeLessThanOrEqual(b.client);
+    }
+    // Two across: the first two share a row, the third starts a new one
+    expect(boxes[1].top).toBe(boxes[0].top);
+    expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
+  });
+
+  test('a tile reads its exact number to a screen reader and is not colored', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-stattile--states&viewMode=story');
+    const huge = page.locator('#stattile-states-huge');
+    await expect(huge).toContainText('1,234,567');
+    await expect(huge.locator('[aria-hidden="true"]').first()).toHaveText('1.2M');
+    await expect(page.locator('#stattile-states-loading')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#stattile-states-nodata')).toContainText('No data yet');
+    await expect(page.locator('#stattile-states-new')).toContainText('New this week');
+  });
+
+  test('a data table at 375px scrolls inside its named region, by keyboard, with one sorted column', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-table--scrolls&viewMode=story');
+    const region = page.getByRole('region', { name: 'Team members' });
+    await expect(region).toBeVisible();
+    expect(await noSideways(page)).toBe(true);
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    // Tab reaches the region, and the arrow keys scroll it
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    expect(await region.evaluate((el) => el.scrollLeft)).toBe(0);
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await noSideways(page)).toBe(true);
+    // The table has the same name; exactly one header carries aria-sort; the sort Button is named by its label alone
+    await expect(page.getByRole('table', { name: 'Team members' })).toHaveCount(1);
+    await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
+    const header = page.getByRole('columnheader', { name: 'Name' });
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    const sortButton = page.getByRole('button', { name: 'Name', exact: true });
+    await expect(sortButton).toHaveCount(1);
+    await sortButton.click();
+    await expect(header).toHaveAttribute('aria-sort', 'descending');
+    await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
+  });
+
+  const paginationProbe = async (page: Page, args: string) => {
+    await page.goto(`/iframe.html?id=components-pagination--probe&viewMode=story&args=${args}`);
+    await page.getByRole('navigation', { name: 'Pages' }).waitFor();
+  };
+
+  test('Pagination with 500 pages says Page 1 of 500 in a polite live region, and one page renders nothing', async ({ page }) => {
+    await paginationProbe(page, 'page:1;pageCount:500');
+    await expect(page.getByText('Page 1 of 500')).toHaveAttribute('aria-live', 'polite');
+    await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    await page.goto('/iframe.html?id=components-pagination--probe&viewMode=story&args=page:1;pageCount:1');
+    await expect(page.getByRole('button', { name: 'Before' })).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+  });
+
+  test('reaching the last page with Next moves focus to Previous, and the first with Previous moves it to Next', async ({ page }) => {
+    await paginationProbe(page, 'page:2;pageCount:3');
+    const next = page.getByRole('button', { name: 'Next page' });
+    const previous = page.getByRole('button', { name: 'Previous page' });
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 3 of 3')).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(previous).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 2 of 3')).toBeVisible();
+    await expect(previous).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 1 of 3')).toBeVisible();
+    await expect(previous).toBeDisabled();
+    await expect(next).toBeFocused();
+  });
+
+  test('a filter that leaves 3 pages while on page 7 asks for page 3', async ({ page }) => {
+    await paginationProbe(page, 'page:7;pageCount:3');
+    await expect(page.getByTestId('calls')).toHaveText('3');
+    await expect(page.getByText('Page 3 of 3')).toBeVisible();
+  });
+
+  const probeTop = (page: Page) =>
+    page.locator('#pagination-probe-table').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+
+  test('a press scrolls the target to the top at once under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story');
+    expect(await probeTop(page)).toBeGreaterThan(1000);
+    await page.getByRole('button', { name: 'Next page' }).click();
+    // One frame later, not a poll: a smooth scroll would still be far away
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+    expect(await probeTop(page)).toBeLessThan(5);
+  });
+
+  test('without reduced motion the smooth scroll ends with the target at the top', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect.poll(() => probeTop(page)).toBeLessThan(5);
+  });
+
+  test('a page set from outside, a clamp and an out-of-range first render do not scroll', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story&args=page:4;pageCount:5');
+    await page.getByRole('button', { name: 'Reset page' }).click();
+    await expect(page.getByText('Page 1 of 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect.poll(() => probeTop(page)).toBeLessThan(5);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('button', { name: 'Fewer pages' }).click();
+    await expect(page.getByText('Page 2 of 2')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.getByRole('button', { name: 'Reset page' }).click();
+    await expect(page.getByText('Page 1 of 2')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Mounted with a page past the count: it clamps to the last page and stays put
+    await page.goto('/iframe.html?id=components-pagination--scroll-probe&viewMode=story&args=page:9;pageCount:5');
+    await expect(page.getByText('Page 5 of 5')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('data table page: a sortable column flips aria-sort and focus stays on its Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--data-table-page-all-rows&viewMode=story');
+    const sorted = page.locator('[role="columnheader"][aria-sort]');
+    await expect(sorted).toHaveCount(1);
+    await expect(page.getByRole('columnheader', { name: 'Date' })).toHaveAttribute('aria-sort', 'descending');
+    const customer = page.getByRole('button', { name: 'Customer', exact: true });
+    await customer.click();
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'ascending');
+    await expect(sorted).toHaveCount(1);
+    await expect(customer).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'descending');
+    await expect(sorted).toHaveCount(1);
+    await expect(customer).toBeFocused();
+  });
+
+  test('data table page: Next moves to page 2, the live text updates, focus stays on Next, and a sort goes back to page 1', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');
+    await expect(page.getByText('290 invoices')).toBeVisible();
+    await expect(page.getByText('Page 1 of 12')).toHaveAttribute('aria-live', 'polite');
+    const next = page.getByRole('button', { name: 'Next page' });
+    await next.click();
+    await expect(page.getByText('Page 2 of 12')).toBeVisible();
+    await expect(next).toBeFocused();
+    // The header and the pager stay while the page loads, and the rows come back
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'INV-1265', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Customer', exact: true }).click();
+    await expect(page.getByText('Page 1 of 12')).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'ascending');
+    await expect(page.locator('[role="columnheader"][aria-sort]')).toHaveCount(1);
+  });
+
+  test('data table page: Try Again stays on screen, loading, with its label, while it asks again', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');
+    const next = page.getByRole('button', { name: 'Next page' });
+    await next.click();
+    await expect(page.getByText('Page 2 of 12')).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'INV-1265', exact: true })).toBeVisible();
+    await next.click();
+    const retry = page.getByRole('button', { name: 'Try Again' });
+    await expect(retry).toBeVisible();
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await expect(retry).toBeFocused();
+    await expect(retry).toBeVisible();
+    await expect(retry).toHaveText('Try Again');
+    await expect(page.getByRole('cell', { name: 'INV-1240', exact: true })).toBeVisible();
+    await expect(retry).toHaveCount(0);
+  });
+
+  test('data table page at 375px scrolls inside its named region, never the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--data-table-page-paged&viewMode=story');
+    const region = page.getByRole('region', { name: 'Invoices' });
+    await expect(region).toBeVisible();
+    expect(await noSideways(page)).toBe(true);
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await region.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await noSideways(page)).toBe(true);
+  });
+
+  test('the compact Pagination is tiny named arrows and 2 of 5', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-pagination--compact&viewMode=story');
+    await expect(page.getByRole('navigation', { name: 'Invoice pages' })).toBeVisible();
+    await expect(page.getByText('2 of 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page.getByText('3 of 5')).toBeVisible();
   });
 });

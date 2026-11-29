@@ -37,6 +37,7 @@ import Tag from '../../components/tag';
 import Button from '../../components/button';
 import UserImage from '../../components/userImage';
 import { Center, Cluster, Stack } from '../../components/layout';
+import { formatMoney } from '../../components/formatNumber';
 // A real app reads these from the signed-in person and the plan.
 var youId = 'dana';
 var canManage = true;
@@ -124,12 +125,10 @@ export default function MembersListTable() {
         var order = sort.by === 'name' ? byName : roleRank(roles[a.id]) - roleRank(roles[b.id]) || byName;
         return sort.dir === 'ascending' ? order : -order;
     });
-    // The header cell has no `aria-sort`, so the Button's name says the state and what a press does.
+    // The sorted column's header cell has `sort`; the other cells leave it unset. The Button is named by its label alone.
     function sortButton(by, label) {
         var active = sort.by === by;
-        var next = active && sort.dir === 'ascending' ? 'descending' : 'ascending';
-        var now = active ? "sorted ".concat(sort.dir) : 'not sorted';
-        return (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} aria-label={"".concat(label, ", ").concat(now, ". Sort ").concat(next, ".")} decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined} onClickButton={function () { return handleSort(by); }}/>);
+        return (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined} onClickButton={function () { return handleSort(by); }}/>);
     }
     // The role is one control on its own, so it saves as soon as it changes. Nothing shows when it works.
     function handleRoleChange(member, next) {
@@ -259,11 +258,11 @@ export default function MembersListTable() {
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
 
-        <TableContainer>
+        <TableContainer aria-label="Members" minWidth="720px">
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>{sortButton('name', 'Name')}</TableHeaderCell>
-              <TableHeaderCell width="170px">{sortButton('role', 'Role')}</TableHeaderCell>
+              <TableHeaderCell sort={sort.by === 'name' ? sort.dir : undefined}>{sortButton('name', 'Name')}</TableHeaderCell>
+              <TableHeaderCell width="170px" sort={sort.by === 'role' ? sort.dir : undefined}>{sortButton('role', 'Role')}</TableHeaderCell>
               <TableHeaderCell width="340px">Actions</TableHeaderCell>
             </TableRow>
           </TableHeader>
@@ -304,7 +303,7 @@ export default function MembersListTable() {
 
         {canManage && invites.length > 0 && (<Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
-            <TableContainer>
+            <TableContainer aria-label="Pending invites" minWidth="720px">
               {invites.map(function (i) { return (<TableRow key={i.id}>
                   <TableCell>
                     <Cluster gap="small">
@@ -345,7 +344,7 @@ export default function MembersListTable() {
             <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setUpgradeOpen(false); }}/>
             <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return setUpgradeOpen(false); }}/>
           </>}>
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>);
 }

@@ -17,7 +17,7 @@ An admin sees who is in the workspace, changes their roles, removes people and i
 - Open the Modal of the case 'Member invite' from an 'Invite Member' Button. Count a pending invite as a seat, because it holds one until it is accepted or revoked.
 - Keep 'Invite Member' pressable at the seat limit. Open the Modal of the case 'Upgrade prompt', titled 'Upgrade to Pro', that says all the seats are filled.
 - Say how many seats are used under the title: '7 of 8 seats used on the Free plan.'
-- Sort a table by a Button in the header cell. `TableHeaderCell` has no `aria-sort`, so the Button's `aria-label` says the state and what a press does: 'Name, sorted ascending. Sort descending.'
+- Sort a table by a Button in the header cell. Set `sort` on the `TableHeaderCell` of the sorted column only, and leave it unset on the others. The Button is named by its label alone: 'Name'.
 - Use `state="selected"` and an arrow on the Button of the column that is sorted. The first press sorts A to Z and the next one reverses it.
 
 ## Don't
@@ -34,7 +34,7 @@ An admin sees who is in the workspace, changes their roles, removes people and i
 
 Use when: A workspace of a few dozen people, so the whole list fits and a person finds someone by looking.
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `formatMoney`, `toast`
 
 ```tsx
 'use client';
@@ -54,6 +54,7 @@ import Tag from 'oneslash-design-system/components/tag';
 import Button from 'oneslash-design-system/components/button';
 import UserImage from 'oneslash-design-system/components/userImage';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
@@ -382,7 +383,7 @@ export default function MembersListRows() {
           </>
         }
       >
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>
   );
@@ -393,7 +394,7 @@ export default function MembersListRows() {
 
 Use when: More people than a person can scan. The columns Name and Role sort.
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `Select`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `formatMoney`, `toast`
 
 ```tsx
 'use client';
@@ -415,6 +416,7 @@ import Tag from 'oneslash-design-system/components/tag';
 import Button from 'oneslash-design-system/components/button';
 import UserImage from 'oneslash-design-system/components/userImage';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
@@ -520,18 +522,15 @@ export default function MembersListTable() {
     return sort.dir === 'ascending' ? order : -order;
   });
 
-  // The header cell has no `aria-sort`, so the Button's name says the state and what a press does.
+  // The sorted column's header cell has `sort`; the other cells leave it unset. The Button is named by its label alone.
   function sortButton(by: 'name' | 'role', label: string) {
     const active = sort.by === by;
-    const next = active && sort.dir === 'ascending' ? 'descending' : 'ascending';
-    const now = active ? `sorted ${sort.dir}` : 'not sorted';
     return (
       <Button
         size="small"
         type="tertiary"
         state={active ? 'selected' : 'enabled'}
         label={label}
-        aria-label={`${label}, ${now}. Sort ${next}.`}
         decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined}
         onClickButton={() => handleSort(by)}
       />
@@ -656,11 +655,11 @@ export default function MembersListTable() {
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
 
-        <TableContainer>
+        <TableContainer aria-label="Members" minWidth="720px">
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>{sortButton('name', 'Name')}</TableHeaderCell>
-              <TableHeaderCell width="170px">{sortButton('role', 'Role')}</TableHeaderCell>
+              <TableHeaderCell sort={sort.by === 'name' ? sort.dir : undefined}>{sortButton('name', 'Name')}</TableHeaderCell>
+              <TableHeaderCell width="170px" sort={sort.by === 'role' ? sort.dir : undefined}>{sortButton('role', 'Role')}</TableHeaderCell>
               <TableHeaderCell width="340px">Actions</TableHeaderCell>
             </TableRow>
           </TableHeader>
@@ -722,7 +721,7 @@ export default function MembersListTable() {
         {canManage && invites.length > 0 && (
           <Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
-            <TableContainer>
+            <TableContainer aria-label="Pending invites" minWidth="720px">
               {invites.map((i) => (
                 <TableRow key={i.id}>
                   <TableCell>
@@ -787,7 +786,7 @@ export default function MembersListTable() {
           </>
         }
       >
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>
   );

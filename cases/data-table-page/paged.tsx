@@ -1,0 +1,390 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Toaster, { toast, dismissToast } from '../../components/toaster';
+import TitleBar from '../../components/titleBar';
+import Paragraph from '../../components/paragraph';
+import Skeleton from '../../components/skeleton';
+import Surface from '../../components/surface';
+import EmptyBox from '../../components/emptyBox';
+import Button from '../../components/button';
+import IconButton from '../../components/iconButton';
+import Tooltip from '../../components/tooltip';
+import TextField from '../../components/textField';
+import Popover from '../../components/popover';
+import Menu from '../../components/menu';
+import MenuItem from '../../components/menuItem';
+import Line from '../../components/line';
+import Tag from '../../components/tag';
+import Pagination from '../../components/pagination';
+import TableContainer from '../../components/tableContainer';
+import TableHeader from '../../components/tableHeader';
+import TableHeaderCell from '../../components/tableHeaderCell';
+import TableRow from '../../components/tableRow';
+import TableCell from '../../components/tableCell';
+import { formatCount, formatMoney } from '../../components/formatNumber';
+import { Center, Cluster, Stack } from '../../components/layout';
+
+type Status = 'Paid' | 'Past due' | 'Refunded';
+type Invoice = { id: string; number: string; customer: string; day: number; date: string; cents: number; status: Status };
+type SortBy = 'customer' | 'date' | 'amount';
+type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
+
+const customers = ['Northwind', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight', 'Juniper Foods', 'Orchard Legal'];
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// A real app asks the server for one page. This makes the 290 invoices the server would hold, newest first.
+const all: Invoice[] = Array.from({ length: 290 }, (_, i) => {
+  const day = new Date(Date.UTC(2026, 10, 28 - i));
+  return {
+    id: `inv-${i}`,
+    number: `INV-${1290 - i}`,
+    customer: customers[(i * 7 + 3) % customers.length],
+    day: i,
+    date: `${monthNames[day.getUTCMonth()]} ${day.getUTCDate()}, ${day.getUTCFullYear()}`,
+    cents: 2400 + ((i * 5303) % 40000),
+    status: i % 11 === 4 ? 'Past due' : i % 9 === 5 ? 'Refunded' : 'Paid',
+  };
+});
+
+const statuses: Status[] = ['Paid', 'Past due', 'Refunded'];
+const PAGE_SIZE = 25;
+
+export default function DataTablePagePaged() {
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<Status | null>(null);
+  // Opens newest first.
+  const [sort, setSort] = useState<{ by: SortBy; dir: 'ascending' | 'descending' }>({ by: 'date', dir: 'descending' });
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const [searchAnchor, setSearchAnchor] = useState<HTMLElement | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menuRow, setMenuRow] = useState<Invoice | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const failedOnce = useRef(false);
+  const mounted = useRef(true);
+  const toastIds = useRef<string[]>([]);
+  const searchButton = useRef<Focusable>(null);
+
+  // On unmount it stops the request and closes every toast it opened.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+      toastIds.current.forEach((id) => dismissToast(id));
+      toastIds.current = [];
+    };
+  }, []);
+
+  // The server sorts and filters, so the page asks it again for every change. The header and the pager stay while it answers.
+  function request(forPage: number) {
+    clearTimeout(timer.current);
+    setLoading(true);
+    timer.current = setTimeout(() => {
+      setLoading(false);
+      // The failure stays on screen, with its Button, until the new answer arrives.
+      setFailed(false);
+      // Stands in for a network failure, once: page 3 fails the first time it is asked for.
+      if (forPage === 3 && !failedOnce.current) {
+        failedOnce.current = true;
+        setFailed(true);
+      }
+    }, 600);
+  }
+
+  // A sort, a search or a filter goes back to page 1: page 4 of the old list means nothing in the new one.
+  // A real app waits a moment after the last key before it asks the server for a search.
+  function change(next: { query?: string; status?: Status | null; sort?: { by: SortBy; dir: 'ascending' | 'descending' } }) {
+    if (next.query !== undefined) setQuery(next.query);
+    if (next.status !== undefined) setStatus(next.status);
+    if (next.sort !== undefined) setSort(next.sort);
+    setPage(1);
+    request(1);
+  }
+
+  function goToPage(next: number) {
+    setPage(next);
+    request(next);
+  }
+
+  // The first press on a column sorts it A to Z, and the next one reverses it.
+  function handleSort(by: SortBy) {
+    change({ sort: { by, dir: sort.by === by && sort.dir === 'ascending' ? 'descending' : 'ascending' } });
+  }
+
+  const words = query.trim();
+  const found = all
+    .filter((inv) => (status === null || inv.status === status) && (words === '' || `${inv.number} ${inv.customer}`.toLowerCase().includes(words.toLowerCase())))
+    .sort((a, b) => {
+      const order = sort.by === 'customer' ? a.customer.localeCompare(b.customer) : sort.by === 'amount' ? a.cents - b.cents : b.day - a.day;
+      return (sort.dir === 'ascending' ? order : -order) || a.day - b.day;
+    });
+  const pageCount = Math.ceil(found.length / PAGE_SIZE);
+  const rows = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const filtering = words !== '' || status !== null;
+
+  // The line under the title says the total, and what the search and the filter leave.
+  const matching = [words !== '' ? `"${words}"` : null, status !== null ? status.toLowerCase() : null].filter(Boolean).join(', ');
+  const countLine = filtering ? `${formatCount(found.length)} of ${formatCount(all.length)} invoices match ${matching}.` : `${formatCount(all.length)} ${all.length === 1 ? 'invoice' : 'invoices'}`;
+
+  // The Button clears the words and the filter. Focus goes to the search button, because the field is in the closed Popover.
+  function clearFilter() {
+    change({ query: '', status: null });
+    searchButton.current?.focus();
+  }
+
+  function openMenu(inv: Invoice, anchor: HTMLElement) {
+    if (menuOpen && menuRow?.id === inv.id) {
+      setMenuOpen(false);
+      return;
+    }
+    setMenuRow(inv);
+    setMenuAnchor(anchor);
+    setMenuOpen(true);
+  }
+
+  function choose(action: (inv: Invoice) => void) {
+    if (!menuRow) return;
+    const inv = menuRow;
+    setMenuOpen(false);
+    action(inv);
+  }
+
+  function sendReceipt(inv: Invoice) {
+    toastIds.current.push(toast({ type: 'success', message: `Receipt for ${inv.number} sent to ${inv.customer}.` }));
+  }
+
+  // Only reads 'copied' when the number reached the clipboard.
+  function copyNumber(inv: Invoice) {
+    const failedCopy = () => {
+      if (!mounted.current) return;
+      toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the number and copy it: ${inv.number}` }));
+    };
+    if (!navigator.clipboard) return failedCopy();
+    navigator.clipboard.writeText(inv.number).then(() => {
+      if (!mounted.current) return;
+      toastIds.current.push(toast({ type: 'success', message: 'Invoice number copied.' }));
+    }, failedCopy);
+  }
+
+  // The sorted column has `sort`; the others leave it unset, so exactly one header carries `aria-sort`.
+  function sortHeader(by: SortBy, label: string, width?: string, align?: 'right') {
+    const active = sort.by === by;
+    const button = (
+      <Button
+        size="small"
+        type="tertiary"
+        state={active ? 'selected' : 'enabled'}
+        label={label}
+        decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined}
+        onClickButton={() => handleSort(by)}
+      />
+    );
+    return (
+      <TableHeaderCell width={width} align={align} sort={active ? sort.dir : undefined}>
+        {align === 'right' ? <Cluster justify="end">{button}</Cluster> : button}
+      </TableHeaderCell>
+    );
+  }
+
+  function statusTag(s: Status) {
+    // The case 'Status in a row': a dot and a color only for a state that needs action.
+    return s === 'Past due' ? <Tag variant="dot" size="small" color="error" label={s} /> : <Tag variant="textOnly" size="small" label={s} />;
+  }
+
+  return (
+    <Center width="page">
+      {/* A real app mounts one Toaster near its root. */}
+      <Toaster />
+      <Stack gap="large">
+        <Stack gap="small">
+          <TitleBar title="Invoices" id="data-table-page-paged-top" />
+          {loading ? <Skeleton variant="text" width="medium" /> : <Paragraph tone="secondary" size="body2" measure="none">{countLine}</Paragraph>}
+        </Stack>
+
+        {/* Search and the filter sit above the table, as the cases 'Collapsible search' and 'Filter menu' say. */}
+        <Cluster gap="small" justify="end">
+          <Tooltip title={words !== '' ? `Search: ${words}` : 'Search'}>
+            <IconButton
+              ref={searchButton}
+              color={words !== '' ? 'secondary' : 'iconOnly'}
+              state={searchOpen ? 'selected' : 'enabled'}
+              size="small"
+              iconName="Search"
+              ariaLabel={words !== '' ? `Search: ${words}` : 'Search'}
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
+              onClick={(e: { currentTarget: HTMLElement }) => {
+                setSearchAnchor(e.currentTarget);
+                setSearchOpen((o) => !o);
+              }}
+            />
+          </Tooltip>
+          <Tooltip title={status ? status : 'Filter by status'}>
+            <IconButton
+              color={status ? 'secondary' : 'iconOnly'}
+              state={filterOpen ? 'selected' : 'enabled'}
+              size="small"
+              iconName="ListFilter"
+              ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'}
+              aria-haspopup="menu"
+              aria-expanded={filterOpen}
+              onClick={(e: { currentTarget: HTMLElement }) => {
+                setFilterAnchor(e.currentTarget);
+                setFilterOpen((o) => !o);
+              }}
+            />
+          </Tooltip>
+        </Cluster>
+
+        {all.length === 0 ? (
+          // A new workspace has none. The case 'Empty list' says what to write.
+          <Surface minHeight="tall" align="center">
+            <EmptyBox size="large" text="No invoices yet" secondText="Your first invoice appears here after your first payment." />
+          </Surface>
+        ) : failed ? (
+          // The table's place: the header goes too, because nothing is left to sort. The pager stays.
+          <Surface minHeight="tall" align="center">
+            <EmptyBox
+              size="large"
+              icon="CloudOff"
+              text="Could not load invoices"
+              secondText="Check your connection and try again."
+              action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={loading} onClickButton={() => request(page)} />}
+            />
+          </Surface>
+        ) : !loading && found.length === 0 ? (
+          <Surface minHeight="tall" align="center">
+            <EmptyBox
+              size="large"
+              icon="Search"
+              text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
+              secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
+              action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
+            />
+          </Surface>
+        ) : (
+          <TableContainer aria-label="Invoices" minWidth="640px">
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell width="110px">Invoice</TableHeaderCell>
+                {sortHeader('customer', 'Customer')}
+                {sortHeader('date', 'Date', '140px')}
+                {sortHeader('amount', 'Amount', '130px', 'right')}
+                <TableHeaderCell width="120px">Status</TableHeaderCell>
+                <TableHeaderCell width="90px">Actions</TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            {loading
+              ? Array.from({ length: 10 }, (_, i) => (
+                  <TableRow key={i}>
+                    {/* One status for the ten rows: the Skeleton with a label is announced once. */}
+                    <TableCell width="110px">{i === 0 ? <Skeleton label="Loading invoices" /> : <Skeleton />}</TableCell>
+                    <TableCell><Skeleton width="large" /></TableCell>
+                    <TableCell width="140px"><Skeleton /></TableCell>
+                    <TableCell width="130px"><Skeleton /></TableCell>
+                    <TableCell width="120px"><Skeleton width="large" /></TableCell>
+                    <TableCell width="90px"><Skeleton width="small" /></TableCell>
+                  </TableRow>
+                ))
+              : rows.map((inv) => (
+                  <TableRow key={inv.id}>
+                    <TableCell width="110px">{inv.number}</TableCell>
+                    <TableCell>{inv.customer}</TableCell>
+                    <TableCell width="140px">{inv.date}</TableCell>
+                    {/* A table shows the exact amount, right-aligned. */}
+                    <TableCell width="130px" align="right">{formatMoney(inv.cents / 100)}</TableCell>
+                    <TableCell width="120px">{statusTag(inv.status)}</TableCell>
+                    <TableCell width="90px">
+                      <Tooltip title="More">
+                        <IconButton
+                          color="iconOnly"
+                          state={menuOpen && menuRow?.id === inv.id ? 'selected' : 'enabled'}
+                          size="small"
+                          iconName="Ellipsis"
+                          ariaLabel={`More actions for ${inv.number}`}
+                          aria-haspopup="menu"
+                          aria-expanded={menuOpen && menuRow?.id === inv.id}
+                          onClick={(e: { currentTarget: HTMLElement }) => openMenu(inv, e.currentTarget)}
+                        />
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))}
+          </TableContainer>
+        )}
+
+        {/* It shows nothing with one page. A real app also passes `getHref`, so each page has an address. */}
+        <Pagination aria-label="Invoice pages" page={page} pageCount={pageCount} onPageChange={goToPage} scrollTargetId="data-table-page-paged-top" />
+      </Stack>
+
+      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus>
+        <Menu width={288}>
+          <TextField
+            id="data-table-page-paged-search"
+            type="search"
+            size="small"
+            autoFocus
+            aria-label="Search invoices"
+            placeholder="Search invoices"
+            value={query}
+            onChange={(e) => change({ query: e.target.value })}
+            onKeyDown={(e) => {
+              // Escape clears the search and closes. Enter closes and keeps it.
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                change({ query: '' });
+                setSearchOpen(false);
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                setSearchOpen(false);
+              }
+            }}
+          />
+        </Menu>
+      </Popover>
+      <Popover open={filterOpen} anchorEl={filterAnchor} onClose={() => setFilterOpen(false)} returnFocus>
+        <Menu navigable aria-label="Filter by status" width={200}>
+          {statuses.map((s) => (
+            <MenuItem
+              key={s}
+              size="small"
+              label={s === 'Past due' ? 'Past Due' : s}
+              isSelected={s === status}
+              role="menuitemradio"
+              onClick={() => {
+                setFilterOpen(false);
+                change({ status: s });
+              }}
+            />
+          ))}
+          {status && <Line />}
+          {status && (
+            <MenuItem
+              size="small"
+              iconName="X"
+              label="Clear Filter"
+              onClick={() => {
+                setFilterOpen(false);
+                change({ status: null });
+              }}
+            />
+          )}
+        </Menu>
+      </Popover>
+      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
+        <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.number}` : 'Invoice actions'} width={220}>
+          <MenuItem size="small" iconName="Copy" label="Copy Invoice Number" onClick={() => choose(copyNumber)} />
+          <MenuItem size="small" iconName="Mail" label="Send Receipt" onClick={() => choose(sendReceipt)} />
+        </Menu>
+      </Popover>
+    </Center>
+  );
+}

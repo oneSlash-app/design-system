@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import TableContainer from "../components/tableContainer";
 import TableHeader from "../components/tableHeader";
 import TableHeaderCell from "../components/tableHeaderCell";
 import TableRow from "../components/tableRow";
 import TableCell from "../components/tableCell";
+import Button from "../components/button";
 
 const meta: Meta<typeof TableContainer> = {
   title: "Components/Table",
@@ -94,4 +95,56 @@ export const CenteredContent: Story = {
       </TableRow>
     </TableContainer>
   ),
+};
+
+const people = [
+  { name: "Dana Lee", role: "Admin", seen: "Today at 9:41 am", seats: 3 },
+  { name: "Ben Carter", role: "Member", seen: "Yesterday at 4:12 pm", seats: 1 },
+  { name: "Omar Reyes", role: "Member", seen: "Mon at 11:05 am", seats: 2 },
+  { name: "Mei Tanaka", role: "Guest", seen: "Last week at 2:30 pm", seats: 1 },
+];
+
+// Plain header text as tall as the sort Button beside it, so the row lines up
+const HeaderText = ({ children, end }: { children: React.ReactNode; end?: boolean }) => (
+  <div style={{ minHeight: 32, display: "flex", alignItems: "center", justifyContent: end ? "flex-end" : "flex-start" }}>{children}</div>
+);
+
+function ScrollsDemo() {
+  const [dir, setDir] = useState<"ascending" | "descending">("ascending");
+  const rows = [...people].sort((a, b) => (dir === "ascending" ? 1 : -1) * a.name.localeCompare(b.name));
+  return (
+    <TableContainer aria-label="Team members" minWidth="560px">
+      <TableHeader>
+        <TableRow>
+          <TableHeaderCell sort={dir}>
+            <Button
+              size="small"
+              type="tertiary"
+              state="enabled"
+              label="Name"
+              decoIcon={dir === "ascending" ? "ArrowUp" : "ArrowDown"}
+              onClickButton={() => setDir(dir === "ascending" ? "descending" : "ascending")}
+            />
+          </TableHeaderCell>
+          <TableHeaderCell width="120px"><HeaderText>Role</HeaderText></TableHeaderCell>
+          <TableHeaderCell width="160px"><HeaderText>Last seen</HeaderText></TableHeaderCell>
+          <TableHeaderCell width="120px" align="right"><HeaderText end>Seats</HeaderText></TableHeaderCell>
+        </TableRow>
+      </TableHeader>
+      {rows.map((p) => (
+        <TableRow key={p.name}>
+          <TableCell>{p.name}</TableCell>
+          <TableCell width="120px">{p.role}</TableCell>
+          <TableCell width="160px">{p.seen}</TableCell>
+          <TableCell width="120px" align="right">{p.seats}</TableCell>
+        </TableRow>
+      ))}
+    </TableContainer>
+  );
+}
+
+// Shot at 375px (the "phone" tag): the page does not scroll sideways; the table scrolls inside its named region
+export const Scrolls: Story = {
+  tags: ["phone"],
+  render: () => <ScrollsDemo />,
 };

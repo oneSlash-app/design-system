@@ -17,6 +17,7 @@ import Tag from '../../components/tag';
 import Button from '../../components/button';
 import UserImage from '../../components/userImage';
 import { Center, Cluster, Stack } from '../../components/layout';
+import { formatMoney } from '../../components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
@@ -122,18 +123,15 @@ export default function MembersListTable() {
     return sort.dir === 'ascending' ? order : -order;
   });
 
-  // The header cell has no `aria-sort`, so the Button's name says the state and what a press does.
+  // The sorted column's header cell has `sort`; the other cells leave it unset. The Button is named by its label alone.
   function sortButton(by: 'name' | 'role', label: string) {
     const active = sort.by === by;
-    const next = active && sort.dir === 'ascending' ? 'descending' : 'ascending';
-    const now = active ? `sorted ${sort.dir}` : 'not sorted';
     return (
       <Button
         size="small"
         type="tertiary"
         state={active ? 'selected' : 'enabled'}
         label={label}
-        aria-label={`${label}, ${now}. Sort ${next}.`}
         decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined}
         onClickButton={() => handleSort(by)}
       />
@@ -258,11 +256,11 @@ export default function MembersListTable() {
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
 
-        <TableContainer>
+        <TableContainer aria-label="Members" minWidth="720px">
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>{sortButton('name', 'Name')}</TableHeaderCell>
-              <TableHeaderCell width="170px">{sortButton('role', 'Role')}</TableHeaderCell>
+              <TableHeaderCell sort={sort.by === 'name' ? sort.dir : undefined}>{sortButton('name', 'Name')}</TableHeaderCell>
+              <TableHeaderCell width="170px" sort={sort.by === 'role' ? sort.dir : undefined}>{sortButton('role', 'Role')}</TableHeaderCell>
               <TableHeaderCell width="340px">Actions</TableHeaderCell>
             </TableRow>
           </TableHeader>
@@ -324,7 +322,7 @@ export default function MembersListTable() {
         {canManage && invites.length > 0 && (
           <Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
-            <TableContainer>
+            <TableContainer aria-label="Pending invites" minWidth="720px">
               {invites.map((i) => (
                 <TableRow key={i.id}>
                   <TableCell>
@@ -389,7 +387,7 @@ export default function MembersListTable() {
           </>
         }
       >
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>
   );

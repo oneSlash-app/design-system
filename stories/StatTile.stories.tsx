@@ -1,0 +1,70 @@
+import React from "react";
+import type { Meta, StoryObj } from "@storybook/react";
+import StatTile from "../components/statTile";
+import { Grid } from "../components/layout";
+
+const meta: Meta<typeof StatTile> = {
+  title: "Components/StatTile",
+  component: StatTile,
+  argTypes: {
+    label: { control: "text" },
+    value: { control: "number" },
+    format: { control: "select", options: ["count", "money", "percent", "bytes", "duration"] },
+    currency: { control: "text" },
+    unit: { control: "text" },
+    previous: { control: "number" },
+    period: { control: "select", options: ["day", "week", "month", "quarter", "year"] },
+    caption: { control: "text" },
+    loading: { control: "boolean" },
+    size: { control: "select", options: ["default", "large"] },
+  },
+  decorators: [(Story) => <div style={{ maxWidth: 720, padding: 16 }}><Story /></div>],
+};
+
+export default meta;
+type Story = StoryObj<typeof StatTile>;
+
+export const Default: Story = {
+  args: { id: "stattile-default", label: "Responses", value: 1240, previous: 1100, unit: "responses" },
+};
+
+// A row of tiles is a compact Grid: four across, two on a phone
+export const Row: Story = {
+  render: () => (
+    <Grid compact columns={4}>
+      <StatTile id="stattile-row-responses" label="Responses" value={12400} previous={11000} />
+      <StatTile id="stattile-row-revenue" label="Revenue" value={8420.5} format="money" previous={9100} />
+      <StatTile id="stattile-row-rate" label="Completion rate" value={0.62} format="percent" previous={0.62} />
+      <StatTile id="stattile-row-storage" label="Storage" value={1288490188} format="bytes" caption="of 5 GB" />
+    </Grid>
+  ),
+};
+
+// Four tiles at the widest numbers, shot at 375px: two across, no sideways scroll
+export const RowPhone: Story = {
+  tags: ["phone"],
+  render: () => (
+    <Grid compact columns={4}>
+      <StatTile id="stattile-phone-revenue" label="Revenue" value={9999999} format="money" previous={9000000} />
+      <StatTile id="stattile-phone-responses" label="Responses" value={1234567} previous={1000000} />
+      <StatTile id="stattile-phone-price" label="Average order" value={9999.99} format="money" previous={9000} />
+      <StatTile id="stattile-phone-latency" label="Average time" value={4170000} format="duration" />
+    </Grid>
+  ),
+};
+
+// Loading, no data, a new count (previous was 0) and a huge number
+export const States: Story = {
+  render: () => (
+    <Grid compact columns={4}>
+      <StatTile id="stattile-states-loading" label="Responses" value={null} loading />
+      <StatTile id="stattile-states-nodata" label="Revenue" value={null} format="money" caption="Starts after the first order" />
+      <StatTile id="stattile-states-new" label="New signups" value={40} previous={0} />
+      <StatTile id="stattile-states-huge" label="Events" value={1234567} previous={900000} unit="events" />
+    </Grid>
+  ),
+};
+
+export const Large: Story = {
+  args: { id: "stattile-large", label: "Monthly revenue", value: 48210, format: "money", previous: 44000, period: "month", size: "large", caption: "7 of 8 seats used" },
+};

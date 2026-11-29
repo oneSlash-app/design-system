@@ -8,10 +8,12 @@ interface TitleBarProps {
     back?: React.ReactNode;
     /** Buttons at the end of the row. They never shrink; a long title wraps instead. */
     actions?: React.ReactNode;
+    /** Below md the `actions` take their own line under the title, as `back` does above it, for a control too wide to sit beside the title (a range switch). From md up nothing changes. Ignored with `phoneActions`. */
+    actionsBelow?: boolean;
     /** Below md these replace `actions`: the main action and a More menu holding the rest */
     phoneActions?: React.ReactNode;
     /** The heading's id */
     id?: string;
 }
-export default function TitleBar({ title, level, back, actions, phoneActions, id }: TitleBarProps): React.JSX.Element;
+export default function TitleBar({ title, level, back, actions, actionsBelow, phoneActions, id }: TitleBarProps): React.JSX.Element;
 export { TitleBar };

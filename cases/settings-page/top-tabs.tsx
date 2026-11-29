@@ -11,6 +11,7 @@ import Button from '../../components/button';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
 import SettingsSection, { SettingsColumns } from '../../components/settingsSection';
+import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 type Area = 'profile' | 'notifications' | 'billing';
@@ -22,7 +23,7 @@ const areas: { id: Area; label: string }[] = [
   { id: 'billing', label: 'Billing' },
 ];
 
-const invoices = ['January 2025, $40.00', 'December 2024, $40.00', 'November 2024, $40.00'];
+const invoices = [`November 2026, ${formatMoney(24)}`, `October 2026, ${formatMoney(24)}`, `September 2026, ${formatMoney(24)}`];
 
 export default function SettingsPageTopTabs() {
   const [area, setArea] = useState<Area>('profile');
@@ -103,8 +104,8 @@ export default function SettingsPageTopTabs() {
 
   const billing = (
     <SettingsColumns>
-      <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Team plan, 5 seats.">
-        <Paragraph size="body2" measure="none">Renews on January 15. Only owners can change the plan.</Paragraph>
+      <SettingsSection id="settings-page-tabs-plan" title="Plan" description="Pro plan, 3 members.">
+        <Paragraph size="body2" measure="none">Renews on Dec 1, 2026. Only owners can change the plan.</Paragraph>
       </SettingsSection>
       <SettingsSection id="settings-page-tabs-invoices" title="Invoices" description="The last three months.">
         <List items={invoices} size="body2" />

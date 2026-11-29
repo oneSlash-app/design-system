@@ -1,6 +1,6 @@
 # Composer at a limit
 
-The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month.
+The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month.
 
 ## Do
 
@@ -10,7 +10,7 @@ The agent cannot be called from the composer because the workspace reached a lim
 - Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. Put the Buttons in a `Cluster` under the Alert.
 - Give a person who can lift the limit the action after 'Not Now', as a primary Button, such as 'Upgrade to Pro'.
 - Keep the agent toggle pressable while the limit stands, as the case 'Upgrade prompt' says. Pressing it shows the notice again, and it does not turn on.
-- Say in the placeholder when agent replies start again, once the person chose 'Not Now'.
+- Say in the placeholder when AI agent responses start again, once the person chose 'Not Now'.
 - Move focus to the message box after 'Not Now', since the Button that had it is gone.
 - Keep the field and send working, so messages to people still go.
 - Follow the case 'Upgrade prompt' for a limit reached anywhere outside the message box.
@@ -111,8 +111,8 @@ export default function ComposerLimitNotice() {
           ref={field}
           id="composer-limit-notice-message"
           aria-label="Message"
-          // After 'Not Now' the placeholder says when agent replies start again.
-          placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'}
+          // After 'Not Now' the placeholder says when AI agent responses start again.
+          placeholder={showNotice ? 'Message the team' : 'Message the team. AI agent responses start again on Dec 1.'}
           value={text}
           onChange={setText}
           onSubmit={send}
@@ -126,7 +126,7 @@ export default function ComposerLimitNotice() {
                   variant="inline"
                   autoDismiss={false}
                   message="You've used all 50 AI agent responses this month."
-                  secondMessage="They start again on December 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
+                  secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
                 />
                 <Cluster gap="small">
                   <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
@@ -239,8 +239,8 @@ export default function ComposerLimitNoticeWithAction() {
           ref={field}
           id="composer-limit-action-message"
           aria-label="Message"
-          // After 'Not Now' the placeholder says when agent replies start again.
-          placeholder={showNotice ? 'Message the team' : 'Message the team. Agent replies start again on December 1.'}
+          // After 'Not Now' the placeholder says when AI agent responses start again.
+          placeholder={showNotice ? 'Message the team' : 'Message the team. AI agent responses start again on Dec 1.'}
           value={text}
           onChange={setText}
           onSubmit={send}
@@ -254,7 +254,7 @@ export default function ComposerLimitNoticeWithAction() {
                   variant="inline"
                   autoDismiss={false}
                   message="You've used all 50 AI agent responses this month."
-                  secondMessage="They start again on December 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."
+                  secondMessage="They start again on Dec 1. The Pro plan gives Acme Design 1,000 AI agent responses a month."
                 />
                 <Cluster gap="small">
                   <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />

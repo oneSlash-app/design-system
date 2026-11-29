@@ -4,7 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
-  situation: 'The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month.',
+  situation: 'The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month.',
   options: [
     {
       id: 'notice',
@@ -26,7 +26,7 @@ module.exports = {
     "Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. Put the Buttons in a `Cluster` under the Alert.",
     "Give a person who can lift the limit the action after 'Not Now', as a primary Button, such as 'Upgrade to Pro'.",
     "Keep the agent toggle pressable while the limit stands, as the case 'Upgrade prompt' says. Pressing it shows the notice again, and it does not turn on.",
-    "Say in the placeholder when agent replies start again, once the person chose 'Not Now'.",
+    "Say in the placeholder when AI agent responses start again, once the person chose 'Not Now'.",
     "Move focus to the message box after 'Not Now', since the Button that had it is gone.",
     'Keep the field and send working, so messages to people still go.',
     "Follow the case 'Upgrade prompt' for a limit reached anywhere outside the message box.",

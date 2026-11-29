@@ -708,7 +708,9 @@ test('Composer disabled: text area and send are disabled, above still shows', ()
 test('Composer sending shows the loading send control', () => {
   const Composer = load('composer');
   const out = html(h(Composer, { ...composer, value: 'Hi', sending: true }));
-  assert.match(out, /<button [^>]*disabled=""[^>]*aria-label="Loading"/);
+  // Since 2.20.0 a loading IconButton is aria-disabled, not disabled, and keeps its name
+  assert.match(out, /<button [^>]*aria-disabled="true"[^>]*aria-busy="true"[^>]*aria-label="Send"/);
+  assert.doesNotMatch(out.match(/<button [^>]*>/)[0], / disabled=""/);
 });
 
 test('Composer with onStop shows an enabled stop control named by stopLabel', () => {
@@ -1183,7 +1185,8 @@ const before7b = {
   paragraph: "<p class=\"text-body1 text-fg-primary max-w-measure-body  \">Text</p>",
   paragraphFull: "<p class=\"text-caption text-fg-secondary  font-mono x\">Text</p>",
   iconButton: "<button type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></button>",
-  iconButtonLoading: "<button id=\"b\" data-x=\"1\" type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-wait transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" disabled=\"\" aria-label=\"Loading\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div></button>",
+  // changed in 2.20.0: a loading IconButton stays focusable (aria-disabled, aria-busy), keeps its name and hides the spinner's status
+  iconButtonLoading: "<button id=\"b\" data-x=\"1\" type=\"button\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary  cursor-wait transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-disabled=\"true\" aria-busy=\"true\" aria-label=\"Add\"><div aria-hidden=\"true\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div></div></button>",
   iconButtonLink: "<a class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\" href=\"/new\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
   iconButtonExternal: "<a href=\"https://example.com\" class=\"p-1 rounded-control leading-none relative bg-background-accent100 text-fg-primary hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
   iconButtonLinkDisabled: "<a role=\"link\" aria-disabled=\"true\" class=\"p-1 rounded-control leading-none relative bg-actionBackground-disabled text-fg-disabled  cursor-not-allowed transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Add\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus size-5\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></a>",
@@ -1253,7 +1256,8 @@ test('IconButton forwards a ref (a forwardRef component) and still renders as be
 // Output captured before Button and SourceCard forwarded a ref. Without a ref the markup must stay byte for byte the same.
 const before9 = {
   button: "<button id=\"b\" data-x=\"1\" aria-label=\"Save draft\" type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
-  buttonLoading: "<button type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-wait\n    \n    \n    \n  \" disabled=\"\" aria-busy=\"true\"><div class=\"flex items-center gap-1\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
+  // changed in 2.20.0: a loading Button stays focusable (aria-disabled, no press dip), keeps its name and hides the spinner's status
+  buttonLoading: "<button type=\"button\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none \n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-wait\n    \n    \n    \n  \" aria-disabled=\"true\" aria-busy=\"true\"><div class=\"flex items-center gap-1\"><div aria-hidden=\"true\"><div role=\"status\" aria-label=\"Loading\" class=\"flex justify-center items-center\"><div class=\"rounded-full border-current border-t-transparent animate-spin w-5 h-5 border-2\"></div></div></div><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></button>",
   buttonLink: "<a class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" href=\"/new\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
   buttonExternal: "<a href=\"https://example.com\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit active:scale-[0.97]\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    bg-accent-main text-accent-contrast cursor-pointer hover:bg-accent-dark\n    \n    \n    \n  \" target=\"_blank\" rel=\"noopener noreferrer\"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
   buttonLinkDisabled: "<a role=\"link\" aria-disabled=\"true\" class=\"\n    flex flex-row items-center rounded-control justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none [:where(&amp;)]:w-fit\n    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n    text-body1 py-1 px-2 gap-1\n    \n    \n    \n    cursor-not-allowed text-fg-disabled bg-actionBackground-disabled\n    \n  \"><div class=\"flex items-center gap-1\"><div class=\"flex flex-col text-center px-1\"><span class=\"whitespace-nowrap overflow-hidden truncate\">Save</span></div></div></a>",
@@ -1279,6 +1283,28 @@ test('Button and SourceCard forward a ref (forwardRef components) and render as 
     assert.equal(html(h(SourceCard, { title: 'T', onClick() {}, ref })), before9.sourceButton);
     assert.equal(html(h(SourceCard, { title: 'T', meta: 'M', ref })), before9.sourceStatic);
   }
+});
+
+test('A loading Button and IconButton stay focusable, keep their name and hide the spinner status', () => {
+  const b = html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', loading: true }));
+  const button = b.match(/<button [^>]*>/)[0];
+  assert.doesNotMatch(button, / disabled=/);
+  assert.match(button, /aria-disabled="true"/);
+  assert.match(button, /aria-busy="true"/);
+  assert.match(b, /<div aria-hidden="true"><div role="status" aria-label="Loading"/);
+  // The visible label is the only text outside the hidden spinner
+  assert.equal(b.replace(/<div aria-hidden="true">.*?<\/div><\/div><\/div>/, '').replace(/<[^>]+>/g, ''), 'Save');
+  const ib = html(h(IconButton, { color: 'primary', state: 'enabled', size: 'small', icon: Plus, ariaLabel: 'Retry', loading: true }));
+  const ibButton = ib.match(/<button [^>]*>/)[0];
+  assert.doesNotMatch(ibButton, / disabled=/);
+  assert.match(ibButton, /aria-disabled="true" aria-busy="true" aria-label="Retry"/);
+  assert.match(ib, /<div aria-hidden="true"><div role="status"/);
+  // A disabled one is still really disabled, and a consumer's own aria-disabled survives when not loading
+  assert.match(html(h(Button, { size: 'medium', type: 'primary', state: 'disabled', label: 'Save' })), /<button [^>]* disabled=""/);
+  assert.match(html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', 'aria-disabled': true })), /<button aria-disabled="true"/);
+  assert.match(html(h(IconButton, { color: 'primary', state: 'enabled', size: 'small', icon: Plus, ariaLabel: 'Bell', 'aria-busy': false })), /<button aria-busy="false"/);
+  assert.match(html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', 'aria-busy': false })), /<button aria-busy="false"/);
+  assert.match(html(h(Button, { size: 'medium', type: 'primary', state: 'enabled', label: 'Save', href: '/x', 'aria-busy': false })), /<a aria-busy="false"/);
 });
 
 // Output captured before Switch and FormField: id and aria-describedby on Select, RadioGroup, Checkbox,
@@ -2308,4 +2334,428 @@ test('Drawer closeFrom is off by default and renders the same; the prop only add
   const a = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu' }, 'c'));
   const b = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu', closeFrom: 'md' }, 'c'));
   assert.equal(a, b);
+});
+
+// Batch 6: Progress, Skeleton and number formatting
+const fmt = require(path.join(dist, 'components', 'formatNumber.js'));
+const Progress = load('progress');
+const Skeleton = load('skeleton');
+
+test('formatCount is exact, and compact from 10,000 with one decimal and K M B T', () => {
+  assert.equal(fmt.formatCount(1240), '1,240');
+  assert.equal(fmt.formatCount(1234567), '1,234,567');
+  assert.equal(fmt.formatCount(1240, { compact: true }), '1,240');
+  assert.equal(fmt.formatCount(9999, { compact: true }), '9,999');
+  assert.equal(fmt.formatCount(10000, { compact: true }), '10K');
+  assert.equal(fmt.formatCount(12400, { compact: true }), '12.4K');
+  assert.equal(fmt.formatCount(1234567, { compact: true }), '1.2M');
+  assert.equal(fmt.formatCount(10e9, { compact: true }), '10B');
+  assert.equal(fmt.formatCount(3.5e12, { compact: true }), '3.5T');
+  assert.equal(fmt.formatCount(0), '0');
+});
+
+test('formatMoney has two decimals, < $0.01 for a part of a cent, and a compact form', () => {
+  assert.equal(fmt.formatMoney(1240), '$1,240.00');
+  assert.equal(fmt.formatMoney(0), '$0.00');
+  assert.equal(fmt.formatMoney(0.004), '< $0.01');
+  assert.equal(fmt.formatMoney(0.01), '$0.01');
+  assert.equal(fmt.formatMoney(9999999), '$9,999,999.00');
+  assert.equal(fmt.formatMoney(9999999, { compact: true }), '$10M');
+  assert.equal(fmt.formatMoney(12400, { compact: true }), '$12.4K');
+  assert.equal(fmt.formatMoney(1240, { compact: true }), '$1,240.00');
+  assert.equal(fmt.formatMoney(12.5, { currency: 'EUR' }), '€12.50');
+});
+
+test('formatPercent is whole numbers, and < 1% for a small non-zero share', () => {
+  assert.equal(fmt.formatPercent(0.124), '12%');
+  assert.equal(fmt.formatPercent(1), '100%');
+  assert.equal(fmt.formatPercent(0), '0%');
+  assert.equal(fmt.formatPercent(0.003), '< 1%');
+  assert.equal(fmt.formatPercent(0.005), '1%');
+});
+
+test('formatBytes uses 1024', () => {
+  assert.equal(fmt.formatBytes(0), '0 B');
+  assert.equal(fmt.formatBytes(512), '512 B');
+  assert.equal(fmt.formatBytes(1536), '1.5 KB');
+  assert.equal(fmt.formatBytes(1024 * 340), '340 KB');
+  assert.equal(fmt.formatBytes(1024 * 1024 * 25), '25 MB');
+  assert.equal(fmt.formatBytes(1.2 * 1024 ** 3), '1.2 GB');
+  assert.equal(fmt.formatBytes(1000), '1,000 B');
+  assert.equal(fmt.formatBytes(1024 * 1023.99), '1 MB');
+});
+
+test('formatDuration reads in ms, s and min', () => {
+  assert.equal(fmt.formatDuration(340), '340 ms');
+  assert.equal(fmt.formatDuration(1200), '1.2 s');
+  assert.equal(fmt.formatDuration(2000), '2 s');
+  assert.equal(fmt.formatDuration(250000), '4 min 10 s');
+  assert.equal(fmt.formatDuration(240000), '4 min');
+  assert.equal(fmt.formatDuration(3900000), '1 h 5 min');
+  assert.equal(fmt.formatDuration(999.7), '1 s');
+});
+
+test('formatChange gives a direction and the words', () => {
+  assert.deepEqual(fmt.formatChange(112, 100, 'week'), { direction: 'up', text: 'Up 12% from last week' });
+  assert.deepEqual(fmt.formatChange(95, 100, 'month'), { direction: 'down', text: 'Down 5% from last month' });
+  assert.deepEqual(fmt.formatChange(100, 100, 'week'), { direction: 'same', text: 'No change from last week' });
+  assert.deepEqual(fmt.formatChange(40, 0, 'week'), { direction: 'new', text: 'New this week' });
+  assert.deepEqual(fmt.formatChange(0, 0, 'week'), { direction: 'same', text: 'No change from last week' });
+  assert.deepEqual(fmt.formatChange(40, undefined, 'week'), { direction: null, text: '' });
+  assert.deepEqual(fmt.formatChange(40, null, 'week'), { direction: null, text: '' });
+  assert.equal(fmt.formatChange(1001, 1000, 'week').text, 'Up < 1% from last week');
+});
+
+test('Progress is a meter with its value, limit, words and a name from the visible label', () => {
+  const half = html(h(Progress, { id: 'p', label: 'Responses', value: 500, max: 1000, unit: 'responses' }));
+  assert.match(half, /role="meter"/);
+  assert.match(half, /aria-labelledby="p-label"/);
+  assert.match(half, /id="p-label"[^>]*>Responses</);
+  assert.match(half, /aria-valuemin="0"/);
+  assert.match(half, /aria-valuenow="500"/);
+  assert.match(half, /aria-valuemax="1000"/);
+  assert.match(half, /aria-valuetext="500 of 1,000 responses"/);
+  assert.match(half, /width:50%/);
+  assert.match(half, /bg-accent-main/);
+  assert.doesNotMatch(half, /Almost at the limit|Limit reached/);
+});
+
+test('Progress at 85% warns in words, at 124% fills, clamps and says the limit is reached', () => {
+  const warn = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' }));
+  assert.match(warn, /bg-warning-main/);
+  assert.match(warn, />Almost at the limit</);
+  assert.match(warn, /aria-valuetext="85 of 100 seats, almost at the limit"/);
+  const over = html(h(Progress, { id: 'p', label: 'Responses', value: 1240, max: 1000, unit: 'responses' }));
+  assert.match(over, /aria-valuenow="1000"/);
+  assert.match(over, /aria-valuemax="1000"/);
+  assert.match(over, /aria-valuetext="1,240 of 1,000 responses, over the limit"/);
+  assert.match(over, /width:100%/);
+  assert.match(over, /bg-error-main/);
+  assert.match(over, />Limit reached</);
+  assert.match(over, />1,240 of 1,000 responses</);
+  assert.match(html(h(Progress, { id: 'p', label: 'R', value: 1000, max: 1000 })), /, at the limit"/);
+});
+
+test('Progress with no limit is text only, with no meter role', () => {
+  const none = html(h(Progress, { id: 'p', label: 'Responses', value: 340, max: null, unit: 'responses' }));
+  assert.doesNotMatch(none, /role=|aria-value/);
+  assert.match(none, />Responses</);
+  assert.match(none, />340 responses, no limit</);
+});
+
+test('Progress takes its own words, a size, hideLabel and aria-describedby', () => {
+  const m = html(h(Progress, { id: 'p', label: 'Storage', value: 3, max: 10, valueText: '3 GB of 10 GB', size: 'small', hideLabel: true, 'aria-describedby': 'note' }));
+  assert.match(m, /aria-valuetext="3 GB of 10 GB"/);
+  assert.match(m, /aria-describedby="note"/);
+  assert.match(m, /\bh-1\b/);
+  assert.match(m, /sr-only/);
+  assert.match(m, /aria-labelledby="p-label"/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 3, max: 10 })), /h-\[6px\]/);
+  const bar = m.match(/<div class="h-full[^"]*"/)[0];
+  assert.match(bar, /motion-reduce:transition-none/);
+});
+
+test('Skeleton is hidden from the tree, and a label adds one status', () => {
+  const plain = html(h(Skeleton, {}));
+  assert.match(plain, /aria-hidden="true"/);
+  assert.doesNotMatch(plain, /role=/);
+  assert.match(plain, /motion-reduce:animate-none/);
+  assert.match(plain, /w-full/);
+  const named = html(h(Skeleton, { label: 'Loading invoices' }));
+  assert.match(named, /<span role="status" class="sr-only">Loading invoices<\/span>/);
+  assert.equal((named.match(/aria-hidden="true"/g) || []).length, 1);
+});
+
+test('Skeleton shapes: lines with a shorter last, blocks by height, a 28px circle, and widths', () => {
+  const lines = html(h(Skeleton, { lines: 3 }));
+  assert.equal((lines.match(/h-4/g) || []).length, 3);
+  assert.equal((lines.match(/w-3\/4/g) || []).length, 1);
+  assert.ok(lines.lastIndexOf('w-3/4') > lines.lastIndexOf('w-full'));
+  assert.match(html(h(Skeleton, { variant: 'block', height: 'small' })), /h-6/);
+  assert.match(html(h(Skeleton, { variant: 'block' })), /h-12/);
+  assert.match(html(h(Skeleton, { variant: 'block', height: 'large' })), /h-\[120px\]/);
+  assert.match(html(h(Skeleton, { variant: 'circle' })), /h-7 w-7[^"]*rounded-full/);
+  for (const [width, cls] of [['large', 'w-3/4'], ['medium', 'w-1/2'], ['small', 'w-1/4']]) {
+    assert.match(html(h(Skeleton, { width })), new RegExp(cls.replace('/', '\\/')));
+  }
+});
+
+test('formatNumber is exported by an exact path, and the progress and skeleton parts by the index', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(dist, '..', 'package.json'), 'utf8'));
+  assert.equal(pkg.exports['./components/formatNumber'].default, './dist/components/formatNumber.js');
+  assert.ok(fs.existsSync(path.join(dist, 'components', 'formatNumber.js')));
+  const index = fs.readFileSync(path.join(dist, 'index.js'), 'utf8');
+  for (const part of ['progress', 'skeleton', 'formatNumber']) assert.match(index, new RegExp(`components/${part}`));
+  assert.equal(fs.readFileSync(path.join(dist, 'components', 'progress.jsx'), 'utf8').split('\n')[0], "'use client';");
+});
+
+test('Progress: the visible value text is not hidden, and the meter holds the row and the bar', () => {
+  const m = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' }));
+  assert.match(m, /^<div id="p" role="meter"/);
+  assert.doesNotMatch(m, /aria-hidden/);
+  assert.match(m, /<span class="text-fg-secondary">85 of 100 seats</);
+  assert.ok(m.indexOf('>Seats<') > m.indexOf('role="meter"'));
+  // exactly at warnAt warns
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 80, max: 100 })), /bg-warning-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 79, max: 100 })), /bg-accent-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 5, max: 10, warnAt: 0.5 })), /bg-warning-main/);
+  // no limit: no meter, so aria-describedby is not set on a plain div
+  assert.doesNotMatch(html(h(Progress, { id: 'p', label: 'S', value: 5, max: null, 'aria-describedby': 'x' })), /aria-describedby/);
+});
+
+test('Skeleton text lines sit in 24px slots', () => {
+  const one = html(h(Skeleton, {}));
+  assert.match(one, /h-6[^"]*items-center/);
+  const three = html(h(Skeleton, { lines: 3 }));
+  assert.equal((three.match(/h-6/g) || []).length, 3);
+  assert.doesNotMatch(three, /gap-1/);
+});
+
+test('formatChange words a day as yesterday and today', () => {
+  assert.equal(fmt.formatChange(125, 100, 'day').text, 'Up 25% from yesterday');
+  assert.equal(fmt.formatChange(75, 100, 'day').text, 'Down 25% from yesterday');
+  assert.equal(fmt.formatChange(5, 5, 'day').text, 'No change from yesterday');
+  assert.equal(fmt.formatChange(5, 0, 'day').text, 'New today');
+});
+
+test('small negatives keep their sign, and a share that is not full never reads 100%', () => {
+  assert.equal(fmt.formatMoney(-0.004), '> -$0.01');
+  assert.equal(fmt.formatMoney(-5), '-$5.00');
+  assert.equal(fmt.formatPercent(-0.003), '> -1%');
+  assert.equal(fmt.formatPercent(0.995), '99%');
+  assert.equal(fmt.formatPercent(0.9999), '99%');
+  assert.equal(fmt.formatPercent(1), '100%');
+  assert.equal(fmt.formatPercent(1.2), '120%');
+  assert.equal(fmt.formatPercent(-0.995), '-99%');
+  assert.equal(fmt.formatPercent(0.994), '99%');
+  assert.equal(fmt.formatPercent(0.01), '1%');
+});
+
+test('every formatter gives an en dash for NaN and Infinity', () => {
+  for (const bad of [NaN, Infinity, -Infinity]) {
+    assert.equal(fmt.formatCount(bad), '–');
+    assert.equal(fmt.formatCount(bad, { compact: true }), '–');
+    assert.equal(fmt.formatMoney(bad), '–');
+    assert.equal(fmt.formatPercent(bad), '–');
+    assert.equal(fmt.formatBytes(bad), '–');
+    assert.equal(fmt.formatDuration(bad), '–');
+    assert.deepEqual(fmt.formatChange(bad, 1, 'week'), { direction: null, text: '' });
+    assert.deepEqual(fmt.formatChange(1, bad, 'week'), { direction: null, text: '' });
+  }
+});
+
+test('formatBytes at its edges', () => {
+  assert.equal(fmt.formatBytes(1023), '1,023 B');
+  assert.equal(fmt.formatBytes(1024), '1 KB');
+  assert.equal(fmt.formatBytes(9.94 * 1024), '9.9 KB');
+  assert.equal(fmt.formatBytes(9.96 * 1024), '10 KB');
+  assert.equal(fmt.formatBytes(10 * 1024), '10 KB');
+  assert.equal(fmt.formatBytes(-1536), '-1.5 KB');
+  assert.equal(fmt.formatBytes(-512), '-512 B');
+});
+
+test('formatters never print a negative zero', () => {
+  assert.equal(fmt.formatCount(-0), '0');
+  assert.equal(fmt.formatCount(-0, { compact: true }), '0');
+  assert.equal(fmt.formatMoney(-0), '$0.00');
+  assert.equal(fmt.formatMoney(-0, { compact: true }), '$0.00');
+  assert.equal(fmt.formatPercent(-0), '0%');
+  assert.equal(fmt.formatBytes(-0), '0 B');
+  assert.equal(fmt.formatDuration(-0), '0 ms');
+});
+
+// Batch 6: StatTile, Pagination, named and sortable tables
+const StatTile = load('statTile');
+const Pagination = load('pagination');
+const TableContainer = load('tableContainer');
+const TableHeaderCell = load('tableHeaderCell');
+
+test('TableContainer and TableHeaderCell render byte-identical output by default', () => {
+  assert.equal(
+    html(h(TableContainer, null, 'x')),
+    '<div role="table" class="w-full overflow-x-auto bg-background-default">x</div>',
+  );
+  assert.equal(
+    html(h(TableHeaderCell, null, 'x')),
+    '<div role="columnheader" class="flex-1 p-2 text-body2 text-fg-secondary text-left">x</div>',
+  );
+  assert.equal(
+    html(h(TableHeaderCell, { width: '200px', align: 'right' }, 'x')),
+    '<div role="columnheader" class=" p-2 text-body2 text-fg-secondary text-right" style="width:200px;min-width:200px">x</div>',
+  );
+  // minWidth alone, without a name, changes nothing
+  assert.equal(html(h(TableContainer, { minWidth: '640px' }, 'x')), html(h(TableContainer, null, 'x')));
+});
+
+test('a named TableContainer is a focusable region around the same named table, with the min width', () => {
+  const out = html(h(TableContainer, { 'aria-label': 'Team members', minWidth: '640px' }, 'x'));
+  assert.match(out, /^<div role="region" aria-label="Team members" tabindex="0" class="[^"]*overflow-x-auto[^"]*focus-visible:outline/);
+  assert.match(out, /<div role="table" aria-label="Team members" class="w-full bg-background-default" style="min-width:640px">x<\/div><\/div>$/);
+  assert.doesNotMatch(html(h(TableContainer, { 'aria-label': 'T' }, 'x')), /style=/);
+});
+
+test('TableHeaderCell sort renders aria-sort on the columnheader, and nothing without it', () => {
+  for (const sort of ['ascending', 'descending', 'none']) {
+    assert.match(html(h(TableHeaderCell, { sort }, 'x')), new RegExp(`^<div role="columnheader" aria-sort="${sort}"`));
+  }
+  assert.doesNotMatch(html(h(TableHeaderCell, null, 'x')), /aria-sort/);
+});
+
+test('StatTile loading shows a skeleton and busy, never 0', () => {
+  const out = html(h(StatTile, { label: 'Responses', value: null, loading: true, previous: 5 }));
+  assert.match(out, /aria-busy="true"/);
+  assert.match(out, /animate-pulse/);
+  assert.match(out, /Loading Responses/);
+  // Only the words: no 0, no percent, no change line
+  assert.equal(out.replace(/<[^>]+>/g, '|').split('|').filter(Boolean).join(' / '), 'Responses / Loading Responses');
+});
+
+test('StatTile with value null says No data yet in secondary text, and has no change line', () => {
+  const out = html(h(StatTile, { label: 'Revenue', value: null, format: 'money', previous: 10 }));
+  assert.match(out, /<span class="text-body1 text-fg-secondary">No data yet<\/span>/);
+  assert.equal((out.match(/<dd/g) || []).length, 1);
+});
+
+test('StatTile: previous 0 is New this week, never a percent; no previous has no change line', () => {
+  const fresh = html(h(StatTile, { label: 'Signups', value: 40, previous: 0 }));
+  assert.match(fresh, /New this week/);
+  assert.doesNotMatch(fresh, /%|svg/);
+  const none = html(h(StatTile, { label: 'Signups', value: 40 }));
+  assert.equal((none.match(/<dd/g) || []).length, 1);
+  assert.doesNotMatch(none, /week/);
+  assert.match(html(h(StatTile, { label: 'Signups', value: 40, previous: 0, period: 'day' })), /New today/);
+});
+
+test('StatTile change line has a hidden arrow, words, and no color', () => {
+  const up = html(h(StatTile, { label: 'Responses', value: 112, previous: 100 }));
+  assert.match(up, /<svg[^>]*lucide-arrow-up[^>]*aria-hidden="true"/);
+  assert.match(up, /Up 12% from last week/);
+  const down = html(h(StatTile, { label: 'Responses', value: 90, previous: 100 }));
+  assert.match(down, /lucide-arrow-down/);
+  assert.match(down, /Down 10% from last week/);
+  for (const out of [up, down]) assert.doesNotMatch(out, /text-(success|error|warning)/);
+});
+
+test('StatTile shows the short form from 10,000 up with the exact number in hidden text', () => {
+  const big = html(h(StatTile, { label: 'Responses', value: 1234567 }));
+  assert.match(big, /<span aria-hidden="true">1\.2M<\/span><span class="sr-only">1,234,567<\/span>/);
+  assert.match(html(h(StatTile, { label: 'Responses', value: 12400 })), /aria-hidden="true">12\.4K</);
+  assert.match(html(h(StatTile, { label: 'Events', value: 1e10 })), /aria-hidden="true">10B</);
+  // Below 10,000 it is exact and has no hidden copy
+  const small = html(h(StatTile, { label: 'Seats', value: 9999 }));
+  assert.match(small, />9,999</);
+  assert.doesNotMatch(small, /sr-only/);
+  const money = html(h(StatTile, { label: 'Revenue', value: 9999999, format: 'money' }));
+  assert.match(money, /aria-hidden="true">\$10M<\/span><span class="sr-only">\$9,999,999\.00</);
+  assert.match(html(h(StatTile, { label: 'Cost', value: 0.004, format: 'money' })), /&lt; \$0\.01/);
+  assert.match(html(h(StatTile, { label: 'Storage', value: 1.5 * 1024, format: 'bytes' })), /1\.5 KB/);
+  assert.match(html(h(StatTile, { label: 'Rate', value: 0.124, format: 'percent' })), />12%</);
+  assert.match(html(h(StatTile, { label: 'Time', value: 1200, format: 'duration' })), /1\.2 s/);
+});
+
+test('StatTile is a dl: label, number, change, caption; large is one step bigger', () => {
+  const out = html(h(StatTile, { id: 't', label: 'Seats', value: 7, previous: 7, caption: '7 of 8 seats used', unit: 'seats' }));
+  assert.match(out, /^<dl id="t" class="[^"]*"><dt class="text-caption text-fg-secondary">Seats<\/dt><dd/);
+  assert.equal((out.match(/<dd/g) || []).length, 3);
+  assert.match(out, /No change from last week/);
+  assert.match(out, /7 of 8 seats used<\/dd><\/dl>$/);
+  assert.match(out, /font-mono tabular-nums/);
+  assert.match(html(h(StatTile, { label: 'a', value: 1, size: 'large' })), /text-h4 md:text-h3/);
+  const plain = html(h(StatTile, { label: 'a', value: 1 }));
+  assert.match(plain, /text-h5/);
+  assert.doesNotMatch(plain, /md:text-h4|md:min-h/);
+});
+
+test('Pagination renders nothing at one page or none', async () => {
+  assert.equal(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 1 })), '');
+  assert.equal(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 0 })), '');
+});
+
+test('Pagination default: a nav named Pages, Previous, polite page text, Next', async () => {
+  const out = await htmlWhenReady(h(Pagination, { page: 3, pageCount: 12, onPageChange() {} }));
+  assert.match(out, /^<nav aria-label="Pages"/);
+  assert.match(out, /aria-label="Previous page"/);
+  assert.match(out, /aria-label="Next page"/);
+  assert.match(out, /<span aria-live="polite" aria-atomic="true"[^>]*>Page 3 of 12<\/span>/);
+  assert.doesNotMatch(out, /disabled/);
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 500 })), />Page 1 of 500</);
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 3, 'aria-label': 'Invoice pages' })), /aria-label="Invoice pages"/);
+});
+
+test('Pagination disables Previous on the first page and Next on the last', async () => {
+  const buttons = (out) => out.match(/<button[^>]*>/g);
+  const first = buttons(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 3 })));
+  assert.match(first[0], /disabled=""/);
+  assert.doesNotMatch(first[1], /disabled/);
+  const last = buttons(await htmlWhenReady(h(Pagination, { page: 3, pageCount: 3 })));
+  assert.doesNotMatch(last[0], /disabled/);
+  assert.match(last[1], /disabled=""/);
+});
+
+test('Pagination compact is two small icon buttons and "2 of 5"', async () => {
+  const out = await htmlWhenReady(h(Pagination, { page: 2, pageCount: 5, variant: 'compact' }));
+  assert.match(out, />2 of 5</);
+  assert.match(out, /aria-label="Previous page"/);
+  assert.doesNotMatch(out, /Page 2 of 5|>Previous<|>Next</);
+});
+
+test('Pagination with getHref makes links with rel prev and next', async () => {
+  const links = (out) => out.match(/<a [^>]*>/g);
+  const out = links(await htmlWhenReady(h(Pagination, { page: 3, pageCount: 12, getHref: (p) => `/log?page=${p}` })));
+  assert.match(out[0], /href="\/log\?page=2"/);
+  assert.match(out[0], /rel="prev"/);
+  assert.match(out[1], /href="\/log\?page=4"/);
+  assert.match(out[1], /rel="next"/);
+  const compact = links(await htmlWhenReady(h(Pagination, { page: 3, pageCount: 12, variant: 'compact', getHref: (p) => `/log?page=${p}` })));
+  assert.match(compact[0], /rel="prev"/);
+  assert.match(compact[1], /rel="next"/);
+});
+
+test('Pagination formats big page numbers with separators', async () => {
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1, pageCount: 1200 })), />Page 1 of 1,200</);
+  assert.match(await htmlWhenReady(h(Pagination, { page: 1200, pageCount: 1200, variant: 'compact' })), />1,200 of 1,200</);
+});
+
+// Fix round 1: the default output of TitleBar and Progress is byte-identical to 2.19.0 (captured before `actionsBelow` and `kind` were added)
+test('TitleBar and Progress default output is unchanged', () => {
+  const TitleBar = load('titleBar');
+  const expected = [
+    "<div class=\"flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap\"><div class=\"flex shrink-0 basis-full items-center md:basis-auto\"><b>Back</b></div><h1 id=\"i\" tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"flex shrink-0 items-center gap-2\"><i>N</i></div></div>",
+    "<div class=\"flex min-w-0 items-center gap-2\"><h1 tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"hidden md:flex shrink-0 items-center gap-2\"><i>N</i></div><div class=\"flex shrink-0 items-center gap-2 md:hidden\"><u>M</u></div></div>",
+    "<div class=\"flex min-w-0 items-center gap-2\"><h1 tabindex=\"-1\" class=\"text-h5 text-fg-primary min-w-0 flex-1 break-words outline-none\">Inbox</h1><div class=\"flex shrink-0 items-center gap-2\"><i>N</i></div></div>",
+    "<div id=\"p\" role=\"meter\" aria-labelledby=\"p-label\" aria-valuemin=\"0\" aria-valuenow=\"1000\" aria-valuemax=\"1000\" aria-valuetext=\"1,240 of 1,000 responses, over the limit\" class=\"w-full\"><div class=\"flex items-baseline justify-between gap-2 text-body2\"><span id=\"p-label\" class=\"text-fg-primary\">R</span><span class=\"text-fg-secondary\">1,240 of 1,000 responses<span class=\"ml-1 text-error-text\">Limit reached</span></span></div><div class=\"mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]\"><div class=\"h-full rounded-full bg-error-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" style=\"width:100%\"></div></div></div>",
+    "<div id=\"p\" role=\"meter\" aria-labelledby=\"p-label\" aria-valuemin=\"0\" aria-valuenow=\"500\" aria-valuemax=\"1000\" aria-valuetext=\"500 of 1,000\" class=\"w-full\"><div class=\"flex items-baseline justify-between gap-2 text-body2\"><span id=\"p-label\" class=\"text-fg-primary\">R</span><span class=\"text-fg-secondary\">500 of 1,000</span></div><div class=\"mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]\"><div class=\"h-full rounded-full bg-accent-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" style=\"width:50%\"></div></div></div>"
+];
+  assert.equal(html(h(TitleBar, { title: 'Inbox', id: 'i', back: h('b', null, 'Back'), actions: h('i', null, 'N') })), expected[0]);
+  assert.equal(html(h(TitleBar, { title: 'Inbox', actions: h('i', null, 'N'), phoneActions: h('u', null, 'M') })), expected[1]);
+  assert.equal(html(h(TitleBar, { title: 'Inbox', actions: h('i', null, 'N') })), expected[2]);
+  assert.equal(html(h(Progress, { label: 'R', value: 1240, max: 1000, unit: 'responses', id: 'p' })), expected[3]);
+  assert.equal(html(h(Progress, { label: 'R', value: 500, max: 1000, id: 'p' })), expected[4]);
+});
+
+test('Progress kind share: main color, no status words, text is the share and the count', () => {
+  const part = (value, max) => html(h(Progress, { label: 'Atlas', value, max, unit: 'responses', kind: 'share', id: 'p' }));
+  const some = part(512, 1240);
+  assert.match(some, /aria-valuetext="41%, 512 responses"/);
+  assert.match(some, /bg-accent-main/);
+  assert.doesNotMatch(some, /Limit reached|Almost at the limit/);
+  // The whole is a share of 100%, never a limit
+  const all = part(1240, 1240);
+  assert.match(all, /aria-valuetext="100%, 1,240 responses"/);
+  assert.match(all, /bg-accent-main/);
+  assert.doesNotMatch(all, /Limit reached|bg-error-main/);
+  assert.match(part(4, 1240), /aria-valuetext="&lt; 1%, 4 responses"/);
+  const none = part(0, 0);
+  assert.match(none, /aria-valuetext="0%, 0 responses"/);
+  assert.match(none, /aria-valuemax="0"/);
+});
+
+test('TitleBar actionsBelow: actions take their own line below md and sit beside the title from md up', () => {
+  const TitleBar = load('titleBar');
+  const out = html(h(TitleBar, { title: 'Dashboard', actionsBelow: true, actions: h('i', null, 'N') }));
+  assert.match(out, /^<div class="flex min-w-0 items-center gap-2 flex-wrap md:flex-nowrap">/);
+  assert.match(out, /<div class="flex shrink-0 items-center gap-2 basis-full md:basis-auto"><i>N<\/i>/);
+  // phoneActions win
+  const both = html(h(TitleBar, { title: 'Dashboard', actionsBelow: true, actions: h('i', null, 'N'), phoneActions: h('u', null, 'M') }));
+  assert.doesNotMatch(both, /basis-full/);
 });

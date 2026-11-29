@@ -7,7 +7,7 @@ import Alert from '../../components/alert';
 import List from '../../components/list';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var invoices = ['November 2026: $240', 'October 2026: $240', 'September 2026: $180'];
+var invoices = ['November 2026: $24.00', 'October 2026: $24.00', 'September 2026: $24.00'];
 export default function LoadFailureInline() {
     var _a = useState('Could not load your invoices.'), error = _a[0], setError = _a[1];
     var _b = useState(false), loading = _b[0], setLoading = _b[1];
@@ -29,7 +29,7 @@ export default function LoadFailureInline() {
         <Surface padding="large">
           <Stack gap="medium">
             <Heading level={2} size="h6">Plan</Heading>
-            <Paragraph size="body2" measure="none">Team plan, 12 seats, renews on December 1.</Paragraph>
+            <Paragraph size="body2" measure="none">Pro plan, 3 members, renews on Dec 1, 2026.</Paragraph>
             <Cluster>
               <Button size="small" type="secondary" state="enabled" label="Change Plan"/>
             </Cluster>

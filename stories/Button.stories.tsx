@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ChevronDown, ChevronRight, ExternalLink, Plus, Star } from "lucide-react";
 import Button from "../components/button";
@@ -259,4 +259,29 @@ export const FocusFromOutside: Story = {
   // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <FocusFromOutsideDemo />,
+};
+
+// For tests/interactions.spec.ts: a submit Button that stays loading after the first submit,
+// so a second press or Enter in the field must not submit again
+function SubmitWhileLoadingDemo() {
+  const [submits, setSubmits] = useState(0);
+  return (
+    <form
+      style={{ display: "flex", gap: "16px", alignItems: "center" }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        setSubmits((n) => n + 1);
+      }}
+    >
+      <input aria-label="Name" defaultValue="Acme" />
+      <Button size="small" type="primary" state="enabled" label="Save" htmlType="submit" loading={submits > 0} />
+      <output data-testid="submits">{submits}</output>
+    </form>
+  );
+}
+
+export const SubmitWhileLoading: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <SubmitWhileLoadingDemo />,
 };

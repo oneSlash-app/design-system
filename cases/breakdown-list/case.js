@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'breakdown-list',
+  title: 'Breakdown of a total',
+  kind: 'design',
+  level: 'organism',
+  area: 'dashboard',
+  situation: 'A page shows how a total splits into parts, such as responses by model or comments by project.',
+  options: [
+    {
+      id: 'bars',
+      title: 'Ranked bars',
+      useWhen: 'There are up to about eight parts of one total, and the person reads them in order.',
+      example: 'bars.tsx',
+    },
+    {
+      id: 'table',
+      title: 'Table with a share column',
+      useWhen: 'There are more parts, or the parts are compared on two numbers, such as responses and cost.',
+      example: 'table.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+    "Say the total and its range above the list: '1,240 responses this week.'",
+    "Sort by the main number, largest first, in both options.",
+    "Use one `Progress kind=\"share\"` for each part in the bars, with `max` the total and `unit` the thing counted: '41%, 512 responses'. Put them in a `List`.",
+    "Show the largest seven parts and fold the rest into 'Other', so the list is never longer than eight rows.",
+    "Give the table's `TableContainer` an `aria-label` and a `minWidth`, mark the sorted column with `sort`, and right-align the numbers.",
+    "Show the exact number in a table, a share column from `formatPercent` and a cost from `formatMoney`. A cost under a cent reads '< $0.01'.",
+    'End the table with a Total row.',
+  ],
+  dont: [
+    'Do not use a donut or a stacked bar. Color carries nothing here, so no legend is needed.',
+    'Do not give each part its own color.',
+    'Do not show a part with no name, or a share with no count.',
+    'Do not list more than eight bars. Use the table.',
+    'Do not show a share of 0 for a part that has data. A small share reads \'< 1%\'.',
+  ],
+  native: 'On Apple use a `List` of rows with a `Gauge` or a `ProgressView(value:total:)`, or a `Table` for the table. On Android use a `LazyColumn` of rows with a `LinearProgressIndicator`.',
+  notBuiltYet: "Verified at origin/main. Scindo's agent analytics (AgentAnalytics.tsx) draws a stacked bar of models in each provider's brand color, with a legend beside it, and a hand-built list of top tools with overlaid bars. Scindo's admin page (admin/page.tsx) lists provider and model in a table with no share column. Commentify has a donut (src/components/charts/BreakdownDonut.tsx), but no page imports it at origin/main. None of them uses `Progress`.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/AgentAnalytics.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/app/admin/page.tsx' },
+    { product: 'Commentify', path: 'src/components/charts/BreakdownDonut.tsx' },
+  ],
+};

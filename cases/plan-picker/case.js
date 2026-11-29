@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'plan-picker',
+  title: 'Plan picker',
+  kind: 'design',
+  level: 'organism',
+  area: 'dashboard',
+  situation: 'An admin compares the plans a workspace can be on and chooses one.',
+  options: [
+    {
+      id: 'cards',
+      title: 'Cards side by side',
+      useWhen: 'Two or three plans are compared at once, on a page with room for columns.',
+      example: 'cards.tsx',
+    },
+    {
+      id: 'list',
+      title: 'Rows in a settings column',
+      useWhen: 'The picker sits in a narrow settings column, or the plans have long lists of what they include.',
+      example: 'list.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+    "Make each plan a `Surface` with its name as a heading, its price and a `List` of what it includes. Write each limit as a number with its unit: '3 members', '50 AI agent responses a month'.",
+    "Put the cards in `Grid columns={3}`, which stacks them on a phone. Put the rows in one column.",
+    "Mark the current plan with `Tag variant=\"textOnly\"` 'Current plan', and give it no Button.",
+    "Give every other plan one Button named for the move: 'Upgrade to Pro' as primary, 'Downgrade to Free' as tertiary. It opens the case 'Plan change confirm'.",
+    "Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, 2026, then Free.'",
+    "Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.",
+    "Add a `SegmentedControl` as the case 'Range switch' says once the plans bill by the year too. Leave it out while every plan bills monthly.",
+  ],
+  dont: [
+    'Do not make a card clickable as a whole. Its Button is the one control, so a keyboard and a screen reader find it.',
+    "Do not label the Buttons 'Select' or 'Choose'. Say the move: 'Upgrade to Pro'.",
+    "Do not run the limits together in one line with dots between them. Use a `List`, one limit per item.",
+    "Do not add a monthly and yearly switch when no plan bills yearly.",
+    "Do not change a Button label to show it is busy, such as to 'Checking...'.",
+    'Do not charge or change the plan from this page. The confirm does that.',
+  ],
+  native: "On Apple use a `List` of plans with the system purchase sheet, and mark the current plan with a checkmark and the words 'Current plan'. Never build a card by hand.",
+  notBuiltYet: "Verified at origin/main. Scindo's web plan list (apps/web/src/components/billing/BillingSettings.tsx) stacks bordered divs in one column, marks the current plan with an accent border and no words, writes limits as one run-on line with 'Unlimited' and the price as '$x/workspace/mo', and gives every other plan a 'Select' Button, which reads 'Checking...' while it checks a downgrade. Commentify's subscription page (src/app/(main)/settings/[[...user-profile]]/Subscription.tsx) draws two plan cards as divs with an onClick and no role or tab stop, so a keyboard cannot reach them, and labels them with a 'Select' or 'Selected' text Tag. Its plan details (src/components/plan/pro.tsx) say '$2.99 / month' while its upgrade Modal says $4.99. It has no 'Current plan' words.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/billing/BillingSettings.tsx' },
+    { product: 'Commentify', path: 'src/app/(main)/settings/[[...user-profile]]/Subscription.tsx' },
+    { product: 'Commentify', path: 'src/components/plan/pro.tsx' },
+  ],
+};

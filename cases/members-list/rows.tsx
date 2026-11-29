@@ -15,6 +15,7 @@ import Tag from '../../components/tag';
 import Button from '../../components/button';
 import UserImage from '../../components/userImage';
 import { Center, Cluster, Stack } from '../../components/layout';
+import { formatMoney } from '../../components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
@@ -343,7 +344,7 @@ export default function MembersListRows() {
           </>
         }
       >
-        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for $8 per member each month.</Paragraph>
+        <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>
     </Center>
   );

@@ -5,6 +5,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
+import { formatMoney } from '../../components/formatNumber';
 // A real app passes the router from its framework, such as Next's useRouter().
 var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
 // A real app reads this from the person's role. Only an admin can change the plan.
@@ -35,7 +36,7 @@ export default function UpgradePromptModal() {
         <Paragraph measure="none">Exporting to PDF is part of the Pro plan. Acme Design is on the Free plan.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">
           {canChangePlan
-            ? 'Pro also adds version history and unlimited guests, for $8 per member each month.'
+            ? "Pro also adds version history and unlimited guests, for ".concat(formatMoney(8), " per member each month.")
             : 'Ask a workspace admin to upgrade Acme Design to Pro.'}
         </Paragraph>
       </Modal>

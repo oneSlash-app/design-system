@@ -94,11 +94,13 @@ var Button = forwardRef(function Button(_a, ref) {
     // gets the press feedback for non-buttons and a zero-specificity fit width that `w-full` overrides.
     var linkClasses = state === 'disabled' || loading ? '[:where(&)]:w-fit' : "[:where(&)]:w-fit ".concat(pressFeedbackAny);
     // Hover is pure CSS; `state="hovered"` and `state="focused"` only exist to show those states in docs
-    var buttonClasses = "\n    flex flex-row items-center rounded-control ".concat(justify, " ").concat(stateTransition, " ").concat(isLink ? linkClasses : pressFeedback, "\n    ").concat(color === 'danger' ? focusRingDanger : focusRing, "\n    ").concat(sizeClasses, "\n    ").concat(state === 'selected' ? stateClasses.selected : '', "\n    ").concat(state === 'enabled' || state === 'hovered' ? "".concat(baseTypeClasses, " ").concat(loading ? 'cursor-wait' : "".concat(stateClasses.enabled, " ").concat(hoverTypeClasses)) : '', "\n    ").concat(state === 'focused' ? "".concat(baseTypeClasses, " ").concat(hoverTypeClasses, " ").concat(stateClasses.focused) : '', "\n    ").concat(state === 'disabled' ? stateClasses.disabled : '', "\n    ").concat(className, "\n  ");
+    var buttonClasses = "\n    flex flex-row items-center rounded-control ".concat(justify, " ").concat(stateTransition, " ").concat(isLink ? linkClasses : loading ? '' : pressFeedback, "\n    ").concat(color === 'danger' ? focusRingDanger : focusRing, "\n    ").concat(sizeClasses, "\n    ").concat(state === 'selected' ? stateClasses.selected : '', "\n    ").concat(state === 'enabled' || state === 'hovered' ? "".concat(baseTypeClasses, " ").concat(loading ? 'cursor-wait' : "".concat(stateClasses.enabled, " ").concat(hoverTypeClasses)) : '', "\n    ").concat(state === 'focused' ? "".concat(baseTypeClasses, " ").concat(hoverTypeClasses, " ").concat(stateClasses.focused) : '', "\n    ").concat(state === 'disabled' ? stateClasses.disabled : '', "\n    ").concat(className, "\n  ");
     var content = (<>
       {/* Group IconLeft and label in a flex container for left alignment */}
       <div className={"flex items-center ".concat(size === 'tiny' ? 'gap-0.5' : 'gap-1')}>
-        {loading ? (<LoadingSmall size={spinnerSize}/>) : (<IconSlot icon={decoIcon} className={"".concat(sizeIcon, " flex-shrink-0")}/>)}
+        {loading ? (
+        // The spinner's own "Loading" status is hidden: the button keeps its name and says it is busy
+        <div aria-hidden="true"><LoadingSmall size={spinnerSize}/></div>) : (<IconSlot icon={decoIcon} className={"".concat(sizeIcon, " flex-shrink-0")}/>)}
         <div className={"flex flex-col text-center px-1"}>
           <span className="whitespace-nowrap overflow-hidden truncate">{label}</span>
           {secondLabel && (<span className={"whitespace-nowrap overflow-hidden truncate ".concat(size === 'tiny' ? 'text-caption' : 'text-body2', " opacity-70")}>{secondLabel}</span>)}
@@ -106,7 +108,7 @@ var Button = forwardRef(function Button(_a, ref) {
       </div>
       {actionIcon && (<span onClick={function (e) {
                 // With no handler of its own, the icon is part of the button and the click goes through
-                if (!onClickActionIcon)
+                if (!onClickActionIcon || loading)
                     return;
                 // Don't also trigger the button's own click, or follow the link
                 e.stopPropagation();
@@ -120,7 +122,7 @@ var Button = forwardRef(function Button(_a, ref) {
     if (isLink) {
         // A link cannot be disabled: without an href it is not focusable and does nothing
         if (state === 'disabled' || loading) {
-            return (<a {...rest} ref={ref} role="link" aria-disabled="true" aria-busy={loading || undefined} className={buttonClasses}>
+            return (<a {...rest} ref={ref} role="link" aria-disabled="true" {...(loading ? { 'aria-busy': true } : {})} className={buttonClasses}>
           {content}
         </a>);
         }
@@ -131,7 +133,11 @@ var Button = forwardRef(function Button(_a, ref) {
         }
         return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled' || loading} aria-busy={loading || undefined} onClick={onClickButton}>
+    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled'} 
+    // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
+    {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})} 
+    // While loading the button stays focusable but ignores presses; preventDefault also stops a form submit
+    onClick={loading ? function (e) { return e.preventDefault(); } : onClickButton}>
       {content}
     </button>);
 });
