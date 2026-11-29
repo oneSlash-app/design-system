@@ -32,7 +32,7 @@ const mail: Mail[] = [
   { id: "review", label: "Mia Park", secondLabel: "Review of the new home page" },
 ];
 
-function InboxBox({ rows, field = false, archive = false }: { rows: Mail[]; field?: boolean; archive?: boolean }) {
+function InboxBox({ rows, field = false, archive = false, links = false }: { rows: Mail[]; field?: boolean; archive?: boolean; links?: boolean }) {
   const [list, setList] = React.useState(rows);
   const [current, setCurrent] = React.useState(rows[0].id);
   const [open, setOpen] = React.useState(false);
@@ -55,11 +55,13 @@ function InboxBox({ rows, field = false, archive = false }: { rows: Mail[]; fiel
         <ItemList
           id="inbox"
           aria-label="Inbox"
-          items={list}
+          items={links ? list.map((m) => ({ ...m, href: `#${m.id}` })) : list}
           selectedId={current}
-          onSelect={(id) => {
+          onSelect={(id, how) => {
             setCurrent(id);
             setOpen(true);
+            // An app replaces the address on a keyboard move, so Back does not step through each row. A click's link pushes it.
+            if (links && how === "keyboard") window.history.replaceState(null, "", `#${id}`);
           }}
         />
       }
@@ -92,4 +94,10 @@ export const InboxProbe: Story = {
 export const RemoveProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <InboxBox rows={mail.slice(0, 4)} archive />,
+};
+
+// Test-only: link rows, as an app with an address per item has.
+export const LinkProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <InboxBox rows={mail.slice(0, 5)} links />,
 };

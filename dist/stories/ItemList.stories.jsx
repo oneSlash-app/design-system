@@ -1,3 +1,14 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 import React from "react";
 import ItemList from "../components/itemList";
 import { SettingsLayout } from "../components/settingsSection";
@@ -25,11 +36,11 @@ var mail = [
     { id: "review", label: "Mia Park", secondLabel: "Review of the new home page" },
 ];
 function InboxBox(_a) {
-    var rows = _a.rows, _b = _a.field, field = _b === void 0 ? false : _b, _c = _a.archive, archive = _c === void 0 ? false : _c;
-    var _d = React.useState(rows), list = _d[0], setList = _d[1];
-    var _e = React.useState(rows[0].id), current = _e[0], setCurrent = _e[1];
-    var _f = React.useState(false), open = _f[0], setOpen = _f[1];
-    var _g = React.useState(""), reply = _g[0], setReply = _g[1];
+    var rows = _a.rows, _b = _a.field, field = _b === void 0 ? false : _b, _c = _a.archive, archive = _c === void 0 ? false : _c, _d = _a.links, links = _d === void 0 ? false : _d;
+    var _e = React.useState(rows), list = _e[0], setList = _e[1];
+    var _f = React.useState(rows[0].id), current = _f[0], setCurrent = _f[1];
+    var _g = React.useState(false), open = _g[0], setOpen = _g[1];
+    var _h = React.useState(""), reply = _h[0], setReply = _h[1];
     var item = list.find(function (m) { return m.id === current; });
     var onArchive = function () {
         var at = list.findIndex(function (m) { return m.id === current; });
@@ -38,9 +49,12 @@ function InboxBox(_a) {
         if (next.length)
             setCurrent(next[Math.min(at, next.length - 1)].id);
     };
-    return (<SettingsLayout navWidth="wide" showContent={open} back={<Button type="tertiary" size="small" state="enabled" label="Back to Inbox" decoIcon="ChevronLeft" onClickButton={function () { return setOpen(false); }}/>} nav={<ItemList id="inbox" aria-label="Inbox" items={list} selectedId={current} onSelect={function (id) {
+    return (<SettingsLayout navWidth="wide" showContent={open} back={<Button type="tertiary" size="small" state="enabled" label="Back to Inbox" decoIcon="ChevronLeft" onClickButton={function () { return setOpen(false); }}/>} nav={<ItemList id="inbox" aria-label="Inbox" items={links ? list.map(function (m) { return (__assign(__assign({}, m), { href: "#".concat(m.id) })); }) : list} selectedId={current} onSelect={function (id, how) {
                 setCurrent(id);
                 setOpen(true);
+                // An app replaces the address on a keyboard move, so Back does not step through each row. A click's link pushes it.
+                if (links && how === "keyboard")
+                    window.history.replaceState(null, "", "#".concat(id));
             }}/>}>
       {item && (<>
           <TitleBar title={item.secondLabel}/>
@@ -64,4 +78,9 @@ export var InboxProbe = {
 export var RemoveProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <InboxBox rows={mail.slice(0, 4)} archive/>; },
+};
+// Test-only: link rows, as an app with an address per item has.
+export var LinkProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <InboxBox rows={mail.slice(0, 5)} links/>; },
 };

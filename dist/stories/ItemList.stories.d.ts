@@ -6,3 +6,4 @@ type Story = StoryObj<typeof ItemList>;
 export declare const Inbox: Story;
 export declare const InboxProbe: Story;
 export declare const RemoveProbe: Story;
+export declare const LinkProbe: Story;

@@ -10,7 +10,7 @@ interface ItemListItem {
   id: string;
   label: string;
   secondLabel?: string;
-  /** Makes the row a link. A click lets it navigate; a keyboard move only calls `onSelect`. */
+  /** Makes the row a link. A click, Enter or Space follows it; a keyboard move only calls `onSelect`. */
   href?: string;
   tag?: MenuItemTag;
   userHandle?: string;
@@ -23,7 +23,11 @@ interface ItemListProps {
   items: ItemListItem[];
   /** The open item. Its row is the list's one tab stop; with none, the first row is. */
   selectedId?: string;
-  /** `how` is 'keyboard' for an arrow move, Enter or Space, and 'pointer' for a click. */
+  /**
+   * `how` is 'keyboard' for a move with the arrows, Home, End or a letter: replace the address (`router.replace`), so Back
+   * does not step through each row. It is 'pointer' when the row is activated, by a click, Enter or Space: a link row follows
+   * its link then, so push (or let the link do it).
+   */
   onSelect: (id: string, how: 'pointer' | 'keyboard') => void;
   'aria-label': string;
   /** Whether a move with the arrows, Home, End or a letter also opens the row. `'md'` (default) does so from 768px up; below it Enter or Space opens. */
@@ -62,7 +66,8 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
     const row = rowEl(items[index].id);
     if (!row || e.target !== row || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === ' ') {
-      // A button row clicks itself on Space; a link does not, so click it here
+      // A link does not click itself on Space, so click it here. A button row's MenuItem clicks itself and calls
+      // preventDefault first, so the defaultPrevented check above keeps it from clicking twice.
       e.preventDefault();
       row.click();
       return;
@@ -93,8 +98,8 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
               // Focus that moves to another element leaves the row; a row removed from the page keeps its mark
               if (e.relatedTarget) focusedId.current = null;
             }}
-            // Every activation is a click: a pointer has a click count, Enter and Space do not
-            onClick={(e) => onSelect(item.id, e.detail === 0 ? 'keyboard' : 'pointer')}
+            // Every activation is a click (Enter and Space too) and a link follows it, so it is never a 'keyboard' move
+            onClick={() => onSelect(item.id, 'pointer')}
           >
             <MenuItem
               id={rowId(item.id)}

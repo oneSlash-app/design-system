@@ -41,7 +41,8 @@ export default function ItemList(_a) {
         if (!row || e.target !== row || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey)
             return;
         if (e.key === ' ') {
-            // A button row clicks itself on Space; a link does not, so click it here
+            // A link does not click itself on Space, so click it here. A button row's MenuItem clicks itself and calls
+            // preventDefault first, so the defaultPrevented check above keeps it from clicking twice.
             e.preventDefault();
             row.click();
             return;
@@ -68,8 +69,8 @@ export default function ItemList(_a) {
                     if (e.relatedTarget)
                         focusedId.current = null;
                 }} 
-            // Every activation is a click: a pointer has a click count, Enter and Space do not
-            onClick={function (e) { return onSelect(item.id, e.detail === 0 ? 'keyboard' : 'pointer'); }}>
+            // Every activation is a click (Enter and Space too) and a link follows it, so it is never a 'keyboard' move
+            onClick={function () { return onSelect(item.id, 'pointer'); }}>
             <MenuItem id={rowId(item.id)} href={item.href} role="button" label={item.label} secondLabel={item.secondLabel} tag={item.tag} userHandle={item.userHandle} userImgUrl={item.userImgUrl} isSelected={selected} aria-current={selected ? (item.href ? 'page' : true) : undefined} tabIndex={item.id === stop ? 0 : -1}/>
           </div>);
         })}

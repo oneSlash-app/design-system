@@ -3396,6 +3396,53 @@ test.describe('ItemList', () => {
     await expect(archive).toBeFocused();
   });
 
+  const linkProbe = '/iframe.html?id=components-itemlist--link-probe&viewMode=story';
+  const link = (page: Page, id: string) => page.locator(`a:has(#inbox-${id})`);
+  const hash = (page: Page) => page.evaluate(() => location.hash);
+  const entries = (page: Page) => page.evaluate(() => history.length);
+
+  test('link rows from md: the arrows move between links, open each one and replace the address', async ({ page }) => {
+    await page.goto(linkProbe);
+    await expect(page.locator('a[tabindex="0"]')).toHaveCount(1);
+    await expect(link(page, 'launch')).toHaveAttribute('tabindex', '0');
+    const before = await entries(page);
+    await link(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(link(page, 'invoice')).toBeFocused();
+    await expect(link(page, 'invoice')).toHaveAttribute('aria-current', 'page');
+    await expect(title(page)).toHaveText('Invoice for October');
+    expect(await hash(page)).toBe('#invoice');
+    expect(await entries(page)).toBe(before);
+    // Still one tab stop, now on the open link
+    await expect(page.locator('a[tabindex="0"]')).toHaveCount(1);
+    await expect(link(page, 'invoice')).toHaveAttribute('tabindex', '0');
+  });
+
+  test('link rows below md: the arrows move focus only, Enter and Space follow the link', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(linkProbe);
+    const before = await entries(page);
+    await link(page, 'launch').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(link(page, 'screens')).toBeFocused();
+    await expect(link(page, 'launch')).toHaveAttribute('aria-current', 'page');
+    expect(await hash(page)).toBe('');
+    await page.keyboard.press('Enter');
+    await expect(title(page)).toHaveText('New screens for Friday');
+    await expect(title(page)).toBeVisible();
+    expect(await hash(page)).toBe('#screens');
+    expect(await entries(page)).toBe(before + 1);
+    await page.getByRole('button', { name: 'Back to Inbox' }).click();
+    await expect(link(page, 'screens')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(link(page, 'invoice')).toBeFocused();
+    await page.keyboard.press(' ');
+    await expect(title(page)).toHaveText('Invoice for October');
+    expect(await hash(page)).toBe('#invoice');
+    expect(await entries(page)).toBe(before + 2);
+  });
+
   test('Tab from the list goes to the detail, Shift+Tab comes back to the selected row', async ({ page }) => {
     await page.goto(probe);
     await row(page, 'invoice').click();

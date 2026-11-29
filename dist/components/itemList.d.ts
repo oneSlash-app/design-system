@@ -5,7 +5,7 @@ interface ItemListItem {
     id: string;
     label: string;
     secondLabel?: string;
-    /** Makes the row a link. A click lets it navigate; a keyboard move only calls `onSelect`. */
+    /** Makes the row a link. A click, Enter or Space follows it; a keyboard move only calls `onSelect`. */
     href?: string;
     tag?: MenuItemTag;
     userHandle?: string;
@@ -17,7 +17,11 @@ interface ItemListProps {
     items: ItemListItem[];
     /** The open item. Its row is the list's one tab stop; with none, the first row is. */
     selectedId?: string;
-    /** `how` is 'keyboard' for an arrow move, Enter or Space, and 'pointer' for a click. */
+    /**
+     * `how` is 'keyboard' for a move with the arrows, Home, End or a letter: replace the address (`router.replace`), so Back
+     * does not step through each row. It is 'pointer' when the row is activated, by a click, Enter or Space: a link row follows
+     * its link then, so push (or let the link do it).
+     */
     onSelect: (id: string, how: 'pointer' | 'keyboard') => void;
     'aria-label': string;
     /** Whether a move with the arrows, Home, End or a letter also opens the row. `'md'` (default) does so from 768px up; below it Enter or Space opens. */
