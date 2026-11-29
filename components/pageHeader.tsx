@@ -30,7 +30,7 @@ export default function PageHeader({ eyebrow, title, level = 1, lede, facts }: P
             {eyebrow}
           </Paragraph>
         )}
-        <Tag className={`${sizes[level]} text-fg-primary`}>{title}</Tag>
+        <Tag className={`${sizes[level]} break-words text-fg-primary`}>{title}</Tag>
         {lede && (
           <Paragraph tone="secondary" measure="lede">
             {lede}

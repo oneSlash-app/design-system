@@ -233,6 +233,13 @@ test('a story of a dashboard case is tagged shell too, so it is also shot at 375
   assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
 });
 
+test('a story of a content or marketing case is tagged shell too, so it is also shot at 375px', () => {
+  for (const area of ['content', 'marketing']) {
+    const out = emitCaseStories([{ ...design, area }]);
+    assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
+  }
+});
+
 test('the generated stories file carries nothing from notBuiltYet or seenIn', () => {
   const out = emitCaseStories([{ ...design, notBuiltYet: 'Nobody ships it.' }]);
   assert.doesNotMatch(out, /Nobody ships it|Scindo|Commentify|seenIn|notBuiltYet/);

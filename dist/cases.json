@@ -1933,6 +1933,63 @@
       ]
     },
     {
+      "id": "feature-grid",
+      "title": "Feature grid",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A marketing page lists what the product does, so a visitor can see if it fits.",
+      "do": [
+        "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A feature section does not add its own action. The page's one Button stays in the header, the hero and the end.",
+        "Open the section with `SectionIntro`: a name and one statement. Its name is the h2.",
+        "For `cards`, use `Grid columns={3}` of `Surface`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.",
+        "For `rows`, use `NumberedRow` with `visual`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.",
+        "Keep to six cards or fewer, and four rows or fewer. A longer list is a page of its own.",
+        "Make a card a link only when it goes somewhere. Then use `LinkCard`, so the whole card is the link."
+      ],
+      "dont": [
+        "Do not put a Button in every card.",
+        "Do not make a card look like a link when it is not one.",
+        "Do not fill the grid with logos of other products.",
+        "Do not mix cards and rows in one section."
+      ],
+      "native": "On Apple use a `List` of `Label`s, or a `TabView` of pages for a first-run tour. On Android use a list with leading icons.",
+      "options": [
+        {
+          "id": "cards",
+          "title": "Cards of equal weight",
+          "useWhen": "Three to six features count the same, and each one fits an icon, a name and one line.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Icon from 'oneslash-design-system/components/icon';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\nconst features = [\n  { icon: 'MessagesSquare', title: 'Channels', line: 'Talk with your team in one place.' },\n  { icon: 'ListChecks', title: 'Task threads', line: 'Every task has its own thread.' },\n  { icon: 'BookOpen', title: 'Shared knowledge', line: 'Notes and decisions the whole team can search.' },\n  { icon: 'Bot', title: 'An agent that reads it', line: 'It answers from what the team decided.' },\n  { icon: 'Paperclip', title: 'Files', line: 'Keep a file next to the talk about it.' },\n  { icon: 'Search', title: 'Search', line: 'Find any message, task or file from one box.' },\n] as const;\n\nexport default function FeatureGridCards() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"features\" name=\"Features\" statement=\"Everything your team needs to stay on the same page.\" />\n        {/* Three across from md, one on a phone. Nothing here is a link, so nothing looks like one. */}\n        <Grid columns={3}>\n          {features.map((f) => (\n            <Surface key={f.title} padding=\"medium\">\n              <Stack gap=\"medium\">\n                <Icon name={f.icon} size=\"medium\" color=\"secondary\" />\n                <Heading level={3} size=\"h6\">{f.title}</Heading>\n                <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{f.line}</Paragraph>\n              </Stack>\n            </Surface>\n          ))}\n        </Grid>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "Heading",
+            "Icon",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "Surface"
+          ]
+        },
+        {
+          "id": "rows",
+          "title": "Rows with a picture",
+          "useWhen": "Two to four features each need a picture to be understood.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport NumberedRow from 'oneslash-design-system/components/numberedRow';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Image from 'oneslash-design-system/components/image';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for pictures of the product. A real page passes screenshots.\nconst channels =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%23eef2f6'/%3E%3Crect x='30' y='30' width='120' height='260' rx='10' fill='%23dfe7ef'/%3E%3Crect x='170' y='40' width='200' height='36' rx='10' fill='%23ffffff'/%3E%3Crect x='230' y='96' width='220' height='36' rx='10' fill='%232f6b4f'/%3E%3Crect x='170' y='152' width='180' height='36' rx='10' fill='%23ffffff'/%3E%3Crect x='170' y='250' width='280' height='36' rx='10' fill='%23ffffff'/%3E%3C/svg%3E\";\nconst knowledge =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%23efe9df'/%3E%3Crect x='40' y='40' width='400' height='40' rx='10' fill='%23ffffff'/%3E%3Crect x='40' y='100' width='190' height='170' rx='10' fill='%23ffffff'/%3E%3Crect x='250' y='100' width='190' height='80' rx='10' fill='%23dfe7ef'/%3E%3Crect x='250' y='190' width='190' height='80' rx='10' fill='%23dfe7ef'/%3E%3C/svg%3E\";\nconst agent =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%23e6efe9'/%3E%3Crect x='40' y='40' width='260' height='40' rx='10' fill='%23ffffff'/%3E%3Crect x='180' y='100' width='260' height='60' rx='10' fill='%232f6b4f'/%3E%3Crect x='40' y='180' width='300' height='60' rx='10' fill='%23ffffff'/%3E%3Crect x='40' y='256' width='200' height='30' rx='10' fill='%23dfe7ef'/%3E%3C/svg%3E\";\n\nexport default function FeatureGridRows() {\n  return (\n    <PageShell wide>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"features\" name=\"Features\" statement=\"Three things Acme does for your team.\" />\n        {/* Each row is a number, a title, a few words and a picture. The picture is beside the words from 2xl and swaps sides each row, and under them below that. */}\n        <Stack gap=\"giant\">\n          <NumberedRow\n            index={0}\n            title=\"Channels and threads\"\n            proof=\"One place for talk and for tasks.\"\n            visual={<Image src={channels} alt=\"A channel with three messages and a list of channels beside it\" width={480} height={320} />}\n          >\n            <Paragraph tone=\"secondary\" measure=\"none\">Talk in channels. Turn any message into a task with its own thread.</Paragraph>\n          </NumberedRow>\n          <NumberedRow\n            index={1}\n            title=\"A knowledge base your team shares\"\n            proof=\"Search finds a decision, not only a message.\"\n            visual={<Image src={knowledge} alt=\"A search box over a page of notes and two smaller notes\" width={480} height={320} />}\n          >\n            <Paragraph tone=\"secondary\" measure=\"none\">Write down what the team decided. Everyone finds it in the same place.</Paragraph>\n          </NumberedRow>\n          <NumberedRow\n            index={2}\n            title=\"An agent that reads all of it\"\n            proof=\"Its answers say where they came from.\"\n            visual={<Image src={agent} alt=\"A question and an answer from the agent, with a source under it\" width={480} height={320} />}\n          >\n            <Paragraph tone=\"secondary\" measure=\"none\">Ask a question. The agent answers from your channels, threads and notes.</Paragraph>\n          </NumberedRow>\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Image",
+            "NumberedRow",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "feedback-form",
       "title": "Feedback form",
       "kind": "design",
@@ -2482,6 +2539,63 @@
             "TableRow",
             "Tag",
             "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landing-hero",
+      "title": "Hero",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A marketing page opens by saying what the product is and asking for one thing.",
+      "do": [
+        "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
+        "Use `PageHeader` with `level={1}`, an `eyebrow` that says what kind of product it is, a title and a lede. The page has one h1.",
+        "Put the main action first, a primary `Button` labeled 'Sign Up', then one secondary action such as 'See How It Works'. Use `size=\"large\"`.",
+        "Put a short line under the actions that removes a doubt: 'Free for up to 3 members.'",
+        "Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.",
+        "Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.",
+        "On a phone, show the words first and the picture under them. `Grid columns={2}` stacks the two parts in the order you write them."
+      ],
+      "dont": [
+        "Do not show two primary Buttons, or three actions.",
+        "Do not put a second h1 on the page.",
+        "Do not move the title or swap its words with a timer.",
+        "Do not hide the main action under the picture on a phone."
+      ],
+      "native": "On Apple and Android an app has no hero. The first screen is the product, or a short sign-in.",
+      "options": [
+        {
+          "id": "centered",
+          "title": "Words in one column",
+          "useWhen": "The words carry the page: the product is easy to say and a picture would add little.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Button from 'oneslash-design-system/components/button';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function LandingHeroCentered() {\n  return (\n    <PageShell>\n      <Stack gap=\"xxlarge\">\n        {/* The only h1 on the page: level 1 is the default. */}\n        <PageHeader\n          level={1}\n          eyebrow=\"Team workspace with an AI agent\"\n          title=\"Your team and its agent, in one place\"\n          lede=\"Talk in channels, follow each task in its own thread, and let the agent answer from what your team already decided.\"\n        />\n        {/* The rule's one main action first, then one secondary. They wrap on a phone. */}\n        <Stack gap=\"medium\">\n          <Cluster>\n            <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n            <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n          </Cluster>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Free for up to 3 members.</Paragraph>\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "split",
+          "title": "Words beside a picture",
+          "useWhen": "A picture of the product explains it faster than words.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Button from 'oneslash-design-system/components/button';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\n// A stand-in for a picture of the product. A real page passes a screenshot.\nconst appPicture =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 480'%3E%3Crect width='640' height='480' fill='%23eef2f6'/%3E%3Crect width='170' height='480' fill='%23dfe7ef'/%3E%3Crect x='20' y='28' width='90' height='12' rx='6' fill='%23aab8c6'/%3E%3Crect x='20' y='72' width='120' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='20' y='100' width='100' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='20' y='128' width='110' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='200' y='28' width='180' height='14' rx='7' fill='%23aab8c6'/%3E%3Crect x='200' y='80' width='300' height='44' rx='10' fill='%23ffffff'/%3E%3Crect x='260' y='148' width='340' height='44' rx='10' fill='%232f6b4f'/%3E%3Crect x='200' y='216' width='260' height='44' rx='10' fill='%23ffffff'/%3E%3Crect x='200' y='400' width='400' height='40' rx='10' fill='%23ffffff'/%3E%3C/svg%3E\";\n\nexport default function LandingHeroSplit() {\n  return (\n    <PageShell wide>\n      {/* Two columns from md. On a phone the words come first and the picture sits under them. */}\n      <Grid columns={2} gap=\"giant\">\n        <Stack gap=\"xxlarge\">\n          <PageHeader\n            level={1}\n            eyebrow=\"Team workspace with an AI agent\"\n            title=\"Your team and its agent, in one place\"\n            lede=\"Talk in channels, follow each task in its own thread, and let the agent answer from what your team already decided.\"\n          />\n          <Stack gap=\"medium\">\n            <Cluster>\n              <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n              <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n            </Cluster>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Free for up to 3 members.</Paragraph>\n          </Stack>\n        </Stack>\n        <Figure crop={4 / 3}>\n          <Image src={appPicture} alt=\"The Acme workspace: a list of channels on the left and a conversation with the agent on the right\" width={640} height={480} />\n        </Figure>\n      </Grid>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Figure",
+            "Grid",
+            "Image",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack"
           ]
         }
       ]
@@ -3767,6 +3881,58 @@
       ]
     },
     {
+      "id": "page-end",
+      "title": "Page end",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A page has said what it had to say, and its last block decides what the visitor does next.",
+      "do": [
+        "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.",
+        "For `cta-band`, use a `Surface` with a level 2 `Heading`, one line of lede and the page's actions: a primary 'Sign Up' and one secondary.",
+        "Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.",
+        "For `next-link`, use one `LinkCard` with the next page's title and a caption that says it is next: 'Next: Pricing'.",
+        "Put the block after the last section and before the `SiteFooter`."
+      ],
+      "dont": [
+        "Do not use both blocks on one page. A page ends one way.",
+        "Do not add a new action that the header and the hero do not have.",
+        "Do not close a reading page on a sign-up banner.",
+        "Do not name the link 'Next'. Name the page."
+      ],
+      "native": "On Apple a screen ends with its content. A flow moves on with a `NavigationLink` or a toolbar button. On Android use the same with a navigation bar.",
+      "options": [
+        {
+          "id": "cta-band",
+          "title": "Closing call to action",
+          "useWhen": "A marketing page closes on its main action.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PageEndCtaBand() {\n  return (\n    <PageShell>\n      {/* The last block of the page: one statement, one line, and the same actions as the header and the hero. */}\n      <Surface padding=\"xlarge\">\n        <Stack gap=\"xlarge\">\n          <Stack gap=\"medium\">\n            <Heading level={2} size=\"h4\">Bring your team and its agent together</Heading>\n            <Paragraph tone=\"secondary\" measure=\"lede\">Start with a workspace for up to 3 members, free. Add more people when you need them.</Paragraph>\n          </Stack>\n          <Cluster>\n            <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n            <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n          </Cluster>\n        </Stack>\n      </Surface>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "Surface"
+          ]
+        },
+        {
+          "id": "next-link",
+          "title": "Link to the next page",
+          "useWhen": "A reading page leads to the next thing to read.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PageEndNextLink() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <Stack gap=\"xxlarge\">\n          <PageHeader level={1} title=\"How channels work\" lede=\"A channel is a place for one subject. Everyone in it sees every message.\" />\n          <Paragraph tone=\"secondary\">Make a channel for each team or project. Pin the messages people need to find again. Turn a message into a task when it needs an owner.</Paragraph>\n        </Stack>\n        {/* A reading page ends by pointing to the next page to read, and not to a sign-up. */}\n        <LinkCard href=\"#pricing\" title=\"Plans for teams of every size\" caption=\"Next: Pricing\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "LinkCard",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "page-header",
       "title": "Page header with actions",
       "kind": "design",
@@ -4129,6 +4295,45 @@
             "Surface",
             "Tag",
             "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-cards",
+      "title": "Product cards",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A maker lists its products on one page, and each product has its own site.",
+      "do": [
+        "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A list of products has no main action of its own: each card is a link, not a Button.",
+        "Use `LinkCard` with `image`, `title`, `description` and `caption`, in `Grid columns={2}`.",
+        "Pass `external`. The list stays open in its tab while the product opens in another, and a screen reader hears that the link opens in a new tab.",
+        "Give each product a title that is its name, a description of one short line, and a caption that says what kind of product it is.",
+        "Pass `alt: ''` for the picture when the title names the product, so a screen reader does not say it twice. Otherwise say what the picture shows.",
+        "Open the section with `SectionIntro`, such as 'Products'.",
+        "Keep to six cards or fewer."
+      ],
+      "dont": [
+        "Do not put a Button inside a card. The card is the link.",
+        "Do not link only the title or only the picture.",
+        "Do not name the link 'Learn more'. The title is the name.",
+        "Do not open a link to a page of your own site in a new tab."
+      ],
+      "native": "On Apple use a `Link` in a `List` row with an `Image`, which opens Safari. On Android use a card that opens a custom tab.",
+      "options": [
+        {
+          "id": "grid",
+          "title": "Cards in a grid",
+          "useWhen": "A maker lists two to six products, and each one leads to its own site.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { Grid, PageSection } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for a picture of each product. A real page passes a screenshot or the product's mark.\nconst notesPicture =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23efe9df'/%3E%3Crect x='200' y='50' width='240' height='260' rx='14' fill='%23ffffff'/%3E%3Crect x='224' y='84' width='120' height='12' rx='6' fill='%23aab8c6'/%3E%3Crect x='224' y='116' width='190' height='10' rx='5' fill='%23dfe7ef'/%3E%3Crect x='224' y='142' width='170' height='10' rx='5' fill='%23dfe7ef'/%3E%3Crect x='224' y='168' width='190' height='10' rx='5' fill='%23dfe7ef'/%3E%3Crect x='224' y='194' width='110' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E\";\nconst tasksPicture =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23e6efe9'/%3E%3Crect x='180' y='60' width='280' height='52' rx='12' fill='%23ffffff'/%3E%3Crect x='180' y='134' width='280' height='52' rx='12' fill='%23ffffff'/%3E%3Crect x='180' y='208' width='280' height='52' rx='12' fill='%23ffffff'/%3E%3Crect x='198' y='78' width='16' height='16' rx='4' fill='%232f6b4f'/%3E%3Crect x='198' y='152' width='16' height='16' rx='4' fill='%232f6b4f'/%3E%3Crect x='198' y='226' width='16' height='16' rx='4' fill='%23aab8c6'/%3E%3Crect x='230' y='82' width='160' height='8' rx='4' fill='%23dfe7ef'/%3E%3Crect x='230' y='156' width='120' height='8' rx='4' fill='%23dfe7ef'/%3E%3Crect x='230' y='230' width='140' height='8' rx='4' fill='%23dfe7ef'/%3E%3C/svg%3E\";\n\nexport default function ProductCardsGrid() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"products\" name=\"Products\" statement=\"Small apps that each do one job.\" />\n        {/* Two across from md, one on a phone. Each card is one link to the product's own site, in a new tab, and says so to a screen reader. */}\n        <Grid columns={2}>\n          <LinkCard\n            href=\"https://notes.acme.example\"\n            title=\"Acme Notes\"\n            description=\"Save a thought with its context and find it again.\"\n            caption=\"Notes app\"\n            image={{ src: notesPicture, alt: '' }}\n            external\n          />\n          <LinkCard\n            href=\"https://tasks.acme.example\"\n            title=\"Acme Tasks\"\n            description=\"A short list for today, and a long one for later.\"\n            caption=\"Task app\"\n            image={{ src: tasksPicture, alt: '' }}\n            external\n          />\n        </Grid>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "LinkCard",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
           ]
         }
       ]

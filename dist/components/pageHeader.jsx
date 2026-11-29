@@ -16,7 +16,7 @@ export default function PageHeader(_a) {
         {eyebrow && (<Paragraph tone="secondary" size="body2" measure="none">
             {eyebrow}
           </Paragraph>)}
-        <Tag className={"".concat(sizes[level], " text-fg-primary")}>{title}</Tag>
+        <Tag className={"".concat(sizes[level], " break-words text-fg-primary")}>{title}</Tag>
         {lede && (<Paragraph tone="secondary" measure="lede">
             {lede}
           </Paragraph>)}

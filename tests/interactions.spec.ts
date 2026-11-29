@@ -1894,6 +1894,31 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('a hero with a long headline at 375px: one h1, every word inside the column, nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-pageheader--long-headline-hero&viewMode=story');
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1).toHaveCount(1);
+    const box = await h1.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(wide).toBe(false);
+    for (const name of ['Sign Up', 'See How It Works']) {
+      const b = await page.getByRole('link', { name }).boundingBox();
+      expect(b!.x + b!.width).toBeLessThanOrEqual(375);
+    }
+  });
+
   test('dashboard numbers first at 1024px: every StatTile value is on one line', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await page.goto('/iframe.html?id=cases--dashboard-numbers-first&viewMode=story');
