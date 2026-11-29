@@ -970,6 +970,88 @@
       ]
     },
     {
+      "id": "ask-page",
+      "title": "Ask page",
+      "kind": "design",
+      "level": "organism",
+      "area": "agent",
+      "situation": "A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources.",
+      "do": [
+        "Follow the cases 'Conversation starters', 'Scope picker', 'Reply sources' and 'Message composer'.",
+        "Put the page in `AppShell`, with a `TitleBar` 'Ask' and the scope Button as its `actions`: 'All 3 Workspaces'.",
+        "Show the empty page as `EmptyBox size=\"large\"` with the text 'Ask anything about your work', and up to four starter `Tag`s as its `action`.",
+        "Write each starter as a whole question in plain words. A starter fills the `Composer` and focuses it, and the person sends it.",
+        "Say where the agent looks above the `Composer`: 'Acme Agent looks in the docs, chats and tasks of all 3 of your workspaces.' Change it with the scope.",
+        "Name the `Composer` for who reads it: 'Ask Acme Agent'.",
+        "Show the question as the person's `Message`, and the answer as the agent's, with its sources as cards under it, as the case 'Reply sources' says.",
+        "Offer 'Save to Docs' under an answer when the product keeps answers as docs. While it saves it is `loading`. Then a toast says 'Answer saved to Docs.', a link 'Open in Docs' takes its place, and focus goes to the link.",
+        "Keep the conversation when the person leaves the page, and show it again when they come back."
+      ],
+      "dont": [
+        "Do not offer more than four starters.",
+        "Do not put a blank to fill in a starter, such as '[topic]'. The person edits the question in the Composer.",
+        "Do not show an answer with no sources when the agent read something, as the rule 'An agent shows its sources' says.",
+        "Do not hide where the agent looks behind the scope menu alone. Say it in words."
+      ],
+      "native": "On Apple use a `NavigationStack` with the scope as a toolbar `Menu`, the starters as buttons in a `ContentUnavailableView`, and a text field in a bottom bar. On Android use a `Scaffold` with a dropdown menu in the top bar and suggestion chips over the text field.",
+      "options": [
+        {
+          "id": "first-visit",
+          "title": "Nothing asked yet",
+          "useWhen": "The person has not asked anything yet.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Button from 'oneslash-design-system/components/button';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport Line from 'oneslash-design-system/components/line';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Composer from 'oneslash-design-system/components/composer';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport Tag from 'oneslash-design-system/components/tag';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the session.\nconst me = 'Dana Lee';\nconst agentName = 'Acme Agent';\nconst workspaces = ['Acme Design', 'Acme Engineering', 'Acme Marketing'];\nconst all = `All ${workspaces.length} Workspaces`;\n\n// Four things to ask at most, in plain words. Each one fills the Composer, where the person can change it.\nconst starters = [\n  'What changed in my workspaces this week?',\n  'What is still open on the launch?',\n  'Who is working on the pricing page?',\n  'What did we decide about the press kit?',\n];\n\ntype Row = { id: string; from: string; at: Date; text: string };\n\n// The places. A real app lets each link go to its page.\nconst sidebar = (\n  <Navigation aria-label=\"Main\">\n    {[\n      ['Home', 'House', '/'],\n      ['Ask', 'MessageCircle', '/ask'],\n      ['Docs', 'BookOpen', '/docs'],\n    ].map(([label, icon, href]) => (\n      <MenuItem\n        key={href}\n        size=\"small\"\n        label={label}\n        iconName={icon}\n        href={href}\n        isSelected={href === '/ask'}\n        aria-current={href === '/ask' ? 'page' : undefined}\n        onClick={(event: { preventDefault: () => void }) => event.preventDefault()}\n      />\n    ))}\n  </Navigation>\n);\n\nexport default function AskPageFirstVisit() {\n  const [navOpen, setNavOpen] = useState(false);\n  // null means every workspace.\n  const [scope, setScope] = useState<string | null>(null);\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const [thread, setThread] = useState<Row[]>([]);\n  const [text, setText] = useState('');\n  // Set when a starter fills the field; the effect below focuses it with the caret at the end.\n  const [filled, setFilled] = useState(0);\n  const field = useRef<HTMLTextAreaElement>(null);\n  const label = scope ?? all;\n\n  useEffect(() => {\n    if (!filled || !field.current) return;\n    const end = field.current.value.length;\n    field.current.focus();\n    field.current.setSelectionRange(end, end);\n  }, [filled]);\n\n  function choose(next: string | null) {\n    setScope(next);\n    setOpen(false);\n  }\n\n  // Fills the field and does not send: the person can change it first.\n  function fillWith(starter: string) {\n    setText(starter);\n    setFilled((n) => n + 1);\n  }\n\n  function send() {\n    // A real app sends the question to the agent here and shows it at once. The answer follows, with its sources.\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date('2026-11-16T14:40:00Z'), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <AppShell title=\"Ask\" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>\n      <Stack gap=\"large\">\n        <TitleBar\n          title=\"Ask\"\n          actions={\n            // The label is the scope. The chevron says it opens a menu.\n            <Button\n              size=\"small\"\n              type=\"tertiary\"\n              state={open ? 'selected' : 'enabled'}\n              label={label}\n              actionIcon=\"ChevronDown\"\n              aria-label={`${label}, change where ${agentName} looks`}\n              aria-haspopup=\"menu\"\n              aria-expanded={open}\n              onClickButton={(e: { currentTarget: HTMLElement }) => {\n                setAnchor(e.currentTarget);\n                setOpen((o) => !o);\n              }}\n            />\n          }\n        />\n        {thread.length === 0 ? (\n          <EmptyBox\n            size=\"large\"\n            icon=\"MessageCircle\"\n            text=\"Ask anything about your work\"\n            secondText={`${agentName} answers from your docs, chats and tasks, and shows where each answer came from.`}\n            action={\n              <Cluster gap=\"small\">\n                {starters.map((s) => (\n                  <Tag key={s} variant=\"contained\" size=\"small\" label={s} toggle={false} onClick={() => fillWith(s)} />\n                ))}\n              </Cluster>\n            }\n          />\n        ) : (\n          // A real app gives the list that holds the rows role=\"log\".\n          <Stack gap=\"small\">\n            {thread.map((m) => (\n              <Message\n                key={m.id}\n                aria-label={m.from}\n                avatar={<UserImage userHandle={m.from} decorative />}\n                name={m.from}\n                meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            ))}\n          </Stack>\n        )}\n        <Stack gap=\"small\">\n          {/* Where the agent looks, said above the box it is asked in. */}\n          <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">\n            {scope ? `${agentName} looks in the docs, chats and tasks of ${scope}.` : `${agentName} looks in the docs, chats and tasks of all ${workspaces.length} of your workspaces.`}\n          </Paragraph>\n          <Composer\n            ref={field}\n            id=\"ask-page-first-visit-question\"\n            aria-label={`Ask ${agentName}`}\n            placeholder={`Ask ${agentName}`}\n            value={text}\n            onChange={setText}\n            onSubmit={send}\n          />\n        </Stack>\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label={`Where ${agentName} looks`} width={220}>\n          <MenuItem size=\"small\" label={all} isSelected={scope === null} role=\"menuitemradio\" onClick={() => choose(null)} />\n          <Line />\n          {workspaces.map((w) => (\n            <MenuItem key={w} size=\"small\" label={w} isSelected={scope === w} role=\"menuitemradio\" onClick={() => choose(w)} />\n          ))}\n        </Menu>\n      </Popover>\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "AppShell",
+            "Button",
+            "Cluster",
+            "Composer",
+            "EmptyBox",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "Message",
+            "Navigation",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "TitleBar",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "answered",
+          "title": "Answered",
+          "useWhen": "A question has its answer and sources, and the person can ask the next one.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { BookOpen, Bot, ListChecks, MessageSquare, Plug } from 'lucide-react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Button from 'oneslash-design-system/components/button';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport Line from 'oneslash-design-system/components/line';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport SourceCard from 'oneslash-design-system/components/sourceCard';\nimport Composer from 'oneslash-design-system/components/composer';\nimport { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the session.\nconst me = 'Dana Lee';\nconst agentName = 'Acme Agent';\nconst workspaces = ['Acme Design', 'Acme Engineering', 'Acme Marketing'];\nconst all = `All ${workspaces.length} Workspaces`;\n\nconst question = { from: me, at: new Date('2026-11-16T14:40:00Z'), text: 'Who owns the press kit for the launch?' };\nconst answeredAt = new Date('2026-11-16T14:41:00Z');\nconst answer = 'Mia Park owns the press kit. Ben Carter handed it to her in #launch on Nov 12, 2026, and the launch plan lists her as its owner. It is due Nov 19, 2026.';\n\ntype Kind = 'chat' | 'docs' | 'tasks';\nconst kinds = {\n  chat: { label: 'Chat', icon: MessageSquare },\n  docs: { label: 'Docs', icon: BookOpen },\n  tasks: { label: 'Tasks', icon: ListChecks },\n};\n\n// Each card links to the thing it read.\nconst sources: { kind: Kind; title: string; where: string; href: string }[] = [\n  { kind: 'chat', title: 'Press kit hand-off', where: 'Acme Marketing · #launch · Nov 12', href: '/chat/launch/m-2210' },\n  { kind: 'docs', title: 'Launch plan', where: 'Acme Marketing', href: '/docs/launch-plan' },\n  { kind: 'tasks', title: 'Write the press kit', where: 'Acme Design · Due Nov 19', href: '/tasks/press-kit' },\n];\n\n// 'From Chat · Docs · Tasks': each kind once, in the order it first appears.\nconst kindsTag = `From ${sources.map((s) => kinds[s.kind].label).filter((l, i, list) => list.indexOf(l) === i).join(' · ')}`;\n\ntype Row = { id: string; from: string; at: Date; text: string };\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\n\n// The places. A real app lets each link go to its page.\nconst sidebar = (\n  <Navigation aria-label=\"Main\">\n    {[\n      ['Home', 'House', '/'],\n      ['Ask', 'MessageCircle', '/ask'],\n      ['Docs', 'BookOpen', '/docs'],\n    ].map(([label, icon, href]) => (\n      <MenuItem\n        key={href}\n        size=\"small\"\n        label={label}\n        iconName={icon}\n        href={href}\n        isSelected={href === '/ask'}\n        aria-current={href === '/ask' ? 'page' : undefined}\n        onClick={(event: { preventDefault: () => void }) => event.preventDefault()}\n      />\n    ))}\n  </Navigation>\n);\n\nexport default function AskPageAnswered() {\n  const [navOpen, setNavOpen] = useState(false);\n  // null means every workspace.\n  const [scope, setScope] = useState<string | null>(null);\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const [later, setLater] = useState<Row[]>([]);\n  const [text, setText] = useState('');\n  const [saving, setSaving] = useState(false);\n  const [saved, setSaved] = useState(false);\n  const openButton = useRef<Focusable>(null);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n  const label = scope ?? all;\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  function choose(next: string | null) {\n    setScope(next);\n    setOpen(false);\n  }\n\n  // The answer goes to Docs, away from this page, so a toast says where it went.\n  // 'Save to Docs' gives way to a link to the new doc, and focus goes to it.\n  function saveToDocs() {\n    if (saving || saved) return;\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setSaving(false);\n      setSaved(true);\n      toastIds.current.push(toast({ type: 'success', message: 'Answer saved to Docs.' }));\n      focusNext.current = () => openButton.current?.focus({ preventScroll: true });\n    }, 1200);\n  }\n\n  function send() {\n    // A real app sends the next question to the agent here and shows it at once. The answer follows, with its sources.\n    setLater((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date('2026-11-16T14:45:00Z'), text: text.trim() }]);\n    setText('');\n  }\n\n  return (\n    <AppShell title=\"Ask\" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>\n      <Stack gap=\"large\">\n        <TitleBar\n          title=\"Ask\"\n          actions={\n            // The label is the scope. The chevron says it opens a menu.\n            <Button\n              size=\"small\"\n              type=\"tertiary\"\n              state={open ? 'selected' : 'enabled'}\n              label={label}\n              actionIcon=\"ChevronDown\"\n              aria-label={`${label}, change where ${agentName} looks`}\n              aria-haspopup=\"menu\"\n              aria-expanded={open}\n              onClickButton={(e: { currentTarget: HTMLElement }) => {\n                setAnchor(e.currentTarget);\n                setOpen((o) => !o);\n              }}\n            />\n          }\n        />\n        {/* A real app keeps the conversation when the person leaves, and gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          <Message\n            aria-label={question.from}\n            avatar={<UserImage userHandle={question.from} decorative />}\n            name={question.from}\n            meta={<TimeStamp createdAt={question.at} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">{question.text}</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}\n            name={agentName}\n            meta={\n              <>\n                <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n                <TimeStamp createdAt={answeredAt} dateFormat=\"absolute\" data=\"time\" />\n                <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n              </>\n            }\n            // The sources sit directly under the answer they support.\n            footer={\n              <Stack gap=\"medium\">\n                <Cluster>\n                  <Tag variant=\"contained\" size=\"small\" color=\"success\" icon={Plug} label={kindsTag} />\n                </Cluster>\n                <Grid columns={2} gap=\"medium\">\n                  {sources.map((s) => (\n                    <SourceCard key={s.href} icon={kinds[s.kind].icon} title={s.title} meta={`${kinds[s.kind].label} · ${s.where}`} href={s.href} />\n                  ))}\n                </Grid>\n                <Cluster>\n                  {saved ? (\n                    <Button ref={openButton} size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Open in Docs\" decoIcon=\"FileText\" href=\"/docs/press-kit-owner\" />\n                  ) : (\n                    <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Save to Docs\" decoIcon=\"BookmarkPlus\" loading={saving} onClickButton={saveToDocs} />\n                  )}\n                </Cluster>\n              </Stack>\n            }\n          >\n            <Paragraph measure=\"none\">{answer}</Paragraph>\n          </Message>\n          {later.map((m) => (\n            <Message\n              key={m.id}\n              aria-label={m.from}\n              avatar={<UserImage userHandle={m.from} decorative />}\n              name={m.from}\n              meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n            >\n              <Paragraph measure=\"none\">{m.text}</Paragraph>\n            </Message>\n          ))}\n        </Stack>\n        <Stack gap=\"small\">\n          {/* Where the agent looks, said above the box it is asked in. */}\n          <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">\n            {scope ? `${agentName} looks in the docs, chats and tasks of ${scope}.` : `${agentName} looks in the docs, chats and tasks of all ${workspaces.length} of your workspaces.`}\n          </Paragraph>\n          <Composer\n            id=\"ask-page-answered-question\"\n            aria-label={`Ask ${agentName}`}\n            placeholder={`Ask ${agentName}`}\n            value={text}\n            onChange={setText}\n            onSubmit={send}\n          />\n        </Stack>\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label={`Where ${agentName} looks`} width={220}>\n          <MenuItem size=\"small\" label={all} isSelected={scope === null} role=\"menuitemradio\" onClick={() => choose(null)} />\n          <Line />\n          {workspaces.map((w) => (\n            <MenuItem key={w} size=\"small\" label={w} isSelected={scope === w} role=\"menuitemradio\" onClick={() => choose(w)} />\n          ))}\n        </Menu>\n      </Popover>\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "AppShell",
+            "Button",
+            "Cluster",
+            "Composer",
+            "Grid",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "Message",
+            "Navigation",
+            "Paragraph",
+            "Popover",
+            "SourceCard",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "TitleBar",
+            "Toaster",
+            "UserImage",
+            "dismissToast",
+            "toast"
+          ]
+        }
+      ]
+    },
+    {
       "id": "auth-gate-loading",
       "title": "Login check loading",
       "kind": "design",
@@ -1325,6 +1407,66 @@
             "Paragraph",
             "Stack",
             "Tag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "title": "Chart",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A dashboard shows how a count moved over its range, day by day or week by week.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'. The axis shows a number from 10,000 up in its short form, and the readout and the table show it exact.",
+        "Put the chart in a `SettingsSection` under the stat row, and count it over the dashboard's one range, as the case 'Range switch' says. Name the range in the section's title: 'Comments this week'.",
+        "Use `BarChart` for one count per day or week, and `LineChart` for one or two trends.",
+        "Write the `summary` as one sentence that says what changed, from the same data: 'Comments rose from 40 on Nov 10 to 72 on Nov 16.'",
+        "Pass the `unit` the chart counts, such as 'comments', so the readout says '58 comments'.",
+        "Count by week when the range is long, and pass `labelHeader` 'Week of' for the table.",
+        "Keep one unit per chart. Two series share it, such as 'opened' and 'done' threads.",
+        "Pass `loading` while the range changes, so the plot holds its place. Pass `null` for a day with no data: it draws nothing and reads 'No data'.",
+        "Keep 'Show Table' under every chart, so the exact values are one press away."
+      ],
+      "dont": [
+        "Do not draw a pie, a donut, or a stacked or grouped bar. Show a split as the case 'Breakdown of a total' says.",
+        "Do not put two units or two y scales in one chart.",
+        "Do not add a third series. Split it into a second chart.",
+        "Do not print a value on every bar. The readout and the table give each one.",
+        "Do not use color to mean good or bad. More is not good or bad by itself.",
+        "Do not draw a chart for one number. Use a `StatTile`, as the case 'Stat row' says."
+      ],
+      "native": "On Apple use Swift Charts: `BarMark` or `LineMark`, a dashed `lineStyle` for the second series, an `accessibilityLabel` and `accessibilityValue` per mark, and an audio graph through `AXChartDescriptor`. On Android, which has no system chart, draw on a `Canvas` with `semantics` per point, or show the table.",
+      "options": [
+        {
+          "id": "bars",
+          "title": "Bars",
+          "useWhen": "One count per day or week over the range, such as comments per day.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport BarChart from 'oneslash-design-system/components/barChart';\nimport { formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Range = 'week' | 'month' | 'quarter';\ntype Point = { label: string; value: number | null };\n\nconst ranges = [\n  { value: 'week', label: 'Week' },\n  { value: 'month', label: 'Month' },\n  { value: 'quarter', label: 'Quarter' },\n];\n\nconst months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n// 'Nov 14' for the day `back` days before Nov 16, 2026. Written from UTC, so the server and the browser agree.\nfunction day(back: number) {\n  const d = new Date(Date.UTC(2026, 10, 16 - back));\n  return `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;\n}\n\n// A real app counts these on the server. The last seven days are the week.\nconst week = [40, 46, 38, 52, 58, 61, 72];\nconst month = [...Array.from({ length: 23 }, (_, i) => 28 + Math.round(i * 0.8) + ((i * 7) % 5) * 3), ...week];\n// The quarter is counted by week: 13 weeks, the last from Nov 10 to Nov 16.\nconst quarter = [236, 251, 228, 262, 270, 249, 281, 290, 276, 302, 311, 334, 367];\n\nconst data: Record<Range, Point[]> = {\n  week: week.map((value, i) => ({ label: day(6 - i), value })),\n  month: month.map((value, i) => ({ label: day(29 - i), value })),\n  quarter: quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value })),\n};\n\nconst noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };\n\n// The summary says what changed, written from the same data the chart draws.\nfunction summary(points: Point[], range: Range) {\n  const first = points[0];\n  const last = points[points.length - 1];\n  const when = (p: Point) => (range === 'quarter' ? `in the week of ${p.label}` : `on ${p.label}`);\n  const a = first.value ?? 0;\n  const b = last.value ?? 0;\n  const move = b > a ? 'rose' : b < a ? 'fell' : 'stayed';\n  return move === 'stayed'\n    ? `Comments stayed at ${formatCount(a)} from ${first.label} to ${last.label}.`\n    : `Comments ${move} from ${formatCount(a)} ${when(first)} to ${formatCount(b)} ${when(last)}.`;\n}\n\nexport default function ChartBars() {\n  const [range, setRange] = useState<Range>('week');\n  // The numbers load again when the range changes.\n  const [loading, setLoading] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function changeRange(next: string) {\n    clearTimeout(timer.current);\n    setRange(next as Range);\n    setLoading(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => setLoading(false), 600);\n  }\n\n  const points = data[range];\n  const total = points.reduce((sum, p) => sum + (p.value ?? 0), 0);\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        {/* The dashboard's one range drives the chart too. Below md the switch takes its own line under the title. */}\n        <TitleBar\n          title=\"Dashboard\"\n          actionsBelow\n          actions={<SegmentedControl size=\"small\" width=\"fit\" aria-label=\"Range\" options={ranges} value={range} onChange={changeRange} />}\n        />\n        <SettingsSection\n          title={`Comments ${noun[range]}`}\n          description={`${formatCount(total)} comments from ${points[0].label} to Nov 16, 2026`}\n          id=\"chart-bars-comments\"\n        >\n          <BarChart\n            id=\"chart-bars-per-day\"\n            title={range === 'quarter' ? 'Comments per week' : 'Comments per day'}\n            summary={summary(points, range)}\n            data={points}\n            unit=\"comments\"\n            labelHeader={range === 'quarter' ? 'Week of' : 'Date'}\n            loading={loading}\n          />\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "BarChart",
+            "Center",
+            "SegmentedControl",
+            "SettingsSection",
+            "Stack",
+            "TitleBar",
+            "formatCount"
+          ]
+        },
+        {
+          "id": "lines",
+          "title": "Lines",
+          "useWhen": "A trend over the range, one or two series in the same unit, such as threads opened and done.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport LineChart from 'oneslash-design-system/components/lineChart';\nimport { formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Range = 'week' | 'month' | 'quarter';\ntype Counts = { labels: string[]; opened: number[]; done: number[] };\n\nconst ranges = [\n  { value: 'week', label: 'Week' },\n  { value: 'month', label: 'Month' },\n  { value: 'quarter', label: 'Quarter' },\n];\n\nconst months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n// 'Nov 14' for the day `back` days before Nov 16, 2026. Written from UTC, so the server and the browser agree.\nfunction day(back: number) {\n  const d = new Date(Date.UTC(2026, 10, 16 - back));\n  return `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;\n}\n\n// A real app counts these on the server. Both lines count threads, so they share one unit and one scale.\nconst openedMonth = Array.from({ length: 30 }, (_, i) => 18 + Math.round(i * 0.9) + ((i * 5) % 7));\nconst doneMonth = Array.from({ length: 30 }, (_, i) => 12 + Math.round(i * 0.8) + ((i * 3) % 5));\n\nconst data: Record<Range, Counts> = {\n  week: { labels: Array.from({ length: 7 }, (_, i) => day(6 - i)), opened: openedMonth.slice(23), done: doneMonth.slice(23) },\n  month: { labels: Array.from({ length: 30 }, (_, i) => day(29 - i)), opened: openedMonth, done: doneMonth },\n  // The quarter is counted by week: 13 weeks, the last from Nov 10 to Nov 16.\n  quarter: {\n    labels: Array.from({ length: 13 }, (_, i) => day(6 + (12 - i) * 7)),\n    opened: [150, 162, 158, 171, 166, 180, 177, 189, 196, 204, 199, 221, 238],\n    done: [131, 140, 149, 152, 160, 158, 169, 171, 180, 186, 192, 201, 214],\n  },\n};\n\nconst noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };\n\n// The summary says what changed, written from the same data the chart draws.\nfunction summary({ labels, opened, done }: Counts, range: Range) {\n  const when = (i: number) => (range === 'quarter' ? `in the week of ${labels[i]}` : `on ${labels[i]}`);\n  const last = labels.length - 1;\n  const move = (list: number[]) => (list[last] > list[0] ? 'rose' : list[last] < list[0] ? 'fell' : 'stayed');\n  return `Threads opened ${move(opened)} from ${formatCount(opened[0])} ${when(0)} to ${formatCount(opened[last])} ${when(last)}, and threads done ${move(done)} from ${formatCount(done[0])} to ${formatCount(done[last])}.`;\n}\n\nexport default function ChartLines() {\n  // A trend needs more than a few points, so this chart opens on the month.\n  const [range, setRange] = useState<Range>('month');\n  // The numbers load again when the range changes.\n  const [loading, setLoading] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function changeRange(next: string) {\n    clearTimeout(timer.current);\n    setRange(next as Range);\n    setLoading(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => setLoading(false), 600);\n  }\n\n  const counts = data[range];\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        {/* The dashboard's one range drives the chart too. Below md the switch takes its own line under the title. */}\n        <TitleBar\n          title=\"Dashboard\"\n          actionsBelow\n          actions={<SegmentedControl size=\"small\" width=\"fit\" aria-label=\"Range\" options={ranges} value={range} onChange={changeRange} />}\n        />\n        <SettingsSection\n          title={`Threads ${noun[range]}`}\n          description={`Opened and marked done, ${range === 'quarter' ? 'per week' : 'per day'}, from ${counts.labels[0]} to Nov 16, 2026`}\n          id=\"chart-lines-threads\"\n        >\n          {/* Two series in one unit. A third would go in a chart of its own. */}\n          <LineChart\n            id=\"chart-lines-opened-done\"\n            title={`Opened and done ${noun[range]}`}\n            summary={summary(counts, range)}\n            labels={counts.labels}\n            series={[\n              { name: 'opened', values: counts.opened },\n              { name: 'done', values: counts.done },\n            ]}\n            unit=\"threads\"\n            labelHeader={range === 'quarter' ? 'Week of' : 'Date'}\n            loading={loading}\n          />\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "LineChart",
+            "SegmentedControl",
+            "SettingsSection",
+            "Stack",
+            "TitleBar",
+            "formatCount"
           ]
         }
       ]
@@ -3481,6 +3623,77 @@
       ]
     },
     {
+      "id": "leaderboard",
+      "title": "Leaderboard",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "situation": "A dashboard shows who did the most of something over its range, such as who left the most comments this week.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Say what is counted and over which range, in the title and the description: 'Most active this week', 'Comments each person left from Nov 10 to Nov 16, 2026'.",
+        "Show the top five in a `SettingsSection` as a `List marker=\"number\"`, so the list's numbers are the ranks.",
+        "Make each row a `Cluster justify=\"between\"`: the face as `UserImage decorative size={24}` and the name, then the count with its unit, '42 comments', and the change under it.",
+        "Write the change in words with `formatChange`: 'Up 12% from last week', 'New this week'.",
+        "End the list with a `Link` 'See All People' to the table of everyone.",
+        "Show everyone in a table, as the case 'Breakdown of a total' says: Rank, Person, Comments, Replies and Change. Mark the sorted column with `sort`, and right-align the numbers.",
+        "Give people with the same count the same rank in the table, and skip the next: '2', '2', '4'.",
+        "Page the table with `Pagination` past 25 people.",
+        "Leave out the person viewing only when the heading says so, such as 'Most active this week, besides you'."
+      ],
+      "dont": [
+        "Do not give the top people medals, crowns or their own colors.",
+        "Do not show the change as an arrow alone, or as a percent with no period.",
+        "Do not draw a bar against the top person. The rank and the number say it, and a bar with no total reads like a share.",
+        "Do not show a count with no unit."
+      ],
+      "native": "On Apple use a `List` of rows with the rank, a face, the name and the count with `monospacedDigit()`, and a `Table` for everyone on a Mac or iPad. On Android use a `LazyColumn` of rows, and a table screen for everyone.",
+      "options": [
+        {
+          "id": "ranked",
+          "title": "Ranked list",
+          "useWhen": "The top five or so people, read in order on a dashboard.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport List from 'oneslash-design-system/components/list';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport { formatChange, formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app counts these on the server, largest first. `previous` is last week's count.\nconst people = [\n  { name: 'Omar Reyes', comments: 58, previous: 52 },\n  { name: 'Ben Carter', comments: 42, previous: 0 },\n  { name: 'Mia Park', comments: 37, previous: 41 },\n  { name: 'Dana Lee', comments: 30, previous: 30 },\n  { name: 'Leo Grant', comments: 21, previous: 14 },\n  { name: 'Ana Silva', comments: 9, previous: 12 },\n];\n\nconst top = people.slice(0, 5);\n\nexport default function LeaderboardRanked() {\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Dashboard</Heading>\n        <SettingsSection title=\"Most active this week\" description=\"Comments each person left from Nov 10 to Nov 16, 2026\" id=\"leaderboard-ranked-people\">\n          <Stack gap=\"large\">\n            {/* The list's numbers are the ranks. The count and the change say the rest, so there are no bars. */}\n            <List\n              marker=\"number\"\n              items={top.map((p) => (\n                <Cluster key={p.name} justify=\"between\" gap=\"small\">\n                  <Cluster gap=\"small\">\n                    <UserImage userHandle={p.name} decorative size={24} />\n                    <Paragraph measure=\"none\">{p.name}</Paragraph>\n                  </Cluster>\n                  <Cluster gap=\"small\">\n                    <Paragraph measure=\"none\">{`${formatCount(p.comments)} ${p.comments === 1 ? 'comment' : 'comments'}`}</Paragraph>\n                    <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">{formatChange(p.comments, p.previous, 'week').text}</Paragraph>\n                  </Cluster>\n                </Cluster>\n              ))}\n            />\n            {/* A real app goes to the table of everyone. */}\n            <Link href=\"/people\" size=\"body2\">See All People</Link>\n          </Stack>\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Heading",
+            "Link",
+            "List",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "UserImage",
+            "formatChange",
+            "formatCount"
+          ]
+        },
+        {
+          "id": "table",
+          "title": "Table of everyone",
+          "useWhen": "Everyone, sorted and compared on more than one number.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatChange, formatCount } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app counts these on the server. `previous` is last week's count of comments.\nconst people = [\n  { name: 'Ben Carter', comments: 42, replies: 31, previous: 0 },\n  { name: 'Omar Reyes', comments: 58, replies: 44, previous: 52 },\n  { name: 'Ana Silva', comments: 9, replies: 15, previous: 12 },\n  { name: 'Mia Park', comments: 42, replies: 18, previous: 40 },\n  { name: 'Leo Grant', comments: 21, replies: 9, previous: 14 },\n  { name: 'Dana Lee', comments: 30, replies: 27, previous: 30 },\n];\n\n// Sorted by comments, largest first. People with the same count share a rank, and the next rank skips: 1, 2, 2, 4.\nconst sorted = [...people].sort((a, b) => b.comments - a.comments || a.name.localeCompare(b.name));\nconst ranked = sorted.map((p) => ({ ...p, rank: sorted.findIndex((q) => q.comments === p.comments) + 1 }));\n\nconst PAGE_SIZE = 25;\n\nexport default function LeaderboardTable() {\n  const [page, setPage] = useState(1);\n  const pageCount = Math.ceil(ranked.length / PAGE_SIZE);\n  const rows = ranked.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">People</Heading>\n        <SettingsSection title=\"Comments by person this week\" description=\"Everyone who commented from Nov 10 to Nov 16, 2026, by comments\" id=\"leaderboard-table-people\">\n          <Stack gap=\"large\">\n            {/* A named table sits in a region that scrolls sideways by itself, so the page never does. */}\n            <TableContainer aria-label=\"Comments by person this week\" minWidth=\"640px\">\n              <TableHeader>\n                <TableRow>\n                  <TableHeaderCell align=\"right\" width=\"64px\">Rank</TableHeaderCell>\n                  <TableHeaderCell>Person</TableHeaderCell>\n                  <TableHeaderCell align=\"right\" width=\"110px\" sort=\"descending\">Comments</TableHeaderCell>\n                  <TableHeaderCell align=\"right\" width=\"90px\">Replies</TableHeaderCell>\n                  <TableHeaderCell align=\"right\" width=\"200px\">Change</TableHeaderCell>\n                </TableRow>\n              </TableHeader>\n              {rows.map((p) => (\n                <TableRow key={p.name}>\n                  <TableCell align=\"right\" width=\"64px\">{String(p.rank)}</TableCell>\n                  <TableCell>\n                    <Cluster gap=\"small\">\n                      <UserImage userHandle={p.name} decorative size={24} />\n                      <Paragraph size=\"body2\" measure=\"none\">{p.name}</Paragraph>\n                    </Cluster>\n                  </TableCell>\n                  <TableCell align=\"right\" width=\"110px\">{formatCount(p.comments)}</TableCell>\n                  <TableCell align=\"right\" width=\"90px\">{formatCount(p.replies)}</TableCell>\n                  <TableCell align=\"right\" width=\"200px\">{formatChange(p.comments, p.previous, 'week').text}</TableCell>\n                </TableRow>\n              ))}\n            </TableContainer>\n            {/* Past 25 people the table pages. With one page, Pagination draws nothing. */}\n            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} aria-label=\"Pages of people\" scrollTargetId=\"leaderboard-table-people\" />\n          </Stack>\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Cluster",
+            "Heading",
+            "Pagination",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "UserImage",
+            "formatChange",
+            "formatCount"
+          ]
+        }
+      ]
+    },
+    {
       "id": "legal-page",
       "title": "Legal page",
       "kind": "design",
@@ -4776,6 +4989,79 @@
             "Paragraph",
             "SiteHeader",
             "Stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding",
+      "title": "First-run setup",
+      "kind": "design",
+      "level": "organism",
+      "area": "auth",
+      "situation": "A person has just signed up, and the app needs a few things from them before it works or before it is fully set up.",
+      "do": [
+        "Follow the rule 'A form error shows next to the problem'.",
+        "Ask only for what the app cannot work without. Everything else goes in the checklist or in Settings.",
+        "Say the count of steps up front, in words above the heading: 'Step 2 of 3'.",
+        "Center each step in `<Center width=\"form\">`, and title it with a `Heading level={1}` that names the step: 'Name your workspace'.",
+        "Give the heading a `ref` and `tabIndex={-1}`, and move focus to it on every step change, so a screen reader hears where the person is.",
+        "Put each step in its own `Form`. 'Continue' is the primary Button and submits it. Give the last step 'Go to Workspace'.",
+        "Give every step after the first a tertiary 'Back'. Keep what the person typed in state, so Back shows it again.",
+        "Give an optional step a tertiary 'Skip for Now'. It sends nothing and goes on at once, and the last step says what was left out.",
+        "Make the pressed Button `loading` while the request runs, and keep the step, its fields and its label on screen.",
+        "Keep the step and what was typed when a request fails. Show an inline error `Alert` at the top of the form, above the fields and the Buttons.",
+        "Show a field's error on submit, under the field: 'Enter a name for your workspace.'",
+        "Show what can wait as a `SettingsSection` on the home page: a `Progress kind=\"share\"` with `valueText` such as '2 of 4 done', then a `StepList` of done and waiting steps.",
+        "Link each waiting step to the place where it is done, such as 'Connect Calendar'.",
+        "Say 'Acme is set up.' in an inline success `Alert` once every step is done, and offer a tertiary 'Hide Checklist'. Move focus to the page's heading when it hides."
+      ],
+      "dont": [
+        "Do not show progress as a bar of colored segments with no words.",
+        "Do not disable Continue until a field is filled. Show the error on submit.",
+        "Do not swap the step for a spinner while a request runs.",
+        "Do not make a tour of the interface a step. Show help where the person needs it.",
+        "Do not lose what the person typed when they go Back or a request fails.",
+        "Do not put a step the app can work without before the app. Put it in the checklist."
+      ],
+      "native": "On Apple show the steps as a `NavigationStack` that pushes one `Form` per step, with Back in the navigation bar and Continue in a bottom bar, and post a screen-changed accessibility notification on each step. On Android use one screen per step with a `TopAppBar` back arrow, and the checklist as a card on the home screen.",
+      "options": [
+        {
+          "id": "steps",
+          "title": "Steps before the app",
+          "useWhen": "Two to four steps a new person must pass before the app works, such as naming a workspace.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst titles = ['Name your workspace', 'Invite your team', 'You are set'];\n\n// A small check: some text, an @, then some text.\nfunction looksLikeEmail(value: string) {\n  return /^[^@\\s]+@[^@\\s]+$/.test(value);\n}\n\nfunction addresses(text: string) {\n  return text.split(',').map((a) => a.trim()).filter(Boolean);\n}\n\n// `failOn` makes the workspace request fail once, so a test can see the error. A real app leaves it out.\nexport default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {}) {\n  const [step, setStep] = useState(0);\n  // What the person typed stays in state, so Back shows it again.\n  const [name, setName] = useState('');\n  const [emails, setEmails] = useState('');\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n  const [error, setError] = useState('');\n  const [loading, setLoading] = useState(false);\n  // How many invites went out. null when the person skipped the step.\n  const [invited, setInvited] = useState<number | null>(null);\n  const heading = useRef<HTMLHeadingElement>(null);\n  const failed = useRef(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  // Set on a step change; run after the next render, once the new heading is on screen.\n  const focusNext = useRef<() => void>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // Each step change moves focus to the step's heading, so a screen reader reads where the person is.\n  // The first step keeps focus where the page put it.\n  function go(next: number) {\n    setError('');\n    setNameError('');\n    setEmailError('');\n    setStep(next);\n    focusNext.current = () => heading.current?.focus({ preventScroll: true });\n  }\n\n  function back() {\n    if (loading) return;\n    go(step - 1);\n  }\n\n  function createWorkspace() {\n    if (loading) return;\n    setError('');\n    setNameError('');\n    if (!name.trim()) {\n      setNameError('Enter a name for your workspace.');\n      return;\n    }\n    setLoading(true);\n    // Stands in for the request to the server. The step and its Buttons stay while it runs.\n    timer.current = setTimeout(() => {\n      setLoading(false);\n      if (failOn === 'workspace' && !failed.current) {\n        failed.current = true;\n        setError('The workspace was not created. Try again.');\n        return;\n      }\n      go(1);\n    }, 1200);\n  }\n\n  function sendInvites() {\n    if (loading) return;\n    setError('');\n    setEmailError('');\n    const list = addresses(emails);\n    if (list.length === 0) {\n      setEmailError('Enter an email address, or choose Skip for Now.');\n      return;\n    }\n    const wrong = list.find((a) => !looksLikeEmail(a));\n    if (wrong) {\n      setEmailError(`Check ${wrong}. Enter an address like name@example.com.`);\n      return;\n    }\n    setLoading(true);\n    // Stands in for the request to the server. A failed request shows an inline error Alert, as on the first step.\n    timer.current = setTimeout(() => {\n      setLoading(false);\n      setInvited(list.length);\n      go(2);\n    }, 1200);\n  }\n\n  // Skip sends nothing and goes on at once.\n  function skip() {\n    if (loading) return;\n    setInvited(null);\n    go(2);\n  }\n\n  const workspace = name.trim();\n\n  return (\n    <Center width=\"form\">\n      <Stack gap=\"small\">\n        {/* The count of steps is said up front, in words. */}\n        <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">{`Step ${step + 1} of ${titles.length}`}</Paragraph>\n        <Heading ref={heading} tabIndex={-1} level={1} size=\"h5\">{titles[step]}</Heading>\n      </Stack>\n\n      {step === 0 && (\n        <Form aria-label={titles[0]} onSubmit={createWorkspace}>\n          {/* A failed request keeps the step and what was typed, and says so above the fields and the Buttons. */}\n          {error && <Alert type=\"error\" variant=\"inline\" message={error} showCloseButton onClose={() => setError('')} />}\n          <TextField\n            id=\"onboarding-steps-workspace\"\n            label=\"Workspace name\"\n            value={name}\n            disabled={loading}\n            error={Boolean(nameError)}\n            errorText={nameError}\n            helperText=\"Your team works here. You can change the name later.\"\n            onChange={(e) => { setName(e.target.value); setNameError(''); }}\n          />\n          <Cluster gap=\"small\">\n            <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Continue\" htmlType=\"submit\" loading={loading} />\n          </Cluster>\n        </Form>\n      )}\n\n      {step === 1 && (\n        <Form aria-label={titles[1]} onSubmit={sendInvites}>\n          {error && <Alert type=\"error\" variant=\"inline\" message={error} showCloseButton onClose={() => setError('')} />}\n          <Paragraph measure=\"none\">{`Invite the people you work with to ${workspace}. You can skip this and invite them later.`}</Paragraph>\n          <TextField\n            id=\"onboarding-steps-emails\"\n            label=\"Email addresses\"\n            type=\"email\"\n            value={emails}\n            disabled={loading}\n            error={Boolean(emailError)}\n            errorText={emailError}\n            helperText=\"Separate addresses with commas.\"\n            onChange={(e) => { setEmails(e.target.value); setEmailError(''); }}\n          />\n          <Cluster gap=\"small\" justify=\"between\">\n            <Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Back\" decoIcon=\"ChevronLeft\" onClickButton={back} />\n            <Cluster gap=\"small\">\n              <Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Skip for Now\" onClickButton={skip} />\n              <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Continue\" htmlType=\"submit\" loading={loading} />\n            </Cluster>\n          </Cluster>\n        </Form>\n      )}\n\n      {step === 2 && (\n        <Stack gap=\"large\">\n          <Paragraph measure=\"none\">\n            {invited === null\n              ? `${workspace} is ready. No invites were sent. You can invite your team later in Settings, under Members.`\n              : `${workspace} is ready. Invites went to ${invited} ${invited === 1 ? 'person' : 'people'}.`}\n          </Paragraph>\n          <Cluster gap=\"small\" justify=\"between\">\n            <Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Back\" decoIcon=\"ChevronLeft\" onClickButton={back} />\n            {/* A real app goes to the new workspace. */}\n            <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Go to Workspace\" href=\"/workspace\" />\n          </Cluster>\n        </Stack>\n      )}\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Form",
+            "Heading",
+            "Paragraph",
+            "Stack",
+            "TextField"
+          ]
+        },
+        {
+          "id": "checklist",
+          "title": "Checklist on the home page",
+          "useWhen": "Things to set up that can wait, shown on the home page until they are done.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport StepList from 'oneslash-design-system/components/stepList';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Task = { id: string; label: string; detail: string; action: string; href: string; done: boolean };\n\n// Things to set up that can wait. The app works without them. A real app reads them from the server.\nconst first: Task[] = [\n  { id: 'workspace', label: 'Name your workspace', detail: 'Done Nov 14, 2026', action: 'Rename Workspace', href: '/settings/workspace', done: true },\n  { id: 'invite', label: 'Invite your team', detail: 'Done Nov 14, 2026', action: 'Invite People', href: '/settings/members', done: true },\n  { id: 'calendar', label: 'Connect a calendar', detail: 'In Settings, under Integrations', action: 'Connect Calendar', href: '/settings/integrations', done: false },\n  { id: 'project', label: 'Create your first project', detail: 'On the Projects page', action: 'Create Project', href: '/projects/new', done: false },\n];\n\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\n\nexport default function OnboardingChecklist() {\n  const [tasks, setTasks] = useState(first);\n  const [hidden, setHidden] = useState(false);\n  const page = useRef<HTMLHeadingElement>(null);\n  const hideButton = useRef<Focusable>(null);\n  const firstAction = useRef<Focusable>(null);\n  const toastIds = useRef<string[]>([]);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it closes every toast it opened.\n  useEffect(() => () => {\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  const done = tasks.filter((t) => t.done).length;\n  const waiting = tasks.filter((t) => !t.done);\n  const allDone = waiting.length === 0;\n\n  // A real app lets the link go to its page, and the step is done when the person comes back.\n  // The example marks it done here, so the end of the checklist shows.\n  function finish(event: { preventDefault: () => void }, id: string) {\n    event.preventDefault();\n    const next = tasks.map((t) => (t.id === id ? { ...t, done: true, detail: 'Done Nov 16, 2026' } : t));\n    setTasks(next);\n    // The pressed link goes away. Focus goes to the next link, or to 'Hide Checklist' after the last one.\n    focusNext.current = next.every((t) => t.done)\n      ? () => hideButton.current?.focus({ preventScroll: true })\n      : () => firstAction.current?.focus({ preventScroll: true });\n  }\n\n  // The checklist leaves the home page for good. Its Button goes with it, so focus goes to the page's heading.\n  function hide() {\n    setHidden(true);\n    toastIds.current.push(toast({ type: 'success', message: 'Setup checklist hidden.' }));\n    focusNext.current = () => page.current?.focus({ preventScroll: true });\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Heading ref={page} tabIndex={-1} level={1} size=\"h5\">Home</Heading>\n        {!hidden && (\n          <SettingsSection title=\"Set up Acme\" description=\"The app works without these. Finish them when you are ready.\" id=\"onboarding-checklist-setup\">\n            <Stack gap=\"large\">\n              <Progress kind=\"share\" label=\"Set up\" value={done} max={tasks.length} valueText={`${done} of ${tasks.length} done`} />\n              <StepList aria-label=\"Setup steps\" steps={tasks.map((t) => ({ label: t.label, detail: t.detail, status: t.done ? 'done' : 'waiting' }))} />\n              {allDone ? (\n                <Stack gap=\"medium\" align=\"start\">\n                  {/* An inline Alert is a polite status, so a screen reader hears it. */}\n                  <Alert variant=\"inline\" type=\"success\" autoDismiss={false} message=\"Acme is set up.\" />\n                  <Button ref={hideButton} size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Hide Checklist\" onClickButton={hide} />\n                </Stack>\n              ) : (\n                // Each waiting step links to the place where it is done.\n                <Cluster gap=\"small\">\n                  {waiting.map((t, i) => (\n                    <Button\n                      key={t.id}\n                      ref={i === 0 ? firstAction : undefined}\n                      size=\"small\"\n                      type=\"secondary\"\n                      state=\"enabled\"\n                      label={t.action}\n                      href={t.href}\n                      onClickButton={(event: { preventDefault: () => void }) => finish(event, t.id)}\n                    />\n                  ))}\n                </Cluster>\n              )}\n            </Stack>\n          </SettingsSection>\n        )}\n        <Paragraph tone=\"secondary\" measure=\"none\">Your projects and comments show here.</Paragraph>\n      </Stack>\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Paragraph",
+            "Progress",
+            "SettingsSection",
+            "Stack",
+            "StepList",
+            "Toaster",
+            "dismissToast",
+            "toast"
           ]
         }
       ]

@@ -541,12 +541,14 @@ File: cases/success-feedback.md
 | API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
 | App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
+| Ask page | A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources. | cases/ask-page.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Billing page | A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid. | cases/billing-page.md |
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
 | Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
+| Chart | A dashboard shows how a count moved over its range, day by day or week by week. | cases/chart.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
 | Code sample | A page shows code that a person reads, or copies to run. | cases/code-sample.md |
 | Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
@@ -580,6 +582,7 @@ File: cases/success-feedback.md
 | Member invite | A person invites someone to join a workspace. | cases/invite-member.md |
 | Invoices | A billing page lists what the workspace has paid, so an admin can find an invoice, check an amount and keep a copy. | cases/invoice-list.md |
 | Hero | A marketing page opens by saying what the product is and asking for one thing. | cases/landing-hero.md |
+| Leaderboard | A dashboard shows who did the most of something over its range, such as who left the most comments this week. | cases/leaderboard.md |
 | Legal page | A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree. | cases/legal-page.md |
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
@@ -600,6 +603,7 @@ File: cases/success-feedback.md
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
 | On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
 | On this page | A person reads a long page and wants to see its sections, jump to one and know which one they are in. | cases/on-this-page.md |
+| First-run setup | A person has just signed up, and the app needs a few things from them before it works or before it is fully set up. | cases/onboarding.md |
 | More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
 | Page end | A page has said what it had to say, and its last block decides what the visitor does next. | cases/page-end.md |
 | Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |

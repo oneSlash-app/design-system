@@ -2040,7 +2040,7 @@ test.describe('Shell cases', () => {
 
   test('no case of batch 9 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['task-header-people-change-status', 'task-header-agent-sets-status', 'plan-sign-off-one-approver', 'plan-sign-off-team', 'activity-timeline-activity', 'activity-timeline-versions', 'comment-thread-card', 'comment-thread-thread']) {
+    for (const id of ['task-header-people-change-status', 'task-header-agent-sets-status', 'plan-sign-off-one-approver', 'plan-sign-off-team', 'activity-timeline-activity', 'activity-timeline-versions', 'comment-thread-card', 'comment-thread-thread', 'onboarding-steps', 'onboarding-checklist', 'ask-page-first-visit', 'ask-page-answered', 'chart-bars', 'chart-lines', 'leaderboard-ranked', 'leaderboard-table']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -2725,6 +2725,72 @@ test.describe('Shell cases', () => {
     // The margin is what puts it there: the header's height, on level 2 and 3 headings with an id
     const margin = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('on-this-page-sharing')!).scrollMarginTop));
     expect(margin).toBeCloseTo(bottom, 0);
+  });
+});
+
+test.describe('Onboarding case', () => {
+  const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
+
+  test('Back keeps the typed workspace name and focus moves to each step heading', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await expect(page.getByText('Step 1 of 3')).toBeVisible();
+    // Continue is never disabled: an empty name shows its error on submit
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await expect(cont).toBeEnabled();
+    await cont.click();
+    await expect(page.getByText('Enter a name for your workspace.')).toBeVisible();
+    const name = page.getByLabel('Workspace name');
+    await name.fill('Acme Design');
+    await cont.click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Step 2 of 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(heading(page, 'Name your workspace')).toBeFocused();
+    await expect(page.getByLabel('Workspace name')).toHaveValue('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example, omar@acme.example');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Step 3 of 3')).toBeVisible();
+    await expect(page.getByText('Invites went to 2 people.')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused();
+    await expect(page.getByLabel('Email addresses')).toHaveValue('ben@acme.example, omar@acme.example');
+  });
+
+  test('a failed step keeps its values and shows the error above the Buttons', async ({ page }) => {
+    await page.goto('/iframe.html?id=onboarding--steps-probe&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await cont.click();
+    // The pressed Button is loading with its label, and stays focusable
+    await expect(cont).toHaveAttribute('aria-busy', 'true');
+    const alert = page.getByRole('alert').filter({ hasText: 'The workspace was not created. Try again.' });
+    await expect(alert).toBeVisible({ timeout: 3000 });
+    await expect(heading(page, 'Name your workspace')).toBeVisible();
+    await expect(page.getByLabel('Workspace name')).toHaveValue('Acme Design');
+    const alertBox = (await alert.boundingBox())!;
+    const buttonBox = (await cont.boundingBox())!;
+    expect(alertBox.y + alertBox.height).toBeLessThanOrEqual(buttonBox.y);
+    // The request fails once, then goes through, and the next submit clears the old message
+    await cont.click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('The workspace was not created. Try again.')).toHaveCount(0);
+  });
+
+  test('Skip for Now goes on without sending', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--onboarding-steps&viewMode=story');
+    await page.getByLabel('Workspace name').fill('Acme Design');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(heading(page, 'Invite your team')).toBeFocused({ timeout: 3000 });
+    await page.getByLabel('Email addresses').fill('ben@acme.example');
+    const skip = page.getByRole('button', { name: 'Skip for Now' });
+    await skip.click();
+    // Nothing is sent, so the step changes at once with no request
+    await expect(heading(page, 'You are set')).toBeFocused({ timeout: 500 });
+    await expect(page.getByText('No invites were sent. You can invite your team later in Settings, under Members.')).toBeVisible();
+    await expect(page.getByText(/Invites went to/)).toHaveCount(0);
   });
 });
 
