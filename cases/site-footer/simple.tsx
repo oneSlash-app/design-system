@@ -14,6 +14,7 @@ const links = [
 export default function SiteFooterSimple() {
   return (
     <>
+      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}
       <Center width="page">
         <Stack gap="large">
           <Heading level={1} size="h5">Changelog</Heading>

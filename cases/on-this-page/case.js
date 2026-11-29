@@ -9,7 +9,7 @@ module.exports = {
     {
       id: 'aside',
       title: 'List of sections beside the page',
-      useWhen: 'The page has two or more sections with level 2 headings, and the window is wide enough for a column beside it.',
+      useWhen: 'The page has two or more headings at level 2 or 3, and the window is wide enough for a column beside it.',
       example: 'aside.tsx',
     },
   ],
@@ -20,7 +20,7 @@ module.exports = {
     'Keep the labels the same as the headings, in the same case.',
     "Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.",
     'Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.',
-    "Give a heading `scroll-margin-top: var(--os-header-offset)` so a link such as `#sharing` lands below the sticky header.",
+    "Put the page in `PageShell` with `aside`. It gives each level 2 and 3 heading with an `id` a scroll margin the height of the header, so a link such as `#sharing` lands below it.",
     'Keep the aside to the list. A phone does not show it, so the page must read in order without it.',
   ],
   dont: [
@@ -31,7 +31,7 @@ module.exports = {
     'Do not put a second contents list in the page.',
   ],
   native: 'On Apple use a `ScrollViewReader` with a `Menu` or `List` of sections that scrolls to an id. On Android use a `LazyColumn` with a `scrollToItem` list.',
-  notBuiltYet: "Verified at origin/main. The ODS docs site builds its own list (ui/docs/pageNav.tsx): it reads the headings with a MutationObserver, marks the current one with a dot, and shows nothing below `xl`, as the case says; but it is not a part, so each site writes its own scroll spy, and it scrolls `main` and not the window. The marketing site of Scindo has no list of sections. Its section-nav.tsx takes the ArrowUp and ArrowDown keys on `window` to jump between nine sections, which stops the arrow keys scrolling the page, and nothing on the page shows where the person is. ODS `Heading` takes no scroll margin and the example may not pass `className`, so a heading in an example cannot carry `scroll-margin-top: var(--os-header-offset)`, and a `#hash` link that loads the page puts the heading under the sticky header. `Heading` needs a prop for it. A click on the list is not affected: `OnThisPage` scrolls past the header itself.",
+  notBuiltYet: "Verified at origin/main. The ODS docs site builds its own list (ui/docs/pageNav.tsx): it reads the headings with a MutationObserver, marks the current one with a dot, and shows nothing below `xl`, as the case says; but it is not a part, so each site writes its own scroll spy, and it scrolls `main` and not the window. The marketing site of Scindo has no list of sections. Its section-nav.tsx takes the ArrowUp and ArrowDown keys on `window` to jump between nine sections, which stops the arrow keys scrolling the page, and nothing on the page shows where the person is.",
   seenIn: [
     { product: 'ODS docs', path: 'src/app/ui/docs/pageNav.tsx' },
     { product: 'Scindo', path: 'apps/marketing/src/app/section-nav.tsx' },

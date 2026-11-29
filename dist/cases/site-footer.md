@@ -7,7 +7,7 @@ A person reaches the end of a site's page and looks for the pages that are not i
 - Use `SiteFooter` at the end of the page, after `PageShell`. It is a `<footer>` with a `<nav aria-label="Footer">`.
 - Pass the brand, so the person can go home, and the links. Use `links` for a few and `columns` for many.
 - Give each column a short `title`, such as 'Product', 'Company' and 'Legal'. A phone shows two columns across and a wide window up to four.
-- Put the legal line last, in `legal`: the year, the name and the licence, such as '© 2026 Acme. Released under the MIT License.'
+- Put the legal line last, in `legal`: the year and the name, and the license if there is one, such as '© 2026 Acme. Released under the MIT License.'
 - Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words '(opens in a new tab)' say so.
 - Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.
 
@@ -42,6 +42,7 @@ const links = [
 export default function SiteFooterSimple() {
   return (
     <>
+      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}
       <Center width="page">
         <Stack gap="large">
           <Heading level={1} size="h5">Changelog</Heading>
@@ -109,6 +110,7 @@ const columns = [
 export default function SiteFooterColumns() {
   return (
     <>
+      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}
       <Center width="page">
         <Stack gap="large">
           <Heading level={1} size="h5">About Acme</Heading>

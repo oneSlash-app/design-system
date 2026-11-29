@@ -31,6 +31,11 @@ interface SiteHeaderProps {
      * Menu IconButton. It is not in the menu, so do not repeat it in `actions`.
      */
     phoneAction?: React.ReactNode;
+    /**
+     * A second row inside the bar at every width, under the brand and the actions: e.g. the section `Tab`s of a docs site.
+     * It never moves into the Menu, so keep it short enough for a phone.
+     */
+    nav?: React.ReactNode;
     /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
     menuLabel?: string;
     /** The skip link's text. Default 'Skip to content'. */
@@ -45,8 +50,9 @@ export declare function SiteBrandLink({ brand }: {
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
- * While mounted it sets `--os-header-offset` (its height) on `<html>`; give headings
- * `scroll-margin-top: var(--os-header-offset, 0px)` so a `#hash` link lands below the bar.
+ * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
+ * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
+ * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  */
-export default function SiteHeader({ brand, links, actions, phoneAction, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
+export default function SiteHeader({ brand, links, actions, phoneAction, nav, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
 export { SiteHeader };

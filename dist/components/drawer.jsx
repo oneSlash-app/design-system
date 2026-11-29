@@ -28,7 +28,7 @@ var hidden = {
  * inside it closes first.
  */
 export default function Drawer(_a) {
-    var isOpen = _a.isOpen, onClose = _a.onClose, title = _a.title, ariaLabel = _a["aria-label"], _b = _a.side, side = _b === void 0 ? 'start' : _b, _c = _a.size, size = _c === void 0 ? 'medium' : _c, actions = _a.actions, children = _a.children, _d = _a.initialFocus, initialFocus = _d === void 0 ? 'first' : _d, _e = _a.closeLabel, closeLabel = _e === void 0 ? 'Close' : _e, id = _a.id;
+    var isOpen = _a.isOpen, onClose = _a.onClose, title = _a.title, ariaLabel = _a["aria-label"], _b = _a.side, side = _b === void 0 ? 'start' : _b, _c = _a.size, size = _c === void 0 ? 'medium' : _c, actions = _a.actions, children = _a.children, _d = _a.initialFocus, initialFocus = _d === void 0 ? 'first' : _d, _e = _a.closeLabel, closeLabel = _e === void 0 ? 'Close' : _e, id = _a.id, closeFrom = _a.closeFrom;
     var panelRef = useRef(null);
     var bodyRef = useRef(null);
     var titleId = useId();
@@ -36,6 +36,19 @@ export default function Drawer(_a) {
     // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
     var onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
+    // Tailwind's md breakpoint
+    useEffect(function () {
+        if (!isOpen || !closeFrom)
+            return;
+        var wide = window.matchMedia('(min-width: 768px)');
+        var closeIfWide = function () {
+            if (wide.matches)
+                onCloseRef.current();
+        };
+        closeIfWide();
+        wide.addEventListener('change', closeIfWide);
+        return function () { return wide.removeEventListener('change', closeIfWide); };
+    }, [isOpen, closeFrom]);
     useEffect(function () {
         var _a, _b, _c;
         if (!isOpen || !mounted)

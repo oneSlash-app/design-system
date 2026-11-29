@@ -8,9 +8,9 @@ A person chooses between a light page, a dark page, or the one their device uses
 - Name the menu's `IconButton` for the current choice, in sentence case: 'Theme: dark'. Show the icon of the current choice, a sun, a moon or a monitor.
 - Open a navigable menu: `<Popover returnFocus>` around `<Menu navigable aria-label="Theme">`, with `state="selected"` on the button while it is open.
 - Give each item `role="menuitemradio"` and `isSelected` on the current one, and close the menu on a choice.
-- Use a `SegmentedControl` named 'Theme' with `width="fit"` on a settings page. It saves in place, as the rule 'A setting saves in place, or with one Save Button' says.
-- Change the page as soon as a choice is made. Show no message and no toast.
-- Keep the choice for the person, such as on the device or in their profile, and read it before the page paints.
+- Use a `SegmentedControl` named 'Theme' with `width="fit"` in a `SettingsSection` on a settings page. It saves in place and shows nothing, as the rule 'A setting saves in place, or with one Save Button' says.
+- Change the page as soon as a choice is made. A choice kept on the device cannot fail, so show no message and no toast.
+- Keep the choice on the device, such as in a cookie or local storage, and read it before the page paints, so the page never flashes the wrong theme.
 - Set the choice's class on `<html>`. The example keeps the choice in state, because it must not touch the document.
 
 ## Don't
@@ -20,6 +20,7 @@ A person chooses between a light page, a dark page, or the one their device uses
 - Do not use a toggle that only flips between light and dark. It hides System.
 - Do not mark the current choice with color only.
 - Do not show both the menu and the segmented control on the same page.
+- Do not save the theme to the person's account with this case. A save that can fail follows the rule 'A setting saves in place, or with one Save Button'.
 
 ## Option: Menu in the header
 
@@ -43,7 +44,7 @@ import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 type Mode = 'light' | 'dark' | 'system';
 
-const modes: { value: Mode; label: string; icon: string }[] = [
+const modes: { value: Mode; label: string; icon: 'Sun' | 'Moon' | 'Monitor' }[] = [
   { value: 'light', label: 'Light', icon: 'Sun' },
   { value: 'dark', label: 'Dark', icon: 'Moon' },
   { value: 'system', label: 'System', icon: 'Monitor' },
@@ -61,12 +62,12 @@ export default function ThemeSwitcherMenu() {
       <Stack gap="large">
         <Cluster justify="between">
           <Link href="#top" size="subtitle1">Acme</Link>
-          <Tooltip title={`Theme: ${current.label}`}>
+          <Tooltip title={`Theme: ${current.value}`}>
             <IconButton
               color="iconOnly"
               state={open ? 'selected' : 'enabled'}
               size="medium"
-              iconName={current.icon as 'Sun'}
+              iconName={current.icon}
               ariaLabel={`Theme: ${current.value}`}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -106,15 +107,15 @@ export default function ThemeSwitcherMenu() {
 
 Use when: The choice is a setting among others, on a settings page.
 
-Uses: `Center`, `Heading`, `Paragraph`, `SegmentedControl`, `Stack`
+Uses: `Center`, `Cluster`, `Heading`, `SegmentedControl`, `SettingsSection`, `Stack`
 
 ```tsx
 'use client';
 import { useState } from 'react';
 import Heading from 'oneslash-design-system/components/heading';
-import Paragraph from 'oneslash-design-system/components/paragraph';
+import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import SegmentedControl from 'oneslash-design-system/components/segmentedControl';
-import { Center, Stack } from 'oneslash-design-system/components/layout';
+import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 const options = [
   { value: 'light', label: 'Light' },
@@ -130,12 +131,12 @@ export default function ThemeSwitcherSegmented() {
     <Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Settings</Heading>
-        <Stack gap="medium" align="start">
-          <Heading level={2} size="h6">Appearance</Heading>
-          <Paragraph tone="secondary" size="body2" measure="none">System follows your device.</Paragraph>
-          {/* Saves in place and shows nothing: the page changes at once. */}
-          <SegmentedControl size="small" width="fit" aria-label="Theme" options={options} value={mode} onChange={setMode} />
-        </Stack>
+        <SettingsSection title="Appearance" description="System follows your device.">
+          {/* Kept on the device, so it saves in place and shows nothing: the page changes at once. */}
+          <Cluster>
+            <SegmentedControl size="small" width="fit" aria-label="Theme" options={options} value={mode} onChange={setMode} />
+          </Cluster>
+        </SettingsSection>
       </Stack>
     </Center>
   );

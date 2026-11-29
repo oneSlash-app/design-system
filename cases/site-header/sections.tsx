@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import SiteHeader from '../../components/siteHeader';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
 import IconButton from '../../components/iconButton';
@@ -9,9 +10,8 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import PageShell from '../../components/pageShell';
 import Heading from '../../components/heading';
-import Link from '../../components/link';
 import Paragraph from '../../components/paragraph';
-import { Cluster, Stack } from '../../components/layout';
+import { Stack } from '../../components/layout';
 
 type Mode = 'light' | 'dark' | 'system';
 
@@ -23,7 +23,7 @@ const sections = [
   { id: 'updates', label: 'News', page: 'News' },
 ];
 
-const modes: { value: Mode; label: string; icon: string }[] = [
+const modes: { value: Mode; label: string; icon: 'Sun' | 'Moon' | 'Monitor' }[] = [
   { value: 'light', label: 'Light', icon: 'Sun' },
   { value: 'dark', label: 'Dark', icon: 'Moon' },
   { value: 'system', label: 'System', icon: 'Monitor' },
@@ -40,21 +40,22 @@ export default function SiteHeaderSections() {
   const router = { push: (url: string) => setSectionId(url.split('/').pop() ?? 'start') };
 
   return (
-    <PageShell>
-      <Stack gap="large">
-        {/* The brand at the start, then search and the theme menu at the end. The sections sit in their own row, so none is hidden on a phone. */}
-        <Cluster justify="between">
-          <Link href="#top" size="subtitle1">Acme Docs</Link>
-          <Cluster gap="small">
+    <>
+      {/* The brand, then search and the theme menu as `phoneAction`, so they stay in the bar at every width. The section Tabs are `nav`, a second row of the bar. */}
+      <SiteHeader
+        brand={{ href: '#top', name: 'Acme Docs' }}
+        links={[]}
+        phoneAction={
+          <>
             <Tooltip title="Search">
               <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search" />
             </Tooltip>
-            <Tooltip title="Theme">
+            <Tooltip title={`Theme: ${current.value}`}>
               <IconButton
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName={current.icon as 'Sun'}
+                iconName={current.icon}
                 ariaLabel={`Theme: ${current.value}`}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -64,16 +65,23 @@ export default function SiteHeaderSections() {
                 }}
               />
             </Tooltip>
-          </Cluster>
-        </Cluster>
-        <TabsContainer fill>
-          {sections.map((s) => (
-            <Tab key={s.id} label={s.label} href={`/${s.id}`} router={router} isSelected={s.id === section.id} onClickTab={() => setSectionId(s.id)} />
-          ))}
-        </TabsContainer>
-        <Heading level={1} size="h5">{section.page}</Heading>
-        <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed in the sidebar.</Paragraph>
-      </Stack>
+          </>
+        }
+        nav={
+          <TabsContainer fill>
+            {sections.map((s) => (
+              <Tab key={s.id} label={s.label} href={`/${s.id}`} router={router} isSelected={s.id === section.id} onClickTab={() => setSectionId(s.id)} />
+            ))}
+          </TabsContainer>
+        }
+        mainId="site-header-sections-main"
+      />
+      <PageShell id="site-header-sections-main" tabIndex={-1}>
+        <Stack gap="large">
+          <Heading level={1} size="h5">{section.page}</Heading>
+          <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed in the sidebar.</Paragraph>
+        </Stack>
+      </PageShell>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Theme" width={180}>
           {modes.map((m) => (
@@ -89,6 +97,6 @@ export default function SiteHeaderSections() {
           ))}
         </Menu>
       </Popover>
-    </PageShell>
+    </>
   );
 }

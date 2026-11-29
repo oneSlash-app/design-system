@@ -13,7 +13,7 @@ import { Cluster, Stack } from '../../components/layout';
 
 type Mode = 'light' | 'dark' | 'system';
 
-const modes: { value: Mode; label: string; icon: string }[] = [
+const modes: { value: Mode; label: string; icon: 'Sun' | 'Moon' | 'Monitor' }[] = [
   { value: 'light', label: 'Light', icon: 'Sun' },
   { value: 'dark', label: 'Dark', icon: 'Moon' },
   { value: 'system', label: 'System', icon: 'Monitor' },
@@ -31,12 +31,12 @@ export default function ThemeSwitcherMenu() {
       <Stack gap="large">
         <Cluster justify="between">
           <Link href="#top" size="subtitle1">Acme</Link>
-          <Tooltip title={`Theme: ${current.label}`}>
+          <Tooltip title={`Theme: ${current.value}`}>
             <IconButton
               color="iconOnly"
               state={open ? 'selected' : 'enabled'}
               size="medium"
-              iconName={current.icon as 'Sun'}
+              iconName={current.icon}
               ariaLabel={`Theme: ${current.value}`}
               aria-haspopup="menu"
               aria-expanded={open}

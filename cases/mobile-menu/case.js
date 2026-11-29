@@ -26,7 +26,7 @@ module.exports = {
     "Build the menu from a `Drawer` for sections: `TabsContainer` of section `Tab`s at the top, then the pages of the open section as `MenuItem` links in a `Navigation`.",
     "Open the menu on the section of the current page, and mark the current page with `isSelected` and `aria-current=\"page\"`.",
     'Close the menu when a page is chosen. A `Drawer` also closes on Close, Escape and the scrim.',
-    'Close the menu when the window widens past `md`, so the page is never left locked.',
+    'Close the menu when the window widens past `md`, so the page is never left locked. A `SiteHeader` does it; give your own `Drawer` `closeFrom="md"`.',
     'Give the Drawer a name with `aria-label`, the same as the button that opens it.',
   ],
   dont: [

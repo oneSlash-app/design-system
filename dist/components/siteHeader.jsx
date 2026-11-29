@@ -18,12 +18,15 @@ export function SiteBrandLink(_a) {
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
- * While mounted it sets `--os-header-offset` (its height) on `<html>`; give headings
- * `scroll-margin-top: var(--os-header-offset, 0px)` so a `#hash` link lands below the bar.
+ * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
+ * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
+ * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  */
 export default function SiteHeader(_a) {
-    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d;
+    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d;
     var drawerId = useId();
+    // Without links or actions there is nothing for a Menu to hold
+    var hasMenu = links.length > 0 || !!actions;
     var _e = useState(false), menuOpen = _e[0], setMenuOpen = _e[1];
     var barRef = useRef(null);
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
@@ -91,24 +94,25 @@ export default function SiteHeader(_a) {
           {skipLabel}
         </a>
         <div className="mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge">
-          <div className="shrink-0 md:hidden">
+          {hasMenu && <div className="shrink-0 md:hidden">
             <IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel={menuLabel} aria-expanded={menuOpen} aria-controls={drawerId} onClick={function () { return setMenuOpen(true); }}/>
-          </div>
+          </div>}
           <SiteBrandLink brand={brand}/>
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}
-          {!menuOpen && linkList(false)}
+          {!menuOpen && links.length > 0 && linkList(false)}
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {actions && !menuOpen && <div className="hidden items-center gap-2 md:flex">{actions}</div>}
             {phoneAction}
           </div>
         </div>
+        {nav && <div className="mx-auto w-full max-w-page-wide px-4 pb-2 md:px-xxlarge">{nav}</div>}
       </header>
-      <Drawer id={drawerId} isOpen={menuOpen} onClose={function () { return setMenuOpen(false); }} aria-label={menuLabel} side="start" size="small">
+      {hasMenu && (<Drawer id={drawerId} isOpen={menuOpen} onClose={function () { return setMenuOpen(false); }} aria-label={menuLabel} side="start" size="small">
         <div onClick={closeOnChoice} className="flex flex-col gap-4">
           {linkList(true)}
           {actions && <div className="flex flex-col items-start gap-2">{actions}</div>}
         </div>
-      </Drawer>
+      </Drawer>)}
     </>);
 }
 export { SiteHeader };

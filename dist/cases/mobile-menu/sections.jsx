@@ -34,6 +34,7 @@ export default function MobileMenuSections() {
     return (<PageShell>
       <Stack gap="large">
         <Cluster gap="small">
+          {/* A real site shows this IconButton only below md, where the links are not in the bar. */}
           <IconButton color="iconOnly" state="enabled" size="medium" iconName="Menu" ariaLabel="Menu" aria-haspopup="dialog" aria-expanded={open} aria-controls={drawerId} onClick={openMenu}/>
           <Paragraph size="body1" measure="none">Acme Docs</Paragraph>
         </Cluster>
@@ -41,7 +42,7 @@ export default function MobileMenuSections() {
         <Paragraph tone="secondary" measure="none">This page is in {currentSection.label}. Open Menu to move to another section.</Paragraph>
       </Stack>
       {/* Section tabs at the top, the section's pages under them, the current page marked. A choice closes the Drawer. */}
-      <Drawer id={drawerId} isOpen={open} onClose={function () { return setOpen(false); }} aria-label="Menu" side="start" size="small">
+      <Drawer id={drawerId} isOpen={open} onClose={function () { return setOpen(false); }} aria-label="Menu" side="start" size="small" closeFrom="md">
         <Stack gap="large">
           <TabsContainer fill>
             {sections.map(function (s) { return (<Tab key={s.id} label={s.label} size="small" isSelected={s.id === shown.id} onClickTab={function () { return setSectionId(s.id); }}/>); })}

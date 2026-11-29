@@ -1660,11 +1660,102 @@ test.describe('Shell cases', () => {
 
   test('no shell case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['app-shell-sidebar', 'app-shell-top-tabs', 'sidebar-nav-flat', 'sidebar-nav-nested', 'side-pane-beside', 'side-pane-over', 'master-detail-split', 'master-detail-list-then-page', 'page-header-actions', 'page-header-sub-page']) {
+    for (const id of ['app-shell-sidebar', 'app-shell-top-tabs', 'sidebar-nav-flat', 'sidebar-nav-nested', 'side-pane-beside', 'side-pane-over', 'master-detail-split', 'master-detail-list-then-page', 'page-header-actions', 'page-header-sub-page', 'site-header-links', 'site-header-sections', 'site-footer-simple', 'site-footer-columns', 'mobile-menu-links', 'mobile-menu-sections', 'on-this-page-aside', 'theme-switcher-menu', 'theme-switcher-segmented']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(wide, id).toBe(false);
     }
+  });
+
+  test('site header with sections: the tabs are in the bar, and a tab changes the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--site-header-sections&viewMode=story');
+    await expect(page.getByRole('banner').getByRole('tab', { name: 'API' })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Menu' })).toHaveCount(0);
+    await page.getByRole('tab', { name: 'API' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('API reference');
+  });
+
+  test('menu on a phone, sections: tabs, a page closes it, focus returns, reopening shows the current page, widening closes it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--mobile-menu-sections&viewMode=story');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer.getByRole('tab', { name: 'Guides' })).toHaveAttribute('aria-selected', 'true');
+    await drawer.getByRole('tab', { name: 'API' }).click();
+    await drawer.getByRole('link', { name: 'Endpoints' }).click();
+    await expect(drawer).toHaveCount(0);
+    await expect(menu).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Endpoints');
+    await menu.click();
+    await expect(drawer.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true');
+    await expect(drawer.getByRole('link', { name: 'Endpoints' })).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(drawer).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+  });
+
+  test('menu on a phone, links: Log In is in the Drawer after the links, and choosing it closes the Drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--mobile-menu-links&viewMode=story');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    const order = await drawer.getByRole('link').allTextContents();
+    expect(order).toEqual(['Features', 'Pricing', 'Docs', 'Log In']);
+    await drawer.getByRole('link', { name: 'Log In' }).click();
+    await expect(drawer).toHaveCount(0);
+  });
+
+  test('theme switcher menu: named for the current choice, radio items, focus returns, arrows move', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--theme-switcher-menu&viewMode=story');
+    const button = page.getByRole('button', { name: 'Theme: system' });
+    await expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    await button.click();
+    await expect(page.getByRole('menuitemradio', { name: 'System' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    const dark = page.getByRole('button', { name: 'Theme: dark' });
+    await expect(dark).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    const focused = await page.evaluate(() => document.activeElement?.textContent);
+    await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).not.toBe(focused);
+    await page.keyboard.press('ArrowUp');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(focused);
+  });
+
+  test('theme switcher segmented: arrow keys change the choice and show nothing', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--theme-switcher-segmented&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Theme' });
+    await group.getByRole('radio', { name: 'System' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(group.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('status')).toHaveCount(0);
+  });
+
+  test('on this page at 1440px: six links, the first current, and a #hash load lands below the header', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/iframe.html?id=cases--on-this-page-aside&viewMode=story');
+    const nav = page.getByRole('navigation', { name: 'On this page' });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('link')).toHaveCount(6);
+    await expect(nav.getByRole('link').first()).toHaveAttribute('aria-current', 'location');
+    await page.goto('/iframe.html?id=cases--on-this-page-aside&viewMode=story#on-this-page-limits');
+    await expect(page.getByRole('navigation', { name: 'On this page' })).toBeVisible();
+    await page.waitForTimeout(400);
+    const { top, bottom } = await page.evaluate(() => ({
+      top: document.getElementById('on-this-page-limits')!.getBoundingClientRect().top,
+      bottom: document.querySelector('header')!.getBoundingClientRect().bottom,
+    }));
+    expect(top).toBeGreaterThanOrEqual(bottom - 1);
+    // The margin is what puts it there: the header's height, on level 2 and 3 headings with an id
+    const margin = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('on-this-page-sharing')!).scrollMarginTop));
+    expect(margin).toBeCloseTo(bottom, 0);
   });
 });

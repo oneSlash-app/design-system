@@ -8,6 +8,7 @@ interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
   fluid?: boolean;
   /**
    * A column beside the page, for an `OnThisPage`: 220px and sticky from the xl breakpoint, hidden below it. It sticks below a `SiteHeader` (`--os-header-offset`).
+   * The page also gives each level 2 and 3 heading with an `id` a scroll margin the height of that header, so a `#hash` link lands below it.
    * Not for content a phone needs.
    */
   aside?: React.ReactNode;
@@ -19,7 +20,7 @@ export default function PageShell({ children, wide = false, fluid = false, aside
   if (aside) {
     // The page column and the aside sit side by side from xl, centered together
     return (
-      <main className={`min-h-screen ${className}`} {...rest}>
+      <main className={`min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ${className}`} {...rest}>
         <div className="mx-auto flex w-full items-start justify-center">
           <div
             className={`flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ${

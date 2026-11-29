@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
 import Heading from '../../components/heading';
-import Paragraph from '../../components/paragraph';
+import SettingsSection from '../../components/settingsSection';
 import SegmentedControl from '../../components/segmentedControl';
-import { Center, Stack } from '../../components/layout';
+import { Center, Cluster, Stack } from '../../components/layout';
 var options = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
@@ -15,12 +15,12 @@ export default function ThemeSwitcherSegmented() {
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Settings</Heading>
-        <Stack gap="medium" align="start">
-          <Heading level={2} size="h6">Appearance</Heading>
-          <Paragraph tone="secondary" size="body2" measure="none">System follows your device.</Paragraph>
-          {/* Saves in place and shows nothing: the page changes at once. */}
-          <SegmentedControl size="small" width="fit" aria-label="Theme" options={options} value={mode} onChange={setMode}/>
-        </Stack>
+        <SettingsSection title="Appearance" description="System follows your device.">
+          {/* Kept on the device, so it saves in place and shows nothing: the page changes at once. */}
+          <Cluster>
+            <SegmentedControl size="small" width="fit" aria-label="Theme" options={options} value={mode} onChange={setMode}/>
+          </Cluster>
+        </SettingsSection>
       </Stack>
     </Center>);
 }

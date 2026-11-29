@@ -26,6 +26,8 @@ interface DrawerProps {
   closeLabel?: string;
   /** The panel's id, for an opener's `aria-controls` */
   id?: string;
+  /** `'md'`: a Drawer for a phone. It closes (calls `onClose`) when the window is, or becomes, at least md wide, so the page is never left locked under it. */
+  closeFrom?: 'md';
 }
 
 // Class strings are written out whole so the app's Tailwind finds them
@@ -65,6 +67,7 @@ export default function Drawer({
   initialFocus = 'first',
   closeLabel = 'Close',
   id,
+  closeFrom,
 }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -74,6 +77,18 @@ export default function Drawer({
   // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  // Tailwind's md breakpoint
+  useEffect(() => {
+    if (!isOpen || !closeFrom) return;
+    const wide = window.matchMedia('(min-width: 768px)');
+    const closeIfWide = () => {
+      if (wide.matches) onCloseRef.current();
+    };
+    closeIfWide();
+    wide.addEventListener('change', closeIfWide);
+    return () => wide.removeEventListener('change', closeIfWide);
+  }, [isOpen, closeFrom]);
 
   useEffect(() => {
     if (!isOpen || !mounted) return;

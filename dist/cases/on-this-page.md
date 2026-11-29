@@ -10,7 +10,7 @@ A person reads a long page and wants to see its sections, jump to one and know w
 - Keep the labels the same as the headings, in the same case.
 - Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.
 - Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.
-- Give a heading `scroll-margin-top: var(--os-header-offset)` so a link such as `#sharing` lands below the sticky header.
+- Put the page in `PageShell` with `aside`. It gives each level 2 and 3 heading with an `id` a scroll margin the height of the header, so a link such as `#sharing` lands below it.
 - Keep the aside to the list. A phone does not show it, so the page must read in order without it.
 
 ## Don't

@@ -2171,7 +2171,7 @@ test('Link announceNewTab adds an icon and hidden words only when it opens a new
 
 test('PageShell aside: a 220px sticky column from xl, hidden below; the page column is unchanged', () => {
   const out = html(h(PageShell, { aside: h('nav', null, 'toc'), id: 'main' }, 'c'));
-  assert.match(out, /^<main class="min-h-screen " id="main">/);
+  assert.match(out, /^<main class="min-h-screen \[&amp;_:is\(h2,h3\)\[id\]\]:scroll-mt-\[var\(--os-header-offset,0px\)\] " id="main">/);
   assert.match(out, /<div class="sticky [^"]*hidden [^"]*w-\[220px\][^"]*xl:block"><nav>toc<\/nav><\/div>/);
   assert.match(out, /px-xlarge pb-page pt-giant md:px-xxlarge max-w-page [^"]*">c<\/div>/);
 });
@@ -2199,6 +2199,23 @@ test('SiteHeader: a sticky header with a skip link first, the brand home, a Main
   assert.match(out, /<div class="ml-auto flex[^"]*"><div class="hidden [^"]*md:flex"><button>Log In<\/button><\/div><button>Sign Up<\/button><\/div><\/div><\/header>$/);
   assert.equal((out.match(/<nav /g) || []).length, 1);
   assert.doesNotMatch(out, /role="dialog"/);
+});
+
+const headerFull = () => h(SiteHeader, { brand, links: headerLinks, actions: h('button', null, 'Log In'), phoneAction: h('button', null, 'Sign Up') });
+test('SiteHeader renders byte-identical to before `nav` by default', async () => {
+  assert.equal(await htmlWhenReady(headerFull()), "<header class=\"sticky top-0 z-10 border-b border-misc-divider bg-background-default\"><a href=\"#main\" class=\"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Skip to content</a><div class=\"mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge\"><div class=\"shrink-0 md:hidden\"><button aria-expanded=\"false\" aria-controls=\":R0:\" type=\"button\" class=\"p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Menu\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-menu size-6\" aria-hidden=\"true\"><path d=\"M4 5h16\"></path><path d=\"M4 12h16\"></path><path d=\"M4 19h16\"></path></svg></button></div><a href=\"/\" class=\"flex shrink-0 items-center rounded-control text-subtitle1 text-fg-primary no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\"><img src=\"/acme.svg\" alt=\"Acme\" width=\"96\" height=\"28\"/></a><nav aria-label=\"Main\" class=\"hidden min-w-0 flex-1 md:block\"><ul class=\"m-0 flex list-none p-0 flex-wrap items-center gap-x-1 gap-y-0.5\"><li><a href=\"/features\" aria-current=\"page\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 bg-background-accent100 text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Features</a></li><li><a href=\"/pricing\" class=\"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 px-2 py-1.5 text-body2 text-fg-secondary hover:text-fg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\">Pricing</a></li></ul></nav><div class=\"ml-auto flex shrink-0 items-center gap-2\"><div class=\"hidden items-center gap-2 md:flex\"><button>Log In</button></div><button>Sign Up</button></div></div></header>");
+});
+
+test('SiteHeader nav: a second row inside the bar; with no links and no actions there is no Menu, Main nav or Drawer', async () => {
+  const withNav = await htmlWhenReady(h(SiteHeader, { brand, links: headerLinks, nav: h('div', { id: 'tabs' }, 't') }));
+  assert.match(withNav, /<div id="tabs">t<\/div><\/div><\/header>$/);
+  const bare = await htmlWhenReady(h(SiteHeader, { brand, links: [], phoneAction: h('button', null, 'Search'), nav: h('div', { id: 'tabs' }, 't') }));
+  assert.doesNotMatch(bare, /aria-label="Menu"/);
+  assert.doesNotMatch(bare, /<nav aria-label="Main"/);
+  assert.match(bare, /<button>Search<\/button>/);
+  assert.match(bare, /<div id="tabs">/);
+  // Actions alone still get a Menu
+  assert.match(await htmlWhenReady(h(SiteHeader, { brand, links: [], actions: h('button', null, 'Log In') })), /aria-label="Menu"/);
 });
 
 test('SiteHeader: names and skip target can change; the brand without a logo is its name', async () => {
@@ -2269,4 +2286,11 @@ test('SiteHeader, SiteFooter and OnThisPage are client components and render on 
     console.error = original;
   }
   assert.deepEqual(errors, []);
+});
+
+test('Drawer closeFrom is off by default and renders the same; the prop only adds an effect', async () => {
+  const Drawer = load('drawer');
+  const a = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu' }, 'c'));
+  const b = await htmlWhenReady(h(Drawer, { isOpen: true, onClose() {}, 'aria-label': 'Menu', closeFrom: 'md' }, 'c'));
+  assert.equal(a, b);
 });

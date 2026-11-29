@@ -10,7 +10,7 @@ A site's links and actions do not fit in the bar on a phone, and the person stil
 - Build the menu from a `Drawer` for sections: `TabsContainer` of section `Tab`s at the top, then the pages of the open section as `MenuItem` links in a `Navigation`.
 - Open the menu on the section of the current page, and mark the current page with `isSelected` and `aria-current="page"`.
 - Close the menu when a page is chosen. A `Drawer` also closes on Close, Escape and the scrim.
-- Close the menu when the window widens past `md`, so the page is never left locked.
+- Close the menu when the window widens past `md`, so the page is never left locked. A `SiteHeader` does it; give your own `Drawer` `closeFrom="md"`.
 - Give the Drawer a name with `aria-label`, the same as the button that opens it.
 
 ## Don't
@@ -115,6 +115,7 @@ export default function MobileMenuSections() {
     <PageShell>
       <Stack gap="large">
         <Cluster gap="small">
+          {/* A real site shows this IconButton only below md, where the links are not in the bar. */}
           <IconButton
             color="iconOnly"
             state="enabled"
@@ -132,7 +133,7 @@ export default function MobileMenuSections() {
         <Paragraph tone="secondary" measure="none">This page is in {currentSection.label}. Open Menu to move to another section.</Paragraph>
       </Stack>
       {/* Section tabs at the top, the section's pages under them, the current page marked. A choice closes the Drawer. */}
-      <Drawer id={drawerId} isOpen={open} onClose={() => setOpen(false)} aria-label="Menu" side="start" size="small">
+      <Drawer id={drawerId} isOpen={open} onClose={() => setOpen(false)} aria-label="Menu" side="start" size="small" closeFrom="md">
         <Stack gap="large">
           <TabsContainer fill>
             {sections.map((s) => (

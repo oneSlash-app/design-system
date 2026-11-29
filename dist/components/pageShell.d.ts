@@ -7,6 +7,7 @@ interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
     fluid?: boolean;
     /**
      * A column beside the page, for an `OnThisPage`: 220px and sticky from the xl breakpoint, hidden below it. It sticks below a `SiteHeader` (`--os-header-offset`).
+     * The page also gives each level 2 and 3 heading with an `id` a scroll margin the height of that header, so a `#hash` link lands below it.
      * Not for content a phone needs.
      */
     aside?: React.ReactNode;

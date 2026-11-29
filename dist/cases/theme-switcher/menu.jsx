@@ -26,7 +26,7 @@ export default function ThemeSwitcherMenu() {
       <Stack gap="large">
         <Cluster justify="between">
           <Link href="#top" size="subtitle1">Acme</Link>
-          <Tooltip title={"Theme: ".concat(current.label)}>
+          <Tooltip title={"Theme: ".concat(current.value)}>
             <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" iconName={current.icon} ariaLabel={"Theme: ".concat(current.value)} aria-haspopup="menu" aria-expanded={open} onClick={function (e) {
             setAnchor(e.currentTarget);
             setOpen(function (o) { return !o; });

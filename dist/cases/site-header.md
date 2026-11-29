@@ -9,8 +9,9 @@ A site's pages name the site at the top and show the person where to go and what
 - Pass the main action as `phoneAction`, named 'Open App' or 'Sign Up'. It is last at every width and stays in the bar on a phone. Do not repeat it in `actions`.
 - Pass the secondary Buttons, such as 'Log In', as `actions`. They go into the Menu on a phone.
 - Give `PageShell` `id` and `tabIndex={-1}` to match `mainId`, so the 'Skip to content' link moves focus into the page.
-- Give a site with sections one `TabsContainer` of `Tab`s with `href`, four sections or fewer and one short word each. Search and the theme menu go at the end.
-- Keep the section tabs in their own row under the brand at every width, so no section is hidden. Use the case 'Menu on a phone' when there are more sections or the names are long.
+- Give a site with sections one `TabsContainer` of `Tab`s with `href`, four sections or fewer and one short word each. Pass it as `nav` to `SiteHeader` with `links` empty: it is a second row of the bar at every width.
+- Pass search and the theme menu as `phoneAction`, so they stay at the end of the bar on a phone. With no `links` and no `actions` there is no Menu.
+- Keep the section tabs in the bar, so no section is hidden. Use the case 'Menu on a phone' when there are more sections or the names are long.
 - Open the theme menu as the case 'Theme switcher' says, and name the search `IconButton` 'Search'.
 
 ## Don't
@@ -23,7 +24,7 @@ A site's pages name the site at the top and show the person where to go and what
 
 ## Option: Links and one main action
 
-Use when: A product site has a few pages and one main action, such as Sign Up.
+Use when: A product site has a few pages and one main action, such as 'Sign Up'.
 
 Uses: `Button`, `Heading`, `PageShell`, `Paragraph`, `SiteHeader`, `Stack`
 
@@ -70,11 +71,12 @@ export default function SiteHeaderLinks() {
 
 Use when: A docs site has sections that each hold many pages.
 
-Uses: `Cluster`, `Heading`, `IconButton`, `Link`, `Menu`, `MenuItem`, `PageShell`, `Paragraph`, `Popover`, `Stack`, `Tab`, `TabsContainer`, `Tooltip`
+Uses: `Heading`, `IconButton`, `Menu`, `MenuItem`, `PageShell`, `Paragraph`, `Popover`, `SiteHeader`, `Stack`, `Tab`, `TabsContainer`, `Tooltip`
 
 ```tsx
 'use client';
 import { useState } from 'react';
+import SiteHeader from 'oneslash-design-system/components/siteHeader';
 import TabsContainer from 'oneslash-design-system/components/tabsContainer';
 import Tab from 'oneslash-design-system/components/tab';
 import IconButton from 'oneslash-design-system/components/iconButton';
@@ -84,9 +86,8 @@ import Menu from 'oneslash-design-system/components/menu';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import Heading from 'oneslash-design-system/components/heading';
-import Link from 'oneslash-design-system/components/link';
 import Paragraph from 'oneslash-design-system/components/paragraph';
-import { Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { Stack } from 'oneslash-design-system/components/layout';
 
 type Mode = 'light' | 'dark' | 'system';
 
@@ -98,7 +99,7 @@ const sections = [
   { id: 'updates', label: 'News', page: 'News' },
 ];
 
-const modes: { value: Mode; label: string; icon: string }[] = [
+const modes: { value: Mode; label: string; icon: 'Sun' | 'Moon' | 'Monitor' }[] = [
   { value: 'light', label: 'Light', icon: 'Sun' },
   { value: 'dark', label: 'Dark', icon: 'Moon' },
   { value: 'system', label: 'System', icon: 'Monitor' },
@@ -115,21 +116,22 @@ export default function SiteHeaderSections() {
   const router = { push: (url: string) => setSectionId(url.split('/').pop() ?? 'start') };
 
   return (
-    <PageShell>
-      <Stack gap="large">
-        {/* The brand at the start, then search and the theme menu at the end. The sections sit in their own row, so none is hidden on a phone. */}
-        <Cluster justify="between">
-          <Link href="#top" size="subtitle1">Acme Docs</Link>
-          <Cluster gap="small">
+    <>
+      {/* The brand, then search and the theme menu as `phoneAction`, so they stay in the bar at every width. The section Tabs are `nav`, a second row of the bar. */}
+      <SiteHeader
+        brand={{ href: '#top', name: 'Acme Docs' }}
+        links={[]}
+        phoneAction={
+          <>
             <Tooltip title="Search">
               <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search" />
             </Tooltip>
-            <Tooltip title="Theme">
+            <Tooltip title={`Theme: ${current.value}`}>
               <IconButton
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName={current.icon as 'Sun'}
+                iconName={current.icon}
                 ariaLabel={`Theme: ${current.value}`}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -139,16 +141,23 @@ export default function SiteHeaderSections() {
                 }}
               />
             </Tooltip>
-          </Cluster>
-        </Cluster>
-        <TabsContainer fill>
-          {sections.map((s) => (
-            <Tab key={s.id} label={s.label} href={`/${s.id}`} router={router} isSelected={s.id === section.id} onClickTab={() => setSectionId(s.id)} />
-          ))}
-        </TabsContainer>
-        <Heading level={1} size="h5">{section.page}</Heading>
-        <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed in the sidebar.</Paragraph>
-      </Stack>
+          </>
+        }
+        nav={
+          <TabsContainer fill>
+            {sections.map((s) => (
+              <Tab key={s.id} label={s.label} href={`/${s.id}`} router={router} isSelected={s.id === section.id} onClickTab={() => setSectionId(s.id)} />
+            ))}
+          </TabsContainer>
+        }
+        mainId="site-header-sections-main"
+      />
+      <PageShell id="site-header-sections-main" tabIndex={-1}>
+        <Stack gap="large">
+          <Heading level={1} size="h5">{section.page}</Heading>
+          <Paragraph tone="secondary" measure="none">The pages in {section.label} are listed in the sidebar.</Paragraph>
+        </Stack>
+      </PageShell>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Theme" width={180}>
           {modes.map((m) => (
@@ -164,7 +173,7 @@ export default function SiteHeaderSections() {
           ))}
         </Menu>
       </Popover>
-    </PageShell>
+    </>
   );
 }
 ```
