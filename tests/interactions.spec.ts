@@ -637,6 +637,14 @@ test.describe('Accordion', () => {
     await expect(page.locator('[id^="accordion-faq-"][id$="-panel"][hidden]')).toHaveCount(3);
   });
 
+  test('a client-only page opened at a #hash with no jump scrolls the heading under the bar', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link')}#faq-refunds`);
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
+    const barHeight = await page.locator('header').first().evaluate((el) => el.getBoundingClientRect().height);
+    await expect.poll(async () => (await page.locator('#faq-refunds').boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(barHeight - 2);
+    await expect.poll(async () => (await page.locator('#faq-refunds').boundingBox())?.y ?? -1).toBeLessThan(barHeight + 40);
+  });
+
   test('after the browser jumped to the #hash, the heading ends under the bar', async ({ page }) => {
     await page.goto(`${faqUrl('deep-link-jumped')}#faq-refunds`);
     await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');

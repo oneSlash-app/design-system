@@ -43,7 +43,8 @@ export default function Accordion(_a) {
             if (first && heading) {
                 var offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0;
                 var top_1 = heading.getBoundingClientRect().top;
-                scroll = top_1 > -2 && top_1 <= offset + 2;
+                // A client-rendered page has no jump to rely on: at the top of the page, a heading far below needs the scroll
+                scroll = (top_1 > -2 && top_1 <= offset + 2) || (window.scrollY === 0 && top_1 > offset + 2);
             }
             first = false;
             var _a = latest.current, now = _a.current, many = _a.multiple;
