@@ -484,3 +484,84 @@ test.describe('Switch', () => {
     await expect(page.getByTestId('calls')).toHaveText('1');
   });
 });
+
+test.describe('SegmentedControl', () => {
+  test('arrow keys move and select; only the selected option is in the tab order', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-segmentedcontrol--default&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Range' });
+    await group.waitFor();
+    const week = page.getByRole('radio', { name: 'Week' });
+    const month = page.getByRole('radio', { name: 'Month' });
+    const year = page.getByRole('radio', { name: 'Year' });
+    await expect(month).toHaveAttribute('aria-checked', 'true');
+    await expect(week).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Tab');
+    await expect(month).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(year).toBeFocused();
+    await expect(year).toHaveAttribute('aria-checked', 'true');
+    await expect(month).toHaveAttribute('aria-checked', 'false');
+    await expect(year).toHaveAttribute('tabindex', '0');
+    await expect(month).toHaveAttribute('tabindex', '-1');
+    // Wraps from the last to the first, and Home and End jump
+    await page.keyboard.press('ArrowRight');
+    await expect(week).toBeFocused();
+    await expect(week).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('End');
+    await expect(year).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(month).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(week).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('clicking an option selects it', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-segmentedcontrol--default&viewMode=story');
+    await page.getByRole('radio', { name: 'Year' }).click();
+    await expect(page.getByRole('radio', { name: 'Year' })).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+// CopyField/Probe stubs navigator.clipboard: `refuse` rejects, `missing` removes it, `accept` resolves
+test.describe('CopyField', () => {
+  const open = async (page: Page, clipboard: string) => {
+    await page.goto(`/iframe.html?id=components-copyfield--probe&viewMode=story&args=clipboard:${clipboard}`);
+    const button = page.getByRole('button', { name: 'Copy API key' });
+    await button.waitFor();
+    return button;
+  };
+  const blocked = (page: Page) => page.getByText('Copying is blocked here. Select the text and copy it.');
+
+  test('a refused clipboard shows the blocked line and never "Copied"', async ({ page }) => {
+    const button = await open(page, 'refuse');
+    await button.click();
+    await expect(blocked(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Copied/ })).toHaveCount(0);
+    await expect(button).toContainText('Copy');
+    await expect(page.getByTestId('writes')).toHaveText('0');
+  });
+
+  test('a missing clipboard shows the blocked line and never "Copied"', async ({ page }) => {
+    const button = await open(page, 'missing');
+    await button.click();
+    await expect(blocked(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Copied/ })).toHaveCount(0);
+  });
+
+  test('a write that works says Copied for 2 seconds, then Copy again', async ({ page }) => {
+    const button = await open(page, 'accept');
+    await button.click();
+    await expect(page.getByRole('button', { name: 'Copied API key' })).toBeVisible();
+    await expect(blocked(page)).toHaveCount(0);
+    await expect(page.getByTestId('writes')).toHaveText('1');
+    await expect(page.getByRole('button', { name: 'Copy API key' })).toBeVisible({ timeout: 4000 });
+  });
+
+  test('focusing the read-only field selects its text', async ({ page }) => {
+    await open(page, 'accept');
+    const field = page.getByLabel('API key', { exact: true });
+    await field.focus();
+    const selected = await field.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0));
+    expect(selected).toBe('ak_live_7Hq2xW9mT4vB');
+  });
+});

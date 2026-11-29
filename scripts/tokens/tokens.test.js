@@ -139,7 +139,7 @@ test('native mapping has exactly one row per component file', () => {
   const { components } = require('../../native/mapping.js');
   const files = fs.readdirSync(path.join(__dirname, '../../components'))
     // Not components: class strings, and the icon lookup the components share
-    .filter((f) => f.endsWith('.tsx') && !['sharedStyles.tsx', 'iconSlot.tsx', 'namedIcon.tsx'].includes(f))
+    .filter((f) => f.endsWith('.tsx') && !['sharedStyles.tsx', 'slidingIndicator.tsx', 'iconSlot.tsx', 'namedIcon.tsx'].includes(f))
     .map((f) => f.replace(/\.tsx$/, ''));
   assert.deepEqual((components || []).map((r) => r.ods).sort(), files.sort());
   for (const r of components) {

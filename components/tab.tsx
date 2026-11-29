@@ -2,7 +2,7 @@
 import React, { useContext } from 'react';
 import IconSlot from './iconSlot';
 import { TabsContainerContext, TabsFillContext } from './tabsContainer';
-import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { segmentIdleClasses, segmentItemClasses, segmentSelectedClasses, segmentSizes } from './slidingIndicator';
 
 type RouterLike = {
   push: (url: string) => void;
@@ -43,16 +43,12 @@ export default function Tab({
     }
   };
 
-  const sizeClasses = {
-    medium: { tab: 'py-1 px-[6px]', label: 'px-[6px] text-body1', secondLabel: 'text-body2', icon: 'w-6 h-6' },
-    small: { tab: 'py-1 px-[6px]', label: 'px-1 text-body2', secondLabel: 'text-caption', icon: 'w-5 h-5' },
-    tiny: { tab: 'py-0.5 px-1', label: 'px-1 text-caption', secondLabel: 'text-caption', icon: 'w-4 h-4' },
-  }[size];
+  const sizeClasses = segmentSizes[size];
 
   // Inside a TabsContainer the container's sliding pill is the selected background
   const selectedClasses = inContainer
-    ? 'text-primary-contrast'
-    : 'bg-primary-dark text-primary-contrast';
+    ? segmentSelectedClasses
+    : `bg-primary-dark ${segmentSelectedClasses}`;
 
   return (
     <div
@@ -67,13 +63,11 @@ export default function Tab({
           handleClick();
         }
       }}
-      className={`
-        relative flex items-center space-x-1 rounded-control cursor-pointer ${fill ? 'flex-1 justify-center' : 'justify-start'} ${stateTransition} ${pressFeedbackAny} ${focusRing}
-        ${sizeClasses.tab}
-        ${isSelected
-          ? selectedClasses
-          : 'text-fg-primary hover:bg-background-accent200'}
-      `}
+      className={segmentItemClasses(
+        fill,
+        sizeClasses.tab,
+        isSelected ? selectedClasses : segmentIdleClasses,
+      )}
       onClick={handleClick}
     >
       <IconSlot icon={decoIcon} className={sizeClasses.icon} />

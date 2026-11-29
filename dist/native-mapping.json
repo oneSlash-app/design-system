@@ -29,6 +29,12 @@
       "note": "On iPhone and Android, Return adds a line and the send button sends. While an agent works, send becomes Stop."
     },
     {
+      "ods": "copyField",
+      "swiftui": "A `LabeledContent` row with the value in a `Text` (`.textSelection(.enabled)`) and a `Button` that sets `UIPasteboard` / `NSPasteboard`",
+      "compose": "An `OutlinedTextField` with `readOnly = true` and a `trailingIcon` `TextButton` that calls `LocalClipboard`",
+      "note": "Show \"Copied\" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it."
+    },
+    {
       "ods": "emptyBox",
       "swiftui": "`ContentUnavailableView`",
       "compose": "`OdsEmptyState`",
@@ -185,6 +191,12 @@
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",
       "note": "In an app screen: a `Section` header in a `List` or `Form` / a heading `Text`."
+    },
+    {
+      "ods": "segmentedControl",
+      "swiftui": "`Picker` with `.pickerStyle(.segmented)`",
+      "compose": "`SingleChoiceSegmentedButtonRow` with `SegmentedButton`",
+      "note": "It sets a value on the same screen. To switch panels use `TabView` / `PrimaryTabRow`. Give the picker an accessibility label."
     },
     {
       "ods": "select",

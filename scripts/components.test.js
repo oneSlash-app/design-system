@@ -1398,3 +1398,120 @@ test('FormField marks a required field for screen readers and says nothing extra
   const plain = html(h(FormField, { id: 'f', label: 'Name' }, (f) => h('input', { id: f.id, 'aria-describedby': f['aria-describedby'] })));
   assert.doesNotMatch(plain, /required|aria-describedby|aria-invalid/);
 });
+
+// Output captured before SegmentedControl: TabsContainer and Tab now share their classes and sliding pill with it.
+const before11 = {
+ fill: "<div role=\"tablist\" class=\"\n          relative flex gap-0.5 p-1 rounded-container overflow-x-auto w-full\n          bg-background-accent100\n        \" style=\"scrollbar-width:none;-ms-overflow-style:none\"><div data-tab-selected=\"true\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer flex-1 justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-primary-contrast\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">Log In</span></div></div><div data-tab-selected=\"false\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer flex-1 justify-center transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-fg-primary hover:bg-background-accent200\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">Sign Up</span></div></div></div>",
+ small: "<div role=\"tablist\" class=\"\n          relative flex gap-0.5 p-1 rounded-container overflow-x-auto\n          bg-background-accent100\n        \" style=\"scrollbar-width:none;-ms-overflow-style:none\"><div data-tab-selected=\"true\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-primary-contrast\n      \"><div class=\"flex flex-col text-center px-1 text-body2\"><span class=\"whitespace-nowrap\">A</span><span class=\"whitespace-nowrap opacity-70 text-caption\">x</span></div></div><div data-tab-selected=\"false\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-0.5 px-1\n        text-fg-primary hover:bg-background-accent200\n      \"><div class=\"flex flex-col text-center px-1 text-caption\"><span class=\"whitespace-nowrap\">B</span></div></div></div>",
+ alone: "<div data-tab-selected=\"true\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        bg-primary-dark text-primary-contrast\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">A</span></div></div>",
+ alone2: "<div data-tab-selected=\"false\" role=\"tab\" aria-selected=\"false\" tabindex=\"0\" class=\"\n        relative flex items-center space-x-1 rounded-control cursor-pointer justify-start transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        py-1 px-[6px]\n        text-fg-primary hover:bg-background-accent200\n      \"><div class=\"flex flex-col text-center px-[6px] text-body1\"><span class=\"whitespace-nowrap\">A</span></div></div>",
+ empty: "<div role=\"tablist\" class=\"\n          relative flex gap-0.5 p-1 rounded-container overflow-x-auto\n          bg-transparent\n        \" style=\"scrollbar-width:none;-ms-overflow-style:none\"></div>"
+};
+
+test('TabsContainer (fill, sizes, empty) and Tab render byte for byte as before the shared pill and classes', () => {
+  const TabsContainer = load('tabsContainer');
+  const Tab = load('tab');
+  const tab = (label, isSelected, p = {}) => h(Tab, { label, isSelected, onClickTab() {}, ...p });
+  assert.equal(html(h(TabsContainer, { fill: true }, tab('Log In', true), tab('Sign Up', false))), before11.fill);
+  assert.equal(
+    html(h(TabsContainer, null, tab('A', true, { size: 'small', secondLabel: 'x' }), tab('B', false, { size: 'tiny' }))),
+    before11.small,
+  );
+  assert.equal(html(tab('A', true)), before11.alone);
+  assert.equal(html(tab('A', false)), before11.alone2);
+  assert.equal(html(h(TabsContainer, null)), before11.empty);
+});
+
+const segmentOptions = [
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+];
+
+test('SegmentedControl is a radiogroup of radio buttons; only the selected one is in the tab order', () => {
+  const SegmentedControl = load('segmentedControl');
+  const markup = html(h(SegmentedControl, { options: segmentOptions, value: 'month', onChange() {}, 'aria-label': 'Range' }));
+  assert.match(markup, /^<div role="radiogroup" aria-label="Range"/);
+  assert.doesNotMatch(markup, /role="tab/);
+  const radios = markup.split('<button').slice(1);
+  assert.equal(radios.length, 3);
+  assert.match(radios[0], /type="button" role="radio" aria-checked="false" tabindex="-1"/);
+  assert.match(radios[1], /role="radio" aria-checked="true" tabindex="0"/);
+  assert.match(radios[2], /aria-checked="false" tabindex="-1"/);
+  assert.match(radios[1], />Month<\/span>/);
+});
+
+test('SegmentedControl looks like TabsContainer fill: the same track and item classes', () => {
+  const SegmentedControl = load('segmentedControl');
+  const TabsContainer = load('tabsContainer');
+  const Tab = load('tab');
+  const seg = html(h(SegmentedControl, { options: segmentOptions.slice(0, 2), value: 'week', onChange() {}, 'aria-label': 'Range' }));
+  const tabs = html(
+    h(TabsContainer, { fill: true },
+      h(Tab, { label: 'Week', isSelected: true, onClickTab() {} }),
+      h(Tab, { label: 'Month', isSelected: false, onClickTab() {} })),
+  );
+  const classes = (m, re) => [...m.matchAll(re)].map((x) => x[1].split(/\s+/).filter(Boolean).sort().join(' '));
+  assert.deepEqual(classes(seg, /<div role="radiogroup"[^>]*class="([^"]*)"/g), classes(tabs, /<div role="tablist" class="([^"]*)"/g));
+  assert.deepEqual(classes(seg, /<button [^>]*class="([^"]*)"/g), classes(tabs, /<div data-tab-selected[^>]*class="([^"]*)"/g));
+  assert.match(seg, /data-tab-selected="true"/);
+});
+
+test('SegmentedControl puts the first radio in the tab order when no value matches, and takes a size', () => {
+  const SegmentedControl = load('segmentedControl');
+  const markup = html(h(SegmentedControl, { options: segmentOptions, value: 'none', onChange() {}, 'aria-label': 'Range', size: 'small' }));
+  assert.equal([...markup.matchAll(/tabindex="0"/g)].length, 1);
+  assert.match(markup.split('<button')[1], /tabindex="0"/);
+  assert.match(markup, /text-body2/);
+});
+
+test('SegmentedControl renders on the server without a console.error', async () => {
+  const SegmentedControl = load('segmentedControl');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(SegmentedControl, { options: segmentOptions, value: 'week', onChange() {}, 'aria-label': 'Range' }));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('CopyField is a read-only field with a Copy button that names the field, and touches no clipboard on render', () => {
+  const CopyField = load('copyField');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  let touched = false;
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, get() { touched = true; return {}; } });
+  let markup;
+  try {
+    markup = html(h(CopyField, { id: 'k', label: 'API key', value: 'sk_test_123' }));
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original); else delete globalThis.navigator;
+  }
+  assert.equal(touched, false);
+  assert.match(markup, /<label for="k"[^>]*>API key<\/label>/);
+  assert.match(markup, /<input id="k"[^>]*readonly=""[^>]*value="sk_test_123"/i);
+  assert.match(markup, /<button aria-label="Copy API key" type="button"[^>]*>[\s\S]*>Copy<\/span>/);
+  assert.doesNotMatch(markup, /Copied|Copying is blocked|You will not see it again|font-mono/);
+});
+
+test('CopyField takes its own button words, mono, and a reveal-once line tied to the field', () => {
+  const CopyField = load('copyField');
+  const markup = html(h(CopyField, { id: 'k', label: 'Invite link', value: 'https://x.test/i/1', copyLabel: 'Copy Link', copiedLabel: 'Link Copied', mono: true, reveal: 'once' }));
+  assert.match(markup, />Copy Link<\/span>/);
+  assert.match(markup, /font-mono/);
+  assert.match(markup, /<p id="k-reveal"[^>]*>Copy it now\. You will not see it again\.<\/p>/);
+  assert.match(markup, /<input [^>]*aria-describedby="[^"]*k-reveal/);
+});
+
+test('copyText says whether the clipboard write went through', async () => {
+  const { copyText } = require(path.join(dist, 'internal', 'copyField.js'));
+  const written = [];
+  assert.equal(await copyText({ writeText: async (t) => { written.push(t); } }, 'abc'), true);
+  assert.deepEqual(written, ['abc']);
+  assert.equal(await copyText(undefined, 'abc'), false);
+  assert.equal(await copyText({}, 'abc'), false);
+  assert.equal(await copyText({ writeText: () => Promise.reject(new Error('denied')) }, 'abc'), false);
+  assert.equal(await copyText({ writeText: () => { throw new Error('denied'); } }, 'abc'), false);
+});
