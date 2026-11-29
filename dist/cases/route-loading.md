@@ -40,39 +40,53 @@ export default function RouteLoadingFullScreen() {
 
 Use when: The shell shows and one pane loads.
 
-Uses: `Cluster`, `Image`, `LoadingScreen`, `Stack`, `Surface`, `Tab`, `TabsContainer`
+Uses: `AppShell`, `LoadingScreen`, `MenuItem`, `Navigation`, `Paragraph`, `Surface`
 
 ```tsx
 'use client';
-import Image from 'oneslash-design-system/components/image';
-import TabsContainer from 'oneslash-design-system/components/tabsContainer';
-import Tab from 'oneslash-design-system/components/tab';
+import { useState } from 'react';
+import AppShell from 'oneslash-design-system/components/appShell';
+import Navigation from 'oneslash-design-system/components/navigation';
+import MenuItem from 'oneslash-design-system/components/menuItem';
+import Paragraph from 'oneslash-design-system/components/paragraph';
 import Surface from 'oneslash-design-system/components/surface';
 import LoadingScreen from 'oneslash-design-system/components/loadingScreen';
-import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-// The product's mark. A real app passes its own file.
-const productMark =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
+// The places. The page that failed or loads is the current one.
+const places = [
+  { label: 'Home', icon: 'House', href: '/' },
+  { label: 'Projects', icon: 'FolderOpen', href: '/projects' },
+  { label: 'Settings', icon: 'Settings', href: '/settings' },
+];
 
-// A real app passes the router from its framework, such as Next's useRouter().
-const router = { push: (url: string) => console.info(`Go to ${url}`) };
+const sidebar = (
+  <Navigation aria-label="Main">
+    <Paragraph size="body1" measure="none">Acme</Paragraph>
+    {places.map((p) => (
+      <MenuItem
+        key={p.href}
+        size="small"
+        label={p.label}
+        iconName={p.icon}
+        href={p.href}
+        isSelected={p.href === '/projects'}
+        aria-current={p.href === '/projects' ? 'page' : undefined}
+        // A real app lets the link go to its page.
+        onClick={(event: { preventDefault: () => void }) => event.preventDefault()}
+      />
+    ))}
+  </Navigation>
+);
 
 export default function RouteLoadingRegion() {
+  // Below md the sidebar is a Drawer; this says whether it is open.
+  const [navOpen, setNavOpen] = useState(false);
   return (
-    <Stack gap="large">
-      <Cluster gap="large">
-        <Image src={productMark} alt="Acme" width={32} height={32} />
-        <TabsContainer>
-          <Tab label="Home" isSelected={false} href="/" router={router} onClickTab={() => {}} />
-          <Tab label="Projects" isSelected href="/projects" router={router} onClickTab={() => {}} />
-          <Tab label="Settings" isSelected={false} href="/settings" router={router} onClickTab={() => {}} />
-        </TabsContainer>
-      </Cluster>
+    <AppShell title="Projects" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Surface minHeight="tall" align="center">
         <LoadingScreen />
       </Surface>
-    </Stack>
+    </AppShell>
   );
 }
 ```

@@ -1,26 +1,29 @@
 'use client';
-import Image from '../../components/image';
-import TabsContainer from '../../components/tabsContainer';
-import Tab from '../../components/tab';
+import { useState } from 'react';
+import AppShell from '../../components/appShell';
+import Navigation from '../../components/navigation';
+import MenuItem from '../../components/menuItem';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import { Cluster, Stack } from '../../components/layout';
-// The product's mark. A real app passes its own file.
-var productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
-// A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+// The places. The page that failed or loads is the current one.
+var places = [
+    { label: 'Home', icon: 'House', href: '/' },
+    { label: 'Projects', icon: 'FolderOpen', href: '/projects' },
+    { label: 'Settings', icon: 'Settings', href: '/settings' },
+];
+var sidebar = (<Navigation aria-label="Main">
+    <Paragraph size="body1" measure="none">Acme</Paragraph>
+    {places.map(function (p) { return (<MenuItem key={p.href} size="small" label={p.label} iconName={p.icon} href={p.href} isSelected={p.href === '/projects'} aria-current={p.href === '/projects' ? 'page' : undefined} 
+    // A real app lets the link go to its page.
+    onClick={function (event) { return event.preventDefault(); }}/>); })}
+  </Navigation>);
 export default function NotFoundPageInShell() {
-    return (<Stack gap="large">
-      <Cluster gap="large">
-        <Image src={productMark} alt="Acme" width={32} height={32}/>
-        <TabsContainer>
-          <Tab label="Home" isSelected={false} href="/" router={router} onClickTab={function () { }}/>
-          <Tab label="Projects" isSelected href="/projects" router={router} onClickTab={function () { }}/>
-          <Tab label="Settings" isSelected={false} href="/settings" router={router} onClickTab={function () { }}/>
-        </TabsContainer>
-      </Cluster>
+    // Below md the sidebar is a Drawer; this says whether it is open.
+    var _a = useState(false), navOpen = _a[0], setNavOpen = _a[1];
+    return (<AppShell title="Projects" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Surface minHeight="tall" align="center">
         <Stack gap="xlarge">
           <Stack gap="medium">
@@ -32,5 +35,5 @@ export default function NotFoundPageInShell() {
           </Cluster>
         </Stack>
       </Surface>
-    </Stack>);
+    </AppShell>);
 }
