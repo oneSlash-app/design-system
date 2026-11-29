@@ -19,7 +19,7 @@ A page opens with the few numbers that say how things are going, counted over on
 - Do not show 0 while a number loads or when it is missing.
 - Do not color a change green or red. More is not good or bad by itself.
 - Do not put more than four tiles in a row, or two things in one tile.
-- Do not draw a chart or a sparkline in a tile. A trend is the change line.
+- Do not draw a chart or a sparkline in a tile. A trend over the range goes in a chart under the row, as the case 'Chart' says.
 - Do not box each tile in a card. The row sits on the page.
 
 ## Option: Tiles of equal weight

@@ -8,6 +8,7 @@ A page that opens an app and says how things are going and what waits on the per
 - Put the page in `AppShell`, with a `TitleBar` named 'Dashboard' and a 'Range' `SegmentedControl` as its `actions`, as the case 'Range switch' says. Set `actionsBelow` so the switch takes its own line under the title on a phone.
 - Let the one range drive every number on the page, and name it in every heading and caption: 'this week'.
 - Show the stat row as the case 'Stat row' says, and a share of a total as the case 'Breakdown of a total' says.
+- Show a trend over the range as the case 'Chart' says, under the stat row, over the same range.
 - Make each section a `SettingsSection`: a hairline, a title and its content. Do not put a section in a box.
 - Put the list of what waits on the person in a section titled with its count and unit: '3 comments waiting on you'. Make each row a link.
 - Show a list that can be longer than its section as the case 'Short list on a dashboard' says.
@@ -17,7 +18,7 @@ A page that opens an app and says how things are going and what waits on the per
 
 ## Don't
 
-- Do not draw a chart. A trend is the change line on a tile, and a share is a ranked list.
+- Do not draw a chart for one number or for a share. A trend over the range follows the case 'Chart'.
 - Do not count different sections over different ranges.
 - Do not replace the whole page when one section failed.
 - Do not put more than four tiles in the stat row.
@@ -28,7 +29,7 @@ A page that opens an app and says how things are going and what waits on the per
 
 Use when: The page reports how things went, for a lead who checks on a team.
 
-Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `EmptyBox`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
+Uses: `Alert`, `AppShell`, `BarChart`, `Button`, `Cluster`, `EmptyBox`, `Grid`, `List`, `MenuItem`, `Navigation`, `Paragraph`, `Progress`, `SegmentedControl`, `SettingsSection`, `Skeleton`, `Stack`, `StatTile`, `TitleBar`, `formatCount`
 
 ```tsx
 'use client';
@@ -47,6 +48,7 @@ import Button from 'oneslash-design-system/components/button';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import List from 'oneslash-design-system/components/list';
+import BarChart from 'oneslash-design-system/components/barChart';
 import { formatCount } from 'oneslash-design-system/components/formatNumber';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
 
@@ -95,6 +97,35 @@ const data = {
 } as const;
 
 const noun: Record<Range, string> = { week: 'this week', month: 'this month', quarter: 'this quarter' };
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 'Nov 14' for the day `back` days before Nov 16, 2026. Written from UTC, so the server and the browser agree.
+function day(back: number) {
+  const d = new Date(Date.UTC(2026, 10, 16 - back));
+  return `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+// New comments per day, adding up to the tile above. The quarter is counted by week: 13 weeks, the last from Nov 10 to Nov 16.
+const week = [152, 168, 149, 181, 190, 186, 214];
+const month = [144, 157, 148, 162, 153, 145, 159, 150, 164, 155, 147, 160, 152, 166, 157, 149, 162, 153, 168, 159, 151, 164, 155, ...week];
+const quarter = [1181, 1234, 1216, 1198, 1251, 1233, 1215, 1197, 1250, 1232, 1214, 1219, 1240];
+const perDay: Record<Range, { label: string; value: number }[]> = {
+  week: week.map((value, i) => ({ label: day(6 - i), value })),
+  month: month.map((value, i) => ({ label: day(29 - i), value })),
+  quarter: quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value })),
+};
+
+// The summary says what changed, written from the same data the chart draws.
+function summary(range: Range) {
+  const points = perDay[range];
+  const first = points[0];
+  const last = points[points.length - 1];
+  const when = (p: { label: string }) => (range === 'quarter' ? `in the week of ${p.label}` : `on ${p.label}`);
+  const move = last.value > first.value ? 'rose' : last.value < first.value ? 'fell' : 'stayed';
+  return move === 'stayed'
+    ? `Comments stayed at ${formatCount(first.value)} from ${first.label} to ${last.label}.`
+    : `Comments ${move} from ${formatCount(first.value)} ${when(first)} to ${formatCount(last.value)} ${when(last)}.`;
+}
 
 export default function DashboardNumbersFirst() {
   const [range, setRange] = useState<Range>('week');
@@ -168,6 +199,22 @@ export default function DashboardNumbersFirst() {
         <StatTile label="People engaged" value={d.stats.people[0]} previous={d.stats.people[1]} period={period} loading={loading} />
         <StatTile label="Average reply time" value={d.stats.reply[0]} format="duration" previous={d.stats.reply[1]} period={period} loading={loading} />
       </Grid>
+    </SettingsSection>
+  );
+
+  // A trend over the range goes under the stat row, over the same range.
+  const trend = (
+    <SettingsSection key="trend" title={`Comments ${noun[range]}`} id="dashboard-trend">
+      <BarChart
+        id="dashboard-comments-per-day"
+        title={range === 'quarter' ? 'Comments per week' : 'Comments per day'}
+        summary={summary(range)}
+        data={perDay[range]}
+        unit="comments"
+        labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
+        loading={loading}
+        emptyText={`No comments ${noun[range]}`}
+      />
     </SettingsSection>
   );
 
@@ -254,6 +301,7 @@ export default function DashboardNumbersFirst() {
           actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange} />}
         />
         {statRow}
+        {trend}
         {projects}
         {waiting}
         {questions}
