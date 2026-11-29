@@ -1324,3 +1324,170 @@ test.describe('SidePane', () => {
     await expect(opener).toBeFocused();
   });
 });
+
+test.describe('SiteHeader', () => {
+  const goto = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/iframe.html?id=components-siteheader--probe&viewMode=story');
+    await page.getByRole('banner').waitFor({ state: 'attached' });
+  };
+  const noSideways = (page: Page) =>
+    page.evaluate(() => ({
+      page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      header: (() => {
+        const bar = document.querySelector('header')!;
+        return bar.scrollWidth <= bar.clientWidth;
+      })(),
+    }));
+
+  test('at 375px five links and two actions: the brand, Menu and one action stay in the bar, with no sideways scroll', async ({ page }) => {
+    await goto(page, 375);
+    const bar = page.getByRole('banner');
+    await expect(bar.getByRole('link', { name: 'Acme' })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Sign Up' })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Log In' })).toBeHidden();
+    await expect(bar.getByRole('navigation', { name: 'Main' })).toBeHidden();
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+  });
+
+  test('at 768px long labels all fit in the bar, with no sideways scroll and no Menu', async ({ page }) => {
+    await goto(page, 768);
+    const bar = page.getByRole('banner');
+    const nav = bar.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link')).toHaveCount(5);
+    for (const link of await nav.getByRole('link').all()) await expect(link).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Log In' })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Sign Up' }).first()).toBeVisible();
+    await expect(bar.locator('button[aria-label="Menu"]')).toBeHidden();
+    expect(await noSideways(page)).toEqual({ page: true, header: true });
+    // The links stay inside the bar's width
+    const box = await bar.boundingBox();
+    for (const link of await nav.getByRole('link').all()) {
+      const b = (await link.boundingBox())!;
+      expect(b.x + b.width).toBeLessThanOrEqual(box!.x + box!.width);
+    }
+  });
+
+  test('the menu holds the links and the other action; Escape, the scrim and a choice close it and focus goes back to Menu', async ({ page }) => {
+    await goto(page, 375);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    expect(await drawer.getAttribute('id')).toBe(await menu.getAttribute('aria-controls'));
+    await expect(drawer.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(5);
+    await expect(drawer.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toHaveAttribute('aria-current', 'page');
+    await expect(drawer.getByRole('link', { name: 'Log In' })).toBeVisible();
+    // The links are mounted once
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    await page.mouse.click(370, 400);
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+
+    await menu.click();
+    await drawer.getByRole('link', { name: 'Documentation' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('widening past md with the menu open closes it, unlocks the page and focuses the current link', async ({ page }) => {
+    await goto(page, 375);
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    await page.setViewportSize({ width: 1024, height: 812 });
+    await expect(drawer).toBeHidden();
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+    await expect(page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Product Features' })).toBeFocused();
+  });
+});
+
+test.describe('OnThisPage', () => {
+  const url = '/iframe.html?id=components-onthispage--probe&viewMode=story';
+  const nav = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
+  const current = (page: Page) => nav(page).locator('[aria-current="location"]');
+  const goto = async (page: Page, hash = '') => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`${url}${hash}`);
+    await page.locator('#overview').waitFor();
+  };
+
+  test('is in the aside from xl and hidden below it', async ({ page }) => {
+    await goto(page);
+    await expect(nav(page)).toBeVisible();
+    await expect(current(page)).toHaveText('Overview');
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await expect(nav(page)).toBeHidden();
+  });
+
+  test('follows the last heading above the offset, and the last item at the bottom of a page whose last sections are short', async ({ page }) => {
+    await goto(page);
+    await page.evaluate(() => document.getElementById('set-up')!.scrollIntoView());
+    await expect(current(page)).toHaveText('Set up');
+    await page.evaluate(() => window.scrollBy(0, -100));
+    await expect(current(page)).toHaveText('Overview');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(current(page)).toHaveText('Close your account');
+    // The heading of the last section is still well below the offset
+    expect(await page.evaluate(() => document.getElementById('close-account')!.getBoundingClientRect().top)).toBeGreaterThan(40);
+    await page.evaluate(() => window.scrollBy(0, -200));
+    await expect(current(page)).not.toHaveText('Close your account');
+  });
+
+  test('opened with a #hash, that item is current on load, until the reader scrolls', async ({ page }) => {
+    await goto(page, '#billing');
+    await expect(current(page)).toHaveText('Billing');
+    // The story renders after load, so the browser has not scrolled to the hash: do what it does
+    await page.evaluate(() => document.getElementById('billing')!.scrollIntoView());
+    // The page is at its end, where the last item would be current without the hash
+    expect(await page.evaluate(() => Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) <= 2)).toBe(true);
+    await page.waitForTimeout(1300);
+    await expect(current(page)).toHaveText('Billing');
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 40);
+    await expect(current(page)).toHaveText('Close your account');
+  });
+
+  test('a clicked item stays current while the smooth scroll runs', async ({ page }) => {
+    await goto(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(current(page)).toHaveText('Close your account');
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      (window as any).seen = seen;
+      new MutationObserver(() => {
+        const now = document.querySelector('nav[aria-label="On this page"] [aria-current]')?.textContent ?? '';
+        if (seen[seen.length - 1] !== now) seen.push(now);
+      }).observe(document.querySelector('nav[aria-label="On this page"]')!, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
+    });
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await expect(current(page)).toHaveText('Set up');
+    // Still moving: the heading is not at the top yet
+    expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeGreaterThan(50);
+    await page.waitForTimeout(1500);
+    await expect(current(page)).toHaveText('Set up');
+    expect(await page.evaluate(() => (window as any).seen)).toEqual(['Set up']);
+    expect(await page.evaluate(() => location.hash)).toBe('#set-up');
+    expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeLessThan(5);
+  });
+
+  test('with reduced motion a click jumps at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await goto(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    expect(Math.abs(await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top))).toBeLessThan(5);
+    await expect(current(page)).toHaveText('Set up');
+  });
+});

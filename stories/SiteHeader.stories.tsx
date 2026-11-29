@@ -1,0 +1,102 @@
+import React, { useEffect } from "react";
+import type { Meta, StoryObj } from "@storybook/react";
+import SiteHeader from "../components/siteHeader";
+import Button from "../components/button";
+import Paragraph from "../components/paragraph";
+
+const meta: Meta<typeof SiteHeader> = {
+  title: "Components/SiteHeader",
+  component: SiteHeader,
+  parameters: { layout: "fullscreen" },
+};
+
+export default meta;
+
+// The story frame pads its content; a site header is the top of a page, so it takes the padding back
+const Bleed = ({ children }: { children: React.ReactNode }) => <div style={{ margin: "-1rem" }}>{children}</div>;
+
+// A square mark for Acme, inline so the story needs no network
+const logo =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='28' viewBox='0 0 96 28'%3E%3Crect width='28' height='28' rx='7' fill='%23336' /%3E%3Ctext x='36' y='21' font-family='sans-serif' font-size='18' font-weight='700' fill='%23336'%3EAcme%3C/text%3E%3C/svg%3E";
+
+const brand = { href: "/", name: "Acme", src: logo, width: 96, height: 28 };
+
+const links = [
+  { label: "Features", href: "#features", current: true },
+  { label: "Pricing", href: "#pricing" },
+  { label: "Documentation", href: "#documentation" },
+  { label: "Changelog", href: "#changelog" },
+  { label: "Company", href: "#company" },
+];
+
+const actions = (
+  <>
+    <Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in" />
+    <Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
+  </>
+);
+const phoneAction = <Button size="small" type="primary" state="enabled" label="Sign Up" href="#sign-up" />;
+
+const Page = () => (
+  <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "12px" }}>
+    <Paragraph tone="secondary">Ship the launch plan this week. Ben Carter has the new screens.</Paragraph>
+  </div>
+);
+
+type Story = StoryObj<typeof SiteHeader>;
+
+// Also shot at 375px by tests/stories.spec.ts (the "shell" tag): the brand, Menu and one action in the bar
+export const Links: Story = {
+  tags: ["shell"],
+  render: () => (
+    <Bleed>
+      <SiteHeader brand={brand} links={links} actions={actions} phoneAction={phoneAction} />
+      <Page />
+    </Bleed>
+  ),
+};
+
+// Opens the menu once the page is up, so the story shows it
+const OpenMenu = ({ children }: { children: React.ReactNode }) => {
+  useEffect(() => {
+    document.querySelector<HTMLButtonElement>('button[aria-label="Menu"]')?.click();
+  }, []);
+  return <>{children}</>;
+};
+
+// Shot at 375px only (the "phone" tag): the menu open, with the links and the other action
+export const Phone: Story = {
+  tags: ["phone"],
+  render: () => (
+    <Bleed>
+      <OpenMenu>
+        <SiteHeader brand={brand} links={links} actions={actions} phoneAction={phoneAction} />
+        <Page />
+      </OpenMenu>
+    </Bleed>
+  ),
+};
+
+// For tests/interactions.spec.ts only: five links with long labels and two actions, checked at 375px and 768px
+export const Probe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Bleed>
+      <SiteHeader
+        brand={brand}
+        links={[
+          { label: "Product Features", href: "#features", current: true },
+          { label: "Pricing and Plans", href: "#pricing" },
+          { label: "Documentation", href: "#documentation" },
+          { label: "Release Changelog", href: "#changelog" },
+          { label: "About the Company", href: "#company" },
+        ]}
+        actions={actions}
+        phoneAction={phoneAction}
+      />
+      <main id="main" tabIndex={-1}>
+        <Page />
+      </main>
+    </Bleed>
+  ),
+};

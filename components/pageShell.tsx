@@ -6,11 +6,36 @@ interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
   wide?: boolean;
   /** Let the column run the full width of the window, for a page that is a feed of images. Keeps the side space. */
   fluid?: boolean;
+  /**
+   * A column beside the page, for an `OnThisPage`: 220px and sticky from the xl breakpoint, hidden below it.
+   * Not for content a phone needs.
+   */
+  aside?: React.ReactNode;
 }
 
 // The frame of a page: the column, its side space, and the space between sections.
 // Anything else given (data-* attributes, an id) goes to the <main>.
-export default function PageShell({ children, wide = false, fluid = false, className = '', ...rest }: PageShellProps) {
+export default function PageShell({ children, wide = false, fluid = false, aside, className = '', ...rest }: PageShellProps) {
+  if (aside) {
+    // The page column and the aside sit side by side from xl, centered together
+    return (
+      <main className={`min-h-screen ${className}`} {...rest}>
+        <div className="mx-auto flex w-full items-start justify-center">
+          <div
+            className={`flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ${
+              fluid ? '' : `max-w-page ${wide ? '2xl:max-w-page-wide' : ''}`
+            }`}
+          >
+            {children}
+          </div>
+          <div className="sticky top-xlarge mr-xxlarge mt-giant hidden max-h-[calc(100dvh-2rem)] w-[220px] shrink-0 overflow-y-auto xl:block">
+            {aside}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className={`min-h-screen ${className}`} {...rest}>
       <div

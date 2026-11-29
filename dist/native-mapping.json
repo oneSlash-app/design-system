@@ -170,6 +170,12 @@
       "note": "In an app screen: rows of a `List` / `ListItem`s."
     },
     {
+      "ods": "onThisPage",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. A long screen is a `List` in sections."
+    },
+    {
       "ods": "pageHeader",
       "swiftui": "Not applicable: web page pattern",
       "compose": "Not applicable: web page pattern",
@@ -226,6 +232,18 @@
       "swiftui": "`.inspector(isPresented:)` with `.inspectorColumnWidth(min:ideal:max:)`",
       "compose": "`SupportingPaneScaffold`",
       "note": "The system resizes the inspector on iPad and Mac and shows it as a sheet on iPhone. `SupportingPaneScaffold` is in the Material 3 adaptive library and needs `@OptIn(ExperimentalMaterial3AdaptiveApi::class)`."
+    },
+    {
+      "ods": "siteFooter",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. An app has no footer: its links live in Settings, as rows."
+    },
+    {
+      "ods": "siteHeader",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app: `NavigationStack` with a toolbar, and a `TabView` or `NavigationSuiteScaffold` for the places."
     },
     {
       "ods": "sourceCard",

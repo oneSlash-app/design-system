@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import NextLink from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { focusRing } from './sharedStyles';
 
 interface LinkProps {
@@ -9,6 +10,11 @@ interface LinkProps {
   color?: 'info' | 'error' | 'warning' | 'success';
   size?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'subtitle1' | 'subtitle2' | 'body1' | 'body2' | 'caption';
   openInNewTab?: boolean;
+  /**
+   * When the link opens a new tab, add a small external icon and the hidden words '(opens in a new tab)',
+   * so a screen reader hears it too. Default false.
+   */
+  announceNewTab?: boolean;
   className?: string;
 }
 
@@ -18,6 +24,7 @@ export default function Link({
   color = 'info',
   size = 'body1',
   openInNewTab = false,
+  announceNewTab = false,
   className = '',
 }: LinkProps) {
   // Color classes based on the color prop
@@ -94,18 +101,30 @@ export default function Link({
     }),
   };
 
+  const content = (
+    <>
+      {children}
+      {announceNewTab && shouldOpenInNewTab && (
+        <>
+          <ExternalLink aria-hidden="true" className="ml-1 inline size-[1em] align-[-0.125em]" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </>
+      )}
+    </>
+  );
+
   // Use NextLink for internal links, regular <a> for external
   if (isExternal || shouldOpenInNewTab) {
     return (
       <a href={href} {...commonProps}>
-        {children}
+        {announceNewTab ? content : children}
       </a>
     );
   }
 
   return (
     <NextLink href={href} {...commonProps}>
-      {children}
+      {announceNewTab ? content : children}
     </NextLink>
   );
 }

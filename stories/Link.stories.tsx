@@ -68,3 +68,14 @@ export const AllColors: Story = {
     </div>
   ),
 };
+
+// A link that opens a new tab says so: a small icon and the hidden words '(opens in a new tab)'
+export const AnnounceNewTab: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: "16px" }}>
+      <Link href="https://example.com" announceNewTab>Terms of Use</Link>
+      <Link href="/pricing" openInNewTab announceNewTab size="body2">Pricing</Link>
+      <Link href="/pricing" announceNewTab>Not a new tab</Link>
+    </div>
+  ),
+};

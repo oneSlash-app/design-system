@@ -1,0 +1,47 @@
+import React from 'react';
+/** The site's name and its way home, shared by `SiteHeader` and `SiteFooter` */
+export interface SiteBrand {
+    /** Where the brand goes: the home page */
+    href: string;
+    /** The site's name. It is the logo's alt text, and the text shown when there is no logo. */
+    name: string;
+    /** The logo's file. Without it the name is shown as text. */
+    src?: string;
+    /** The logo's size in px; set both so the bar keeps its height while the file loads. Default height 28. */
+    width?: number;
+    height?: number;
+}
+export interface SiteHeaderLink {
+    label: string;
+    href: string;
+    /** The page the reader is on: gets `aria-current="page"` */
+    current?: boolean;
+}
+interface SiteHeaderProps {
+    brand: SiteBrand;
+    /** The main places, in order. From md a row in the bar; below md in the menu. */
+    links: SiteHeaderLink[];
+    /**
+     * One or two Buttons at the end of the bar from md; below md they sit under the links in the menu.
+     * A Button here that opens its own Modal or menu should be moved out: choosing in the menu closes it.
+     */
+    actions?: React.ReactNode;
+    /** The one action that stays in the bar below md, beside the brand and the Menu IconButton */
+    phoneAction?: React.ReactNode;
+    /** The Menu IconButton's name, and the Drawer's. Default 'Menu'. */
+    menuLabel?: string;
+    /** The skip link's text. Default 'Skip to content'. */
+    skipLabel?: string;
+    /** The id of the page's `<main>` that the skip link goes to. Default 'main'; give `PageShell` the same `id`. */
+    mainId?: string;
+}
+/** The brand as a link home: the logo named by the site, or the name as text */
+export declare function SiteBrandLink({ brand }: {
+    brand: SiteBrand;
+}): React.JSX.Element;
+/**
+ * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
+ * links and actions move into a start Drawer a Menu IconButton opens; the brand and one `phoneAction` stay.
+ */
+export default function SiteHeader({ brand, links, actions, phoneAction, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
+export { SiteHeader };

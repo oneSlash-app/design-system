@@ -5,6 +5,11 @@ interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
     wide?: boolean;
     /** Let the column run the full width of the window, for a page that is a feed of images. Keeps the side space. */
     fluid?: boolean;
+    /**
+     * A column beside the page, for an `OnThisPage`: 220px and sticky from the xl breakpoint, hidden below it.
+     * Not for content a phone needs.
+     */
+    aside?: React.ReactNode;
 }
-export default function PageShell({ children, wide, fluid, className, ...rest }: PageShellProps): React.JSX.Element;
+export default function PageShell({ children, wide, fluid, aside, className, ...rest }: PageShellProps): React.JSX.Element;
 export {};

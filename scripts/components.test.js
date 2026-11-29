@@ -2100,3 +2100,135 @@ test('AppShell is a client component and renders on the server without a console
   }
   assert.deepEqual(errors, []);
 });
+
+// ---- SiteHeader, SiteFooter, OnThisPage, Link announceNewTab, PageShell aside ----
+
+// The output of Link and PageShell as 2.18.0 rendered it: the new props change nothing by default
+const Link = load('link');
+const PageShell = load('pageShell');
+const SiteHeader = load('siteHeader');
+const SiteFooter = load('siteFooter');
+const OnThisPage = load('onThisPage');
+const byteIdentical = [
+  ["link internal", () => h(Link,{href:'/a'},'A'), "<a class=\"text-body1 text-info-text hover:underline-offset-[4px] hover:text-info-textHover visited:text-info-textHover underline underline-offset-[2px] decoration-2 cursor-pointer rounded-inline transition-[color,text-underline-offset] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/a\">A</a>"],
+  ["link external", () => h(Link,{href:'https://x.com'},'A'), "<a href=\"https://x.com\" class=\"text-body1 text-info-text hover:underline-offset-[4px] hover:text-info-textHover visited:text-info-textHover underline underline-offset-[2px] decoration-2 cursor-pointer rounded-inline transition-[color,text-underline-offset] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" target=\"_blank\" rel=\"noopener noreferrer\">A</a>"],
+  ["link new tab", () => h(Link,{href:'/a',openInNewTab:true,size:'body2',color:'error',className:'x'},'A'), "<a href=\"/a\" class=\"text-body2 text-error-text hover:underline-offset-[4px] hover:text-error-textHover visited:text-error-textHover underline underline-offset-[2px] decoration-2 cursor-pointer rounded-inline transition-[color,text-underline-offset] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary x\" target=\"_blank\" rel=\"noopener noreferrer\">A</a>"],
+  ["page shell", () => h(PageShell,null,'c'), "<main class=\"min-h-screen \"><div class=\"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page \">c</div></main>"],
+  ["page shell wide", () => h(PageShell,{wide:true,id:'m',className:'k'},'c'), "<main class=\"min-h-screen k\" id=\"m\"><div class=\"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page 2xl:max-w-page-wide\">c</div></main>"],
+  ["page shell fluid", () => h(PageShell,{fluid:true},'c'), "<main class=\"min-h-screen \"><div class=\"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge \">c</div></main>"],
+];
+for (const [name, element, expected] of byteIdentical) {
+  test(`${name} renders byte-identical to 2.18.0 by default`, () => {
+    assert.equal(html(element()), expected);
+  });
+}
+
+test('Link announceNewTab adds an icon and hidden words only when it opens a new tab', () => {
+  const on = html(h(Link, { href: 'https://x.com', announceNewTab: true }, 'Terms'));
+  assert.match(on, />Terms<svg[^>]*lucide-external-link[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only"> \(opens in a new tab\)<\/span><\/a>$/);
+  assert.match(on, /target="_blank"/);
+  assert.match(html(h(Link, { href: '/a', openInNewTab: true, announceNewTab: true }, 'A')), /\(opens in a new tab\)/);
+  // Same tab: nothing added
+  assert.equal(html(h(Link, { href: '/a', announceNewTab: true }, 'A')), html(h(Link, { href: '/a' }, 'A')));
+});
+
+test('PageShell aside: a 220px sticky column from xl, hidden below; the page column is unchanged', () => {
+  const out = html(h(PageShell, { aside: h('nav', null, 'toc'), id: 'main' }, 'c'));
+  assert.match(out, /^<main class="min-h-screen " id="main">/);
+  assert.match(out, /<div class="sticky [^"]*hidden [^"]*w-\[220px\][^"]*xl:block"><nav>toc<\/nav><\/div>/);
+  assert.match(out, /px-xlarge pb-page pt-giant md:px-xxlarge max-w-page [^"]*">c<\/div>/);
+});
+
+const brand = { href: '/', name: 'Acme', src: '/acme.svg', width: 96, height: 28 };
+const headerLinks = [
+  { label: 'Features', href: '/features', current: true },
+  { label: 'Pricing', href: '/pricing' },
+];
+
+test('SiteHeader: a sticky header with a skip link first, the brand home, a Main nav and the actions', async () => {
+  const out = await htmlWhenReady(
+    h(SiteHeader, { brand, links: headerLinks, actions: h('button', null, 'Log In'), phoneAction: h('button', null, 'Sign Up') }),
+  );
+  assert.match(out, /^<header class="sticky top-0 [^"]*"><a href="#main"[^>]*>Skip to content<\/a>/);
+  assert.match(out, /<a href="\/"[^>]*><img src="\/acme.svg" alt="Acme" width="96" height="28"\/><\/a>/);
+  const nav = out.match(/<nav aria-label="Main"[^>]*>.*?<\/nav>/)[0];
+  assert.match(nav, /<a href="\/features" aria-current="page"[^>]*>Features<\/a>/);
+  assert.doesNotMatch(nav, /<a href="\/pricing"[^>]*aria-current/);
+  const menu = out.match(/<button [^>]*aria-label="Menu"[^>]*>/)[0];
+  assert.match(menu, /aria-expanded="false"/);
+  assert.match(menu, /aria-controls="[^"]+"/);
+  assert.match(out, /class="[^"]*hidden[^"]*md:flex"><button>Log In<\/button>/);
+  assert.match(out, /class="[^"]*md:hidden"><button>Sign Up<\/button>/);
+  assert.equal((out.match(/<nav /g) || []).length, 1);
+  assert.doesNotMatch(out, /role="dialog"/);
+});
+
+test('SiteHeader: names and skip target can change; the brand without a logo is its name', async () => {
+  const out = await htmlWhenReady(
+    h(SiteHeader, { brand: { href: '/', name: 'Acme' }, links: headerLinks, menuLabel: 'Pages', skipLabel: 'Jump', mainId: 'page' }),
+  );
+  assert.match(out, /<a href="#page"[^>]*>Jump<\/a>/);
+  assert.match(out, /aria-label="Pages"/);
+  assert.match(out, />Acme<\/a>/);
+  assert.doesNotMatch(out, /<img/);
+});
+
+test('SiteFooter: a Footer nav, columns two across and up to four from md, and a legal line', async () => {
+  const column = (title) => ({ title, links: [{ label: `${title} one`, href: '/one' }, { label: 'Status', href: 'https://s.example.com', external: true }] });
+  const out = await htmlWhenReady(
+    h(SiteFooter, { brand, columns: [column('Product'), column('Company'), column('Legal')], legal: '© 2026 Acme' }),
+  );
+  assert.match(out, /^<footer /);
+  assert.match(out, /<nav aria-label="Footer"/);
+  assert.match(out, /class="grid grid-cols-2 [^"]*md:grid-cols-3"/);
+  assert.match(out, /<p [^>]*>Product<\/p><ul aria-labelledby="([^"]+)"/);
+  assert.match(out, /Status<svg[^>]*lucide-external-link[^>]*>.*?<\/svg><span class="sr-only"> \(opens in a new tab\)<\/span>/);
+  assert.match(out, /<p class="[^"]*text-caption[^"]*">© 2026 Acme<\/p><\/div><\/footer>$/);
+  assert.match(await htmlWhenReady(h(SiteFooter, { columns: [column('A'), column('B'), column('C'), column('D'), column('E')] })), /md:grid-cols-4/);
+});
+
+test('SiteFooter: links alone are one row that wraps; an external link is not announced when it is not external', async () => {
+  const out = await htmlWhenReady(
+    h(SiteFooter, { links: [{ label: 'Privacy', href: '/privacy' }, { label: 'Terms', href: '/terms', external: true }] }),
+  );
+  assert.match(out, /<ul class="[^"]*flex-wrap[^"]*">/);
+  assert.doesNotMatch(out, /grid-cols/);
+  assert.equal((out.match(/opens in a new tab/g) || []).length, 1);
+  assert.doesNotMatch(out, /<img|<nav aria-label="Footer"[^>]*><\/nav>/);
+});
+
+const spyItems = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two', level: 3 }, { id: 'three', label: 'Three' }];
+
+test('OnThisPage: a nav of #id links, the first current before any scroll, level 3 indented', async () => {
+  const out = await htmlWhenReady(h(OnThisPage, { items: spyItems }));
+  assert.match(out, /^<nav aria-label="On this page"/);
+  assert.match(out, /<a href="#one" aria-current="location" data-tab-selected="true"/);
+  assert.equal((out.match(/aria-current="location"/g) || []).length, 1);
+  assert.match(out, /<a href="#two"[^>]*class="[^"]*pl-6/);
+  assert.match(out, /<a href="#three"[^>]*class="[^"]*pl-3/);
+  assert.match(await htmlWhenReady(h(OnThisPage, { items: spyItems, 'aria-label': 'Contents' })), /aria-label="Contents"/);
+});
+
+test('OnThisPage: fewer than two items render nothing', async () => {
+  assert.equal(await htmlWhenReady(h(OnThisPage, { items: [] })), '');
+  assert.equal(await htmlWhenReady(h(OnThisPage, { items: [spyItems[0]] })), '');
+});
+
+test('SiteHeader, SiteFooter and OnThisPage are client components and render on the server without a console.error', async () => {
+  for (const name of ['siteHeader', 'siteFooter', 'onThisPage']) {
+    const first = fs.readFileSync(path.join(dist, 'components', `${name}.jsx`), 'utf8').split('\n')[0];
+    assert.match(first, /^['"]use client['"];?$/, name);
+  }
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(SiteHeader, { brand, links: headerLinks, actions: h('button', null, 'x'), phoneAction: h('button', null, 'y') }));
+    await htmlWhenReady(h(SiteFooter, { brand, columns: [{ title: 'A', links: [{ label: 'B', href: '/b', external: true }] }], links: [{ label: 'C', href: '/c' }], legal: 'x' }));
+    await htmlWhenReady(h(OnThisPage, { items: spyItems }));
+    await htmlWhenReady(h(PageShell, { aside: h(OnThisPage, { items: spyItems }) }, 'x'));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
