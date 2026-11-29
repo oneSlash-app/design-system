@@ -9,7 +9,7 @@ A person opens the settings of the product and looks for one area, such as Profi
 - Title the page 'Settings' with a level 1 `Heading`.
 - Follow the rule 'A setting saves in place, or with one Save Button' in every area.
 - Put each area's controls in `SettingsSection`s. Put them in `SettingsColumns` when an area has several: one column on a phone, two from `md`.
-- Give each tab an `href`, so an area is a page of its own that can be linked to. The selected `Tab` follows the page.
+- Give each `Tab` an `href` and the app's `router`, so the selected Tab follows the page.
 - Keep the tabs to four areas or fewer. Name them with one word: 'Profile', 'Billing'.
 - Group the areas in a `Navigation` with `aria-label="Settings"` when there are more. Give each `NavigationGroup` a `label`, such as 'Account' and 'Workspace'.
 - Make each nav item a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current="page"`.
@@ -68,6 +68,8 @@ export default function SettingsPageTopTabs() {
   const [saved, setSaved] = useState(false);
   const [values, setValues] = useState({ mentions: true, digest: false });
   const [busy, setBusy] = useState({ mentions: false, digest: false });
+  // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open area.
+  const router = { push: (url: string) => setArea(url.split('/').pop() as Area) };
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Stops every request and the 'Saved' if the example goes away before they end.
@@ -149,7 +151,7 @@ export default function SettingsPageTopTabs() {
         <Heading level={1} size="h5">Settings</Heading>
         <TabsContainer>
           {areas.map((a) => (
-            <Tab key={a.id} label={a.label} href={`/settings/${a.id}`} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />
+            <Tab key={a.id} label={a.label} href={`/settings/${a.id}`} router={router} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />
           ))}
         </TabsContainer>
         {area === 'profile' && profile}

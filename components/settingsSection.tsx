@@ -1,5 +1,5 @@
 'use client';
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import Heading from './heading';
 
 interface SettingsSectionProps {
@@ -59,11 +59,34 @@ interface SettingsLayoutProps {
 }
 
 // A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const isHidden = (el: HTMLElement | null) => !el || getComputedStyle(el).display === 'none';
+
 export function SettingsLayout({ nav, children, showContent, back }: SettingsLayoutProps) {
+  const navRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+
+  // On a phone one side hides the other, and the focused control goes with it. Move focus to the side that shows:
+  // the back Button (or the first control) when the content opens, the open item when the nav returns.
+  // From md up both sides show, so focus stays where it is.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (showContent && isHidden(navRef.current)) {
+      contentRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    } else if (!showContent && isHidden(contentRef.current)) {
+      const items = navRef.current;
+      (items?.querySelector<HTMLElement>('[aria-current]') ?? items?.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+    }
+  }, [showContent]);
+
   return (
     <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
-      <div className={`flex-col gap-large ${showContent ? 'flex' : 'hidden md:flex'}`}>
+      <div ref={navRef} className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+      <div ref={contentRef} className={`flex-col gap-large ${showContent ? 'flex' : 'hidden md:flex'}`}>
         {back && <div className="md:hidden">{back}</div>}
         {children}
       </div>

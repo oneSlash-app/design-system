@@ -581,9 +581,12 @@ test.describe('SettingsLayout', () => {
       await expect(nav).toBeHidden();
       await expect(back).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
+      // Focus follows: to the back Button on open, to the open item on return
+      await expect(back).toBeFocused();
       await back.click();
       await expect(nav).toBeVisible();
       await expect(back).toBeHidden();
+      await expect(nav.getByRole('link', { name: 'Profile' }).or(nav.getByRole('menuitem', { name: 'Profile' }))).toBeFocused();
     });
 
     test(`${id}: from 768px the nav and the area sit side by side with no back Button`, async ({ page }) => {
@@ -592,6 +595,10 @@ test.describe('SettingsLayout', () => {
       await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Profile', level: 2 })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Back to Settings' })).toBeHidden();
+      // At this width nothing hides, so focus stays on the item that was chosen
+      const item = page.getByRole('navigation', { name: 'Settings' }).getByRole('link', { name: 'Notifications' }).or(page.getByRole('menuitem', { name: 'Profile' }));
+      await item.first().click();
+      await expect(item.first()).toBeFocused();
     });
   }
 });

@@ -39,6 +39,8 @@ export default function SettingsPageTopTabs() {
     var _e = useState(false), saved = _e[0], setSaved = _e[1];
     var _f = useState({ mentions: true, digest: false }), values = _f[0], setValues = _f[1];
     var _g = useState({ mentions: false, digest: false }), busy = _g[0], setBusy = _g[1];
+    // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open area.
+    var router = { push: function (url) { return setArea(url.split('/').pop()); } };
     var timers = useRef([]);
     // Stops every request and the 'Saved' if the example goes away before they end.
     useEffect(function () { return function () { return timers.current.forEach(clearTimeout); }; }, []);
@@ -112,7 +114,7 @@ export default function SettingsPageTopTabs() {
       <Stack gap="xlarge">
         <Heading level={1} size="h5">Settings</Heading>
         <TabsContainer>
-          {areas.map(function (a) { return (<Tab key={a.id} label={a.label} href={"/settings/".concat(a.id)} isSelected={area === a.id} onClickTab={function () { return setArea(a.id); }}/>); })}
+          {areas.map(function (a) { return (<Tab key={a.id} label={a.label} href={"/settings/".concat(a.id)} router={router} isSelected={area === a.id} onClickTab={function () { return setArea(a.id); }}/>); })}
         </TabsContainer>
         {area === 'profile' && profile}
         {area === 'notifications' && notifications}

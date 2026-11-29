@@ -1,5 +1,5 @@
 'use client';
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import Heading from './heading';
 // A hairline, a title, a description and then the controls. Reads as one block, so it never splits.
 export default function SettingsSection(_a) {
@@ -23,11 +23,33 @@ export function SettingsColumns(_a) {
     return <div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-2">{children}</div>;
 }
 // A side nav beside its content from md up. On a phone the nav is the page and an item opens its content, so only one shows at a time.
+var FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+var isHidden = function (el) { return !el || getComputedStyle(el).display === 'none'; };
 export function SettingsLayout(_a) {
     var nav = _a.nav, children = _a.children, showContent = _a.showContent, back = _a.back;
+    var navRef = useRef(null);
+    var contentRef = useRef(null);
+    var first = useRef(true);
+    // On a phone one side hides the other, and the focused control goes with it. Move focus to the side that shows:
+    // the back Button (or the first control) when the content opens, the open item when the nav returns.
+    // From md up both sides show, so focus stays where it is.
+    useEffect(function () {
+        var _a, _b, _c, _d;
+        if (first.current) {
+            first.current = false;
+            return;
+        }
+        if (showContent && isHidden(navRef.current)) {
+            (_b = (_a = contentRef.current) === null || _a === void 0 ? void 0 : _a.querySelector(FOCUSABLE)) === null || _b === void 0 ? void 0 : _b.focus();
+        }
+        else if (!showContent && isHidden(contentRef.current)) {
+            var items = navRef.current;
+            (_d = ((_c = items === null || items === void 0 ? void 0 : items.querySelector('[aria-current]')) !== null && _c !== void 0 ? _c : items === null || items === void 0 ? void 0 : items.querySelector(FOCUSABLE))) === null || _d === void 0 ? void 0 : _d.focus();
+        }
+    }, [showContent]);
     return (<div className="grid grid-cols-1 items-start gap-xlarge md:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
-      <div className={"flex-col gap-large ".concat(showContent ? 'flex' : 'hidden md:flex')}>
+      <div ref={navRef} className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+      <div ref={contentRef} className={"flex-col gap-large ".concat(showContent ? 'flex' : 'hidden md:flex')}>
         {back && <div className="md:hidden">{back}</div>}
         {children}
       </div>

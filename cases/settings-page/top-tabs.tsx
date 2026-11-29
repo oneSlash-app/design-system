@@ -33,6 +33,8 @@ export default function SettingsPageTopTabs() {
   const [saved, setSaved] = useState(false);
   const [values, setValues] = useState({ mentions: true, digest: false });
   const [busy, setBusy] = useState({ mentions: false, digest: false });
+  // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open area.
+  const router = { push: (url: string) => setArea(url.split('/').pop() as Area) };
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Stops every request and the 'Saved' if the example goes away before they end.
@@ -114,7 +116,7 @@ export default function SettingsPageTopTabs() {
         <Heading level={1} size="h5">Settings</Heading>
         <TabsContainer>
           {areas.map((a) => (
-            <Tab key={a.id} label={a.label} href={`/settings/${a.id}`} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />
+            <Tab key={a.id} label={a.label} href={`/settings/${a.id}`} router={router} isSelected={area === a.id} onClickTab={() => setArea(a.id)} />
           ))}
         </TabsContainer>
         {area === 'profile' && profile}
