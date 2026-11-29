@@ -65,11 +65,23 @@ export default function Accordion({
   useEffect(() => {
     if (!linkable) return;
     let frame = 0;
+    // On mount the browser has already jumped to a server-rendered #hash, so scroll again only when the heading sits
+    // under the header (where that jump put it). A reload or back that restored a scroll position far from it stays.
+    let first = true;
     const apply = () => {
       const item = hashItem(window.location.hash, id, ids);
       if (!item) return;
+      const heading = document.getElementById(`${id}-${item}`);
+      let scroll = true;
+      if (first && heading) {
+        const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0;
+        const top = heading.getBoundingClientRect().top;
+        scroll = top > -2 && top <= offset + 2;
+      }
+      first = false;
       const { current: now, multiple: many } = latest.current;
       if (!now.includes(item)) change(toggleOpen(now, item, many));
+      if (!scroll) return;
       // After the panels that close have left the layout, bring the heading just under the header (scroll-margin-top)
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {

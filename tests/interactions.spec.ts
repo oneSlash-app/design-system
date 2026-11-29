@@ -637,14 +637,21 @@ test.describe('Accordion', () => {
     await expect(page.locator('[id^="accordion-faq-"][id$="-panel"][hidden]')).toHaveCount(3);
   });
 
-  test('a #hash opens that item on load and scrolls it under the site header', async ({ page }) => {
-    await page.goto(`${faqUrl('deep-link')}#faq-refunds`);
-    const button = page.getByRole('button', { name: 'Can I get a refund?' });
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByText('Write to hello@acme.example')).toBeVisible();
+  test('after the browser jumped to the #hash, the heading ends under the bar', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link-jumped')}#faq-refunds`);
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
     const barHeight = await page.locator('header').first().evaluate((el) => el.getBoundingClientRect().height);
     await expect.poll(async () => (await page.locator('#faq-refunds').boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(barHeight - 2);
     await expect.poll(async () => (await page.locator('#faq-refunds').boundingBox())?.y ?? -1).toBeLessThan(barHeight + 40);
+  });
+
+  test('a restored scroll far from the heading stays put, and the item still opens', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link-scrolled-on')}#faq-refunds`);
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
+    const before = await page.evaluate(() => window.scrollY);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    expect(before).toBeGreaterThan(1500);
   });
 
   test('a hashchange opens another item and closes the first in one-open mode', async ({ page }) => {

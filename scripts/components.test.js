@@ -1633,7 +1633,7 @@ test('Accordion helpers: toggle, normalize, hash and heading keys', () => {
 test('CodeBlock is a figure with a visible label, a focusable named region and a Copy button that names the block', () => {
   const CodeBlock = load('codeBlock');
   const markup = html(h(CodeBlock, { id: 'cb', label: 'Install command', code: 'npm install oneslash-design-system' }));
-  assert.match(markup, /^<figure /);
+  assert.match(markup, /^<figure[^>]*><figcaption/);
   assert.match(markup, /<figcaption[^>]*>Install command<\/figcaption>/);
   assert.match(markup, /<pre id="cb-code" tabindex="0" role="region" aria-label="Install command" class="[^"]*overflow-x-auto[^"]*"><code>npm install oneslash-design-system<\/code><\/pre>/);
   assert.match(markup, /<button aria-label="Copy Install command" type="button"[^>]*>[\s\S]*>Copy<\/span>/);

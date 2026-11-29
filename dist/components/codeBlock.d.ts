@@ -19,6 +19,7 @@ interface CodeBlockProps {
  * Code in a figure: a visible label, a Copy button at the end of the label row, and the code on the panel
  * surface. A long line scrolls inside the code, a named region a keyboard can focus and scroll; the page never
  * does. "Copied" shows only after the browser accepted the text; otherwise a line says to copy by hand.
+ * With `wrap` the block is still a Tab stop, so use `wrap` only for short blocks.
  * No highlighting and no line numbers. One line to paste is a `CopyField`.
  */
 export default function CodeBlock({ code, label, language, wrap, copyLabel, copiedLabel, id, }: CodeBlockProps): React.JSX.Element;

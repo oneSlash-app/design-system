@@ -25,6 +25,7 @@ interface CodeBlockProps {
  * Code in a figure: a visible label, a Copy button at the end of the label row, and the code on the panel
  * surface. A long line scrolls inside the code, a named region a keyboard can focus and scroll; the page never
  * does. "Copied" shows only after the browser accepted the text; otherwise a line says to copy by hand.
+ * With `wrap` the block is still a Tab stop, so use `wrap` only for short blocks.
  * No highlighting and no line numbers. One line to paste is a `CopyField`.
  */
 export default function CodeBlock({
@@ -62,41 +63,39 @@ export default function CodeBlock({
   const blockedId = `${id}-blocked`;
 
   return (
-    <figure className="m-0 w-full min-w-0 max-w-full">
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <figcaption className="min-w-0 break-words text-caption text-fg-secondary">{label}</figcaption>
-          {language && <span className="shrink-0 text-caption text-fg-secondary">{language}</span>}
-        </div>
-        <div className="flex-shrink-0">
-          <Button
-            size="small"
-            type="tertiary"
-            state="enabled"
-            label={copied ? copiedLabel : copyLabel}
-            aria-label={`${copied ? copiedLabel : copyLabel} ${label}`}
-            aria-describedby={blocked ? blockedId : undefined}
-            onClickButton={handleCopy}
-          />
-        </div>
+    <figure className="m-0 grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
+      <figcaption className="min-w-0 break-words text-caption text-fg-secondary">
+        {label}
+        {language && <span className="ml-2 text-caption text-fg-secondary">{language}</span>}
+      </figcaption>
+      <div className="flex-shrink-0">
+        <Button
+          size="small"
+          type="tertiary"
+          state="enabled"
+          label={copied ? copiedLabel : copyLabel}
+          aria-label={`${copied ? copiedLabel : copyLabel} ${label}`}
+          aria-describedby={blocked ? blockedId : undefined}
+          onClickButton={handleCopy}
+        />
       </div>
       <pre
         id={`${id}-code`}
         tabIndex={0}
         role="region"
         aria-label={label}
-        className={`m-0 max-w-full overflow-x-auto rounded-control bg-background-panel p-medium font-mono text-body2 text-fg-primary ${
+        className={`col-span-2 m-0 max-w-full overflow-x-auto rounded-control bg-background-panel p-medium font-mono text-body2 text-fg-primary ${
           wrap ? 'whitespace-pre-wrap break-words' : ''
         } ${focusRing}`}
       >
         <code>{code}</code>
       </pre>
       {blocked && (
-        <p id={blockedId} role="alert" className="mt-1 text-error-text text-body2">
+        <p id={blockedId} role="alert" className="col-span-2 text-error-text text-body2">
           Copying is blocked here. Select the text and copy it.
         </p>
       )}
-      <span role="status" className="sr-only">
+      <span role="status" className="sr-only col-span-2">
         {copied ? copiedLabel : ''}
       </span>
     </figure>

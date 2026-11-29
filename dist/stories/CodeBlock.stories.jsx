@@ -21,7 +21,7 @@ export var Short = {
         code: "import { Tag } from 'oneslash-design-system';\n\nexport function Status() {\n  return <Tag label=\"Paid\" />;\n}",
     },
 };
-var longLine = "const url = 'https://api.acme.example/v1/projects/4f9c2a/exports?format=csv&include=members,invoices,comments,attachments&from=2026-01-01&to=2026-11-16&timezone=America/Los_Angeles&token=ak_live_7Hq2xW9mT4vB';";
+var longLine = "curl -X POST 'https://api.acme.example/v1/projects/4f9c2a/exports?format=csv&include=members,invoices,comments,attachments&from=2026-01-01&to=2026-11-16&timezone=America/Los_Angeles' -H 'Authorization: Bearer example-token-123'";
 // Shot at 375px (the "phone" tag): the line scrolls inside its named region, never the page
 export var LongLine = {
     tags: ["phone"],

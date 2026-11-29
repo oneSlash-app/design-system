@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Accordion from "../components/accordion";
 import SiteHeader from "../components/siteHeader";
@@ -53,19 +53,49 @@ export const Single: Story = {
   args: { id: "accordion-single", items: faq.slice(0, 1) },
 };
 
+// Does what the browser does on a server-rendered page: jump to the #hash before any effect runs, so before the
+// SiteHeader has set --os-header-offset. With scrolledOn the person then scrolls on, far from the heading.
+const JumpToHash = ({ scrolledOn = false }: { scrolledOn?: boolean }) => {
+  useLayoutEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
+    if (scrolledOn) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  }, [scrolledOn]);
+  return null;
+};
+
+const Page = ({ scrolledOn, jump }: { scrolledOn?: boolean; jump?: boolean }) => (
+  <div style={{ margin: "-1rem" }}>
+    <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Features", href: "#features" }]} />
+    <main id="main" tabIndex={-1} style={{ padding: 16 }}>
+      <div style={{ height: 1400 }}>Tall page above</div>
+      <Accordion id="faq" items={faq} linkable multiple={false} />
+      <div style={{ height: 1400 }}>Tall page below</div>
+    </main>
+    {jump && <JumpToHash scrolledOn={scrolledOn} />}
+  </div>
+);
+
 // For tests/interactions.spec.ts only: under a sticky SiteHeader with a tall page above and below, so `#faq-refunds` has to scroll
 export const DeepLink: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   parameters: { layout: "fullscreen" },
   decorators: [],
-  render: () => (
-    <div style={{ margin: "-1rem" }}>
-      <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Features", href: "#features" }]} />
-      <main id="main" tabIndex={-1} style={{ padding: 16 }}>
-        <div style={{ height: 1400 }}>Tall page above</div>
-        <Accordion id="faq" items={faq} linkable multiple={false} />
-        <div style={{ height: 1400 }}>Tall page below</div>
-      </main>
-    </div>
-  ),
+  render: () => <Page />,
+};
+
+// For tests/interactions.spec.ts only: the browser's own jump to the #hash happens first, as on a server-rendered page
+export const DeepLinkJumped: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  parameters: { layout: "fullscreen" },
+  decorators: [],
+  render: () => <Page jump />,
+};
+
+// For tests/interactions.spec.ts only: jumped, then scrolled to the end of the page (a restored scroll position)
+export const DeepLinkScrolledOn: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  parameters: { layout: "fullscreen" },
+  decorators: [],
+  render: () => <Page jump scrolledOn />,
 };

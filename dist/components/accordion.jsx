@@ -31,13 +31,26 @@ export default function Accordion(_a) {
         if (!linkable)
             return;
         var frame = 0;
+        // On mount the browser has already jumped to a server-rendered #hash, so scroll again only when the heading sits
+        // under the header (where that jump put it). A reload or back that restored a scroll position far from it stays.
+        var first = true;
         var apply = function () {
             var item = hashItem(window.location.hash, id, ids);
             if (!item)
                 return;
+            var heading = document.getElementById("".concat(id, "-").concat(item));
+            var scroll = true;
+            if (first && heading) {
+                var offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0;
+                var top_1 = heading.getBoundingClientRect().top;
+                scroll = top_1 > -2 && top_1 <= offset + 2;
+            }
+            first = false;
             var _a = latest.current, now = _a.current, many = _a.multiple;
             if (!now.includes(item))
                 change(toggleOpen(now, item, many));
+            if (!scroll)
+                return;
             // After the panels that close have left the layout, bring the heading just under the header (scroll-margin-top)
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(function () {
