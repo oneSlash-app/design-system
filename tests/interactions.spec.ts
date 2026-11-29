@@ -1179,6 +1179,30 @@ test.describe('AppShell and the phone sidebar', () => {
     await expect(page.getByRole('main')).toBeFocused();
   });
 
+  test('with a pane, the skip link goes to the pane below lg, where main is hidden, and to main from lg', async ({ page }) => {
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/iframe.html?id=components-appshell--with-pane&viewMode=story');
+      await page.getByRole('heading', { name: 'Members' }).waitFor();
+      // Only the skip link for this width is shown, so it is the only one with the role
+      const skip = page.getByRole('link', { name: 'Skip to content' });
+      await expect(skip).toHaveCount(1);
+      await skip.focus();
+      await expect(skip).toBeVisible();
+      await page.keyboard.press('Enter');
+      if (width >= 1024) await expect(page.getByRole('main')).toBeFocused();
+      else {
+        await expect(page.getByRole('main')).toBeHidden();
+        const focused = await page.evaluate(() => ({
+          id: document.activeElement?.id,
+          hasPane: !!document.activeElement?.textContent?.includes('Members'),
+        }));
+        expect(`#${focused.id}`).toBe(await skip.getAttribute('href'));
+        expect(focused.hasPane).toBe(true);
+      }
+    }
+  });
+
   test('after a Modal in the phone sidebar gives focus back to a menu item that is gone, Tab stays in the Drawer', async ({ page }) => {
     await goto(page, 375, 812);
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
@@ -1530,9 +1554,23 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
   });
 
   test('the property is removed with the header', async ({ page }) => {
-    await page.goto('/iframe.html?id=components-siteheader--links&viewMode=story');
+    await page.goto('/iframe.html?id=components-siteheader--unmount-probe&viewMode=story');
     await page.getByRole('banner').waitFor();
-    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toMatch(/px$/);
+    const offset = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'));
+    expect(await offset()).toMatch(/px$/);
+    await page.getByRole('button', { name: 'Remove Header' }).click();
+    await expect(page.getByRole('banner')).toHaveCount(0);
+    expect(await offset()).toBe('');
+  });
+
+  test('a page opened with a #hash, scrolled there before the header published, lands the heading below the header', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--hash-probe&viewMode=story#set-up');
+    await page.getByRole('navigation', { name: 'On this page' }).waitFor();
+    const bottom = await page.evaluate(() => document.querySelector('header')!.getBoundingClientRect().bottom);
+    await expect.poll(() => page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bottom - 1);
+    const top = await page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top);
+    expect(top).toBeLessThan(bottom + 40);
   });
 });
 

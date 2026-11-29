@@ -7,3 +7,4 @@ export declare const Links: Story;
 export declare const Phone: Story;
 export declare const LongLabels: Story;
 export declare const Probe: Story;
+export declare const UnmountProbe: Story;

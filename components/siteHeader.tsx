@@ -3,8 +3,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
-import Image from './image';
 import { focusRing } from './sharedStyles';
+import { SiteBrandLink } from '../internal/siteBrand';
 
 /** The site's name and its way home, shared by `SiteHeader` and `SiteFooter` */
 export interface SiteBrand {
@@ -56,24 +56,13 @@ interface SiteHeaderProps {
 // Tailwind's md breakpoint: the links are a row in the bar from here up
 const WIDE = '(min-width: 768px)';
 
-/** The brand as a link home: the logo named by the site, or the name as text */
-export function SiteBrandLink({ brand }: { brand: SiteBrand }) {
-  return (
-    <a
-      href={brand.href}
-      className={`flex shrink-0 items-center rounded-control text-subtitle1 text-fg-primary no-underline ${focusRing}`}
-    >
-      {brand.src ? <Image src={brand.src} alt={brand.name} width={brand.width} height={brand.height ?? 28} /> : brand.name}
-    </a>
-  );
-}
-
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
  * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
  * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
+ * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
 export default function SiteHeader({
   brand,
@@ -100,6 +89,17 @@ export default function SiteHeader({
     const root = document.documentElement;
     const publish = () => root.style.setProperty('--os-header-offset', `${bar.getBoundingClientRect().height}px`);
     publish();
+    // On a server-rendered page the browser scrolled to the #hash before the offset existed, so the heading sits under
+    // the bar. Scroll to it once more, now with the scroll margin. Only on the first publish, never on a resize.
+    let target: HTMLElement | null = null;
+    try {
+      target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    } catch {
+      // a malformed hash names no heading
+    }
+    if (target && target.getBoundingClientRect().top < bar.getBoundingClientRect().height) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     const observer = new ResizeObserver(publish);
     observer.observe(bar);
     return () => {
@@ -167,18 +167,20 @@ export default function SiteHeader({
           {skipLabel}
         </a>
         <div className="mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge">
-          {hasMenu && <div className="shrink-0 md:hidden">
-            <IconButton
-              color="iconOnly"
-              state="enabled"
-              size="medium"
-              icon={Menu}
-              ariaLabel={menuLabel}
-              aria-expanded={menuOpen}
-              aria-controls={drawerId}
-              onClick={() => setMenuOpen(true)}
-            />
-          </div>}
+          {hasMenu && (
+            <div className="shrink-0 md:hidden">
+              <IconButton
+                color="iconOnly"
+                state="enabled"
+                size="medium"
+                icon={Menu}
+                ariaLabel={menuLabel}
+                aria-expanded={menuOpen}
+                aria-controls={drawerId}
+                onClick={() => setMenuOpen(true)}
+              />
+            </div>
+          )}
           <SiteBrandLink brand={brand} />
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}
           {!menuOpen && links.length > 0 && linkList(false)}
@@ -190,12 +192,12 @@ export default function SiteHeader({
         {nav && <div className="mx-auto w-full max-w-page-wide px-4 pb-2 md:px-xxlarge">{nav}</div>}
       </header>
       {hasMenu && (
-      <Drawer id={drawerId} isOpen={menuOpen} onClose={() => setMenuOpen(false)} aria-label={menuLabel} side="start" size="small">
-        <div onClick={closeOnChoice} className="flex flex-col gap-4">
-          {linkList(true)}
-          {actions && <div className="flex flex-col items-start gap-2">{actions}</div>}
-        </div>
-      </Drawer>
+        <Drawer id={drawerId} isOpen={menuOpen} onClose={() => setMenuOpen(false)} aria-label={menuLabel} side="start" size="small">
+          <div onClick={closeOnChoice} className="flex flex-col gap-4">
+            {linkList(true)}
+            {actions && <div className="flex flex-col items-start gap-2">{actions}</div>}
+          </div>
+        </Drawer>
       )}
     </>
   );

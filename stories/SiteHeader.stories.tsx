@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
@@ -108,4 +108,18 @@ export const Probe: Story = {
       </main>
     </Bleed>
   ),
+};
+
+// For tests/interactions.spec.ts only: a Button that removes the header, so the test sees --os-header-offset go with it
+export const UnmountProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: function Render() {
+    const [shown, setShown] = useState(true);
+    return (
+      <Bleed>
+        {shown && <SiteHeader brand={brand} links={links} />}
+        <Button size="medium" type="secondary" state="enabled" label="Remove Header" onClickButton={() => setShown(false)} />
+      </Bleed>
+    );
+  },
 };

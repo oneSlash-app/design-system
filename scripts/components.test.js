@@ -1915,6 +1915,16 @@ test('SettingsLayout navWidth="wide" gives the list a 22rem column', () => {
   assert.doesNotMatch(out, /16rem/);
 });
 
+test('SettingsLayout navWidth="wide": below md the list drops its divider and shows no row selected; narrow does not', () => {
+  const { SettingsLayout } = require(path.join(dist, 'components', 'settingsSection.jsx'));
+  const wide = html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false, navWidth: 'wide' }, 'c'));
+  assert.match(wide, /max-md:\[&amp;&gt;nav\]:border-r-0/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]\]:bg-transparent/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]_\*\]:bg-transparent/);
+  assert.match(wide, /max-md:\[&amp;_\[aria-current\]_\*\]:text-fg-primary/);
+  assert.doesNotMatch(html(h(SettingsLayout, { nav: h('nav', null, 'n'), showContent: false }, 'c')), /max-md/);
+});
+
 test('MenuItem aria-label names the row, or the link when it is a link, so a count can be read', () => {
   const MenuItem = load('menuItem');
   const tag = { label: '3', variant: 'textOnly' };
@@ -2226,6 +2236,11 @@ test('SiteHeader: names and skip target can change; the brand without a logo is 
   assert.match(out, /aria-label="Pages"/);
   assert.match(out, />Acme<\/a>/);
   assert.doesNotMatch(out, /<img/);
+});
+
+test('SiteBrandLink is internal: neither siteHeader nor siteFooter exports it', () => {
+  assert.equal(require(path.join(dist, 'components', 'siteHeader.jsx')).SiteBrandLink, undefined);
+  assert.equal(require(path.join(dist, 'components', 'siteFooter.jsx')).SiteBrandLink, undefined);
 });
 
 test('SiteFooter: a Footer nav, columns two across and up to four from md, and a legal line', async () => {

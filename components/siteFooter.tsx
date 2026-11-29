@@ -1,7 +1,8 @@
 'use client';
 import React, { useId } from 'react';
 import Link from './link';
-import { SiteBrandLink, type SiteBrand } from './siteHeader';
+import type { SiteBrand } from './siteHeader';
+import { SiteBrandLink } from '../internal/siteBrand';
 
 export interface SiteFooterLink {
   label: string;

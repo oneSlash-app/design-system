@@ -15,7 +15,7 @@ interface AppShellProps {
   sidebar: React.ReactNode;
   /** The page, in `<main>` */
   children: React.ReactNode;
-  /** A `SidePane`: beside main from lg up, in place of main below lg */
+  /** A `SidePane`: beside main from lg up, in place of main below lg. Below lg the skip link goes to the pane. */
   pane?: React.ReactNode;
   /** Names the page in the top bar below md */
   title: string;
@@ -67,6 +67,7 @@ export default function AppShell({
   showLabel = 'Show sidebar',
 }: AppShellProps) {
   const mainId = useId();
+  const paneId = useId();
   const drawerId = useId();
   const onNavOpenChangeRef = useRef(onNavOpenChange);
   onNavOpenChangeRef.current = onNavOpenChange;
@@ -115,14 +116,20 @@ export default function AppShell({
     if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup')) onNavOpenChange(false);
   };
 
+  const skipLink = (target: string, shown: string) => (
+    <a
+      href={`#${target}`}
+      className={`sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ${focusRing}${shown}`}
+    >
+      {skipLabel}
+    </a>
+  );
+
   return (
     <div className="min-h-[100dvh] bg-background-default md:flex">
-      <a
-        href={`#${mainId}`}
-        className={`sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ${focusRing}`}
-      >
-        {skipLabel}
-      </a>
+      {/* With a pane, below lg the pane takes main's place, so the skip link goes to the pane there */}
+      {skipLink(mainId, pane ? ' hidden lg:block' : '')}
+      {pane && skipLink(paneId, ' lg:hidden')}
       {/* Menu sits beside the TitleBar, not in its back slot: TitleBar puts Back on its own line below md */}
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
         <IconButton
@@ -188,7 +195,11 @@ export default function AppShell({
       <main ref={mainRef} id={mainId} tabIndex={-1} className={`min-w-0 flex-1 p-xlarge outline-none md:p-xxlarge ${pane ? 'hidden lg:block' : ''}`}>
         {children}
       </main>
-      {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}
+      {pane && (
+        <div id={paneId} tabIndex={-1} className="flex min-w-0 flex-1 outline-none lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">
+          {pane}
+        </div>
+      )}
       <Drawer id={drawerId} isOpen={navOpen} onClose={() => onNavOpenChange(false)} aria-label={menuLabel} side="start" size="small">
         {/* The panel already has its own background and padding: a Navigation drops its column's edge, fill and padding here */}
         <div onClick={closeOnChoice} className="[&>nav]:border-r-0 [&>nav]:bg-transparent [&>nav]:p-0">

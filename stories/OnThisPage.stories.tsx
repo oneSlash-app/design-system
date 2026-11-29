@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import OnThisPage from "../components/onThisPage";
 import SiteHeader from "../components/siteHeader";
@@ -79,6 +79,31 @@ export const HeaderProbe: Story = {
         <style>{"h2, h3 { scroll-margin-top: var(--os-header-offset, 0px); }"}</style>
         <Sections />
       </PageShell>
+    </Bleed>
+  ),
+};
+
+// Does what the browser does on a server-rendered page: jump to the #hash before any effect runs, so before
+// SiteHeader has set --os-header-offset (a layout effect runs before every passive effect)
+const JumpToHash = () => {
+  useLayoutEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, []);
+  return null;
+};
+
+// For tests/interactions.spec.ts only: HeaderProbe opened with a #hash, with the headings on the page before the header publishes
+export const HashProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Bleed>
+      <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Docs", href: "#docs", current: true }, { label: "Pricing", href: "#pricing" }]} />
+      <PageShell id="main" tabIndex={-1} aside={<OnThisPage items={items} />}>
+        <style>{"h2, h3 { scroll-margin-top: var(--os-header-offset, 0px); }"}</style>
+        <Sections />
+      </PageShell>
+      <JumpToHash />
     </Bleed>
   ),
 };

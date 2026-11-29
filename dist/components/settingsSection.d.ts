@@ -26,7 +26,10 @@ interface SettingsLayoutProps {
     showContent: boolean;
     /** A Button that goes back to the nav. Shown only below md, above the content. */
     back?: React.ReactNode;
-    /** The nav column from md up: `narrow` (16rem, default) for a settings nav, `wide` (22rem) for a list of rows beside its detail. */
+    /**
+     * The nav column from md up: `narrow` (16rem, default) for a settings nav, `wide` (22rem) for a list of rows beside its detail.
+     * Below md a `wide` list is the whole screen: it drops its divider, and its open row (the one with `aria-current`) does not look selected.
+     */
     navWidth?: 'narrow' | 'wide';
 }
 export declare function SettingsLayout({ nav, children, showContent, back, navWidth }: SettingsLayoutProps): React.JSX.Element;

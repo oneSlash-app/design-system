@@ -15,6 +15,7 @@ var WIDE = '(min-width: 768px)';
 export default function AppShell(_a) {
     var sidebar = _a.sidebar, children = _a.children, pane = _a.pane, title = _a.title, navOpen = _a.navOpen, onNavOpenChange = _a.onNavOpenChange, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.sidebarHidden, sidebarHidden = _c === void 0 ? false : _c, _d = _a.skipLabel, skipLabel = _d === void 0 ? 'Skip to content' : _d, onSidebarHiddenChange = _a.onSidebarHiddenChange, _e = _a.hideLabel, hideLabel = _e === void 0 ? 'Hide sidebar' : _e, _f = _a.showLabel, showLabel = _f === void 0 ? 'Show sidebar' : _f;
     var mainId = useId();
+    var paneId = useId();
     var drawerId = useId();
     var onNavOpenChangeRef = useRef(onNavOpenChange);
     onNavOpenChangeRef.current = onNavOpenChange;
@@ -67,10 +68,13 @@ export default function AppShell(_a) {
         if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup'))
             onNavOpenChange(false);
     };
+    var skipLink = function (target, shown) { return (<a href={"#".concat(target)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing).concat(shown)}>
+      {skipLabel}
+    </a>); };
     return (<div className="min-h-[100dvh] bg-background-default md:flex">
-      <a href={"#".concat(mainId)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing)}>
-        {skipLabel}
-      </a>
+      {/* With a pane, below lg the pane takes main's place, so the skip link goes to the pane there */}
+      {skipLink(mainId, pane ? ' hidden lg:block' : '')}
+      {pane && skipLink(paneId, ' lg:hidden')}
       {/* Menu sits beside the TitleBar, not in its back slot: TitleBar puts Back on its own line below md */}
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-misc-divider bg-background-default py-2 pl-2 pr-4 md:hidden">
         <IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel={menuLabel} aria-expanded={navOpen} aria-controls={drawerId} onClick={function () { return onNavOpenChange(true); }}/>
@@ -103,7 +107,9 @@ export default function AppShell(_a) {
       <main ref={mainRef} id={mainId} tabIndex={-1} className={"min-w-0 flex-1 p-xlarge outline-none md:p-xxlarge ".concat(pane ? 'hidden lg:block' : '')}>
         {children}
       </main>
-      {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}
+      {pane && (<div id={paneId} tabIndex={-1} className="flex min-w-0 flex-1 outline-none lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">
+          {pane}
+        </div>)}
       <Drawer id={drawerId} isOpen={navOpen} onClose={function () { return onNavOpenChange(false); }} aria-label={menuLabel} side="start" size="small">
         {/* The panel already has its own background and padding: a Navigation drops its column's edge, fill and padding here */}
         <div onClick={closeOnChoice} className="[&>nav]:border-r-0 [&>nav]:bg-transparent [&>nav]:p-0">

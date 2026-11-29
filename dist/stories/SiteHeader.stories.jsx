@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
@@ -80,4 +80,15 @@ export var Probe = {
         <Page />
       </main>
     </Bleed>); },
+};
+// For tests/interactions.spec.ts only: a Button that removes the header, so the test sees --os-header-offset go with it
+export var UnmountProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function Render() {
+        var _a = useState(true), shown = _a[0], setShown = _a[1];
+        return (<Bleed>
+        {shown && <SiteHeader brand={brand} links={links}/>}
+        <Button size="medium" type="secondary" state="enabled" label="Remove Header" onClickButton={function () { return setShown(false); }}/>
+      </Bleed>);
+    },
 };

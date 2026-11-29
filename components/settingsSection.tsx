@@ -56,7 +56,10 @@ interface SettingsLayoutProps {
   showContent: boolean;
   /** A Button that goes back to the nav. Shown only below md, above the content. */
   back?: React.ReactNode;
-  /** The nav column from md up: `narrow` (16rem, default) for a settings nav, `wide` (22rem) for a list of rows beside its detail. */
+  /**
+   * The nav column from md up: `narrow` (16rem, default) for a settings nav, `wide` (22rem) for a list of rows beside its detail.
+   * Below md a `wide` list is the whole screen: it drops its divider, and its open row (the one with `aria-current`) does not look selected.
+   */
   navWidth?: 'narrow' | 'wide';
 }
 
@@ -69,6 +72,8 @@ const navColumns = {
   narrow: 'md:grid-cols-[16rem_minmax(0,1fr)]',
   wide: 'md:grid-cols-[22rem_minmax(0,1fr)]',
 };
+// Below md a list of rows is the screen on its own: no divider beside nothing, and no row marked open while nothing is open
+const listOnPhone = 'max-md:[&>nav]:border-r-0 max-md:[&_[aria-current]]:bg-transparent max-md:[&_[aria-current]_*]:bg-transparent max-md:[&_[aria-current]_*]:text-fg-primary';
 
 export function SettingsLayout({ nav, children, showContent, back, navWidth = 'narrow' }: SettingsLayoutProps) {
   const navRef = useRef<HTMLDivElement>(null);
@@ -92,7 +97,7 @@ export function SettingsLayout({ nav, children, showContent, back, navWidth = 'n
 
   return (
     <div className={`grid grid-cols-1 items-start gap-xlarge ${navColumns[navWidth]}`}>
-      <div ref={navRef} className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+      <div ref={navRef} className={`${showContent ? 'hidden md:block' : 'block'}${navWidth === 'wide' ? ` ${listOnPhone}` : ''}`}>{nav}</div>
       <div ref={contentRef} className={`flex-col gap-large ${showContent ? 'flex' : 'hidden md:flex'}`}>
         {back && <div className="md:hidden">{back}</div>}
         {children}

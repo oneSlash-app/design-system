@@ -1,5 +1,5 @@
 import React from 'react';
-import { type SiteBrand } from './siteHeader';
+import type { SiteBrand } from './siteHeader';
 export interface SiteFooterLink {
     label: string;
     href: string;

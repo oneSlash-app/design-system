@@ -7,7 +7,7 @@ interface AppShellProps {
     sidebar: React.ReactNode;
     /** The page, in `<main>` */
     children: React.ReactNode;
-    /** A `SidePane`: beside main from lg up, in place of main below lg */
+    /** A `SidePane`: beside main from lg up, in place of main below lg. Below lg the skip link goes to the pane. */
     pane?: React.ReactNode;
     /** Names the page in the top bar below md */
     title: string;

@@ -43,16 +43,13 @@ interface SiteHeaderProps {
     /** The id the skip link goes to. Default 'main'. Give `PageShell` (or your `<main>`) `id={mainId}` and `tabIndex={-1}`, so focus can move into it. */
     mainId?: string;
 }
-/** The brand as a link home: the logo named by the site, or the name as text */
-export declare function SiteBrandLink({ brand }: {
-    brand: SiteBrand;
-}): React.JSX.Element;
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
  * links and `actions` move into a start Drawer a Menu IconButton opens; the brand and the `phoneAction` stay.
  * With no `links` and no `actions` there is no Main nav, no Menu IconButton and no Drawer.
  * While mounted it sets `--os-header-offset` (its height) on `<html>`; `PageShell` with `aside` gives its level 2 and 3 headings
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
+ * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
 export default function SiteHeader({ brand, links, actions, phoneAction, nav, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
 export { SiteHeader };

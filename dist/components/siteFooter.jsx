@@ -1,7 +1,7 @@
 'use client';
 import React, { useId } from 'react';
 import Link from './link';
-import { SiteBrandLink } from './siteHeader';
+import { SiteBrandLink } from '../internal/siteBrand';
 // Written out whole so Tailwind finds them
 var columnCount = ['md:grid-cols-1', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-4'];
 var FooterLink = function (_a) {

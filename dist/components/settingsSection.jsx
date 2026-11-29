@@ -30,6 +30,8 @@ var navColumns = {
     narrow: 'md:grid-cols-[16rem_minmax(0,1fr)]',
     wide: 'md:grid-cols-[22rem_minmax(0,1fr)]',
 };
+// Below md a list of rows is the screen on its own: no divider beside nothing, and no row marked open while nothing is open
+var listOnPhone = 'max-md:[&>nav]:border-r-0 max-md:[&_[aria-current]]:bg-transparent max-md:[&_[aria-current]_*]:bg-transparent max-md:[&_[aria-current]_*]:text-fg-primary';
 export function SettingsLayout(_a) {
     var nav = _a.nav, children = _a.children, showContent = _a.showContent, back = _a.back, _b = _a.navWidth, navWidth = _b === void 0 ? 'narrow' : _b;
     var navRef = useRef(null);
@@ -53,7 +55,7 @@ export function SettingsLayout(_a) {
         }
     }, [showContent]);
     return (<div className={"grid grid-cols-1 items-start gap-xlarge ".concat(navColumns[navWidth])}>
-      <div ref={navRef} className={showContent ? 'hidden md:block' : 'block'}>{nav}</div>
+      <div ref={navRef} className={"".concat(showContent ? 'hidden md:block' : 'block').concat(navWidth === 'wide' ? " ".concat(listOnPhone) : '')}>{nav}</div>
       <div ref={contentRef} className={"flex-col gap-large ".concat(showContent ? 'flex' : 'hidden md:flex')}>
         {back && <div className="md:hidden">{back}</div>}
         {children}
