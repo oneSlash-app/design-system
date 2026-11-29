@@ -91,6 +91,7 @@ export default function AppShellTopTabs() {
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={function () { return setAccountOpen(false); }} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
           <MenuItem size="small" iconName="Settings" label="Settings" onClick={function () { return setAccountOpen(false); }}/>
+          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={function () { return setAccountOpen(false); }}/>
           <Line />
           <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={function () { setAccountOpen(false); setConfirming(true); }}/>
         </Menu>

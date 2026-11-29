@@ -28,7 +28,8 @@ module.exports = {
     "Show the list first on a phone, then the detail alone with a Back Button named for the list: 'Back to Inbox'. Pass it as `back` of `SettingsLayout`.",
     "Title the page with a level 1 heading, such as 'Inbox'. The open item's title is a level 2 heading.",
     "Make each row of a list of long items a link to a page of its own. Put 'Back to Reports' in the page's `TitleBar` as `back`.",
-    "Let Back go to the list at the scroll position it was left at. A page with its own address does this with the browser's Back.",
+    "Let 'Back to Reports' call the router's `back()` when the person came from the list, so the list keeps its scroll. Otherwise link to the list's address.",
+    'After the person acts on an item, such as Archive, open the next one.',
   ],
   dont: [
     'Do not show the list and the detail together on a phone.',

@@ -24,10 +24,21 @@ interface AppShellProps {
     sidebarHidden?: boolean;
     /** The skip link's text. Default 'Skip to content'. */
     skipLabel?: string;
+    /**
+     * Gives the person the control to hide the sidebar, from md up only (the phone menu has no such control).
+     * With it, AppShell renders a hide IconButton at the top of the column and, while `sidebarHidden`, a show
+     * IconButton in a slim rail at the start; focus moves to the other control after a press. Keep the
+     * keyboard shortcut (`useHotkey('b', …)`) in the app, and have it call this too.
+     */
+    onSidebarHiddenChange?: (hidden: boolean) => void;
+    /** The hide IconButton's name. Default 'Hide sidebar'. */
+    hideLabel?: string;
+    /** The show IconButton's name. Default 'Show sidebar'. */
+    showLabel?: string;
 }
 /**
  * An app's frame: a skip link, the sidebar beside main from md up, and below md a top bar whose
  * Menu IconButton opens the same sidebar in a start Drawer.
  */
-export default function AppShell({ sidebar, children, pane, title, navOpen, onNavOpenChange, menuLabel, sidebarHidden, skipLabel, }: AppShellProps): React.JSX.Element;
+export default function AppShell({ sidebar, children, pane, title, navOpen, onNavOpenChange, menuLabel, sidebarHidden, skipLabel, onSidebarHiddenChange, hideLabel, showLabel, }: AppShellProps): React.JSX.Element;
 export { AppShell };

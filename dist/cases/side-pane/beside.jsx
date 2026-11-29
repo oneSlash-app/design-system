@@ -9,7 +9,6 @@ import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import UserImage from '../../components/userImage';
 import Paragraph from '../../components/paragraph';
-import Surface from '../../components/surface';
 import { Cluster, Stack } from '../../components/layout';
 var members = [
     { name: 'Dana Lee', role: 'Owner' },
@@ -56,11 +55,9 @@ export default function SidePaneBeside() {
                 <Paragraph tone="secondary" measure="none">The pane stays beside the page, so the task and the brief are read together. Drag its edge, or use the arrow keys on it, to make it wider.</Paragraph>
               </Stack>)}
           </SidePane>)}>
-      <Surface padding="small">
-        <Stack gap="large">
-          <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>}/>
-          <Paragraph tone="secondary" measure="none">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>
-        </Stack>
-      </Surface>
+      <Stack gap="large">
+        <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>}/>
+        <Paragraph tone="secondary" measure="none">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>
+      </Stack>
     </AppShell>);
 }

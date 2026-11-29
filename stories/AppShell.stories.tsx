@@ -183,7 +183,7 @@ function ShellBox({ initialNav = false, initialPane = false, resizable = false }
           )
         }
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px", padding: "24px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <TitleBar
             title={place}
             actions={

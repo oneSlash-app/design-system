@@ -7,12 +7,12 @@ A person opens the product and moves between its places, such as Inbox, Tasks an
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.
 - Build the sidebar frame with `AppShell`. Its places are a `Navigation` of `NavigationGroup`s.
 - Make each place a `MenuItem` with an `href`, and mark the open one with `isSelected` and `aria-current="page"`.
-- Put the account menu last in the sidebar, as the case 'Account menu' says.
-- Give the page's `TitleBar` the page's own name as the level 1 heading, and give `AppShell` the short place name as `title`. A phone then never shows the same words twice.
-- Name the hide Button 'Hide Sidebar', an `IconButton` at the top of the sidebar. When the sidebar is hidden, show 'Show Sidebar' in the page's title bar. Pass `sidebarHidden` to `AppShell`.
-- Add Cmd+B, or Ctrl+B, with `useHotkey('b', …)`. It does nothing while the person types in a field, where the keys can mean bold.
+- Put the account menu last in the sidebar, built as the case 'Account menu' says.
+- Give the page's `TitleBar` the page's name as the level 1 heading, and give `AppShell` the place's name as `title`. When the page is the place, the two are the same.
+- Pass `onSidebarHiddenChange` to `AppShell` so a person can hide the sidebar from `md` up. It adds a 'Hide sidebar' IconButton at the top of the column and a 'Show sidebar' IconButton when it is hidden, and moves focus between them. The phone menu has neither.
+- Add Cmd+B, or Ctrl+B, with `useHotkey('b', …)`, and have it change the same state. It does nothing while the person types in a field. Ignore it while a Modal, such as the 'Log Out' confirm, is open.
 - Close the phone menu in the `onClick` of an item in a Popover, such as Settings in the account menu. A choice in a Popover does not close the Drawer by itself.
-- Keep the state of a Modal that the sidebar opens, such as the 'Log Out' confirm, inside the sidebar. It is mounted once, in the column or in the Drawer.
+- Render a Modal that the sidebar opens, such as the 'Log Out' confirm, inside the sidebar node, so it is mounted once: in the column or in the Drawer.
 - Use `TabsContainer fill` with a `Tab` for each place, each with an `href` and the app's `router`, when there are four places or fewer. Name each with one short word.
 - Put the name of the app at the start of the top bar and the account menu at the end.
 
@@ -20,15 +20,15 @@ A person opens the product and moves between its places, such as Inbox, Tasks an
 
 - Do not use tabs for more than four places, or for places the person makes.
 - Do not show the sidebar beside the page on a phone.
-- Do not hide the sidebar with the shortcut alone. Give a person a visible 'Hide Sidebar' Button as well.
-- Do not give the page the same title as the place on a phone, where the top bar already names the place.
+- Do not hide the sidebar with the shortcut alone. Give a person a visible 'Hide sidebar' button as well.
+- Do not let the tabs scroll sideways. When they do not fit at 375px, use the sidebar.
 - Do not mount the sidebar twice, once for the column and once for the menu.
 
 ## Option: Sidebar in groups
 
 Use when: There are more than four places, or the person makes some of them, such as projects or channels.
 
-Uses: `AppShell`, `Button`, `Center`, `Cluster`, `Heading`, `IconButton`, `Line`, `Menu`, `MenuItem`, `Modal`, `Navigation`, `NavigationGroup`, `Paragraph`, `Popover`, `Stack`, `Surface`, `TitleBar`, `Tooltip`, `UserImage`, `useHotkey`
+Uses: `AppShell`, `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `MenuItem`, `Modal`, `Navigation`, `NavigationGroup`, `Paragraph`, `Popover`, `Stack`, `TitleBar`, `UserImage`, `useHotkey`
 
 ```tsx
 'use client';
@@ -41,14 +41,11 @@ import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
-import IconButton from 'oneslash-design-system/components/iconButton';
-import Tooltip from 'oneslash-design-system/components/tooltip';
 import UserImage from 'oneslash-design-system/components/userImage';
 import Popover from 'oneslash-design-system/components/popover';
 import Menu from 'oneslash-design-system/components/menu';
 import Line from 'oneslash-design-system/components/line';
 import useHotkey from 'oneslash-design-system/components/useHotkey';
-import Surface from 'oneslash-design-system/components/surface';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 type Place = { id: string; label: string; icon: string; group: string; page: string; text: string };
@@ -79,8 +76,6 @@ export default function AppShellSidebar() {
   const [loggedOut, setLoggedOut] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const accountButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  const hideButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  const showButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
@@ -93,17 +88,12 @@ export default function AppShellSidebar() {
     move?.();
   });
 
-  // Cmd+B, or Ctrl+B. It does nothing while the person types in a field.
-  useHotkey('b', () => setHidden((h) => !h));
+  // Cmd+B, or Ctrl+B. It does nothing while the person types in a field, and nothing while the Log Out confirm is open.
+  useHotkey('b', () => {
+    if (!confirming) setHidden((h) => !h);
+  });
 
   const place = places.find((p) => p.id === placeId) ?? places[0];
-
-  // The button is the way in for a person who does not know the shortcut. Focus goes to its twin, which the next render shows.
-  function toggleHidden(next: boolean) {
-    setHidden(next);
-    setNavOpen(false);
-    focusNext.current = () => (next ? showButton : hideButton).current?.focus();
-  }
 
   // Cancel, Escape and a click outside. 'Cancel' puts focus back on the account Button, inside the Drawer on a phone.
   function cancelLogOut() {
@@ -138,12 +128,7 @@ export default function AppShellSidebar() {
   // The sidebar is mounted once: in the column from md up, in the Drawer below it. Its Modal lives inside it.
   const sidebar = (
     <Navigation aria-label="Main">
-      <Cluster justify="between">
-        <Paragraph size="body1" measure="none">Acme</Paragraph>
-        <Tooltip title="Hide Sidebar">
-          <IconButton ref={hideButton} color="iconOnly" state="enabled" size="medium" iconName="PanelLeftClose" ariaLabel="Hide Sidebar" onClick={() => toggleHidden(true)} />
-        </Tooltip>
-      </Cluster>
+      <Paragraph size="body1" measure="none">Acme</Paragraph>
       {groups.map((group) => (
         <NavigationGroup key={group} label={group}>
           {places.filter((p) => p.group === group).map((p) => (
@@ -187,6 +172,7 @@ export default function AppShellSidebar() {
         <Menu navigable aria-label="Account" width={200}>
           {/* A choice in a Popover does not close the phone menu: close it here. */}
           <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
+          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
           <Line />
           <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
         </Menu>
@@ -211,26 +197,14 @@ export default function AppShellSidebar() {
   const newMessage = <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />;
 
   return (
-    <AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden}>
-      <Surface padding="small">
-        <Stack gap="large">
-          <TitleBar
-            title={place.page}
-            actions={
-              <>
-                {hidden && (
-                  <Tooltip title="Show Sidebar">
-                    <IconButton ref={showButton} color="iconOnly" state="enabled" size="medium" iconName="PanelLeftOpen" ariaLabel="Show Sidebar" onClick={() => toggleHidden(false)} />
-                  </Tooltip>
-                )}
-                {newMessage}
-              </>
-            }
-            phoneActions={newMessage}
-          />
-          <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
-        </Stack>
-      </Surface>
+    <AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden} onSidebarHiddenChange={setHidden}>
+      <Stack gap="large">
+        <TitleBar
+          title={place.page}
+          actions={newMessage}
+        />
+        <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
+      </Stack>
     </AppShell>
   );
 }
@@ -361,6 +335,7 @@ export default function AppShellTopTabs() {
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
           <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => setAccountOpen(false)} />
+          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => setAccountOpen(false)} />
           <Line />
           <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
         </Menu>

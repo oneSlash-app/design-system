@@ -1,8 +1,9 @@
 'use client';
 import React, { useEffect, useId, useRef } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
+import Tooltip from './tooltip';
 import TitleBar from './titleBar';
 import { focusRing } from './sharedStyles';
 // Tailwind's md breakpoint: the sidebar is a column from here up
@@ -12,7 +13,7 @@ var WIDE = '(min-width: 768px)';
  * Menu IconButton opens the same sidebar in a start Drawer.
  */
 export default function AppShell(_a) {
-    var sidebar = _a.sidebar, children = _a.children, pane = _a.pane, title = _a.title, navOpen = _a.navOpen, onNavOpenChange = _a.onNavOpenChange, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.sidebarHidden, sidebarHidden = _c === void 0 ? false : _c, _d = _a.skipLabel, skipLabel = _d === void 0 ? 'Skip to content' : _d;
+    var sidebar = _a.sidebar, children = _a.children, pane = _a.pane, title = _a.title, navOpen = _a.navOpen, onNavOpenChange = _a.onNavOpenChange, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.sidebarHidden, sidebarHidden = _c === void 0 ? false : _c, _d = _a.skipLabel, skipLabel = _d === void 0 ? 'Skip to content' : _d, onSidebarHiddenChange = _a.onSidebarHiddenChange, _e = _a.hideLabel, hideLabel = _e === void 0 ? 'Hide sidebar' : _e, _f = _a.showLabel, showLabel = _f === void 0 ? 'Show sidebar' : _f;
     var mainId = useId();
     var drawerId = useId();
     var onNavOpenChangeRef = useRef(onNavOpenChange);
@@ -21,6 +22,18 @@ export default function AppShell(_a) {
     var mainRef = useRef(null);
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
+    var hideRef = useRef(null);
+    var showRef = useRef(null);
+    // Set by a press on the hide or show control: the other control takes focus once it is on screen
+    var focusAfterToggle = useRef(null);
+    useEffect(function () {
+        var _a;
+        var which = focusAfterToggle.current;
+        if (!which)
+            return;
+        focusAfterToggle.current = null;
+        (_a = (which === 'hide' ? hideRef : showRef).current) === null || _a === void 0 ? void 0 : _a.focus();
+    }, [sidebarHidden]);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
         if (!navOpen)
@@ -66,10 +79,28 @@ export default function AppShell(_a) {
         </div>
       </div>
       {/* Not while the phone menu is open, so the sidebar is mounted once. navOpen is true only below md. */}
-      {!sidebarHidden && !navOpen && (<div ref={columnRef} className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
-          {sidebar}
+      {onSidebarHiddenChange && sidebarHidden && (<div className="hidden shrink-0 p-2 md:block">
+          <Tooltip title={showLabel}>
+            <IconButton ref={showRef} color="iconOnly" state="enabled" size="medium" icon={PanelLeftOpen} ariaLabel={showLabel} onClick={function () {
+                focusAfterToggle.current = 'hide';
+                onSidebarHiddenChange(false);
+            }}/>
+          </Tooltip>
         </div>)}
-      <main ref={mainRef} id={mainId} tabIndex={-1} className={"min-w-0 flex-1 outline-none ".concat(pane ? 'hidden lg:block' : '')}>
+      {!sidebarHidden && !navOpen && (<div ref={columnRef} className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
+          {onSidebarHiddenChange ? (<>
+              <div className="!flex-none flex justify-end px-2 pt-2">
+                <Tooltip title={hideLabel}>
+                  <IconButton ref={hideRef} color="iconOnly" state="enabled" size="medium" icon={PanelLeftClose} ariaLabel={hideLabel} onClick={function () {
+                    focusAfterToggle.current = 'show';
+                    onSidebarHiddenChange(true);
+                }}/>
+                </Tooltip>
+              </div>
+              {sidebar}
+            </>) : (sidebar)}
+        </div>)}
+      <main ref={mainRef} id={mainId} tabIndex={-1} className={"min-w-0 flex-1 p-xlarge outline-none md:p-xxlarge ".concat(pane ? 'hidden lg:block' : '')}>
         {children}
       </main>
       {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}

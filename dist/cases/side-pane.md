@@ -27,7 +27,7 @@ A person opens more about the page, such as its members, its history or a docume
 
 Use when: The person reads the pane and the page together, such as members, history or a document.
 
-Uses: `AppShell`, `Cluster`, `IconButton`, `MenuItem`, `Navigation`, `Paragraph`, `SidePane`, `Stack`, `Surface`, `TitleBar`, `Tooltip`, `UserImage`
+Uses: `AppShell`, `Cluster`, `IconButton`, `MenuItem`, `Navigation`, `Paragraph`, `SidePane`, `Stack`, `TitleBar`, `Tooltip`, `UserImage`
 
 ```tsx
 'use client';
@@ -41,7 +41,6 @@ import IconButton from 'oneslash-design-system/components/iconButton';
 import Tooltip from 'oneslash-design-system/components/tooltip';
 import UserImage from 'oneslash-design-system/components/userImage';
 import Paragraph from 'oneslash-design-system/components/paragraph';
-import Surface from 'oneslash-design-system/components/surface';
 import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 type PaneId = 'members' | 'brief';
@@ -143,12 +142,10 @@ export default function SidePaneBeside() {
         )
       }
     >
-      <Surface padding="small">
-        <Stack gap="large">
-          <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>} />
-          <Paragraph tone="secondary" measure="none">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>
-        </Stack>
-      </Surface>
+      <Stack gap="large">
+        <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>} />
+        <Paragraph tone="secondary" measure="none">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>
+      </Stack>
     </AppShell>
   );
 }

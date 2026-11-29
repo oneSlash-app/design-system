@@ -4,24 +4,26 @@ A person looks down the sidebar for a place, and for what has something new in i
 
 ## Do
 
+- Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.
 - Build it as a `Navigation` with `aria-label="Main"`, and put the places in `NavigationGroup`s with a short `label`, such as 'Mail' and 'Tasks'.
 - Make each place a `MenuItem` with an `href`. Mark the open one with `isSelected` and `aria-current="page"`.
 - Show the count of what has not been read, never a total, as a `tag` with `variant="textOnly"`.
 - Put the count in the row's name too: `aria-label="Inbox, 3 unread"`. Start the name with the visible label.
 - Show nothing at zero. Opening a place reads it, so its count goes away.
 - Put 'New Task' at the top of its group, as a `MenuItem` with `role="button"`. The new task opens at the top of the group.
-- Make the row that holds the others, in a nested list, a `MenuItem` with `role="button"` and a chevron in `iconRight`. Name it for what it does next: 'Acme, hide tasks'.
+- Make the row that holds the others a `MenuItem` with `role="button"`, `aria-expanded` and a chevron in `iconRight`. Name it for the place: 'Acme'.
 - Keep a group the person hid hidden when they return. Save it for the person, such as in local storage or their profile.
 - Show the sum of what is unread in a hidden group on its own row, so nothing unread is out of sight.
-- Show the children of a place with a `CornerDownRight` icon, since a row cannot be indented.
+- Show a place inside another with `level={2}` on its `MenuItem`, and keep its own icon.
+- Give each 'New Task' a name that says where it goes: `aria-label="New task in Acme"`. In a phone menu, close the menu in its `onClick`, since a button row does not close it.
 
 ## Don't
 
 - Do not show a total of everything, such as every task. A count is what needs the person.
 - Do not show '0'. Leave the count out.
-- Do not color a count red. A mention is the only place for an error color, and only when the person was named.
+- Do not color a count red, even for a mention. A count is quiet text.
 - Do not hide a group with no sign of what is inside it. A hidden group keeps its count.
-- Do not name a hide row only by its name. Say whether it shows or hides.
+- Do not hide a group without `aria-expanded` on its row.
 
 ## Option: One list in a few groups
 
@@ -209,25 +211,28 @@ export default function SidebarNavNested() {
               const hiddenUnread = hidden ? w.tasks.reduce((sum, t) => sum + (unread[t.id] ?? 0), 0) : 0;
               return (
                 <Stack key={w.id} gap="small">
-                  {/* The row that holds the others shows or hides them. Its name says what it does next. */}
+                  {/* The row that holds the others shows or hides them. It keeps its name; aria-expanded says which. */}
                   <MenuItem
                     size="small"
                     label={w.name}
                     iconName="Building2"
                     iconRight={hidden ? 'ChevronRight' : 'ChevronDown'}
                     role="button"
+                    aria-expanded={!hidden}
                     // A hidden group keeps its count here, and the name says it.
                     tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined}
-                    aria-label={`${w.name}, ${hidden ? 'show' : 'hide'} tasks${hiddenUnread > 0 ? `, ${hiddenUnread} unread` : ''}`}
+                    aria-label={hiddenUnread > 0 ? `${w.name}, ${hiddenUnread} unread` : undefined}
                     onClick={() => toggleGroup(w.id)}
                   />
-                  {!hidden && <MenuItem size="small" iconName="Plus" label="New Task" role="button" onClick={() => newTask(w.id)} />}
+                  {/* Each workspace has its own New Task, so its name says which. In a phone menu, close the menu in this onClick. */}
+                  {!hidden && <MenuItem size="small" level={2} iconName="Plus" label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)} />}
                   {!hidden && w.tasks.map((t) => (
                     <MenuItem
                       key={t.id}
                       size="small"
                       label={t.label}
-                      iconName="CornerDownRight"
+                      level={2}
+                      iconName="ListChecks"
                       href={`/${w.id}/${t.id}`}
                       isSelected={t.id === currentId}
                       aria-current={t.id === currentId ? 'page' : undefined}

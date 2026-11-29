@@ -46,6 +46,10 @@ interface MenuItemProps {
   'aria-current'?: 'page' | boolean;
   /** The row's name when the label and tag alone do not say it, e.g. a count: 'Inbox, 3 unread'. On a link it goes on the `<a>`. */
   'aria-label'?: string;
+  /** For a row that shows or hides others (a group of places): whether they are shown. Use with `role="button"`. On a link it goes on the `<a>`. */
+  'aria-expanded'?: boolean;
+  /** `2` indents the row one step, for a place inside another place. Default 1. */
+  level?: 1 | 2;
 }
 
 export default function MenuItem({
@@ -71,6 +75,8 @@ export default function MenuItem({
   color = 'default',
   'aria-current': ariaCurrent,
   'aria-label': ariaLabel,
+  'aria-expanded': ariaExpanded,
+  level = 1,
 }: MenuItemProps) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
@@ -91,6 +97,7 @@ export default function MenuItem({
       aria-checked={!href && role === 'menuitemradio' ? !!isSelected : undefined}
       aria-current={href ? undefined : ariaCurrent}
       aria-label={href ? undefined : ariaLabel}
+      aria-expanded={href ? undefined : ariaExpanded}
       className={`
         flex items-center ${paddingClass} rounded-control cursor-pointer justify-between text-left ${stateTransition} ${pressFeedbackAny} ${focusRing}
         ${isSelected
@@ -156,5 +163,6 @@ export default function MenuItem({
     </div>
   );
 
-  return href ? <NextLink href={href} aria-label={ariaLabel} aria-current={ariaCurrent} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
+  const row = href ? <NextLink href={href} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
+  return level === 2 ? <div className="pl-6">{row}</div> : row;
 }

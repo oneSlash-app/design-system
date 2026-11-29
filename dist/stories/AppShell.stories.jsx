@@ -105,7 +105,7 @@ function ShellBox(_a) {
                 <Paragraph measure="none">{removing} will lose access to Acme.</Paragraph>
               </Modal>
             </SidePane>)}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px", padding: "24px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <TitleBar title={place} actions={<>
                 <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus"/>
                 {membersButton}

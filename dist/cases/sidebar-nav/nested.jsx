@@ -99,14 +99,15 @@ export default function SidebarNavNested() {
             // A hidden group keeps its count, on its own row, so nothing unread is out of sight.
             var hiddenUnread = hidden ? w.tasks.reduce(function (sum, t) { var _a; return sum + ((_a = unread[t.id]) !== null && _a !== void 0 ? _a : 0); }, 0) : 0;
             return (<Stack key={w.id} gap="small">
-                  {/* The row that holds the others shows or hides them. Its name says what it does next. */}
-                  <MenuItem size="small" label={w.name} iconName="Building2" iconRight={hidden ? 'ChevronRight' : 'ChevronDown'} role="button" 
+                  {/* The row that holds the others shows or hides them. It keeps its name; aria-expanded says which. */}
+                  <MenuItem size="small" label={w.name} iconName="Building2" iconRight={hidden ? 'ChevronRight' : 'ChevronDown'} role="button" aria-expanded={!hidden} 
             // A hidden group keeps its count here, and the name says it.
-            tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined} aria-label={"".concat(w.name, ", ").concat(hidden ? 'show' : 'hide', " tasks").concat(hiddenUnread > 0 ? ", ".concat(hiddenUnread, " unread") : '')} onClick={function () { return toggleGroup(w.id); }}/>
-                  {!hidden && <MenuItem size="small" iconName="Plus" label="New Task" role="button" onClick={function () { return newTask(w.id); }}/>}
+            tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined} aria-label={hiddenUnread > 0 ? "".concat(w.name, ", ").concat(hiddenUnread, " unread") : undefined} onClick={function () { return toggleGroup(w.id); }}/>
+                  {/* Each workspace has its own New Task, so its name says which. In a phone menu, close the menu in this onClick. */}
+                  {!hidden && <MenuItem size="small" level={2} iconName="Plus" label="New Task" aria-label={"New task in ".concat(w.name)} role="button" onClick={function () { return newTask(w.id); }}/>}
                   {!hidden && w.tasks.map(function (t) {
                     var _a, _b;
-                    return (<MenuItem key={t.id} size="small" label={t.label} iconName="CornerDownRight" href={"/".concat(w.id, "/").concat(t.id)} isSelected={t.id === currentId} aria-current={t.id === currentId ? 'page' : undefined} tag={((_a = unread[t.id]) !== null && _a !== void 0 ? _a : 0) > 0 ? { label: String(unread[t.id]), variant: 'textOnly' } : undefined} aria-label={((_b = unread[t.id]) !== null && _b !== void 0 ? _b : 0) > 0 ? "".concat(t.label, ", ").concat(unread[t.id], " unread") : undefined} onClick={function (event) {
+                    return (<MenuItem key={t.id} size="small" label={t.label} level={2} iconName="ListChecks" href={"/".concat(w.id, "/").concat(t.id)} isSelected={t.id === currentId} aria-current={t.id === currentId ? 'page' : undefined} tag={((_a = unread[t.id]) !== null && _a !== void 0 ? _a : 0) > 0 ? { label: String(unread[t.id]), variant: 'textOnly' } : undefined} aria-label={((_b = unread[t.id]) !== null && _b !== void 0 ? _b : 0) > 0 ? "".concat(t.label, ", ").concat(unread[t.id], " unread") : undefined} onClick={function (event) {
                             event.preventDefault();
                             open(t.id);
                         }}/>);

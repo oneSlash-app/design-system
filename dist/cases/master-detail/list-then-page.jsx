@@ -41,7 +41,8 @@ var reports = [
 export default function MasterDetailListThenPage() {
     var _a = useState(null), openId = _a[0], setOpenId = _a[1];
     var report = reports.find(function (r) { return r.id === openId; });
-    // A real app goes to the page's address, and the browser keeps the list's scroll for Back. The example swaps the view.
+    // A real app goes to the page's address. Back calls the router's back() when the person came from the list, so the list keeps its scroll,
+    // and otherwise links to the list's address. The example swaps the view.
     if (report) {
         return (<PageShell>
         <Stack gap="large">

@@ -1537,18 +1537,33 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
 });
 
 test.describe('Shell cases', () => {
-  test('app shell: Cmd or Ctrl+B and the Hide Sidebar button hide the column, and focus goes to the twin button', async ({ page }) => {
+  test('app shell: Cmd or Ctrl+B and the Hide sidebar button hide the column, and focus goes to the twin button', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav).toBeVisible();
     await page.keyboard.press('Control+b');
     await expect(nav).toHaveCount(0);
-    await page.getByRole('button', { name: 'Show Sidebar' }).click();
+    await page.getByRole('button', { name: 'Show sidebar' }).click();
     await expect(nav).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Hide Sidebar' })).toBeFocused();
-    await page.getByRole('button', { name: 'Hide Sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Hide sidebar' })).toBeFocused();
+    await page.getByRole('button', { name: 'Hide sidebar' }).click();
     await expect(nav).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Show Sidebar' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Show sidebar' })).toBeFocused();
+  });
+
+  test('app shell at 375px: the Drawer has no hide control, and Cmd or Ctrl+B is ignored while the Log Out confirm is open', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--app-shell-sidebar&viewMode=story');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer.getByRole('button', { name: 'Hide sidebar' })).toHaveCount(0);
+    await drawer.getByRole('button', { name: 'Dana Lee, account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Log Out' }).click();
+    await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
+    await page.keyboard.press('Control+b');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(page.getByRole('button', { name: 'Hide sidebar' })).toBeVisible();
   });
 
   test('app shell at 375px: Log Out from the menu in the Drawer, Escape closes the Modal first, Cancel gives focus back', async ({ page }) => {
@@ -1607,10 +1622,13 @@ test.describe('Shell cases', () => {
     await page.getByRole('link', { name: 'Mentions, 1 unread' }).click();
     await expect(page.getByRole('link', { name: 'Mentions', exact: true })).toBeVisible();
     await page.goto('/iframe.html?id=cases--sidebar-nav-nested&viewMode=story');
-    await page.getByRole('button', { name: 'Acme, hide tasks' }).click();
+    const group = page.getByRole('button', { name: 'Acme', exact: true });
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'New task in Acme' })).toBeVisible();
+    await group.click();
     await expect(page.getByRole('link', { name: 'Launch plan' })).toHaveCount(0);
     await page.reload();
-    await expect(page.getByRole('button', { name: /Acme, show tasks, 2 unread/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Acme, 2 unread' })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByRole('link', { name: 'Launch plan' })).toHaveCount(0);
   });
 

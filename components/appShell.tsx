@@ -1,8 +1,9 @@
 'use client';
 import React, { useEffect, useId, useRef } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
+import Tooltip from './tooltip';
 import TitleBar from './titleBar';
 import { focusRing } from './sharedStyles';
 
@@ -31,6 +32,17 @@ interface AppShellProps {
   sidebarHidden?: boolean;
   /** The skip link's text. Default 'Skip to content'. */
   skipLabel?: string;
+  /**
+   * Gives the person the control to hide the sidebar, from md up only (the phone menu has no such control).
+   * With it, AppShell renders a hide IconButton at the top of the column and, while `sidebarHidden`, a show
+   * IconButton in a slim rail at the start; focus moves to the other control after a press. Keep the
+   * keyboard shortcut (`useHotkey('b', …)`) in the app, and have it call this too.
+   */
+  onSidebarHiddenChange?: (hidden: boolean) => void;
+  /** The hide IconButton's name. Default 'Hide sidebar'. */
+  hideLabel?: string;
+  /** The show IconButton's name. Default 'Show sidebar'. */
+  showLabel?: string;
 }
 
 // Tailwind's md breakpoint: the sidebar is a column from here up
@@ -50,6 +62,9 @@ export default function AppShell({
   menuLabel = 'Menu',
   sidebarHidden = false,
   skipLabel = 'Skip to content',
+  onSidebarHiddenChange,
+  hideLabel = 'Hide sidebar',
+  showLabel = 'Show sidebar',
 }: AppShellProps) {
   const mainId = useId();
   const drawerId = useId();
@@ -59,6 +74,17 @@ export default function AppShell({
   const mainRef = useRef<HTMLElement>(null);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
   const refocusAfterWiden = useRef(false);
+  const hideRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  const showRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  // Set by a press on the hide or show control: the other control takes focus once it is on screen
+  const focusAfterToggle = useRef<'hide' | 'show' | null>(null);
+
+  useEffect(() => {
+    const which = focusAfterToggle.current;
+    if (!which) return;
+    focusAfterToggle.current = null;
+    (which === 'hide' ? hideRef : showRef).current?.focus();
+  }, [sidebarHidden]);
 
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
   useEffect(() => {
@@ -114,12 +140,52 @@ export default function AppShell({
         </div>
       </div>
       {/* Not while the phone menu is open, so the sidebar is mounted once. navOpen is true only below md. */}
-      {!sidebarHidden && !navOpen && (
-        <div ref={columnRef} className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
-          {sidebar}
+      {onSidebarHiddenChange && sidebarHidden && (
+        <div className="hidden shrink-0 p-2 md:block">
+          <Tooltip title={showLabel}>
+            <IconButton
+              ref={showRef}
+              color="iconOnly"
+              state="enabled"
+              size="medium"
+              icon={PanelLeftOpen}
+              ariaLabel={showLabel}
+              onClick={() => {
+                focusAfterToggle.current = 'hide';
+                onSidebarHiddenChange(false);
+              }}
+            />
+          </Tooltip>
         </div>
       )}
-      <main ref={mainRef} id={mainId} tabIndex={-1} className={`min-w-0 flex-1 outline-none ${pane ? 'hidden lg:block' : ''}`}>
+      {!sidebarHidden && !navOpen && (
+        <div ref={columnRef} className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[16rem] shrink-0 flex-col overflow-y-auto [&>*]:flex-1">
+          {onSidebarHiddenChange ? (
+            <>
+              <div className="!flex-none flex justify-end px-2 pt-2">
+                <Tooltip title={hideLabel}>
+                  <IconButton
+                    ref={hideRef}
+                    color="iconOnly"
+                    state="enabled"
+                    size="medium"
+                    icon={PanelLeftClose}
+                    ariaLabel={hideLabel}
+                    onClick={() => {
+                      focusAfterToggle.current = 'show';
+                      onSidebarHiddenChange(true);
+                    }}
+                  />
+                </Tooltip>
+              </div>
+              {sidebar}
+            </>
+          ) : (
+            sidebar
+          )}
+        </div>
+      )}
+      <main ref={mainRef} id={mainId} tabIndex={-1} className={`min-w-0 flex-1 p-xlarge outline-none md:p-xxlarge ${pane ? 'hidden lg:block' : ''}`}>
         {children}
       </main>
       {pane && <div className="flex min-w-0 flex-1 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex-none">{pane}</div>}

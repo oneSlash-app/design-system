@@ -8,7 +8,7 @@ An app's sidebar opens in a `Drawer` from the start side, from a 'Menu' `IconBut
 
 ## Why
 
-A drawer keeps the page under it, so closing it puts the person back where they were. A sidebar that replaces the page loses their place, and a link that is hidden with no menu cannot be reached at all.
+A drawer opens over the page, so the person still sees where they are, and closing it puts them back on the same page. One drawer, built into `AppShell`, works the same way in every app.
 
 ## Do
 

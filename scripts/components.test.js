@@ -2064,6 +2064,43 @@ test('AppShell below md: a top bar with the Menu IconButton and the title; the c
   assert.doesNotMatch(hidden, /<nav/);
 });
 
+test('AppShell pads its main like a page', async () => {
+  const AppShell = load('appShell');
+  assert.match(await htmlWhenReady(h(AppShell, shellProps, 'x')), /<main [^>]*class="[^"]*p-xlarge[^"]*md:p-xxlarge[^"]*"/);
+});
+
+test('AppShell onSidebarHiddenChange: a hide IconButton at the top of the md column, a show IconButton when hidden; none without it', async () => {
+  const AppShell = load('appShell');
+  const plain = await htmlWhenReady(h(AppShell, shellProps, 'x'));
+  assert.doesNotMatch(plain, /Hide sidebar|Show sidebar/);
+  const props = { ...shellProps, onSidebarHiddenChange() {} };
+  const shown = await htmlWhenReady(h(AppShell, props, 'x'));
+  const column = shown.match(/<div class="[^"]*w-\[16rem\][^"]*">(.*?)<nav/)[1];
+  assert.match(column, /aria-label="Hide sidebar"/);
+  assert.doesNotMatch(shown, /Show sidebar/);
+  const hidden = await htmlWhenReady(h(AppShell, { ...props, sidebarHidden: true }, 'x'));
+  assert.match(hidden, /aria-label="Show sidebar"/);
+  assert.doesNotMatch(hidden, /Hide sidebar/);
+  const named = await htmlWhenReady(h(AppShell, { ...props, hideLabel: 'Hide menu' }, 'x'));
+  assert.match(named, /aria-label="Hide menu"/);
+  // Open on a phone: the Drawer holds the sidebar and no hide control
+  const open = await htmlWhenReady(h(AppShell, { ...props, navOpen: true }, 'x'));
+  assert.doesNotMatch(open, /Hide sidebar/);
+});
+
+test('MenuItem 2.18.0 output is kept with the new aria-expanded and level props absent; they add only what they say', () => {
+  const MenuItem = load('menuItem');
+  assert.equal(
+    html(h(MenuItem, { label: 'Inbox', href: '/inbox', size: 'small', isSelected: true, 'aria-current': 'page' })),
+    "<a aria-current=\"page\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body2 text-primary-contrast\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a>",
+  );
+  const row = html(h(MenuItem, { label: 'Acme', role: 'button', 'aria-expanded': true }));
+  assert.match(row, /role="button"[^>]*aria-expanded="true"/);
+  assert.doesNotMatch(html(h(MenuItem, { label: 'Acme' })), /aria-expanded|pl-6/);
+  assert.match(html(h(MenuItem, { label: 'Task', level: 2 })), /^<div class="pl-6"><div /);
+  assert.match(html(h(MenuItem, { label: 'Task', href: '/t', level: 2 })), /^<div class="pl-6"><a /);
+});
+
 test('AppShell with navOpen opens the sidebar in a start Drawer the Menu IconButton controls', async () => {
   const AppShell = load('appShell');
   const out = await htmlWhenReady(h(AppShell, { ...shellProps, navOpen: true }, 'x'));

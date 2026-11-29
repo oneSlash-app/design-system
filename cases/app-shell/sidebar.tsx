@@ -8,14 +8,11 @@ import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
-import IconButton from '../../components/iconButton';
-import Tooltip from '../../components/tooltip';
 import UserImage from '../../components/userImage';
 import Popover from '../../components/popover';
 import Menu from '../../components/menu';
 import Line from '../../components/line';
 import useHotkey from '../../components/useHotkey';
-import Surface from '../../components/surface';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 type Place = { id: string; label: string; icon: string; group: string; page: string; text: string };
@@ -46,8 +43,6 @@ export default function AppShellSidebar() {
   const [loggedOut, setLoggedOut] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const accountButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  const hideButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  const showButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
@@ -60,17 +55,12 @@ export default function AppShellSidebar() {
     move?.();
   });
 
-  // Cmd+B, or Ctrl+B. It does nothing while the person types in a field.
-  useHotkey('b', () => setHidden((h) => !h));
+  // Cmd+B, or Ctrl+B. It does nothing while the person types in a field, and nothing while the Log Out confirm is open.
+  useHotkey('b', () => {
+    if (!confirming) setHidden((h) => !h);
+  });
 
   const place = places.find((p) => p.id === placeId) ?? places[0];
-
-  // The button is the way in for a person who does not know the shortcut. Focus goes to its twin, which the next render shows.
-  function toggleHidden(next: boolean) {
-    setHidden(next);
-    setNavOpen(false);
-    focusNext.current = () => (next ? showButton : hideButton).current?.focus();
-  }
 
   // Cancel, Escape and a click outside. 'Cancel' puts focus back on the account Button, inside the Drawer on a phone.
   function cancelLogOut() {
@@ -105,12 +95,7 @@ export default function AppShellSidebar() {
   // The sidebar is mounted once: in the column from md up, in the Drawer below it. Its Modal lives inside it.
   const sidebar = (
     <Navigation aria-label="Main">
-      <Cluster justify="between">
-        <Paragraph size="body1" measure="none">Acme</Paragraph>
-        <Tooltip title="Hide Sidebar">
-          <IconButton ref={hideButton} color="iconOnly" state="enabled" size="medium" iconName="PanelLeftClose" ariaLabel="Hide Sidebar" onClick={() => toggleHidden(true)} />
-        </Tooltip>
-      </Cluster>
+      <Paragraph size="body1" measure="none">Acme</Paragraph>
       {groups.map((group) => (
         <NavigationGroup key={group} label={group}>
           {places.filter((p) => p.group === group).map((p) => (
@@ -154,6 +139,7 @@ export default function AppShellSidebar() {
         <Menu navigable aria-label="Account" width={200}>
           {/* A choice in a Popover does not close the phone menu: close it here. */}
           <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
+          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
           <Line />
           <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
         </Menu>
@@ -178,26 +164,14 @@ export default function AppShellSidebar() {
   const newMessage = <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />;
 
   return (
-    <AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden}>
-      <Surface padding="small">
-        <Stack gap="large">
-          <TitleBar
-            title={place.page}
-            actions={
-              <>
-                {hidden && (
-                  <Tooltip title="Show Sidebar">
-                    <IconButton ref={showButton} color="iconOnly" state="enabled" size="medium" iconName="PanelLeftOpen" ariaLabel="Show Sidebar" onClick={() => toggleHidden(false)} />
-                  </Tooltip>
-                )}
-                {newMessage}
-              </>
-            }
-            phoneActions={newMessage}
-          />
-          <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
-        </Stack>
-      </Surface>
+    <AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden} onSidebarHiddenChange={setHidden}>
+      <Stack gap="large">
+        <TitleBar
+          title={place.page}
+          actions={newMessage}
+        />
+        <Paragraph tone="secondary" measure="none">{place.text}</Paragraph>
+      </Stack>
     </AppShell>
   );
 }

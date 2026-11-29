@@ -20,7 +20,8 @@ module.exports = {
     },
   ],
   do: [
-    "Use `TitleBar` with the page's name as the level 1 heading. Inside `AppShell` the top bar on a phone names the place, so the page's title is its own name.",
+    "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
+    "Use `TitleBar` with the page's name as the level 1 heading. Inside `AppShell` the top bar names the place on a phone. When the page is the place, the two are the same.",
     'Give the page one primary Button, first in `actions`.',
     "Put icon buttons after it, each in a `Tooltip` and named for what they act on: 'Search Website'.",
     "Put a More menu last, as the case 'More menu' says: an `IconButton` with `iconName=\"Ellipsis\"`, `aria-haspopup=\"menu\"` and a name such as 'More actions for Website'.",

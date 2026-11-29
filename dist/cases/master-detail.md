@@ -12,7 +12,8 @@ A person opens an item from a list, such as a message or a report, and reads or 
 - Show the list first on a phone, then the detail alone with a Back Button named for the list: 'Back to Inbox'. Pass it as `back` of `SettingsLayout`.
 - Title the page with a level 1 heading, such as 'Inbox'. The open item's title is a level 2 heading.
 - Make each row of a list of long items a link to a page of its own. Put 'Back to Reports' in the page's `TitleBar` as `back`.
-- Let Back go to the list at the scroll position it was left at. A page with its own address does this with the browser's Back.
+- Let 'Back to Reports' call the router's `back()` when the person came from the list, so the list keeps its scroll. Otherwise link to the list's address.
+- After the person acts on an item, such as Archive, open the next one.
 
 ## Don't
 
@@ -45,8 +46,8 @@ type Message = { id: string; from: string; subject: string; time: string; body: 
 const messages: Message[] = [
   { id: 'launch-plan', from: 'Ben Carter', subject: 'Launch plan is ready', time: '9:12 AM', body: ['The plan is in the shared folder. It covers the announcement, the pricing page and the support hand-off.', 'Can you read the pricing part before noon? Omar Reyes is waiting on it.'] },
   { id: 'new-screens', from: 'Omar Reyes', subject: 'New screens for Friday', time: '8:40 AM', body: ['I added the new home page screens. The sign-up form now sits above the pricing table.', 'Tell me what to change by Thursday.'] },
-  { id: 'invoice', from: 'Priya Shah', subject: 'Invoice for October', time: 'Yesterday', body: ['The invoice for October is attached. It includes the three new seats.'] },
-  { id: 'offsite', from: 'Dana Lee', subject: 'Team offsite in March', time: 'Monday', body: ['I found two dates for the offsite. Please say which one works for you.'] },
+  { id: 'invoice', from: 'Maya Chen', subject: 'Invoice for October', time: 'Yesterday', body: ['The invoice for October is attached. It includes the three new seats.'] },
+  { id: 'offsite', from: 'Priya Shah', subject: 'Team offsite in March', time: 'Monday', body: ['I found two dates for the offsite. Please say which one works for you.'] },
 ];
 
 export default function MasterDetailSplit() {
@@ -163,7 +164,8 @@ export default function MasterDetailListThenPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const report = reports.find((r) => r.id === openId);
 
-  // A real app goes to the page's address, and the browser keeps the list's scroll for Back. The example swaps the view.
+  // A real app goes to the page's address. Back calls the router's back() when the person came from the list, so the list keeps its scroll,
+  // and otherwise links to the list's address. The example swaps the view.
   if (report) {
     return (
       <PageShell>
