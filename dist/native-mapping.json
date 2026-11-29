@@ -164,9 +164,9 @@
     },
     {
       "ods": "lightbox",
-      "swiftui": "`.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image",
-      "compose": "A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager`",
-      "note": "Images only. The system pager gives the swipe; keep a Close button and say \"2 of 5\" in the title."
+      "swiftui": "`.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image; a `VideoPlayer` (AVKit) on a video page",
+      "compose": "A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager`; a Media3 `PlayerView` with subtitles on a video page",
+      "note": "The system pager gives the swipe; keep a Close button and say \"2 of 5\" in the title. A video uses the system player and its captions, never starts by itself, and pauses when its page is left or the viewer closes."
     },
     {
       "ods": "line",

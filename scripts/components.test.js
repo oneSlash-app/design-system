@@ -3138,6 +3138,51 @@ test('LightboxThumbnail renders as on 2.21.0', async () => {
   assert.equal(await htmlWhenReady(h(LightboxThumbnail, { image: viewerImages[0], onOpen() {} })), thumb221);
 });
 
+// Captured on 2.22.0, before video: an open viewer of images renders the same on the server
+const lightbox222 =
+  '<div class="fixed bg-misc-scrim/40 flex items-center justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none opacity-0" style="top:0;left:0;right:0;bottom:0"><div role="dialog" aria-modal="true" aria-label="Image viewer" tabindex="-1" class="bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control w-[calc(100vw-16px)] h-[calc(100dvh-16px)] md:w-[calc(100vw-32px)] md:h-[calc(100dvh-32px)] flex flex-col outline-none\n          transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none opacity-0 scale-[0.96]" style="overflow:hidden"><div class="px-6 py-3 border-b border-misc-divider flex justify-between items-start flex-wrap gap-y-2 sm:flex-nowrap sm:gap-y-0" style="flex-shrink:0"><div class="flex flex-col"><h2 id=":R0:" class="text-h5 text-fg-primary">A laptop on a wooden desk</h2><span class="text-body2 opacity-70 text-fg-primary">2 of 2</span></div><div class="flex space-x-2 basis-full justify-end sm:basis-auto sm:justify-start"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-6" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div><div class="text-body1 space-y-4 text-fg-primary p-6" style="overflow-y:auto;flex-grow:1;min-height:0;scrollbar-width:thin"><div class="flex h-full min-h-0 flex-col gap-medium"><figure class="flex min-h-0 flex-1 flex-col gap-medium"><div class="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&amp;_img]:absolute [&amp;_img]:inset-0 [&amp;_img]:h-full [&amp;_img]:w-full"><img src="/desk.svg" alt="A laptop on a wooden desk" class="object-contain"/></div></figure><div class="flex shrink-0 items-center justify-between gap-medium"><button type="button" class="p-2 rounded-control leading-none relative bg-background-accent100 text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Previous image"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left size-6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><span class="sr-only" aria-live="polite" aria-atomic="true">A laptop on a wooden desk, 2 of 2</span><button type="button" class="p-2 rounded-control leading-none relative bg-actionBackground-disabled text-fg-disabled enabled:hover:bg-background-accent200/75 cursor-not-allowed transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" disabled="" aria-label="Next image"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right size-6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div></div></div>';
+
+test('Lightbox renders images as on 2.22.0', async () => {
+  const Lightbox = load('lightbox');
+  assert.equal(await htmlWhenReady(h(Lightbox, { images: viewerImages, index: 1, onIndexChange() {}, isOpen: true, onClose() {} })), lightbox222);
+});
+
+const viewerVideo = {
+  kind: 'video',
+  src: '/walk.webm',
+  poster: '/walk.svg',
+  alt: 'A walk along the river at noon',
+  captions: { src: '/walk.vtt', srclang: 'en', label: 'English' },
+};
+
+test('a video slide has controls, a default captions track, no autoplay or loop', async () => {
+  const Lightbox = load('lightbox');
+  const markup = await htmlWhenReady(h(Lightbox, { images: [viewerImages[0], viewerVideo], index: 1, onIndexChange() {}, isOpen: true, onClose() {} }));
+  const video = markup.match(/<video [^>]*>.*?<\/video>/)?.[0];
+  assert.ok(video, 'a video element');
+  assert.match(video, /^<video [^>]*controls=""/);
+  assert.match(video, /^<video [^>]*playsinline=""/i);
+  assert.match(video, /^<video [^>]*preload="metadata"/);
+  assert.match(video, /^<video [^>]*poster="\/walk\.svg"/);
+  assert.match(video, /^<video [^>]*aria-label="A walk along the river at noon"/);
+  assert.match(video, /^<video [^>]*src="\/walk\.webm"/);
+  assert.match(video, /^<video [^>]*class="[^"]*max-h-full max-w-full object-contain/);
+  assert.doesNotMatch(video, /autoplay|loop|muted/i);
+  // React writes srcLang; HTML attribute names ignore case
+  assert.match(video, /<track kind="captions" src="\/walk\.vtt" srclang="en" label="English" default=""\/>/i);
+  assert.match(markup, /<h2 [^>]*>A walk along the river at noon<\/h2><span [^>]*>2 of 2<\/span>/);
+  assert.doesNotMatch(markup, /<img [^>]*src="\/walk/);
+});
+
+test('a video thumbnail is named Play video and shows the poster', async () => {
+  const { LightboxThumbnail } = require(path.join(dist, 'components', 'lightbox.jsx'));
+  const markup = await htmlWhenReady(h(LightboxThumbnail, { image: viewerVideo, onOpen() {} }));
+  assert.match(markup, /^<button type="button" aria-label="Play video: A walk along the river at noon" class="[^"]*">/);
+  assert.match(markup, /<div class="relative overflow-hidden [^"]*" style="aspect-ratio:1.3333333333333333"><img src="\/walk\.svg" alt=""\/>/);
+  assert.match(markup, /<span class="rounded-full bg-background-default p-small"><svg [^>]*class="lucide lucide-play [^"]*text-fg-primary"/);
+  assert.doesNotMatch(markup, /<video/);
+});
+
 const searchGroups = [
   { label: 'Docs', items: [
     { id: 'launch', title: 'Launch plan', excerpt: 'The plan for the Acme launch', href: '/docs/launch', iconName: 'FileText' },

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import type { Meta, StoryObj } from "@storybook/react";
-import Lightbox, { LightboxThumbnail, type LightboxImage } from "../components/lightbox";
+import Lightbox, { LightboxThumbnail, type LightboxImage, type LightboxItem } from "../components/lightbox";
 
 const meta: Meta<typeof Lightbox> = {
   title: "Components/Lightbox",
@@ -27,7 +27,7 @@ const images: LightboxImage[] = [
 ];
 
 // A grid of thumbnails; each opens the viewer at its image, and closing gives focus back to it.
-function GalleryDemo({ images, open: startOpen = false, start = 0 }: { images: LightboxImage[]; open?: boolean; start?: number }) {
+function GalleryDemo({ images, open: startOpen = false, start = 0 }: { images: LightboxItem[]; open?: boolean; start?: number }) {
   const [open, setOpen] = useState(startOpen);
   const [index, setIndex] = useState(start);
   return (
@@ -72,6 +72,36 @@ const brokenFirst: LightboxImage[] = [{ src: "data:image/png;base64,bm90IGFuIGlt
 export const BrokenThumbnail: Story = {
   tags: ["shell"],
   render: () => <GalleryDemo images={brokenFirst} />,
+};
+
+// A short clip made for this repo (a ball rolling along the hillside, no sound) and its captions. The poster is the
+// clip's first frame drawn again as an SVG.
+const clip = new URL("./assets/hillside-ball.webm", import.meta.url).href;
+const clipCaptions = new URL("./assets/hillside-ball.vtt", import.meta.url).href;
+const clipPoster =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23dfe9f2'/%3E%3Ccircle cx='240' cy='64' r='28' fill='%23f2c46d'/%3E%3Cpath d='M0 180 100 120l80 44 60-36 80 48v64H0z' fill='%232f6b4f'/%3E%3Ccircle cx='20' cy='200' r='14' fill='%23e08a5b'/%3E%3C/svg%3E";
+
+const video: LightboxItem = {
+  kind: "video",
+  src: clip,
+  poster: clipPoster,
+  alt: "A ball rolls along the foot of a green hillside",
+  captions: { src: clipCaptions, srclang: "en", label: "English" },
+};
+
+// Two images and a video between them. The video uses the browser's controls, never starts by itself and shows its
+// captions; it pauses when the viewer steps away or closes.
+export const WithVideo: Story = {
+  tags: ["shell"],
+  render: () => <GalleryDemo images={[images[0], video, images[1]]} />,
+};
+
+// Test-only: open on a video that fails (a data URL that is not a video), with images after it.
+export const BrokenVideoProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <GalleryDemo images={[{ ...video, src: "data:video/webm;base64,bm90IGEgdmlkZW8=" }, images[0], images[1]]} open />
+  ),
 };
 
 // Test-only: the thumbnail's server markup is put on the page, its image fails (or, with a good image, loads), and

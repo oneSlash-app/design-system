@@ -7,5 +7,7 @@ export declare const Gallery: Story;
 export declare const One: Story;
 export declare const Broken: Story;
 export declare const BrokenThumbnail: Story;
+export declare const WithVideo: Story;
+export declare const BrokenVideoProbe: Story;
 export declare const ThumbnailHydrateProbe: Story;
 export declare const ThumbnailHydrateGoodProbe: Story;

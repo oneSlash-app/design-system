@@ -3124,6 +3124,137 @@ test.describe('Lightbox', () => {
     expect(await page.locator('img').count()).toBe(0);
   });
 
+  const videoName = 'A ball rolls along the foot of a green hillside';
+  // Opens the WithVideo story on the video, the second of three items
+  const openVideo = async (page: Page) => {
+    await page.goto('/iframe.html?id=components-lightbox--with-video&viewMode=story');
+    const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
+    await thumb.click();
+    const dialog = viewer(page);
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    const video = dialog.locator('video');
+    await expect(video).toBeVisible();
+    return { thumb, dialog, video };
+  };
+  // Counts pause() calls on any video, so a test can tell the viewer paused it and not only the browser
+  const countPauses = (page: Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { pauses: number };
+      w.pauses = 0;
+      const pause = HTMLMediaElement.prototype.pause;
+      HTMLMediaElement.prototype.pause = function () {
+        w.pauses++;
+        return pause.call(this);
+      };
+    });
+  const play = (video: ReturnType<Page['locator']>) =>
+    video.evaluate(async (v: HTMLVideoElement) => {
+      await v.play();
+      return v.paused;
+    });
+
+  test('arrow keys on the video are left to the video; on the buttons they step', async ({ page }) => {
+    const { dialog, video } = await openVideo(page);
+    await video.focus();
+    await expect(video).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(video).toBeFocused();
+    // A swipe that starts on the video is left to the video too
+    await video.evaluate((el) => {
+      const opts = { bubbles: true, pointerType: 'touch', isPrimary: true, clientY: 300 };
+      el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: 300 }));
+      el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 200 }));
+    });
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Next image' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+  });
+
+  test('stepping away from or closing a playing video pauses it', async ({ page }) => {
+    await countPauses(page);
+    const { thumb, dialog, video } = await openVideo(page);
+    expect(await play(video)).toBe(false);
+    const handle = await video.elementHandle();
+    await page.evaluate(() => ((window as unknown as { pauses: number }).pauses = 0));
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('3 of 3', { exact: true })).toBeVisible();
+    expect(await handle!.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { pauses: number }).pauses)).toBeGreaterThan(0);
+
+    await dialog.getByRole('button', { name: 'Previous image' }).click();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    expect(await play(video)).toBe(false);
+    const again = await video.elementHandle();
+    await page.evaluate(() => ((window as unknown as { pauses: number }).pauses = 0));
+    // Paused at once, while the viewer is still fading out and the video is still in the page
+    const closing = await again!.evaluate(async (v: HTMLVideoElement) => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise((r) => requestAnimationFrame(r));
+      return { paused: v.paused, inPage: v.isConnected, pauses: (window as unknown as { pauses: number }).pauses };
+    });
+    expect(closing.inPage).toBe(true);
+    expect(closing.paused).toBe(true);
+    expect(closing.pauses).toBeGreaterThan(0);
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+  });
+
+  test('the video does not start by itself and captions are on', async ({ page }) => {
+    const { video } = await openVideo(page);
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0]?.mode)).toBe('showing');
+    await page.waitForTimeout(500);
+    const state = await video.evaluate((v: HTMLVideoElement) => ({
+      paused: v.paused,
+      time: v.currentTime,
+      autoplay: v.autoplay,
+      loop: v.loop,
+      muted: v.muted,
+      controls: v.controls,
+      kind: v.textTracks[0]?.kind,
+      tracks: v.textTracks.length,
+    }));
+    expect(state).toEqual({ paused: true, time: 0, autoplay: false, loop: false, muted: false, controls: true, kind: 'captions', tracks: 1 });
+    await expect(page.getByLabel(videoName, { exact: true })).toBeVisible();
+  });
+
+  test('a video that fails says so and the arrows still work', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--broken-video-probe&viewMode=story');
+    const dialog = viewer(page);
+    await expect(dialog.getByText('This video could not be loaded.')).toBeVisible();
+    await expect(dialog.locator('p', { hasText: videoName })).toBeVisible();
+    await expect(dialog.locator('video')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Next image' }).click();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('This video could not be loaded.')).toHaveCount(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('This video could not be loaded.')).toBeVisible();
+  });
+
+  test('Play video opens the viewer on the video and Escape gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-lightbox--with-video&viewMode=story');
+    const thumb = page.getByRole('button', { name: `Play video: ${videoName}` });
+    await expect(thumb.locator('img')).toBeVisible();
+    await thumb.focus();
+    await page.keyboard.press('Enter');
+    const dialog = viewer(page);
+    await expect(dialog.getByRole('heading', { name: videoName })).toBeVisible();
+    await expect(dialog.getByText('2 of 3', { exact: true })).toBeVisible();
+    await expect(dialog.getByLabel(videoName, { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+  });
+
   test('at 375px the viewer is the viewport less 16px and nothing scrolls sideways', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
