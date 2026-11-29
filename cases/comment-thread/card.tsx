@@ -9,6 +9,7 @@ import Link from '../../components/link';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import Popover from '../../components/popover';
+import Alert from '../../components/alert';
 import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import { Center, Cluster, Stack } from '../../components/layout';
@@ -72,6 +73,8 @@ export default function CommentThreadCard() {
   const [menuId, setMenuId] = useState<string | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // What the polite line says after Mark Done or Reopen. The count gives each change a fresh line, so it is read again.
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
 
   const menuComment = comments.find((c) => c.id === menuId);
 
@@ -93,10 +96,21 @@ export default function CommentThreadCard() {
     setComments((list) => list.map((c) => (c.id === id ? { ...c, ...change(c) } : c)));
   }
 
+  // Focus goes back to More, whose name does not change, so the polite line says what happened.
+  function toggleDone() {
+    const wasDone = !!menuComment?.done;
+    choose((c) => ({ done: !c.done }));
+    setSaid((s) => ({ text: wasDone ? 'Reopened.' : 'Marked done.', n: (s?.n ?? 0) + 1 }));
+  }
+
   return (
     <Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Comments</Heading>
+        {said && (
+          // An inline Alert is a polite status. It leaves after 5 seconds; the card's Tag still shows the state.
+          <Alert key={said.n} variant="inline" type="success" message={said.text} onClose={() => setSaid(null)} />
+        )}
         {/* A real app gives the list that holds the cards role="feed". */}
         <Stack gap="medium">
           {comments.map((c) => (
@@ -156,7 +170,7 @@ export default function CommentThreadCard() {
         <Menu navigable aria-label="Comment actions" width={200}>
           <MenuItem size="small" iconName="SmilePlus" label={menuComment?.reacted ? 'Remove Reaction' : 'Add Reaction'} onClick={() => choose((c) => ({ reacted: !c.reacted }))} />
           <MenuItem size="small" iconName="Bookmark" label={menuComment?.saved ? 'Remove from Saved' : 'Save'} onClick={() => choose((c) => ({ saved: !c.saved }))} />
-          <MenuItem size="small" iconName="Check" label={menuComment?.done ? 'Reopen' : 'Mark Done'} onClick={() => choose((c) => ({ done: !c.done }))} />
+          <MenuItem size="small" iconName="Check" label={menuComment?.done ? 'Reopen' : 'Mark Done'} onClick={toggleDone} />
           {menuComment?.unread && <MenuItem size="small" iconName="MailOpen" label="Mark as Read" onClick={() => choose(() => ({ unread: false }))} />}
         </Menu>
       </Popover>

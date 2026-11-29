@@ -14,6 +14,7 @@ A person reads comments left on a piece of work, opens one, and reads and answer
 - Mark an unread comment with a text `Tag` 'Unread', and say it in the row's `aria-label`: 'Unread comment from Ben Carter'.
 - Title the open thread with `TitleBar level={2}` 'Thread' under the page's level 1 heading. On a phone, where it takes the screen, pass `back` 'Back to Comments'.
 - Give the thread a secondary 'Mark Done'. Once done it reads 'Reopen', and a text `Tag` 'Done' shows in the `meta` line.
+- Announce the change politely: the app says 'Marked done.' or 'Reopened.' in a polite live region, since a screen reader may not read a Button's new name while it has focus. Do the same when the change comes from the card's menu. Show no toast, since the change is in view.
 - Show the first comment in full, then the replies in order. Make a reply `compact` when the reply above is from the same person, as the case 'Message row' says.
 - Put a `Composer` under the replies, named for who reads it: 'Reply to Ben Carter'. Add the reply to the thread at once and empty the box.
 
@@ -29,7 +30,7 @@ A person reads comments left on a piece of work, opens one, and reads and answer
 
 Use when: Comments show in a list or a feed, and each one opens its thread.
 
-Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Link`, `Menu`, `MenuItem`, `Message`, `Paragraph`, `Popover`, `Stack`, `Tag`, `Tooltip`, `UserImage`
+Uses: `Alert`, `Center`, `Cluster`, `Heading`, `IconButton`, `Link`, `Menu`, `MenuItem`, `Message`, `Paragraph`, `Popover`, `Stack`, `Tag`, `Tooltip`, `UserImage`
 
 ```tsx
 'use client';
@@ -43,6 +44,7 @@ import Link from 'oneslash-design-system/components/link';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import Tooltip from 'oneslash-design-system/components/tooltip';
 import Popover from 'oneslash-design-system/components/popover';
+import Alert from 'oneslash-design-system/components/alert';
 import Menu from 'oneslash-design-system/components/menu';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -106,6 +108,8 @@ export default function CommentThreadCard() {
   const [menuId, setMenuId] = useState<string | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // What the polite line says after Mark Done or Reopen. The count gives each change a fresh line, so it is read again.
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
 
   const menuComment = comments.find((c) => c.id === menuId);
 
@@ -127,10 +131,21 @@ export default function CommentThreadCard() {
     setComments((list) => list.map((c) => (c.id === id ? { ...c, ...change(c) } : c)));
   }
 
+  // Focus goes back to More, whose name does not change, so the polite line says what happened.
+  function toggleDone() {
+    const wasDone = !!menuComment?.done;
+    choose((c) => ({ done: !c.done }));
+    setSaid((s) => ({ text: wasDone ? 'Reopened.' : 'Marked done.', n: (s?.n ?? 0) + 1 }));
+  }
+
   return (
     <Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Comments</Heading>
+        {said && (
+          // An inline Alert is a polite status. It leaves after 5 seconds; the card's Tag still shows the state.
+          <Alert key={said.n} variant="inline" type="success" message={said.text} onClose={() => setSaid(null)} />
+        )}
         {/* A real app gives the list that holds the cards role="feed". */}
         <Stack gap="medium">
           {comments.map((c) => (
@@ -190,7 +205,7 @@ export default function CommentThreadCard() {
         <Menu navigable aria-label="Comment actions" width={200}>
           <MenuItem size="small" iconName="SmilePlus" label={menuComment?.reacted ? 'Remove Reaction' : 'Add Reaction'} onClick={() => choose((c) => ({ reacted: !c.reacted }))} />
           <MenuItem size="small" iconName="Bookmark" label={menuComment?.saved ? 'Remove from Saved' : 'Save'} onClick={() => choose((c) => ({ saved: !c.saved }))} />
-          <MenuItem size="small" iconName="Check" label={menuComment?.done ? 'Reopen' : 'Mark Done'} onClick={() => choose((c) => ({ done: !c.done }))} />
+          <MenuItem size="small" iconName="Check" label={menuComment?.done ? 'Reopen' : 'Mark Done'} onClick={toggleDone} />
           {menuComment?.unread && <MenuItem size="small" iconName="MailOpen" label="Mark as Read" onClick={() => choose(() => ({ unread: false }))} />}
         </Menu>
       </Popover>
@@ -203,7 +218,7 @@ export default function CommentThreadCard() {
 
 Use when: One thread is open, with its replies and a reply box.
 
-Uses: `Button`, `Center`, `Composer`, `Heading`, `Message`, `Paragraph`, `Stack`, `Tag`, `TimeStamp`, `TitleBar`, `UserImage`
+Uses: `Alert`, `Button`, `Center`, `Composer`, `Heading`, `Message`, `Paragraph`, `Stack`, `Tag`, `TimeStamp`, `TitleBar`, `UserImage`
 
 ```tsx
 'use client';
@@ -217,6 +232,7 @@ import Paragraph from 'oneslash-design-system/components/paragraph';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import Button from 'oneslash-design-system/components/button';
 import Composer from 'oneslash-design-system/components/composer';
+import Alert from 'oneslash-design-system/components/alert';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads this from the session.
@@ -237,20 +253,31 @@ const firstReplies: Reply[] = [
   { id: 'r3', from: 'Ben Carter', at: new Date('2026-11-16T15:02:00Z'), text: 'Keep the type size as it is, then.' },
 ];
 
-// A reply is compact when the one above is from the same person, less than 5 minutes older.
+// A reply is compact when the one above is from the same person, on the same day and less than 5 minutes older.
 function isFollowOn(list: Reply[], i: number) {
   const above = list[i - 1];
-  return !!above && above.from === list[i].from && list[i].at.getTime() - above.at.getTime() < 5 * 60 * 1000;
+  if (!above || above.from !== list[i].from) return false;
+  const sameDay = above.at.toDateString() === list[i].at.toDateString();
+  return sameDay && list[i].at.getTime() - above.at.getTime() < 5 * 60 * 1000;
 }
 
 export default function CommentThreadThread() {
   const [replies, setReplies] = useState(firstReplies);
   const [text, setText] = useState('');
   const [done, setDone] = useState(false);
+  // What the polite line says after the last press. The count gives each press a fresh line, so it is read again.
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
+
+  // A real app sends the change to the server here. The Button keeps focus as its label changes,
+  // and a screen reader may not read that new name, so the polite line says it.
+  function toggleDone() {
+    setDone(!done);
+    setSaid((s) => ({ text: done ? 'Reopened.' : 'Marked done.', n: (s?.n ?? 0) + 1 }));
+  }
 
   function send() {
     // A real app sends the reply to the server here and shows it at once.
-    setReplies((list) => [...list, { id: `r${list.length + 1}`, from: me, at: new Date(), text: text.trim() }]);
+    setReplies((list) => [...list, { id: `r${list.length + 1}`, from: me, at: new Date('2026-11-16T15:10:00Z'), text: text.trim() }]);
     setText('');
   }
 
@@ -270,10 +297,13 @@ export default function CommentThreadThread() {
             </>
           }
           actions={
-            // A real app sends the change to the server here. The Button keeps focus as its label changes.
-            <Button size="small" type="secondary" state="enabled" label={done ? 'Reopen' : 'Mark Done'} onClickButton={() => setDone((d) => !d)} />
+            <Button size="small" type="secondary" state="enabled" label={done ? 'Reopen' : 'Mark Done'} onClickButton={toggleDone} />
           }
         />
+        {said && (
+          // An inline Alert is a polite status. It leaves after 5 seconds; the Tag and the Button still show the state.
+          <Alert key={said.n} variant="inline" type="success" message={said.text} onClose={() => setSaid(null)} />
+        )}
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
           <Message

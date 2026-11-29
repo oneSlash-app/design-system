@@ -30,6 +30,7 @@ module.exports = {
     "List who signed and when in a `List`: 'Ben Carter, Nov 16, 2026'. Keep the list as the record once all have signed.",
     "Say by name who has not signed: 'Waiting for Dana Lee.'",
     "Give a person who has not signed 'Sign Off' as the primary Button. Give one who has a tertiary 'Withdraw Sign-Off'.",
+    "Give a person who has not signed 'Request Changes' beside 'Sign Off', as one approver has. The rewritten plan clears the sign-offs, and the warning `Alert` says so.",
     "Show the gaps in an inline warning `Alert` when the agent finds some before a sign-off, with 'Review Plan' and 'Sign Off Anyway'. 'Review Plan' moves focus to the plan's first heading.",
     "Make the pressed Button `loading` and keep its label while the request runs.",
     "Remove the sign-offs when the plan changes, and say so in an inline warning `Alert`: 'The plan changed, so the 2 sign-offs were removed. Each person signs off again.'",

@@ -2050,6 +2050,41 @@ test.describe('Shell cases', () => {
     }
   });
 
+  test('comment thread: Mark Done and Reopen are said in a polite status line, from the thread and from the card menu', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--comment-thread-thread&viewMode=story');
+    await page.getByRole('button', { name: 'Mark Done' }).click();
+    await expect(page.getByRole('button', { name: 'Reopen' })).toBeFocused();
+    await expect(page.getByRole('status')).toHaveText('Marked done.');
+    await page.getByRole('button', { name: 'Reopen' }).click();
+    await expect(page.getByRole('status')).toHaveText('Reopened.');
+
+    await page.goto('/iframe.html?id=cases--comment-thread-card&viewMode=story');
+    const more = page.getByRole('button', { name: 'More actions for comment from Mia Park' });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'Mark Done' }).click();
+    await expect(more).toBeFocused();
+    await expect(page.getByRole('status')).toHaveText('Marked done.');
+    await expect(page.getByRole('article', { name: 'Comment from Mia Park' }).getByText('Done', { exact: true })).toBeVisible();
+  });
+
+  test('team sign-off: Request Changes rewrites the plan, clears the sign-offs and says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-sign-off-team&viewMode=story');
+    await page.getByRole('button', { name: 'Request Changes' }).click();
+    const field = page.getByLabel('What should change?');
+    await expect(field).toBeFocused();
+    await field.fill('Give the press kit an owner.');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByText('The plan changed, so the 2 sign-offs were removed. Each person signs off again.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('0 of 3 people')).toBeVisible();
+    await expect(page.getByText('Waiting for Ben Carter, Omar Reyes and Dana Lee.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Plan', level: 2 })).toBeFocused();
+    // The rewrite closed the gaps, so Sign Off signs at once and Withdraw takes its place
+    await page.getByRole('button', { name: 'Sign Off' }).click();
+    await expect(page.getByRole('button', { name: 'Withdraw Sign-Off' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('1 of 3 people')).toBeVisible();
+  });
+
   test('the pricing section: three plan links, Pro primary, the sign-up address names the plan', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--pricing-section-cards&viewMode=story');
     for (const [name, plan] of [['Sign Up for Free', 'free'], ['Sign Up for Pro', 'pro'], ['Sign Up for Business', 'business']]) {

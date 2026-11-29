@@ -9,6 +9,7 @@ import Paragraph from '../../components/paragraph';
 import TitleBar from '../../components/titleBar';
 import Button from '../../components/button';
 import Composer from '../../components/composer';
+import Alert from '../../components/alert';
 import { Center, Stack } from '../../components/layout';
 
 // A real app reads this from the session.
@@ -29,20 +30,31 @@ const firstReplies: Reply[] = [
   { id: 'r3', from: 'Ben Carter', at: new Date('2026-11-16T15:02:00Z'), text: 'Keep the type size as it is, then.' },
 ];
 
-// A reply is compact when the one above is from the same person, less than 5 minutes older.
+// A reply is compact when the one above is from the same person, on the same day and less than 5 minutes older.
 function isFollowOn(list: Reply[], i: number) {
   const above = list[i - 1];
-  return !!above && above.from === list[i].from && list[i].at.getTime() - above.at.getTime() < 5 * 60 * 1000;
+  if (!above || above.from !== list[i].from) return false;
+  const sameDay = above.at.toDateString() === list[i].at.toDateString();
+  return sameDay && list[i].at.getTime() - above.at.getTime() < 5 * 60 * 1000;
 }
 
 export default function CommentThreadThread() {
   const [replies, setReplies] = useState(firstReplies);
   const [text, setText] = useState('');
   const [done, setDone] = useState(false);
+  // What the polite line says after the last press. The count gives each press a fresh line, so it is read again.
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
+
+  // A real app sends the change to the server here. The Button keeps focus as its label changes,
+  // and a screen reader may not read that new name, so the polite line says it.
+  function toggleDone() {
+    setDone(!done);
+    setSaid((s) => ({ text: done ? 'Reopened.' : 'Marked done.', n: (s?.n ?? 0) + 1 }));
+  }
 
   function send() {
     // A real app sends the reply to the server here and shows it at once.
-    setReplies((list) => [...list, { id: `r${list.length + 1}`, from: me, at: new Date(), text: text.trim() }]);
+    setReplies((list) => [...list, { id: `r${list.length + 1}`, from: me, at: new Date('2026-11-16T15:10:00Z'), text: text.trim() }]);
     setText('');
   }
 
@@ -62,10 +74,13 @@ export default function CommentThreadThread() {
             </>
           }
           actions={
-            // A real app sends the change to the server here. The Button keeps focus as its label changes.
-            <Button size="small" type="secondary" state="enabled" label={done ? 'Reopen' : 'Mark Done'} onClickButton={() => setDone((d) => !d)} />
+            <Button size="small" type="secondary" state="enabled" label={done ? 'Reopen' : 'Mark Done'} onClickButton={toggleDone} />
           }
         />
+        {said && (
+          // An inline Alert is a polite status. It leaves after 5 seconds; the Tag and the Button still show the state.
+          <Alert key={said.n} variant="inline" type="success" message={said.text} onClose={() => setSaid(null)} />
+        )}
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
           <Message

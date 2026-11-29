@@ -24,7 +24,7 @@ A task page shows its name, its state, who is on it and when it is due, with the
 - Do not make the status Tag a button. A state people change opens from its own Button.
 - Do not put a `Tooltip` on each face. Use the stack and its list.
 - Do not put Delete in the row as an icon button. It goes last in the More menu.
-- Do not write a state in upper case or in Title Case.
+- Do not write the state in the Tag in upper case or Title Case. The Button and the menu items use Title Case: 'Status: In Progress'.
 - Do not use a small heading size for the task name. It is the page's level 1 heading in `TitleBar`.
 
 ## Option: People change the status

@@ -39,7 +39,7 @@ module.exports = {
     "Do not make the status Tag a button. A state people change opens from its own Button.",
     'Do not put a `Tooltip` on each face. Use the stack and its list.',
     'Do not put Delete in the row as an icon button. It goes last in the More menu.',
-    "Do not write a state in upper case or in Title Case.",
+    "Do not write the state in the Tag in upper case or Title Case. The Button and the menu items use Title Case: 'Status: In Progress'.",
     'Do not use a small heading size for the task name. It is the page\'s level 1 heading in `TitleBar`.',
   ],
   native: 'On Apple put the name in the navigation title, the state and the people in a subtitle row, the status in a `Menu` with a `Picker`, and the panes as an inspector. On Android use a `TopAppBar` with a dropdown menu for the status and the rest.',
