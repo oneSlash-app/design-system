@@ -531,6 +531,7 @@ File: cases/success-feedback.md
 | About page | A visitor wants to know who is behind the work and whether to get in touch. | cases/about-page.md |
 | Invite link page | A person opens an invite link to join a workspace. | cases/accept-invite.md |
 | Account menu | A person opens a menu for their own account to change settings, get help or log out. | cases/account-menu.md |
+| History and activity | A person reads what happened on a task, or opens an older version of a document and brings it back. | cases/activity-timeline.md |
 | Admin inbox | The owner of a site reads the messages that visitors sent through its contact form. | cases/admin-inbox.md |
 | Agent options | The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'. | cases/agent-options.md |
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
@@ -549,6 +550,7 @@ File: cases/success-feedback.md
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
 | Code sample | A page shows code that a person reads, or copies to run. | cases/code-sample.md |
 | Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
+| Comment and thread | A person reads comments left on a piece of work, opens one, and reads and answers its thread. | cases/comment-thread.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Contact page | A visitor wants to reach the person behind a site. | cases/contact-page.md |
@@ -607,6 +609,7 @@ File: cases/success-feedback.md
 | People on an item | A thread or a task shows who is on it, and the person can find out who they all are. | cases/people-row.md |
 | Plan change confirm | An admin chose another plan. Before anything changes they need to know what it costs and when it starts. | cases/plan-change-confirm.md |
 | Plan picker | An admin compares the plans a workspace can be on and chooses one. | cases/plan-picker.md |
+| Plan sign-off | The agent wrote a plan for a task, and people approve it before the agent starts the work. | cases/plan-sign-off.md |
 | Pricing section | A visitor to the public site compares the plans and signs up for one. | cases/pricing-section.md |
 | Product cards | A maker lists its products on one page, and each product has its own site. | cases/product-cards.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
@@ -631,6 +634,7 @@ File: cases/success-feedback.md
 | Status in a row | A row in a table or a list says what state its thing is in, such as an invoice, a plan or a connection. ODS has no separate Badge part, because `Tag` does a Badge's job. | cases/status-label.md |
 | Tabbed panels | A page shows several views of one thing, and a visitor reads one of them at a time. | cases/tabbed-panels.md |
 | Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |
+| Task header | A task page shows its name, its state, who is on it and when it is due, with the panes and actions for it. | cases/task-header.md |
 | Theme switcher | A person chooses between a light page, a dark page, or the one their device uses. | cases/theme-switcher.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |
 | Typing line | Other people in the thread are writing a message that has not arrived yet. | cases/typing-and-status.md |
