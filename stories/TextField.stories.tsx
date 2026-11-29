@@ -220,3 +220,17 @@ export const ReadOnly: Story = {
     size: "medium",
   },
 };
+
+// A search field has no visible label, so `aria-label` names it. `role="combobox"` with `aria-expanded`,
+// `aria-controls` and `aria-activedescendant` points it at a list under it, as in a quick switcher.
+export const SearchWithName: Story = {
+  render: (args) => <TextFieldWrapper {...args} />,
+  args: {
+    id: "search-textfield",
+    type: "search",
+    "aria-label": "Search invoices",
+    placeholder: "Search invoices",
+    value: "",
+    size: "medium",
+  },
+};

@@ -701,3 +701,190 @@ test.describe('Menu cases', () => {
     await expect(page.getByText('64 comments this month.')).toBeVisible();
   });
 });
+
+test.describe('Menu cases, part 2', () => {
+  test('Cmd or Ctrl+K opens the quick switcher, the arrows and Enter go to a place, and Escape gives focus back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--quick-switcher-modal&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Go To' });
+    await expect(dialog).toBeVisible();
+    const field = dialog.getByRole('combobox', { name: 'Go to' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    // The first match is highlighted; the field keeps focus and points at it.
+    await expect(field).toHaveAttribute('aria-activedescendant', 'quick-switcher-option-launch-plan');
+    await page.keyboard.press('ArrowDown');
+    await expect(field).toHaveAttribute('aria-activedescendant', 'quick-switcher-option-launch-checklist');
+    await expect(dialog.getByRole('option', { name: /Launch checklist/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Launch checklist' })).toBeVisible();
+    // Escape closes it, and focus returns to the Button it was opened from.
+    const goTo = page.getByRole('button', { name: 'Go To' });
+    await goTo.click();
+    await expect(dialog).toBeVisible();
+    await expect(field).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(goTo).toBeFocused();
+    // The shortcut opens it from the Button's place, with Ctrl or Cmd.
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(goTo).toBeFocused();
+    await page.keyboard.press('Meta+k');
+    await expect(dialog).toBeVisible();
+    // The shortcut leaves a text field alone: inside the switcher's own field it does nothing
+    await field.fill('hir');
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toHaveCount(1);
+    await expect(field).toHaveValue('hir');
+    await expect(field).toBeFocused();
+  });
+
+  test('a quick switcher search with no match shows the words and Clear Search puts focus back in the field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--quick-switcher-modal&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Go To' });
+    const field = dialog.getByRole('combobox', { name: 'Go to' });
+    await field.fill('zzz');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await expect(dialog.getByText('No places match "zzz"')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Clear Search' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await expect(dialog.getByRole('option').first()).toBeVisible();
+  });
+
+  test('collapsible search: Escape clears and closes, any other close keeps the filter and the button says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--collapsible-search-popover&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'Search: north' });
+    await expect(trigger).toBeVisible();
+    await expect(page.getByText('2 of 5 invoices match "north".')).toBeVisible();
+    await trigger.click();
+    const field = page.getByRole('searchbox', { name: 'Search invoices' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('north');
+    // Enter closes and keeps the filter
+    await page.keyboard.press('Enter');
+    await expect(field).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.getByText('2 of 5 invoices match "north".')).toBeVisible();
+    // A click outside closes and keeps it too
+    await trigger.click();
+    await page.getByRole('heading', { name: 'Invoices' }).click();
+    await expect(field).toBeHidden();
+    await expect(trigger).toBeVisible();
+    // Escape clears the search and closes
+    await trigger.click();
+    await page.keyboard.press('Escape');
+    await expect(field).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
+    await expect(page.getByText('All 5 invoices.')).toBeVisible();
+  });
+
+  test('tag filter: rename in place, then a delete says where the items go', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tag-filter-tags&viewMode=story');
+    await expect(page.getByRole('button', { name: 'Design', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const more = page.getByRole('button', { name: 'More actions for tag Design' });
+    await more.click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    const field = page.getByRole('textbox', { name: 'Rename tag Design' });
+    await expect(field).toBeFocused();
+    // A taken name stays in the field with the error
+    await field.fill('Research');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('A tag with this name already exists.')).toBeVisible();
+    await field.fill('Visual');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Visual', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'More actions for tag Visual' })).toBeFocused();
+    // Escape cancels a rename
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    await page.getByRole('textbox', { name: 'Rename tag Visual' }).fill('Other');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Visual', exact: true })).toBeVisible();
+    // Delete asks first and says where the items go
+    await page.getByRole('button', { name: 'More actions for tag Visual' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete Tag' });
+    await expect(dialog.getByText('Its 2 items stay in All, with no tag.')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText("Tag 'Visual' deleted.")).toBeVisible({ timeout: 4000 });
+    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
+    await expect(page.getByText('Color tokens for dark mode')).toBeVisible();
+  });
+
+  test('tag filter: Add Tag turns the row into a field and chooses the new tag', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tag-filter-tags&viewMode=story');
+    await page.getByRole('button', { name: 'Add Tag' }).click();
+    await page.keyboard.type('Reading');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Reading', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText("No items tagged 'Reading'")).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
+  });
+
+  test('the account menu button shows the avatar and name, opens a menu and Log Out asks first', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--account-menu-menu&viewMode=story');
+    const trigger = page.getByRole('button', { name: 'Dana Lee, account menu' });
+    await trigger.click();
+    const menu = page.getByRole('menu', { name: 'Account' });
+    await expect(menu.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitem', { name: 'Log Out' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Log Out' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('a More menu on a row names its row, confirms a delete in the row and moves focus on', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--overflow-menu-on-a-row&viewMode=story');
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    const menu = page.getByRole('menu', { name: 'Actions for Q3 report' });
+    await expect(menu.getByRole('menuitem', { name: 'Duplicate' })).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Cancel deleting Q3 report' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'More actions for Q3 report' })).toBeFocused();
+    // Wait for the first menu to finish fading before opening it again
+    await expect(menu).toBeHidden();
+    await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
+    await expect(menu.getByRole('menuitem', { name: 'Duplicate' })).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Delete Q3 report' }).click();
+    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+    await expect(page.getByRole('button', { name: 'More actions for Budget review' })).toBeFocused();
+  });
+
+  test('a More menu in a header confirms a delete in a small Modal', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
+    const more = page.getByRole('button', { name: 'More actions for Q3 report' });
+    await more.click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Delete Report' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(more).toBeFocused();
+    await more.click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await dialog.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+  });
+});

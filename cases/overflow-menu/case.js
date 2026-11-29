@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'overflow-menu',
+  title: 'More menu',
+  kind: 'design',
+  level: 'organism',
+  area: 'menu',
+  situation: 'A person opens a menu of less common actions, behind one button, for a thing or for the page.',
+  options: [
+    {
+      id: 'on-a-row',
+      title: 'More button on a row',
+      useWhen: 'The actions are for one item in a list, and each row has its own button.',
+      example: 'on-a-row.tsx',
+    },
+    {
+      id: 'in-a-header',
+      title: 'More button in a header',
+      useWhen: 'The actions are for the whole page, and the header has one button.',
+      example: 'in-a-header.tsx',
+    },
+  ],
+  do: [
+    "Use an `IconButton` with `iconName=\"Ellipsis\"` and a `Tooltip` of 'More'.",
+    "Name the thing in the button's `ariaLabel`, verb first, in sentence case: 'More actions for Q3 report'. In a list, each row names its own item.",
+    'Open `<Popover returnFocus>` around `<Menu navigable aria-label="Actions for Q3 report">` with `onClick` items, from the button the person pressed: pass `event.currentTarget` as `anchorEl`.',
+    'Set `aria-haspopup="menu"` and `aria-expanded` on the button, and `state="selected"` while the menu is open.',
+    'Order the items by how often they are used. Put a destructive item last, after a `Line`, as a `MenuItem` with `color="danger"`.',
+    'Show a toast when an item has no other sign, such as \'Link copied.\', since the menu is gone.',
+    "Confirm a delete on a row in the row, as the case 'Delete confirm' says: 'Cancel' and a danger 'Delete' take the place of the button, and focus goes to 'Cancel'.",
+    'Move focus after a row is deleted to the next row\'s More button, or the one before it when it was the last.',
+    "Confirm a delete from a header in a small Modal: 'Delete Report', 'Cancel' first, then a danger 'Delete'. 'Cancel' puts focus back on the More button.",
+    'Check that the example is still mounted before the clipboard promise starts a toast.',
+  ],
+  dont: [
+    "Do not name the button only 'More'. Say what it acts on.",
+    'Do not put a frequent action only in the menu. A person needs it in one press.',
+    'Do not put a destructive item first, or color it by hand. It is last, with `color="danger"`.',
+    'Do not delete on the first click.',
+    'Do not open a Modal to confirm a delete on a row in a dense list. The row keeps the place.',
+  ],
+  native: "On Apple use a toolbar `Menu` with an `ellipsis.circle` label, or a row's `contextMenu`, with Delete last in the `.destructive` role. Delete asks in a `confirmationDialog`. On Android use an `IconButton` with a `DropdownMenu`.",
+  notBuiltYet: "Scindo on the web builds its More menu by hand: its button is named only by its icon, its Menu is placed with classes and is not navigable, and 'Delete Workspace' is colored with a class override. Commentify's folder menu is not navigable and does not give focus back, and its 'Remove folder' item and confirm Button are not danger.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/ChannelHeader.tsx' },
+    { product: 'Commentify', path: 'src/components/layout/ProjectsNav.tsx' },
+  ],
+};

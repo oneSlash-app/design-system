@@ -495,6 +495,7 @@ File: cases/success-feedback.md
 | Case | When | File |
 | --- | --- | --- |
 | Invite link page | A person opens an invite link to join a workspace. | cases/accept-invite.md |
+| Account menu | A person opens a menu for their own account to change settings, get help or log out. | cases/account-menu.md |
 | Agent options | The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'. | cases/agent-options.md |
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
 | Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
@@ -504,6 +505,7 @@ File: cases/success-feedback.md
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
+| Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its agent replies for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
@@ -537,7 +539,9 @@ File: cases/success-feedback.md
 | Notification setting | A person chooses how much a channel or a thread notifies them. | cases/notification-menu.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
 | On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
+| More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
+| Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of a chart or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
 | Rename | A person renames something, such as a project or a channel. | cases/rename.md |
 | Reply feedback | The agent has replied, and the person can say whether the reply helped. | cases/reply-feedback.md |
@@ -548,6 +552,7 @@ File: cases/success-feedback.md
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
+| Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |
 | Typing line | Other people in the thread are writing a message that has not arrived yet. | cases/typing-and-status.md |
 | Unsaved changes | A person closes or leaves something they changed and did not save. | cases/unsaved-changes-guard.md |

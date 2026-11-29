@@ -1,0 +1,15 @@
+interface HotkeyEvent {
+    key: string;
+    metaKey: boolean;
+    ctrlKey: boolean;
+    altKey: boolean;
+    shiftKey: boolean;
+    isComposing: boolean;
+    repeat: boolean;
+}
+export declare function isHotkey(e: HotkeyEvent, key: string): boolean;
+export declare function isTypingTarget(target: {
+    tagName: string;
+    isContentEditable: boolean;
+} | null): boolean;
+export {};

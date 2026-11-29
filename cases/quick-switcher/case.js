@@ -1,0 +1,43 @@
+module.exports = {
+  id: 'quick-switcher',
+  title: 'Quick switcher',
+  kind: 'design',
+  level: 'organism',
+  area: 'menu',
+  situation: 'A person jumps to a channel, task or document by typing part of its name, from anywhere in the product.',
+  options: [
+    {
+      id: 'modal',
+      title: 'Small Modal with a search field and a list',
+      useWhen: 'The product has many places to go to, and people work with a keyboard.',
+      example: 'modal.tsx',
+    },
+  ],
+  do: [
+    "Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go To' Button. A shortcut alone is not found.",
+    "Add the shortcut with `useHotkey('k', …)`. It is removed when the page goes away, and it does nothing while the person types in a field.",
+    'Open a small `Modal` with `initialFocus="body"`, so focus lands in the search field. Closing gives focus back to where it was.',
+    "Build it as a combobox, as the case 'Mention list' says. The field gets `role=\"combobox\"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`.",
+    'Make the list a `Menu role="listbox"` of `MenuItem role="option"` rows, with `isActive` and `aria-selected` on the highlighted one.',
+    "Name the field with `aria-label=\"Go to\"`, since it has no visible label.",
+    'Show the most recent places, at most 6, before the person types.',
+    'Show each place with its icon and name, and where it lives in `secondLabel`.',
+    'Move the highlight with the arrow keys. Enter opens the highlighted place and closes the Modal. Escape closes it.',
+    'Leave Enter and the arrow keys to an input method while it is still composing.',
+    "Follow the case 'Empty search' when nothing matches: the words searched for and a 'Clear Search' Button, which puts focus back in the field.",
+  ],
+  dont: [
+    'Do not use the shortcut as the only way in.',
+    'Do not take Cmd+K while the person types in a field. Some fields use it for their own commands.',
+    'Do not move focus into the list. The person keeps typing in the field.',
+    'Do not keep the last search. It opens empty.',
+    'Do not show a toast after going to a place. The page changing says it.',
+  ],
+  native: "On Apple use a sheet with a `TextField` over a `List`, opened with `.keyboardShortcut(\"k\")`, and `ContentUnavailableView.search(text:)` when nothing matches. A phone needs no switcher: use the search tab.",
+  notBuiltYet: "Scindo on the web opens its search Modal with Cmd or Ctrl+F, and takes that shortcut while a person types in a field. It builds its results from buttons, so a screen reader in the field does not hear the highlighted one. The field has no name but its placeholder, and an empty search says 'No results found' without the words.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/SearchModal.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/hooks/use-keyboard-shortcuts.ts' },
+    { product: 'Scindo', path: 'apps/apple/macOS/QuickSwitcherView.swift' },
+  ],
+};

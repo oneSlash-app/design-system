@@ -69,6 +69,59 @@
       ]
     },
     {
+      "id": "account-menu",
+      "title": "Account menu",
+      "kind": "design",
+      "level": "organism",
+      "area": "menu",
+      "situation": "A person opens a menu for their own account to change settings, get help or log out.",
+      "do": [
+        "Use a small tertiary `Button` whose label is the person's name, with their `UserImage` as `decoIcon`: `decoIcon={<UserImage userHandle={name} size={20} decorative />}`.",
+        "Make the avatar `decorative`. It sits beside the same name, so a screen reader reads the name once.",
+        "Give the Button an `aria-label` that starts with the visible name: 'Dana Lee, account menu'.",
+        "Set `aria-haspopup=\"menu\"` and `aria-expanded` on the Button, and `state=\"selected\"` while the menu is open.",
+        "Open `<Popover returnFocus>` around `<Menu navigable aria-label=\"Account\">` with 'Settings' and 'Help', then a `Line`, then 'Log Out' last.",
+        "Use `onClick` items. A navigable menu's arrow keys skip an item with `href`.",
+        "Leave 'Log Out' a plain item. It destroys nothing.",
+        "Confirm 'Log Out' as the case 'Log-out confirm' says, in a small Modal. 'Cancel' puts focus back on the Button."
+      ],
+      "dont": [
+        "Do not show only the avatar as the trigger when the name fits. The name says whose account it is.",
+        "Do not give the avatar its own name beside the same name.",
+        "Do not use 'Sign Out'. The words are 'Log In' and 'Log Out'.",
+        "Do not give 'Log Out' `color=\"danger\"`.",
+        "Do not open the menu when the page loads."
+      ],
+      "native": "On Apple use a toolbar `Menu` with a `Label` of the person's name, or the sidebar's account row. Put 'Log Out' last, and leave out the `.destructive` role. On Android use an avatar `IconButton` with a `DropdownMenu`.",
+      "notBuiltYet": "Commentify opens a menu from the avatar and name, but it is not navigable and does not give focus back, and its last item says 'Sign Out'. Commentify admin shows two text Buttons in a Popover instead of a menu, with the same 'Sign Out'.",
+      "seenIn": [
+        "Commentify",
+        "Commentify admin"
+      ],
+      "options": [
+        {
+          "id": "menu",
+          "title": "Avatar and name with a menu",
+          "useWhen": "The product has an account, and its header or sidebar has room for a name.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\nexport default function AccountMenuExample() {\n  const [view, setView] = useState('Home');\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [loggingOut, setLoggingOut] = useState(false);\n  const [loggedOut, setLoggedOut] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  function toggle(anchorEl: HTMLElement) {\n    setAnchor(anchorEl);\n    setOpen((o) => !o);\n  }\n\n  // The menu closes on any choice. Its Popover gives focus back to the trigger.\n  function go(next: string) {\n    setOpen(false);\n    setView(next);\n  }\n\n  // The confirm is the one in the case 'Log-out confirm'. Its Modal opens while the menu fades, so the Modal cannot\n  // take focus back from the menu item: 'Cancel' sends it to the trigger.\n  function askToLogOut() {\n    setOpen(false);\n    setConfirming(true);\n  }\n\n  function cancel() {\n    if (loggingOut) return;\n    setConfirming(false);\n    focusNext.current = () => trigger.current?.focus();\n  }\n\n  function logOut() {\n    if (loggingOut) return;\n    setLoggingOut(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setLoggingOut(false);\n      setConfirming(false);\n      setLoggedOut(true);\n    }, 1200);\n  }\n\n  // A real app goes to its login page here. The example shows a short logged-out page instead.\n  if (loggedOut) {\n    return (\n      <Center fill>\n        <Heading level={1} size=\"h5\">You are logged out</Heading>\n        <Cluster>\n          <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Log In\" onClickButton={() => { setLoggedOut(false); setView('Home'); }} />\n        </Cluster>\n      </Center>\n    );\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Cluster justify=\"between\">\n          <Heading level={1} size=\"h5\">Acme</Heading>\n          {/* The avatar and the name are the trigger. The avatar sits beside the same name, so it is not read aloud. */}\n          <Button\n            ref={trigger}\n            size=\"small\"\n            type=\"tertiary\"\n            state={open ? 'selected' : 'enabled'}\n            label={me}\n            decoIcon={<UserImage userHandle={me} size={20} decorative />}\n            aria-label={`${me}, account menu`}\n            aria-haspopup=\"menu\"\n            aria-expanded={open}\n            onClickButton={(e: { currentTarget: HTMLElement }) => toggle(e.currentTarget)}\n          />\n        </Cluster>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{view === 'Home' ? 'Logged in as dana@example.com.' : `You opened ${view}.`}</Paragraph>\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Account\" width={200}>\n          <MenuItem size=\"small\" iconName=\"Settings\" label=\"Settings\" onClick={() => go('Settings')} />\n          <MenuItem size=\"small\" iconName=\"CircleHelp\" label=\"Help\" onClick={() => go('Help')} />\n          <Line />\n          {/* Log Out is last. It destroys nothing, so it is a plain item, not a danger one. */}\n          <MenuItem size=\"small\" iconName=\"LogOut\" label=\"Log Out\" onClick={askToLogOut} />\n        </Menu>\n      </Popover>\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title=\"Log Out\"\n        onClose={cancel}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={loggingOut ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={cancel} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Log Out\" loading={loggingOut} onClickButton={logOut} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">You will need to log in again to use Acme on this device.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "agent-asks-before-risky-action",
       "title": "An agent asks before a risky action",
       "kind": "rule",
@@ -801,6 +854,60 @@
             "Tab",
             "TabsContainer",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collapsible-search",
+      "title": "Collapsible search",
+      "kind": "design",
+      "level": "organism",
+      "area": "menu",
+      "situation": "A person filters a list by a word, and the list should keep its room when they are not typing.",
+      "do": [
+        "Use an `IconButton` with `iconName=\"Search\"` beside the list's heading, and open a `<Popover returnFocus>` with a search `TextField` from it.",
+        "Keep the words in the page, not in the Popover. The list stays filtered while the Popover is closed.",
+        "Show that a search is on: `color=\"secondary\"` on the button, and a line such as '2 of 5 invoices match \"north\".'.",
+        "Say the current search in the button's `ariaLabel`: 'Search: north'. It is plain 'Search' when no search is on.",
+        "Set `aria-haspopup=\"dialog\"` and `aria-expanded` on the button, and `state=\"selected\"` while the Popover is open.",
+        "Focus the field with `autoFocus` when the Popover opens, and name it with `aria-label`, such as `aria-label=\"Search invoices\"`.",
+        "Clear the search and close the Popover on Escape. Focus goes back to the button.",
+        "Keep the search when the Popover closes any other way: Enter, a click outside, or Tab.",
+        "Follow the case 'Empty search' when nothing matches. Its 'Clear Search' Button clears the filter, and focus goes to the search button."
+      ],
+      "dont": [
+        "Do not clear the search when the Popover closes, except with Escape.",
+        "Do not name the button 'Search' while a search is on. Its name says what is searched for.",
+        "Do not show the filter only in color. The line under the heading says it too.",
+        "Do not open the Popover when the page loads."
+      ],
+      "native": "On Apple use `.searchable` on the list, which collapses into the toolbar and keeps its text. On Android use a `SearchBar` that expands from the app bar.",
+      "notBuiltYet": "Commentify has this Popover, but its button is always named 'Search' and looks the same whether a search is on or not, so a filtered list gives no sign of why it is short. Its Popover does not give focus back to the button, and the field has only a placeholder for a name.",
+      "seenIn": [
+        "Commentify"
+      ],
+      "options": [
+        {
+          "id": "popover",
+          "title": "Search button with a Popover",
+          "useWhen": "A list has a header with little room, and a search is a filter the person sets once in a while.",
+          "source": "'use client';\nimport { useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TextField from 'oneslash-design-system/components/textField';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Button from 'oneslash-design-system/components/button';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport List from 'oneslash-design-system/components/list';\nimport Surface from 'oneslash-design-system/components/surface';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server.\nconst invoices = ['Northwind, March', 'Harbor Studio, March', 'Lumen Labs, February', 'Northstar Dental, February', 'Pine and Co, January'];\n\nexport default function CollapsibleSearchPopover() {\n  // The filter belongs to the page, not to the Popover: it stays when the Popover closes.\n  const [query, setQuery] = useState('north');\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const words = query.trim();\n  const on = words !== '';\n  const found = invoices.filter((name) => name.toLowerCase().includes(words.toLowerCase()));\n\n  function toggle(anchorEl: HTMLElement) {\n    setAnchor(anchorEl);\n    setOpen((o) => !o);\n  }\n\n  // Escape clears the search and closes. The field handles it before the Popover's own Escape, which only closes.\n  // Enter closes and keeps the filter. A click outside and Tab close and keep it too.\n  function keyDown(e: { key: string; preventDefault(): void }) {\n    if (e.key === 'Escape') {\n      e.preventDefault();\n      setQuery('');\n      setOpen(false);\n    } else if (e.key === 'Enter') {\n      e.preventDefault();\n      setOpen(false);\n    }\n  }\n\n  // The field is closed, so 'Clear Search' clears the filter and focus goes to the search button.\n  function clearSearch() {\n    setQuery('');\n    trigger.current?.focus();\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Cluster gap=\"small\">\n          <Heading level={1} size=\"h5\">Invoices</Heading>\n          {/* A search that is on shows in a filled button and says what it is looking for. */}\n          <Tooltip title={on ? `Search: ${words}` : 'Search'}>\n            <IconButton\n              ref={trigger}\n              color={on ? 'secondary' : 'iconOnly'}\n              state={open ? 'selected' : 'enabled'}\n              size=\"small\"\n              iconName=\"Search\"\n              ariaLabel={on ? `Search: ${words}` : 'Search'}\n              aria-haspopup=\"dialog\"\n              aria-expanded={open}\n              onClick={(e: { currentTarget: HTMLElement }) => toggle(e.currentTarget)}\n            />\n          </Tooltip>\n        </Cluster>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">\n          {on ? `${found.length} of ${invoices.length} invoices match \"${words}\".` : `All ${invoices.length} invoices.`}\n        </Paragraph>\n        {found.length > 0 ? (\n          <Surface>\n            <List items={found} size=\"body1\" />\n          </Surface>\n        ) : (\n          <Surface align=\"center\" minHeight=\"short\">\n            <EmptyBox\n              size=\"large\"\n              icon=\"Search\"\n              text={`No invoices match \"${words}\"`}\n              secondText=\"Check the spelling, or search for fewer words.\"\n              action={<Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Clear Search\" onClickButton={clearSearch} />}\n            />\n          </Surface>\n        )}\n      </Stack>\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        {/* Menu gives the Popover its surface and a width. It holds a field here, not items. */}\n        <Menu width={288}>\n          <TextField\n            id=\"collapsible-search-query\"\n            type=\"search\"\n            size=\"small\"\n            autoFocus\n            aria-label=\"Search invoices\"\n            placeholder=\"Search invoices\"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n            onKeyDown={keyDown}\n          />\n        </Menu>\n      </Popover>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "EmptyBox",
+            "Heading",
+            "IconButton",
+            "List",
+            "Menu",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Surface",
+            "TextField",
+            "Tooltip"
           ]
         }
       ]
@@ -3093,6 +3200,94 @@
       ]
     },
     {
+      "id": "overflow-menu",
+      "title": "More menu",
+      "kind": "design",
+      "level": "organism",
+      "area": "menu",
+      "situation": "A person opens a menu of less common actions, behind one button, for a thing or for the page.",
+      "do": [
+        "Use an `IconButton` with `iconName=\"Ellipsis\"` and a `Tooltip` of 'More'.",
+        "Name the thing in the button's `ariaLabel`, verb first, in sentence case: 'More actions for Q3 report'. In a list, each row names its own item.",
+        "Open `<Popover returnFocus>` around `<Menu navigable aria-label=\"Actions for Q3 report\">` with `onClick` items, from the button the person pressed: pass `event.currentTarget` as `anchorEl`.",
+        "Set `aria-haspopup=\"menu\"` and `aria-expanded` on the button, and `state=\"selected\"` while the menu is open.",
+        "Order the items by how often they are used. Put a destructive item last, after a `Line`, as a `MenuItem` with `color=\"danger\"`.",
+        "Show a toast when an item has no other sign, such as 'Link copied.', since the menu is gone.",
+        "Confirm a delete on a row in the row, as the case 'Delete confirm' says: 'Cancel' and a danger 'Delete' take the place of the button, and focus goes to 'Cancel'.",
+        "Move focus after a row is deleted to the next row's More button, or the one before it when it was the last.",
+        "Confirm a delete from a header in a small Modal: 'Delete Report', 'Cancel' first, then a danger 'Delete'. 'Cancel' puts focus back on the More button.",
+        "Check that the example is still mounted before the clipboard promise starts a toast."
+      ],
+      "dont": [
+        "Do not name the button only 'More'. Say what it acts on.",
+        "Do not put a frequent action only in the menu. A person needs it in one press.",
+        "Do not put a destructive item first, or color it by hand. It is last, with `color=\"danger\"`.",
+        "Do not delete on the first click.",
+        "Do not open a Modal to confirm a delete on a row in a dense list. The row keeps the place."
+      ],
+      "native": "On Apple use a toolbar `Menu` with an `ellipsis.circle` label, or a row's `contextMenu`, with Delete last in the `.destructive` role. Delete asks in a `confirmationDialog`. On Android use an `IconButton` with a `DropdownMenu`.",
+      "notBuiltYet": "Scindo on the web builds its More menu by hand: its button is named only by its icon, its Menu is placed with classes and is not navigable, and 'Delete Workspace' is colored with a class override. Commentify's folder menu is not navigable and does not give focus back, and its 'Remove folder' item and confirm Button are not danger.",
+      "seenIn": [
+        "Commentify",
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "on-a-row",
+          "title": "More button on a row",
+          "useWhen": "The actions are for one item in a list, and each row has its own button.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Report = { id: string; name: string; updated: string };\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\n\n// A real app reads these from the server.\nconst firstReports: Report[] = [\n  { id: 'q3', name: 'Q3 report', updated: 'Updated 2 days ago' },\n  { id: 'budget', name: 'Budget review', updated: 'Updated last week' },\n  { id: 'hiring', name: 'Hiring plan', updated: 'Updated 3 weeks ago' },\n  { id: 'roadmap', name: 'Roadmap', updated: 'Updated last month' },\n];\n\nexport default function OverflowMenuOnARow() {\n  const [reports, setReports] = useState(firstReports);\n  // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.\n  const [menuRow, setMenuRow] = useState<Report | null>(null);\n  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);\n  const [menuOpen, setMenuOpen] = useState(false);\n  // The row that asks to confirm the delete. One row at a time.\n  const [confirmingId, setConfirmingId] = useState<string | null>(null);\n  const [deleting, setDeleting] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const cancelDelete = useRef<Focusable>(null);\n  // Each row's More button by row id, so focus can move to one when the thing that had it is gone.\n  const moreButtons = useRef<Record<string, Focusable>>({});\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n  // The clipboard answers later; by then the example may be gone.\n  const mounted = useRef(true);\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    mounted.current = false;\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  function openMenu(r: Report, anchor: HTMLElement) {\n    if (menuOpen && menuRow?.id === r.id) {\n      setMenuOpen(false);\n      return;\n    }\n    setMenuRow(r);\n    setMenuAnchor(anchor);\n    setMenuOpen(true);\n  }\n\n  // Every item closes the menu, and Escape and a click outside do too. The Popover gives focus back to More.\n  function choose(action: (r: Report) => void) {\n    if (!menuRow) return;\n    const r = menuRow;\n    setMenuOpen(false);\n    action(r);\n  }\n\n  function duplicate(r: Report) {\n    setReports((list) => {\n      const at = list.findIndex((x) => x.id === r.id);\n      const copy = { id: `${r.id}-copy-${list.length}`, name: `${r.name} copy`, updated: 'Updated just now' };\n      return [...list.slice(0, at + 1), copy, ...list.slice(at + 1)];\n    });\n    toastIds.current.push(toast({ type: 'success', message: `${r.name} duplicated.` }));\n  }\n\n  // The menu is gone, so a copy shows a toast.\n  function copyLink(r: Report) {\n    navigator.clipboard?.writeText(`https://example.com/reports/${r.id}`).then(() => {\n      if (!mounted.current) return;\n      toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));\n    }, () => {});\n  }\n\n  // The confirm opens in the row, with focus on 'Cancel'.\n  function askToDelete(r: Report) {\n    setConfirmingId(r.id);\n    focusNext.current = () => cancelDelete.current?.focus();\n  }\n\n  // 'Cancel' goes away with the confirm, so focus goes back to the row's More button.\n  function keepReport() {\n    if (deleting || !confirmingId) return;\n    const id = confirmingId;\n    setConfirmingId(null);\n    focusNext.current = () => moreButtons.current[id]?.focus();\n  }\n\n  function confirmDelete() {\n    if (deleting || !confirmingId) return;\n    const id = confirmingId;\n    const at = reports.findIndex((r) => r.id === id);\n    const gone = reports[at];\n    const neighbor = reports[at + 1] ?? reports[at - 1];\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setConfirmingId(null);\n      setReports((list) => list.filter((r) => r.id !== id));\n      toastIds.current.push(toast({ type: 'success', message: `${gone.name} deleted.` }));\n      // The row is gone: focus goes to the next row's More button, or the one before it when it was the last.\n      focusNext.current = () => (neighbor ? moreButtons.current[neighbor.id] : null)?.focus();\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Reports</Heading>\n        {reports.length > 0 ? (\n          <TableContainer>\n            {reports.map((r) => {\n              const confirming = r.id === confirmingId;\n              return (\n                <TableRow key={r.id}>\n                  <TableCell>\n                    <Stack gap=\"small\">\n                      {r.name}\n                      {confirming && <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">Delete this report?</Paragraph>}\n                    </Stack>\n                  </TableCell>\n                  <TableCell width=\"160px\">{r.updated}</TableCell>\n                  {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}\n                  <TableCell width=\"168px\" align=\"right\">\n                    {confirming ? (\n                      <Cluster gap=\"small\" justify=\"end\">\n                        <Button ref={cancelDelete} size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" aria-label={`Cancel deleting ${r.name}`} onClickButton={keepReport} />\n                        <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" aria-label={`Delete ${r.name}`} loading={deleting} onClickButton={confirmDelete} />\n                      </Cluster>\n                    ) : (\n                      <Cluster justify=\"end\">\n                        <Tooltip title=\"More\">\n                          <IconButton\n                            ref={(el) => { moreButtons.current[r.id] = el; }}\n                            color=\"iconOnly\"\n                            state={menuOpen && menuRow?.id === r.id ? 'selected' : 'enabled'}\n                            size=\"small\"\n                            iconName=\"Ellipsis\"\n                            ariaLabel={`More actions for ${r.name}`}\n                            aria-haspopup=\"menu\"\n                            aria-expanded={menuOpen && menuRow?.id === r.id}\n                            onClick={(e: { currentTarget: HTMLElement }) => openMenu(r, e.currentTarget)}\n                          />\n                        </Tooltip>\n                      </Cluster>\n                    )}\n                  </TableCell>\n                </TableRow>\n              );\n            })}\n          </TableContainer>\n        ) : (\n          <EmptyBox size=\"small\" text=\"No reports yet\" secondText=\"Reports you create appear here.\" />\n        )}\n      </Stack>\n      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>\n        <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Report actions'} width={200}>\n          <MenuItem size=\"small\" iconName=\"Copy\" label=\"Duplicate\" onClick={() => choose(duplicate)} />\n          <MenuItem size=\"small\" iconName=\"Link\" label=\"Copy Link\" onClick={() => choose(copyLink)} />\n          <Line />\n          {/* Delete is last, and danger. */}\n          <MenuItem size=\"small\" color=\"danger\" iconName=\"Trash2\" label=\"Delete\" onClick={() => choose(askToDelete)} />\n        </Menu>\n      </Popover>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "EmptyBox",
+            "Heading",
+            "IconButton",
+            "Line",
+            "Menu",
+            "MenuItem",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableRow",
+            "Toaster",
+            "Tooltip",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "in-a-header",
+          "title": "More button in a header",
+          "useWhen": "The actions are for the whole page, and the header has one button.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Line from 'oneslash-design-system/components/line';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst otherReports = ['Budget review', 'Hiring plan', 'Roadmap'];\n\nexport default function OverflowMenuInAHeader() {\n  const [anchor, setAnchor] = useState<HTMLElement | null>(null);\n  const [open, setOpen] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const [deleted, setDeleted] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const moreButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n  // The clipboard answers later; by then the example may be gone.\n  const mounted = useRef(true);\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    mounted.current = false;\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  function toggle(anchorEl: HTMLElement) {\n    setAnchor(anchorEl);\n    setOpen((o) => !o);\n  }\n\n  // Every item closes the menu, and Escape and a click outside do too. The Popover gives focus back to More.\n  function duplicate() {\n    setOpen(false);\n    toastIds.current.push(toast({ type: 'success', message: 'Q3 report duplicated.' }));\n  }\n\n  // The menu is gone, so a copy shows a toast.\n  function copyLink() {\n    setOpen(false);\n    navigator.clipboard?.writeText('https://example.com/reports/q3').then(() => {\n      if (!mounted.current) return;\n      toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));\n    }, () => {});\n  }\n\n  function askToDelete() {\n    setOpen(false);\n    setConfirming(true);\n  }\n\n  // The Modal opens while the menu fades, so it cannot take focus back from the menu item: 'Cancel' sends it to More.\n  function keepReport() {\n    if (deleting) return;\n    setConfirming(false);\n    focusNext.current = () => moreButton.current?.focus();\n  }\n\n  function confirmDelete() {\n    if (deleting) return;\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setConfirming(false);\n      setDeleted(true);\n      toastIds.current.push(toast({ type: 'success', message: 'Q3 report deleted.' }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      {deleted ? (\n        // A real app goes back to the list of reports here.\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Reports</Heading>\n          <Surface padding=\"large\">\n            <List items={otherReports} size=\"body1\" />\n          </Surface>\n        </Stack>\n      ) : (\n        <Stack gap=\"medium\">\n          <Cluster justify=\"between\">\n            <Heading level={1} size=\"h5\">Q3 report</Heading>\n            <Tooltip title=\"More\">\n              <IconButton\n                ref={moreButton}\n                color=\"iconOnly\"\n                state={open ? 'selected' : 'enabled'}\n                size=\"small\"\n                iconName=\"Ellipsis\"\n                ariaLabel=\"More actions for Q3 report\"\n                aria-haspopup=\"menu\"\n                aria-expanded={open}\n                onClick={(e: { currentTarget: HTMLElement }) => toggle(e.currentTarget)}\n              />\n            </Tooltip>\n          </Cluster>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">12 tasks. Updated 2 days ago by Dana Lee.</Paragraph>\n        </Stack>\n      )}\n      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Actions for Q3 report\" width={200}>\n          <MenuItem size=\"small\" iconName=\"Copy\" label=\"Duplicate\" onClick={duplicate} />\n          <MenuItem size=\"small\" iconName=\"Link\" label=\"Copy Link\" onClick={copyLink} />\n          <Line />\n          {/* Delete is last, and danger. */}\n          <MenuItem size=\"small\" color=\"danger\" iconName=\"Trash2\" label=\"Delete\" onClick={askToDelete} />\n        </Menu>\n      </Popover>\n      {/* The page is not a row in a list, so the confirm is a small Modal, as the case 'Delete confirm' says. */}\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title=\"Delete Report\"\n        onClose={keepReport}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={keepReport} />\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" loading={deleting} onClickButton={confirmDelete} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">This deletes &apos;Q3 report&apos; and its 12 tasks.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "IconButton",
+            "Line",
+            "List",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "Surface",
+            "Toaster",
+            "Tooltip",
+            "dismissToast",
+            "toast"
+          ]
+        }
+      ]
+    },
+    {
       "id": "profile-form",
       "title": "Profile",
       "kind": "design",
@@ -3142,6 +3337,61 @@
             "Stack",
             "TextField",
             "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-switcher",
+      "title": "Quick switcher",
+      "kind": "design",
+      "level": "organism",
+      "area": "menu",
+      "situation": "A person jumps to a channel, task or document by typing part of its name, from anywhere in the product.",
+      "do": [
+        "Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go To' Button. A shortcut alone is not found.",
+        "Add the shortcut with `useHotkey('k', …)`. It is removed when the page goes away, and it does nothing while the person types in a field.",
+        "Open a small `Modal` with `initialFocus=\"body\"`, so focus lands in the search field. Closing gives focus back to where it was.",
+        "Build it as a combobox, as the case 'Mention list' says. The field gets `role=\"combobox\"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`.",
+        "Make the list a `Menu role=\"listbox\"` of `MenuItem role=\"option\"` rows, with `isActive` and `aria-selected` on the highlighted one.",
+        "Name the field with `aria-label=\"Go to\"`, since it has no visible label.",
+        "Show the most recent places, at most 6, before the person types.",
+        "Show each place with its icon and name, and where it lives in `secondLabel`.",
+        "Move the highlight with the arrow keys. Enter opens the highlighted place and closes the Modal. Escape closes it.",
+        "Leave Enter and the arrow keys to an input method while it is still composing.",
+        "Follow the case 'Empty search' when nothing matches: the words searched for and a 'Clear Search' Button, which puts focus back in the field."
+      ],
+      "dont": [
+        "Do not use the shortcut as the only way in.",
+        "Do not take Cmd+K while the person types in a field. Some fields use it for their own commands.",
+        "Do not move focus into the list. The person keeps typing in the field.",
+        "Do not keep the last search. It opens empty.",
+        "Do not show a toast after going to a place. The page changing says it."
+      ],
+      "native": "On Apple use a sheet with a `TextField` over a `List`, opened with `.keyboardShortcut(\"k\")`, and `ContentUnavailableView.search(text:)` when nothing matches. A phone needs no switcher: use the search tab.",
+      "notBuiltYet": "Scindo on the web opens its search Modal with Cmd or Ctrl+F, and takes that shortcut while a person types in a field. It builds its results from buttons, so a screen reader in the field does not hear the highlighted one. The field has no name but its placeholder, and an empty search says 'No results found' without the words.",
+      "seenIn": [
+        "Scindo"
+      ],
+      "options": [
+        {
+          "id": "modal",
+          "title": "Small Modal with a search field and a list",
+          "useWhen": "The product has many places to go to, and people work with a keyboard.",
+          "source": "'use client';\nimport { useState, type KeyboardEvent } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport useHotkey from 'oneslash-design-system/components/useHotkey';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server. The most recent place comes first.\ntype Place = { id: string; title: string; kind: 'channel' | 'task' | 'doc'; workspace: string };\nconst places: Place[] = [\n  { id: 'launch-plan', title: 'launch-plan', kind: 'channel', workspace: 'Acme Design' },\n  { id: 'press-kit', title: 'Update the press kit', kind: 'task', workspace: 'Acme Design' },\n  { id: 'pricing-notes', title: 'Pricing notes', kind: 'doc', workspace: 'Acme Marketing' },\n  { id: 'launch-checklist', title: 'Launch checklist', kind: 'doc', workspace: 'Acme Design' },\n  { id: 'design-review', title: 'design-review', kind: 'channel', workspace: 'Acme Design' },\n  { id: 'hiring-plan', title: 'Hiring plan', kind: 'doc', workspace: 'Acme Engineering' },\n];\nconst icons = { channel: 'Hash', task: 'SquareCheck', doc: 'FileText' } as const;\n\n// At most this many rows show, so the list never needs to scroll; typing more letters narrows it.\nconst MAX_RESULTS = 6;\nconst listId = 'quick-switcher-results';\nconst optionId = (p: Place) => `quick-switcher-option-${p.id}`;\n\n// Places with a word that starts with what was typed. With nothing typed it shows the most recent.\nfunction matches(query: string) {\n  const q = query.trim().toLowerCase();\n  if (!q) return places.slice(0, MAX_RESULTS);\n  return places.filter((p) => p.title.toLowerCase().split(/[\\s-]+/).some((w) => w.startsWith(q))).slice(0, MAX_RESULTS);\n}\n\nexport default function QuickSwitcherModal() {\n  // Opens with the switcher showing, as if the person just pressed Cmd+K.\n  const [open, setOpen] = useState(true);\n  const [query, setQuery] = useState('la');\n  const [active, setActive] = useState(0);\n  const [here, setHere] = useState<Place>(places[0]);\n  // Bumped by 'Clear Search'. It remounts the search field with `autoFocus`, so focus goes back to the field\n  // instead of being lost with the Button that the list replaces.\n  const [fieldKey, setFieldKey] = useState(0);\n\n  const results = matches(query);\n  const listOpen = results.length > 0;\n\n  function openSwitcher() {\n    setQuery('');\n    setActive(0);\n    setOpen(true);\n  }\n\n  // The shortcut works from anywhere on the page except a text field. Cmd+K inside the switcher's own field does nothing.\n  useHotkey('k', () => {\n    if (!open) openSwitcher();\n  });\n\n  function change(value: string) {\n    setQuery(value);\n    setActive(0);\n  }\n\n  // A real app goes to the place here. Closing hands focus back to what had it before the switcher opened.\n  function go(place: Place) {\n    setHere(place);\n    setOpen(false);\n  }\n\n  function clearSearch() {\n    setQuery('');\n    setActive(0);\n    setFieldKey((k) => k + 1);\n  }\n\n  // Focus stays in the field; the arrows move the highlight and Enter opens it. Escape is the Modal's.\n  function keyDown(e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {\n    // An input method (Korean, Japanese, Chinese) uses Enter and the arrows while it composes: leave them to it.\n    if (e.nativeEvent.isComposing || e.keyCode === 229) return;\n    if (!listOpen) return;\n    if (e.key === 'ArrowDown') {\n      e.preventDefault();\n      setActive((i) => Math.min(i + 1, results.length - 1));\n    } else if (e.key === 'ArrowUp') {\n      e.preventDefault();\n      setActive((i) => Math.max(i - 1, 0));\n    } else if (e.key === 'Enter') {\n      e.preventDefault();\n      go(results[active]);\n    }\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Cluster justify=\"between\">\n          <Heading level={1} size=\"h5\">{here.title}</Heading>\n          {/* A shortcut alone is not found by most people, so a Button opens it too. */}\n          <Button\n            size=\"small\"\n            type=\"secondary\"\n            state=\"enabled\"\n            label=\"Go To\"\n            decoIcon=\"Search\"\n            aria-haspopup=\"dialog\"\n            aria-keyshortcuts=\"Meta+K Control+K\"\n            onClickButton={openSwitcher}\n          />\n        </Cluster>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">\n          {here.workspace}. Press Cmd+K, or Ctrl+K on Windows, to go to a channel, task or document.\n        </Paragraph>\n      </Stack>\n      <Modal isOpen={open} size=\"small\" title=\"Go To\" initialFocus=\"body\" onClose={() => setOpen(false)}>\n        <Stack gap=\"medium\">\n          <TextField\n            key={fieldKey}\n            id=\"quick-switcher-query\"\n            type=\"search\"\n            // The Modal focuses the field when it opens. `autoFocus` only after 'Clear Search', which remounts the field.\n            autoFocus={fieldKey > 0}\n            aria-label=\"Go to\"\n            placeholder=\"Search channels, tasks and documents\"\n            value={query}\n            onChange={(e) => change(e.target.value)}\n            onKeyDown={keyDown}\n            // Focus stays in the field; the field points at the list and at the highlighted row.\n            role=\"combobox\"\n            aria-autocomplete=\"list\"\n            aria-expanded={listOpen}\n            aria-controls={listOpen ? listId : undefined}\n            aria-activedescendant={listOpen ? optionId(results[active]) : undefined}\n          />\n          {listOpen ? (\n            <Menu role=\"listbox\" id={listId} aria-label=\"Places\" width=\"100%\">\n              {results.map((p, i) => (\n                <MenuItem\n                  key={p.id}\n                  id={optionId(p)}\n                  role=\"option\"\n                  tabIndex={-1}\n                  isActive={i === active}\n                  aria-selected={i === active}\n                  size=\"small\"\n                  iconName={icons[p.kind]}\n                  label={p.title}\n                  secondLabel={p.workspace}\n                  onClick={() => go(p)}\n                />\n              ))}\n            </Menu>\n          ) : (\n            // The case 'Empty search' says what to show: the words searched for, and a way to clear them.\n            <EmptyBox\n              size=\"small\"\n              icon=\"Search\"\n              text={`No places match \"${query.trim()}\"`}\n              secondText=\"Check the spelling, or search for fewer words.\"\n              action={<Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Clear Search\" onClickButton={clearSearch} />}\n            />\n          )}\n        </Stack>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "EmptyBox",
+            "Heading",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Paragraph",
+            "Stack",
+            "TextField",
+            "useHotkey"
           ]
         }
       ]
@@ -3875,6 +4125,70 @@
       "seenIn": [
         "Commentify",
         "Scindo"
+      ]
+    },
+    {
+      "id": "tag-filter",
+      "title": "Tag filter",
+      "kind": "design",
+      "level": "organism",
+      "area": "menu",
+      "situation": "A person filters a list by a tag, and adds, renames and deletes the tags themselves.",
+      "do": [
+        "Use a row of `Tag` with `variant=\"contained\"` and `size=\"medium\"` in a `Cluster`. Put 'All' first, then each tag. The row wraps.",
+        "Mark the chosen one with `state=\"selected\"`. A clickable `Tag` is a toggle and reports `aria-pressed`.",
+        "Choose Tags over a `SegmentedControl`. A `SegmentedControl` is for a fixed set of two to five, as in the case 'Range switch'. It cannot grow, wrap or hold a field.",
+        "Show one More `IconButton` after the selected tag: `ariaLabel=\"More actions for tag Design\"`. The row gets one extra stop, not one for each tag.",
+        "Open a navigable menu from it: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Tag actions\">` with 'Rename', then a danger 'Delete'.",
+        "Rename in place, as the case 'Rename' says. The row becomes a field with `aria-label=\"Rename tag Design\"`. Enter and a click away save, and Escape cancels.",
+        "Add a tag with a 'Add Tag' Button that turns the row into the same field, with `aria-label=\"New tag name\"`. The new tag is chosen once it is added.",
+        "Show a name that is taken under the field with `error` and `errorText`, and keep what the person typed.",
+        "Confirm Delete in a small Modal, as the case 'Delete confirm' says: 'Cancel' first, then a danger 'Delete'.",
+        "Say where the items go: 'Its 3 items stay in All, with no tag.' Name the tag in a toast when it is gone.",
+        "Put focus on the More button after Rename or Cancel, and on 'Add Tag' after a delete, since the tag and its More button are gone."
+      ],
+      "dont": [
+        "Do not use a `SegmentedControl` for tags that people add and delete.",
+        "Do not delete the items with their tag.",
+        "Do not say 'Are you sure?' in the confirm. Say what is deleted and where the items go.",
+        "Do not add a 'Delete' that has no confirm. A tag may be on many items.",
+        "Do not leave the row on a tag that was just deleted. It goes back to All."
+      ],
+      "native": "On Apple use a horizontal `ScrollView` of toggle `Button`s, with a `.contextMenu` on each tag: Rename, then Delete in the `.destructive` role, which asks in a `confirmationDialog`. On Android use `FilterChip`s in a `LazyRow`.",
+      "notBuiltYet": "Commentify builds this from tabs, with a menu that is not navigable and does not give focus back. Its Delete item is not danger, and its confirm says 'Are you sure you want to delete this tag?', labels the action 'Yes, Delete' in the primary color, and says the comments move to the 'All' tab. A tag is renamed and saved when the field loses focus, and a new tag is called 'Untitled' with no field to name it.",
+      "seenIn": [
+        "Commentify"
+      ],
+      "options": [
+        {
+          "id": "tags",
+          "title": "Row of toggle Tags",
+          "useWhen": "The tags are made by the person, so the set is not fixed or short.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server. 'All' is not a tag: it shows every item.\ntype Item = { id: string; title: string; tagId: string | null };\nconst firstTags = [\n  { id: 'design', name: 'Design' },\n  { id: 'research', name: 'Research' },\n  { id: 'ideas', name: 'Ideas' },\n];\nconst firstItems: Item[] = [\n  { id: 'i1', title: 'Pricing page teardown', tagId: 'research' },\n  { id: 'i2', title: 'Color tokens for dark mode', tagId: 'design' },\n  { id: 'i3', title: 'Onboarding checklist patterns', tagId: 'design' },\n  { id: 'i4', title: 'Interview notes, March', tagId: 'research' },\n  { id: 'i5', title: 'A weekly digest email', tagId: 'ideas' },\n  { id: 'i6', title: 'Keyboard shortcut cheat sheet', tagId: null },\n];\n\n// What the field is for: a new tag, or the selected tag's new name.\ntype Editing = 'add' | 'rename' | null;\n\nexport default function TagFilterTags() {\n  const [tags, setTags] = useState(firstTags);\n  const [items, setItems] = useState(firstItems);\n  // null is 'All'.\n  const [selected, setSelected] = useState<string | null>('design');\n  const [editing, setEditing] = useState<Editing>(null);\n  const [draft, setDraft] = useState('');\n  const [taken, setTaken] = useState(false);\n  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);\n  const [menuOpen, setMenuOpen] = useState(false);\n  const [confirming, setConfirming] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const moreButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const addButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  // Enter and Escape end the edit before the field goes away, so its blur must not save again.\n  const ended = useRef(false);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  const tag = tags.find((t) => t.id === selected);\n  const shown = selected === null ? items : items.filter((i) => i.tagId === selected);\n  const nameOf = (tagId: string | null) => tags.find((t) => t.id === tagId)?.name ?? 'No tag';\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  function startEditing(kind: 'add' | 'rename') {\n    ended.current = false;\n    setDraft(kind === 'rename' && tag ? tag.name : '');\n    setTaken(false);\n    setEditing(kind);\n  }\n\n  // Enter and a click away save. An empty or unchanged name cancels. A name that is taken stays in the field with\n  // the error, so what the person typed is not lost. `byKey` is true for Enter, where focus goes back to where it was.\n  function finish(byKey: boolean) {\n    if (ended.current || !editing) return;\n    const name = draft.trim();\n    const unchanged = editing === 'rename' && name === tag?.name;\n    if (!name || unchanged) return cancel(byKey);\n    if (tags.some((t) => t.id !== selected && t.name.toLowerCase() === name.toLowerCase())) {\n      setTaken(true);\n      return;\n    }\n    ended.current = true;\n    // A real app sends the name to the server here and shows it at once.\n    if (editing === 'rename') {\n      setTags((list) => list.map((t) => (t.id === selected ? { ...t, name } : t)));\n    } else {\n      const id = `tag-${name.toLowerCase().replace(/\\s+/g, '-')}`;\n      setTags((list) => [...list, { id, name }]);\n      setSelected(id);\n    }\n    leave(byKey);\n  }\n\n  function cancel(byKey: boolean) {\n    if (ended.current) return;\n    ended.current = true;\n    leave(byKey);\n  }\n\n  function leave(byKey: boolean) {\n    const kind = editing;\n    setEditing(null);\n    setTaken(false);\n    if (byKey) focusNext.current = () => (kind === 'rename' ? moreButton.current : addButton.current)?.focus();\n  }\n\n  function openMenu(anchorEl: HTMLElement) {\n    setMenuAnchor(anchorEl);\n    setMenuOpen((o) => !o);\n  }\n\n  // The menu closes on any choice. Its Popover gives focus back to the More button.\n  function rename() {\n    setMenuOpen(false);\n    startEditing('rename');\n  }\n\n  function askToDelete() {\n    setMenuOpen(false);\n    setConfirming(true);\n  }\n\n  // 'Cancel' ends the confirm; the More button is still there, so focus goes back to it.\n  function keepTag() {\n    if (deleting) return;\n    setConfirming(false);\n    focusNext.current = () => moreButton.current?.focus();\n  }\n\n  // The items keep their place in 'All' and lose the tag. The tag and its More button are gone, so focus goes to 'Add Tag'.\n  function confirmDelete() {\n    if (deleting || !tag) return;\n    const gone = tag;\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setConfirming(false);\n      setTags((list) => list.filter((t) => t.id !== gone.id));\n      setItems((list) => list.map((i) => (i.tagId === gone.id ? { ...i, tagId: null } : i)));\n      setSelected(null);\n      toastIds.current.push(toast({ type: 'success', message: `Tag '${gone.name}' deleted.` }));\n      focusNext.current = () => addButton.current?.focus();\n    }, 1200);\n  }\n\n  const taggedCount = tag ? items.filter((i) => i.tagId === tag.id).length : 0;\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Reading list</Heading>\n        {editing ? (\n          // The row of tags becomes the field, as the case 'Rename' says for a name that is on screen. Enter and a click away save, Escape cancels.\n          <TextField\n            key={editing}\n            id=\"tag-filter-name\"\n            size=\"small\"\n            autoFocus\n            aria-label={editing === 'rename' ? `Rename tag ${tag?.name}` : 'New tag name'}\n            placeholder={editing === 'add' ? 'Tag name' : undefined}\n            value={draft}\n            error={taken}\n            errorText=\"A tag with this name already exists.\"\n            onChange={(e) => {\n              setDraft(e.target.value);\n              setTaken(false);\n            }}\n            onKeyDown={(e) => {\n              if (e.key === 'Enter') {\n                e.preventDefault();\n                finish(true);\n              } else if (e.key === 'Escape') {\n                e.preventDefault();\n                cancel(true);\n              }\n            }}\n            onBlur={() => finish(false)}\n          />\n        ) : (\n          // Tags that people add, rename and delete are not a fixed short set, so they are toggle Tags in a row that wraps.\n          <Cluster gap=\"small\">\n            <Tag variant=\"contained\" size=\"medium\" label=\"All\" state={selected === null ? 'selected' : 'enabled'} onClick={() => setSelected(null)} />\n            {tags.map((t) => (\n              <Tag key={t.id} variant=\"contained\" size=\"medium\" label={t.name} state={t.id === selected ? 'selected' : 'enabled'} onClick={() => setSelected(t.id)} />\n            ))}\n            {/* One More button, for the tag that is selected, so the row has one extra stop and not one per tag. */}\n            {tag && (\n              <Tooltip title=\"More\">\n                <IconButton\n                  ref={moreButton}\n                  color=\"iconOnly\"\n                  state={menuOpen ? 'selected' : 'enabled'}\n                  size=\"small\"\n                  iconName=\"Ellipsis\"\n                  ariaLabel={`More actions for tag ${tag.name}`}\n                  aria-haspopup=\"menu\"\n                  aria-expanded={menuOpen}\n                  onClick={(e: { currentTarget: HTMLElement }) => openMenu(e.currentTarget)}\n                />\n              </Tooltip>\n            )}\n            <Button ref={addButton} size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Add Tag\" decoIcon=\"Plus\" onClickButton={() => startEditing('add')} />\n          </Cluster>\n        )}\n        {shown.length > 0 ? (\n          <TableContainer>\n            {shown.map((i) => (\n              <TableRow key={i.id}>\n                <TableCell>{i.title}</TableCell>\n                <TableCell width=\"120px\">{nameOf(i.tagId)}</TableCell>\n              </TableRow>\n            ))}\n          </TableContainer>\n        ) : (\n          <EmptyBox size=\"small\" icon=\"Tag\" text={`No items tagged '${tag?.name}'`} secondText=\"Items you tag appear here.\" />\n        )}\n      </Stack>\n      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>\n        <Menu navigable aria-label=\"Tag actions\" width={180}>\n          <MenuItem size=\"small\" iconName=\"Pencil\" label=\"Rename\" onClick={rename} />\n          {/* Delete is last, and danger. */}\n          <MenuItem size=\"small\" color=\"danger\" iconName=\"Trash2\" label=\"Delete\" onClick={askToDelete} />\n        </Menu>\n      </Popover>\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title=\"Delete Tag\"\n        onClose={keepTag}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={keepTag} />\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" loading={deleting} onClickButton={confirmDelete} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">{`This deletes the tag '${tag?.name ?? ''}'.`}</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">\n          {taggedCount === 1 ? 'Its 1 item stays in All, with no tag.' : `Its ${taggedCount} items stay in All, with no tag.`}\n        </Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "EmptyBox",
+            "Heading",
+            "IconButton",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableRow",
+            "Tag",
+            "TextField",
+            "Toaster",
+            "Tooltip",
+            "dismissToast",
+            "toast"
+          ]
+        }
       ]
     },
     {

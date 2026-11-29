@@ -1,5 +1,5 @@
 import React from 'react';
-interface TextFieldProps {
+interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria-expanded' | 'aria-controls' | 'aria-activedescendant' | 'aria-autocomplete'> {
     id: string;
     label?: string;
     value: string;
@@ -37,6 +37,12 @@ interface TextFieldProps {
     'aria-describedby'?: string;
     /** Marks the field invalid and draws the error border without the built-in error text, for a `FormField` that shows its own */
     'aria-invalid'?: boolean;
+    /**
+     * Passed to the `<input>` or `<textarea>`. `role="combobox"` with `aria-expanded`, `aria-controls`,
+     * `aria-activedescendant` and `aria-autocomplete` makes a search field that drives a list below it, as in a quick
+     * switcher. `aria-label` names a field that has no visible `label`, such as a search field.
+     */
+    role?: React.AriaRole;
 }
-export default function TextField({ id, label, value, type, onChange, onBlur, onFocus, onKeyDown, onSubmit, autoFocus, multiline, maxRows, disabled, readOnly, error, errorText, helperText, required, size, placeholder, name, autoComplete, tabIndex, maxLength, minLength, spellCheck, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, }: TextFieldProps): React.JSX.Element;
+export default function TextField({ id, label, value, type, onChange, onBlur, onFocus, onKeyDown, onSubmit, autoFocus, multiline, maxRows, disabled, readOnly, error, errorText, helperText, required, size, placeholder, name, autoComplete, tabIndex, maxLength, minLength, spellCheck, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, role, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, 'aria-controls': ariaControls, 'aria-activedescendant': ariaActiveDescendant, 'aria-autocomplete': ariaAutocomplete, }: TextFieldProps): React.JSX.Element;
 export {};

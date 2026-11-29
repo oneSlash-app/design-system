@@ -1617,3 +1617,47 @@ test('SegmentedControl width="fit" drops the full-width classes; the default sti
   assert.doesNotMatch(fit, /flex-1/);
   assert.match(fill, /\bw-full\b/);
 });
+
+test('TextField passes role and the combobox aria-* props to the input and the textarea, and adds nothing without them', () => {
+  const f = { id: 'q', value: '', onChange() {} };
+  const plain = html(h(TextField, f));
+  assert.doesNotMatch(plain, /role=|aria-label|aria-expanded|aria-controls|aria-activedescendant|aria-autocomplete/);
+  const combo = {
+    role: 'combobox',
+    'aria-label': 'Go to',
+    'aria-expanded': true,
+    'aria-controls': 'q-list',
+    'aria-activedescendant': 'q-option-1',
+    'aria-autocomplete': 'list',
+  };
+  for (const extra of [{}, { multiline: true }]) {
+    const out = html(h(TextField, { ...f, ...extra, ...combo }));
+    assert.match(out, /role="combobox"/);
+    assert.match(out, /aria-label="Go to"/);
+    assert.match(out, /aria-expanded="true"/);
+    assert.match(out, /aria-controls="q-list"/);
+    assert.match(out, /aria-activedescendant="q-option-1"/);
+    assert.match(out, /aria-autocomplete="list"/);
+    assert.equal(html(h(TextField, { ...f, ...extra })).includes('role='), false);
+  }
+});
+
+test('isHotkey matches Cmd or Ctrl with the key and nothing else; isTypingTarget finds a field', () => {
+  const { isHotkey, isTypingTarget } = require(path.join(dist, 'internal', 'hotkey.js'));
+  const key = (over) => ({ key: 'k', metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, isComposing: false, repeat: false, ...over });
+  assert.equal(isHotkey(key({ metaKey: true }), 'k'), true);
+  assert.equal(isHotkey(key({ ctrlKey: true, key: 'K' }), 'k'), true);
+  assert.equal(isHotkey(key({}), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, shiftKey: true }), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, altKey: true }), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, key: 'j' }), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, repeat: true }), 'k'), false);
+  assert.equal(isHotkey(key({ metaKey: true, isComposing: true }), 'k'), false);
+  const el = (tagName, extra = {}) => ({ tagName, isContentEditable: false, ...extra });
+  assert.equal(isTypingTarget(el('INPUT')), true);
+  assert.equal(isTypingTarget(el('TEXTAREA')), true);
+  assert.equal(isTypingTarget(el('SELECT')), true);
+  assert.equal(isTypingTarget(el('DIV', { isContentEditable: true })), true);
+  assert.equal(isTypingTarget(el('BUTTON')), false);
+  assert.equal(isTypingTarget(null), false);
+});
