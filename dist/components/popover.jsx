@@ -83,9 +83,7 @@ export default function Popover(_a) {
     // A Menu brings its own surface (4px inset, container corners), so the
     // popover adds none around it rather than doubling the padding and edges.
     var isMenu = isValidElement(children) && children.type === Menu;
-    // A Popover with no name of its own takes the Menu's, so a dialog around a Menu is never unnamed
-    var menuLabel = isMenu ? children.props['aria-label'] : undefined;
-    var dialogLabel = ariaLabelledby ? undefined : ariaLabel !== null && ariaLabel !== void 0 ? ariaLabel : menuLabel;
+    var dialogLabel = ariaLabelledby ? undefined : ariaLabel;
     var panelClass = isMenu
         ? ''
         : 'bg-background-overlay dark:ring-1 dark:ring-misc-divider rounded-control shadow-overlay p-2';

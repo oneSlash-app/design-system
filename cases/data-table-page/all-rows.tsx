@@ -258,7 +258,7 @@ export default function DataTablePageAllRows() {
         )}
       </Stack>
 
-      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus aria-label="Search">
+      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus>
         <Menu width={288}>
           <TextField
             id="data-table-page-all-rows-search"

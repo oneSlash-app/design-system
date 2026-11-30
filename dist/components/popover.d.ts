@@ -11,7 +11,7 @@ interface PopoverProps {
      * Popover also closes it (`onClose`) and focuses `anchorEl`. Pass the focusable trigger as `anchorEl`.
      */
     returnFocus?: boolean;
-    /** The dialog's name. Needed unless the child is a `Menu` with an `aria-label`, which the Popover takes. */
+    /** The dialog's name. Give one when the content is not a `Menu`: a Menu names itself, and the Popover around it stays unnamed so it is not heard twice. */
     'aria-label'?: string;
     /** The id of the element that names the dialog, as an alternative to `aria-label`. */
     'aria-labelledby'?: string;

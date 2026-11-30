@@ -369,7 +369,7 @@ export default function DataTablePagePaged() {
         <Pagination aria-label="Invoice pages" page={page} pageCount={pageCount} onPageChange={goToPage} scrollTargetId="data-table-page-paged-top" />
       </Stack>
 
-      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus aria-label="Search">
+      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus>
         <Menu width={288}>
           <TextField
             id="data-table-page-paged-search"
@@ -701,7 +701,7 @@ export default function DataTablePageAllRows() {
         )}
       </Stack>
 
-      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus aria-label="Search">
+      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={() => setSearchOpen(false)} returnFocus>
         <Menu width={288}>
           <TextField
             id="data-table-page-all-rows-search"

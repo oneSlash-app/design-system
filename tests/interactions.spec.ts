@@ -4843,11 +4843,12 @@ test.describe('Popover names', () => {
     await expect(page.getByRole('dialog', { name: 'Details title' })).toBeVisible();
   });
 
-  test('a Popover around a Menu takes the Menu\'s name', async ({ page }) => {
+  test('a Popover around a Menu stays unnamed, so the Menu\'s name is heard once', async ({ page }) => {
     await page.goto('/iframe.html?id=components-popover--names-probe&viewMode=story');
     await page.getByRole('button', { name: 'Open menu' }).click();
-    await expect(page.getByRole('dialog', { name: 'Row actions' })).toBeVisible();
     await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+    await expect(page.getByRole('dialog')).not.toHaveAttribute('aria-label', /.+/);
+    await expect(page.getByRole('dialog')).not.toHaveAttribute('aria-labelledby', /.+/);
   });
 
   test('the DateField calendar popover is named', async ({ page }) => {

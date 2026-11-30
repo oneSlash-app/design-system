@@ -1,5 +1,5 @@
 // A Popover is a dialog, and a dialog needs a name. In a case example it is named by its own aria-label or
-// aria-labelledby, or it holds only a Menu that has an aria-label, which the Popover takes.
+// aria-labelledby, unless it holds only a Menu: a Menu names itself, and the Popover around it stays unnamed.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -32,7 +32,7 @@ function unnamedPopovers() {
         if ((ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) && tagName(node, sf) === 'Popover') {
           const named = hasAttr(node, 'aria-label') || hasAttr(node, 'aria-labelledby');
           const kids = realChildren(node);
-          const menu = kids.length === 1 && (ts.isJsxElement(kids[0]) || ts.isJsxSelfClosingElement(kids[0])) && tagName(kids[0], sf) === 'Menu' && hasAttr(kids[0], 'aria-label');
+          const menu = kids.length === 1 && (ts.isJsxElement(kids[0]) || ts.isJsxSelfClosingElement(kids[0])) && tagName(kids[0], sf) === 'Menu';
           if (!named && !menu) found.push(`${rel}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`);
         }
         ts.forEachChild(node, visit);

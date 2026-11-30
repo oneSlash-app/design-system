@@ -101,7 +101,7 @@ export const ClearAnchorProbe: Story = {
   render: () => <ClearAnchorProbeBox />,
 };
 
-// A Popover is a dialog and takes a name from `aria-label`, `aria-labelledby`, or a Menu's `aria-label`
+// A Popover is a dialog and takes a name from `aria-label` or `aria-labelledby`. Around a Menu it stays unnamed.
 const NamesProbeBox = ({ labelled }: { labelled?: boolean }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);

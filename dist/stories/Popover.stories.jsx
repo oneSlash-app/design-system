@@ -62,7 +62,7 @@ export var ClearAnchorProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <ClearAnchorProbeBox />; },
 };
-// A Popover is a dialog and takes a name from `aria-label`, `aria-labelledby`, or a Menu's `aria-label`
+// A Popover is a dialog and takes a name from `aria-label` or `aria-labelledby`. Around a Menu it stays unnamed.
 var NamesProbeBox = function (_a) {
     var labelled = _a.labelled;
     var _b = useState(null), anchor = _b[0], setAnchor = _b[1];
