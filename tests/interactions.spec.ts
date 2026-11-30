@@ -1115,7 +1115,8 @@ test.describe('Menu cases, part 2', () => {
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'Delete Q3 report' }).click();
-    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Q3 report deleted.' })).toBeVisible({ timeout: 4000 });
     await expect(page.getByRole('button', { name: 'More actions for Budget review' })).toBeFocused();
   });
 
@@ -1134,7 +1135,8 @@ test.describe('Menu cases, part 2', () => {
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     await dialog.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Q3 report deleted.' })).toBeVisible({ timeout: 4000 });
   });
 });
 
@@ -1153,7 +1155,8 @@ test.describe('Menu cases, review fixes', () => {
     await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
     await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
     await page.getByRole('menuitem', { name: 'Copy Link' }).click();
-    await expect(page.getByText('Copying is blocked here. Select the link and copy it: https://example.com/reports/q3')).toBeVisible();
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Copying is blocked here. Select the link and copy it: https://example.com/reports/q3' })).toBeVisible();
   });
 
   test('Duplicate on a row shows the copy under it, with no toast, and focuses its More button', async ({ page }) => {
