@@ -3009,7 +3009,7 @@ test('Progress is a meter with its value, limit, words and a name from the visib
 
 test('Progress at 85% warns in words, at 124% fills, clamps and says the limit is reached', () => {
   const warn = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' }));
-  assert.match(warn, /bg-warning-main/);
+  assert.match(warn, /bg-warning-fill/);
   assert.match(warn, />Almost at the limit</);
   assert.match(warn, /aria-valuetext="85 of 100 seats, almost at the limit"/);
   const over = html(h(Progress, { id: 'p', label: 'Responses', value: 1240, max: 1000, unit: 'responses' }));
@@ -3021,6 +3021,26 @@ test('Progress at 85% warns in words, at 124% fills, clamps and says the limit i
   assert.match(over, />Limit reached</);
   assert.match(over, />1,240 of 1,000 responses</);
   assert.match(html(h(Progress, { id: 'p', label: 'R', value: 1000, max: 1000 })), /, at the limit"/);
+});
+
+const progress224 = {
+  half: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="50" aria-valuemax="100" aria-valuetext="50 of 100 seats" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">50 of 100 seats</span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-accent-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:50%"></div></div></div>',
+  warn: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="85" aria-valuemax="100" aria-valuetext="85 of 100 seats, almost at the limit" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">85 of 100 seats<span class="ml-1 text-warning-text">Almost at the limit</span></span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-warning-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:85%"></div></div></div>',
+  full: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="100" aria-valuemax="100" aria-valuetext="100 of 100 seats, at the limit" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">100 of 100 seats<span class="ml-1 text-error-text">Limit reached</span></span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-error-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:100%"></div></div></div>',
+  share: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="85" aria-valuemax="100" aria-valuetext="85%, 85" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">85%, 85</span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-accent-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:85%"></div></div></div>',
+};
+
+test('Progress renders as on 2.24.0 except the warning bar', () => {
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 50, max: 100, unit: 'seats' })), progress224.half);
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' })).replace('bg-warning-fill', 'bg-warning-main'), progress224.warn);
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 100, max: 100, unit: 'seats' })), progress224.full);
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, kind: 'share' })), progress224.share);
+});
+
+test('the Progress warning bar is warning.fill', () => {
+  const warn = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100 }));
+  assert.match(warn, /bg-warning-fill/);
+  assert.doesNotMatch(warn, /bg-warning-main/);
 });
 
 test('Progress with no limit is text only, with no meter role', () => {
@@ -3083,9 +3103,9 @@ test('Progress: the visible value text is not hidden, and the meter holds the ro
   assert.match(m, /<span class="text-fg-secondary">85 of 100 seats</);
   assert.ok(m.indexOf('>Seats<') > m.indexOf('role="meter"'));
   // exactly at warnAt warns
-  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 80, max: 100 })), /bg-warning-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 80, max: 100 })), /bg-warning-fill/);
   assert.match(html(h(Progress, { id: 'p', label: 'S', value: 79, max: 100 })), /bg-accent-main/);
-  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 5, max: 10, warnAt: 0.5 })), /bg-warning-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 5, max: 10, warnAt: 0.5 })), /bg-warning-fill/);
   // no limit: no meter, so aria-describedby is not set on a plain div
   assert.doesNotMatch(html(h(Progress, { id: 'p', label: 'S', value: 5, max: null, 'aria-describedby': 'x' })), /aria-describedby/);
 });
