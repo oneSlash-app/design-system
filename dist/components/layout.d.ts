@@ -18,13 +18,15 @@ interface ClusterProps extends LayoutProps {
 }
 export declare function Cluster({ children, gap, justify, align, className }: ClusterProps): React.JSX.Element;
 interface GridProps extends LayoutProps {
-    /** How many columns from the medium breakpoint up. Below it: two for `compact`, otherwise one. */
+    /** How many columns from the breakpoint `from` up. Below it: two for `compact`, otherwise one. */
     columns?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+    /** The breakpoint the columns start at. Default `md`. Use `lg` inside an `AppShell`, where the sidebar takes the room from md. */
+    from?: 'md' | 'lg';
     compact?: boolean;
     /** `stretch` makes the items in a row the same height; `start` lets each keep its own. */
     align?: 'stretch' | 'start';
 }
-export declare function Grid({ children, columns, compact, align, gap, className }: GridProps): React.JSX.Element;
+export declare function Grid({ children, columns, from, compact, align, gap, className }: GridProps): React.JSX.Element;
 export declare function PageSection({ children, gap, className }: LayoutProps): React.JSX.Element;
 interface CenterProps {
     children: React.ReactNode;

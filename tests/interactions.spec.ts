@@ -5170,3 +5170,38 @@ test.describe('LineChart', () => {
     }
   });
 });
+
+test.describe('StatTile', () => {
+  test('four tiles in an AppShell fit at 768, 1024, and 1280 with a pane open', async ({ page }) => {
+    for (const [width, pane] of [[768, false], [1024, false], [1280, false], [1280, true]] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/iframe.html?id=components-stattile--in-app-shell&viewMode=story${pane ? '&args=pane:!true' : ''}`);
+      await page.locator('dl').first().waitFor();
+      if (pane) await expect(page.getByRole('complementary', { name: 'Notes' })).toBeVisible();
+      await settled(page);
+      const tiles = await page.locator('dl').evaluateAll((els) =>
+        els.map((dl) => {
+          const value = dl.querySelector('dd span') as HTMLElement;
+          // One line box: every rect of the text a person sees shares one top (the sr-only copy is skipped)
+          const tops = new Set<number>();
+          const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (n.parentElement?.closest('.sr-only')) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+          }
+          return { label: dl.querySelector('dt')!.textContent, over: dl.scrollWidth - dl.clientWidth, valueOver: value.scrollWidth - value.clientWidth, lines: tops.size };
+        }),
+      );
+      expect(tiles.length, `${width} pane ${pane}`).toBe(4);
+      for (const t of tiles) {
+        expect(t.over, `${t.label} at ${width} pane ${pane} overflows`).toBeLessThanOrEqual(0);
+        expect(t.valueOver, `${t.label} at ${width} pane ${pane} clips its value`).toBeLessThanOrEqual(0);
+        // With a pane open at 1280 a tile is 124px wide, so a long value may break onto a second line. It is never clipped.
+        if (!pane) expect(t.lines, `${t.label} at ${width} wraps its value`).toBe(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `page scrolls sideways at ${width}`).toBe(true);
+    }
+  });
+});

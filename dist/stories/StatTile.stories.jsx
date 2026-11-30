@@ -1,6 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import StatTile from "../components/statTile";
 import { Grid } from "../components/layout";
+import AppShell from "../components/appShell";
+import SidePane from "../components/sidePane";
+import Navigation, { NavigationGroup } from "../components/navigation";
+import MenuItem from "../components/menuItem";
+import Paragraph from "../components/paragraph";
 var meta = {
     title: "Components/StatTile",
     component: StatTile,
@@ -16,7 +21,11 @@ var meta = {
         loading: { control: "boolean" },
         size: { control: "select", options: ["default", "large"] },
     },
-    decorators: [function (Story) { return <div style={{ maxWidth: 720, padding: 16 }}><Story /></div>; }],
+    // A story that is a whole page sets `parameters.bleed` and gets no frame
+    decorators: [function (Story, _a) {
+            var parameters = _a.parameters;
+            return (parameters.bleed ? <Story /> : <div style={{ maxWidth: 720, padding: 16 }}><Story /></div>);
+        }],
 };
 export default meta;
 export var Default = {
@@ -56,4 +65,36 @@ export var Large = {
 // A percent tile says its change in points: 12% against 9% is 'Up 3 pts', not 'Up 33%'
 export var Percent = {
     args: { id: "stattile-percent", label: "Open rate", value: 0.12, format: "percent", previous: 0.09 },
+};
+// Four tiles at their widest values inside an AppShell. Shot at 768px (the "tablet" tag).
+// The probe arg `pane` opens a SidePane, which tests/interactions.spec.ts uses at 1280px.
+function InAppShellBox(_a) {
+    var pane = _a.pane;
+    var _b = useState(false), navOpen = _b[0], setNavOpen = _b[1];
+    var _c = useState(pane), paneOpen = _c[0], setPaneOpen = _c[1];
+    return (<div>
+      <AppShell title="Overview" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={<Navigation aria-label="Main">
+            <NavigationGroup label="Reports">
+              <MenuItem size="small" iconName="LayoutDashboard" label="Overview" isSelected aria-current="page"/>
+              <MenuItem size="small" iconName="Users" label="People"/>
+            </NavigationGroup>
+          </Navigation>} pane={paneOpen && <SidePane title="Notes" onClose={function () { return setPaneOpen(false); }}><Paragraph>Numbers update every hour.</Paragraph></SidePane>}>
+        <Grid compact columns={4} from="lg">
+          <StatTile id="stattile-shell-revenue" label="Revenue" value={12400} format="money" previous={11000}/>
+          <StatTile id="stattile-shell-responses" label="Responses" value={1234567} previous={1000000}/>
+          <StatTile id="stattile-shell-time" label="Average time" value={8640000} format="duration" previous={9200000}/>
+          <StatTile id="stattile-shell-storage" label="Storage" value={1288490188} format="bytes" caption="of 5 GB"/>
+        </Grid>
+      </AppShell>
+    </div>);
+}
+export var InAppShell = {
+    tags: ["tablet"],
+    parameters: { layout: "fullscreen", bleed: true },
+    argTypes: { pane: { control: "boolean" } },
+    args: { pane: false },
+    render: function (_a) {
+        var pane = _a.pane;
+        return <InAppShellBox pane={pane}/>;
+    },
 };

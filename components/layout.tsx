@@ -47,8 +47,10 @@ export function Cluster({ children, gap = 'medium', justify = 'start', align = '
 }
 
 interface GridProps extends LayoutProps {
-  /** How many columns from the medium breakpoint up. Below it: two for `compact`, otherwise one. */
+  /** How many columns from the breakpoint `from` up. Below it: two for `compact`, otherwise one. */
   columns?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  /** The breakpoint the columns start at. Default `md`. Use `lg` inside an `AppShell`, where the sidebar takes the room from md. */
+  from?: 'md' | 'lg';
   compact?: boolean;
   /** `stretch` makes the items in a row the same height; `start` lets each keep its own. */
   align?: 'stretch' | 'start';
@@ -66,9 +68,21 @@ const mdColumns = {
   10: 'md:grid-cols-10',
 };
 
-export function Grid({ children, columns = 2, compact = false, align = 'stretch', gap = 'large', className = '' }: GridProps) {
+const lgColumns = {
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-6',
+  7: 'lg:grid-cols-7',
+  8: 'lg:grid-cols-8',
+  9: 'lg:grid-cols-9',
+  10: 'lg:grid-cols-10',
+};
+
+export function Grid({ children, columns = 2, from = 'md', compact = false, align = 'stretch', gap = 'large', className = '' }: GridProps) {
   return (
-    <div className={`grid ${compact ? 'grid-cols-2' : 'grid-cols-1'} ${mdColumns[columns]} ${align === 'start' ? 'items-start' : ''} ${gaps[gap]} ${className}`}>
+    <div className={`grid ${compact ? 'grid-cols-2' : 'grid-cols-1'} ${(from === 'lg' ? lgColumns : mdColumns)[columns]} ${align === 'start' ? 'items-start' : ''} ${gaps[gap]} ${className}`}>
       {children}
     </div>
   );

@@ -26,7 +26,7 @@ const Tag = load('tag');
 const TextField = load('textField');
 const Textarea = load('textarea');
 const UserImage = load('userImage');
-const { Center, Cluster, Split } = require(path.join(dist, 'components', 'layout.jsx'));
+const { Center, Cluster, Grid, Split } = require(path.join(dist, 'components', 'layout.jsx'));
 
 const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
@@ -4168,4 +4168,30 @@ test('BarChart labels a month with four x labels, by point count', () => {
   // Up to 24 points the six-label rule stays
   assert.deepEqual(titles(24), ['D1', 'D5', 'D9', 'D13', 'D17', 'D24']);
   assert.deepEqual(titles(7), ['D1', 'D3', 'D5', 'D7']);
+});
+
+const grid224 = {
+  compact4: '<div class="grid grid-cols-2 md:grid-cols-4  gap-large "><i>a</i><i>b</i></div>',
+  three: '<div class="grid grid-cols-1 md:grid-cols-3  gap-large "><i>a</i></div>',
+  start: '<div class="grid grid-cols-1 md:grid-cols-2 items-start gap-small x"><i>a</i></div>',
+};
+
+test('Grid renders as on 2.24.0', () => {
+  assert.equal(html(h(Grid, { compact: true, columns: 4 }, h('i', null, 'a'), h('i', null, 'b'))), grid224.compact4);
+  assert.equal(html(h(Grid, { columns: 3 }, h('i', null, 'a'))), grid224.three);
+  assert.equal(html(h(Grid, { columns: 2, align: 'start', gap: 'small', className: 'x' }, h('i', null, 'a'))), grid224.start);
+  // `from="md"` is the default
+  assert.equal(html(h(Grid, { compact: true, columns: 4, from: 'md' }, h('i', null, 'a'), h('i', null, 'b'))), grid224.compact4);
+});
+
+test('Grid from lg sets its columns from lg', () => {
+  assert.equal(
+    html(h(Grid, { compact: true, columns: 4, from: 'lg' }, h('i', null, 'a'))),
+    '<div class="grid grid-cols-2 lg:grid-cols-4  gap-large "><i>a</i></div>',
+  );
+  assert.equal(html(h(Grid, { columns: 3, from: 'lg' }, h('i', null, 'a'))), '<div class="grid grid-cols-1 lg:grid-cols-3  gap-large "><i>a</i></div>');
+  assert.equal(
+    html(h(Grid, { columns: 2, from: 'lg', align: 'start', className: 'x' }, h('i', null, 'a'))),
+    '<div class="grid grid-cols-1 lg:grid-cols-2 items-start gap-large x"><i>a</i></div>',
+  );
 });

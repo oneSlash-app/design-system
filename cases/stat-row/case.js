@@ -22,6 +22,7 @@ module.exports = {
   do: [
     "Follow the rule 'A number shows its unit and never shows 0 for unknown'. Use `StatTile`, which does.",
     'Put the tiles in `<Grid compact columns={4}>`: two across on a phone, up to four from md up.',
+    'Inside an `AppShell`, give the row `from="lg"`: from md the sidebar takes the room four tiles need.',
     'Use four tiles at most. A fifth number goes in a table.',
     "Make each tile count one thing, with its unit in the label or the `unit` prop: 'New comments', 'Responses'.",
     "Count every tile over the same range, and say the range in the heading above the row: 'This week'.",
