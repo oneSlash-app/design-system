@@ -419,10 +419,10 @@ const modalProps = { isOpen: true, title: 'T', onClose() {}, actions: h('button'
 
 test('Select without aria-label renders as before; with it the combobox carries the label', () => {
   const Select = load('select');
-  assert.equal(html(h(Select, selectOptions)), beforeLabels.select);
+  assert.equal(selectBefore225(html(h(Select, selectOptions))), beforeLabels.select);
   const labelled = html(h(Select, { ...selectOptions, 'aria-label': 'Category' }));
-  assert.match(labelled, /^<div class="relative "[^>]*><div role="combobox" aria-label="Category"/);
-  assert.equal(labelled.split('aria-label').length, 2);
+  assert.match(labelled, /^<div class="relative "[^>]*><div role="combobox" id="[^"]+" aria-label="Category"/);
+  assert.equal(labelled.split('aria-label="').length, 2);
 });
 
 test('RadioGroup without aria-label renders as before; with it the radiogroup carries the label', () => {
@@ -1696,7 +1696,7 @@ test('Select, RadioGroup, Checkbox, TextField and Textarea render as before with
   const Checkbox = load('checkBox');
   const Select = load('select');
   const RadioGroup = load('radioGroup');
-  assert.equal(html(h(Select, selectOptions)), beforeLabels.select);
+  assert.equal(selectBefore225(html(h(Select, selectOptions))), beforeLabels.select);
   assert.equal(html(h(RadioGroup, radioProps)), beforeLabels.radioGroup);
   assert.equal(html(h(Checkbox, { label: 'A', secondLabel: 'B', checked: true, onChange() {} })), before10.checkbox);
   assert.equal(html(h(Checkbox, { label: 'A' })), before10.checkboxPlain);
@@ -1710,7 +1710,7 @@ test('Select, RadioGroup and Checkbox put id and aria-describedby on the element
   const Checkbox = load('checkBox');
   const Select = load('select');
   const RadioGroup = load('radioGroup');
-  assert.match(html(h(Select, { ...selectOptions, id: 's', 'aria-describedby': 'd' })), /<div role="combobox" id="s" aria-describedby="d"/);
+  assert.match(html(h(Select, { ...selectOptions, id: 's', 'aria-describedby': 'd' })), /<div role="combobox" id="s" aria-labelledby="s-value" aria-describedby="d"/);
   assert.match(html(h(RadioGroup, { ...radioProps, id: 'r', 'aria-describedby': 'd' })), /^<div role="radiogroup" id="r" aria-describedby="d"/);
   assert.match(html(h(Checkbox, { label: 'A', id: 'c', 'aria-describedby': 'd' })), /<input type="checkbox" id="c" aria-describedby="d"/);
 });
@@ -1785,7 +1785,7 @@ test('FormField ties the label, help and error to the control it hands its id an
   const area = field((f) => h(Textarea, { id: f.id, value: '', onChange() {}, 'aria-describedby': f['aria-describedby'] }));
   assert.match(area, /<textarea id="f"[^>]*aria-describedby="f-help"/);
   const select = field((f) => h(Select, { ...selectOptions, id: f.id, 'aria-describedby': f['aria-describedby'], 'aria-label': 'Name' }));
-  assert.match(select, /<div role="combobox" id="f" aria-label="Name" aria-describedby="f-help"/);
+  assert.match(select, /<div role="combobox" id="f" aria-label="Name" aria-labelledby="f f-value" aria-describedby="f-help"/);
   const radio = field((f) => h(RadioGroup, { ...radioProps, id: f.id, 'aria-describedby': f['aria-describedby'], 'aria-label': 'Name' }), { error: 'Pick one' });
   assert.match(radio, /<div role="radiogroup" id="f" aria-label="Name" aria-describedby="f-error"/);
 });
@@ -4258,4 +4258,46 @@ test('Alert announce false has no role', async () => {
     // Only the role goes
     assert.equal(quiet, alert224[type].replace(/ role="(status|alert)"/, ''), type);
   }
+});
+
+// What a Select rendered before it named itself with its label and its value: drop the labelledby,
+// the id on the value text, and the id a Select without one now generates for the labelledby to point at.
+function selectBefore225(markup) {
+  return markup
+    .replace(/ aria-labelledby="[^"]*"/, '')
+    .replace(/ id="[^"]*-value"/, '')
+    .replace(/ id=":R[^"]*:"/, '');
+}
+
+// Select output captured on 2.24.0, before it named itself with its label and its value.
+// Only aria-labelledby and the id on the value text are new.
+const select224 = {
+  singleValue: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"b"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Beta</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  singleNone: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}]}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Label</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  singleLabelled: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"b","aria-label":"Letter"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-label=\"Letter\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Beta</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  singleId: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"a","id":"letter","aria-label":"Letter","aria-describedby":"h"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" id=\"letter\" aria-label=\"Letter\" aria-describedby=\"h\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Alpha</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  multiValue: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":["a","c"],"multiple":true,"aria-label":"Tags"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-label=\"Tags\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Alpha, Gamma</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  multiNone: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":[],"multiple":true,"placeholder":"Pick"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Pick</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  disabled: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"a","disabled":true,"width":200}, markup: "<div class=\"relative \" style=\"width:200px\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" aria-disabled=\"true\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-disabled bg-background-default\n          cursor-not-allowed\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"-1\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-disabled\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Alpha</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-disabled\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+};
+
+test('Select renders as on 2.24.0 except its labelledby and the value id', () => {
+  const Select = load('select');
+  for (const [name, { props, markup }] of Object.entries(select224)) {
+    assert.equal(selectBefore225(html(h(Select, props))), markup, name);
+  }
+});
+
+test('Select is named by its label then its value, or by its value alone', () => {
+  const Select = load('select');
+  const labelled = html(h(Select, { ...selectOptions, id: 'lang', 'aria-label': 'Language' }));
+  assert.match(labelled, /id="lang"/);
+  assert.match(labelled, /aria-labelledby="lang lang-value"/);
+  assert.match(labelled, /<span id="lang-value" class="text-body1 truncate">A<\/span>/);
+  const bare = html(h(Select, selectOptions));
+  const [, comboId] = bare.match(/<div role="combobox"[^>]* id="([^"]+)"/);
+  assert.match(bare, new RegExp('aria-labelledby="' + comboId + '-value"'));
+  assert.doesNotMatch(bare, /aria-label=/);
+  // Nothing chosen: the placeholder is the value text
+  assert.match(html(h(Select, { options: selectOptions.options, 'aria-label': 'Language' })), />Label<\/span>/);
 });

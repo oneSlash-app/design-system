@@ -86,6 +86,9 @@ export default function Select({
   const menuRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const optionId = (index: number) => `${listboxId}-option-${index}`;
+  // The combobox is named by its own aria-label first and the shown value second
+  const generatedId = useId();
+  const comboId = id ?? generatedId;
 
   // Synchronous lookup so the icon renders on the first paint
 
@@ -250,8 +253,9 @@ export default function Select({
       <div
         ref={setTrigger}
         role="combobox"
-        id={id}
+        id={comboId}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabel ? `${comboId} ${comboId}-value` : `${comboId}-value`}
         aria-describedby={ariaDescribedBy}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -277,7 +281,7 @@ export default function Select({
             <IconSlot icon={decoIconName} className={`w-6 h-6 flex-shrink-0 ${getIconColor()}`} />
 
             {/* Display Text */}
-            <span className="text-body1 truncate">
+            <span id={`${comboId}-value`} className="text-body1 truncate">
               {getDisplayLabel()}
             </span>
           </div>

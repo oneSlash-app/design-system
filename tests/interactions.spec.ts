@@ -5301,3 +5301,43 @@ test.describe('Toaster announcer', () => {
     await expect(page.locator('#storybook-root [role="status"], #storybook-root [role="alert"], #storybook-root [aria-live]')).toHaveCount(2);
   });
 });
+
+test.describe('Select name', () => {
+  // Chromium's accessibility node for the combobox: what a screen reader is given as name and value
+  const axNode = async (page: Page) => {
+    const client = await page.context().newCDPSession(page);
+    const { root } = await client.send('DOM.getDocument');
+    const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#storybook-root [role="combobox"]' });
+    const { nodes } = await client.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+    const node = nodes[0];
+    return { name: node.name?.value, value: node.value?.value };
+  };
+
+  test('the Select is heard with its label and its value', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-select--labelled&viewMode=story&args=aria-label:Language');
+    const combo = page.getByRole('combobox');
+    await combo.click();
+    await page.getByRole('option', { name: 'Work' }).click();
+    console.log('AX node', JSON.stringify(await axNode(page)));
+    // 'Work' stands in for the value; the label is the aria-label
+    await expect(combo).toHaveAccessibleName('Language Work');
+    // With nothing chosen, the placeholder is the value
+    await page.goto('/iframe.html?id=components-select--labelled&viewMode=story&args=aria-label:Language');
+    await expect(page.getByRole('combobox')).toHaveAccessibleName('Language Select a category');
+  });
+
+  test('a multiple Select is heard with every chosen label', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-select--multi-select&viewMode=story&args=aria-label:Tags');
+    const combo = page.getByRole('combobox');
+    await expect(combo).toHaveAccessibleName('Tags Select multiple');
+    await combo.click();
+    await page.getByRole('option', { name: 'React' }).click();
+    await page.getByRole('option', { name: 'Vue' }).click();
+    await expect(combo).toHaveAccessibleName('Tags React, Vue');
+  });
+
+  test('a Select with no label is named by its value alone', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-select--default&viewMode=story');
+    await expect(page.getByRole('combobox')).toHaveAccessibleName('Select an option');
+  });
+});
