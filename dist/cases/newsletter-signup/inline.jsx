@@ -32,7 +32,7 @@ export default function NewsletterSignupInline() {
         // An empty field and a bad address get their own words. The Button stays enabled either way.
         var value = email.trim();
         if (!value) {
-            setError('Enter your email address.');
+            setError('Enter your email.');
             return;
         }
         if (!looksLikeEmail(value)) {
@@ -54,7 +54,8 @@ export default function NewsletterSignupInline() {
       {/* The sign-up sits just above the footer, one field wide. The footer itself holds only links. */}
       <Center width="form">
         <Stack gap="large">
-          {done ? (<Heading ref={doneLine} tabIndex={-1} level={2} size="subtitle1">Check your email to confirm.</Heading>) : (<Form aria-label="Newsletter" onSubmit={handleSubmit}>
+          <Heading level={2} size="subtitle1">Get the Acme newsletter</Heading>
+          {done ? (<Heading ref={doneLine} tabIndex={-1} level={3} size="subtitle1">Check your email to confirm.</Heading>) : (<Form aria-label="Get the Acme newsletter" onSubmit={handleSubmit}>
               <TextField id="newsletter-signup-inline-email" label="Email address" type="email" autoComplete="email" value={email} readOnly={sending} error={Boolean(error)} errorText={error} onChange={function (e) { setEmail(e.target.value); setError(''); }}/>
               <Stack align="start">
                 <Button size="medium" type="secondary" state="enabled" label="Subscribe" htmlType="submit" loading={sending}/>

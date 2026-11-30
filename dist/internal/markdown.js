@@ -442,8 +442,12 @@ export function parseMarkdown(text) {
             list = null;
         }
     };
-    var closeFence = function () {
+    var closeFence = function (unclosed) {
+        if (unclosed === void 0) { unclosed = false; }
         if (fence) {
+            // A fence still open at the end (a reply that is streaming) does not grow a blank last line
+            if (unclosed && fence.lines.at(-1) === '')
+                fence.lines.pop();
             var block = fence.language
                 ? { type: 'code', language: fence.language, code: fence.lines.join('\n') }
                 : { type: 'code', code: fence.lines.join('\n') };
@@ -566,7 +570,7 @@ export function parseMarkdown(text) {
             para = [];
         para.push(line.trim());
     }
-    closeFence();
+    closeFence(true);
     closePara();
     closeList();
     return blocks;

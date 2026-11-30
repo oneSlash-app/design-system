@@ -97,10 +97,36 @@ export default function Toaster() {
     var assertive = useRef(null);
     var seen = useRef(new Set());
     var queue = useRef([]);
+    // The tick runs only while toasts wait to be announced, so a page with no toast starts no timer
+    var tickRef = useRef(null);
+    var frame = useRef(null);
+    var clearTimers = useRef({});
     useEffect(function () {
         setStore(__assign(__assign({}, store), { mounts: __spreadArray(__spreadArray([], store.mounts, true), [me], false) }));
         return function () { return setStore(__assign(__assign({}, store), { mounts: store.mounts.filter(function (m) { return m !== me; }) })); };
     }, [me]);
+    // Each tick: empty the next toast's region, then write its text on the next frame, so the same text twice is heard twice
+    var tick = function () {
+        if (frame.current !== null)
+            return;
+        var next = queue.current[0];
+        if (!next) {
+            clearInterval(tickRef.current);
+            tickRef.current = null;
+            return;
+        }
+        var el = (next.region === 'assertive' ? assertive : polite).current;
+        if (!el)
+            return;
+        queue.current.shift();
+        el.textContent = '';
+        frame.current = requestAnimationFrame(function () {
+            frame.current = null;
+            el.textContent = next.text;
+            clearTimeout(clearTimers.current[next.region]);
+            clearTimers.current[next.region] = setTimeout(function () { el.textContent = ''; }, ANNOUNCE_CLEAR_MS);
+        });
+    };
     // Each new toast is queued once, oldest first; a dismissed toast does not change the queue
     useEffect(function () {
         var _a;
@@ -112,33 +138,22 @@ export default function Toaster() {
             return;
         }
         (_a = queue.current).push.apply(_a, fresh.map(function (t) { return ({ text: announcementText(t), region: liveRegionFor(t.type) }); }));
+        if (first && queue.current.length > 0 && tickRef.current === null)
+            tickRef.current = setInterval(tick, ANNOUNCE_EVERY_MS);
     }, [toasts, mounts, first]);
-    // Every tick: empty the next toast's region, then write its text on the next frame, so the same text twice is heard twice
+    // Stop everything when this Toaster stops announcing or unmounts
     useEffect(function () {
         if (!first)
             return;
-        var frame = null;
-        var clearTimers = {};
-        var tick = setInterval(function () {
-            if (frame !== null || queue.current.length === 0)
-                return;
-            var next = queue.current.shift();
-            var el = (next.region === 'assertive' ? assertive : polite).current;
-            if (!el)
-                return;
-            el.textContent = '';
-            frame = requestAnimationFrame(function () {
-                frame = null;
-                el.textContent = next.text;
-                clearTimeout(clearTimers[next.region]);
-                clearTimers[next.region] = setTimeout(function () { el.textContent = ''; }, ANNOUNCE_CLEAR_MS);
-            });
-        }, ANNOUNCE_EVERY_MS);
         return function () {
-            clearInterval(tick);
-            if (frame !== null)
-                cancelAnimationFrame(frame);
-            Object.values(clearTimers).forEach(clearTimeout);
+            if (tickRef.current !== null)
+                clearInterval(tickRef.current);
+            tickRef.current = null;
+            if (frame.current !== null)
+                cancelAnimationFrame(frame.current);
+            frame.current = null;
+            Object.values(clearTimers.current).forEach(clearTimeout);
+            clearTimers.current = {};
         };
     }, [first]);
     if (!first)

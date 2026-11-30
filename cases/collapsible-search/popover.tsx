@@ -89,7 +89,7 @@ export default function CollapsibleSearchPopover() {
           </Surface>
         )}
       </Stack>
-      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
+      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus aria-label="Search">
         {/* Menu gives the Popover its surface and a width. It holds a field here, not items. */}
         <Menu width={288}>
           <TextField

@@ -37,8 +37,15 @@ const submits = (page: Page) => page.getByTestId('submits');
 // Waits until no CSS transition or animation is running. A Popover scales in from 0.96, so a click
 // aimed at an item mid-scale can hit the item above it; Playwright then scrolls the window to retry,
 // and a Popover inside a fixed Drawer lags one frame behind that scroll, so the retried click misses too.
+// An endless animation (a spinner, a skeleton's pulse) never ends, so it is not waited for.
 const settled = (page: Page) =>
-  expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+  expect
+    .poll(() =>
+      page.evaluate(() =>
+        document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length,
+      ),
+    )
+    .toBe(0);
 
 // Dispatches composition and keydown events on the field in the order an engine sends them
 const fire = (page: Page, steps: { type: string; isComposing?: boolean; keyCode?: number }[]) =>
@@ -4610,6 +4617,7 @@ test.describe('Batch 8 new cases', () => {
     const field = page.locator('#date-field-expires');
     const create = page.getByRole('button', { name: 'Create Token' });
     const top = async () => (await create.boundingBox())!.y;
+    // Tests run offline with fallback fonts only (tests/offline.ts), so this resolves at once. It stays for when the fonts are served.
     await page.evaluate(() => document.fonts.ready);
     const before = await top();
     await field.fill('02/30/2026');
@@ -4863,7 +4871,7 @@ test.describe('Popover names', () => {
   test('a case example\'s Popover has a name', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--people-row-stack&viewMode=story');
     await page.getByRole('button', { name: /Show the 2 people|Show the \d+ people/ }).click();
-    await expect(page.getByRole('dialog', { name: 'People on Launch checklist' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'People in this thread' })).toBeVisible();
   });
 });
 
@@ -5234,6 +5242,9 @@ test.describe('StatTile', () => {
         }),
       );
       expect(tiles.length, `${width} pane ${pane}`).toBe(4);
+      // Two across at 768 makes two rows; four across at 1024 and 1280 makes one
+      const tops = await page.locator('dl').evaluateAll((els) => els.map((dl) => Math.round(dl.getBoundingClientRect().top)));
+      if (!pane) expect(new Set(tops).size, `rows of tiles at ${width}`).toBe(width === 768 ? 2 : 1);
       for (const t of tiles) {
         expect(t.over, `${t.label} at ${width} pane ${pane} overflows`).toBeLessThanOrEqual(0);
         expect(t.valueOver, `${t.label} at ${width} pane ${pane} clips its value`).toBeLessThanOrEqual(0);
@@ -5322,6 +5333,37 @@ test.describe('Toaster announcer', () => {
     await expect.poll(() => heard(page, 'polite')).toEqual(['Workspace ready']);
     // The region was there, empty, before the text went in
     expect(await page.evaluate(() => (window as unknown as { emptyAtFirst: Record<string, boolean> }).emptyAtFirst.polite)).toBe(true);
+  });
+
+  test('no announcer timer runs while no toast waits', async ({ page }) => {
+    // Counts the live 150 ms intervals: the announcer's tick
+    await page.addInitScript(() => {
+      const live = new Set<unknown>();
+      const set = window.setInterval.bind(window);
+      const clear = window.clearInterval.bind(window);
+      (window as unknown as { ticks: () => number }).ticks = () => live.size;
+      window.setInterval = ((fn: TimerHandler, ms?: number, ...rest: unknown[]) => {
+        const id = set(fn, ms, ...rest);
+        if (ms === 150) live.add(id);
+        return id;
+      }) as typeof window.setInterval;
+      window.clearInterval = ((id?: number) => {
+        live.delete(id);
+        clear(id);
+      }) as typeof window.clearInterval;
+    });
+    const ticks = () => page.evaluate(() => (window as unknown as { ticks: () => number }).ticks());
+    await open(page);
+    await queueDrained(page);
+    expect(await ticks()).toBe(0);
+    await page.getByRole('button', { name: 'Three Toasts' }).click();
+    await expect.poll(ticks).toBe(1);
+    await expect.poll(() => heard(page, 'polite')).toHaveLength(3);
+    await expect.poll(ticks).toBe(0);
+    // A later toast starts it again, and it stops again once heard
+    await page.getByRole('button', { name: 'One Toast' }).click();
+    await expect.poll(() => heard(page, 'polite')).toHaveLength(4);
+    await expect.poll(ticks).toBe(0);
   });
 
   test('the visible toast has no live role', async ({ page }) => {
@@ -5543,7 +5585,7 @@ test.describe('Batch 10 cases', () => {
       // An empty field has words of its own
       await field.fill('');
       await subscribe.click();
-      await expect(page.getByText('Enter your email address.')).toBeVisible();
+      await expect(page.getByText('Enter your email.')).toBeVisible();
     }
   });
 
@@ -5586,26 +5628,26 @@ test.describe('Batch 10 cases', () => {
 test.describe('Batch 10 updated cases', () => {
   const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
 
-  test('a trial says the day it ends and the amount charged then, and Cancel Trial asks first', async ({ page }) => {
+  test('a trial says the day it ends and the amount charged then, and End Trial asks first', async ({ page }) => {
     await page.goto(story('billing-page-trial'));
     await expect(page.getByText('Trial', { exact: true })).toBeVisible();
     await expect(page.getByText('Acme is on a free trial of Pro until Dec 1, 2026.')).toBeVisible();
     await expect(page.getByText('Then Acme pays $24.00 each month: 3 members at $8.00 per member per month.')).toBeVisible();
     await expect(page.getByText('Your card is charged $24.00 on Dec 1, 2026.')).toBeVisible();
-    const cancel = page.getByRole('button', { name: 'Cancel Trial' });
-    await cancel.click();
-    const dialog = page.getByRole('dialog', { name: 'Cancel Trial' });
+    const end = page.getByRole('button', { name: 'End Trial' });
+    await end.click();
+    const dialog = page.getByRole('dialog', { name: 'End Trial' });
     await expect(dialog.getByText('Acme moves to Free now. Nothing is charged.')).toBeVisible();
-    // The safe choice comes first and says what it keeps, so no 'Cancel' sits beside 'Cancel Trial'
-    await expect(dialog.getByRole('button')).toHaveText(['Keep Trial', 'Cancel Trial']);
-    await dialog.getByRole('button', { name: 'Keep Trial' }).click();
+    // 'Cancel' comes first, as in every confirm
+    await expect(dialog.getByRole('button')).toHaveText(['Cancel', 'End Trial']);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(cancel).toBeFocused();
+    await expect(end).toBeFocused();
     await expect(page.getByText('Trial', { exact: true })).toBeVisible();
     // Confirmed: busy with its label, then the plan shows Free where it was and takes focus
-    await cancel.click();
-    await dialog.getByRole('button', { name: 'Cancel Trial' }).click();
-    await expect(dialog.getByRole('button', { name: 'Cancel Trial' })).toHaveAttribute('aria-busy', 'true');
+    await end.click();
+    await dialog.getByRole('button', { name: 'End Trial' }).click();
+    await expect(dialog.getByRole('button', { name: 'End Trial' })).toHaveAttribute('aria-busy', 'true');
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 3, name: 'Free' })).toBeFocused();
     await expect(page.getByText('Trial', { exact: true })).toHaveCount(0);

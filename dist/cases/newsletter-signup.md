@@ -14,6 +14,7 @@ A reader of the public site wants to hear about the product by email, without ma
 - Show the same line for an address that is already on the list, so the form never tells who is subscribed.
 - Confirm by email before sending anything, as the case 'Check your email' says.
 - Say how often the email comes and how to leave, in `section`: 'One email a month with what shipped. Leave any time from the link in each email.'
+- Put `section` after the post's text and before the case 'Page end' `next-link`, which still ends the page. It asks for an email, not an account, so it is not a sign-up banner.
 - Put the sign-up above the footer, not in it, as the case 'Site footer' says. The footer's 'Newsletter' link goes to a page with this form.
 
 ## Don't
@@ -27,7 +28,7 @@ A reader of the public site wants to hear about the product by email, without ma
 
 ## Option: One field above the footer
 
-Use when: A sign-up in the footer or at the end of a page, one field wide.
+Use when: A sign-up just above the footer or at the end of a page, one field wide.
 
 Uses: `Button`, `Center`, `Form`, `Heading`, `SiteFooter`, `Stack`, `TextField`
 
@@ -68,7 +69,7 @@ export default function NewsletterSignupInline() {
     // An empty field and a bad address get their own words. The Button stays enabled either way.
     const value = email.trim();
     if (!value) {
-      setError('Enter your email address.');
+      setError('Enter your email.');
       return;
     }
     if (!looksLikeEmail(value)) {
@@ -92,10 +93,11 @@ export default function NewsletterSignupInline() {
       {/* The sign-up sits just above the footer, one field wide. The footer itself holds only links. */}
       <Center width="form">
         <Stack gap="large">
+          <Heading level={2} size="subtitle1">Get the Acme newsletter</Heading>
           {done ? (
-            <Heading ref={doneLine} tabIndex={-1} level={2} size="subtitle1">Check your email to confirm.</Heading>
+            <Heading ref={doneLine} tabIndex={-1} level={3} size="subtitle1">Check your email to confirm.</Heading>
           ) : (
-            <Form aria-label="Newsletter" onSubmit={handleSubmit}>
+            <Form aria-label="Get the Acme newsletter" onSubmit={handleSubmit}>
               <TextField
                 id="newsletter-signup-inline-email"
                 label="Email address"
@@ -172,7 +174,7 @@ export default function NewsletterSignupSection() {
     // An empty field and a bad address get their own words. The Button stays enabled either way.
     const value = email.trim();
     if (!value) {
-      setError('Enter your email address.');
+      setError('Enter your email.');
       return;
     }
     if (!looksLikeEmail(value)) {

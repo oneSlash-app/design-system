@@ -35,6 +35,7 @@ for (const { id, size, suffix } of shots) {
       // Turning transitions off makes the final state the only state.
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
       await page.waitForFunction(() => !!document.querySelector('#storybook-root')?.firstElementChild);
+      // Tests run offline with fallback fonts only (tests/offline.ts), so this resolves at once. It stays for when the fonts are served.
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() =>
         Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => {}))),
@@ -43,7 +44,7 @@ for (const { id, size, suffix } of shots) {
       // Modal from a layout effect), so one pass can miss a transition that begins later. Finish animations frame by
       // frame until three frames in a row have none left to finish and nothing has moved. A story's play function
       // can open a Popover after mount, and Popper places it a frame later, so a box that still moves is not settled.
-      await page.evaluate(async () => {
+      const quiet = await page.evaluate(async () => {
         const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const boxes = () =>
           Array.from(document.querySelectorAll('#storybook-root *, body > [data-popper-placement], body > [data-popper-placement] *'))
@@ -70,7 +71,10 @@ for (const { id, size, suffix } of shots) {
           await frame();
           await new Promise((r) => setTimeout(r, 20));
         }
+        return quiet;
       });
+      // A story still moving after 60 passes fails here, so its snapshot is never of a frame in between
+      expect(quiet, `${id} ${mode}${suffix} was still moving after 60 passes`).toBe(3);
       await expect(page).toHaveScreenshot(`${id}-${mode}${suffix}.png`);
     });
   }

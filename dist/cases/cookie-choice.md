@@ -11,8 +11,9 @@ A site sets cookies it does not need to run, and asks the visitor whether it may
 - Remove the banner on any choice and move focus to the page's `main`. Give `PageShell` a `ref` and `tabIndex={-1}`.
 - Show the choices in a `Modal` 'Cookie Settings' with one `Switch` for each kind: 'Needed to run the site' on and `disabled`, then 'Visit counts' and 'Marketing'.
 - Leave every choice off until the visitor turns it on.
-- Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says: disabled until a switch changes from what was saved, then 'Saved' in place of the label for 2 seconds. From the banner no choice is saved yet, so 'Save Choices' is enabled at once.
-- Link 'Cookie Settings' in the footer, so the visitor can change the choice at any time.
+- Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says. Every Switch here waits for it, and none saves on its own.
+- Keep it disabled until a switch changes from what was saved, then show 'Saved' in place of the label for 2 seconds. From the banner nothing is saved yet, so 'Save Choices' is enabled at once.
+- Link 'Cookie Settings' in the footer to the page that holds the choice, such as the privacy page, and open the `Modal` there. The visitor can change the choice at any time.
 
 ## Don't
 
@@ -194,7 +195,7 @@ export default function CookieChoiceSettings() {
             <Paragraph tone="secondary" measure="none">Acme uses cookies to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>
           </Stack>
         </Center>
-        {/* A real site opens the Modal from this footer link. The visitor can change the choice at any time. */}
+        {/* The footer's 'Cookie Settings' link comes to this page, which opens the Modal. The visitor can change the choice at any time. */}
         <SiteFooter
           brand={{ href: '#top', name: 'Acme' }}
           links={[

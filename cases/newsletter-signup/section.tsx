@@ -35,7 +35,7 @@ export default function NewsletterSignupSection() {
     // An empty field and a bad address get their own words. The Button stays enabled either way.
     const value = email.trim();
     if (!value) {
-      setError('Enter your email address.');
+      setError('Enter your email.');
       return;
     }
     if (!looksLikeEmail(value)) {

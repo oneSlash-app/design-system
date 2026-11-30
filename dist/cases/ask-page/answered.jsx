@@ -193,7 +193,7 @@ export default function AskPageAnswered() {
                   {saved ? (<Button ref={openButton} size="small" type="tertiary" state="enabled" label="Open in Docs" decoIcon="FileText" href="/docs/press-kit-owner"/>) : (<Button size="small" type="secondary" state="enabled" label="Save to Docs" decoIcon="BookmarkPlus" loading={saving} onClickButton={saveToDocs}/>)}
                 </Cluster>
               </Stack>}>
-            <Markdown id="ask-page-answered-answer" text={answer} size="body2" headingLevel={3}/>
+            <Markdown id="ask-page-answered-answer" text={answer} headingLevel={3}/>
           </Message>
           {turns.map(function (t) {
             var _a;

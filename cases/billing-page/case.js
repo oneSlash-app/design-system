@@ -45,17 +45,17 @@ module.exports = {
 
     "Show a status as the case 'Status in a row' says: 'Past due' and 'Canceling' as dots, 'Paid' as text.",
 
-    'In a trial, say the day it ends and the amount charged then, with how it is counted.',
-    "Show a trial as a dot `Tag` 'Trial' by the plan name: 'Acme is on a free trial of Pro until Dec 1, 2026.' and 'Then Acme pays $24.00 each month: 3 members at $8.00 per member per month.'",
-    "Offer a primary 'Add Payment Method' when a trial has no card. With a card, say 'Your card is charged $24.00 on Dec 1, 2026.' and offer a tertiary 'Cancel Trial'.",
-    "Confirm 'Cancel Trial' in a small `Modal` titled 'Cancel Trial': 'Acme moves to Free now. Nothing is charged.' The safe Button reads 'Keep Trial', so no 'Cancel' sits beside the action.",
+    'Say the day a trial ends and the amount charged then, with how it is counted.',
+    "Show a trial as a grey dot `Tag` 'Trial' by the plan name, as the case 'Status in a row' says. Then say 'Acme is on a free trial of Pro until Dec 1, 2026.' and 'Then Acme pays $24.00 each month: 3 members at $8.00 per member per month.'",
+    "Offer a primary 'Add Payment Method' when a trial has no card. With a card, say 'Your card is charged $24.00 on Dec 1, 2026.' and offer a tertiary 'End Trial'.",
+    "Confirm 'End Trial' in a small `Modal` titled 'End Trial': 'Acme moves to Free now. Nothing is charged.' 'Cancel' comes first, as the rule 'A confirm says exactly what will happen' says.",
   ],
   dont: [
     "Do not collect or show a card number. A card is only 'Visa ending in 4821', and it changes on the payment provider's own page.",
     'Do not show Change Plan, Update or End Plan to someone who cannot use them. Show the text and the line that says who can.',
     'Do not leave a failed payment without the date it must be fixed by.',
     'Do not end the plan on the first click. Ask in a Modal first.',
-    "Do not name the action 'Cancel Plan'. It would sit beside 'Cancel' in the confirm.",
+    "Do not name the action 'Cancel Plan' or 'Cancel Trial'. It would sit beside 'Cancel' in the confirm.",
     "Do not show a plan billed elsewhere with a 'Change Plan' Button that does nothing. Say where to change it.",
     "Do not write 'Canceled' for a plan that is still on. Say 'Canceling' and when it ends.",
     "Do not say 'Your trial ends soon' with no date or no amount.",

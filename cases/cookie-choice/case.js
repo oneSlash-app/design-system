@@ -27,8 +27,9 @@ module.exports = {
     "Remove the banner on any choice and move focus to the page's `main`. Give `PageShell` a `ref` and `tabIndex={-1}`.",
     "Show the choices in a `Modal` 'Cookie Settings' with one `Switch` for each kind: 'Needed to run the site' on and `disabled`, then 'Visit counts' and 'Marketing'.",
     'Leave every choice off until the visitor turns it on.',
-    "Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says: disabled until a switch changes from what was saved, then 'Saved' in place of the label for 2 seconds. From the banner no choice is saved yet, so 'Save Choices' is enabled at once.",
-    "Link 'Cookie Settings' in the footer, so the visitor can change the choice at any time.",
+    "Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says. Every Switch here waits for it, and none saves on its own.",
+    "Keep it disabled until a switch changes from what was saved, then show 'Saved' in place of the label for 2 seconds. From the banner nothing is saved yet, so 'Save Choices' is enabled at once.",
+    "Link 'Cookie Settings' in the footer to the page that holds the choice, such as the privacy page, and open the `Modal` there. The visitor can change the choice at any time.",
   ],
   dont: [
     'Do not fix a banner over the page. It hides content at 375px and at 400% zoom.',

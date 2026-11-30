@@ -64,7 +64,7 @@ export default function CollapsibleSearchPopover() {
             <EmptyBox size="large" icon="Search" text={"No invoices match \"".concat(words, "\"")} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>
           </Surface>)}
       </Stack>
-      <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
+      <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus aria-label="Search">
         {/* Menu gives the Popover its surface and a width. It holds a field here, not items. */}
         <Menu width={288}>
           <TextField id="collapsible-search-query" type="search" size="small" autoFocus aria-label="Search invoices" placeholder="Search invoices" value={query} onChange={function (e) { return setQuery(e.target.value); }} onKeyDown={keyDown}/>

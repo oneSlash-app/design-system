@@ -239,7 +239,7 @@ export default function AskPageAnswered() {
               </Stack>
             }
           >
-            <Markdown id="ask-page-answered-answer" text={answer} size="body2" headingLevel={3} />
+            <Markdown id="ask-page-answered-answer" text={answer} headingLevel={3} />
           </Message>
           {turns.map((t) => {
             const place = t.scope ?? `all ${workspaces.length} of your workspaces`;

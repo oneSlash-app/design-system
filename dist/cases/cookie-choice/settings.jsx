@@ -54,7 +54,7 @@ export default function CookieChoiceSettings() {
             <Paragraph tone="secondary" measure="none">Acme uses cookies to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>
           </Stack>
         </Center>
-        {/* A real site opens the Modal from this footer link. The visitor can change the choice at any time. */}
+        {/* The footer's 'Cookie Settings' link comes to this page, which opens the Modal. The visitor can change the choice at any time. */}
         <SiteFooter brand={{ href: '#top', name: 'Acme' }} links={[
             { label: 'Terms', href: '#terms' },
             { label: 'Privacy', href: '#privacy' },

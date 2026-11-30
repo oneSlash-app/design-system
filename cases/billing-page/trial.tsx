@@ -42,14 +42,14 @@ export default function BillingPageTrial() {
     move?.();
   });
 
-  // Escape, a click outside and Keep Trial all close it, except while the request runs.
+  // Escape, a click outside and Cancel all close it, except while the request runs.
   function handleClose() {
     if (busy) return;
     setConfirmOpen(false);
   }
 
-  // Stands in for the request to the server. Cancel Trial is gone after it, so focus goes to the plan, which now reads Free.
-  function cancelTrial() {
+  // Stands in for the request to the server. End Trial is gone after it, so focus goes to the plan, which now reads Free.
+  function endTrial() {
     if (busy) return;
     setBusy(true);
     timer.current = setTimeout(() => {
@@ -69,7 +69,7 @@ export default function BillingPageTrial() {
             <Stack gap="small">
               <Cluster gap="small">
                 <Heading ref={planHeading} tabIndex={-1} level={3} size="h6">Pro</Heading>
-                <Tag variant="dot" size="small" color="info" label="Trial" />
+                <Tag variant="dot" size="small" label="Trial" />
               </Cluster>
               <Paragraph size="body2" measure="none">{`Acme is on a free trial of Pro until ${trialEnds}.`}</Paragraph>
               {/* The day it ends, the amount then, and how it is counted. */}
@@ -91,7 +91,7 @@ export default function BillingPageTrial() {
             {!trial ? (
               <Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={() => router.push('/settings/billing/plans')} />
             ) : card ? (
-              <Button size="small" type="tertiary" state="enabled" label="Cancel Trial" onClickButton={() => setConfirmOpen(true)} />
+              <Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={() => setConfirmOpen(true)} />
             ) : (
               // A real app hands off to its payment provider's own page here. The page never takes card details.
               <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
@@ -129,13 +129,13 @@ export default function BillingPageTrial() {
       <Modal
         isOpen={confirmOpen}
         size="small"
-        title="Cancel Trial"
+        title="End Trial"
         onClose={handleClose}
         actions={
           <>
-            {/* The safe choice says what it keeps, so no 'Cancel' sits beside 'Cancel Trial'. */}
-            <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Keep Trial" onClickButton={handleClose} />
-            <Button size="small" type="primary" state="enabled" label="Cancel Trial" loading={busy} onClickButton={cancelTrial} />
+            {/* 'Cancel' comes first, as in every confirm. */}
+            <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
+            <Button size="small" type="primary" state="enabled" label="End Trial" loading={busy} onClickButton={endTrial} />
           </>
         }
       >

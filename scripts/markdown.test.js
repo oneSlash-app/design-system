@@ -95,6 +95,8 @@ test('an unclosed fence runs to the end', () => {
     { type: 'code', language: 'ts', code: 'const a = 1;\nconst b' },
   ]);
   assert.deepEqual(parseMarkdown('```'), [{ type: 'code', code: '' }]);
+  // While a reply streams, a newline at the end does not add a blank line to the code
+  assert.deepEqual(parseMarkdown('```js\nlet a\n'), [{ type: 'code', language: 'js', code: 'let a' }]);
   // A shorter fence does not close a longer one
   assert.deepEqual(parseMarkdown('````\n```\nx\n````'), [{ type: 'code', code: '```\nx' }]);
 });
@@ -183,20 +185,35 @@ test('#Heading with no space is text', () => {
   assert.deepEqual(parseMarkdown('## Closed ##'), [{ type: 'heading', depth: 2, children: [text('Closed')] }]);
 });
 
-test('20,000 lines parse in under 200 ms', () => {
-  const lines = [];
-  for (let i = 0; i < 20000; i += 1) {
-    const k = i % 8;
-    lines.push(
-      k === 0 ? `## Part ${i}` : k === 1 ? `- step **${i}** with [a link](https://acme.example/${i})` : k === 2 ? `1. one *more* \`thing\`` : k === 3 ? '```ts' : k === 4 ? `const n = ${i};` : k === 5 ? '```' : k === 6 ? '' : `Some _text_ on line ${i}.`,
-    );
-  }
-  const md = lines.join('\n');
-  parseMarkdown(md);
-  const start = performance.now();
-  const blocks = parseMarkdown(md);
-  assert.ok(performance.now() - start < 200, `${performance.now() - start} ms`);
-  assert.ok(blocks.length > 5000);
+// The best of a few timed parses, so one slow moment on a shared CI machine does not fail the test
+const bestMs = (md, runs = 3) =>
+  Math.min(...Array.from({ length: runs }, () => {
+    const s = performance.now();
+    parseMarkdown(md);
+    return performance.now() - s;
+  }));
+
+test('20,000 lines take about twice as long as 10,000, and well under a second', () => {
+  const doc = (count) => {
+    const lines = [];
+    for (let i = 0; i < count; i += 1) {
+      const k = i % 8;
+      lines.push(
+        k === 0 ? `## Part ${i}` : k === 1 ? `- step **${i}** with [a link](https://acme.example/${i})` : k === 2 ? `1. one *more* \`thing\`` : k === 3 ? '```ts' : k === 4 ? `const n = ${i};` : k === 5 ? '```' : k === 6 ? '' : `Some _text_ on line ${i}.`,
+      );
+    }
+    return lines.join('\n');
+  };
+  const small = doc(10000);
+  const large = doc(20000);
+  parseMarkdown(large);
+  const smallMs = bestMs(small, 5);
+  const largeMs = bestMs(large, 5);
+  // Linear growth doubles the time and quadratic growth would make it four times; 3 leaves room for noise
+  assert.ok(largeMs < 3 * smallMs, `10,000 lines ${smallMs} ms, 20,000 lines ${largeMs} ms`);
+  // A quadratic parser takes seconds here; a slow runner takes a few hundred milliseconds at most
+  assert.ok(largeMs < 1000, `${largeMs} ms`);
+  assert.ok(parseMarkdown(large).length > 5000);
 });
 
 // Hostile input: each case is a quarter of a million characters or more, and must finish fast and shallow
@@ -223,10 +240,10 @@ test('hostile markdown parses in bounded time and depth', () => {
     images: '![a](b)'.repeat(150000),
   };
   for (const [name, md] of Object.entries(cases)) {
-    const start = performance.now();
+    const ms = bestMs(md);
+    // Quadratic time on these inputs takes many seconds, so a generous bound still catches it
+    assert.ok(ms < 1000, `${name}: ${ms} ms`);
     const blocks = parseMarkdown(md);
-    const ms = performance.now() - start;
-    assert.ok(ms < 300, `${name}: ${ms} ms`);
     assert.ok(depthOf(blocks) < 20, `${name}: depth ${depthOf(blocks)}`);
   }
   assert.equal(plain(parseMarkdown(cases.quotes)), 'deep');

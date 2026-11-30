@@ -436,8 +436,10 @@ export function parseMarkdown(text: string): MdBlock[] {
       list = null;
     }
   };
-  const closeFence = () => {
+  const closeFence = (unclosed = false) => {
     if (fence) {
+      // A fence still open at the end (a reply that is streaming) does not grow a blank last line
+      if (unclosed && fence.lines.at(-1) === '') fence.lines.pop();
       const block: MdBlock = fence.language
         ? { type: 'code', language: fence.language, code: fence.lines.join('\n') }
         : { type: 'code', code: fence.lines.join('\n') };
@@ -559,7 +561,7 @@ export function parseMarkdown(text: string): MdBlock[] {
     para.push(line.trim());
   }
 
-  closeFence();
+  closeFence(true);
   closePara();
   closeList();
   return blocks;

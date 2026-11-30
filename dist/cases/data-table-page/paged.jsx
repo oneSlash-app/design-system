@@ -245,7 +245,7 @@ export default function DataTablePagePaged() {
         <Pagination aria-label="Invoice pages" page={page} pageCount={pageCount} onPageChange={goToPage} scrollTargetId="data-table-page-paged-top"/>
       </Stack>
 
-      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={function () { return setSearchOpen(false); }} returnFocus>
+      <Popover open={searchOpen} anchorEl={searchAnchor} onClose={function () { return setSearchOpen(false); }} returnFocus aria-label="Search">
         <Menu width={288}>
           <TextField id="data-table-page-paged-search" type="search" size="small" autoFocus aria-label="Search invoices" placeholder="Search invoices" value={query} onChange={function (e) { return change({ query: e.target.value }); }} onKeyDown={function (e) {
             // Escape clears the search and closes. Enter closes and keeps it.

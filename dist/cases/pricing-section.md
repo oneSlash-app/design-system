@@ -18,7 +18,7 @@ A visitor to the public site compares the plans and signs up for one.
 - Do not name a Button 'Get Started', 'Choose' or 'Select'. Name the plan it signs up for.
 - Do not open the sign-up page in a new tab.
 - Do not give two plans a primary Button.
-- Do not change a price or a limit here without changing it in the cases 'Plan picker', 'Pricing section' and 'Plan comparison' too. A visitor sees one set of plans.
+- Do not change a price or a limit here without changing it in the cases 'Plan picker' and 'Plan comparison' too. A visitor sees one set of plans.
 - Do not make a card clickable as a whole. Its Button is the one control.
 
 ## Example: Plan cards side by side

@@ -35,14 +35,14 @@ export default function BillingPageTrial() {
         focusNext.current = undefined;
         move === null || move === void 0 ? void 0 : move();
     });
-    // Escape, a click outside and Keep Trial all close it, except while the request runs.
+    // Escape, a click outside and Cancel all close it, except while the request runs.
     function handleClose() {
         if (busy)
             return;
         setConfirmOpen(false);
     }
-    // Stands in for the request to the server. Cancel Trial is gone after it, so focus goes to the plan, which now reads Free.
-    function cancelTrial() {
+    // Stands in for the request to the server. End Trial is gone after it, so focus goes to the plan, which now reads Free.
+    function endTrial() {
         if (busy)
             return;
         setBusy(true);
@@ -60,7 +60,7 @@ export default function BillingPageTrial() {
           {trial ? (<Stack gap="small">
               <Cluster gap="small">
                 <Heading ref={planHeading} tabIndex={-1} level={3} size="h6">Pro</Heading>
-                <Tag variant="dot" size="small" color="info" label="Trial"/>
+                <Tag variant="dot" size="small" label="Trial"/>
               </Cluster>
               <Paragraph size="body2" measure="none">{"Acme is on a free trial of Pro until ".concat(trialEnds, ".")}</Paragraph>
               {/* The day it ends, the amount then, and how it is counted. */}
@@ -74,7 +74,7 @@ export default function BillingPageTrial() {
               <Paragraph tone="secondary" size="body2" measure="none">The trial ended. Nothing was charged.</Paragraph>
             </Stack>)}
           <Cluster gap="small">
-            {!trial ? (<Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={function () { return router.push('/settings/billing/plans'); }}/>) : card ? (<Button size="small" type="tertiary" state="enabled" label="Cancel Trial" onClickButton={function () { return setConfirmOpen(true); }}/>) : (
+            {!trial ? (<Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={function () { return router.push('/settings/billing/plans'); }}/>) : card ? (<Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={function () { return setConfirmOpen(true); }}/>) : (
         // A real app hands off to its payment provider's own page here. The page never takes card details.
         <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>)}
           </Cluster>
@@ -103,10 +103,10 @@ export default function BillingPageTrial() {
           <EmptyBox size="small" text="No invoices yet" secondText="Your first invoice appears here after your first payment."/>
         </SettingsSection>
       </Stack>
-      <Modal isOpen={confirmOpen} size="small" title="Cancel Trial" onClose={handleClose} actions={<>
-            {/* The safe choice says what it keeps, so no 'Cancel' sits beside 'Cancel Trial'. */}
-            <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Keep Trial" onClickButton={handleClose}/>
-            <Button size="small" type="primary" state="enabled" label="Cancel Trial" loading={busy} onClickButton={cancelTrial}/>
+      <Modal isOpen={confirmOpen} size="small" title="End Trial" onClose={handleClose} actions={<>
+            {/* 'Cancel' comes first, as in every confirm. */}
+            <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
+            <Button size="small" type="primary" state="enabled" label="End Trial" loading={busy} onClickButton={endTrial}/>
           </>}>
         <Paragraph measure="none">Acme moves to Free now. Nothing is charged.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">Its members and messages stay.</Paragraph>
