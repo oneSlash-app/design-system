@@ -59,9 +59,9 @@ export default function Select(_a) {
     var menuRef = useRef(null);
     var listboxId = useId();
     var optionId = function (index) { return "".concat(listboxId, "-option-").concat(index); };
-    // The combobox is named by its own aria-label first and the shown value second
-    var generatedId = useId();
-    var comboId = id !== null && id !== void 0 ? id : generatedId;
+    // Without an aria-label the shown value is the name. With one, the label is the name and the
+    // value is the combobox's value, which browsers expose from its contents.
+    var valueId = ariaLabel ? undefined : "".concat(listboxId, "-value");
     // Synchronous lookup so the icon renders on the first paint
     // Close menu when clicking outside
     useEffect(function () {
@@ -213,7 +213,7 @@ export default function Select(_a) {
     };
     return (<div className={"relative ".concat(className)} style={{ width: width || '100%' }}>
       {/* Select Button */}
-      <div ref={setTrigger} role="combobox" id={comboId} aria-label={ariaLabel} aria-labelledby={ariaLabel ? "".concat(comboId, " ").concat(comboId, "-value") : "".concat(comboId, "-value")} aria-describedby={ariaDescribedBy} aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={listboxId} aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined} aria-disabled={disabled || undefined} className={"\n          rounded-control\n          ".concat(getStateStyles(), "\n          ").concat(disabled ? 'cursor-not-allowed' : 'cursor-pointer', "\n          ").concat(stateTransition, "\n          ").concat(focusRing, "\n        ")} onClick={handleToggle} tabIndex={disabled ? -1 : 0} onKeyDown={handleKeyDown}>
+      <div ref={setTrigger} role="combobox" id={id} aria-label={ariaLabel} aria-labelledby={valueId} aria-describedby={ariaDescribedBy} aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={listboxId} aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined} aria-disabled={disabled || undefined} className={"\n          rounded-control\n          ".concat(getStateStyles(), "\n          ").concat(disabled ? 'cursor-not-allowed' : 'cursor-pointer', "\n          ").concat(stateTransition, "\n          ").concat(focusRing, "\n        ")} onClick={handleToggle} tabIndex={disabled ? -1 : 0} onKeyDown={handleKeyDown}>
         {/* Inner Content Container; 7px vertical padding makes the control 40px like Button and TextField */}
         <div className={"flex items-center justify-between px-2 py-[7px] ".concat(getTextColor())}>
           {/* Content Container */}
@@ -222,7 +222,7 @@ export default function Select(_a) {
             <IconSlot icon={decoIconName} className={"w-6 h-6 flex-shrink-0 ".concat(getIconColor())}/>
 
             {/* Display Text */}
-            <span id={"".concat(comboId, "-value")} className="text-body1 truncate">
+            <span id={valueId} className="text-body1 truncate">
               {getDisplayLabel()}
             </span>
           </div>

@@ -5316,28 +5316,30 @@ test.describe('Select name', () => {
   test('the Select is heard with its label and its value', async ({ page }) => {
     await page.goto('/iframe.html?id=components-select--labelled&viewMode=story&args=aria-label:Language');
     const combo = page.getByRole('combobox');
+    // Nothing chosen: the placeholder is the value
+    await expect(combo).toHaveAccessibleName('Language');
+    expect(await axNode(page)).toEqual({ name: 'Language', value: 'Select a category' });
     await combo.click();
     await page.getByRole('option', { name: 'Work' }).click();
-    console.log('AX node', JSON.stringify(await axNode(page)));
-    // 'Work' stands in for the value; the label is the aria-label
-    await expect(combo).toHaveAccessibleName('Language Work');
-    // With nothing chosen, the placeholder is the value
-    await page.goto('/iframe.html?id=components-select--labelled&viewMode=story&args=aria-label:Language');
-    await expect(page.getByRole('combobox')).toHaveAccessibleName('Language Select a category');
+    // The label stays the name and the chosen label is the value a screen reader reads after it
+    await expect(combo).toHaveAccessibleName('Language');
+    await expect.poll(() => axNode(page)).toEqual({ name: 'Language', value: 'Work' });
   });
 
-  test('a multiple Select is heard with every chosen label', async ({ page }) => {
+  test('a multiple Select exposes every chosen label as its value', async ({ page }) => {
     await page.goto('/iframe.html?id=components-select--multi-select&viewMode=story&args=aria-label:Tags');
     const combo = page.getByRole('combobox');
-    await expect(combo).toHaveAccessibleName('Tags Select multiple');
+    await expect(combo).toHaveAccessibleName('Tags');
     await combo.click();
     await page.getByRole('option', { name: 'React' }).click();
     await page.getByRole('option', { name: 'Vue' }).click();
-    await expect(combo).toHaveAccessibleName('Tags React, Vue');
+    await expect(combo).toHaveAccessibleName('Tags');
+    await expect.poll(() => axNode(page)).toEqual({ name: 'Tags', value: 'React, Vue' });
   });
 
-  test('a Select with no label is named by its value alone', async ({ page }) => {
+  test('a Select with no label is named by its value text', async ({ page }) => {
     await page.goto('/iframe.html?id=components-select--default&viewMode=story');
     await expect(page.getByRole('combobox')).toHaveAccessibleName('Select an option');
+    expect((await axNode(page)).value).toBe('Select an option');
   });
 });
