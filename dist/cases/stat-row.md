@@ -11,6 +11,7 @@ A page opens with the few numbers that say how things are going, counted over on
 - Make each tile count one thing, with its unit in the label or the `unit` prop: 'New comments', 'Responses'.
 - Count every tile over the same range, and say the range in the heading above the row: 'This week'.
 - Pass `previous` and `period` to get the change line, such as 'Up 12% from last week'. Leave `previous` out when there is nothing to compare with.
+- Give a percent tile `previous` as a fraction too. Its change reads in points.
 - Pass `loading` while the numbers load, so a `Skeleton` holds each place. Pass `value={null}` when there is no data: the tile says 'No data yet'.
 - Pass `format` for money, a percent, a size or a time, such as `format="money"`. Do not format a number by hand.
 - Give the one number that matters most `size="large"` and a row of its own, with the others under it.
@@ -61,7 +62,8 @@ export default function StatRowTiles() {
         {/* Four tiles at most. Two across on a phone, four from md up. Each counts one thing over the same range. */}
         <Grid compact columns={4}>
           <StatTile label="New comments" value={1240} previous={1106} loading={loading} />
-          <StatTile label="Marked done" value={312} previous={280} loading={loading} />
+          {/* A percent is a fraction, and so is its previous value. The change reads in points: 'Up 3 pts'. */}
+          <StatTile label="Share marked done" value={0.25} format="percent" previous={0.22} loading={loading} />
           <StatTile label="People engaged" value={18} previous={18} loading={loading} />
           <StatTile label="Average reply time" value={8_640_000} format="duration" previous={9_200_000} loading={loading} />
         </Grid>

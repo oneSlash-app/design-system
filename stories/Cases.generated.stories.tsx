@@ -27,6 +27,7 @@ import AuthGateLoading_SpinnerExample from "../cases/auth-gate-loading/spinner";
 import AuthGateLoading_SpinnerWithLineExample from "../cases/auth-gate-loading/spinner-with-line";
 import BillingPage_SelfServeExample from "../cases/billing-page/self-serve";
 import BillingPage_BilledElsewhereExample from "../cases/billing-page/billed-elsewhere";
+import BillingPage_TrialExample from "../cases/billing-page/trial";
 import BlogIndex_ListExample from "../cases/blog-index/list";
 import BlogIndex_CardsExample from "../cases/blog-index/cards";
 import Breadcrumb_TrailExample from "../cases/breadcrumb/trail";
@@ -251,6 +252,7 @@ export const AuthGateLoading_Spinner: Story = { render: () => <AuthGateLoading_S
 export const AuthGateLoading_SpinnerWithLine: Story = { render: () => <AuthGateLoading_SpinnerWithLineExample /> };
 export const BillingPage_SelfServe: Story = { tags: ["shell"], render: () => <BillingPage_SelfServeExample /> };
 export const BillingPage_BilledElsewhere: Story = { tags: ["shell"], render: () => <BillingPage_BilledElsewhereExample /> };
+export const BillingPage_Trial: Story = { tags: ["shell"], render: () => <BillingPage_TrialExample /> };
 export const BlogIndex_List: Story = { tags: ["shell"], render: () => <BlogIndex_ListExample /> };
 export const BlogIndex_Cards: Story = { tags: ["shell"], render: () => <BlogIndex_CardsExample /> };
 export const Breadcrumb_Trail: Story = { tags: ["shell"], render: () => <Breadcrumb_TrailExample /> };

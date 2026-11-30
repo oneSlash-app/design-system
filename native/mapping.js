@@ -170,7 +170,7 @@ const components = [
     note: 'While a change saves, disable the control or show a `ProgressView` / `CircularProgressIndicator` beside it and put the value back if it fails.' },
   { ods: 'statTile', swiftui: 'A `VStack` of `Text`s with `.accessibilityElement(children: .combine)`',
     compose: 'A `Column` with `Modifier.semantics(mergeDescendants = true)`',
-    note: 'Not colored by good or bad. A percent\'s change is in points (\'Up 3 pts\'), not a percent of a percent. Money uses the currency\'s own decimals. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`.' },
+    note: 'Not colored by good or bad. A percent\'s change is in points (\'Up 3 pts\'), not a percent of a percent, and its accessibility label says \'percentage points\'. Money uses the currency\'s own decimals. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`.' },
   { ods: 'tab', swiftui: '`TabView` or segmented `Picker`', compose: '`PrimaryTabRow`',
     note: 'One `Tab` inside `TabView` or one segment / one `Tab`. `TabRow` is deprecated in Material 3.' },
   { ods: 'tabPanel', swiftui: 'The content view of a `TabView` page, or the view under a segmented `Picker`', compose: 'The content under a `PrimaryTabRow`, shown for the selected index',

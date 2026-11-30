@@ -22,7 +22,7 @@ interface StatTileProps {
   currency?: string;
   /** What is counted, e.g. "responses", set after the number. */
   unit?: string;
-  /** The value for the period before, in the same unit. Gives the change line; without it there is none. For `percent` it is a fraction too, and the change reads in points ('Up 3 pts from last week'). */
+  /** The value for the period before, in the same unit. Gives the change line; without it there is none. For `percent` it is a fraction too, and the change reads in points ('Up 3 pts from last week'), which a screen reader hears as 'percentage points'. */
   previous?: number | null;
   /** The period `previous` is from. Defaults to week. */
   period?: ChangePeriod;
@@ -83,6 +83,8 @@ export default function StatTile({
   const compact = shown !== null && exact !== null && shown !== exact;
 
   const change = loading ? null : formatChange(value, previous, period, { as: format === 'percent' ? 'points' : 'relative' });
+  // The tile shows 'pts', which a screen reader may spell out, so it hears 'percentage points' in words
+  const spoken = change?.text.replace(/ (pts?) /, (_, pts) => (pts === 'pt' ? ' percentage point ' : ' percentage points '));
 
   return (
     <dl id={id} aria-busy={loading || undefined} className="flex min-w-0 flex-col gap-1">
@@ -116,7 +118,14 @@ export default function StatTile({
           <dd className="m-0 flex items-center gap-1 text-body2 text-fg-secondary">
             {change.direction === 'up' && <ArrowUp aria-hidden="true" className="size-4 shrink-0" />}
             {change.direction === 'down' && <ArrowDown aria-hidden="true" className="size-4 shrink-0" />}
-            {change.text}
+            {format === 'percent' && spoken !== change.text ? (
+              <>
+                <span aria-hidden="true">{change.text}</span>
+                <span className="sr-only">{spoken}</span>
+              </>
+            ) : (
+              change.text
+            )}
           </dd>
         )
       )}

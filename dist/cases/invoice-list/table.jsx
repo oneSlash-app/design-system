@@ -14,13 +14,25 @@ import { formatMoney } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 // A real app reads these from the server, newest first.
 var months = ['Nov 1, 2026', 'Oct 1, 2026', 'Sep 1, 2026', 'Aug 1, 2026', 'Jul 1, 2026', 'Jun 1, 2026', 'May 1, 2026', 'Apr 1, 2026', 'Mar 1, 2026', 'Feb 1, 2026', 'Jan 1, 2026', 'Dec 1, 2025', 'Nov 1, 2025', 'Oct 1, 2025'];
-var invoices = months.map(function (date, i) { return ({
-    id: "inv-".concat(i),
-    date: date,
-    description: "Pro plan, ".concat(date.split(' ')[0], " ").concat(date.split(', ')[1]),
-    amount: 24,
-    status: i === 3 ? 'Refunded' : 'Paid',
-}); });
+// Each refund by the charge it refunds: all of August, and 15 days of October.
+var refunds = {
+    'Aug 1, 2026': { id: 'ref-0', kind: 'refund', date: 'Aug 6, 2026', description: 'Refund for Pro plan, Aug 2026', amount: -24, status: 'Issued' },
+    'Oct 1, 2026': { id: 'ref-1', kind: 'refund', date: 'Oct 16, 2026', description: 'Refund for 15 days of Pro, Oct 2026', amount: -12, status: 'Issued' },
+};
+var invoices = months.flatMap(function (date, i) {
+    var amount = 24;
+    var charge = {
+        id: "inv-".concat(i),
+        kind: 'charge',
+        date: date,
+        description: "Pro plan, ".concat(date.split(' ')[0], " ").concat(date.split(', ')[1]),
+        amount: amount,
+        // Refunded in full, or still Paid when only part came back
+        status: refunds[date] && -refunds[date].amount === amount ? 'Refunded' : 'Paid',
+    };
+    // The refund came later, so it sits above its charge
+    return refunds[date] ? [refunds[date], charge] : [charge];
+});
 var PAGE_SIZE = 12;
 export default function InvoiceListTable() {
     var _a = useState(1), page = _a[0], setPage = _a[1];
@@ -45,14 +57,14 @@ export default function InvoiceListTable() {
               {rows.map(function (inv) { return (<TableRow key={inv.id}>
                   <TableCell width="130px">{inv.date}</TableCell>
                   <TableCell>{inv.description}</TableCell>
-                  {/* A table shows the exact amount, right-aligned. */}
+                  {/* A table shows the exact amount, right-aligned. A refund has a minus: '-$24.00'. */}
                   <TableCell width="100px" align="right">{formatMoney(inv.amount)}</TableCell>
                   <TableCell width="110px">
                     <Tag variant="textOnly" size="small" label={inv.status}/>
                   </TableCell>
                   <TableCell width="130px">
                     {/* A real app links to the file on its own server. The name says which invoice and that it opens a tab. */}
-                    <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={"Download invoice for ".concat(inv.date, ", opens in a new tab")} actionIcon="ExternalLink" href={"https://acme.example/invoices/".concat(inv.id, ".pdf")} openInNewTab/>
+                    <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={"Download ".concat(inv.kind === 'refund' ? 'refund' : 'invoice', " for ").concat(inv.date, ", opens in a new tab")} actionIcon="ExternalLink" href={"https://acme.example/invoices/".concat(inv.id, ".pdf")} openInNewTab/>
                   </TableCell>
                 </TableRow>); })}
             </TableContainer>

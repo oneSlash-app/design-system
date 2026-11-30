@@ -375,7 +375,7 @@
       "ods": "statTile",
       "swiftui": "A `VStack` of `Text`s with `.accessibilityElement(children: .combine)`",
       "compose": "A `Column` with `Modifier.semantics(mergeDescendants = true)`",
-      "note": "Not colored by good or bad. A percent's change is in points ('Up 3 pts'), not a percent of a percent. Money uses the currency's own decimals. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`."
+      "note": "Not colored by good or bad. A percent's change is in points ('Up 3 pts'), not a percent of a percent, and its accessibility label says 'percentage points'. Money uses the currency's own decimals. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`."
     },
     {
       "ods": "tab",

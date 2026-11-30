@@ -15,6 +15,7 @@ import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
 import Tag from '../../components/tag';
 import Paragraph from '../../components/paragraph';
+import Markdown from '../../components/markdown';
 import SourceCard from '../../components/sourceCard';
 import Composer from '../../components/composer';
 import StepList from '../../components/stepList';
@@ -28,7 +29,14 @@ const all = `All ${workspaces.length} Workspaces`;
 
 const question = { from: me, at: new Date('2026-11-16T14:40:00Z'), text: 'Who owns the press kit for the launch?' };
 const answeredAt = new Date('2026-11-16T14:41:00Z');
-const answer = 'Mia Park owns the press kit. Ben Carter handed it to her in #launch on Nov 12, 2026, and the launch plan lists her as its owner. It is due Nov 19, 2026.';
+// The agent writes markdown. Markdown sets it in ODS parts, so no mark shows as raw text.
+const answer = [
+  '**Mia Park** owns the press kit. Here is how it came to her:',
+  '',
+  '1. Ben Carter handed it to her in #launch on Nov 12, 2026.',
+  '2. The [launch plan](https://acme.example/docs/launch-plan) lists her as its owner.',
+  '3. It is due Nov 19, 2026.',
+].join('\n');
 
 type Kind = 'chat' | 'docs' | 'tasks';
 const kinds = {
@@ -231,7 +239,7 @@ export default function AskPageAnswered() {
               </Stack>
             }
           >
-            <Paragraph measure="none">{answer}</Paragraph>
+            <Markdown id="ask-page-answered-answer" text={answer} size="body2" headingLevel={3} />
           </Message>
           {turns.map((t) => {
             const place = t.scope ?? `all ${workspaces.length} of your workspaces`;

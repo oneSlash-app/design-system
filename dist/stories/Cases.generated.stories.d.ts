@@ -28,6 +28,7 @@ export declare const AuthGateLoading_Spinner: Story;
 export declare const AuthGateLoading_SpinnerWithLine: Story;
 export declare const BillingPage_SelfServe: Story;
 export declare const BillingPage_BilledElsewhere: Story;
+export declare const BillingPage_Trial: Story;
 export declare const BlogIndex_List: Story;
 export declare const BlogIndex_Cards: Story;
 export declare const Breadcrumb_Trail: Story;

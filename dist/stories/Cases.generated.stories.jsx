@@ -26,6 +26,7 @@ import AuthGateLoading_SpinnerExample from "../cases/auth-gate-loading/spinner";
 import AuthGateLoading_SpinnerWithLineExample from "../cases/auth-gate-loading/spinner-with-line";
 import BillingPage_SelfServeExample from "../cases/billing-page/self-serve";
 import BillingPage_BilledElsewhereExample from "../cases/billing-page/billed-elsewhere";
+import BillingPage_TrialExample from "../cases/billing-page/trial";
 import BlogIndex_ListExample from "../cases/blog-index/list";
 import BlogIndex_CardsExample from "../cases/blog-index/cards";
 import Breadcrumb_TrailExample from "../cases/breadcrumb/trail";
@@ -247,6 +248,7 @@ export var AuthGateLoading_Spinner = { render: function () { return <AuthGateLoa
 export var AuthGateLoading_SpinnerWithLine = { render: function () { return <AuthGateLoading_SpinnerWithLineExample />; } };
 export var BillingPage_SelfServe = { tags: ["shell"], render: function () { return <BillingPage_SelfServeExample />; } };
 export var BillingPage_BilledElsewhere = { tags: ["shell"], render: function () { return <BillingPage_BilledElsewhereExample />; } };
+export var BillingPage_Trial = { tags: ["shell"], render: function () { return <BillingPage_TrialExample />; } };
 export var BlogIndex_List = { tags: ["shell"], render: function () { return <BlogIndex_ListExample />; } };
 export var BlogIndex_Cards = { tags: ["shell"], render: function () { return <BlogIndex_CardsExample />; } };
 export var Breadcrumb_Trail = { tags: ["shell"], render: function () { return <Breadcrumb_TrailExample />; } };

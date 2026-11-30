@@ -5441,7 +5441,7 @@ test.describe('Markdown', () => {
 test.describe('Batch 10 cases', () => {
   test('no case of batch 10 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['cookie-choice-banner', 'cookie-choice-settings', 'newsletter-signup-inline', 'newsletter-signup-section', 'plan-comparison-table']) {
+    for (const id of ['cookie-choice-banner', 'cookie-choice-settings', 'newsletter-signup-inline', 'newsletter-signup-section', 'plan-comparison-table', 'billing-page-trial']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -5580,5 +5580,75 @@ test.describe('Batch 10 cases', () => {
     await expect(table.getByRole('columnheader', { name: 'Pro' })).toBeAttached();
     const region = page.getByRole('region', { name: 'Compare plans' });
     expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+});
+
+test.describe('Batch 10 updated cases', () => {
+  const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
+
+  test('a trial says the day it ends and the amount charged then, and Cancel Trial asks first', async ({ page }) => {
+    await page.goto(story('billing-page-trial'));
+    await expect(page.getByText('Trial', { exact: true })).toBeVisible();
+    await expect(page.getByText('Acme is on a free trial of Pro until Dec 1, 2026.')).toBeVisible();
+    await expect(page.getByText('Then Acme pays $24.00 each month: 3 members at $8.00 per member per month.')).toBeVisible();
+    await expect(page.getByText('Your card is charged $24.00 on Dec 1, 2026.')).toBeVisible();
+    const cancel = page.getByRole('button', { name: 'Cancel Trial' });
+    await cancel.click();
+    const dialog = page.getByRole('dialog', { name: 'Cancel Trial' });
+    await expect(dialog.getByText('Acme moves to Free now. Nothing is charged.')).toBeVisible();
+    // The safe choice comes first and says what it keeps, so no 'Cancel' sits beside 'Cancel Trial'
+    await expect(dialog.getByRole('button')).toHaveText(['Keep Trial', 'Cancel Trial']);
+    await dialog.getByRole('button', { name: 'Keep Trial' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(cancel).toBeFocused();
+    await expect(page.getByText('Trial', { exact: true })).toBeVisible();
+    // Confirmed: busy with its label, then the plan shows Free where it was and takes focus
+    await cancel.click();
+    await dialog.getByRole('button', { name: 'Cancel Trial' }).click();
+    await expect(dialog.getByRole('button', { name: 'Cancel Trial' })).toHaveAttribute('aria-busy', 'true');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 3, name: 'Free' })).toBeFocused();
+    await expect(page.getByText('Trial', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('The trial ended. Nothing was charged.')).toBeVisible();
+  });
+
+  test('a refund is its own row with a minus, and only a full refund marks its charge Refunded', async ({ page }) => {
+    await page.goto(story('invoice-list-table'));
+    const table = page.getByRole('table', { name: 'Invoices' });
+    const row = (description: string) => table.getByRole('row').filter({ has: page.getByRole('cell', { name: description, exact: true }) });
+    const cells = (description: string) => row(description).getByRole('cell');
+    for (const [description, date, amount, status] of [
+      ['Refund for 15 days of Pro, Oct 2026', 'Oct 16, 2026', '-$12.00', 'Issued'],
+      ['Pro plan, Oct 2026', 'Oct 1, 2026', '$24.00', 'Paid'],
+      ['Refund for Pro plan, Aug 2026', 'Aug 6, 2026', '-$24.00', 'Issued'],
+      ['Pro plan, Aug 2026', 'Aug 1, 2026', '$24.00', 'Refunded'],
+    ]) {
+      await expect(cells(description).nth(0), description).toHaveText(date);
+      await expect(cells(description).nth(2), description).toHaveText(amount);
+      await expect(cells(description).nth(3), description).toHaveText(status);
+    }
+    await expect(row('Refund for Pro plan, Aug 2026').getByRole('link', { name: 'Download refund for Aug 6, 2026, opens in a new tab' })).toBeVisible();
+    // Newest first, each refund just above the charge it refunds
+    const dates = await table.getByRole('row').evaluateAll((rows) => rows.slice(1, 7).map((r) => r.querySelector('[role="cell"]')?.textContent));
+    expect(dates).toEqual(['Nov 1, 2026', 'Oct 16, 2026', 'Oct 1, 2026', 'Sep 1, 2026', 'Aug 6, 2026', 'Aug 1, 2026']);
+  });
+
+  test('a percent tile in the stat row is heard in percentage points', async ({ page }) => {
+    await page.goto(story('stat-row-tiles'));
+    const tile = page.locator('dl').filter({ hasText: 'Share marked done' });
+    await expect(tile.getByText('Up 3 pts from last week')).toBeVisible();
+    await expect(tile.getByText('Up 3 pts from last week')).toHaveAttribute('aria-hidden', 'true');
+    await expect(tile.getByText('Up 3 percentage points from last week')).toHaveClass(/sr-only/);
+  });
+
+  test("the ask page reads the agent's answer from markdown", async ({ page }) => {
+    await page.goto(story('ask-page-answered'));
+    const answer = page.getByRole('article', { name: 'Acme Agent, agent' }).first();
+    await expect(answer.getByRole('list').first().getByRole('listitem')).toHaveCount(3);
+    await expect(answer.locator('ol')).toHaveCount(1);
+    await expect(answer.getByRole('link', { name: 'launch plan (opens in a new tab)' })).toHaveAttribute('href', 'https://acme.example/docs/launch-plan');
+    await expect(answer.locator('strong')).toHaveText('Mia Park');
+    // No mark is left as raw text
+    expect(await answer.textContent()).not.toMatch(/\*\*|\]\(|^\d\. /m);
   });
 });

@@ -4232,6 +4232,17 @@ test('a percent StatTile says its change in points', () => {
   assert.match(html(h(StatTile, { label: 'Open rate', value: 0.12, previous: 0, format: 'percent' })), /Up 12 pts from last week/);
 });
 
+test('a percent StatTile is heard in percentage points', () => {
+  const tile = (value, previous) => html(h(StatTile, { label: 'Open rate', value, previous, format: 'percent' }));
+  // The tile shows 'pts'; a screen reader hears the words
+  assert.match(tile(0.12, 0.09), /<span aria-hidden="true">Up 3 pts from last week<\/span><span class="sr-only">Up 3 percentage points from last week<\/span>/);
+  assert.match(tile(0.09, 0.1), /<span aria-hidden="true">Down 1 pt from last week<\/span><span class="sr-only">Down 1 percentage point from last week<\/span>/);
+  assert.match(tile(0.1204, 0.12), /<span class="sr-only">Up &lt; 1 percentage point from last week<\/span>/);
+  // A line with no points has nothing to spell out
+  assert.match(tile(0.12, 0.12), />No change from last week<\/dd>/);
+  assert.doesNotMatch(tile(0.12, 0.12), /sr-only/);
+});
+
 test('BarChart labels a month with four x labels, by point count', () => {
   const BarChart = load('barChart');
   const days = (n) => Array.from({ length: n }, (_, i) => ({ label: `D${i + 1}`, value: i + 1 }));
