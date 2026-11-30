@@ -4074,3 +4074,98 @@ test('Heading forwards its ref to the heading element', () => {
   assert.equal(element.ref ?? element.props.ref, ref);
   assert.equal(html(h(Heading, { level: 2, ref }, 'Step')), '<h2 class="text-h6 text-fg-primary ">Step</h2>');
 });
+
+// Batch 10: money in a currency's own decimals, a percent change in points
+test('formatMoney in USD prints as on 2.24.0', () => {
+  const cases = [
+    [[1240], '$1,240.00'],
+    [[0], '$0.00'],
+    [[0.004], '< $0.01'],
+    [[0.01], '$0.01'],
+    [[9999999], '$9,999,999.00'],
+    [[9999999, { compact: true }], '$10M'],
+    [[12400, { compact: true }], '$12.4K'],
+    [[1240, { compact: true }], '$1,240.00'],
+    [[12.5, { currency: 'EUR' }], '€12.50'],
+    [[-0.004], '> -$0.01'],
+    [[-5], '-$5.00'],
+    [[-0], '$0.00'],
+    [[-0, { compact: true }], '$0.00'],
+    [[-1240.5], '-$1,240.50'],
+    [[12345, { compact: true }], '$12.3K'],
+    [[1234567, { compact: true }], '$1.2M'],
+    [[-0.004, { compact: true }], '> -$0.01'],
+  ];
+  for (const [args, expected] of cases) assert.equal(fmt.formatMoney(...args), expected, JSON.stringify(args));
+});
+
+const statTile224 = {
+  count: '<dl class="flex min-w-0 flex-col gap-1"><dt class="text-caption text-fg-secondary">Seats</dt><dd class="flex items-center min-h-[29px]"><span class="min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5">1,240</span></dd><dd class="m-0 flex items-center gap-1 text-body2 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up size-4 shrink-0" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>Up 24% from last week</dd></dl>',
+  money: '<dl class="flex min-w-0 flex-col gap-1"><dt class="text-caption text-fg-secondary">Revenue</dt><dd class="flex items-center min-h-[29px]"><span class="min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5"><span aria-hidden="true">$12.4K</span><span class="sr-only">$12,400.00</span></span></dd><dd class="m-0 flex items-center gap-1 text-body2 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up size-4 shrink-0" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>Up 24% from last week</dd></dl>',
+  duration: '<dl class="flex min-w-0 flex-col gap-1"><dt class="text-caption text-fg-secondary">Time</dt><dd class="flex items-center min-h-[29px]"><span class="min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5">1.2 s</span></dd><dd class="m-0 flex items-center gap-1 text-body2 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down size-4 shrink-0" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>Down 20% from last week</dd></dl>',
+};
+
+test('StatTile renders as on 2.24.0', () => {
+  assert.equal(html(h(StatTile, { label: 'Seats', value: 1240, previous: 1000 })), statTile224.count);
+  assert.equal(html(h(StatTile, { label: 'Revenue', value: 12400, format: 'money', previous: 10000 })), statTile224.money);
+  assert.equal(html(h(StatTile, { label: 'Time', value: 1200, format: 'duration', previous: 1500 })), statTile224.duration);
+});
+
+test("formatMoney uses the currency's own decimals", () => {
+  // Intl puts a no-break space between a code and the number, so 'KWD' never ends a line alone
+  assert.equal(fmt.formatMoney(1240, { currency: 'JPY' }), '¥1,240');
+  assert.equal(fmt.formatMoney(1240, { currency: 'KRW' }), '₩1,240');
+  assert.equal(fmt.formatMoney(1240, { currency: 'KWD' }), 'KWD\u00a01,240.000');
+  assert.equal(fmt.formatMoney(1240, { currency: 'BHD' }), 'BHD\u00a01,240.000');
+  assert.equal(fmt.formatMoney(0.4, { currency: 'JPY' }), '< ¥1');
+  assert.equal(fmt.formatMoney(0.0004, { currency: 'KWD' }), '< KWD\u00a00.001');
+  assert.equal(fmt.formatMoney(-0.4, { currency: 'JPY' }), '> -¥1');
+  assert.equal(fmt.formatMoney(1234567, { currency: 'JPY', compact: true }), '¥1.2M');
+  assert.equal(fmt.formatMoney(0, { currency: 'JPY' }), '¥0');
+  assert.equal(fmt.formatMoney(1, { currency: 'JPY' }), '¥1');
+});
+
+test('formatMoney prints a dash for a currency Intl rejects', () => {
+  assert.doesNotThrow(() => fmt.formatMoney(5, { currency: 'US' }));
+  assert.equal(fmt.formatMoney(5, { currency: 'US' }), '–');
+  assert.equal(fmt.formatMoney(0.001, { currency: 'US' }), '–');
+  assert.equal(fmt.formatMoney(50000, { currency: 'US', compact: true }), '–');
+});
+
+test('formatChange in points', () => {
+  const pts = (a, b, period) => fmt.formatChange(a, b, period, { as: 'points' });
+  assert.deepEqual(pts(0.12, 0.09), { direction: 'up', text: 'Up 3 pts from last week' });
+  assert.deepEqual(pts(0.12, 0.11), { direction: 'up', text: 'Up 1 pt from last week' });
+  assert.deepEqual(pts(0.09, 0.1), { direction: 'down', text: 'Down 1 pt from last week' });
+  assert.deepEqual(pts(0.05, 0.12), { direction: 'down', text: 'Down 7 pts from last week' });
+  assert.equal(pts(0.1204, 0.12).text, 'Up < 1 pt from last week');
+  assert.equal(pts(0.12, 0.1204).text, 'Down < 1 pt from last week');
+  assert.deepEqual(pts(0.12, 0), { direction: 'up', text: 'Up 12 pts from last week' });
+  assert.deepEqual(pts(0.12, 0.12), { direction: 'same', text: 'No change from last week' });
+  assert.equal(pts(0.12, 0.09, 'day').text, 'Up 3 pts from yesterday');
+  assert.deepEqual(pts(0.12, null), { direction: null, text: '' });
+  assert.deepEqual(pts(NaN, 0.1), { direction: null, text: '' });
+  // The default stays relative
+  assert.equal(fmt.formatChange(0.12, 0.09).text, 'Up 33% from last week');
+  assert.equal(fmt.formatChange(0.12, 0.09, 'week', {}).text, 'Up 33% from last week');
+});
+
+test('a percent StatTile says its change in points', () => {
+  const out = html(h(StatTile, { label: 'Open rate', value: 0.12, previous: 0.09, format: 'percent' }));
+  assert.match(out, />12%</);
+  assert.match(out, /Up 3 pts from last week/);
+  assert.doesNotMatch(out, /Up \d+%/);
+  assert.match(html(h(StatTile, { label: 'Open rate', value: 0.12, previous: 0, format: 'percent' })), /Up 12 pts from last week/);
+});
+
+test('BarChart labels a month with four x labels, by point count', () => {
+  const BarChart = load('barChart');
+  const days = (n) => Array.from({ length: n }, (_, i) => ({ label: `D${i + 1}`, value: i + 1 }));
+  const titles = (n) => [...html(h(BarChart, { ...barProps, data: days(n) })).matchAll(/title="([^"]+)"/g)].map((m) => m[1]);
+  // Past 24 points six labels leave too little room on a phone, so a month gets four
+  assert.deepEqual(titles(30), ['D1', 'D9', 'D17', 'D30']);
+  assert.deepEqual(titles(25), ['D1', 'D8', 'D15', 'D25']);
+  // Up to 24 points the six-label rule stays
+  assert.deepEqual(titles(24), ['D1', 'D5', 'D9', 'D13', 'D17', 'D24']);
+  assert.deepEqual(titles(7), ['D1', 'D3', 'D5', 'D7']);
+});

@@ -31,8 +31,10 @@ export default function BarChart(_a) {
     // A count never gets a fractional tick
     var ticks = niceTicks(Math.max.apply(Math, __spreadArray([0], values, false)), 4, { integer: format === 'count' });
     var top = ticks[ticks.length - 1];
-    var labels = new Set(labelEvery(data.length));
-    var step = data.length > 0 ? Math.ceil(data.length / 6) : 1;
+    // Past 24 points six labels leave too little room for 'Oct 18' on a phone, so a month gets four (as LineChart does)
+    var most = data.length > 24 ? 4 : 6;
+    var labels = new Set(labelEvery(data.length, most));
+    var step = data.length > 0 ? Math.ceil(data.length / most) : 1;
     var point = data[active];
     var readout = point ? "".concat(point.label, ": ").concat(exactText(point.value, format, unit)) : '';
     var table = {

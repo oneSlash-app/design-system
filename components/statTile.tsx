@@ -22,7 +22,7 @@ interface StatTileProps {
   currency?: string;
   /** What is counted, e.g. "responses", set after the number. */
   unit?: string;
-  /** The value for the period before, in the same unit. Gives the change line; without it there is none. */
+  /** The value for the period before, in the same unit. Gives the change line; without it there is none. For `percent` it is a fraction too, and the change reads in points ('Up 3 pts from last week'). */
   previous?: number | null;
   /** The period `previous` is from. Defaults to week. */
   period?: ChangePeriod;
@@ -82,7 +82,7 @@ export default function StatTile({
   }
   const compact = shown !== null && exact !== null && shown !== exact;
 
-  const change = loading ? null : formatChange(value, previous, period);
+  const change = loading ? null : formatChange(value, previous, period, { as: format === 'percent' ? 'points' : 'relative' });
 
   return (
     <dl id={id} aria-busy={loading || undefined} className="flex min-w-0 flex-col gap-1">

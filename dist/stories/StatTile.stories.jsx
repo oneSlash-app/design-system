@@ -53,3 +53,7 @@ export var States = {
 export var Large = {
     args: { id: "stattile-large", label: "Monthly revenue", value: 48210, format: "money", previous: 44000, period: "month", size: "large", caption: "7 of 8 seats used" },
 };
+// A percent tile says its change in points: 12% against 9% is 'Up 3 pts', not 'Up 33%'
+export var Percent = {
+    args: { id: "stattile-percent", label: "Open rate", value: 0.12, format: "percent", previous: 0.09 },
+};

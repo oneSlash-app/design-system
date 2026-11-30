@@ -4894,7 +4894,7 @@ test.describe('BarChart', () => {
   const readout = (page: Page, id: string) => page.locator(`#${id} [role="status"][aria-live="polite"]`);
   const slots = (page: Page, id: string) => page.locator(`#${id} [role="group"] .items-end.justify-center`);
 
-  test('thirty bars fit at 375px with at most six labels and no sideways scroll', async ({ page }) => {
+  test('thirty bars fit at 375px with four labels, none cut or touching, and no sideways scroll', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
     const plot = page.locator('#month [role="group"]');
@@ -4903,9 +4903,9 @@ test.describe('BarChart', () => {
     // Two days have no data and draw no bar
     await expect(page.locator('#month .bg-primary-main')).toHaveCount(28);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    // At most six x labels: the first, the last and every fifth day between; none overlap or leave the plot
+    // Four x labels past 24 points, as LineChart: the first, the last and every eighth day between; none overlap or leave the plot
     const labels = page.locator('#month [role="group"] span[title]');
-    await expect(labels).toHaveText(['Oct 18', 'Oct 23', 'Oct 28', 'Nov 2', 'Nov 7', 'Nov 16']);
+    await expect(labels).toHaveText(['Oct 18', 'Oct 26', 'Nov 3', 'Nov 16']);
     const plotBox = (await plot.boundingBox())!;
     const boxes = await labels.evaluateAll((els) => els.map((el) => {
       const r = el.getBoundingClientRect();
@@ -4916,7 +4916,8 @@ test.describe('BarChart', () => {
       expect(b.right).toBeLessThanOrEqual(plotBox.x + plotBox.width + 0.5);
       // Dates fit whole at 375
       expect(b.full).toBe(true);
-      if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+      // A clear gap, not a touch
+      if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right + 8);
     }
     // The bars keep a 2px gap
     const first = (await slots(page, 'month').nth(0).boundingBox())!;

@@ -36,7 +36,7 @@ export default function StatTile(_a) {
         }
     }
     var compact = shown !== null && exact !== null && shown !== exact;
-    var change = loading ? null : formatChange(value, previous, period);
+    var change = loading ? null : formatChange(value, previous, period, { as: format === 'percent' ? 'points' : 'relative' });
     return (<dl id={id} aria-busy={loading || undefined} className="flex min-w-0 flex-col gap-1">
       <dt className="text-caption text-fg-secondary">{label}</dt>
       <dd className={"flex items-center ".concat(valueLine)}>
