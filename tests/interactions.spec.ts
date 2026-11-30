@@ -5377,3 +5377,60 @@ test.describe('Select name', () => {
     expect((await axNode(page)).value).toBe('Select an option');
   });
 });
+
+test.describe('Markdown', () => {
+  test('Markdown server and client markup match', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/iframe.html?id=components-markdown--hydrate-probe&viewMode=story');
+    await expect(page.locator('[data-hydrated="true"]')).toBeAttached();
+    await expect(page.locator('[data-same]')).toHaveAttribute('data-same', 'true');
+    expect(errors).toEqual([]);
+    // Hydrated, the Copy button works
+    await expect(page.getByRole('button', { name: 'Copy ts code' })).toBeVisible();
+  });
+
+  test('a reply links out in a new tab, keeps mailto in place, and never runs a script', async ({ page }) => {
+    let dialogs = 0;
+    page.on('dialog', (d) => {
+      dialogs += 1;
+      void d.dismiss();
+    });
+    await page.goto('/iframe.html?id=components-markdown--agent-reply&viewMode=story');
+    const guide = page.getByRole('link', { name: 'export guide (opens in a new tab)' });
+    await expect(guide).toHaveAttribute('target', '_blank');
+    await expect(guide).toHaveAttribute('rel', 'noopener noreferrer');
+    const mail = page.getByRole('link', { name: 'help@acme.example' });
+    await expect(mail).toHaveAttribute('href', 'mailto:help@acme.example');
+    await expect(mail).not.toHaveAttribute('target', /./);
+    // The page's outline goes on below the message: # is an h3, ## an h4
+    await expect(page.getByRole('heading', { level: 3, name: 'Export your projects' })).toBeVisible();
+
+    await page.goto('/iframe.html?id=components-markdown--fallbacks&viewMode=story');
+    await expect(page.getByText('A link that runs a script prints its words with no link.')).toBeVisible();
+    await expect(page.getByRole('link')).toHaveCount(0);
+    await expect(page.locator('#storybook-root script, #storybook-root b, #storybook-root img')).toHaveCount(0);
+    await expect(page.getByText("<script>alert('hi')</script>", { exact: false })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Table' })).toContainText('| Pro | $12 |');
+    await expect(page.getByText('A chart of exports by week')).toBeVisible();
+    expect(dialogs).toBe(0);
+  });
+
+  test('at 375 a long code line scrolls in its own region and the page never scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['agent-reply', 'fallbacks', 'streaming']) {
+      await page.goto(`/iframe.html?id=components-markdown--${id}&viewMode=story`);
+      await expect(page.locator('#storybook-root pre').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), id).toBe(true);
+    }
+    await page.goto('/iframe.html?id=components-markdown--agent-reply&viewMode=story');
+    const code = page.getByRole('region', { name: 'ts code' });
+    expect(await code.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await code.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => code.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});

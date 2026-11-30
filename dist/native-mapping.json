@@ -208,6 +208,12 @@
       "compose": "`CircularProgressIndicator`"
     },
     {
+      "ods": "markdown",
+      "swiftui": "A `VStack` of the same subset of blocks, each line of text a `Text(AttributedString(markdown:options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))`, code in `codeBlock`",
+      "compose": "A `Column` of the same subset, parsed by hand (Compose has no system markdown), each line of text a `Text` with an `AnnotatedString` whose links are `LinkAnnotation.Url`",
+      "note": "Headings to three levels, lists one level deep, fenced code, rules, bold, italic, inline code and links. Only http, https and mailto links open; a table shows as code and an image as its alt text."
+    },
+    {
       "ods": "menu",
       "swiftui": "`Menu` or `.contextMenu`",
       "compose": "`DropdownMenu`"

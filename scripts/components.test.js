@@ -4321,3 +4321,76 @@ test('Select without an aria-label is named by its value text; with one it keeps
   assert.doesNotMatch(labelled, /aria-labelledby/);
   assert.doesNotMatch(labelled, /-value/);
 });
+
+const markdownReply = [
+  '# Set up exports',
+  '',
+  'Turn on **exports** and read [the guide](https://acme.example/guide) or [write to us](mailto:help@acme.example).',
+  '',
+  '## Steps',
+  '### Last step',
+  '',
+  '1. Open Settings',
+  '   - Pick CSV',
+  '2. Save',
+  '',
+  '- one `inline`',
+  '',
+  '```ts',
+  'const a = 1;',
+  '```',
+  '',
+  '---',
+  '[bad](javascript:alert(1)) <script>alert(1)</script>',
+].join('\n');
+
+test('Markdown maps blocks to ODS parts', async () => {
+  const Markdown = load('markdown');
+  const first = fs.readFileSync(path.join(dist, 'components', 'markdown.jsx'), 'utf8').split('\n')[0];
+  assert.doesNotMatch(first, /use client/);
+  const out = await htmlWhenReady(h(Markdown, { id: 'reply', text: markdownReply }));
+  assert.match(out, /^<div class="flex flex-col  gap-medium ">/);
+  // Headings start at headingLevel and stop at h4
+  assert.match(out, /<h3 class="text-h6 text-fg-primary ">Set up exports<\/h3>/);
+  assert.match(out, /<h4 class="text-subtitle1 text-fg-primary ">Steps<\/h4>/);
+  assert.match(out, /<h4 class="text-subtitle1 text-fg-primary ">Last step<\/h4>/);
+  assert.match(await htmlWhenReady(h(Markdown, { id: 'r2', text: '# A', headingLevel: 2 })), /<h2 class="text-h6/);
+  assert.doesNotMatch(out, /<h[1256]/);
+  assert.match(out, /<p class="text-body1 text-fg-primary *">Turn on <strong>exports<\/strong>/);
+  assert.match(out, /<ol class="flex flex-col gap-medium list-decimal pl-xlarge text-body1/);
+  assert.match(out, /<li>Open Settings<ul class="flex flex-col gap-medium list-disc pl-xlarge text-body1 text-fg-primary mt-medium"><li>Pick CSV<\/li><\/ul><\/li>/);
+  assert.match(out, /<code class="font-mono text-\[0.9em\] rounded bg-background-accent200 px-1">inline<\/code>/);
+  assert.match(out, /<figcaption[^>]*>ts code<span[^>]*>ts<\/span><\/figcaption>/);
+  assert.match(out, /<pre id="reply-code-0-code"[^>]*aria-label="ts code"/);
+  assert.match(out, /<div class="bg-misc-divider h-px w-full "><\/div>/);
+  // http(s) opens a new tab and says so; mailto stays
+  assert.match(out, /<a href="https:\/\/acme.example\/guide" class="[^"]*" target="_blank" rel="noopener noreferrer">the guide<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/);
+  assert.match(out, /<a class="[^"]*" href="mailto:help@acme.example">write to us<\/a>|<a href="mailto:help@acme.example" class="[^"]*">write to us<\/a>/);
+  assert.doesNotMatch(out, /href="mailto[^>]*target/);
+  // Unsafe links and HTML are text
+  assert.doesNotMatch(out, /javascript/i);
+  assert.match(out, /bad &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(out, /<script/);
+  assert.equal((out.match(/<a /g) || []).length, 2);
+  // body2 sets paragraphs and lists smaller
+  const small = await htmlWhenReady(h(Markdown, { id: 'r3', text: 'a\n\n- b', size: 'body2' }));
+  assert.match(small, /<p class="text-body2/);
+  assert.match(small, /<ul class="[^"]*text-body2/);
+  // A table is a code block named Table; an empty message is an empty stack
+  assert.match(await htmlWhenReady(h(Markdown, { id: 'r4', text: '| a | b |\n| - | - |' })), /<figcaption[^>]*>Table<\/figcaption>/);
+  assert.equal(await htmlWhenReady(h(Markdown, { id: 'r5', text: '' })), '<div class="flex flex-col  gap-medium "></div>');
+});
+
+test('Markdown renders on the server without a console.error', async () => {
+  const Markdown = load('markdown');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(Markdown, { id: 'reply', text: markdownReply }));
+    await htmlWhenReady(h(Markdown, { id: 'stream', text: 'Run:\n\n```bash\nnpm i' }));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
