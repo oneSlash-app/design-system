@@ -29,7 +29,7 @@ export default function Progress(_a) {
     var text = valueText !== null && valueText !== void 0 ? valueText : (share ? withUnit("".concat(formatPercent(max > 0 ? value / max : 0), ", ").concat(formatCount(value))) : withUnit("".concat(formatCount(value), " of ").concat(formatCount(max))));
     var suffix = share ? '' : status === 'error' ? (value > max ? ', over the limit' : ', at the limit') : status === 'warning' ? ', almost at the limit' : '';
     var statusWords = { error: 'Limit reached', warning: 'Almost at the limit', primary: '' }[status];
-    var bar = { error: 'bg-error-main', warning: 'bg-warning-main', primary: 'bg-accent-main' }[status];
+    var bar = { error: 'bg-error-main', warning: 'bg-warning-fill', primary: 'bg-accent-main' }[status];
     var wordColor = { error: 'text-error-text', warning: 'text-warning-text', primary: '' }[status];
     var percent = Math.min(100, Math.max(0, fraction * 100));
     return (

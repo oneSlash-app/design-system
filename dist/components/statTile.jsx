@@ -36,7 +36,9 @@ export default function StatTile(_a) {
         }
     }
     var compact = shown !== null && exact !== null && shown !== exact;
-    var change = loading ? null : formatChange(value, previous, period);
+    var change = loading ? null : formatChange(value, previous, period, { as: format === 'percent' ? 'points' : 'relative' });
+    // The tile shows 'pts', which a screen reader may spell out, so it hears 'percentage points' in words
+    var spoken = change === null || change === void 0 ? void 0 : change.text.replace(/ (pts?) /, function (_, pts) { return (pts === 'pt' ? ' percentage point ' : ' percentage points '); });
     return (<dl id={id} aria-busy={loading || undefined} className="flex min-w-0 flex-col gap-1">
       <dt className="text-caption text-fg-secondary">{label}</dt>
       <dd className={"flex items-center ".concat(valueLine)}>
@@ -54,7 +56,10 @@ export default function StatTile(_a) {
             change.direction !== null && (<dd className="m-0 flex items-center gap-1 text-body2 text-fg-secondary">
             {change.direction === 'up' && <ArrowUp aria-hidden="true" className="size-4 shrink-0"/>}
             {change.direction === 'down' && <ArrowDown aria-hidden="true" className="size-4 shrink-0"/>}
-            {change.text}
+            {format === 'percent' && spoken !== change.text ? (<>
+                <span aria-hidden="true">{change.text}</span>
+                <span className="sr-only">{spoken}</span>
+              </>) : (change.text)}
           </dd>))}
       {caption && <dd className="m-0 text-body2 text-fg-secondary">{caption}</dd>}
     </dl>);

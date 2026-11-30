@@ -3,6 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { offline } from './offline';
 
 // These tests run against storybook-static, so a build older than the sources would test old code
 const root = path.resolve(__dirname, '..');
@@ -18,6 +19,11 @@ if (Math.max(...sources.map(newest)) > fs.statSync(built).mtimeMs) {
   throw new Error('storybook-static is older than components/, internal/, stories/, cases/ or .storybook/. Run "npm run build-storybook" first.');
 }
 
+// No test may wait on the network or measure text before a web font swaps in
+test.beforeEach(async ({ page }) => {
+  await offline(page);
+});
+
 // Composer/Probe counts submits and stops on screen; args come from the URL (`key:!true`)
 const probe = async (page: Page, args: Record<string, boolean> = {}) => {
   const list = Object.entries(args).map(([k, v]) => `${k}:!${v}`).join(';');
@@ -27,6 +33,19 @@ const probe = async (page: Page, args: Record<string, boolean> = {}) => {
   return field;
 };
 const submits = (page: Page) => page.getByTestId('submits');
+
+// Waits until no CSS transition or animation is running. A Popover scales in from 0.96, so a click
+// aimed at an item mid-scale can hit the item above it; Playwright then scrolls the window to retry,
+// and a Popover inside a fixed Drawer lags one frame behind that scroll, so the retried click misses too.
+// An endless animation (a spinner, a skeleton's pulse) never ends, so it is not waited for.
+const settled = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(() =>
+        document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length,
+      ),
+    )
+    .toBe(0);
 
 // Dispatches composition and keydown events on the field in the order an engine sends them
 const fire = (page: Page, steps: { type: string; isComposing?: boolean; keyCode?: number }[]) =>
@@ -918,7 +937,8 @@ test.describe('Menu cases', () => {
     await expect(page.getByText('Could not save your notification setting. Try again.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Notifications: Mentions only' }).click();
     await page.getByRole('menuitemradio', { name: 'Muted' }).click();
-    await expect(page.getByText('Could not save your notification setting. Try again.')).toBeVisible({ timeout: 3000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Could not save your notification setting. Try again.' })).toBeVisible({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toBeVisible();
   });
 
@@ -1047,7 +1067,8 @@ test.describe('Menu cases, part 2', () => {
     const dialog = page.getByRole('dialog', { name: 'Delete Tag' });
     await expect(dialog.getByText('Its 2 items stay in All, with no tag.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('Visual tag deleted.')).toBeVisible({ timeout: 4000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Visual tag deleted.' })).toBeVisible({ timeout: 4000 });
     await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
     await expect(page.getByText('Color tokens for dark mode')).toBeVisible();
@@ -1101,7 +1122,8 @@ test.describe('Menu cases, part 2', () => {
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'Delete Q3 report' }).click();
-    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Q3 report deleted.' })).toBeVisible({ timeout: 4000 });
     await expect(page.getByRole('button', { name: 'More actions for Budget review' })).toBeFocused();
   });
 
@@ -1120,7 +1142,8 @@ test.describe('Menu cases, part 2', () => {
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     await dialog.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('Q3 report deleted.')).toBeVisible({ timeout: 4000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Q3 report deleted.' })).toBeVisible({ timeout: 4000 });
   });
 });
 
@@ -1139,7 +1162,8 @@ test.describe('Menu cases, review fixes', () => {
     await page.goto('/iframe.html?id=cases--overflow-menu-in-a-header&viewMode=story');
     await page.getByRole('button', { name: 'More actions for Q3 report' }).click();
     await page.getByRole('menuitem', { name: 'Copy Link' }).click();
-    await expect(page.getByText('Copying is blocked here. Select the link and copy it: https://example.com/reports/q3')).toBeVisible();
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Copying is blocked here. Select the link and copy it: https://example.com/reports/q3' })).toBeVisible();
   });
 
   test('Duplicate on a row shows the copy under it, with no toast, and focuses its More button', async ({ page }) => {
@@ -1896,6 +1920,7 @@ test.describe('Shell cases', () => {
     const drawer = page.getByRole('dialog', { name: 'Menu' });
     await expect(drawer.getByRole('button', { name: 'Hide sidebar' })).toHaveCount(0);
     await drawer.getByRole('button', { name: 'Dana Lee, account menu' }).click();
+    await settled(page);
     await page.getByRole('menuitem', { name: 'Log Out' }).click();
     await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
     await page.keyboard.press('Control+b');
@@ -1911,6 +1936,7 @@ test.describe('Shell cases', () => {
     await menu.click();
     const account = page.getByRole('button', { name: 'Dana Lee, account menu' });
     await account.click();
+    await settled(page);
     await page.getByRole('menuitem', { name: 'Log Out' }).click();
     await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -4456,6 +4482,10 @@ test.describe('DropZone', () => {
   });
 
   test('Choose File is reached by Tab and opens the file chooser', async ({ page }) => {
+    // Playwright turns file chooser interception on when a listener is added and off when the last one goes,
+    // without waiting for the browser. A key press can win that race and open a real chooser, which then
+    // blocks every later key. A listener for the whole test keeps interception on before any press.
+    page.on('filechooser', () => {});
     await open(page);
     await page.keyboard.press('Tab');
     const button = page.getByRole('button', { name: 'Choose File' });
@@ -4587,10 +4617,13 @@ test.describe('Batch 8 new cases', () => {
     const field = page.locator('#date-field-expires');
     const create = page.getByRole('button', { name: 'Create Token' });
     const top = async () => (await create.boundingBox())!.y;
+    // Tests run offline with fallback fonts only (tests/offline.ts), so this resolves at once. It stays for when the fonts are served.
+    await page.evaluate(() => document.fonts.ready);
     const before = await top();
     await field.fill('02/30/2026');
     await field.blur();
     await expect(page.locator('#date-field-expires-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    // One read on purpose: a poll would pass a Button that jumped and came back
     expect(await top()).toBe(before);
     await page.getByLabel('Name').fill('Deploy script');
     await field.fill('12/16/2026');
@@ -4808,6 +4841,40 @@ test.describe('Popover returnFocus when the caller clears the anchor', () => {
   });
 });
 
+test.describe('Popover names', () => {
+  test('a Popover is a dialog named by aria-label', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-popover--names-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Open named' }).click();
+    await expect(page.getByRole('dialog', { name: 'Details', exact: true })).toContainText('Details body');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // aria-labelledby names it from another element
+    await page.goto('/iframe.html?id=components-popover--labelled-by-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Open named' }).click();
+    await expect(page.getByRole('dialog', { name: 'Details title' })).toBeVisible();
+  });
+
+  test('a Popover around a Menu stays unnamed, so the Menu\'s name is heard once', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-popover--names-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+    await expect(page.getByRole('dialog')).not.toHaveAttribute('aria-label', /.+/);
+    await expect(page.getByRole('dialog')).not.toHaveAttribute('aria-labelledby', /.+/);
+  });
+
+  test('the DateField calendar popover is named', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-datefield--date-field-probe&viewMode=story');
+    await page.locator('#probe-choose').click();
+    await expect(page.getByRole('dialog', { name: 'Expiry date' })).toBeVisible();
+  });
+
+  test('a case example\'s Popover has a name', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--people-row-stack&viewMode=story');
+    await page.getByRole('button', { name: /Show the 2 people|Show the \d+ people/ }).click();
+    await expect(page.getByRole('dialog', { name: 'People in this thread' })).toBeVisible();
+  });
+});
+
 test.describe('Heading ref', () => {
   test('a button moves focus to the heading through its ref, and Tab leaves it for the next control', async ({ page }) => {
     await page.goto('/iframe.html?id=components-heading--ref-probe&viewMode=story');
@@ -4874,7 +4941,7 @@ test.describe('BarChart', () => {
   const readout = (page: Page, id: string) => page.locator(`#${id} [role="status"][aria-live="polite"]`);
   const slots = (page: Page, id: string) => page.locator(`#${id} [role="group"] .items-end.justify-center`);
 
-  test('thirty bars fit at 375px with at most six labels and no sideways scroll', async ({ page }) => {
+  test('thirty bars fit at 375px with four labels, none cut or touching, and no sideways scroll', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/iframe.html?id=components-barchart--month&viewMode=story');
     const plot = page.locator('#month [role="group"]');
@@ -4883,9 +4950,9 @@ test.describe('BarChart', () => {
     // Two days have no data and draw no bar
     await expect(page.locator('#month .bg-primary-main')).toHaveCount(28);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    // At most six x labels: the first, the last and every fifth day between; none overlap or leave the plot
+    // Four x labels past 24 points, as LineChart: the first, the last and every eighth day between; none overlap or leave the plot
     const labels = page.locator('#month [role="group"] span[title]');
-    await expect(labels).toHaveText(['Oct 18', 'Oct 23', 'Oct 28', 'Nov 2', 'Nov 7', 'Nov 16']);
+    await expect(labels).toHaveText(['Oct 18', 'Oct 26', 'Nov 3', 'Nov 16']);
     const plotBox = (await plot.boundingBox())!;
     const boxes = await labels.evaluateAll((els) => els.map((el) => {
       const r = el.getBoundingClientRect();
@@ -4896,7 +4963,8 @@ test.describe('BarChart', () => {
       expect(b.right).toBeLessThanOrEqual(plotBox.x + plotBox.width + 0.5);
       // Dates fit whole at 375
       expect(b.full).toBe(true);
-      if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+      // A clear gap, not a touch
+      if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right + 8);
     }
     // The bars keep a 2px gap
     const first = (await slots(page, 'month').nth(0).boundingBox())!;
@@ -5059,12 +5127,17 @@ test.describe('LineChart', () => {
     await expect(readout(page, 'two-series')).toHaveText('Nov 3: 24 opened, 15 done');
     // One dot per series and the day's line, at the plot's left edge
     await expect(page.locator('#two-series .rounded-full')).toHaveCount(2);
-    const svg = (await page.locator('#two-series [role="group"] svg').boundingBox())!;
+    const svg = page.locator('#two-series [role="group"] svg');
     const marker = page.locator('#two-series .border-l.border-misc-divider');
-    expect(Math.abs((await marker.boundingBox())!.x - svg.x)).toBeLessThanOrEqual(1);
+    // How far the day's line is from the plot's left (0) or right (1) edge, both read in the same poll
+    const offEdge = (side: 0 | 1) => async () => {
+      const [m, p] = [(await marker.boundingBox())!, (await svg.boundingBox())!];
+      return Math.abs(m.x - (p.x + side * p.width));
+    };
+    await expect.poll(offEdge(0)).toBeLessThanOrEqual(1);
     await page.keyboard.press('End');
     await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
-    expect(Math.abs((await marker.boundingBox())!.x - (svg.x + svg.width))).toBeLessThanOrEqual(1);
+    await expect.poll(offEdge(1)).toBeLessThanOrEqual(1);
     await page.keyboard.press('ArrowRight');
     await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
     // The readout says what the table says, day by day
@@ -5142,5 +5215,482 @@ test.describe('LineChart', () => {
         if (i > 0) expect(b.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
       }
     }
+  });
+});
+
+test.describe('StatTile', () => {
+  test('four tiles in an AppShell fit at 768, 1024, and 1280 with a pane open', async ({ page }) => {
+    for (const [width, pane] of [[768, false], [1024, false], [1280, false], [1280, true]] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/iframe.html?id=components-stattile--in-app-shell&viewMode=story${pane ? '&args=pane:!true' : ''}`);
+      await page.locator('dl').first().waitFor();
+      if (pane) await expect(page.getByRole('complementary', { name: 'Notes' })).toBeVisible();
+      await settled(page);
+      const tiles = await page.locator('dl').evaluateAll((els) =>
+        els.map((dl) => {
+          const value = dl.querySelector('dd span') as HTMLElement;
+          // One line box: every rect of the text a person sees shares one top (the sr-only copy is skipped)
+          const tops = new Set<number>();
+          const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (n.parentElement?.closest('.sr-only')) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+          }
+          return { label: dl.querySelector('dt')!.textContent, over: dl.scrollWidth - dl.clientWidth, valueOver: value.scrollWidth - value.clientWidth, lines: tops.size };
+        }),
+      );
+      expect(tiles.length, `${width} pane ${pane}`).toBe(4);
+      // Two across at 768 makes two rows; four across at 1024 and 1280 makes one
+      const tops = await page.locator('dl').evaluateAll((els) => els.map((dl) => Math.round(dl.getBoundingClientRect().top)));
+      if (!pane) expect(new Set(tops).size, `rows of tiles at ${width}`).toBe(width === 768 ? 2 : 1);
+      for (const t of tiles) {
+        expect(t.over, `${t.label} at ${width} pane ${pane} overflows`).toBeLessThanOrEqual(0);
+        expect(t.valueOver, `${t.label} at ${width} pane ${pane} clips its value`).toBeLessThanOrEqual(0);
+        // With a pane open at 1280 a tile is 124px wide, so a long value may break onto a second line. It is never clipped.
+        if (!pane) expect(t.lines, `${t.label} at ${width} wraps its value`).toBe(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `page scrolls sideways at ${width}`).toBe(true);
+    }
+  });
+});
+
+test.describe('Toaster announcer', () => {
+  // Records each live region's text every time it changes, as a screen reader would get it, from before the story mounts
+  const listen = (page: Page) =>
+    page.addInitScript(() => {
+      const heard: Record<string, string[]> = { polite: [], assertive: [] };
+      const emptyAtFirst: Record<string, boolean> = {};
+      const last: Record<string, string> = {};
+      (window as unknown as { heard: typeof heard; emptyAtFirst: typeof emptyAtFirst }).heard = heard;
+      (window as unknown as { emptyAtFirst: typeof emptyAtFirst }).emptyAtFirst = emptyAtFirst;
+      new MutationObserver(() => {
+        document.querySelectorAll('#storybook-root [aria-live]').forEach((el) => {
+          const region = el.getAttribute('aria-live')!;
+          const text = el.textContent ?? '';
+          if (!(region in last)) emptyAtFirst[region] = text === '';
+          if (last[region] !== text) heard[region].push(text);
+          last[region] = text;
+        });
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+  // The texts written, without the clears between them
+  const heard = (page: Page, region: 'polite' | 'assertive') =>
+    page.evaluate((r) => (window as unknown as { heard: Record<string, string[]> }).heard[r].filter(Boolean), region);
+  const open = async (page: Page, onMount = false) => {
+    await listen(page);
+    await page.goto(`/iframe.html?id=components-toaster--announcer-probe&viewMode=story${onMount ? '&args=onMount:!true' : ''}`);
+    await page.getByRole('button', { name: 'One Toast' }).waitFor();
+  };
+  const polite = (page: Page) => page.locator('#storybook-root .sr-only[role="status"][aria-live="polite"][aria-atomic="true"]');
+  const assertive = (page: Page) => page.locator('#storybook-root .sr-only[role="alert"][aria-live="assertive"][aria-atomic="true"]');
+  // Long enough for the queue to have written anything left in it
+  const queueDrained = (page: Page) => page.waitForTimeout(600);
+
+  test('the live regions are in the page before the first toast', async ({ page }) => {
+    await open(page);
+    await expect(polite(page)).toHaveCount(1);
+    await expect(assertive(page)).toHaveCount(1);
+    await expect(polite(page)).toHaveText('');
+    await expect(assertive(page)).toHaveText('');
+    await page.getByRole('button', { name: 'One Toast' }).click();
+    await expect.poll(() => heard(page, 'polite')).toEqual(['Invite sent']);
+    expect(await page.evaluate(() => (window as unknown as { emptyAtFirst: Record<string, boolean> }).emptyAtFirst)).toEqual({ polite: true, assertive: true });
+  });
+
+  test('a burst of three is announced once each, in order', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Three Toasts' }).click();
+    // Closing one while the others wait drops none and repeats none
+    await page.getByRole('button', { name: 'Dismiss' }).first().click();
+    const three = ['Q3 plan deleted', 'Sync runs every hour. The next one starts at 1:00 PM.', 'Two seats left'];
+    await expect.poll(() => heard(page, 'polite')).toEqual(three);
+    await queueDrained(page);
+    expect(await heard(page, 'polite')).toEqual(three);
+    expect(await heard(page, 'assertive')).toEqual([]);
+  });
+
+  test('the same message twice is announced twice', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Same Toast Twice' }).click();
+    await expect.poll(() => heard(page, 'polite')).toEqual(['Copied', 'Copied']);
+    await queueDrained(page);
+    expect(await heard(page, 'polite')).toEqual(['Copied', 'Copied']);
+  });
+
+  test('an error is announced assertively', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Error Toast' }).click();
+    await expect.poll(() => heard(page, 'assertive')).toEqual(['Could not upload photo.jpg']);
+    await expect(assertive(page)).toHaveText('Could not upload photo.jpg');
+    await queueDrained(page);
+    expect(await heard(page, 'polite')).toEqual([]);
+  });
+
+  test('a toast fired on mount is announced', async ({ page }) => {
+    await open(page, true);
+    await expect.poll(() => heard(page, 'polite')).toEqual(['Workspace ready']);
+    // The region was there, empty, before the text went in
+    expect(await page.evaluate(() => (window as unknown as { emptyAtFirst: Record<string, boolean> }).emptyAtFirst.polite)).toBe(true);
+  });
+
+  test('no announcer timer runs while no toast waits', async ({ page }) => {
+    // Counts the live 150 ms intervals: the announcer's tick
+    await page.addInitScript(() => {
+      const live = new Set<unknown>();
+      const set = window.setInterval.bind(window);
+      const clear = window.clearInterval.bind(window);
+      (window as unknown as { ticks: () => number }).ticks = () => live.size;
+      window.setInterval = ((fn: TimerHandler, ms?: number, ...rest: unknown[]) => {
+        const id = set(fn, ms, ...rest);
+        if (ms === 150) live.add(id);
+        return id;
+      }) as typeof window.setInterval;
+      window.clearInterval = ((id?: number) => {
+        live.delete(id);
+        clear(id);
+      }) as typeof window.clearInterval;
+    });
+    const ticks = () => page.evaluate(() => (window as unknown as { ticks: () => number }).ticks());
+    await open(page);
+    await queueDrained(page);
+    expect(await ticks()).toBe(0);
+    await page.getByRole('button', { name: 'Three Toasts' }).click();
+    await expect.poll(ticks).toBe(1);
+    await expect.poll(() => heard(page, 'polite')).toHaveLength(3);
+    await expect.poll(ticks).toBe(0);
+    // A later toast starts it again, and it stops again once heard
+    await page.getByRole('button', { name: 'One Toast' }).click();
+    await expect.poll(() => heard(page, 'polite')).toHaveLength(4);
+    await expect.poll(ticks).toBe(0);
+  });
+
+  test('the visible toast has no live role', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Error Toast' }).click();
+    await page.getByRole('button', { name: 'One Toast' }).click();
+    const shown = page.locator('#storybook-root span.text-body2');
+    await expect(shown).toHaveText(['Invite sent', 'Could not upload photo.jpg']);
+    for (const text of await shown.all()) {
+      await expect(text).toBeVisible();
+      expect(await text.evaluate((el) => el.closest('[role], [aria-live]'))).toBeNull();
+    }
+    // Only the two hidden regions are live
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [role="alert"], #storybook-root [aria-live]')).toHaveCount(2);
+  });
+});
+
+test.describe('Select name', () => {
+  // Chromium's accessibility node for the combobox: what a screen reader is given as name and value
+  const axNode = async (page: Page) => {
+    const client = await page.context().newCDPSession(page);
+    const { root } = await client.send('DOM.getDocument');
+    const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#storybook-root [role="combobox"]' });
+    const { nodes } = await client.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+    const node = nodes[0];
+    return { name: node.name?.value, value: node.value?.value };
+  };
+
+  test('the Select is heard with its label and its value', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-select--labelled&viewMode=story&args=aria-label:Language');
+    const combo = page.getByRole('combobox');
+    // Nothing chosen: the placeholder is the value
+    await expect(combo).toHaveAccessibleName('Language');
+    expect(await axNode(page)).toEqual({ name: 'Language', value: 'Select a category' });
+    await combo.click();
+    await page.getByRole('option', { name: 'Work' }).click();
+    // The label stays the name and the chosen label is the value a screen reader reads after it
+    await expect(combo).toHaveAccessibleName('Language');
+    await expect.poll(() => axNode(page)).toEqual({ name: 'Language', value: 'Work' });
+  });
+
+  test('a multiple Select exposes every chosen label as its value', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-select--multi-select&viewMode=story&args=aria-label:Tags');
+    const combo = page.getByRole('combobox');
+    await expect(combo).toHaveAccessibleName('Tags');
+    await combo.click();
+    await page.getByRole('option', { name: 'React' }).click();
+    await page.getByRole('option', { name: 'Vue' }).click();
+    await expect(combo).toHaveAccessibleName('Tags');
+    await expect.poll(() => axNode(page)).toEqual({ name: 'Tags', value: 'React, Vue' });
+  });
+
+  test('a Select with no label is named by its value text', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-select--default&viewMode=story');
+    await expect(page.getByRole('combobox')).toHaveAccessibleName('Select an option');
+    expect((await axNode(page)).value).toBe('Select an option');
+  });
+});
+
+test.describe('Markdown', () => {
+  test('Markdown server and client markup match', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/iframe.html?id=components-markdown--hydrate-probe&viewMode=story');
+    await expect(page.locator('[data-hydrated="true"]')).toBeAttached();
+    await expect(page.locator('[data-same]')).toHaveAttribute('data-same', 'true');
+    expect(errors).toEqual([]);
+    // Hydrated, the Copy button works
+    await expect(page.getByRole('button', { name: 'Copy ts code' })).toBeVisible();
+  });
+
+  test('a reply links out in a new tab, keeps mailto in place, and never runs a script', async ({ page }) => {
+    let dialogs = 0;
+    page.on('dialog', (d) => {
+      dialogs += 1;
+      void d.dismiss();
+    });
+    await page.goto('/iframe.html?id=components-markdown--agent-reply&viewMode=story');
+    const guide = page.getByRole('link', { name: 'export guide (opens in a new tab)' });
+    await expect(guide).toHaveAttribute('target', '_blank');
+    await expect(guide).toHaveAttribute('rel', 'noopener noreferrer');
+    const mail = page.getByRole('link', { name: 'help@acme.example' });
+    await expect(mail).toHaveAttribute('href', 'mailto:help@acme.example');
+    await expect(mail).not.toHaveAttribute('target', /./);
+    // The page's outline goes on below the message: # is an h3, ## an h4
+    await expect(page.getByRole('heading', { level: 3, name: 'Export your projects' })).toBeVisible();
+
+    await page.goto('/iframe.html?id=components-markdown--fallbacks&viewMode=story');
+    await expect(page.getByText('A link that runs a script prints its words with no link.')).toBeVisible();
+    await expect(page.getByRole('link')).toHaveCount(0);
+    await expect(page.locator('#storybook-root script, #storybook-root b, #storybook-root img')).toHaveCount(0);
+    await expect(page.getByText("<script>alert('hi')</script>", { exact: false })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Table' })).toContainText('| Pro | $12 |');
+    await expect(page.getByText('A chart of exports by week')).toBeVisible();
+    expect(dialogs).toBe(0);
+  });
+
+  test('at 375 a long code line scrolls in its own region and the page never scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['agent-reply', 'fallbacks', 'streaming']) {
+      await page.goto(`/iframe.html?id=components-markdown--${id}&viewMode=story`);
+      await expect(page.locator('#storybook-root pre').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), id).toBe(true);
+    }
+    await page.goto('/iframe.html?id=components-markdown--agent-reply&viewMode=story');
+    const code = page.getByRole('region', { name: 'ts code' });
+    expect(await code.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await code.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => code.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('Batch 10 cases', () => {
+  test('no case of batch 10 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['cookie-choice-banner', 'cookie-choice-settings', 'newsletter-signup-inline', 'newsletter-signup-section', 'plan-comparison-table', 'billing-page-trial']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('Reject All is as easy to reach as Accept All and both remove the banner', async ({ page }) => {
+    for (const choice of ['Reject All', 'Accept All']) {
+      await page.goto('/iframe.html?id=cases--cookie-choice-banner&viewMode=story');
+      // The banner names what Accept All turns on and what Reject All turns off
+      await expect(page.getByText('Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.', { exact: false })).toBeVisible();
+      const accept = page.getByRole('button', { name: 'Accept All' });
+      const reject = page.getByRole('button', { name: 'Reject All' });
+      await expect(accept).toBeVisible();
+      // Same type and size: the same classes and the same height
+      expect(await reject.getAttribute('class')).toBe(await accept.getAttribute('class'));
+      const [a, r] = [await accept.boundingBox(), await reject.boundingBox()];
+      expect(r!.height).toBe(a!.height);
+      // The banner comes first in Tab order, and Reject is the next stop after Accept
+      await page.keyboard.press('Tab');
+      await expect(accept).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(reject).toBeFocused();
+      // The banner sits in the flow above the header, never over it
+      const header = await page.locator('header').boundingBox();
+      const banner = await page.getByRole('heading', { name: 'Cookies on Acme' }).boundingBox();
+      expect(banner!.y + banner!.height).toBeLessThanOrEqual(header!.y);
+      await page.getByRole('button', { name: choice }).click();
+      await expect(page.getByRole('heading', { name: 'Cookies on Acme' })).toHaveCount(0);
+      await expect(page.getByRole('main')).toBeFocused();
+    }
+  });
+
+  test('Cookie Settings saves one choice for the group and starts with every optional switch off', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--cookie-choice-settings&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Cookie Settings' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('switch', { name: 'Needed to run the site' })).toBeChecked();
+    await expect(dialog.getByRole('switch', { name: 'Needed to run the site' })).toBeDisabled();
+    await expect(dialog.getByRole('switch', { name: 'Visit counts' })).not.toBeChecked();
+    await expect(dialog.getByRole('switch', { name: 'Marketing' })).not.toBeChecked();
+    // One Save for the group: a switch saves nothing on its own
+    await expect(dialog.getByRole('button', { name: /^Save/ })).toHaveCount(1);
+    // Save follows the rule 'A setting saves in place, or with one Save Button': disabled while nothing changed
+    const save = dialog.getByRole('button', { name: 'Save Choices' });
+    await expect(save).toBeDisabled();
+    await dialog.getByRole('switch', { name: 'Visit counts' }).click();
+    await expect(dialog.getByRole('switch', { name: 'Visit counts' })).toBeChecked();
+    await expect(save).toBeEnabled();
+    // A change back to what was saved disables it again
+    await dialog.getByRole('switch', { name: 'Visit counts' }).click();
+    await expect(save).toBeDisabled();
+    await dialog.getByRole('switch', { name: 'Visit counts' }).click();
+    await save.click();
+    await expect(dialog.getByRole('button', { name: 'Saved' })).toBeEnabled();
+    await expect(save).toBeVisible({ timeout: 4000 });
+    await expect(save).toBeDisabled();
+    await dialog.getByRole('switch', { name: 'Marketing' }).click();
+    await expect(save).toBeEnabled();
+    await dialog.getByRole('switch', { name: 'Marketing' }).click();
+    // Cancel after a save keeps what was saved
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // From the banner, 'Choose Cookies' opens the same switches, all off, and a save removes the banner
+    await page.goto('/iframe.html?id=cases--cookie-choice-banner&viewMode=story');
+    await page.getByRole('button', { name: 'Choose Cookies' }).click();
+    const choose = page.getByRole('dialog', { name: 'Cookie Settings' });
+    await expect(choose.getByRole('switch', { name: 'Visit counts' })).not.toBeChecked();
+    await expect(choose.getByRole('switch', { name: 'Marketing' })).not.toBeChecked();
+    // Nothing is saved yet, so saving every switch off is a choice: Save is enabled at once
+    await expect(choose.getByRole('button', { name: 'Save Choices' })).toBeEnabled();
+    await choose.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('button', { name: 'Choose Cookies' })).toBeFocused();
+    await page.getByRole('button', { name: 'Choose Cookies' }).click();
+    await choose.getByRole('button', { name: 'Save Choices' }).click();
+    await expect(page.getByRole('heading', { name: 'Cookies on Acme' })).toHaveCount(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  test('a bad newsletter address shows the error under the field and the Button stays enabled', async ({ page }) => {
+    for (const id of ['inline', 'section']) {
+      await page.goto(`/iframe.html?id=cases--newsletter-signup-${id}&viewMode=story`);
+      const field = page.getByRole('textbox', { name: 'Email address' });
+      const subscribe = page.getByRole('button', { name: 'Subscribe' });
+      await field.fill('dana@');
+      await subscribe.click();
+      const message = page.getByText('Enter an email address, like name@example.com.');
+      await expect(message).toBeVisible();
+      await expect(field).toHaveAccessibleDescription(/Enter an email address, like name@example.com\./);
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      const [f, m] = [await field.boundingBox(), await message.boundingBox()];
+      expect(m!.y, id).toBeGreaterThanOrEqual(f!.y + f!.height);
+      await expect(subscribe).toBeEnabled();
+      await expect(subscribe).not.toHaveAttribute('aria-disabled', 'true');
+      // An empty field has words of its own
+      await field.fill('');
+      await subscribe.click();
+      await expect(page.getByText('Enter your email.')).toBeVisible();
+    }
+  });
+
+  test('a newsletter success replaces the form and takes focus', async ({ page }) => {
+    for (const id of ['inline', 'section']) {
+      await page.goto(`/iframe.html?id=cases--newsletter-signup-${id}&viewMode=story`);
+      await page.getByRole('textbox', { name: 'Email address' }).fill('dana@example.com');
+      await page.getByRole('textbox', { name: 'Email address' }).press('Enter');
+      // While it sends, the Button keeps its label and is busy
+      await expect(page.getByRole('button', { name: 'Subscribe' })).toHaveAttribute('aria-busy', 'true');
+      // The field is read-only while it sends, so focus stays in it
+      await expect(page.getByRole('textbox', { name: 'Email address' })).toBeFocused();
+      const line = page.getByText('Check your email to confirm.');
+      await expect(line).toBeFocused();
+      await expect(page.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Subscribe' })).toHaveCount(0);
+    }
+  });
+
+  test('the plan comparison reads as a table with row headers', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-comparison-table&viewMode=story');
+    const table = page.getByRole('table', { name: 'Compare plans' });
+    await expect(table.getByRole('columnheader')).toHaveText(['Feature', 'Free', 'Pro', 'Business']);
+    await expect(table.getByRole('rowheader')).toHaveText(['Price', 'Members', 'AI agent responses', 'Storage', 'Export to PDF', 'Priority support']);
+    await expect(table.getByRole('rowheader', { name: 'Members' })).toBeVisible();
+    // The row header is not a cell, so the cells are Free, Pro and Business in order
+    const members = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Members' }) });
+    await expect(members.getByRole('cell').nth(1)).toHaveText('Unlimited members');
+    const pdf = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Export to PDF' }) });
+    await expect(pdf.getByRole('cell')).toHaveText(['Not included', 'Included', 'Included']);
+    await expect(table.getByRole('button')).toHaveCount(0);
+    // On a phone the header row stays and the table scrolls in its own region
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(table.getByRole('columnheader', { name: 'Pro' })).toBeAttached();
+    const region = page.getByRole('region', { name: 'Compare plans' });
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+});
+
+test.describe('Batch 10 updated cases', () => {
+  const story = (id: string) => `/iframe.html?id=cases--${id}&viewMode=story`;
+
+  test('a trial says the day it ends and the amount charged then, and End Trial asks first', async ({ page }) => {
+    await page.goto(story('billing-page-trial'));
+    await expect(page.getByText('Trial', { exact: true })).toBeVisible();
+    await expect(page.getByText('Acme is on a free trial of Pro until Dec 1, 2026.')).toBeVisible();
+    await expect(page.getByText('Then Acme pays $24.00 each month: 3 members at $8.00 per member per month.')).toBeVisible();
+    await expect(page.getByText('Your card is charged $24.00 on Dec 1, 2026.')).toBeVisible();
+    const end = page.getByRole('button', { name: 'End Trial' });
+    await end.click();
+    const dialog = page.getByRole('dialog', { name: 'End Trial' });
+    await expect(dialog.getByText('Acme moves to Free now. Nothing is charged.')).toBeVisible();
+    // 'Cancel' comes first, as in every confirm
+    await expect(dialog.getByRole('button')).toHaveText(['Cancel', 'End Trial']);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(end).toBeFocused();
+    await expect(page.getByText('Trial', { exact: true })).toBeVisible();
+    // Confirmed: busy with its label, then the plan shows Free where it was and takes focus
+    await end.click();
+    await dialog.getByRole('button', { name: 'End Trial' }).click();
+    await expect(dialog.getByRole('button', { name: 'End Trial' })).toHaveAttribute('aria-busy', 'true');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 3, name: 'Free' })).toBeFocused();
+    await expect(page.getByText('Trial', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('The trial ended. Nothing was charged.')).toBeVisible();
+  });
+
+  test('a refund is its own row with a minus, and only a full refund marks its charge Refunded', async ({ page }) => {
+    await page.goto(story('invoice-list-table'));
+    const table = page.getByRole('table', { name: 'Invoices' });
+    const row = (description: string) => table.getByRole('row').filter({ has: page.getByRole('cell', { name: description, exact: true }) });
+    const cells = (description: string) => row(description).getByRole('cell');
+    for (const [description, date, amount, status] of [
+      ['Refund for 15 days of Pro, Oct 2026', 'Oct 16, 2026', '-$12.00', 'Issued'],
+      ['Pro plan, Oct 2026', 'Oct 1, 2026', '$24.00', 'Paid'],
+      ['Refund for Pro plan, Aug 2026', 'Aug 6, 2026', '-$24.00', 'Issued'],
+      ['Pro plan, Aug 2026', 'Aug 1, 2026', '$24.00', 'Refunded'],
+    ]) {
+      await expect(cells(description).nth(0), description).toHaveText(date);
+      await expect(cells(description).nth(2), description).toHaveText(amount);
+      await expect(cells(description).nth(3), description).toHaveText(status);
+    }
+    await expect(row('Refund for Pro plan, Aug 2026').getByRole('link', { name: 'Download refund for Aug 6, 2026, opens in a new tab' })).toBeVisible();
+    // Newest first, each refund just above the charge it refunds
+    const dates = await table.getByRole('row').evaluateAll((rows) => rows.slice(1, 7).map((r) => r.querySelector('[role="cell"]')?.textContent));
+    expect(dates).toEqual(['Nov 1, 2026', 'Oct 16, 2026', 'Oct 1, 2026', 'Sep 1, 2026', 'Aug 6, 2026', 'Aug 1, 2026']);
+  });
+
+  test('a percent tile in the stat row is heard in percentage points', async ({ page }) => {
+    await page.goto(story('stat-row-tiles'));
+    const tile = page.locator('dl').filter({ hasText: 'Share marked done' });
+    await expect(tile.getByText('Up 3 pts from last week')).toBeVisible();
+    await expect(tile.getByText('Up 3 pts from last week')).toHaveAttribute('aria-hidden', 'true');
+    await expect(tile.getByText('Up 3 percentage points from last week')).toHaveClass(/sr-only/);
+  });
+
+  test("the ask page reads the agent's answer from markdown", async ({ page }) => {
+    await page.goto(story('ask-page-answered'));
+    const answer = page.getByRole('article', { name: 'Acme Agent, agent' }).first();
+    await expect(answer.getByRole('list').first().getByRole('listitem')).toHaveCount(3);
+    await expect(answer.locator('ol')).toHaveCount(1);
+    await expect(answer.getByRole('link', { name: 'launch plan (opens in a new tab)' })).toHaveAttribute('href', 'https://acme.example/docs/launch-plan');
+    await expect(answer.locator('strong')).toHaveText('Mia Park');
+    // No mark is left as raw text
+    expect(await answer.textContent()).not.toMatch(/\*\*|\]\(|^\d\. /m);
   });
 });

@@ -6,3 +6,5 @@ type Story = StoryObj<typeof Popover>;
 export declare const Default: Story;
 export declare const WithMenu: Story;
 export declare const ClearAnchorProbe: Story;
+export declare const NamesProbe: Story;
+export declare const LabelledByProbe: Story;

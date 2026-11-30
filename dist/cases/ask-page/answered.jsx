@@ -35,6 +35,7 @@ import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
 import Tag from '../../components/tag';
 import Paragraph from '../../components/paragraph';
+import Markdown from '../../components/markdown';
 import SourceCard from '../../components/sourceCard';
 import Composer from '../../components/composer';
 import StepList from '../../components/stepList';
@@ -46,7 +47,14 @@ var workspaces = ['Acme Design', 'Acme Engineering', 'Acme Marketing'];
 var all = "All ".concat(workspaces.length, " Workspaces");
 var question = { from: me, at: new Date('2026-11-16T14:40:00Z'), text: 'Who owns the press kit for the launch?' };
 var answeredAt = new Date('2026-11-16T14:41:00Z');
-var answer = 'Mia Park owns the press kit. Ben Carter handed it to her in #launch on Nov 12, 2026, and the launch plan lists her as its owner. It is due Nov 19, 2026.';
+// The agent writes markdown. Markdown sets it in ODS parts, so no mark shows as raw text.
+var answer = [
+    '**Mia Park** owns the press kit. Here is how it came to her:',
+    '',
+    '1. Ben Carter handed it to her in #launch on Nov 12, 2026.',
+    '2. The [launch plan](https://acme.example/docs/launch-plan) lists her as its owner.',
+    '3. It is due Nov 19, 2026.',
+].join('\n');
 var kinds = {
     chat: { label: 'Chat', icon: MessageSquare },
     docs: { label: 'Docs', icon: BookOpen },
@@ -185,7 +193,7 @@ export default function AskPageAnswered() {
                   {saved ? (<Button ref={openButton} size="small" type="tertiary" state="enabled" label="Open in Docs" decoIcon="FileText" href="/docs/press-kit-owner"/>) : (<Button size="small" type="secondary" state="enabled" label="Save to Docs" decoIcon="BookmarkPlus" loading={saving} onClickButton={saveToDocs}/>)}
                 </Cluster>
               </Stack>}>
-            <Paragraph measure="none">{answer}</Paragraph>
+            <Markdown id="ask-page-answered-answer" text={answer} headingLevel={3}/>
           </Message>
           {turns.map(function (t) {
             var _a;

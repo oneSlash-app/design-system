@@ -4,7 +4,7 @@ A person filters a list by a word, and the list should keep its room when they a
 
 ## Do
 
-- Use an `IconButton` with `iconName="Search"` beside the list's heading, and open a `<Popover returnFocus>` with a search `TextField` from it.
+- Use an `IconButton` with `iconName="Search"` beside the list's heading, and open a `<Popover returnFocus aria-label="Search">` with a search `TextField` from it.
 - Keep the words in the page, not in the Popover. The list stays filtered while the Popover is closed.
 - Show that a search is on: `color="secondary"` on the button, and a line such as '2 of 5 invoices match "north".'.
 - Say the current search in the button's `ariaLabel`: 'Search: north'. It is plain 'Search' when no search is on.
@@ -117,7 +117,7 @@ export default function CollapsibleSearchPopover() {
           </Surface>
         )}
       </Stack>
-      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
+      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus aria-label="Search">
         {/* Menu gives the Popover its surface and a width. It holds a field here, not items. */}
         <Menu width={288}>
           <TextField

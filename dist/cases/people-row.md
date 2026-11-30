@@ -6,7 +6,7 @@ A thread or a task shows who is on it, and the person can find out who they all 
 
 - Use `AvatarStack` for four or more people. Past `max` its last circle counts the rest, such as '+3'.
 - Make the stack one button with `onClick`, and name it for what it opens: 'Show the 6 people in this thread'.
-- Open a `<Popover returnFocus>` from the stack with a `List` of every name and role, such as 'Ben Carter, Admin'. Escape or a click outside closes it, and Escape puts focus back on the stack.
+- Open a `<Popover returnFocus aria-label="People in this thread">` from the stack with a `List` of every name and role, such as 'Ben Carter, Admin'. Escape or a click outside closes it, and Escape puts focus back on the stack.
 - Show one to three people as faces and their names: 'Dana Lee, Ben Carter and Omar Reyes'. Make each face `UserImage decorative`, because the names say who is there.
 - Keep the same order everywhere, the person who started the item first.
 - Use the person's name as `userHandle`, so a person with no picture shows their initial.
@@ -62,7 +62,7 @@ export default function PeopleRowStack() {
           onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
         />
       </Cluster>
-      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} returnFocus>
+      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} returnFocus aria-label="People in this thread">
         <List items={people.map((p) => `${p.name}, ${p.role}`)} />
       </Popover>
     </Stack>

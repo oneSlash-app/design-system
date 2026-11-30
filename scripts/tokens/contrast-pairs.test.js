@@ -7,7 +7,7 @@ const role = (set, r) => { const [g, k] = r.split('.'); return set[g][k]; };
 
 test('the standard list keeps its pairs, order, minimums and gated flags', () => {
   const pairs = pairsFor(tokens.colors.light);
-  assert.equal(pairs.length, 40);
+  assert.equal(pairs.length, 41);
   assert.deepEqual(pairs.slice(0, 5).map((p) => [p.pair, p.min, p.gated]), [
     ['text.primary on background.default', 4.5, true],
     ['text.primary on background.accent100', 4.5, true],
@@ -19,8 +19,20 @@ test('the standard list keeps its pairs, order, minimums and gated flags', () =>
   assert.equal(by['text.secondary on background.accent300'].gated, false);
   assert.equal(by['text.disabled on background.default'].min, 3);
   assert.equal(by['text.disabled on background.default'].gated, false);
-  assert.equal(pairs.at(-3).pair, 'secondary.contrast on secondary.main');
-  assert.equal(pairs.at(-1).pair, 'primary.main on background.accent100');
+  assert.equal(pairs.at(-4).pair, 'secondary.contrast on secondary.main');
+  assert.equal(pairs.at(-2).pair, 'primary.main on background.accent100');
+  assert.equal(pairs.at(-1).pair, 'warning.fill on background.default');
+});
+
+test('warning.fill on background.default is gated at 3', () => {
+  for (const set of [tokens.colors.light, tokens.colors.dark, tokens.themes.forest.light, tokens.themes.wine.dark]) {
+    for (const increased of [false, true]) {
+      const p = pairsFor(set, { increased }).find((q) => q.pair === 'warning.fill on background.default');
+      assert.ok(p, 'the pair exists');
+      assert.equal(p.gated, true);
+      assert.equal(p.min, increased ? 4.5 : 3);
+    }
+  }
 });
 
 test('every pair names its roles and they resolve to its colors', () => {

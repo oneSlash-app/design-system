@@ -153,7 +153,7 @@ export default function MessageReactionsPicker() {
         </Stack>
       </Stack>
       {/* The picker focuses its search. ArrowDown enters the grid; Tab and Shift+Tab move between the search and the grid. */}
-      <Popover open={pickOpen} anchorEl={pickAnchor} onClose={closePick} returnFocus>
+      <Popover open={pickOpen} anchorEl={pickAnchor} onClose={closePick} returnFocus aria-label="Pick a reaction">
         <EmojiPicker
           id="message-reactions-picker"
           aria-label="Add reaction"

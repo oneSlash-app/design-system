@@ -22,10 +22,12 @@ module.exports = {
   do: [
     "Follow the rule 'A number shows its unit and never shows 0 for unknown'. Use `StatTile`, which does.",
     'Put the tiles in `<Grid compact columns={4}>`: two across on a phone, up to four from md up.',
+    'Give the row `from="lg"` inside an `AppShell`. From md the sidebar takes the room four tiles need.',
     'Use four tiles at most. A fifth number goes in a table.',
     "Make each tile count one thing, with its unit in the label or the `unit` prop: 'New comments', 'Responses'.",
     "Count every tile over the same range, and say the range in the heading above the row: 'This week'.",
     "Pass `previous` and `period` to get the change line, such as 'Up 12% from last week'. Leave `previous` out when there is nothing to compare with.",
+    "Give a percent tile `previous` as a fraction too. Its change reads in points.",
     "Pass `loading` while the numbers load, so a `Skeleton` holds each place. Pass `value={null}` when there is no data: the tile says 'No data yet'.",
     "Pass `format` for money, a percent, a size or a time, such as `format=\"money\"`. Do not format a number by hand.",
     "Give the one number that matters most `size=\"large\"` and a row of its own, with the others under it.",

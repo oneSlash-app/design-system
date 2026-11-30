@@ -7,7 +7,7 @@ import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 import { isInTopOverlay } from '../internal/overlayStack';
 export default function Popover(_a) {
-    var id = _a.id, anchorEl = _a.anchorEl, open = _a.open, onClose = _a.onClose, children = _a.children, _b = _a.returnFocus, returnFocus = _b === void 0 ? false : _b;
+    var id = _a.id, anchorEl = _a.anchorEl, open = _a.open, onClose = _a.onClose, children = _a.children, _b = _a.returnFocus, returnFocus = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"], ariaLabelledby = _a["aria-labelledby"];
     var _c = useState(null), popoverElement = _c[0], setPopoverElement = _c[1];
     var _d = useState(false), hasMounted = _d[0], setHasMounted = _d[1];
     var _e = useOverlayTransition(open), mounted = _e.mounted, visible = _e.visible;
@@ -83,12 +83,13 @@ export default function Popover(_a) {
     // A Menu brings its own surface (4px inset, container corners), so the
     // popover adds none around it rather than doubling the padding and edges.
     var isMenu = isValidElement(children) && children.type === Menu;
+    var dialogLabel = ariaLabelledby ? undefined : ariaLabel;
     var panelClass = isMenu
         ? ''
         : 'bg-background-overlay dark:ring-1 dark:ring-misc-divider rounded-control shadow-overlay p-2';
     // Render popover in a portal to prevent layout shifts and positioning issues
     // dark-only edge: a ring only in dark mode, so it keeps a dark: variant (it follows whatever dark variant the app's preset/@theme defines, class-only or OS-aware)
-    return createPortal(<div id={id} ref={setPopoverElement} style={styles.popper} {...attributes.popper} className="z-[var(--os-z-overlay)]" role="dialog">
+    return createPortal(<div id={id} ref={setPopoverElement} style={styles.popper} {...attributes.popper} className="z-[var(--os-z-overlay)]" role="dialog" aria-label={dialogLabel} aria-labelledby={ariaLabelledby}>
       {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
       <div className={"".concat(panelClass, " origin-top-left\n          ").concat(overlayTransition, " ").concat(visible ? overlayVisible : overlayHidden)}>
         {children}

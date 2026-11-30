@@ -15,7 +15,7 @@ People answer a message with an emoji instead of a reply.
 - Close the quick pick when an emoji is picked. Focus goes back to the button that opened it.
 - Move focus to the 'Add reaction' button when the chip that had it disappears, because its count reached 0.
 - Use `quick-pick` when six emoji cover most reactions, and `picker` when people use many. Both name each emoji in words.
-- Open the picker from 'Add reaction' in a `<Popover returnFocus>` around `EmojiPicker`. Pass the person's emoji as `selected`, so they show pressed. A pick adds or removes the reaction and closes the Popover.
+- Open the picker from 'Add reaction' in a `<Popover returnFocus aria-label="Pick a reaction">` around `EmojiPicker`. Pass the person's emoji as `selected`, so they show pressed. A pick adds or removes the reaction and closes the Popover.
 
 ## Don't
 
@@ -525,7 +525,7 @@ export default function MessageReactionsPicker() {
         </Stack>
       </Stack>
       {/* The picker focuses its search. ArrowDown enters the grid; Tab and Shift+Tab move between the search and the grid. */}
-      <Popover open={pickOpen} anchorEl={pickAnchor} onClose={closePick} returnFocus>
+      <Popover open={pickOpen} anchorEl={pickAnchor} onClose={closePick} returnFocus aria-label="Pick a reaction">
         <EmojiPicker
           id="message-reactions-picker"
           aria-label="Add reaction"

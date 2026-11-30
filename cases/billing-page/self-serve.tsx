@@ -29,9 +29,9 @@ const isAdmin = true;
 const failedPayment: { fixBy: string } | null = { fixBy: 'Nov 30, 2026' };
 
 const invoices = [
-  { id: 'inv-0', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
-  { id: 'inv-1', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
-  { id: 'inv-2', date: 'Sep 1, 2026', amount: 24, status: 'Paid' },
+  { id: 'inv-0', kind: 'charge', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
+  { id: 'ref-1', kind: 'refund', date: 'Oct 16, 2026', amount: -12, status: 'Issued' },
+  { id: 'inv-1', kind: 'charge', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
 ];
 
 export default function BillingPageSelfServe() {
@@ -128,7 +128,7 @@ export default function BillingPageSelfServe() {
                 <TableCell><Tag variant="textOnly" size="small" label={inv.status} /></TableCell>
                 <TableCell width="130px">
                   {/* A real app links to the file on its own server. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download invoice for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
+                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
                 </TableCell>
               </TableRow>
             ))}

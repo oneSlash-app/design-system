@@ -86,6 +86,9 @@ export default function Select({
   const menuRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const optionId = (index: number) => `${listboxId}-option-${index}`;
+  // Without an aria-label the shown value is the name. With one, the label is the name and the
+  // value is the combobox's value, which browsers expose from its contents.
+  const valueId = ariaLabel ? undefined : `${listboxId}-value`;
 
   // Synchronous lookup so the icon renders on the first paint
 
@@ -252,6 +255,7 @@ export default function Select({
         role="combobox"
         id={id}
         aria-label={ariaLabel}
+        aria-labelledby={valueId}
         aria-describedby={ariaDescribedBy}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -277,7 +281,7 @@ export default function Select({
             <IconSlot icon={decoIconName} className={`w-6 h-6 flex-shrink-0 ${getIconColor()}`} />
 
             {/* Display Text */}
-            <span className="text-body1 truncate">
+            <span id={valueId} className="text-body1 truncate">
               {getDisplayLabel()}
             </span>
           </div>

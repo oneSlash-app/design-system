@@ -29,7 +29,8 @@ export default function StatRowTiles() {
         {/* Four tiles at most. Two across on a phone, four from md up. Each counts one thing over the same range. */}
         <Grid compact columns={4}>
           <StatTile label="New comments" value={1240} previous={1106} loading={loading} />
-          <StatTile label="Marked done" value={312} previous={280} loading={loading} />
+          {/* A percent is a fraction, and so is its previous value. The change reads in points: 'Up 3 pts'. */}
+          <StatTile label="Share marked done" value={0.25} format="percent" previous={0.22} loading={loading} />
           <StatTile label="People engaged" value={18} previous={18} loading={loading} />
           <StatTile label="Average reply time" value={8_640_000} format="duration" previous={9_200_000} loading={loading} />
         </Grid>

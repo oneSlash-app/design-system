@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.25.0] - 2026-11-29
+
+Design cases, batch 10: small items left from the reviews. Web only.
+
+### Added
+
+- `Markdown`: a fixed subset (headings with a level offset, lists one level deep, code in `CodeBlock`, safe links) drawn with ODS parts and no library. Raw HTML shows as text; links allow only `http:`, `https:` and `mailto:`; tables become code and images their alt text; hostile input parses in linear time.
+- `Popover` `aria-label` and `aria-labelledby`; `Grid` `from`; `TableCell` `rowHeader`; `Alert` `announce`; `formatChange` `{ as: 'points' }`. `PageShell` forwards a ref to its `<main>`; `PageShellProps` and `TableCellProps` are exported.
+- Cases `cookie-choice`, `newsletter-signup` and `plan-comparison`; the `trial` option of `billing-page`.
+
+### Changed
+
+- `invoice-list` shows refunds as rows; `number-format`, `stat-row`, `message-row`, `ask-page`, `pricing-section`, `plan-picker` and `site-footer` lines changed to match.
+
+### Fixed
+
+- `Toaster` announces each toast through hidden live regions that are in the page before it, and its timer runs only while toasts are queued.
+- `Select` reads its value to screen readers as before, and a `Select` with no label now has a name.
+- A `Popover` that holds a named `Menu` keeps its markup and is not named twice; case Popovers with other content are named.
+- `formatMoney` uses the currency's own decimals ('¥1,240', 'KWD 1,240.000'); USD is unchanged.
+- A percent `StatTile`'s change is in points, and screen readers hear 'percentage points'.
+- Four stat tiles inside an `AppShell` wait for lg.
+- The `Progress` warning bar meets 3:1 in light themes.
+- The month `BarChart` shows four x labels past 24 points.
+- The interaction and visual tests are stable: they run offline, wait for what they measure, and nothing retries.
+
+### Notes
+
+- Released parts render as on 2.24.0 when the new props are not used, except the fixes above.
+- The hidden announcer repeats a toast's text for 5 seconds, so an app's own tests should match the toast's visible line, not `getByText` over the whole page.
+- No new dependency and no new colour token; one gated pair for the warning bar.
+- Known: the `Progress` primary bar is under 3:1 in default and Clay light; its value text carries the meaning.
+
 ## [2.24.0] - 2026-11-29
 
 Design cases, batch 9: the last of the inventory, and charts. Web only.

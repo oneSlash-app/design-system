@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'cookie-choice',
+  title: 'Cookie choice',
+  kind: 'design',
+  level: 'organism',
+  area: 'marketing',
+  situation: 'A site sets cookies it does not need to run, and asks the visitor whether it may.',
+  options: [
+    {
+      id: 'banner',
+      title: 'Banner at the top of the page',
+      useWhen: 'The site sets cookies it does not need to run, such as for visit counts, and the visitor has not chosen yet.',
+      example: 'banner.tsx',
+    },
+    {
+      id: 'settings',
+      title: 'Settings from the footer',
+      useWhen: "The visitor opens 'Cookie Settings' from the footer to change a choice.",
+      example: 'settings.tsx',
+    },
+  ],
+  do: [
+    'Ask only when the site sets a cookie it does not need. A cookie that keeps a person logged in needs no question.',
+    "Put the banner in a `Surface` at the top of the page, in the normal flow, before the `SiteHeader`, so Tab reaches it first and it covers nothing.",
+    "Name it with a `Heading level={2}` 'Cookies on Acme', and say in one `Paragraph` what each choice does: 'Acme uses cookies to keep you logged in. Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.'",
+    "Make Reject as easy as Accept: 'Accept All' and 'Reject All' are both secondary, side by side, then a tertiary 'Choose Cookies'.",
+    "Remove the banner on any choice and move focus to the page's `main`. Give `PageShell` a `ref` and `tabIndex={-1}`.",
+    "Show the choices in a `Modal` 'Cookie Settings' with one `Switch` for each kind: 'Needed to run the site' on and `disabled`, then 'Visit counts' and 'Marketing'.",
+    'Leave every choice off until the visitor turns it on.',
+    "Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says. Every Switch here waits for it, and none saves on its own.",
+    "Keep it disabled until a switch changes from what was saved, then show 'Saved' in place of the label for 2 seconds. From the banner nothing is saved yet, so 'Save Choices' is enabled at once.",
+    "Link 'Cookie Settings' in the footer to the page that holds the choice, such as the privacy page, and open the `Modal` there. The visitor can change the choice at any time.",
+  ],
+  dont: [
+    'Do not fix a banner over the page. It hides content at 375px and at 400% zoom.',
+    "Do not make 'Accept' the only primary Button. Consent is not the page's main action.",
+    'Do not block the page behind a wall until the visitor chooses.',
+    'Do not turn a switch on before the visitor chooses.',
+    'Do not hide Reject in the settings. It sits beside Accept.',
+  ],
+  native: 'An app uses the system tracking prompt (App Tracking Transparency on Apple) and never a banner.',
+  notBuiltYet: "Verified at origin/main. No site asks for consent: none of the sites or apps has a cookie banner or a cookie setting. Scindo's marketing site loads `@vercel/analytics` (apps/marketing/src/app/layout.tsx, `<Analytics />`). That package sets no cookie: Vercel Web Analytics counts visits without cookies, and Scindo's privacy page (apps/marketing/src/app/privacy/page.tsx, section 12) says so too ('Our page analytics (Vercel Analytics) do not use cookies'). Its only cookies keep a person logged in, so it needs no banner today. This case is for the day a site adds a cookie it does not need.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/layout.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/privacy/page.tsx' },
+  ],
+};

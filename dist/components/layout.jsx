@@ -32,9 +32,20 @@ var mdColumns = {
     9: 'md:grid-cols-9',
     10: 'md:grid-cols-10',
 };
+var lgColumns = {
+    2: 'lg:grid-cols-2',
+    3: 'lg:grid-cols-3',
+    4: 'lg:grid-cols-4',
+    5: 'lg:grid-cols-5',
+    6: 'lg:grid-cols-6',
+    7: 'lg:grid-cols-7',
+    8: 'lg:grid-cols-8',
+    9: 'lg:grid-cols-9',
+    10: 'lg:grid-cols-10',
+};
 export function Grid(_a) {
-    var children = _a.children, _b = _a.columns, columns = _b === void 0 ? 2 : _b, _c = _a.compact, compact = _c === void 0 ? false : _c, _d = _a.align, align = _d === void 0 ? 'stretch' : _d, _e = _a.gap, gap = _e === void 0 ? 'large' : _e, _f = _a.className, className = _f === void 0 ? '' : _f;
-    return (<div className={"grid ".concat(compact ? 'grid-cols-2' : 'grid-cols-1', " ").concat(mdColumns[columns], " ").concat(align === 'start' ? 'items-start' : '', " ").concat(gaps[gap], " ").concat(className)}>
+    var children = _a.children, _b = _a.columns, columns = _b === void 0 ? 2 : _b, _c = _a.from, from = _c === void 0 ? 'md' : _c, _d = _a.compact, compact = _d === void 0 ? false : _d, _e = _a.align, align = _e === void 0 ? 'stretch' : _e, _f = _a.gap, gap = _f === void 0 ? 'large' : _f, _g = _a.className, className = _g === void 0 ? '' : _g;
+    return (<div className={"grid ".concat(compact ? 'grid-cols-2' : 'grid-cols-1', " ").concat((from === 'lg' ? lgColumns : mdColumns)[columns], " ").concat(align === 'start' ? 'items-start' : '', " ").concat(gaps[gap], " ").concat(className)}>
       {children}
     </div>);
 }

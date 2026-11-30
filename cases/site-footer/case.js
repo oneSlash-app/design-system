@@ -26,6 +26,7 @@ module.exports = {
     'Put the legal line last, in `legal`: the year and the name, and the license if there is one, such as \'© 2026 Acme. Released under the MIT License.\'',
     'Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words \'(opens in a new tab)\' say so.',
     'Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.',
+    "Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link.",
   ],
   dont: [
     'Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.',

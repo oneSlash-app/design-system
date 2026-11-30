@@ -15,6 +15,8 @@ interface AlertProps {
   variant?: 'toast' | 'inline';
   /** Not set: the alert dismisses itself after 5 seconds unless it has a close button. `false` keeps it open; `true` dismisses it even with a close button. */
   autoDismiss?: boolean;
+  /** Default `true`: the alert is a live region (`role="alert"` for errors, `role="status"` otherwise). `false` drops the role, for an alert whose text is announced elsewhere, as Toaster does. */
+  announce?: boolean;
 }
 
 const bgClassMap = {
@@ -44,6 +46,7 @@ export default function Alert({
   showCloseButton = false,
   variant = 'toast',
   autoDismiss,
+  announce = true,
 }: AlertProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
@@ -99,7 +102,7 @@ export default function Alert({
     <div
       id={id}
       // Errors interrupt screen readers; everything else is announced politely
-      role={type === 'error' ? 'alert' : 'status'}
+      role={announce ? (type === 'error' ? 'alert' : 'status') : undefined}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}

@@ -27,6 +27,7 @@ module.exports = {
     "Say where the agent looks above the `Composer`: 'Acme Agent looks in the docs, chats and tasks of all 3 of your workspaces.' Change it with the scope.",
     "Name the `Composer` for who reads it: 'Ask Acme Agent'.",
     "Show the question as the person's `Message`, and the answer as the agent's, with its sources as cards under it, as the case 'Reply sources' says.",
+    "Render an agent's markdown with `Markdown`, never as raw text with its marks.",
     "Offer 'Save to Docs' under an answer when the product keeps answers as docs. While it saves it is `loading`. Then a toast says 'Answer saved to Docs.', a link 'Open in Docs' takes its place, and focus goes to the link.",
     'Keep the conversation when the person leaves the page, and show it again when they come back.',
     "Show the agent's progress row where the answer will appear while it works, with a Stop Button, as the rule 'An agent shows its progress' says. Once the run has ended, Stop gives way to 'Stopped. Nothing was changed.' and focus goes back to the `Composer`.",

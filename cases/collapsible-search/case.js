@@ -14,7 +14,7 @@ module.exports = {
     },
   ],
   do: [
-    "Use an `IconButton` with `iconName=\"Search\"` beside the list's heading, and open a `<Popover returnFocus>` with a search `TextField` from it.",
+    "Use an `IconButton` with `iconName=\"Search\"` beside the list's heading, and open a `<Popover returnFocus aria-label=\"Search\">` with a search `TextField` from it.",
     'Keep the words in the page, not in the Popover. The list stays filtered while the Popover is closed.',
     "Show that a search is on: `color=\"secondary\"` on the button, and a line such as '2 of 5 invoices match \"north\".'.",
     "Say the current search in the button's `ariaLabel`: 'Search: north'. It is plain 'Search' when no search is on.",

@@ -19,6 +19,10 @@ interface PopoverProps {
    * Popover also closes it (`onClose`) and focuses `anchorEl`. Pass the focusable trigger as `anchorEl`.
    */
   returnFocus?: boolean;
+  /** The dialog's name. Give one unless the content is a `navigable` (or `role`d) `Menu` with its own `aria-label`: that Menu names itself, and the Popover around it stays unnamed so it is not heard twice. */
+  'aria-label'?: string;
+  /** The id of the element that names the dialog, as an alternative to `aria-label`. */
+  'aria-labelledby'?: string;
 }
 
 export default function Popover({
@@ -28,6 +32,8 @@ export default function Popover({
   onClose,
   children,
   returnFocus = false,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
 }: PopoverProps) {
   const [popoverElement, setPopoverElement] = useState<HTMLDivElement | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
@@ -105,6 +111,7 @@ export default function Popover({
   // A Menu brings its own surface (4px inset, container corners), so the
   // popover adds none around it rather than doubling the padding and edges.
   const isMenu = isValidElement(children) && children.type === Menu;
+  const dialogLabel = ariaLabelledby ? undefined : ariaLabel;
   const panelClass = isMenu
     ? ''
     : 'bg-background-overlay dark:ring-1 dark:ring-misc-divider rounded-control shadow-overlay p-2';
@@ -120,6 +127,8 @@ export default function Popover({
       {...attributes.popper}
       className="z-[var(--os-z-overlay)]"
       role="dialog"
+      aria-label={dialogLabel}
+      aria-labelledby={ariaLabelledby}
     >
       {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
       <div

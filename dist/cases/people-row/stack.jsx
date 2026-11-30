@@ -26,7 +26,7 @@ export default function PeopleRowStack() {
         </Stack>
         <AvatarStack people={people} aria-label={"Show the ".concat(people.length, " people in this thread")} aria-haspopup="dialog" aria-expanded={anchor !== null} onClick={function (event) { return setAnchor(anchor ? null : event.currentTarget); }}/>
       </Cluster>
-      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} returnFocus>
+      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} returnFocus aria-label="People in this thread">
         <List items={people.map(function (p) { return "".concat(p.name, ", ").concat(p.role); })}/>
       </Popover>
     </Stack>);

@@ -1,8 +1,10 @@
 // Visual regression gate for every story. Snapshots in tests/__snapshots__ are generated on
 // macOS Chromium at 1024x768, scale 1, and must be regenerated on the same platform
 // (no platform suffix in the path). This is a local gate; it is not run in CI.
-// Rendering is made deterministic (grayscale antialiasing, no font hinting) and the
-// comparison is strict (per-pixel threshold 0, zero differing pixels).
+// Rendering is made deterministic (grayscale antialiasing, no font hinting, no partial raster) and the
+// comparison is strict (per-pixel threshold 0, zero differing pixels). With partial raster on, Chromium
+// repaints only the changed part of a tile, so an antialiased edge could come out one shade apart
+// depending on what repainted before the shot, which differs on a busy machine.
 // Requires storybook-static: npm run build-storybook
 //   Verify: npm run test:visual
 //   Update: npm run test:visual:update
@@ -25,7 +27,7 @@ export default defineConfig({
     timezoneId: 'UTC',
     locale: 'en-US',
     reducedMotion: 'no-preference',
-    launchOptions: { args: ['--disable-lcd-text', '--font-render-hinting=none'] },
+    launchOptions: { args: ['--disable-lcd-text', '--font-render-hinting=none', '--disable-partial-raster'] },
   },
   projects: [{ name: 'chromium' }],
   webServer: {

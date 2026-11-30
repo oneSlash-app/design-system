@@ -23,7 +23,9 @@ module.exports = {
     "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
     "Show a `TableContainer` named 'Invoices', with `minWidth`, and the columns Date, Description, Amount, Status and Download.",
     "Write the amount exactly, with `formatMoney`, in a right-aligned column with a right-aligned header: '$24.00'.",
-    "Show the status as the case 'Status in a row' says: 'Paid' and 'Refunded' as `Tag variant=\"textOnly\"`, and 'Past due' as a dot.",
+    "Show the status as the case 'Status in a row' says: 'Paid', 'Refunded' and a refund's 'Issued' as `Tag variant=\"textOnly\"`, and 'Past due' as a dot.",
+    "Show a refund as its own row: what it refunds, the amount with a minus, and the day it was made. Mark a charge 'Refunded' only when all of it came back.",
+    "Write a refund row as 'Refund for Pro plan, Aug 2026' with '-$24.00', or 'Refund for 15 days of Pro, Oct 2026' with '-$12.00' while its charge stays 'Paid'. Put it above the charge it refunds.",
     "Show the newest first. Add `Pagination` named 'Invoice pages' past 12 invoices, and show none under that.",
     "Give each 'Download' link a name with the date: 'Download invoice for Nov 1, 2026, opens in a new tab'. Use `Button` with `type=\"tertiary\"`, `href` and `openInNewTab`, with an external-link `actionIcon`.",
     "Put an upcoming charge in the first row with an 'Upcoming' `Tag variant=\"dot\" color=\"info\"`. Give it no Download link, because no invoice exists yet.",
@@ -33,7 +35,7 @@ module.exports = {
     'Show only an amount and a status. Keep a card number, an account number and the name of the payment provider off the page.',
   ],
   dont: [
-    "Do not show the amount as '$24' or '24.00'. A table shows the exact amount, with its symbol and two decimals.",
+    "Do not show the amount as '$24' or '24.00'. A table shows the exact amount, with its symbol and its currency's decimals.",
     'Do not show a card number, even a part of it, in an invoice row.',
     'Do not make the upcoming charge look like a paid invoice, or leave it out of the table when it differs from the plan price.',
     "Do not name every Download link 'Download'. A screen reader lists the links apart from their rows.",
@@ -42,7 +44,7 @@ module.exports = {
     "Do not change the Button's label when the explanation opens. Do not write it in sentence case, 'Why is this higher?'.",
   ],
   native: 'On Apple use a `Table` of rows with a `Link` to the invoice, and a `DisclosureGroup` for the explanation. On Android use a list with a text button for the invoice.',
-  notBuiltYet: "Verified at origin/main. Scindo's billing page (apps/web/src/components/billing/BillingSettings.tsx) shows payments as bordered cards, not a table, and puts the upcoming charge first with an 'Upcoming' info dot and a 'Why is this higher?' Button, as the case says. Its explanation is hand-built markup, its Button reads 'Why is this higher?' and flips to 'Hide details'. Its invoice links are two `IconButton`s inside a bare `a`, named only by their icons ('Download', 'External Link') the same on every row, so no link names its date. Its status Tag is green for 'Paid' and amber for 'Open'. It lists every invoice with no `Pagination`. Commentify's subscription page (src/app/(main)/settings/[[...user-profile]]/Subscription.tsx) is a table with Date, Invoice Number, Status, Amount and Actions, with the amount left-aligned, 'View' and 'PDF' as bare `a` links with `className`, and no `Pagination`. Its empty text is 'No payments yet' with 'Invoices appear here after your first payment.' Its table is not named.",
+  notBuiltYet: "Verified at origin/main. Scindo's billing page (apps/web/src/components/billing/BillingSettings.tsx) shows payments as bordered cards, not a table, and puts the upcoming charge first with an 'Upcoming' info dot and a 'Why is this higher?' Button, as the case says. Its explanation is hand-built markup, its Button reads 'Why is this higher?' and flips to 'Hide details'. Its invoice links are two `IconButton`s inside a bare `a`, named only by their icons ('Download', 'External Link') the same on every row, so no link names its date. Its status Tag is green for 'Paid' and amber for 'Open'. It lists every invoice with no `Pagination`. Commentify's subscription page (src/app/(main)/settings/[[...user-profile]]/Subscription.tsx) is a table with Date, Invoice Number, Status, Amount and Actions, with the amount left-aligned, 'View' and 'PDF' as bare `a` links with `className`, and no `Pagination`. Its empty text is 'No payments yet' with 'Invoices appear here after your first payment.' Its table is not named. Neither product shows a refund: no row for one and no amount with a minus. Commentify's status helper knows 'Paid', 'Open', 'Void' and 'Uncollectible', and nothing for a refund.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/billing/BillingSettings.tsx' },
     { product: 'Commentify', path: 'src/app/(main)/settings/[[...user-profile]]/Subscription.tsx' },

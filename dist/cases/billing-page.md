@@ -17,6 +17,10 @@ A workspace pays for a plan. One page says what it pays for, what it has used, h
 - Say who pays and where for a plan billed elsewhere: 'Ben Carter pays for this plan through an app store.' Say who can change it.
 - Leave out every control, price, card and invoice on a plan billed elsewhere.
 - Show a status as the case 'Status in a row' says: 'Past due' and 'Canceling' as dots, 'Paid' as text.
+- Say the day a trial ends and the amount charged then, with how it is counted.
+- Show a trial as a grey dot `Tag` 'Trial' by the plan name, as the case 'Status in a row' says. Then say 'Acme is on a free trial of Pro until Dec 1, 2026.' and 'Then Acme pays $24.00 each month: 3 members at $8.00 per member per month.'
+- Offer a primary 'Add Payment Method' when a trial has no card. With a card, say 'Your card is charged $24.00 on Dec 1, 2026.' and offer a tertiary 'End Trial'.
+- Confirm 'End Trial' in a small `Modal` titled 'End Trial': 'Acme moves to Free now. Nothing is charged.' 'Cancel' comes first, as the rule 'A confirm says exactly what will happen' says.
 
 ## Don't
 
@@ -24,9 +28,10 @@ A workspace pays for a plan. One page says what it pays for, what it has used, h
 - Do not show Change Plan, Update or End Plan to someone who cannot use them. Show the text and the line that says who can.
 - Do not leave a failed payment without the date it must be fixed by.
 - Do not end the plan on the first click. Ask in a Modal first.
-- Do not name the action 'Cancel Plan'. It would sit beside 'Cancel' in the confirm.
+- Do not name the action 'Cancel Plan' or 'Cancel Trial'. It would sit beside 'Cancel' in the confirm.
 - Do not show a plan billed elsewhere with a 'Change Plan' Button that does nothing. Say where to change it.
 - Do not write 'Canceled' for a plan that is still on. Say 'Canceling' and when it ends.
+- Do not say 'Your trial ends soon' with no date or no amount.
 
 ## Option: An admin pays here
 
@@ -66,9 +71,9 @@ const isAdmin = true;
 const failedPayment: { fixBy: string } | null = { fixBy: 'Nov 30, 2026' };
 
 const invoices = [
-  { id: 'inv-0', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
-  { id: 'inv-1', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
-  { id: 'inv-2', date: 'Sep 1, 2026', amount: 24, status: 'Paid' },
+  { id: 'inv-0', kind: 'charge', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
+  { id: 'ref-1', kind: 'refund', date: 'Oct 16, 2026', amount: -12, status: 'Issued' },
+  { id: 'inv-1', kind: 'charge', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
 ];
 
 export default function BillingPageSelfServe() {
@@ -165,7 +170,7 @@ export default function BillingPageSelfServe() {
                 <TableCell><Tag variant="textOnly" size="small" label={inv.status} /></TableCell>
                 <TableCell width="130px">
                   {/* A real app links to the file on its own server. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download invoice for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
+                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
                 </TableCell>
               </TableRow>
             ))}
@@ -237,6 +242,162 @@ export default function BillingPageBilledElsewhere() {
           </Stack>
         </SettingsSection>
       </Stack>
+    </Center>
+  );
+}
+```
+
+## Option: A free trial
+
+Use when: The workspace is in a free trial of a paid plan.
+
+Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Modal`, `Paragraph`, `Progress`, `SettingsSection`, `Stack`, `Surface`, `Tag`, `TitleBar`, `formatMoney`
+
+```tsx
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Modal from 'oneslash-design-system/components/modal';
+import Surface from 'oneslash-design-system/components/surface';
+import Heading from 'oneslash-design-system/components/heading';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import Progress from 'oneslash-design-system/components/progress';
+import Tag from 'oneslash-design-system/components/tag';
+import Button from 'oneslash-design-system/components/button';
+import EmptyBox from 'oneslash-design-system/components/emptyBox';
+import SettingsSection from 'oneslash-design-system/components/settingsSection';
+import TitleBar from 'oneslash-design-system/components/titleBar';
+import { formatMoney } from 'oneslash-design-system/components/formatNumber';
+import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+
+// A real app passes the router from its framework, such as Next's useRouter().
+const router = { push: (url: string) => console.info(`Go to ${url}`) };
+
+// A real app reads these from the server. The price and the members match the case 'Plan picker'.
+const members = 3;
+const pricePerMember = 8;
+const trialEnds = 'Dec 1, 2026';
+
+// A real app reads this from the server: null when no card is on file.
+const card: string | null = 'Visa ending in 4821';
+
+export default function BillingPageTrial() {
+  const [trial, setTrial] = useState(true);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const planHeading = useRef<HTMLHeadingElement>(null);
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
+
+  // Stops the request if the example goes away before it ends.
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
+
+  // Escape, a click outside and Cancel all close it, except while the request runs.
+  function handleClose() {
+    if (busy) return;
+    setConfirmOpen(false);
+  }
+
+  // Stands in for the request to the server. End Trial is gone after it, so focus goes to the plan, which now reads Free.
+  function endTrial() {
+    if (busy) return;
+    setBusy(true);
+    timer.current = setTimeout(() => {
+      setBusy(false);
+      setConfirmOpen(false);
+      setTrial(false);
+      focusNext.current = () => planHeading.current?.focus({ preventScroll: true });
+    }, 1200);
+  }
+
+  return (
+    <Center width="page">
+      <Stack gap="xlarge">
+        <TitleBar title="Billing" />
+        <SettingsSection id="billing-page-trial-plan" title="Plan" description="What Acme pays for.">
+          {trial ? (
+            <Stack gap="small">
+              <Cluster gap="small">
+                <Heading ref={planHeading} tabIndex={-1} level={3} size="h6">Pro</Heading>
+                <Tag variant="dot" size="small" label="Trial" />
+              </Cluster>
+              <Paragraph size="body2" measure="none">{`Acme is on a free trial of Pro until ${trialEnds}.`}</Paragraph>
+              {/* The day it ends, the amount then, and how it is counted. */}
+              <Paragraph size="body2" measure="none">
+                {`Then Acme pays ${formatMoney(members * pricePerMember)} each month: ${members} members at ${formatMoney(pricePerMember)} per member per month.`}
+              </Paragraph>
+              {card && (
+                <Paragraph tone="secondary" size="body2" measure="none">{`Your card is charged ${formatMoney(members * pricePerMember)} on ${trialEnds}.`}</Paragraph>
+              )}
+            </Stack>
+          ) : (
+            <Stack gap="small">
+              <Heading ref={planHeading} tabIndex={-1} level={3} size="h6">Free</Heading>
+              <Paragraph size="body2" measure="none">{`${formatMoney(0)} per month`}</Paragraph>
+              <Paragraph tone="secondary" size="body2" measure="none">The trial ended. Nothing was charged.</Paragraph>
+            </Stack>
+          )}
+          <Cluster gap="small">
+            {!trial ? (
+              <Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={() => router.push('/settings/billing/plans')} />
+            ) : card ? (
+              <Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={() => setConfirmOpen(true)} />
+            ) : (
+              // A real app hands off to its payment provider's own page here. The page never takes card details.
+              <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+            )}
+          </Cluster>
+        </SettingsSection>
+        <SettingsSection id="billing-page-trial-usage" title="Usage" description="This month.">
+          <Stack gap="medium">
+            <Progress label="AI agent responses" value={312} max={1000} unit="responses" />
+            <Paragraph tone="secondary" size="body2" measure="none">Resets on Dec 1.</Paragraph>
+            <Progress label="Members" value={members} max={null} unit="members" />
+          </Stack>
+        </SettingsSection>
+        <SettingsSection id="billing-page-trial-payment" title="Payment method" description="Pays for Acme's plan.">
+          {card ? (
+            <Surface padding="small">
+              <Cluster justify="between" gap="medium">
+                <Stack gap="small">
+                  <Paragraph measure="none">{card}</Paragraph>
+                  <Paragraph tone="secondary" size="body2" measure="none">Expires 08/28</Paragraph>
+                </Stack>
+                {/* A real app hands off to its payment provider's own page here. */}
+                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${card}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+              </Cluster>
+            </Surface>
+          ) : (
+            <Paragraph measure="none">No payment method.</Paragraph>
+          )}
+        </SettingsSection>
+        <SettingsSection id="billing-page-trial-invoices" title="Invoices" description="The last three.">
+          {/* A trial has paid nothing yet. The line says when the first invoice arrives. */}
+          <EmptyBox size="small" text="No invoices yet" secondText="Your first invoice appears here after your first payment." />
+        </SettingsSection>
+      </Stack>
+      <Modal
+        isOpen={confirmOpen}
+        size="small"
+        title="End Trial"
+        onClose={handleClose}
+        actions={
+          <>
+            {/* 'Cancel' comes first, as in every confirm. */}
+            <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
+            <Button size="small" type="primary" state="enabled" label="End Trial" loading={busy} onClickButton={endTrial} />
+          </>
+        }
+      >
+        <Paragraph measure="none">Acme moves to Free now. Nothing is charged.</Paragraph>
+        <Paragraph tone="secondary" size="body2" measure="none">Its members and messages stay.</Paragraph>
+      </Modal>
     </Center>
   );
 }

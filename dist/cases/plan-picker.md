@@ -21,6 +21,7 @@ An admin compares the plans a workspace can be on and chooses one.
 - Do not add a monthly and yearly switch when no plan bills yearly.
 - Do not change a Button label to show it is busy, such as to 'Checking...'.
 - Do not charge or change the plan from this page. The confirm does that.
+- Do not change a price or a limit here without changing it in the cases 'Pricing section' and 'Plan comparison' too.
 
 ## Option: Cards side by side
 

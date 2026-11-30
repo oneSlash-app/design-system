@@ -1,6 +1,6 @@
 import React from 'react';
 
-interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
+export interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
   children: React.ReactNode;
   /** Let the column grow from the 2xl breakpoint, for pages with wide figures. */
   wide?: boolean;
@@ -15,12 +15,12 @@ interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
 }
 
 // The frame of a page: the column, its side space, and the space between sections.
-// Anything else given (data-* attributes, an id) goes to the <main>.
-export default function PageShell({ children, wide = false, fluid = false, aside, className = '', ...rest }: PageShellProps) {
+// Anything else given (data-* attributes, an id) goes to the <main>. So does a ref, so a page can move focus there (with tabIndex -1).
+const PageShell = React.forwardRef<HTMLElement, PageShellProps>(function PageShell({ children, wide = false, fluid = false, aside, className = '', ...rest }, ref) {
   if (aside) {
     // The page column and the aside sit side by side from xl, centered together
     return (
-      <main className={`min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ${className}`} {...rest}>
+      <main ref={ref} className={`min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ${className}`} {...rest}>
         <div className="mx-auto flex w-full items-start justify-center">
           <div
             className={`flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ${
@@ -38,7 +38,7 @@ export default function PageShell({ children, wide = false, fluid = false, aside
   }
 
   return (
-    <main className={`min-h-screen ${className}`} {...rest}>
+    <main ref={ref} className={`min-h-screen ${className}`} {...rest}>
       <div
         className={`mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ${
           fluid ? '' : `max-w-page ${wide ? '2xl:max-w-page-wide' : ''}`
@@ -48,4 +48,6 @@ export default function PageShell({ children, wide = false, fluid = false, aside
       </div>
     </main>
   );
-}
+});
+
+export default PageShell;

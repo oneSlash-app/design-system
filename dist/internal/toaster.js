@@ -48,3 +48,11 @@ export var isPaused = function (_a) {
     var hovered = _a.hovered, focused = _a.focused;
     return hovered || focused;
 };
+// What a screen reader hears for a toast: the message, then the second line as its own sentence
+export function announcementText(item) {
+    if (!item.secondMessage)
+        return item.message;
+    return /[.!?…]$/.test(item.message.trim()) ? "".concat(item.message, " ").concat(item.secondMessage) : "".concat(item.message, ". ").concat(item.secondMessage);
+}
+// Errors interrupt; everything else waits for a pause
+export var liveRegionFor = function (type) { return (type === 'error' ? 'assertive' : 'polite'); };

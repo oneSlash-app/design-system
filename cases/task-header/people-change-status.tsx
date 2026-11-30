@@ -240,7 +240,7 @@ export default function TaskHeaderPeopleChangeStatus() {
           ))}
         </Menu>
       </Popover>
-      <Popover id="task-header-people" open={peopleAnchor !== null} anchorEl={peopleAnchor} onClose={() => setPeopleAnchor(null)} returnFocus>
+      <Popover id="task-header-people" open={peopleAnchor !== null} anchorEl={peopleAnchor} onClose={() => setPeopleAnchor(null)} returnFocus aria-label={`People on ${task}`}>
         <List items={people.map((p) => `${p.name}, ${p.role}`)} />
       </Popover>
       <Popover id="task-header-more" open={moreOpen} anchorEl={moreAnchor} onClose={() => setMoreOpen(false)} returnFocus>

@@ -10,6 +10,7 @@ const { Plus } = require('lucide-react');
 const { dist, htmlWhenReady } = require('./compile-dist');
 
 const load = (name) => require(path.join(dist, 'components', `${name}.jsx`)).default;
+const Alert = load('alert');
 const BrandIcon = load('brandIcon');
 const { shouldAutoDismiss } = require(path.join(dist, 'internal', 'alert.js'));
 const Button = load('button');
@@ -26,7 +27,7 @@ const Tag = load('tag');
 const TextField = load('textField');
 const Textarea = load('textarea');
 const UserImage = load('userImage');
-const { Center, Cluster, Split } = require(path.join(dist, 'components', 'layout.jsx'));
+const { Center, Cluster, Grid, Split } = require(path.join(dist, 'components', 'layout.jsx'));
 
 const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
@@ -418,10 +419,10 @@ const modalProps = { isOpen: true, title: 'T', onClose() {}, actions: h('button'
 
 test('Select without aria-label renders as before; with it the combobox carries the label', () => {
   const Select = load('select');
-  assert.equal(html(h(Select, selectOptions)), beforeLabels.select);
+  assert.equal(selectBefore225(html(h(Select, selectOptions))), beforeLabels.select);
   const labelled = html(h(Select, { ...selectOptions, 'aria-label': 'Category' }));
   assert.match(labelled, /^<div class="relative "[^>]*><div role="combobox" aria-label="Category"/);
-  assert.equal(labelled.split('aria-label').length, 2);
+  assert.equal(labelled.split('aria-label="').length, 2);
 });
 
 test('RadioGroup without aria-label renders as before; with it the radiogroup carries the label', () => {
@@ -1440,6 +1441,23 @@ test('Popover renders nothing while closed, with or without returnFocus', () => 
   assert.equal(html(h(Popover, { open: false, onClose() {}, returnFocus: true }, 'x')), '');
 });
 
+// A Popover mounts its portal after the page loads, so the server never renders one: naming it changes no server markup
+test('Popover renders nothing on the server for every prop shape, named or not', async () => {
+  const Popover = load('popover');
+  const Menu = load('menu');
+  const anchor = { nodeType: 1 };
+  const shapes = [
+    { open: true, onClose() {}, anchorEl: anchor },
+    { open: true, onClose() {}, anchorEl: anchor, returnFocus: true, id: 'p' },
+    { open: true, onClose() {}, anchorEl: anchor, 'aria-label': 'Details' },
+    { open: true, onClose() {}, anchorEl: anchor, 'aria-labelledby': 'title' },
+  ];
+  for (const shape of shapes) {
+    assert.equal(await htmlWhenReady(h(Popover, shape, h('p', null, 'x'))), '');
+    assert.equal(await htmlWhenReady(h(Popover, shape, h(Menu, { navigable: true, 'aria-label': 'Actions' }))), '');
+  }
+});
+
 test('MenuItem renders as before; color="danger" puts the error text color on the label and the icon', () => {
   const MenuItem = load('menuItem');
   assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), size: 'small' })), before6b.menuItem);
@@ -1695,7 +1713,7 @@ test('Select, RadioGroup, Checkbox, TextField and Textarea render as before with
   const Checkbox = load('checkBox');
   const Select = load('select');
   const RadioGroup = load('radioGroup');
-  assert.equal(html(h(Select, selectOptions)), beforeLabels.select);
+  assert.equal(selectBefore225(html(h(Select, selectOptions))), beforeLabels.select);
   assert.equal(html(h(RadioGroup, radioProps)), beforeLabels.radioGroup);
   assert.equal(html(h(Checkbox, { label: 'A', secondLabel: 'B', checked: true, onChange() {} })), before10.checkbox);
   assert.equal(html(h(Checkbox, { label: 'A' })), before10.checkboxPlain);
@@ -1709,7 +1727,7 @@ test('Select, RadioGroup and Checkbox put id and aria-describedby on the element
   const Checkbox = load('checkBox');
   const Select = load('select');
   const RadioGroup = load('radioGroup');
-  assert.match(html(h(Select, { ...selectOptions, id: 's', 'aria-describedby': 'd' })), /<div role="combobox" id="s" aria-describedby="d"/);
+  assert.match(html(h(Select, { ...selectOptions, id: 's', 'aria-describedby': 'd' })), /<div role="combobox" id="s" aria-labelledby=":R[^"]*:-value" aria-describedby="d"/);
   assert.match(html(h(RadioGroup, { ...radioProps, id: 'r', 'aria-describedby': 'd' })), /^<div role="radiogroup" id="r" aria-describedby="d"/);
   assert.match(html(h(Checkbox, { label: 'A', id: 'c', 'aria-describedby': 'd' })), /<input type="checkbox" id="c" aria-describedby="d"/);
 });
@@ -3009,7 +3027,7 @@ test('Progress is a meter with its value, limit, words and a name from the visib
 
 test('Progress at 85% warns in words, at 124% fills, clamps and says the limit is reached', () => {
   const warn = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' }));
-  assert.match(warn, /bg-warning-main/);
+  assert.match(warn, /bg-warning-fill/);
   assert.match(warn, />Almost at the limit</);
   assert.match(warn, /aria-valuetext="85 of 100 seats, almost at the limit"/);
   const over = html(h(Progress, { id: 'p', label: 'Responses', value: 1240, max: 1000, unit: 'responses' }));
@@ -3021,6 +3039,26 @@ test('Progress at 85% warns in words, at 124% fills, clamps and says the limit i
   assert.match(over, />Limit reached</);
   assert.match(over, />1,240 of 1,000 responses</);
   assert.match(html(h(Progress, { id: 'p', label: 'R', value: 1000, max: 1000 })), /, at the limit"/);
+});
+
+const progress224 = {
+  half: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="50" aria-valuemax="100" aria-valuetext="50 of 100 seats" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">50 of 100 seats</span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-accent-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:50%"></div></div></div>',
+  warn: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="85" aria-valuemax="100" aria-valuetext="85 of 100 seats, almost at the limit" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">85 of 100 seats<span class="ml-1 text-warning-text">Almost at the limit</span></span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-warning-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:85%"></div></div></div>',
+  full: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="100" aria-valuemax="100" aria-valuetext="100 of 100 seats, at the limit" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">100 of 100 seats<span class="ml-1 text-error-text">Limit reached</span></span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-error-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:100%"></div></div></div>',
+  share: '<div id="p" role="meter" aria-labelledby="p-label" aria-valuemin="0" aria-valuenow="85" aria-valuemax="100" aria-valuetext="85%, 85" class="w-full"><div class="flex items-baseline justify-between gap-2 text-body2"><span id="p-label" class="text-fg-primary">Seats</span><span class="text-fg-secondary">85%, 85</span></div><div class="mt-1 w-full overflow-hidden rounded-full bg-fg-primary/10 h-[6px]"><div class="h-full rounded-full bg-accent-main transition-[width] duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none" style="width:85%"></div></div></div>',
+};
+
+test('Progress renders as on 2.24.0 except the warning bar', () => {
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 50, max: 100, unit: 'seats' })), progress224.half);
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, unit: 'seats' })).replace('bg-warning-fill', 'bg-warning-main'), progress224.warn);
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 100, max: 100, unit: 'seats' })), progress224.full);
+  assert.equal(html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100, kind: 'share' })), progress224.share);
+});
+
+test('the Progress warning bar is warning.fill', () => {
+  const warn = html(h(Progress, { id: 'p', label: 'Seats', value: 85, max: 100 }));
+  assert.match(warn, /bg-warning-fill/);
+  assert.doesNotMatch(warn, /bg-warning-main/);
 });
 
 test('Progress with no limit is text only, with no meter role', () => {
@@ -3083,9 +3121,9 @@ test('Progress: the visible value text is not hidden, and the meter holds the ro
   assert.match(m, /<span class="text-fg-secondary">85 of 100 seats</);
   assert.ok(m.indexOf('>Seats<') > m.indexOf('role="meter"'));
   // exactly at warnAt warns
-  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 80, max: 100 })), /bg-warning-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 80, max: 100 })), /bg-warning-fill/);
   assert.match(html(h(Progress, { id: 'p', label: 'S', value: 79, max: 100 })), /bg-accent-main/);
-  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 5, max: 10, warnAt: 0.5 })), /bg-warning-main/);
+  assert.match(html(h(Progress, { id: 'p', label: 'S', value: 5, max: 10, warnAt: 0.5 })), /bg-warning-fill/);
   // no limit: no meter, so aria-describedby is not set on a plain div
   assert.doesNotMatch(html(h(Progress, { id: 'p', label: 'S', value: 5, max: null, 'aria-describedby': 'x' })), /aria-describedby/);
 });
@@ -3186,6 +3224,42 @@ test('TableHeaderCell sort renders aria-sort on the columnheader, and nothing wi
     assert.match(html(h(TableHeaderCell, { sort }, 'x')), new RegExp(`^<div role="columnheader" aria-sort="${sort}"`));
   }
   assert.doesNotMatch(html(h(TableHeaderCell, null, 'x')), /aria-sort/);
+});
+
+// TableCell output captured on 2.24.0, before rowHeader. Without rowHeader it stays byte for byte the same.
+const tableCell224 = {
+  plain: { props: {}, markup: '<div role="cell" class="flex-1 p-2 text-body2 text-fg-primary border-t border-misc-divider text-left">x</div>' },
+  sized: { props: { width: '200px', align: 'right' }, markup: '<div role="cell" class=" p-2 text-body2 text-fg-primary border-t border-misc-divider text-right" style="width:200px;min-width:200px">x</div>' },
+  min: { props: { width: '64px', minWidth: '40px', align: 'center' }, markup: '<div role="cell" class=" p-2 text-body2 text-fg-primary border-t border-misc-divider text-center" style="width:64px;min-width:40px">x</div>' },
+};
+
+test('TableCell renders as on 2.24.0 without rowHeader', () => {
+  const TableCell = load('tableCell');
+  for (const [name, { props, markup }] of Object.entries(tableCell224)) {
+    assert.equal(html(h(TableCell, props, 'x')), markup, name);
+    assert.equal(html(h(TableCell, { ...props, rowHeader: false }, 'x')), markup, name);
+  }
+});
+
+// PageShell output captured on 2.24.0, before it passed a ref to its main.
+const pageShell224 = {
+  plain: { props: null, markup: '<main class="min-h-screen "><div class="mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page ">x</div></main>' },
+  named: { props: { id: 'm', tabIndex: -1, wide: true }, markup: '<main class="min-h-screen " id="m" tabindex="-1"><div class="mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page 2xl:max-w-page-wide">x</div></main>' },
+  aside: { props: { aside: 'a', fluid: true, className: 'c' }, markup: '<main class="min-h-screen [&amp;_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] c"><div class="mx-auto flex w-full items-start justify-center"><div class="flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ">x</div><div class="sticky top-[calc(var(--os-header-offset,0px)+1.5rem)] mr-xxlarge mt-giant hidden max-h-[calc(100dvh-var(--os-header-offset,0px)-3rem)] w-[220px] shrink-0 overflow-y-auto xl:block">a</div></div></main>' },
+};
+
+test('PageShell renders as on 2.24.0 and takes a ref for its main', () => {
+  const Shell = load('pageShell');
+  for (const [name, { props, markup }] of Object.entries(pageShell224)) assert.equal(html(h(Shell, props, 'x')), markup, name);
+  // A ref reaches the <main>, so a page can move focus there (the case 'Cookie choice')
+  assert.equal(Shell.$$typeof, Symbol.for('react.forward_ref'));
+});
+
+test('TableCell rowHeader is a row header', () => {
+  const TableCell = load('tableCell');
+  for (const { props, markup } of Object.values(tableCell224)) {
+    assert.equal(html(h(TableCell, { ...props, rowHeader: true }, 'x')), markup.replace('role="cell"', 'role="rowheader"'));
+  }
 });
 
 test('StatTile loading shows a skeleton and busy, never 0', () => {
@@ -3859,6 +3933,22 @@ test('DateField shows MM/DD/YYYY under the field and names its button after the 
   assert.doesNotMatch(required, /MM\/DD\/YYYY<\/p>/);
 });
 
+// DateField at 2.24.0. Only its Popover's props changed, and the server never renders the Popover.
+const dateField224 = {
+  empty: "<div class=\"flex flex-col w-full\"><label for=\"expiry\" class=\"mb-1 text-body2 text-fg-secondary\">Expiry date</label><div class=\"flex flex-wrap items-start gap-small \"><div class=\"flex-1 min-w-0\"><div class=\"flex flex-col w-full\"><div class=\"relative\"><input id=\"expiry\" type=\"text\" class=\"\n    bg-background-default text-fg-primary\n    w-full border rounded-control outline-none transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  \" autoComplete=\"off\" aria-describedby=\"expiry-helper\" value=\"\"/></div></div></div><button id=\"expiry-choose\" aria-haspopup=\"dialog\" aria-expanded=\"false\" type=\"button\" class=\"p-2 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Choose date\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-calendar-days size-6\" aria-hidden=\"true\"><path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 18h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M16 18h.01\"></path></svg></button></div><p id=\"expiry-helper\" class=\"mt-1 text-fg-secondary text-body2\">MM/DD/YYYY</p></div>",
+  chosen: "<div class=\"flex flex-col w-full\"><label for=\"expiry\" class=\"mb-1 text-body2 text-fg-secondary\">Expiry date</label><div class=\"flex flex-wrap items-start gap-small \"><div class=\"flex-1 min-w-0\"><div class=\"flex flex-col w-full\"><div class=\"relative\"><input id=\"expiry\" type=\"text\" class=\"\n    bg-background-default text-fg-primary\n    w-full border rounded-control outline-none transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  \" autoComplete=\"off\" aria-describedby=\"expiry-helper\" value=\"11/16/2026\"/></div></div></div><button id=\"expiry-choose\" aria-haspopup=\"dialog\" aria-expanded=\"false\" type=\"button\" class=\"p-2 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Choose date, Nov 16, 2026\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-calendar-days size-6\" aria-hidden=\"true\"><path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 18h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M16 18h.01\"></path></svg></button></div><p id=\"expiry-helper\" class=\"mt-1 text-fg-secondary text-body2\">MM/DD/YYYY</p></div>",
+  typed: "<div class=\"flex flex-col w-full\"><label for=\"birth\" class=\"mb-1 text-body2 text-fg-secondary\">Date of birth</label><div class=\"relative\"><input id=\"birth\" type=\"text\" class=\"\n    bg-background-default text-fg-primary\n    w-full border rounded-control outline-none transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-fg-disabled\n      hover:border-fg-secondary\n      focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-fg-primary\n  \" autoComplete=\"off\" aria-describedby=\"birth-helper\" value=\"04/12/1990\"/></div><p id=\"birth-helper\" class=\"mt-1 text-fg-secondary text-body2\">MM/DD/YYYY</p></div>",
+  required: "<div class=\"flex flex-col w-full\"><label for=\"expiry\" class=\"mb-1 text-body2 text-fg-secondary\">Expiry date<span class=\"text-error-text ml-0.5\">*</span></label><div class=\"flex flex-wrap items-start gap-small \"><div class=\"flex-1 min-w-0\"><div class=\"flex flex-col w-full\"><div class=\"relative\"><input id=\"expiry\" type=\"text\" class=\"\n    bg-background-default text-fg-primary\n    w-full border rounded-control outline-none transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n    placeholder:text-fg-disabled\n    text-body1 p-2 leading-[22px]\n    border-error-main focus:outline focus:outline-1 focus:outline-offset-2 focus:outline-error-main\n  \" required=\"\" autoComplete=\"off\" aria-invalid=\"true\" aria-describedby=\"expiry-error\" value=\"\"/></div></div></div><button id=\"expiry-choose\" aria-haspopup=\"dialog\" aria-expanded=\"false\" type=\"button\" class=\"p-2 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center\" aria-label=\"Choose date\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-calendar-days size-6\" aria-hidden=\"true\"><path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 18h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M16 18h.01\"></path></svg></button></div><p id=\"expiry-error\" class=\"mt-1 text-error-text text-body2\">Enter an expiry date.</p></div>",
+};
+
+test('DateField renders as on 2.24.0', () => {
+  const DateField = load('dateField');
+  assert.equal(html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '', onChange: () => {} })), dateField224.empty);
+  assert.equal(html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '2026-11-16', onChange: () => {} })), dateField224.chosen);
+  assert.equal(html(h(DateField, { id: 'birth', label: 'Date of birth', value: '1990-04-12', calendar: false, onChange: () => {} })), dateField224.typed);
+  assert.equal(html(h(DateField, { id: 'expiry', label: 'Expiry date', value: '', required: true, errorText: 'Enter an expiry date.', onChange: () => {} })), dateField224.required);
+});
+
 // EmojiPicker and its built-in set
 const emojiLib = () => require(path.join(dist, 'internal', 'emoji.js'));
 
@@ -4073,4 +4163,306 @@ test('Heading forwards its ref to the heading element', () => {
   assert.equal(element.type, 'h2');
   assert.equal(element.ref ?? element.props.ref, ref);
   assert.equal(html(h(Heading, { level: 2, ref }, 'Step')), '<h2 class="text-h6 text-fg-primary ">Step</h2>');
+});
+
+// Batch 10: money in a currency's own decimals, a percent change in points
+test('formatMoney in USD prints as on 2.24.0', () => {
+  const cases = [
+    [[1240], '$1,240.00'],
+    [[0], '$0.00'],
+    [[0.004], '< $0.01'],
+    [[0.01], '$0.01'],
+    [[9999999], '$9,999,999.00'],
+    [[9999999, { compact: true }], '$10M'],
+    [[12400, { compact: true }], '$12.4K'],
+    [[1240, { compact: true }], '$1,240.00'],
+    [[12.5, { currency: 'EUR' }], '€12.50'],
+    [[-0.004], '> -$0.01'],
+    [[-5], '-$5.00'],
+    [[-0], '$0.00'],
+    [[-0, { compact: true }], '$0.00'],
+    [[-1240.5], '-$1,240.50'],
+    [[12345, { compact: true }], '$12.3K'],
+    [[1234567, { compact: true }], '$1.2M'],
+    [[-0.004, { compact: true }], '> -$0.01'],
+  ];
+  for (const [args, expected] of cases) assert.equal(fmt.formatMoney(...args), expected, JSON.stringify(args));
+});
+
+const statTile224 = {
+  count: '<dl class="flex min-w-0 flex-col gap-1"><dt class="text-caption text-fg-secondary">Seats</dt><dd class="flex items-center min-h-[29px]"><span class="min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5">1,240</span></dd><dd class="m-0 flex items-center gap-1 text-body2 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up size-4 shrink-0" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>Up 24% from last week</dd></dl>',
+  money: '<dl class="flex min-w-0 flex-col gap-1"><dt class="text-caption text-fg-secondary">Revenue</dt><dd class="flex items-center min-h-[29px]"><span class="min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5"><span aria-hidden="true">$12.4K</span><span class="sr-only">$12,400.00</span></span></dd><dd class="m-0 flex items-center gap-1 text-body2 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up size-4 shrink-0" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>Up 24% from last week</dd></dl>',
+  duration: '<dl class="flex min-w-0 flex-col gap-1"><dt class="text-caption text-fg-secondary">Time</dt><dd class="flex items-center min-h-[29px]"><span class="min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5">1.2 s</span></dd><dd class="m-0 flex items-center gap-1 text-body2 text-fg-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down size-4 shrink-0" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>Down 20% from last week</dd></dl>',
+  percentNoPrevious: "<dl class=\"flex min-w-0 flex-col gap-1\"><dt class=\"text-caption text-fg-secondary\">Uptime</dt><dd class=\"flex items-center min-h-[29px]\"><span class=\"min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5\">99%</span></dd></dl>",
+  percentEqual: "<dl class=\"flex min-w-0 flex-col gap-1\"><dt class=\"text-caption text-fg-secondary\">Uptime</dt><dd class=\"flex items-center min-h-[29px]\"><span class=\"min-w-0 break-words font-mono tabular-nums text-fg-primary text-h5\">99%</span></dd><dd class=\"m-0 flex items-center gap-1 text-body2 text-fg-secondary\">No change from last week</dd></dl>",
+};
+
+test('StatTile renders as on 2.24.0', () => {
+  assert.equal(html(h(StatTile, { label: 'Seats', value: 1240, previous: 1000 })), statTile224.count);
+  assert.equal(html(h(StatTile, { label: 'Revenue', value: 12400, format: 'money', previous: 10000 })), statTile224.money);
+  assert.equal(html(h(StatTile, { label: 'Time', value: 1200, format: 'duration', previous: 1500 })), statTile224.duration);
+  // A percent tile with no change line, or with no change, is unchanged
+  assert.equal(html(h(StatTile, { label: 'Uptime', value: 0.995, format: 'percent' })), statTile224.percentNoPrevious);
+  assert.equal(html(h(StatTile, { label: 'Uptime', value: 0.995, format: 'percent', previous: 0.995 })), statTile224.percentEqual);
+});
+
+test("formatMoney uses the currency's own decimals", () => {
+  // Intl puts a no-break space between a code and the number, so 'KWD' never ends a line alone
+  assert.equal(fmt.formatMoney(1240, { currency: 'JPY' }), '¥1,240');
+  assert.equal(fmt.formatMoney(1240, { currency: 'KRW' }), '₩1,240');
+  assert.equal(fmt.formatMoney(1240, { currency: 'KWD' }), 'KWD\u00a01,240.000');
+  assert.equal(fmt.formatMoney(1240, { currency: 'BHD' }), 'BHD\u00a01,240.000');
+  assert.equal(fmt.formatMoney(0.4, { currency: 'JPY' }), '< ¥1');
+  assert.equal(fmt.formatMoney(0.0004, { currency: 'KWD' }), '< KWD\u00a00.001');
+  assert.equal(fmt.formatMoney(-0.4, { currency: 'JPY' }), '> -¥1');
+  assert.equal(fmt.formatMoney(1234567, { currency: 'JPY', compact: true }), '¥1.2M');
+  assert.equal(fmt.formatMoney(0, { currency: 'JPY' }), '¥0');
+  assert.equal(fmt.formatMoney(1, { currency: 'JPY' }), '¥1');
+});
+
+test('formatMoney prints a dash for a currency Intl rejects', () => {
+  assert.doesNotThrow(() => fmt.formatMoney(5, { currency: 'US' }));
+  assert.equal(fmt.formatMoney(5, { currency: 'US' }), '–');
+  assert.equal(fmt.formatMoney(0.001, { currency: 'US' }), '–');
+  assert.equal(fmt.formatMoney(50000, { currency: 'US', compact: true }), '–');
+});
+
+test('formatChange in points', () => {
+  const pts = (a, b, period) => fmt.formatChange(a, b, period, { as: 'points' });
+  assert.deepEqual(pts(0.12, 0.09), { direction: 'up', text: 'Up 3 pts from last week' });
+  assert.deepEqual(pts(0.12, 0.11), { direction: 'up', text: 'Up 1 pt from last week' });
+  assert.deepEqual(pts(0.09, 0.1), { direction: 'down', text: 'Down 1 pt from last week' });
+  assert.deepEqual(pts(0.05, 0.12), { direction: 'down', text: 'Down 7 pts from last week' });
+  assert.equal(pts(0.1204, 0.12).text, 'Up < 1 pt from last week');
+  assert.equal(pts(0.12, 0.1204).text, 'Down < 1 pt from last week');
+  assert.deepEqual(pts(0.12, 0), { direction: 'up', text: 'Up 12 pts from last week' });
+  assert.deepEqual(pts(0.12, 0.12), { direction: 'same', text: 'No change from last week' });
+  assert.equal(pts(0.12, 0.09, 'day').text, 'Up 3 pts from yesterday');
+  assert.deepEqual(pts(0.12, null), { direction: null, text: '' });
+  assert.deepEqual(pts(NaN, 0.1), { direction: null, text: '' });
+  // The default stays relative
+  assert.equal(fmt.formatChange(0.12, 0.09).text, 'Up 33% from last week');
+  assert.equal(fmt.formatChange(0.12, 0.09, 'week', {}).text, 'Up 33% from last week');
+});
+
+test('a percent StatTile says its change in points', () => {
+  const out = html(h(StatTile, { label: 'Open rate', value: 0.12, previous: 0.09, format: 'percent' }));
+  assert.match(out, />12%</);
+  assert.match(out, /Up 3 pts from last week/);
+  assert.doesNotMatch(out, /Up \d+%/);
+  assert.match(html(h(StatTile, { label: 'Open rate', value: 0.12, previous: 0, format: 'percent' })), /Up 12 pts from last week/);
+});
+
+test('a percent StatTile is heard in percentage points', () => {
+  const tile = (value, previous) => html(h(StatTile, { label: 'Open rate', value, previous, format: 'percent' }));
+  // The tile shows 'pts'; a screen reader hears the words
+  assert.match(tile(0.12, 0.09), /<span aria-hidden="true">Up 3 pts from last week<\/span><span class="sr-only">Up 3 percentage points from last week<\/span>/);
+  assert.match(tile(0.09, 0.1), /<span aria-hidden="true">Down 1 pt from last week<\/span><span class="sr-only">Down 1 percentage point from last week<\/span>/);
+  assert.match(tile(0.1204, 0.12), /<span class="sr-only">Up &lt; 1 percentage point from last week<\/span>/);
+  // A line with no points has nothing to spell out
+  assert.match(tile(0.12, 0.12), />No change from last week<\/dd>/);
+  assert.doesNotMatch(tile(0.12, 0.12), /sr-only/);
+});
+
+test('BarChart labels a month with four x labels, by point count', () => {
+  const BarChart = load('barChart');
+  const days = (n) => Array.from({ length: n }, (_, i) => ({ label: `D${i + 1}`, value: i + 1 }));
+  const titles = (n) => [...html(h(BarChart, { ...barProps, data: days(n) })).matchAll(/title="([^"]+)"/g)].map((m) => m[1]);
+  // Past 24 points six labels leave too little room on a phone, so a month gets four
+  assert.deepEqual(titles(30), ['D1', 'D9', 'D17', 'D30']);
+  assert.deepEqual(titles(25), ['D1', 'D8', 'D15', 'D25']);
+  // Up to 24 points the six-label rule stays
+  assert.deepEqual(titles(24), ['D1', 'D5', 'D9', 'D13', 'D17', 'D24']);
+  assert.deepEqual(titles(7), ['D1', 'D3', 'D5', 'D7']);
+});
+
+const grid224 = {
+  compact4: '<div class="grid grid-cols-2 md:grid-cols-4  gap-large "><i>a</i><i>b</i></div>',
+  three: '<div class="grid grid-cols-1 md:grid-cols-3  gap-large "><i>a</i></div>',
+  start: '<div class="grid grid-cols-1 md:grid-cols-2 items-start gap-small x"><i>a</i></div>',
+};
+
+test('Grid renders as on 2.24.0', () => {
+  assert.equal(html(h(Grid, { compact: true, columns: 4 }, h('i', null, 'a'), h('i', null, 'b'))), grid224.compact4);
+  assert.equal(html(h(Grid, { columns: 3 }, h('i', null, 'a'))), grid224.three);
+  assert.equal(html(h(Grid, { columns: 2, align: 'start', gap: 'small', className: 'x' }, h('i', null, 'a'))), grid224.start);
+  // `from="md"` is the default
+  assert.equal(html(h(Grid, { compact: true, columns: 4, from: 'md' }, h('i', null, 'a'), h('i', null, 'b'))), grid224.compact4);
+});
+
+test('Grid from lg sets its columns from lg', () => {
+  assert.equal(
+    html(h(Grid, { compact: true, columns: 4, from: 'lg' }, h('i', null, 'a'))),
+    '<div class="grid grid-cols-2 lg:grid-cols-4  gap-large "><i>a</i></div>',
+  );
+  assert.equal(html(h(Grid, { columns: 3, from: 'lg' }, h('i', null, 'a'))), '<div class="grid grid-cols-1 lg:grid-cols-3  gap-large "><i>a</i></div>');
+  assert.equal(
+    html(h(Grid, { columns: 2, from: 'lg', align: 'start', className: 'x' }, h('i', null, 'a'))),
+    '<div class="grid grid-cols-1 lg:grid-cols-2 items-start gap-large x"><i>a</i></div>',
+  );
+});
+
+// Alert renders nothing until its enter delay passes, so a plain server render is empty. This renders it as it is
+// once shown: every useState(false) in the render (isVisible, shouldRender, isPaused) starts as true.
+const shownAlert = (props) => {
+  const real = React.useState;
+  React.useState = (init) => (init === false ? [true, () => {}] : real(init));
+  try {
+    return html(h(Alert, props));
+  } finally {
+    React.useState = real;
+  }
+};
+// The close icon is looked up by name; once loaded, a plain render shows it
+const closeIconReady = () => htmlWhenReady(h(IconButton, { color: 'iconOnly', state: 'enabled', size: 'small', iconName: 'X' }));
+const alertTwoLines = { message: 'Saved', secondMessage: 'All changes are in.', showCloseButton: true, variant: 'inline' };
+
+const alert224 = {
+  success: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-success-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  warning: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-warning-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  error: '<div role="alert" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-error-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  info: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-info-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  default: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-secondary-main opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-secondary-contrast"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  toast: '<div class="fixed top-4 inset-x-0 z-[var(--os-z-overlay)] flex justify-center pointer-events-none"><div role="status" class="flex items-center justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-info-alertBg opacity-100 translate-y-0 max-w-md pointer-events-auto"><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left "><span class="text-body2">Saved</span></div></div></div></div>',
+};
+
+test('Alert renders as on 2.24.0', async () => {
+  await closeIconReady();
+  for (const type of ['success', 'warning', 'error', 'info', 'default']) {
+    assert.equal(shownAlert({ type, ...alertTwoLines }), alert224[type], type);
+    assert.equal(shownAlert({ type, ...alertTwoLines, announce: true }), alert224[type], type);
+  }
+  assert.equal(shownAlert({ type: 'info', message: 'Saved' }), alert224.toast);
+});
+
+test('Alert announce false has no role', async () => {
+  await closeIconReady();
+  for (const type of ['success', 'warning', 'error', 'info', 'default']) {
+    const quiet = shownAlert({ type, ...alertTwoLines, announce: false });
+    assert.doesNotMatch(quiet, /role=/, type);
+    // Only the role goes
+    assert.equal(quiet, alert224[type].replace(/ role="(status|alert)"/, ''), type);
+  }
+});
+
+// An unlabelled Select is now named by its value: it gains an aria-labelledby and an id on the value text.
+// Strip both to get the 2.24.0 markup. A labelled Select gets neither and is byte for byte the 2.24.0 markup.
+function selectBefore225(markup) {
+  return markup
+    .replace(/ aria-labelledby="[^"]*"/, '')
+    .replace(/ id="[^"]*-value"/, '');
+}
+
+// Select output captured on 2.24.0, before it named itself with its label and its value.
+// A labelled Select is byte for byte the same. An unlabelled one only gains aria-labelledby and the value id.
+const select224 = {
+  singleValue: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"b"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Beta</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  singleNone: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}]}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Label</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  singleLabelled: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"b","aria-label":"Letter"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-label=\"Letter\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Beta</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  singleId: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"a","id":"letter","aria-label":"Letter","aria-describedby":"h"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" id=\"letter\" aria-label=\"Letter\" aria-describedby=\"h\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Alpha</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  multiValue: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":["a","c"],"multiple":true,"aria-label":"Tags"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-label=\"Tags\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Alpha, Gamma</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  multiNone: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":[],"multiple":true,"placeholder":"Pick"}, markup: "<div class=\"relative \" style=\"width:100%\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover\n          cursor-pointer\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"0\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-primary\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Pick</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-secondary\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+  disabled: { props: {"options":[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta","iconName":"Plus"},{"value":"c","label":"Gamma"}],"value":"a","disabled":true,"width":200}, markup: "<div class=\"relative \" style=\"width:200px\"><div role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\":R0:\" aria-disabled=\"true\" class=\"\n          rounded-control\n          border border-actionOutlinedBorder-disabled bg-background-default\n          cursor-not-allowed\n          transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \" tabindex=\"-1\"><div class=\"flex items-center justify-between px-2 py-[7px] text-fg-disabled\"><div class=\"flex items-center gap-2 flex-1 overflow-hidden\"><span class=\"text-body1 truncate\">Alpha</span></div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down \n              w-6 h-6 flex-shrink-0 ml-1\n              text-fg-disabled\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></div></div></div>" },
+};
+
+test('Select renders as on 2.24.0: a labelled one byte for byte, an unlabelled one except its labelledby and value id', () => {
+  const Select = load('select');
+  for (const [name, { props, markup }] of Object.entries(select224)) {
+    const now = html(h(Select, props));
+    if (props['aria-label']) assert.equal(now, markup, name);
+    else {
+      assert.match(now, / aria-labelledby=":R[^"]*:-value"/, name);
+      assert.equal(selectBefore225(now), markup, name);
+    }
+  }
+});
+
+test('Select without an aria-label is named by its value text; with one it keeps its 2.24.0 name', () => {
+  const Select = load('select');
+  const bare = html(h(Select, selectOptions));
+  const [, valueId] = bare.match(/aria-labelledby="([^"]+)"/);
+  assert.match(bare, new RegExp(`<span id="${valueId}" class="text-body1 truncate">A</span>`));
+  assert.doesNotMatch(bare, /aria-label=/);
+  // Nothing chosen: the placeholder is the value text
+  assert.match(html(h(Select, { options: selectOptions.options })), /id=":R[^"]*:-value" class="text-body1 truncate">Label</);
+  const labelled = html(h(Select, { ...selectOptions, id: 'lang', 'aria-label': 'Language' }));
+  assert.doesNotMatch(labelled, /aria-labelledby/);
+  assert.doesNotMatch(labelled, /-value/);
+});
+
+const markdownReply = [
+  '# Set up exports',
+  '',
+  'Turn on **exports** and read [the guide](https://acme.example/guide) or [write to us](mailto:help@acme.example).',
+  '',
+  '## Steps',
+  '### Last step',
+  '',
+  '1. Open Settings',
+  '   - Pick CSV',
+  '2. Save',
+  '',
+  '- one `inline`',
+  '',
+  '```ts',
+  'const a = 1;',
+  '```',
+  '',
+  '---',
+  '[bad](javascript:alert(1)) <script>alert(1)</script>',
+].join('\n');
+
+test('Markdown maps blocks to ODS parts', async () => {
+  const Markdown = load('markdown');
+  const first = fs.readFileSync(path.join(dist, 'components', 'markdown.jsx'), 'utf8').split('\n')[0];
+  assert.doesNotMatch(first, /use client/);
+  const out = await htmlWhenReady(h(Markdown, { id: 'reply', text: markdownReply }));
+  assert.match(out, /^<div class="flex flex-col  gap-medium ">/);
+  // Headings start at headingLevel and stop at h4
+  assert.match(out, /<h3 class="text-h6 text-fg-primary ">Set up exports<\/h3>/);
+  assert.match(out, /<h4 class="text-subtitle1 text-fg-primary ">Steps<\/h4>/);
+  assert.match(out, /<h4 class="text-subtitle1 text-fg-primary ">Last step<\/h4>/);
+  assert.match(await htmlWhenReady(h(Markdown, { id: 'r2', text: '# A', headingLevel: 2 })), /<h2 class="text-h6/);
+  assert.doesNotMatch(out, /<h[1256]/);
+  assert.match(out, /<p class="text-body1 text-fg-primary *">Turn on <strong>exports<\/strong>/);
+  assert.match(out, /<ol class="flex flex-col gap-medium list-decimal pl-xlarge text-body1/);
+  assert.match(out, /<li>Open Settings<ul class="flex flex-col gap-medium list-disc pl-xlarge text-body1 text-fg-primary mt-medium"><li>Pick CSV<\/li><\/ul><\/li>/);
+  assert.match(out, /<code class="font-mono text-\[0.9em\] rounded bg-background-accent200 px-1">inline<\/code>/);
+  assert.match(out, /<figcaption[^>]*>ts code<\/figcaption>/);
+  // A link in a heading takes the heading's size
+  const headed = await htmlWhenReady(h(Markdown, { id: 'r6', text: '# See [docs](https://acme.example)\n\n## [More](https://acme.example/more)' }));
+  assert.match(headed, /<h3 [^>]*>See <a [^>]*class="text-h6 /);
+  assert.match(headed, /<h4 [^>]*><a [^>]*class="text-subtitle1 /);
+  assert.match(out, /<pre id="reply-code-0-code"[^>]*aria-label="ts code"/);
+  assert.match(out, /<div class="bg-misc-divider h-px w-full "><\/div>/);
+  // http(s) opens a new tab and says so; mailto stays
+  assert.match(out, /<a href="https:\/\/acme.example\/guide" class="[^"]*" target="_blank" rel="noopener noreferrer">the guide<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/);
+  assert.match(out, /<a class="[^"]*" href="mailto:help@acme.example">write to us<\/a>|<a href="mailto:help@acme.example" class="[^"]*">write to us<\/a>/);
+  assert.doesNotMatch(out, /href="mailto[^>]*target/);
+  // Unsafe links and HTML are text
+  assert.doesNotMatch(out, /javascript/i);
+  assert.match(out, /bad &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(out, /<script/);
+  assert.equal((out.match(/<a /g) || []).length, 2);
+  // body2 sets paragraphs and lists smaller
+  const small = await htmlWhenReady(h(Markdown, { id: 'r3', text: 'a\n\n- b', size: 'body2' }));
+  assert.match(small, /<p class="text-body2/);
+  assert.match(small, /<ul class="[^"]*text-body2/);
+  // A table is a code block named Table; an empty message is an empty stack
+  assert.match(await htmlWhenReady(h(Markdown, { id: 'r4', text: '| a | b |\n| - | - |' })), /<figcaption[^>]*>Table<\/figcaption>/);
+  assert.equal(await htmlWhenReady(h(Markdown, { id: 'r5', text: '' })), '<div class="flex flex-col  gap-medium "></div>');
+});
+
+test('Markdown renders on the server without a console.error', async () => {
+  const Markdown = load('markdown');
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    await htmlWhenReady(h(Markdown, { id: 'reply', text: markdownReply }));
+    await htmlWhenReady(h(Markdown, { id: 'stream', text: 'Run:\n\n```bash\nnpm i' }));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
 });

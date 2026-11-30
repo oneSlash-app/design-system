@@ -62,3 +62,36 @@ export var ClearAnchorProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <ClearAnchorProbeBox />; },
 };
+// A Popover is a dialog and takes a name from `aria-label` or `aria-labelledby`. Around a Menu it stays unnamed.
+var NamesProbeBox = function (_a) {
+    var labelled = _a.labelled;
+    var _b = useState(null), anchor = _b[0], setAnchor = _b[1];
+    var _c = useState(null), menuAnchor = _c[0], setMenuAnchor = _c[1];
+    return (<div style={{ padding: "100px" }}>
+      <button type="button" onClick={function (event) { return setAnchor(anchor ? null : event.currentTarget); }}>
+        Open named
+      </button>
+      <button type="button" onClick={function (event) { return setMenuAnchor(menuAnchor ? null : event.currentTarget); }}>
+        Open menu
+      </button>
+      {labelled ? (<Popover open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} aria-labelledby="names-probe-title">
+          <p id="names-probe-title">Details title</p>
+        </Popover>) : (<Popover open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} aria-label="Details">
+          <p>Details body</p>
+        </Popover>)}
+      <Popover open={menuAnchor !== null} anchorEl={menuAnchor} onClose={function () { return setMenuAnchor(null); }}>
+        <Menu navigable aria-label="Row actions" width={180}>
+          <MenuItem label="Edit" iconName="Edit" onClick={function () { return setMenuAnchor(null); }}/>
+        </Menu>
+      </Popover>
+    </div>);
+};
+export var NamesProbe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <NamesProbeBox />; },
+};
+export var LabelledByProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <NamesProbeBox labelled/>; },
+};

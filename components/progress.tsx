@@ -71,7 +71,7 @@ export default function Progress({
   const text = valueText ?? (share ? withUnit(`${formatPercent(max > 0 ? value / max : 0)}, ${formatCount(value)}`) : withUnit(`${formatCount(value)} of ${formatCount(max)}`));
   const suffix = share ? '' : status === 'error' ? (value > max ? ', over the limit' : ', at the limit') : status === 'warning' ? ', almost at the limit' : '';
   const statusWords = { error: 'Limit reached', warning: 'Almost at the limit', primary: '' }[status];
-  const bar = { error: 'bg-error-main', warning: 'bg-warning-main', primary: 'bg-accent-main' }[status];
+  const bar = { error: 'bg-error-main', warning: 'bg-warning-fill', primary: 'bg-accent-main' }[status];
   const wordColor = { error: 'text-error-text', warning: 'text-warning-text', primary: '' }[status];
   const percent = Math.min(100, Math.max(0, fraction * 100));
 

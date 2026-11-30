@@ -14,7 +14,8 @@ A thread shows messages from people, and sometimes from an agent.
 - Put a date line between days, a `Line` with a `label` that reads 'Today', 'Yesterday', or the full date with the year: 'Monday, January 13, 2025'.
 - Pass an `aria-label` that names the sender on every row, compact ones too: 'Dana Lee', or 'Acme Agent, agent'. The time is in the row.
 - Give the list that holds the rows `role="log"`, so a screen reader reads new messages as they arrive.
-- Write an agent's text as plain sentences in `Paragraph`.
+- Write an agent's plain text as sentences in `Paragraph`.
+- Render an agent's markdown with `Markdown`, never as raw text with its marks.
 
 ## Don't
 

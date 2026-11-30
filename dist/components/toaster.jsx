@@ -21,9 +21,13 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
 };
 import React, { useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import Alert from './alert';
-import { addToast, removeToast, visibleToasts, pauseReducer, isPaused } from '../internal/toaster';
+import { addToast, removeToast, visibleToasts, pauseReducer, isPaused, announcementText, liveRegionFor } from '../internal/toaster';
 // Matches Alert's exit transition
 var EXIT_MS = 150;
+// The announcer writes one toast per tick, so a screen reader hears each one in a burst
+var ANNOUNCE_EVERY_MS = 150;
+// An announced text leaves its region, so a reader browsing the page later does not find it
+var ANNOUNCE_CLEAR_MS = 5000;
 var store = { toasts: [], mounts: [] };
 var serverStore = { toasts: [], mounts: [] };
 var listeners = new Set();
@@ -78,26 +82,92 @@ function Toast(_a) {
     // Focus moving to another element inside the same toast has not left it
     onBlur={function (e) { if (!e.currentTarget.contains(e.relatedTarget))
         dispatch('blur'); }}>
-      <Alert variant="inline" showCloseButton autoDismiss={false} open={open} type={item.type} message={item.message} secondMessage={item.secondMessage} onClose={function () { return dismissToast(item.id); }}/>
+      <Alert variant="inline" showCloseButton autoDismiss={false} open={open} type={item.type} message={item.message} secondMessage={item.secondMessage} 
+    // The Toaster's live regions announce it; a role here would make it heard twice
+    announce={false} onClose={function () { return dismissToast(item.id); }}/>
     </div>);
 }
 // Mount once near the app root. A second Toaster renders nothing.
 export default function Toaster() {
     var _a = useSyncExternalStore(subscribe, function () { return store; }, function () { return serverStore; }), toasts = _a.toasts, mounts = _a.mounts;
     var me = useState(function () { return Symbol('Toaster'); })[0];
+    var first = mounts[0] === me;
+    // The live regions are in the page before any text goes in, since a region that arrives filled is often not read
+    var polite = useRef(null);
+    var assertive = useRef(null);
+    var seen = useRef(new Set());
+    var queue = useRef([]);
+    // The tick runs only while toasts wait to be announced, so a page with no toast starts no timer
+    var tickRef = useRef(null);
+    var frame = useRef(null);
+    var clearTimers = useRef({});
     useEffect(function () {
         setStore(__assign(__assign({}, store), { mounts: __spreadArray(__spreadArray([], store.mounts, true), [me], false) }));
         return function () { return setStore(__assign(__assign({}, store), { mounts: store.mounts.filter(function (m) { return m !== me; }) })); };
     }, [me]);
-    if (mounts[0] !== me)
+    // Each tick: empty the next toast's region, then write its text on the next frame, so the same text twice is heard twice
+    var tick = function () {
+        if (frame.current !== null)
+            return;
+        var next = queue.current[0];
+        if (!next) {
+            clearInterval(tickRef.current);
+            tickRef.current = null;
+            return;
+        }
+        var el = (next.region === 'assertive' ? assertive : polite).current;
+        if (!el)
+            return;
+        queue.current.shift();
+        el.textContent = '';
+        frame.current = requestAnimationFrame(function () {
+            frame.current = null;
+            el.textContent = next.text;
+            clearTimeout(clearTimers.current[next.region]);
+            clearTimers.current[next.region] = setTimeout(function () { el.textContent = ''; }, ANNOUNCE_CLEAR_MS);
+        });
+    };
+    // Each new toast is queued once, oldest first; a dismissed toast does not change the queue
+    useEffect(function () {
+        var _a;
+        var fresh = toasts.filter(function (t) { return !seen.current.has(t.id); }).reverse();
+        seen.current = new Set(toasts.map(function (t) { return t.id; }));
+        // Another Toaster announces
+        if (mounts.length > 0 && !first) {
+            queue.current = [];
+            return;
+        }
+        (_a = queue.current).push.apply(_a, fresh.map(function (t) { return ({ text: announcementText(t), region: liveRegionFor(t.type) }); }));
+        if (first && queue.current.length > 0 && tickRef.current === null)
+            tickRef.current = setInterval(tick, ANNOUNCE_EVERY_MS);
+    }, [toasts, mounts, first]);
+    // Stop everything when this Toaster stops announcing or unmounts
+    useEffect(function () {
+        if (!first)
+            return;
+        return function () {
+            if (tickRef.current !== null)
+                clearInterval(tickRef.current);
+            tickRef.current = null;
+            if (frame.current !== null)
+                cancelAnimationFrame(frame.current);
+            frame.current = null;
+            Object.values(clearTimers.current).forEach(clearTimeout);
+            clearTimers.current = {};
+        };
+    }, [first]);
+    if (!first)
         return null;
     var shown = visibleToasts(toasts);
-    if (shown.length === 0)
-        return null;
-    // Above modals; the column lets clicks through beside and between the toasts
-    return (<div className="fixed top-4 inset-x-0 z-[var(--os-z-tooltip)] flex justify-center px-4 pointer-events-none">
-      <div className="flex flex-col gap-2 w-full max-w-md">
-        {shown.map(function (item) { return <Toast key={item.id} item={item}/>; })}
-      </div>
-    </div>);
+    return (<>
+      <div ref={polite} className="sr-only" role="status" aria-live="polite" aria-atomic="true"/>
+      <div ref={assertive} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"/>
+      {shown.length > 0 && (
+        // Above modals; the column lets clicks through beside and between the toasts
+        <div className="fixed top-4 inset-x-0 z-[var(--os-z-tooltip)] flex justify-center px-4 pointer-events-none">
+          <div className="flex flex-col gap-2 w-full max-w-md">
+            {shown.map(function (item) { return <Toast key={item.id} item={item}/>; })}
+          </div>
+        </div>)}
+    </>);
 }

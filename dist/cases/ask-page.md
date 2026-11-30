@@ -11,6 +11,7 @@ A page where a person asks the agent about their work across one or more workspa
 - Say where the agent looks above the `Composer`: 'Acme Agent looks in the docs, chats and tasks of all 3 of your workspaces.' Change it with the scope.
 - Name the `Composer` for who reads it: 'Ask Acme Agent'.
 - Show the question as the person's `Message`, and the answer as the agent's, with its sources as cards under it, as the case 'Reply sources' says.
+- Render an agent's markdown with `Markdown`, never as raw text with its marks.
 - Offer 'Save to Docs' under an answer when the product keeps answers as docs. While it saves it is `loading`. Then a toast says 'Answer saved to Docs.', a link 'Open in Docs' takes its place, and focus goes to the link.
 - Keep the conversation when the person leaves the page, and show it again when they come back.
 - Show the agent's progress row where the answer will appear while it works, with a Stop Button, as the rule 'An agent shows its progress' says. Once the run has ended, Stop gives way to 'Stopped. Nothing was changed.' and focus goes back to the `Composer`.
@@ -213,7 +214,7 @@ export default function AskPageFirstVisit() {
 
 Use when: A question has its answer and sources, and the person can ask the next one.
 
-Uses: `AppShell`, `Button`, `Cluster`, `Composer`, `Grid`, `Line`, `Menu`, `MenuItem`, `Message`, `Navigation`, `Paragraph`, `Popover`, `SourceCard`, `Stack`, `StepList`, `Tag`, `TimeStamp`, `TitleBar`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `AppShell`, `Button`, `Cluster`, `Composer`, `Grid`, `Line`, `Markdown`, `Menu`, `MenuItem`, `Message`, `Navigation`, `Paragraph`, `Popover`, `SourceCard`, `Stack`, `StepList`, `Tag`, `TimeStamp`, `TitleBar`, `Toaster`, `UserImage`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
@@ -233,6 +234,7 @@ import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
 import Tag from 'oneslash-design-system/components/tag';
 import Paragraph from 'oneslash-design-system/components/paragraph';
+import Markdown from 'oneslash-design-system/components/markdown';
 import SourceCard from 'oneslash-design-system/components/sourceCard';
 import Composer from 'oneslash-design-system/components/composer';
 import StepList from 'oneslash-design-system/components/stepList';
@@ -246,7 +248,14 @@ const all = `All ${workspaces.length} Workspaces`;
 
 const question = { from: me, at: new Date('2026-11-16T14:40:00Z'), text: 'Who owns the press kit for the launch?' };
 const answeredAt = new Date('2026-11-16T14:41:00Z');
-const answer = 'Mia Park owns the press kit. Ben Carter handed it to her in #launch on Nov 12, 2026, and the launch plan lists her as its owner. It is due Nov 19, 2026.';
+// The agent writes markdown. Markdown sets it in ODS parts, so no mark shows as raw text.
+const answer = [
+  '**Mia Park** owns the press kit. Here is how it came to her:',
+  '',
+  '1. Ben Carter handed it to her in #launch on Nov 12, 2026.',
+  '2. The [launch plan](https://acme.example/docs/launch-plan) lists her as its owner.',
+  '3. It is due Nov 19, 2026.',
+].join('\n');
 
 type Kind = 'chat' | 'docs' | 'tasks';
 const kinds = {
@@ -449,7 +458,7 @@ export default function AskPageAnswered() {
               </Stack>
             }
           >
-            <Paragraph measure="none">{answer}</Paragraph>
+            <Markdown id="ask-page-answered-answer" text={answer} headingLevel={3} />
           </Message>
           {turns.map((t) => {
             const place = t.scope ?? `all ${workspaces.length} of your workspaces`;
