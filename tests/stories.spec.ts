@@ -3,12 +3,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-
-// 1x1 gray PNG served for every external image so renders never depend on the network.
-const PLACEHOLDER_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { offline } from './offline';
 
 const indexPath = path.resolve(__dirname, '..', 'storybook-static', 'index.json');
 if (!fs.existsSync(indexPath)) {
@@ -33,9 +28,7 @@ for (const { id, size, suffix } of shots) {
       if (size) await page.setViewportSize(size);
       // Stories build dates from new Date(); pin the clock so absolute times are stable.
       await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
-      await page.route(/^https?:\/\/(?!localhost)/, (route) =>
-        route.fulfill({ contentType: 'image/png', body: PLACEHOLDER_PNG }),
-      );
+      await offline(page);
       await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${mode}`);
       // Alert flips its classes from a timeout after mount and Modal from a layout effect, so a CSS transition can start after any wait
       // and leave the page on a different composited layer, which moves antialiased corners by one shade.
@@ -48,9 +41,15 @@ for (const { id, size, suffix } of shots) {
       );
       // Some parts start their motion a moment after mount (Alert flips its classes from a timeout,
       // Modal from a layout effect), so one pass can miss a transition that begins later. Finish animations frame by
-      // frame until three frames in a row have none left to finish.
+      // frame until three frames in a row have none left to finish and nothing has moved. A story's play function
+      // can open a Popover after mount, and Popper places it a frame later, so a box that still moves is not settled.
       await page.evaluate(async () => {
         const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const boxes = () =>
+          Array.from(document.querySelectorAll('#storybook-root *, body > [data-popper-placement], body > [data-popper-placement] *'))
+            .map((el) => { const r = el.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; })
+            .join(';');
+        let last = boxes();
         let quiet = 0;
         for (let i = 0; i < 60 && quiet < 3; i++) {
           let active = 0;
@@ -65,7 +64,9 @@ for (const { id, size, suffix } of shots) {
               }
             } catch {}
           });
-          quiet = active ? 0 : quiet + 1;
+          const now = boxes();
+          quiet = active || now !== last ? 0 : quiet + 1;
+          last = now;
           await frame();
           await new Promise((r) => setTimeout(r, 20));
         }

@@ -3,6 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { offline } from './offline';
 
 // These tests run against storybook-static, so a build older than the sources would test old code
 const root = path.resolve(__dirname, '..');
@@ -18,6 +19,11 @@ if (Math.max(...sources.map(newest)) > fs.statSync(built).mtimeMs) {
   throw new Error('storybook-static is older than components/, internal/, stories/, cases/ or .storybook/. Run "npm run build-storybook" first.');
 }
 
+// No test may wait on the network or measure text before a web font swaps in
+test.beforeEach(async ({ page }) => {
+  await offline(page);
+});
+
 // Composer/Probe counts submits and stops on screen; args come from the URL (`key:!true`)
 const probe = async (page: Page, args: Record<string, boolean> = {}) => {
   const list = Object.entries(args).map(([k, v]) => `${k}:!${v}`).join(';');
@@ -27,6 +33,12 @@ const probe = async (page: Page, args: Record<string, boolean> = {}) => {
   return field;
 };
 const submits = (page: Page) => page.getByTestId('submits');
+
+// Waits until no CSS transition or animation is running. A Popover scales in from 0.96, so a click
+// aimed at an item mid-scale can hit the item above it; Playwright then scrolls the window to retry,
+// and a Popover inside a fixed Drawer lags one frame behind that scroll, so the retried click misses too.
+const settled = (page: Page) =>
+  expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
 
 // Dispatches composition and keydown events on the field in the order an engine sends them
 const fire = (page: Page, steps: { type: string; isComposing?: boolean; keyCode?: number }[]) =>
@@ -1896,6 +1908,7 @@ test.describe('Shell cases', () => {
     const drawer = page.getByRole('dialog', { name: 'Menu' });
     await expect(drawer.getByRole('button', { name: 'Hide sidebar' })).toHaveCount(0);
     await drawer.getByRole('button', { name: 'Dana Lee, account menu' }).click();
+    await settled(page);
     await page.getByRole('menuitem', { name: 'Log Out' }).click();
     await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
     await page.keyboard.press('Control+b');
@@ -1911,6 +1924,7 @@ test.describe('Shell cases', () => {
     await menu.click();
     const account = page.getByRole('button', { name: 'Dana Lee, account menu' });
     await account.click();
+    await settled(page);
     await page.getByRole('menuitem', { name: 'Log Out' }).click();
     await expect(page.getByRole('dialog', { name: 'Log Out' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -4456,6 +4470,10 @@ test.describe('DropZone', () => {
   });
 
   test('Choose File is reached by Tab and opens the file chooser', async ({ page }) => {
+    // Playwright turns file chooser interception on when a listener is added and off when the last one goes,
+    // without waiting for the browser. A key press can win that race and open a real chooser, which then
+    // blocks every later key. A listener for the whole test keeps interception on before any press.
+    page.on('filechooser', () => {});
     await open(page);
     await page.keyboard.press('Tab');
     const button = page.getByRole('button', { name: 'Choose File' });
@@ -4587,10 +4605,12 @@ test.describe('Batch 8 new cases', () => {
     const field = page.locator('#date-field-expires');
     const create = page.getByRole('button', { name: 'Create Token' });
     const top = async () => (await create.boundingBox())!.y;
+    await page.evaluate(() => document.fonts.ready);
     const before = await top();
     await field.fill('02/30/2026');
     await field.blur();
     await expect(page.locator('#date-field-expires-error')).toHaveText('Enter a real date as MM/DD/YYYY.');
+    // One read on purpose: a poll would pass a Button that jumped and came back
     expect(await top()).toBe(before);
     await page.getByLabel('Name').fill('Deploy script');
     await field.fill('12/16/2026');
@@ -5059,12 +5079,17 @@ test.describe('LineChart', () => {
     await expect(readout(page, 'two-series')).toHaveText('Nov 3: 24 opened, 15 done');
     // One dot per series and the day's line, at the plot's left edge
     await expect(page.locator('#two-series .rounded-full')).toHaveCount(2);
-    const svg = (await page.locator('#two-series [role="group"] svg').boundingBox())!;
+    const svg = page.locator('#two-series [role="group"] svg');
     const marker = page.locator('#two-series .border-l.border-misc-divider');
-    expect(Math.abs((await marker.boundingBox())!.x - svg.x)).toBeLessThanOrEqual(1);
+    // How far the day's line is from the plot's left (0) or right (1) edge, both read in the same poll
+    const offEdge = (side: 0 | 1) => async () => {
+      const [m, p] = [(await marker.boundingBox())!, (await svg.boundingBox())!];
+      return Math.abs(m.x - (p.x + side * p.width));
+    };
+    await expect.poll(offEdge(0)).toBeLessThanOrEqual(1);
     await page.keyboard.press('End');
     await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
-    expect(Math.abs((await marker.boundingBox())!.x - (svg.x + svg.width))).toBeLessThanOrEqual(1);
+    await expect.poll(offEdge(1)).toBeLessThanOrEqual(1);
     await page.keyboard.press('ArrowRight');
     await expect(readout(page, 'two-series')).toHaveText('Nov 16: 55 opened, 46 done');
     // The readout says what the table says, day by day
