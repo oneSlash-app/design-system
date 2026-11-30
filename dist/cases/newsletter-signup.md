@@ -8,8 +8,9 @@ A reader of the public site wants to hear about the product by email, without ma
 - Use a `Form` with a visible label 'Email address' on a `TextField type="email" autoComplete="email"`, and a Button 'Subscribe'.
 - Make 'Subscribe' secondary. The page's one primary Button stays 'Sign Up', as the rule 'A marketing page asks for one main action, in the same words everywhere' says.
 - Show a bad address on submit, under the field: 'Enter an email address, like name@example.com.' Keep the Button enabled.
-- Make the pressed Button `loading` while the request runs, and keep its label.
+- Make the pressed Button `loading` while the request runs, and keep its label. Make the field `readOnly` meanwhile, so focus stays in it.
 - Replace the form with 'Check your email to confirm.' when the request works, and move focus to that line, so a screen reader reads it.
+- Send an email to an address already on the list too, saying it is subscribed and how to leave, so the line is true for both.
 - Show the same line for an address that is already on the list, so the form never tells who is subscribed.
 - Confirm by email before sending anything, as the case 'Check your email' says.
 - Say how often the email comes and how to leave, in `section`: 'One email a month with what shipped. Leave any time from the link in each email.'
@@ -61,6 +62,7 @@ export default function NewsletterSignupInline() {
     if (done) doneLine.current?.focus({ preventScroll: true });
   }, [done]);
 
+  // While it sends, the field is read-only, not disabled, so focus stays in it.
   function handleSubmit() {
     if (sending) return;
     // An empty field and a bad address get their own words. The Button stays enabled either way.
@@ -75,11 +77,12 @@ export default function NewsletterSignupInline() {
     }
     setError('');
     setSending(true);
-    // Stands in for the request to the server, which sends an email to confirm.
+    // Stands in for the request to the server. It always sends an email: a link to confirm a new address,
+    // or a note that an address already on the list is subscribed, with the link to leave.
     // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'
     timer.current = setTimeout(() => {
       setSending(false);
-      // A new address and one already on the list get the same line, so the form never tells who is subscribed.
+      // Both get an email, so the same line is true for both, and the form never tells who is subscribed.
       setDone(true);
     }, 1200);
   }
@@ -99,7 +102,7 @@ export default function NewsletterSignupInline() {
                 type="email"
                 autoComplete="email"
                 value={email}
-                disabled={sending}
+                readOnly={sending}
                 error={Boolean(error)}
                 errorText={error}
                 onChange={(e) => { setEmail(e.target.value); setError(''); }}
@@ -163,6 +166,7 @@ export default function NewsletterSignupSection() {
     if (done) doneLine.current?.focus({ preventScroll: true });
   }, [done]);
 
+  // While it sends, the field is read-only, not disabled, so focus stays in it.
   function handleSubmit() {
     if (sending) return;
     // An empty field and a bad address get their own words. The Button stays enabled either way.
@@ -177,11 +181,12 @@ export default function NewsletterSignupSection() {
     }
     setError('');
     setSending(true);
-    // Stands in for the request to the server, which sends an email to confirm.
+    // Stands in for the request to the server. It always sends an email: a link to confirm a new address,
+    // or a note that an address already on the list is subscribed, with the link to leave.
     // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'
     timer.current = setTimeout(() => {
       setSending(false);
-      // A new address and one already on the list get the same line, so the form never tells who is subscribed.
+      // Both get an email, so the same line is true for both, and the form never tells who is subscribed.
       setDone(true);
     }, 1200);
   }
@@ -205,7 +210,7 @@ export default function NewsletterSignupSection() {
                 type="email"
                 autoComplete="email"
                 value={email}
-                disabled={sending}
+                readOnly={sending}
                 error={Boolean(error)}
                 errorText={error}
                 onChange={(e) => { setEmail(e.target.value); setError(''); }}

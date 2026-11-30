@@ -6,12 +6,12 @@ A site sets cookies it does not need to run, and asks the visitor whether it may
 
 - Ask only when the site sets a cookie it does not need. A cookie that keeps a person logged in needs no question.
 - Put the banner in a `Surface` at the top of the page, in the normal flow, before the `SiteHeader`, so Tab reaches it first and it covers nothing.
-- Name it with a `Heading level={2}` 'Cookies on Acme', and say in one `Paragraph` what the cookies do: 'Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.'
+- Name it with a `Heading level={2}` 'Cookies on Acme', and say in one `Paragraph` what each choice does: 'Acme uses cookies to keep you logged in. Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.'
 - Make Reject as easy as Accept: 'Accept All' and 'Reject All' are both secondary, side by side, then a tertiary 'Choose Cookies'.
 - Remove the banner on any choice and move focus to the page's `main`. Give `PageShell` a `ref` and `tabIndex={-1}`.
 - Show the choices in a `Modal` 'Cookie Settings' with one `Switch` for each kind: 'Needed to run the site' on and `disabled`, then 'Visit counts' and 'Marketing'.
 - Leave every choice off until the visitor turns it on.
-- Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says. Show 'Saved' in place of the label for 2 seconds.
+- Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says: disabled until a switch changes from what was saved, then 'Saved' in place of the label for 2 seconds. From the banner no choice is saved yet, so 'Save Choices' is enabled at once.
 - Link 'Cookie Settings' in the footer, so the visitor can change the choice at any time.
 
 ## Don't
@@ -85,7 +85,7 @@ export default function CookieChoiceBanner() {
             <Stack gap="medium">
               <Stack gap="small">
                 <Heading level={2} size="h6">Cookies on Acme</Heading>
-                <Paragraph size="body2" measure="none">Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.</Paragraph>
+                <Paragraph size="body2" measure="none">Acme uses cookies to keep you logged in. Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.</Paragraph>
               </Stack>
               {/* Accept and Reject have the same weight, side by side. Neither is the page's main action. */}
               <Cluster gap="small">
@@ -119,6 +119,7 @@ export default function CookieChoiceBanner() {
         actions={
           <>
             <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={handleCancel} />
+            {/* No choice is saved yet, so Save is enabled at once: saving every switch off is a choice. */}
             <Button size="small" type="primary" state="enabled" label="Save Choices" onClickButton={() => choose({ visits, marketing })} />
           </>
         }
@@ -161,12 +162,16 @@ export default function CookieChoiceSettings() {
   const [draft, setDraft] = useState<Choices>(saved);
   const [justSaved, setJustSaved] = useState(false);
   const savedTimer = useRef<ReturnType<typeof setTimeout>>();
+  // Save is disabled while the switches match what was saved, and while 'Saved' shows it stays enabled.
+  const changed = draft.visits !== saved.visits || draft.marketing !== saved.marketing;
 
   // Stops the 'Saved' timer if the example goes away before it ends.
   useEffect(() => () => clearTimeout(savedTimer.current), []);
 
   // One Save for the group. The choice is kept in the browser, so it saves at once, and 'Saved' shows for 2 seconds.
+  // A press while 'Saved' shows and nothing changed does nothing.
   function handleSave() {
+    if (!changed) return;
     setSaved(draft);
     setJustSaved(true);
     clearTimeout(savedTimer.current);
@@ -186,7 +191,7 @@ export default function CookieChoiceSettings() {
         <Center width="page">
           <Stack gap="large">
             <Heading level={1} size="h5">Privacy</Heading>
-            <Paragraph tone="secondary" measure="none">Acme needs one cookie to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Acme uses cookies to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>
           </Stack>
         </Center>
         {/* A real site opens the Modal from this footer link. The visitor can change the choice at any time. */}
@@ -208,7 +213,7 @@ export default function CookieChoiceSettings() {
         actions={
           <>
             <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" state="enabled" label={justSaved ? 'Saved' : 'Save Choices'} onClickButton={handleSave} />
+            <Button size="small" type="primary" state={changed || justSaved ? 'enabled' : 'disabled'} label={justSaved ? 'Saved' : 'Save Choices'} onClickButton={handleSave} />
           </>
         }
       >

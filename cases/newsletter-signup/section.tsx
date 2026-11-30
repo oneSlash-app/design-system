@@ -29,6 +29,7 @@ export default function NewsletterSignupSection() {
     if (done) doneLine.current?.focus({ preventScroll: true });
   }, [done]);
 
+  // While it sends, the field is read-only, not disabled, so focus stays in it.
   function handleSubmit() {
     if (sending) return;
     // An empty field and a bad address get their own words. The Button stays enabled either way.
@@ -43,11 +44,12 @@ export default function NewsletterSignupSection() {
     }
     setError('');
     setSending(true);
-    // Stands in for the request to the server, which sends an email to confirm.
+    // Stands in for the request to the server. It always sends an email: a link to confirm a new address,
+    // or a note that an address already on the list is subscribed, with the link to leave.
     // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'
     timer.current = setTimeout(() => {
       setSending(false);
-      // A new address and one already on the list get the same line, so the form never tells who is subscribed.
+      // Both get an email, so the same line is true for both, and the form never tells who is subscribed.
       setDone(true);
     }, 1200);
   }
@@ -71,7 +73,7 @@ export default function NewsletterSignupSection() {
                 type="email"
                 autoComplete="email"
                 value={email}
-                disabled={sending}
+                readOnly={sending}
                 error={Boolean(error)}
                 errorText={error}
                 onChange={(e) => { setEmail(e.target.value); setError(''); }}

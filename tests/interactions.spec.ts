@@ -5454,6 +5454,8 @@ test.describe('Batch 10 cases', () => {
   test('Reject All is as easy to reach as Accept All and both remove the banner', async ({ page }) => {
     for (const choice of ['Reject All', 'Accept All']) {
       await page.goto('/iframe.html?id=cases--cookie-choice-banner&viewMode=story');
+      // The banner names what Accept All turns on and what Reject All turns off
+      await expect(page.getByText('Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.', { exact: false })).toBeVisible();
       const accept = page.getByRole('button', { name: 'Accept All' });
       const reject = page.getByRole('button', { name: 'Reject All' });
       await expect(accept).toBeVisible();
@@ -5486,12 +5488,23 @@ test.describe('Batch 10 cases', () => {
     await expect(dialog.getByRole('switch', { name: 'Marketing' })).not.toBeChecked();
     // One Save for the group: a switch saves nothing on its own
     await expect(dialog.getByRole('button', { name: /^Save/ })).toHaveCount(1);
+    // Save follows the rule 'A setting saves in place, or with one Save Button': disabled while nothing changed
+    const save = dialog.getByRole('button', { name: 'Save Choices' });
+    await expect(save).toBeDisabled();
     await dialog.getByRole('switch', { name: 'Visit counts' }).click();
     await expect(dialog.getByRole('switch', { name: 'Visit counts' })).toBeChecked();
-    await expect(dialog.getByRole('button', { name: 'Save Choices' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Save Choices' }).click();
-    await expect(dialog.getByRole('button', { name: 'Saved' })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Save Choices' })).toBeVisible({ timeout: 4000 });
+    await expect(save).toBeEnabled();
+    // A change back to what was saved disables it again
+    await dialog.getByRole('switch', { name: 'Visit counts' }).click();
+    await expect(save).toBeDisabled();
+    await dialog.getByRole('switch', { name: 'Visit counts' }).click();
+    await save.click();
+    await expect(dialog.getByRole('button', { name: 'Saved' })).toBeEnabled();
+    await expect(save).toBeVisible({ timeout: 4000 });
+    await expect(save).toBeDisabled();
+    await dialog.getByRole('switch', { name: 'Marketing' }).click();
+    await expect(save).toBeEnabled();
+    await dialog.getByRole('switch', { name: 'Marketing' }).click();
     // Cancel after a save keeps what was saved
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
@@ -5502,6 +5515,8 @@ test.describe('Batch 10 cases', () => {
     const choose = page.getByRole('dialog', { name: 'Cookie Settings' });
     await expect(choose.getByRole('switch', { name: 'Visit counts' })).not.toBeChecked();
     await expect(choose.getByRole('switch', { name: 'Marketing' })).not.toBeChecked();
+    // Nothing is saved yet, so saving every switch off is a choice: Save is enabled at once
+    await expect(choose.getByRole('button', { name: 'Save Choices' })).toBeEnabled();
     await choose.getByRole('button', { name: 'Cancel' }).click();
     await expect(page.getByRole('button', { name: 'Choose Cookies' })).toBeFocused();
     await page.getByRole('button', { name: 'Choose Cookies' }).click();
@@ -5539,6 +5554,8 @@ test.describe('Batch 10 cases', () => {
       await page.getByRole('textbox', { name: 'Email address' }).press('Enter');
       // While it sends, the Button keeps its label and is busy
       await expect(page.getByRole('button', { name: 'Subscribe' })).toHaveAttribute('aria-busy', 'true');
+      // The field is read-only while it sends, so focus stays in it
+      await expect(page.getByRole('textbox', { name: 'Email address' })).toBeFocused();
       const line = page.getByText('Check your email to confirm.');
       await expect(line).toBeFocused();
       await expect(page.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);

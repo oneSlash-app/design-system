@@ -22,12 +22,12 @@ module.exports = {
   do: [
     'Ask only when the site sets a cookie it does not need. A cookie that keeps a person logged in needs no question.',
     "Put the banner in a `Surface` at the top of the page, in the normal flow, before the `SiteHeader`, so Tab reaches it first and it covers nothing.",
-    "Name it with a `Heading level={2}` 'Cookies on Acme', and say in one `Paragraph` what the cookies do: 'Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.'",
+    "Name it with a `Heading level={2}` 'Cookies on Acme', and say in one `Paragraph` what each choice does: 'Acme uses cookies to keep you logged in. Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.'",
     "Make Reject as easy as Accept: 'Accept All' and 'Reject All' are both secondary, side by side, then a tertiary 'Choose Cookies'.",
     "Remove the banner on any choice and move focus to the page's `main`. Give `PageShell` a `ref` and `tabIndex={-1}`.",
     "Show the choices in a `Modal` 'Cookie Settings' with one `Switch` for each kind: 'Needed to run the site' on and `disabled`, then 'Visit counts' and 'Marketing'.",
     'Leave every choice off until the visitor turns it on.',
-    "Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says. Show 'Saved' in place of the label for 2 seconds.",
+    "Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says: disabled until a switch changes from what was saved, then 'Saved' in place of the label for 2 seconds. From the banner no choice is saved yet, so 'Save Choices' is enabled at once.",
     "Link 'Cookie Settings' in the footer, so the visitor can change the choice at any time.",
   ],
   dont: [

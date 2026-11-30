@@ -48,7 +48,7 @@ export default function CookieChoiceBanner() {
             <Stack gap="medium">
               <Stack gap="small">
                 <Heading level={2} size="h6">Cookies on Acme</Heading>
-                <Paragraph size="body2" measure="none">Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.</Paragraph>
+                <Paragraph size="body2" measure="none">Acme uses cookies to keep you logged in. Accept All also allows cookies that count visits and cookies for marketing. Reject All turns both off.</Paragraph>
               </Stack>
               {/* Accept and Reject have the same weight, side by side. Neither is the page's main action. */}
               <Cluster gap="small">
@@ -69,6 +69,7 @@ export default function CookieChoiceBanner() {
       </PageShell>
       <Modal isOpen={choosing} size="small" title="Cookie Settings" onClose={handleCancel} actions={<>
             <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={handleCancel}/>
+            {/* No choice is saved yet, so Save is enabled at once: saving every switch off is a choice. */}
             <Button size="small" type="primary" state="enabled" label="Save Choices" onClickButton={function () { return choose({ visits: visits, marketing: marketing }); }}/>
           </>}>
         <Stack gap="medium">

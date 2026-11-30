@@ -18,12 +18,16 @@ export default function CookieChoiceSettings() {
   const [draft, setDraft] = useState<Choices>(saved);
   const [justSaved, setJustSaved] = useState(false);
   const savedTimer = useRef<ReturnType<typeof setTimeout>>();
+  // Save is disabled while the switches match what was saved, and while 'Saved' shows it stays enabled.
+  const changed = draft.visits !== saved.visits || draft.marketing !== saved.marketing;
 
   // Stops the 'Saved' timer if the example goes away before it ends.
   useEffect(() => () => clearTimeout(savedTimer.current), []);
 
   // One Save for the group. The choice is kept in the browser, so it saves at once, and 'Saved' shows for 2 seconds.
+  // A press while 'Saved' shows and nothing changed does nothing.
   function handleSave() {
+    if (!changed) return;
     setSaved(draft);
     setJustSaved(true);
     clearTimeout(savedTimer.current);
@@ -43,7 +47,7 @@ export default function CookieChoiceSettings() {
         <Center width="page">
           <Stack gap="large">
             <Heading level={1} size="h5">Privacy</Heading>
-            <Paragraph tone="secondary" measure="none">Acme needs one cookie to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Acme uses cookies to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>
           </Stack>
         </Center>
         {/* A real site opens the Modal from this footer link. The visitor can change the choice at any time. */}
@@ -65,7 +69,7 @@ export default function CookieChoiceSettings() {
         actions={
           <>
             <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" state="enabled" label={justSaved ? 'Saved' : 'Save Choices'} onClickButton={handleSave} />
+            <Button size="small" type="primary" state={changed || justSaved ? 'enabled' : 'disabled'} label={justSaved ? 'Saved' : 'Save Choices'} onClickButton={handleSave} />
           </>
         }
       >

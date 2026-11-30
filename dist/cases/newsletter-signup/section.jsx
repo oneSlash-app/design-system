@@ -26,6 +26,7 @@ export default function NewsletterSignupSection() {
         if (done)
             (_a = doneLine.current) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true });
     }, [done]);
+    // While it sends, the field is read-only, not disabled, so focus stays in it.
     function handleSubmit() {
         if (sending)
             return;
@@ -41,11 +42,12 @@ export default function NewsletterSignupSection() {
         }
         setError('');
         setSending(true);
-        // Stands in for the request to the server, which sends an email to confirm.
+        // Stands in for the request to the server. It always sends an email: a link to confirm a new address,
+        // or a note that an address already on the list is subscribed, with the link to leave.
         // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'
         timer.current = setTimeout(function () {
             setSending(false);
-            // A new address and one already on the list get the same line, so the form never tells who is subscribed.
+            // Both get an email, so the same line is true for both, and the form never tells who is subscribed.
             setDone(true);
         }, 1200);
     }
@@ -59,7 +61,7 @@ export default function NewsletterSignupSection() {
             <Paragraph tone="secondary" size="body2" measure="none">One email a month with what shipped. Leave any time from the link in each email.</Paragraph>
           </Stack>
           {done ? (<Heading ref={doneLine} tabIndex={-1} level={3} size="subtitle1">Check your email to confirm.</Heading>) : (<Form aria-label="Get the Acme newsletter" onSubmit={handleSubmit}>
-              <TextField id="newsletter-signup-section-email" label="Email address" type="email" autoComplete="email" value={email} disabled={sending} error={Boolean(error)} errorText={error} onChange={function (e) { setEmail(e.target.value); setError(''); }}/>
+              <TextField id="newsletter-signup-section-email" label="Email address" type="email" autoComplete="email" value={email} readOnly={sending} error={Boolean(error)} errorText={error} onChange={function (e) { setEmail(e.target.value); setError(''); }}/>
               <Stack align="start">
                 <Button size="medium" type="secondary" state="enabled" label="Subscribe" htmlType="submit" loading={sending}/>
               </Stack>
