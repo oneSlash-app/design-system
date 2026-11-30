@@ -930,7 +930,8 @@ test.describe('Menu cases', () => {
     await expect(page.getByText('Could not save your notification setting. Try again.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Notifications: Mentions only' }).click();
     await page.getByRole('menuitemradio', { name: 'Muted' }).click();
-    await expect(page.getByText('Could not save your notification setting. Try again.')).toBeVisible({ timeout: 3000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Could not save your notification setting. Try again.' })).toBeVisible({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Notifications: Mentions only' })).toBeVisible();
   });
 
@@ -1059,7 +1060,8 @@ test.describe('Menu cases, part 2', () => {
     const dialog = page.getByRole('dialog', { name: 'Delete Tag' });
     await expect(dialog.getByText('Its 2 items stay in All, with no tag.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('Visual tag deleted.')).toBeVisible({ timeout: 4000 });
+    // The toast's own line; the Toaster's hidden live region holds the same words
+    await expect(page.locator('span', { hasText: 'Visual tag deleted.' })).toBeVisible({ timeout: 4000 });
     await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Add Tag' })).toBeFocused();
     await expect(page.getByText('Color tokens for dark mode')).toBeVisible();
@@ -5203,5 +5205,99 @@ test.describe('StatTile', () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `page scrolls sideways at ${width}`).toBe(true);
     }
+  });
+});
+
+test.describe('Toaster announcer', () => {
+  // Records each live region's text every time it changes, as a screen reader would get it, from before the story mounts
+  const listen = (page: Page) =>
+    page.addInitScript(() => {
+      const heard: Record<string, string[]> = { polite: [], assertive: [] };
+      const emptyAtFirst: Record<string, boolean> = {};
+      const last: Record<string, string> = {};
+      (window as unknown as { heard: typeof heard; emptyAtFirst: typeof emptyAtFirst }).heard = heard;
+      (window as unknown as { emptyAtFirst: typeof emptyAtFirst }).emptyAtFirst = emptyAtFirst;
+      new MutationObserver(() => {
+        document.querySelectorAll('#storybook-root [aria-live]').forEach((el) => {
+          const region = el.getAttribute('aria-live')!;
+          const text = el.textContent ?? '';
+          if (!(region in last)) emptyAtFirst[region] = text === '';
+          if (last[region] !== text) heard[region].push(text);
+          last[region] = text;
+        });
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+  // The texts written, without the clears between them
+  const heard = (page: Page, region: 'polite' | 'assertive') =>
+    page.evaluate((r) => (window as unknown as { heard: Record<string, string[]> }).heard[r].filter(Boolean), region);
+  const open = async (page: Page, onMount = false) => {
+    await listen(page);
+    await page.goto(`/iframe.html?id=components-toaster--announcer-probe&viewMode=story${onMount ? '&args=onMount:!true' : ''}`);
+    await page.getByRole('button', { name: 'One Toast' }).waitFor();
+  };
+  const polite = (page: Page) => page.locator('#storybook-root .sr-only[role="status"][aria-live="polite"][aria-atomic="true"]');
+  const assertive = (page: Page) => page.locator('#storybook-root .sr-only[role="alert"][aria-live="assertive"][aria-atomic="true"]');
+  // Long enough for the queue to have written anything left in it
+  const queueDrained = (page: Page) => page.waitForTimeout(600);
+
+  test('the live regions are in the page before the first toast', async ({ page }) => {
+    await open(page);
+    await expect(polite(page)).toHaveCount(1);
+    await expect(assertive(page)).toHaveCount(1);
+    await expect(polite(page)).toHaveText('');
+    await expect(assertive(page)).toHaveText('');
+    await page.getByRole('button', { name: 'One Toast' }).click();
+    await expect.poll(() => heard(page, 'polite')).toEqual(['Invite sent']);
+    expect(await page.evaluate(() => (window as unknown as { emptyAtFirst: Record<string, boolean> }).emptyAtFirst)).toEqual({ polite: true, assertive: true });
+  });
+
+  test('a burst of three is announced once each, in order', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Three Toasts' }).click();
+    // Closing one while the others wait drops none and repeats none
+    await page.getByRole('button', { name: 'Dismiss' }).first().click();
+    const three = ['Q3 plan deleted', 'Sync runs every hour. The next one starts at 1:00 PM.', 'Two seats left'];
+    await expect.poll(() => heard(page, 'polite')).toEqual(three);
+    await queueDrained(page);
+    expect(await heard(page, 'polite')).toEqual(three);
+    expect(await heard(page, 'assertive')).toEqual([]);
+  });
+
+  test('the same message twice is announced twice', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Same Toast Twice' }).click();
+    await expect.poll(() => heard(page, 'polite')).toEqual(['Copied', 'Copied']);
+    await queueDrained(page);
+    expect(await heard(page, 'polite')).toEqual(['Copied', 'Copied']);
+  });
+
+  test('an error is announced assertively', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Error Toast' }).click();
+    await expect.poll(() => heard(page, 'assertive')).toEqual(['Could not upload photo.jpg']);
+    await expect(assertive(page)).toHaveText('Could not upload photo.jpg');
+    await queueDrained(page);
+    expect(await heard(page, 'polite')).toEqual([]);
+  });
+
+  test('a toast fired on mount is announced', async ({ page }) => {
+    await open(page, true);
+    await expect.poll(() => heard(page, 'polite')).toEqual(['Workspace ready']);
+    // The region was there, empty, before the text went in
+    expect(await page.evaluate(() => (window as unknown as { emptyAtFirst: Record<string, boolean> }).emptyAtFirst.polite)).toBe(true);
+  });
+
+  test('the visible toast has no live role', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Error Toast' }).click();
+    await page.getByRole('button', { name: 'One Toast' }).click();
+    const shown = page.locator('#storybook-root span.text-body2');
+    await expect(shown).toHaveText(['Invite sent', 'Could not upload photo.jpg']);
+    for (const text of await shown.all()) {
+      await expect(text).toBeVisible();
+      expect(await text.evaluate((el) => el.closest('[role], [aria-live]'))).toBeNull();
+    }
+    // Only the two hidden regions are live
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [role="alert"], #storybook-root [aria-live]')).toHaveCount(2);
   });
 });

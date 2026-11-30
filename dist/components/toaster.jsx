@@ -21,9 +21,13 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
 };
 import React, { useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import Alert from './alert';
-import { addToast, removeToast, visibleToasts, pauseReducer, isPaused } from '../internal/toaster';
+import { addToast, removeToast, visibleToasts, pauseReducer, isPaused, announcementText, liveRegionFor } from '../internal/toaster';
 // Matches Alert's exit transition
 var EXIT_MS = 150;
+// The announcer writes one toast per tick, so a screen reader hears each one in a burst
+var ANNOUNCE_EVERY_MS = 150;
+// An announced text leaves its region, so a reader browsing the page later does not find it
+var ANNOUNCE_CLEAR_MS = 5000;
 var store = { toasts: [], mounts: [] };
 var serverStore = { toasts: [], mounts: [] };
 var listeners = new Set();
@@ -78,26 +82,77 @@ function Toast(_a) {
     // Focus moving to another element inside the same toast has not left it
     onBlur={function (e) { if (!e.currentTarget.contains(e.relatedTarget))
         dispatch('blur'); }}>
-      <Alert variant="inline" showCloseButton autoDismiss={false} open={open} type={item.type} message={item.message} secondMessage={item.secondMessage} onClose={function () { return dismissToast(item.id); }}/>
+      <Alert variant="inline" showCloseButton autoDismiss={false} open={open} type={item.type} message={item.message} secondMessage={item.secondMessage} 
+    // The Toaster's live regions announce it; a role here would make it heard twice
+    announce={false} onClose={function () { return dismissToast(item.id); }}/>
     </div>);
 }
 // Mount once near the app root. A second Toaster renders nothing.
 export default function Toaster() {
     var _a = useSyncExternalStore(subscribe, function () { return store; }, function () { return serverStore; }), toasts = _a.toasts, mounts = _a.mounts;
     var me = useState(function () { return Symbol('Toaster'); })[0];
+    var first = mounts[0] === me;
+    // The live regions are in the page before any text goes in, since a region that arrives filled is often not read
+    var polite = useRef(null);
+    var assertive = useRef(null);
+    var seen = useRef(new Set());
+    var queue = useRef([]);
     useEffect(function () {
         setStore(__assign(__assign({}, store), { mounts: __spreadArray(__spreadArray([], store.mounts, true), [me], false) }));
         return function () { return setStore(__assign(__assign({}, store), { mounts: store.mounts.filter(function (m) { return m !== me; }) })); };
     }, [me]);
-    if (mounts[0] !== me)
+    // Each new toast is queued once, oldest first; a dismissed toast does not change the queue
+    useEffect(function () {
+        var _a;
+        var fresh = toasts.filter(function (t) { return !seen.current.has(t.id); }).reverse();
+        seen.current = new Set(toasts.map(function (t) { return t.id; }));
+        // Another Toaster announces
+        if (mounts.length > 0 && !first) {
+            queue.current = [];
+            return;
+        }
+        (_a = queue.current).push.apply(_a, fresh.map(function (t) { return ({ text: announcementText(t), region: liveRegionFor(t.type) }); }));
+    }, [toasts, mounts, first]);
+    // Every tick: empty the next toast's region, then write its text on the next frame, so the same text twice is heard twice
+    useEffect(function () {
+        if (!first)
+            return;
+        var frame = null;
+        var clearTimers = {};
+        var tick = setInterval(function () {
+            if (frame !== null || queue.current.length === 0)
+                return;
+            var next = queue.current.shift();
+            var el = (next.region === 'assertive' ? assertive : polite).current;
+            if (!el)
+                return;
+            el.textContent = '';
+            frame = requestAnimationFrame(function () {
+                frame = null;
+                el.textContent = next.text;
+                clearTimeout(clearTimers[next.region]);
+                clearTimers[next.region] = setTimeout(function () { el.textContent = ''; }, ANNOUNCE_CLEAR_MS);
+            });
+        }, ANNOUNCE_EVERY_MS);
+        return function () {
+            clearInterval(tick);
+            if (frame !== null)
+                cancelAnimationFrame(frame);
+            Object.values(clearTimers).forEach(clearTimeout);
+        };
+    }, [first]);
+    if (!first)
         return null;
     var shown = visibleToasts(toasts);
-    if (shown.length === 0)
-        return null;
-    // Above modals; the column lets clicks through beside and between the toasts
-    return (<div className="fixed top-4 inset-x-0 z-[var(--os-z-tooltip)] flex justify-center px-4 pointer-events-none">
-      <div className="flex flex-col gap-2 w-full max-w-md">
-        {shown.map(function (item) { return <Toast key={item.id} item={item}/>; })}
-      </div>
-    </div>);
+    return (<>
+      <div ref={polite} className="sr-only" role="status" aria-live="polite" aria-atomic="true"/>
+      <div ref={assertive} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"/>
+      {shown.length > 0 && (
+        // Above modals; the column lets clicks through beside and between the toasts
+        <div className="fixed top-4 inset-x-0 z-[var(--os-z-tooltip)] flex justify-center px-4 pointer-events-none">
+          <div className="flex flex-col gap-2 w-full max-w-md">
+            {shown.map(function (item) { return <Toast key={item.id} item={item}/>; })}
+          </div>
+        </div>)}
+    </>);
 }

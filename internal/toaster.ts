@@ -43,3 +43,12 @@ export function pauseReducer(state: PauseState, event: PauseEvent): PauseState {
   }
 }
 export const isPaused = ({ hovered, focused }: PauseState) => hovered || focused;
+
+// What a screen reader hears for a toast: the message, then the second line as its own sentence
+export function announcementText(item: ToastItem): string {
+  if (!item.secondMessage) return item.message;
+  return /[.!?…]$/.test(item.message.trim()) ? `${item.message} ${item.secondMessage}` : `${item.message}. ${item.secondMessage}`;
+}
+
+// Errors interrupt; everything else waits for a pause
+export const liveRegionFor = (type: ToastItem['type']): 'polite' | 'assertive' => (type === 'error' ? 'assertive' : 'polite');

@@ -18,11 +18,11 @@ var motionClasses = {
 };
 export default function Alert(_a) {
     var _b;
-    var id = _a.id, _c = _a.open, open = _c === void 0 ? true : _c, type = _a.type, message = _a.message, secondMessage = _a.secondMessage, onClose = _a.onClose, _d = _a.showCloseButton, showCloseButton = _d === void 0 ? false : _d, _e = _a.variant, variant = _e === void 0 ? 'toast' : _e, autoDismiss = _a.autoDismiss;
-    var _f = useState(false), isVisible = _f[0], setIsVisible = _f[1];
-    var _g = useState(false), shouldRender = _g[0], setShouldRender = _g[1];
+    var id = _a.id, _c = _a.open, open = _c === void 0 ? true : _c, type = _a.type, message = _a.message, secondMessage = _a.secondMessage, onClose = _a.onClose, _d = _a.showCloseButton, showCloseButton = _d === void 0 ? false : _d, _e = _a.variant, variant = _e === void 0 ? 'toast' : _e, autoDismiss = _a.autoDismiss, _f = _a.announce, announce = _f === void 0 ? true : _f;
+    var _g = useState(false), isVisible = _g[0], setIsVisible = _g[1];
+    var _h = useState(false), shouldRender = _h[0], setShouldRender = _h[1];
     // Auto-dismiss pauses while the toast is hovered or focused
-    var _h = useState(false), isPaused = _h[0], setIsPaused = _h[1];
+    var _j = useState(false), isPaused = _j[0], setIsPaused = _j[1];
     var remainingMs = useRef(AUTO_DISMISS_MS);
     useEffect(function () {
         if (open) {
@@ -68,7 +68,7 @@ export default function Alert(_a) {
     var textClasses = bgClasses === bgClassMap.default ? 'text-secondary-contrast' : 'text-fg-primary';
     var alertContent = (<div id={id} 
     // Errors interrupt screen readers; everything else is announced politely
-    role={type === 'error' ? 'alert' : 'status'} onMouseEnter={function () { return setIsPaused(true); }} onMouseLeave={function () { return setIsPaused(false); }} onFocus={function () { return setIsPaused(true); }} onBlur={function () { return setIsPaused(false); }} className={"flex ".concat(secondMessage ? 'items-start' : 'items-center', " justify-between w-full p-2 rounded-control transition-[opacity,transform] ").concat(isVisible ? motionClasses.enter : motionClasses.exit, " motion-reduce:transition-none ").concat(bgClasses, " ").concat(isVisible ? 'opacity-100 translate-y-0' : variant === 'toast' ? 'opacity-0 -translate-y-[calc(100%+1rem)]' : 'opacity-0', " ").concat(variant === 'toast' ? 'max-w-md pointer-events-auto' : '')}>
+    role={announce ? (type === 'error' ? 'alert' : 'status') : undefined} onMouseEnter={function () { return setIsPaused(true); }} onMouseLeave={function () { return setIsPaused(false); }} onFocus={function () { return setIsPaused(true); }} onBlur={function () { return setIsPaused(false); }} className={"flex ".concat(secondMessage ? 'items-start' : 'items-center', " justify-between w-full p-2 rounded-control transition-[opacity,transform] ").concat(isVisible ? motionClasses.enter : motionClasses.exit, " motion-reduce:transition-none ").concat(bgClasses, " ").concat(isVisible ? 'opacity-100 translate-y-0' : variant === 'toast' ? 'opacity-0 -translate-y-[calc(100%+1rem)]' : 'opacity-0', " ").concat(variant === 'toast' ? 'max-w-md pointer-events-auto' : '')}>
       <div className={"flex items-start gap-2 ".concat(textClasses)}>
         {/* With two lines, nudge the text so its first line centers on the close button */}
         <div className={"flex flex-col text-left ".concat(secondMessage && showCloseButton ? 'pt-[3px]' : '')}>

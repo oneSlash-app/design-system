@@ -456,7 +456,7 @@
       "ods": "toaster",
       "swiftui": "`ODSBanner` for an inline message; a system banner (a local notification) when the app is not in front",
       "compose": "`Snackbar` in a `SnackbarHost`",
-      "note": "SwiftUI has no toast, so ODS adds none: show the message in the screen."
+      "note": "SwiftUI has no toast, so ODS adds none: show the message in the screen. SwiftUI posts `AccessibilityNotification.Announcement`; Compose sets `liveRegion` on the snackbar host."
     },
     {
       "ods": "tooltip",

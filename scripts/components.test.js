@@ -10,6 +10,7 @@ const { Plus } = require('lucide-react');
 const { dist, htmlWhenReady } = require('./compile-dist');
 
 const load = (name) => require(path.join(dist, 'components', `${name}.jsx`)).default;
+const Alert = load('alert');
 const BrandIcon = load('brandIcon');
 const { shouldAutoDismiss } = require(path.join(dist, 'internal', 'alert.js'));
 const Button = load('button');
@@ -4214,4 +4215,47 @@ test('Grid from lg sets its columns from lg', () => {
     html(h(Grid, { columns: 2, from: 'lg', align: 'start', className: 'x' }, h('i', null, 'a'))),
     '<div class="grid grid-cols-1 lg:grid-cols-2 items-start gap-large x"><i>a</i></div>',
   );
+});
+
+// Alert renders nothing until its enter delay passes, so a plain server render is empty. This renders it as it is
+// once shown: every useState(false) in the render (isVisible, shouldRender, isPaused) starts as true.
+const shownAlert = (props) => {
+  const real = React.useState;
+  React.useState = (init) => (init === false ? [true, () => {}] : real(init));
+  try {
+    return html(h(Alert, props));
+  } finally {
+    React.useState = real;
+  }
+};
+// The close icon is looked up by name; once loaded, a plain render shows it
+const closeIconReady = () => htmlWhenReady(h(IconButton, { color: 'iconOnly', state: 'enabled', size: 'small', iconName: 'X' }));
+const alertTwoLines = { message: 'Saved', secondMessage: 'All changes are in.', showCloseButton: true, variant: 'inline' };
+
+const alert224 = {
+  success: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-success-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  warning: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-warning-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  error: '<div role="alert" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-error-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  info: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-info-alertBg opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  default: '<div role="status" class="flex items-start justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-secondary-main opacity-100 translate-y-0 "><div class="flex items-start gap-2 text-secondary-contrast"><div class="flex flex-col text-left pt-[3px]"><span class="text-body2">Saved</span><span class="text-body2 opacity-70">All changes are in.</span></div></div><div class="ml-4"><button type="button" class="p-1 rounded-control leading-none relative   text-fg-primary enabled:hover:bg-background-accent200/75 cursor-pointer transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none enabled:active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary flex items-center justify-center" aria-label="Dismiss"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x size-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>',
+  toast: '<div class="fixed top-4 inset-x-0 z-[var(--os-z-overlay)] flex justify-center pointer-events-none"><div role="status" class="flex items-center justify-between w-full p-2 rounded-control transition-[opacity,transform] duration-[var(--os-duration-pop)] ease-spring motion-reduce:transition-none bg-info-alertBg opacity-100 translate-y-0 max-w-md pointer-events-auto"><div class="flex items-start gap-2 text-fg-primary"><div class="flex flex-col text-left "><span class="text-body2">Saved</span></div></div></div></div>',
+};
+
+test('Alert renders as on 2.24.0', async () => {
+  await closeIconReady();
+  for (const type of ['success', 'warning', 'error', 'info', 'default']) {
+    assert.equal(shownAlert({ type, ...alertTwoLines }), alert224[type], type);
+    assert.equal(shownAlert({ type, ...alertTwoLines, announce: true }), alert224[type], type);
+  }
+  assert.equal(shownAlert({ type: 'info', message: 'Saved' }), alert224.toast);
+});
+
+test('Alert announce false has no role', async () => {
+  await closeIconReady();
+  for (const type of ['success', 'warning', 'error', 'info', 'default']) {
+    const quiet = shownAlert({ type, ...alertTwoLines, announce: false });
+    assert.doesNotMatch(quiet, /role=/, type);
+    // Only the role goes
+    assert.equal(quiet, alert224[type].replace(/ role="(status|alert)"/, ''), type);
+  }
 });

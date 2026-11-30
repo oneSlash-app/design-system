@@ -5,7 +5,7 @@ const path = require('node:path');
 const { dist } = require('./compile-dist');
 
 const file = path.join(dist, 'internal', 'toaster.js');
-const { addToast, removeToast, visibleToasts, pauseReducer, isPaused } = require(file);
+const { addToast, removeToast, visibleToasts, pauseReducer, isPaused, announcementText, liveRegionFor } = require(file);
 
 const four = () => ['a', 'b', 'c', 'd'].reduce((s, id) => addToast(s, `Toast ${id}`, id), []);
 
@@ -57,4 +57,19 @@ test('a toast stays paused while hovered, even after focus leaves it', () => {
 
 test('a toast resumes once both pointer and focus have left', () => {
   assert.equal(isPaused(run(['focus', 'pointerEnter', 'pointerLeave', 'blur'])), false);
+});
+
+test('announcementText joins the two lines', () => {
+  const item = (message, secondMessage) => addToast([], { message, secondMessage }, 'x')[0];
+  assert.equal(announcementText(item('Saved')), 'Saved');
+  assert.equal(announcementText(item('Sync runs every hour', 'The next one starts at 1:00 PM.')), 'Sync runs every hour. The next one starts at 1:00 PM.');
+  // A message that ends a sentence keeps its own mark
+  assert.equal(announcementText(item('Could not upload photo.jpg.', 'Try again.')), 'Could not upload photo.jpg. Try again.');
+  assert.equal(announcementText(item('Done!', 'All set.')), 'Done! All set.');
+  assert.equal(announcementText(item('Ready?', 'Start now.')), 'Ready? Start now.');
+});
+
+test('errors are announced assertively', () => {
+  assert.equal(liveRegionFor('error'), 'assertive');
+  for (const type of ['success', 'warning', 'info', 'default']) assert.equal(liveRegionFor(type), 'polite', type);
 });

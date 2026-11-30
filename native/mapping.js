@@ -196,7 +196,7 @@ const components = [
     note: 'The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`. The `meta` line is a `.navigationSubtitle` on Mac and a toolbar `principal` item on iPhone; on Android a second `Text` in the top bar\'s `title` slot.' },
   { ods: 'toaster', swiftui: '`ODSBanner` for an inline message; a system banner (a local notification) when the app is not in front',
     compose: '`Snackbar` in a `SnackbarHost`',
-    note: 'SwiftUI has no toast, so ODS adds none: show the message in the screen.' },
+    note: 'SwiftUI has no toast, so ODS adds none: show the message in the screen. SwiftUI posts `AccessibilityNotification.Announcement`; Compose sets `liveRegion` on the snackbar host.' },
   { ods: 'tooltip', swiftui: '`.help`', compose: '`TooltipBox`',
     note: '`.help` shows on pointer hover only. `TooltipBox` needs `@OptIn(ExperimentalMaterial3Api::class)`.' },
   { ods: 'userImage', swiftui: '`ODSAvatar`', compose: '`OdsAvatar`',
