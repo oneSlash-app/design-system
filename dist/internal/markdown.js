@@ -34,6 +34,21 @@ export function safeHref(href) {
     return null;
 }
 // ---- Inline ----
+// A link's destination: the URL, with an optional title after it ("t", 't' or (t)) dropped
+function linkHref(dest) {
+    var text = dest.trim();
+    var w = 0;
+    while (w < text.length && !isSpace(text[w]))
+        w += 1;
+    var title = text.slice(w).trim();
+    if (title) {
+        var open_1 = title[0];
+        var close_1 = open_1 === '(' ? ')' : open_1;
+        if (title.length < 2 || (open_1 !== '"' && open_1 !== "'" && open_1 !== '(') || title[title.length - 1] !== close_1)
+            return null;
+    }
+    return safeHref(text.slice(0, w));
+}
 // Deeper than this, the rest of a span reads as text, so no input can nest without end.
 var MAX_DEPTH = 8;
 var PUNCTUATION = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
@@ -88,10 +103,10 @@ function parseInline(s) {
             r += 1;
             continue;
         }
-        var open_1 = starts[r];
-        var close_1 = starts[m];
-        codeClose[open_1] = close_1;
-        isCode.fill(1, open_1, close_1 + runLength[close_1]);
+        var open_2 = starts[r];
+        var close_2 = starts[m];
+        codeClose[open_2] = close_2;
+        isCode.fill(1, open_2, close_2 + runLength[close_2]);
         r = m + 1;
     }
     // Brackets and parentheses outside code, matched with a stack
@@ -201,14 +216,14 @@ function parseInline(s) {
             }
             if (ch === '`' && !esc[i] && runLength[i] > 0) {
                 var len = runLength[i];
-                var close_2 = codeClose[i];
-                if (close_2 >= 0 && close_2 + len <= end) {
-                    var code = s.slice(i + len, close_2);
+                var close_3 = codeClose[i];
+                if (close_3 >= 0 && close_3 + len <= end) {
+                    var code = s.slice(i + len, close_3);
                     if (code.length > 1 && code[0] === ' ' && code[code.length - 1] === ' ' && code.trim() !== '')
                         code = code.slice(1, -1);
                     flush();
                     push({ type: 'code', text: code });
-                    i = close_2 + len;
+                    i = close_3 + len;
                 }
                 else {
                     buf += s.slice(i, i + len);
@@ -216,17 +231,18 @@ function parseInline(s) {
                 }
                 continue;
             }
-            if (ch === '[' && !esc[i] && !isCode[i]) {
-                var c = bracketClose[i];
+            // A link, or an image (`![alt](src)`), which reads as its alt text. Both are found at their first character.
+            var image = ch === '!' && !esc[i] && i + 1 < end && s[i + 1] === '[';
+            if ((ch === '[' || image) && !esc[i] && !isCode[i]) {
+                var o = image ? i + 1 : i;
+                var c = bracketClose[o];
                 var p = c >= 0 && c + 1 < end && s[c + 1] === '(' ? parenClose[c + 1] : -1;
                 if (p >= 0 && p < end) {
-                    if (i > start && s[i - 1] === '!' && !esc[i - 1] && buf.endsWith('!')) {
-                        // An image: its alt text only
-                        buf = buf.slice(0, -1) + plainText(i + 1, c);
-                    }
+                    if (image)
+                        buf += plainText(o + 1, c);
                     else {
-                        var href = inLink ? null : safeHref(s.slice(c + 2, p));
-                        var children = depth + 1 < MAX_DEPTH ? scan(i + 1, c, depth + 1, true) : [{ type: 'text', text: plainText(i + 1, c) }];
+                        var href = inLink ? null : linkHref(plainText(c + 2, p));
+                        var children = depth + 1 < MAX_DEPTH ? scan(o + 1, c, depth + 1, true) : [{ type: 'text', text: plainText(o + 1, c) }];
                         flush();
                         if (href)
                             push({ type: 'link', href: href, children: children.length ? children : [{ type: 'text', text: href }] });

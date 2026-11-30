@@ -24,7 +24,10 @@ export interface MarkdownProps {
   size?: 'body1' | 'body2';
 }
 
-function Inline({ nodes, size }: { nodes: MdInline[]; size: 'body1' | 'body2' }) {
+// A link takes the size of the text it sits in: the paragraph's, or the heading's
+type InlineSize = 'body1' | 'body2' | 'h6' | 'subtitle1';
+
+function Inline({ nodes, size }: { nodes: MdInline[]; size: InlineSize }) {
   return (
     <>
       {nodes.map((node, i) => {
@@ -86,7 +89,7 @@ export default function Markdown({ id, text, headingLevel = 3, size = 'body1' }:
             size={block.depth === 1 ? 'h6' : 'subtitle1'}
             className={className}
           >
-            <Inline nodes={block.children} size={size} />
+            <Inline nodes={block.children} size={block.depth === 1 ? 'h6' : 'subtitle1'} />
           </Heading>
         );
       case 'paragraph':
@@ -127,7 +130,6 @@ export default function Markdown({ id, text, headingLevel = 3, size = 'body1' }:
             id={`${id}-code-${n}`}
             label={block.table ? 'Table' : block.language ? `${block.language} code` : 'Code'}
             code={block.code}
-            language={block.language}
           />
         );
       }

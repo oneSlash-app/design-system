@@ -52,7 +52,7 @@ export default function Markdown(_a) {
         switch (block.type) {
             case 'heading':
                 return (<Heading key={key} level={Math.min(headingLevel + block.depth - 1, 4)} size={block.depth === 1 ? 'h6' : 'subtitle1'} className={className}>
-            <Inline nodes={block.children} size={size}/>
+            <Inline nodes={block.children} size={block.depth === 1 ? 'h6' : 'subtitle1'}/>
           </Heading>);
             case 'paragraph':
                 return (<Paragraph key={key} measure="none" size={size} className={className}>
@@ -70,7 +70,7 @@ export default function Markdown(_a) {
             case 'code': {
                 var n = codeCount;
                 codeCount += 1;
-                return (<CodeBlock key={key} id={"".concat(id, "-code-").concat(n)} label={block.table ? 'Table' : block.language ? "".concat(block.language, " code") : 'Code'} code={block.code} language={block.language}/>);
+                return (<CodeBlock key={key} id={"".concat(id, "-code-").concat(n)} label={block.table ? 'Table' : block.language ? "".concat(block.language, " code") : 'Code'} code={block.code}/>);
             }
             case 'rule':
                 return <Line key={key} className={className}/>;

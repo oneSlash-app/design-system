@@ -35,6 +35,20 @@ export function safeHref(href: string): string | null {
 
 // ---- Inline ----
 
+// A link's destination: the URL, with an optional title after it ("t", 't' or (t)) dropped
+function linkHref(dest: string): string | null {
+  const text = dest.trim();
+  let w = 0;
+  while (w < text.length && !isSpace(text[w])) w += 1;
+  const title = text.slice(w).trim();
+  if (title) {
+    const open = title[0];
+    const close = open === '(' ? ')' : open;
+    if (title.length < 2 || (open !== '"' && open !== "'" && open !== '(') || title[title.length - 1] !== close) return null;
+  }
+  return safeHref(text.slice(0, w));
+}
+
 // Deeper than this, the rest of a span reads as text, so no input can nest without end.
 const MAX_DEPTH = 8;
 const PUNCTUATION = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
@@ -203,16 +217,17 @@ function parseInline(s: string): MdInline[] {
         }
         continue;
       }
-      if (ch === '[' && !esc[i] && !isCode[i]) {
-        const c = bracketClose[i];
+      // A link, or an image (`![alt](src)`), which reads as its alt text. Both are found at their first character.
+      const image = ch === '!' && !esc[i] && i + 1 < end && s[i + 1] === '[';
+      if ((ch === '[' || image) && !esc[i] && !isCode[i]) {
+        const o = image ? i + 1 : i;
+        const c = bracketClose[o];
         const p = c >= 0 && c + 1 < end && s[c + 1] === '(' ? parenClose[c + 1] : -1;
         if (p >= 0 && p < end) {
-          if (i > start && s[i - 1] === '!' && !esc[i - 1] && buf.endsWith('!')) {
-            // An image: its alt text only
-            buf = buf.slice(0, -1) + plainText(i + 1, c);
-          } else {
-            const href = inLink ? null : safeHref(s.slice(c + 2, p));
-            const children = depth + 1 < MAX_DEPTH ? scan(i + 1, c, depth + 1, true) : [{ type: 'text' as const, text: plainText(i + 1, c) }];
+          if (image) buf += plainText(o + 1, c);
+          else {
+            const href = inLink ? null : linkHref(plainText(c + 2, p));
+            const children = depth + 1 < MAX_DEPTH ? scan(o + 1, c, depth + 1, true) : [{ type: 'text' as const, text: plainText(o + 1, c) }];
             flush();
             if (href) push({ type: 'link', href, children: children.length ? children : [{ type: 'text', text: href }] });
             // Not safe, or a link inside a link: its text, and no link

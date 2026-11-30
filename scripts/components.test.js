@@ -4360,7 +4360,11 @@ test('Markdown maps blocks to ODS parts', async () => {
   assert.match(out, /<ol class="flex flex-col gap-medium list-decimal pl-xlarge text-body1/);
   assert.match(out, /<li>Open Settings<ul class="flex flex-col gap-medium list-disc pl-xlarge text-body1 text-fg-primary mt-medium"><li>Pick CSV<\/li><\/ul><\/li>/);
   assert.match(out, /<code class="font-mono text-\[0.9em\] rounded bg-background-accent200 px-1">inline<\/code>/);
-  assert.match(out, /<figcaption[^>]*>ts code<span[^>]*>ts<\/span><\/figcaption>/);
+  assert.match(out, /<figcaption[^>]*>ts code<\/figcaption>/);
+  // A link in a heading takes the heading's size
+  const headed = await htmlWhenReady(h(Markdown, { id: 'r6', text: '# See [docs](https://acme.example)\n\n## [More](https://acme.example/more)' }));
+  assert.match(headed, /<h3 [^>]*>See <a [^>]*class="text-h6 /);
+  assert.match(headed, /<h4 [^>]*><a [^>]*class="text-subtitle1 /);
   assert.match(out, /<pre id="reply-code-0-code"[^>]*aria-label="ts code"/);
   assert.match(out, /<div class="bg-misc-divider h-px w-full "><\/div>/);
   // http(s) opens a new tab and says so; mailto stays

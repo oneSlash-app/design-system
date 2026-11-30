@@ -134,6 +134,17 @@ test('safeHref keeps http, https and mailto only', () => {
   assert.deepEqual(parseMarkdown('[x](data:text/html,<script>alert(1)</script>)'), [para(text('x'))]);
   assert.deepEqual(parseMarkdown('[x](JaVaScRiPt:alert(1)) and [y](vbscript:z)'), [para(text('x and y'))]);
   assert.deepEqual(parseMarkdown('[**x**](javascript:alert(1))'), [para({ type: 'strong', children: [text('x')] })]);
+  // Escapes in a URL are resolved before the check, which still refuses every scheme but the three
+  assert.deepEqual(parseMarkdown('[x](https://a.example/\\))'), [para({ type: 'link', href: 'https://a.example/)', children: [text('x')] })]);
+  for (const bad of ['\\javascript:alert(1)', 'java\\script:alert(1)', 'javascript\\:alert(1)', 'data\\:text/html,x', '\\/\\/evil.example', 'vbscript\\:x']) {
+    assert.deepEqual(parseMarkdown(`[x](${bad})`), [para(text('x'))], bad);
+  }
+  // A title after the URL is dropped and the link stays; anything else after a space is not a link
+  for (const title of ['"Docs"', "'Docs'", '(Docs)']) {
+    assert.deepEqual(parseMarkdown(`[docs](https://acme.example ${title})`), [para({ type: 'link', href: 'https://acme.example', children: [text('docs')] })], title);
+  }
+  assert.deepEqual(parseMarkdown('[docs](https://acme.example Docs)'), [para(text('docs'))]);
+  assert.deepEqual(parseMarkdown('[x](javascript:alert(1) "t")'), [para(text('x'))]);
   // A link never holds a link
   const nested = parseMarkdown('[a [b](https://b.example) c](https://a.example)');
   assert.equal(JSON.stringify(nested).match(/"link"/g).length, 1);
@@ -209,6 +220,7 @@ test('hostile markdown parses in bounded time and depth', () => {
     escapes: '\\'.repeat(n) + '*a*',
     linkSoup: '[a](https://x.example/'.repeat(n / 10) + ')'.repeat(n / 10),
     emInLinks: '*[a](https://x.example/*b*)* '.repeat(n / 10),
+    images: '![a](b)'.repeat(150000),
   };
   for (const [name, md] of Object.entries(cases)) {
     const start = performance.now();
