@@ -1,4 +1,5 @@
-# Releases a new version when package.json's version changes on main:
+# Releases a new version when package.json's version changes on main. Everything in
+# ci.yml (Node, Swift and Android) has to pass first. Then it
 # publishes to npm, creates tag v<version> plus a GitHub Release with notes
 # generated from the PRs merged since the previous release, then tells the
 # docs repo (oneSlash-app/design-system-docs) to bump to the new version.
@@ -32,7 +33,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The same Node, Swift and Android checks that pull requests run. Nothing is published
+  # unless every one of them passes.
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   release:
+    needs: ci
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
