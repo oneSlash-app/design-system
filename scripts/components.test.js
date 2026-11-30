@@ -1441,6 +1441,23 @@ test('Popover renders nothing while closed, with or without returnFocus', () => 
   assert.equal(html(h(Popover, { open: false, onClose() {}, returnFocus: true }, 'x')), '');
 });
 
+// A Popover mounts its portal after the page loads, so the server never renders one: naming it changes no server markup
+test('Popover renders nothing on the server for every prop shape, named or not', async () => {
+  const Popover = load('popover');
+  const Menu = load('menu');
+  const anchor = { nodeType: 1 };
+  const shapes = [
+    { open: true, onClose() {}, anchorEl: anchor },
+    { open: true, onClose() {}, anchorEl: anchor, returnFocus: true, id: 'p' },
+    { open: true, onClose() {}, anchorEl: anchor, 'aria-label': 'Details' },
+    { open: true, onClose() {}, anchorEl: anchor, 'aria-labelledby': 'title' },
+  ];
+  for (const shape of shapes) {
+    assert.equal(await htmlWhenReady(h(Popover, shape, h('p', null, 'x'))), '');
+    assert.equal(await htmlWhenReady(h(Popover, shape, h(Menu, { navigable: true, 'aria-label': 'Actions' }))), '');
+  }
+});
+
 test('MenuItem renders as before; color="danger" puts the error text color on the label and the icon', () => {
   const MenuItem = load('menuItem');
   assert.equal(html(h(MenuItem, { label: 'Copy', icon: h(Plus), size: 'small' })), before6b.menuItem);

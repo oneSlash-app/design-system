@@ -136,7 +136,7 @@ export default function TaskHeaderAgentSetsStatus() {
             </>}/>
         <Paragraph tone="secondary" measure="none">Acme Agent sets the status as the work moves. It is updating the home page, and Omar Reyes is writing the copy.</Paragraph>
       </Stack>
-      <Popover id="task-header-agent-people" open={peopleAnchor !== null} anchorEl={peopleAnchor} onClose={function () { return setPeopleAnchor(null); }} returnFocus>
+      <Popover id="task-header-agent-people" open={peopleAnchor !== null} anchorEl={peopleAnchor} onClose={function () { return setPeopleAnchor(null); }} returnFocus aria-label={"People on ".concat(task)}>
         <List items={people.map(function (p) { return "".concat(p.name, ", ").concat(p.role); })}/>
       </Popover>
       <Popover id="task-header-agent-more" open={moreOpen} anchorEl={moreAnchor} onClose={function () { return setMoreOpen(false); }} returnFocus>

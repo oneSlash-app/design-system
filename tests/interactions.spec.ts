@@ -4830,6 +4830,39 @@ test.describe('Popover returnFocus when the caller clears the anchor', () => {
   });
 });
 
+test.describe('Popover names', () => {
+  test('a Popover is a dialog named by aria-label', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-popover--names-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Open named' }).click();
+    await expect(page.getByRole('dialog', { name: 'Details', exact: true })).toContainText('Details body');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // aria-labelledby names it from another element
+    await page.goto('/iframe.html?id=components-popover--labelled-by-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Open named' }).click();
+    await expect(page.getByRole('dialog', { name: 'Details title' })).toBeVisible();
+  });
+
+  test('a Popover around a Menu takes the Menu\'s name', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-popover--names-probe&viewMode=story');
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(page.getByRole('dialog', { name: 'Row actions' })).toBeVisible();
+    await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+  });
+
+  test('the DateField calendar popover is named', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-datefield--date-field-probe&viewMode=story');
+    await page.locator('#probe-choose').click();
+    await expect(page.getByRole('dialog', { name: 'Expiry date' })).toBeVisible();
+  });
+
+  test('a case example\'s Popover has a name', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--people-row-stack&viewMode=story');
+    await page.getByRole('button', { name: /Show the 2 people|Show the \d+ people/ }).click();
+    await expect(page.getByRole('dialog', { name: 'People on Launch checklist' })).toBeVisible();
+  });
+});
+
 test.describe('Heading ref', () => {
   test('a button moves focus to the heading through its ref, and Tab leaves it for the next control', async ({ page }) => {
     await page.goto('/iframe.html?id=components-heading--ref-probe&viewMode=story');

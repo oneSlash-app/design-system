@@ -69,7 +69,7 @@ export default function DateField(_a) {
         </p>) : (helperText && (<p id={helperId} className="mt-1 text-fg-secondary text-body2">
             {helperText}
           </p>))}
-      <Popover id={"".concat(id, "-popover")} anchorEl={button} open={open} onClose={function () { return setOpen(false); }} returnFocus>
+      <Popover id={"".concat(id, "-popover")} anchorEl={button} open={open} onClose={function () { return setOpen(false); }} returnFocus aria-label={label || 'Choose date'}>
         <Calendar id={"".concat(id, "-calendar")} value={value} min={min} max={max} aria-label={label || 'Choose date'} autoFocus onChange={pick}/>
       </Popover>
     </div>);

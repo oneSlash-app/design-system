@@ -62,7 +62,7 @@ export default function PeopleRowStack() {
           onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
         />
       </Cluster>
-      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} returnFocus>
+      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} returnFocus aria-label="People on Launch checklist">
         <List items={people.map((p) => `${p.name}, ${p.role}`)} />
       </Popover>
     </Stack>

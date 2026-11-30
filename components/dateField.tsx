@@ -169,7 +169,7 @@ export default function DateField({
           </p>
         )
       )}
-      <Popover id={`${id}-popover`} anchorEl={button} open={open} onClose={() => setOpen(false)} returnFocus>
+      <Popover id={`${id}-popover`} anchorEl={button} open={open} onClose={() => setOpen(false)} returnFocus aria-label={label || 'Choose date'}>
         <Calendar id={`${id}-calendar`} value={value} min={min} max={max} aria-label={label || 'Choose date'} autoFocus onChange={pick} />
       </Popover>
     </div>

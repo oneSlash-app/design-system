@@ -100,3 +100,44 @@ export const ClearAnchorProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <ClearAnchorProbeBox />,
 };
+
+// A Popover is a dialog and takes a name from `aria-label`, `aria-labelledby`, or a Menu's `aria-label`
+const NamesProbeBox = ({ labelled }: { labelled?: boolean }) => {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  return (
+    <div style={{ padding: "100px" }}>
+      <button type="button" onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}>
+        Open named
+      </button>
+      <button type="button" onClick={(event) => setMenuAnchor(menuAnchor ? null : event.currentTarget)}>
+        Open menu
+      </button>
+      {labelled ? (
+        <Popover open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} aria-labelledby="names-probe-title">
+          <p id="names-probe-title">Details title</p>
+        </Popover>
+      ) : (
+        <Popover open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} aria-label="Details">
+          <p>Details body</p>
+        </Popover>
+      )}
+      <Popover open={menuAnchor !== null} anchorEl={menuAnchor} onClose={() => setMenuAnchor(null)}>
+        <Menu navigable aria-label="Row actions" width={180}>
+          <MenuItem label="Edit" iconName="Edit" onClick={() => setMenuAnchor(null)} />
+        </Menu>
+      </Popover>
+    </div>
+  );
+};
+
+export const NamesProbe: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <NamesProbeBox />,
+};
+
+export const LabelledByProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <NamesProbeBox labelled />,
+};

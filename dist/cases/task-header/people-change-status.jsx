@@ -151,7 +151,7 @@ export default function TaskHeaderPeopleChangeStatus() {
           {statuses.map(function (s) { return (<MenuItem key={s.id} size="small" label={s.label} isSelected={s.id === status} onClick={function () { return chooseStatus(s.id); }}/>); })}
         </Menu>
       </Popover>
-      <Popover id="task-header-people" open={peopleAnchor !== null} anchorEl={peopleAnchor} onClose={function () { return setPeopleAnchor(null); }} returnFocus>
+      <Popover id="task-header-people" open={peopleAnchor !== null} anchorEl={peopleAnchor} onClose={function () { return setPeopleAnchor(null); }} returnFocus aria-label={"People on ".concat(task)}>
         <List items={people.map(function (p) { return "".concat(p.name, ", ").concat(p.role); })}/>
       </Popover>
       <Popover id="task-header-more" open={moreOpen} anchorEl={moreAnchor} onClose={function () { return setMoreOpen(false); }} returnFocus>

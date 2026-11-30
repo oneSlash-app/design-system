@@ -11,6 +11,10 @@ interface PopoverProps {
      * Popover also closes it (`onClose`) and focuses `anchorEl`. Pass the focusable trigger as `anchorEl`.
      */
     returnFocus?: boolean;
+    /** The dialog's name. Needed unless the child is a `Menu` with an `aria-label`, which the Popover takes. */
+    'aria-label'?: string;
+    /** The id of the element that names the dialog, as an alternative to `aria-label`. */
+    'aria-labelledby'?: string;
 }
-export default function Popover({ id, anchorEl, open, onClose, children, returnFocus, }: PopoverProps): React.ReactPortal | null;
+export default function Popover({ id, anchorEl, open, onClose, children, returnFocus, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, }: PopoverProps): React.ReactPortal | null;
 export {};
