@@ -10,6 +10,7 @@ A person reaches the end of a site's page and looks for the pages that are not i
 - Put the legal line last, in `legal`: the year and the name, and the license if there is one, such as '© 2026 Acme. Released under the MIT License.'
 - Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words '(opens in a new tab)' say so.
 - Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.
+- Use the case 'Newsletter sign-up' for a sign-up in the footer.
 
 ## Don't
 
@@ -95,6 +96,7 @@ const columns = [
     title: 'Follow',
     links: [
       { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },
+      // The page with the sign-up form of the case 'Newsletter sign-up'. The footer holds the link, not the form.
       { label: 'Newsletter', href: 'https://acme.example/newsletter', external: true },
     ],
   },

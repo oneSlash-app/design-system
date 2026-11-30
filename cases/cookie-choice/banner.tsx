@@ -1,0 +1,103 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Surface from '../../components/surface';
+import Heading from '../../components/heading';
+import Paragraph from '../../components/paragraph';
+import Button from '../../components/button';
+import Modal from '../../components/modal';
+import Switch from '../../components/switch';
+import SiteHeader from '../../components/siteHeader';
+import PageShell from '../../components/pageShell';
+import { Center, Cluster, Stack } from '../../components/layout';
+
+const links = [
+  { label: 'Features', href: '#features' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Docs', href: '#docs' },
+];
+
+export default function CookieChoiceBanner() {
+  const [chosen, setChosen] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  // Every optional cookie starts off. Only the visitor turns one on.
+  const [visits, setVisits] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const main = useRef<HTMLElement>(null);
+
+  // The banner is gone, so focus moves to the page the visitor came to read.
+  // This runs after the Modal has tried to give focus back to 'Choose Cookies', which is gone too.
+  useEffect(() => {
+    if (chosen) main.current?.focus({ preventScroll: true });
+  }, [chosen]);
+
+  // A real site keeps the choice in the browser, and sets a visit count or marketing cookie only when it is on.
+  function choose(next: { visits: boolean; marketing: boolean }) {
+    setVisits(next.visits);
+    setMarketing(next.marketing);
+    setChoosing(false);
+    setChosen(true);
+  }
+
+  // Cancel puts every switch back off. The banner stays until the visitor chooses.
+  function handleCancel() {
+    setVisits(false);
+    setMarketing(false);
+    setChoosing(false);
+  }
+
+  return (
+    <>
+      {/* In the page flow, before the header, so Tab reaches it first. It never covers the page, and the page stays usable. */}
+      {!chosen && (
+        <Center width="page">
+          <Surface padding="small">
+            <Stack gap="medium">
+              <Stack gap="small">
+                <Heading level={2} size="h6">Cookies on Acme</Heading>
+                <Paragraph size="body2" measure="none">Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.</Paragraph>
+              </Stack>
+              {/* Accept and Reject have the same weight, side by side. Neither is the page's main action. */}
+              <Cluster gap="small">
+                <Button size="medium" type="secondary" state="enabled" label="Accept All" onClickButton={() => choose({ visits: true, marketing: true })} />
+                <Button size="medium" type="secondary" state="enabled" label="Reject All" onClickButton={() => choose({ visits: false, marketing: false })} />
+                <Button size="medium" type="tertiary" state="enabled" label="Choose Cookies" onClickButton={() => setChoosing(true)} />
+              </Cluster>
+            </Stack>
+          </Surface>
+        </Center>
+      )}
+      <SiteHeader
+        brand={{ href: '#top', name: 'Acme' }}
+        links={links}
+        actions={<Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in" />}
+        phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
+        mainId="cookie-choice-banner-main"
+      />
+      {/* tabIndex -1 lets the skip link and the banner move focus here. */}
+      <PageShell ref={main} id="cookie-choice-banner-main" tabIndex={-1}>
+        <Stack gap="large">
+          <Heading level={1} size="h5">Share files and decide together</Heading>
+          <Paragraph tone="secondary" measure="none">Acme keeps a small team&apos;s files, notes and decisions in one place.</Paragraph>
+        </Stack>
+      </PageShell>
+      <Modal
+        isOpen={choosing}
+        size="small"
+        title="Cookie Settings"
+        onClose={handleCancel}
+        actions={
+          <>
+            <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={handleCancel} />
+            <Button size="small" type="primary" state="enabled" label="Save Choices" onClickButton={() => choose({ visits, marketing })} />
+          </>
+        }
+      >
+        <Stack gap="medium">
+          <Switch id="cookie-choice-banner-needed" label="Needed to run the site" description="Keeps you logged in. Always on." checked disabled onChange={() => {}} />
+          <Switch id="cookie-choice-banner-visits" label="Visit counts" checked={visits} onChange={setVisits} />
+          <Switch id="cookie-choice-banner-marketing" label="Marketing" checked={marketing} onChange={setMarketing} />
+        </Stack>
+      </Modal>
+    </>
+  );
+}

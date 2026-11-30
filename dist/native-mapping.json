@@ -393,7 +393,7 @@
       "ods": "tableCell",
       "swiftui": "A `TableColumn` content view",
       "compose": "`Text` in a `Row` with `Modifier.weight`",
-      "note": "Material 3 has no table."
+      "note": "Material 3 has no table. `rowHeader` makes the first cell name its row: the first `TableColumn` on Apple, and `semantics { heading() }` on that cell on Android."
     },
     {
       "ods": "tableContainer",

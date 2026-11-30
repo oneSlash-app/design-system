@@ -176,7 +176,7 @@ const components = [
   { ods: 'tabPanel', swiftui: 'The content view of a `TabView` page, or the view under a segmented `Picker`', compose: 'The content under a `PrimaryTabRow`, shown for the selected index',
     note: 'The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role="tabpanel"`.' },
   { ods: 'tableCell', swiftui: 'A `TableColumn` content view', compose: '`Text` in a `Row` with `Modifier.weight`',
-    note: 'Material 3 has no table.' },
+    note: 'Material 3 has no table. `rowHeader` makes the first cell name its row: the first `TableColumn` on Apple, and `semantics { heading() }` on that cell on Android.' },
   { ods: 'tableContainer', swiftui: '`Table`', compose: '`LazyColumn` of `Row`s',
     note: 'Material 3 has no table. A compact-width iPhone `Table` shows only its first column. `aria-label` names it: `.accessibilityLabel`. `minWidth` makes it scroll sideways inside its region: a horizontal `ScrollView` / `Modifier.horizontalScroll`. A sorted column uses `TableColumn(…, sortUsing:)` / `semantics { stateDescription }`.' },
   { ods: 'tableHeader', swiftui: 'The `Table` column headers (`TableColumn` titles)', compose: 'A header `Row` as the first `LazyColumn` item',

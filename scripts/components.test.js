@@ -3226,6 +3226,42 @@ test('TableHeaderCell sort renders aria-sort on the columnheader, and nothing wi
   assert.doesNotMatch(html(h(TableHeaderCell, null, 'x')), /aria-sort/);
 });
 
+// TableCell output captured on 2.24.0, before rowHeader. Without rowHeader it stays byte for byte the same.
+const tableCell224 = {
+  plain: { props: {}, markup: '<div role="cell" class="flex-1 p-2 text-body2 text-fg-primary border-t border-misc-divider text-left">x</div>' },
+  sized: { props: { width: '200px', align: 'right' }, markup: '<div role="cell" class=" p-2 text-body2 text-fg-primary border-t border-misc-divider text-right" style="width:200px;min-width:200px">x</div>' },
+  min: { props: { width: '64px', minWidth: '40px', align: 'center' }, markup: '<div role="cell" class=" p-2 text-body2 text-fg-primary border-t border-misc-divider text-center" style="width:64px;min-width:40px">x</div>' },
+};
+
+test('TableCell renders as on 2.24.0 without rowHeader', () => {
+  const TableCell = load('tableCell');
+  for (const [name, { props, markup }] of Object.entries(tableCell224)) {
+    assert.equal(html(h(TableCell, props, 'x')), markup, name);
+    assert.equal(html(h(TableCell, { ...props, rowHeader: false }, 'x')), markup, name);
+  }
+});
+
+// PageShell output captured on 2.24.0, before it passed a ref to its main.
+const pageShell224 = {
+  plain: { props: null, markup: '<main class="min-h-screen "><div class="mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page ">x</div></main>' },
+  named: { props: { id: 'm', tabIndex: -1, wide: true }, markup: '<main class="min-h-screen " id="m" tabindex="-1"><div class="mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge max-w-page 2xl:max-w-page-wide">x</div></main>' },
+  aside: { props: { aside: 'a', fluid: true, className: 'c' }, markup: '<main class="min-h-screen [&amp;_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] c"><div class="mx-auto flex w-full items-start justify-center"><div class="flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ">x</div><div class="sticky top-[calc(var(--os-header-offset,0px)+1.5rem)] mr-xxlarge mt-giant hidden max-h-[calc(100dvh-var(--os-header-offset,0px)-3rem)] w-[220px] shrink-0 overflow-y-auto xl:block">a</div></div></main>' },
+};
+
+test('PageShell renders as on 2.24.0 and takes a ref for its main', () => {
+  const Shell = load('pageShell');
+  for (const [name, { props, markup }] of Object.entries(pageShell224)) assert.equal(html(h(Shell, props, 'x')), markup, name);
+  // A ref reaches the <main>, so a page can move focus there (the case 'Cookie choice')
+  assert.equal(Shell.$$typeof, Symbol.for('react.forward_ref'));
+});
+
+test('TableCell rowHeader is a row header', () => {
+  const TableCell = load('tableCell');
+  for (const { props, markup } of Object.values(tableCell224)) {
+    assert.equal(html(h(TableCell, { ...props, rowHeader: true }, 'x')), markup.replace('role="cell"', 'role="rowheader"'));
+  }
+});
+
 test('StatTile loading shows a skeleton and busy, never 0', () => {
   const out = html(h(StatTile, { label: 'Responses', value: null, loading: true, previous: 5 }));
   assert.match(out, /aria-busy="true"/);

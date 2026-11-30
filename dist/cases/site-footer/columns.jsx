@@ -25,6 +25,7 @@ var columns = [
         title: 'Follow',
         links: [
             { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },
+            // The page with the sign-up form of the case 'Newsletter sign-up'. The footer holds the link, not the form.
             { label: 'Newsletter', href: 'https://acme.example/newsletter', external: true },
         ],
     },

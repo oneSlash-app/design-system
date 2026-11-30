@@ -2001,6 +2001,70 @@
       ]
     },
     {
+      "id": "cookie-choice",
+      "title": "Cookie choice",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A site sets cookies it does not need to run, and asks the visitor whether it may.",
+      "do": [
+        "Ask only when the site sets a cookie it does not need. A cookie that keeps a person logged in needs no question.",
+        "Put the banner in a `Surface` at the top of the page, in the normal flow, before the `SiteHeader`, so Tab reaches it first and it covers nothing.",
+        "Name it with a `Heading level={2}` 'Cookies on Acme', and say in one `Paragraph` what the cookies do: 'Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.'",
+        "Make Reject as easy as Accept: 'Accept All' and 'Reject All' are both secondary, side by side, then a tertiary 'Choose Cookies'.",
+        "Remove the banner on any choice and move focus to the page's `main`. Give `PageShell` a `ref` and `tabIndex={-1}`.",
+        "Show the choices in a `Modal` 'Cookie Settings' with one `Switch` for each kind: 'Needed to run the site' on and `disabled`, then 'Visit counts' and 'Marketing'.",
+        "Leave every choice off until the visitor turns it on.",
+        "Give the group one Save Button, 'Save Choices', with 'Cancel' beside it, as the rule 'A setting saves in place, or with one Save Button' says. Show 'Saved' in place of the label for 2 seconds.",
+        "Link 'Cookie Settings' in the footer, so the visitor can change the choice at any time."
+      ],
+      "dont": [
+        "Do not fix a banner over the page. It hides content at 375px and at 400% zoom.",
+        "Do not make 'Accept' the only primary Button. Consent is not the page's main action.",
+        "Do not block the page behind a wall until the visitor chooses.",
+        "Do not turn a switch on before the visitor chooses.",
+        "Do not hide Reject in the settings. It sits beside Accept."
+      ],
+      "native": "An app uses the system tracking prompt (App Tracking Transparency on Apple) and never a banner.",
+      "options": [
+        {
+          "id": "banner",
+          "title": "Banner at the top of the page",
+          "useWhen": "The site sets cookies it does not need to run, such as for visit counts, and the visitor has not chosen yet.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Switch from 'oneslash-design-system/components/switch';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Features', href: '#features' },\n  { label: 'Pricing', href: '#pricing' },\n  { label: 'Docs', href: '#docs' },\n];\n\nexport default function CookieChoiceBanner() {\n  const [chosen, setChosen] = useState(false);\n  const [choosing, setChoosing] = useState(false);\n  // Every optional cookie starts off. Only the visitor turns one on.\n  const [visits, setVisits] = useState(false);\n  const [marketing, setMarketing] = useState(false);\n  const main = useRef<HTMLElement>(null);\n\n  // The banner is gone, so focus moves to the page the visitor came to read.\n  // This runs after the Modal has tried to give focus back to 'Choose Cookies', which is gone too.\n  useEffect(() => {\n    if (chosen) main.current?.focus({ preventScroll: true });\n  }, [chosen]);\n\n  // A real site keeps the choice in the browser, and sets a visit count or marketing cookie only when it is on.\n  function choose(next: { visits: boolean; marketing: boolean }) {\n    setVisits(next.visits);\n    setMarketing(next.marketing);\n    setChoosing(false);\n    setChosen(true);\n  }\n\n  // Cancel puts every switch back off. The banner stays until the visitor chooses.\n  function handleCancel() {\n    setVisits(false);\n    setMarketing(false);\n    setChoosing(false);\n  }\n\n  return (\n    <>\n      {/* In the page flow, before the header, so Tab reaches it first. It never covers the page, and the page stays usable. */}\n      {!chosen && (\n        <Center width=\"page\">\n          <Surface padding=\"small\">\n            <Stack gap=\"medium\">\n              <Stack gap=\"small\">\n                <Heading level={2} size=\"h6\">Cookies on Acme</Heading>\n                <Paragraph size=\"body2\" measure=\"none\">Acme uses cookies to keep you logged in. With your OK, it also uses them to count visits.</Paragraph>\n              </Stack>\n              {/* Accept and Reject have the same weight, side by side. Neither is the page's main action. */}\n              <Cluster gap=\"small\">\n                <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Accept All\" onClickButton={() => choose({ visits: true, marketing: true })} />\n                <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Reject All\" onClickButton={() => choose({ visits: false, marketing: false })} />\n                <Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Choose Cookies\" onClickButton={() => setChoosing(true)} />\n              </Cluster>\n            </Stack>\n          </Surface>\n        </Center>\n      )}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        actions={<Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Log In\" href=\"#log-in\" />}\n        phoneAction={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n        mainId=\"cookie-choice-banner-main\"\n      />\n      {/* tabIndex -1 lets the skip link and the banner move focus here. */}\n      <PageShell ref={main} id=\"cookie-choice-banner-main\" tabIndex={-1}>\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">Share files and decide together</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme keeps a small team&apos;s files, notes and decisions in one place.</Paragraph>\n        </Stack>\n      </PageShell>\n      <Modal\n        isOpen={choosing}\n        size=\"small\"\n        title=\"Cookie Settings\"\n        onClose={handleCancel}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Cancel\" onClickButton={handleCancel} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Save Choices\" onClickButton={() => choose({ visits, marketing })} />\n          </>\n        }\n      >\n        <Stack gap=\"medium\">\n          <Switch id=\"cookie-choice-banner-needed\" label=\"Needed to run the site\" description=\"Keeps you logged in. Always on.\" checked disabled onChange={() => {}} />\n          <Switch id=\"cookie-choice-banner-visits\" label=\"Visit counts\" checked={visits} onChange={setVisits} />\n          <Switch id=\"cookie-choice-banner-marketing\" label=\"Marketing\" checked={marketing} onChange={setMarketing} />\n        </Stack>\n      </Modal>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Modal",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "Stack",
+            "Surface",
+            "Switch"
+          ]
+        },
+        {
+          "id": "settings",
+          "title": "Settings from the footer",
+          "useWhen": "The visitor opens 'Cookie Settings' from the footer to change a choice.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Switch from 'oneslash-design-system/components/switch';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\ntype Choices = { visits: boolean; marketing: boolean };\n\nexport default function CookieChoiceSettings() {\n  // Opens on the Modal, as if the visitor just chose 'Cookie Settings' in the footer.\n  const [open, setOpen] = useState(true);\n  // The visitor's last choice, kept in the browser. Here they chose Reject All, so every optional cookie is off.\n  const [saved, setSaved] = useState<Choices>({ visits: false, marketing: false });\n  const [draft, setDraft] = useState<Choices>(saved);\n  const [justSaved, setJustSaved] = useState(false);\n  const savedTimer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the 'Saved' timer if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(savedTimer.current), []);\n\n  // One Save for the group. The choice is kept in the browser, so it saves at once, and 'Saved' shows for 2 seconds.\n  function handleSave() {\n    setSaved(draft);\n    setJustSaved(true);\n    clearTimeout(savedTimer.current);\n    savedTimer.current = setTimeout(() => setJustSaved(false), 2000);\n  }\n\n  // Cancel, Escape and a click outside drop what was not saved.\n  function handleClose() {\n    setDraft(saved);\n    setJustSaved(false);\n    setOpen(false);\n  }\n\n  return (\n    <>\n      <Stack gap=\"huge\">\n        <Center width=\"page\">\n          <Stack gap=\"large\">\n            <Heading level={1} size=\"h5\">Privacy</Heading>\n            <Paragraph tone=\"secondary\" measure=\"none\">Acme needs one cookie to keep you logged in. Visit counts and marketing stay off until you turn them on.</Paragraph>\n          </Stack>\n        </Center>\n        {/* A real site opens the Modal from this footer link. The visitor can change the choice at any time. */}\n        <SiteFooter\n          brand={{ href: '#top', name: 'Acme' }}\n          links={[\n            { label: 'Terms', href: '#terms' },\n            { label: 'Privacy', href: '#privacy' },\n            { label: 'Cookie Settings', href: '#cookie-settings' },\n          ]}\n          legal=\"© 2026 Acme. All rights reserved.\"\n        />\n      </Stack>\n      <Modal\n        isOpen={open}\n        size=\"small\"\n        title=\"Cookie Settings\"\n        onClose={handleClose}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Cancel\" onClickButton={handleClose} />\n            <Button size=\"small\" type=\"primary\" state=\"enabled\" label={justSaved ? 'Saved' : 'Save Choices'} onClickButton={handleSave} />\n          </>\n        }\n      >\n        <Stack gap=\"medium\">\n          <Switch id=\"cookie-choice-settings-needed\" label=\"Needed to run the site\" description=\"Keeps you logged in. Always on.\" checked disabled onChange={() => {}} />\n          <Switch id=\"cookie-choice-settings-visits\" label=\"Visit counts\" checked={draft.visits} onChange={(visits) => setDraft((d) => ({ ...d, visits }))} />\n          <Switch id=\"cookie-choice-settings-marketing\" label=\"Marketing\" checked={draft.marketing} onChange={(marketing) => setDraft((d) => ({ ...d, marketing }))} />\n        </Stack>\n      </Modal>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Heading",
+            "Modal",
+            "Paragraph",
+            "SiteFooter",
+            "Stack",
+            "Switch"
+          ]
+        }
+      ]
+    },
+    {
       "id": "create-modal",
       "title": "Create modal",
       "kind": "design",
@@ -4723,6 +4787,68 @@
       ]
     },
     {
+      "id": "newsletter-signup",
+      "title": "Newsletter sign-up",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A reader of the public site wants to hear about the product by email, without making an account.",
+      "do": [
+        "Follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
+        "Use a `Form` with a visible label 'Email address' on a `TextField type=\"email\" autoComplete=\"email\"`, and a Button 'Subscribe'.",
+        "Make 'Subscribe' secondary. The page's one primary Button stays 'Sign Up', as the rule 'A marketing page asks for one main action, in the same words everywhere' says.",
+        "Show a bad address on submit, under the field: 'Enter an email address, like name@example.com.' Keep the Button enabled.",
+        "Make the pressed Button `loading` while the request runs, and keep its label.",
+        "Replace the form with 'Check your email to confirm.' when the request works, and move focus to that line, so a screen reader reads it.",
+        "Show the same line for an address that is already on the list, so the form never tells who is subscribed.",
+        "Confirm by email before sending anything, as the case 'Check your email' says.",
+        "Say how often the email comes and how to leave, in `section`: 'One email a month with what shipped. Leave any time from the link in each email.'",
+        "Put the sign-up above the footer, not in it, as the case 'Site footer' says. The footer's 'Newsletter' link goes to a page with this form."
+      ],
+      "dont": [
+        "Do not open the sign-up in a popup on scroll or when the reader leaves.",
+        "Do not tick a box for marketing email before the reader does.",
+        "Do not use a placeholder as the only label.",
+        "Do not label the Button 'Sign Up'. That word means making an account.",
+        "Do not say 'You are already subscribed'. It tells anyone whether an address is on the list.",
+        "Do not disable the Button until the field is filled. Show the error on submit."
+      ],
+      "native": "On Apple and Android an app has no newsletter form. Link to the web page that has it, or let the person turn on product news in the app's notification settings.",
+      "options": [
+        {
+          "id": "inline",
+          "title": "One field above the footer",
+          "useWhen": "A sign-up in the footer or at the end of a page, one field wide.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A small check: some text, an @, then some text.\nfunction looksLikeEmail(value: string) {\n  return /^[^@\\s]+@[^@\\s]+$/.test(value);\n}\n\nexport default function NewsletterSignupInline() {\n  const [email, setEmail] = useState('');\n  const [error, setError] = useState('');\n  const [sending, setSending] = useState(false);\n  const [done, setDone] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const doneLine = useRef<HTMLHeadingElement>(null);\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // The form is gone, so focus moves to the line that took its place, and a screen reader reads it.\n  useEffect(() => {\n    if (done) doneLine.current?.focus({ preventScroll: true });\n  }, [done]);\n\n  function handleSubmit() {\n    if (sending) return;\n    // An empty field and a bad address get their own words. The Button stays enabled either way.\n    const value = email.trim();\n    if (!value) {\n      setError('Enter your email address.');\n      return;\n    }\n    if (!looksLikeEmail(value)) {\n      setError('Enter an email address, like name@example.com.');\n      return;\n    }\n    setError('');\n    setSending(true);\n    // Stands in for the request to the server, which sends an email to confirm.\n    // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'\n    timer.current = setTimeout(() => {\n      setSending(false);\n      // A new address and one already on the list get the same line, so the form never tells who is subscribed.\n      setDone(true);\n    }, 1200);\n  }\n\n  return (\n    <Stack gap=\"huge\">\n      {/* The sign-up sits just above the footer, one field wide. The footer itself holds only links. */}\n      <Center width=\"form\">\n        <Stack gap=\"large\">\n          {done ? (\n            <Heading ref={doneLine} tabIndex={-1} level={2} size=\"subtitle1\">Check your email to confirm.</Heading>\n          ) : (\n            <Form aria-label=\"Newsletter\" onSubmit={handleSubmit}>\n              <TextField\n                id=\"newsletter-signup-inline-email\"\n                label=\"Email address\"\n                type=\"email\"\n                autoComplete=\"email\"\n                value={email}\n                disabled={sending}\n                error={Boolean(error)}\n                errorText={error}\n                onChange={(e) => { setEmail(e.target.value); setError(''); }}\n              />\n              <Stack align=\"start\">\n                <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Subscribe\" htmlType=\"submit\" loading={sending} />\n              </Stack>\n            </Form>\n          )}\n        </Stack>\n      </Center>\n      <SiteFooter\n        brand={{ href: '#top', name: 'Acme' }}\n        links={[\n          { label: 'Pricing', href: '#pricing' },\n          { label: 'Blog', href: '#blog' },\n          { label: 'Privacy', href: '#privacy' },\n        ]}\n        legal=\"© 2026 Acme. All rights reserved.\"\n      />\n    </Stack>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Form",
+            "Heading",
+            "SiteFooter",
+            "Stack",
+            "TextField"
+          ]
+        },
+        {
+          "id": "section",
+          "title": "A section at the end of a post",
+          "useWhen": "The end of a post, where a reader decides whether to hear more, so it says what comes and how often.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Form from 'oneslash-design-system/components/form';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A small check: some text, an @, then some text.\nfunction looksLikeEmail(value: string) {\n  return /^[^@\\s]+@[^@\\s]+$/.test(value);\n}\n\nexport default function NewsletterSignupSection() {\n  const [email, setEmail] = useState('');\n  const [error, setError] = useState('');\n  const [sending, setSending] = useState(false);\n  const [done, setDone] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const doneLine = useRef<HTMLHeadingElement>(null);\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // The form is gone, so focus moves to the line that took its place, and a screen reader reads it.\n  useEffect(() => {\n    if (done) doneLine.current?.focus({ preventScroll: true });\n  }, [done]);\n\n  function handleSubmit() {\n    if (sending) return;\n    // An empty field and a bad address get their own words. The Button stays enabled either way.\n    const value = email.trim();\n    if (!value) {\n      setError('Enter your email address.');\n      return;\n    }\n    if (!looksLikeEmail(value)) {\n      setError('Enter an email address, like name@example.com.');\n      return;\n    }\n    setError('');\n    setSending(true);\n    // Stands in for the request to the server, which sends an email to confirm.\n    // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'\n    timer.current = setTimeout(() => {\n      setSending(false);\n      // A new address and one already on the list get the same line, so the form never tells who is subscribed.\n      setDone(true);\n    }, 1200);\n  }\n\n  return (\n    // The end of a post: the section says what comes and how often, then asks for one address.\n    <Center width=\"form\">\n      <Surface padding=\"small\">\n        <Stack gap=\"large\">\n          <Stack gap=\"small\">\n            <Heading level={2} size=\"h6\">Get the Acme newsletter</Heading>\n            <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">One email a month with what shipped. Leave any time from the link in each email.</Paragraph>\n          </Stack>\n          {done ? (\n            <Heading ref={doneLine} tabIndex={-1} level={3} size=\"subtitle1\">Check your email to confirm.</Heading>\n          ) : (\n            <Form aria-label=\"Get the Acme newsletter\" onSubmit={handleSubmit}>\n              <TextField\n                id=\"newsletter-signup-section-email\"\n                label=\"Email address\"\n                type=\"email\"\n                autoComplete=\"email\"\n                value={email}\n                disabled={sending}\n                error={Boolean(error)}\n                errorText={error}\n                onChange={(e) => { setEmail(e.target.value); setError(''); }}\n              />\n              <Stack align=\"start\">\n                <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Subscribe\" htmlType=\"submit\" loading={sending} />\n              </Stack>\n            </Form>\n          )}\n        </Stack>\n      </Surface>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Form",
+            "Heading",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "TextField"
+          ]
+        }
+      ]
+    },
+    {
       "id": "not-found-page",
       "title": "Page not found",
       "kind": "design",
@@ -5685,6 +5811,52 @@
       ]
     },
     {
+      "id": "plan-comparison",
+      "title": "Plan comparison",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "situation": "A visitor to the public site wants to see every limit of every plan side by side before signing up.",
+      "do": [
+        "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
+        "Show the same plans as the case 'Plan picker', word for word: the names, the prices and what each includes.",
+        "Open the section with `SectionIntro` 'Compare plans', under the plan cards of the case 'Pricing section'.",
+        "Put the table in `TableContainer aria-label=\"Compare plans\" minWidth=\"40rem\"`. It is a named region that scrolls sideways on a phone, as in the case 'Data table page', so the page never does.",
+        "Put the plan names in the header row, after 'Feature', with one `TableHeaderCell` for each plan.",
+        "Put the features in the first column, each in `TableCell rowHeader`, so a screen reader says the feature with each cell: Price, Members, AI agent responses, Storage, Export to PDF and Priority support.",
+        "Write each cell in the plan's own words, such as 'Unlimited members'. Say what a plan has as 'Included' and what is missing as 'Not included'.",
+        "Leave Buttons out of the table. The plan cards above it hold the one action for each plan, as the rule 'A marketing page asks for one main action, in the same words everywhere' says."
+      ],
+      "dont": [
+        "Do not show a check mark or a cross with no words.",
+        "Do not build the table from a grid of boxes. A screen reader cannot read it as a table.",
+        "Do not hide the header row on a phone. Let the table scroll sideways in its region.",
+        "Do not put a Button in every column.",
+        "Do not change a price or a limit here without changing it in the cases 'Plan picker' and 'Pricing section' too.",
+        "Do not dim the other columns with tabs. Every plan stays in view."
+      ],
+      "native": "On Apple an app has no pricing page. The plans are in the app as a `List` with the system purchase sheet, as the case 'Plan picker' says. On iPad or Mac, a `Table` with the plans as columns works too.",
+      "options": [
+        {
+          "id": "table",
+          "title": "Table under the plan cards",
+          "useWhen": "A pricing page shows every limit of every plan side by side, under the plan cards.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\ntype PlanId = 'free' | 'pro' | 'business';\n\n// The same plans as the cases 'Plan picker' and 'Pricing section': names, prices and what each includes. A real site reads them from one place.\nconst plans: { id: PlanId; name: string; price: string; includes: string[] }[] = [\n  { id: 'free', name: 'Free', price: `${formatMoney(0)} per month`, includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },\n  { id: 'pro', name: 'Pro', price: `${formatMoney(8)} per member per month`, includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },\n  { id: 'business', name: 'Business', price: `${formatMoney(16)} per member per month`, includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },\n];\n\n// One row per limit. A cell is the plan's own words for it, 'Included' when the plan has the feature, or 'Not included'.\nconst rows: { feature: string; cells: Record<PlanId, string> }[] = [\n  { feature: 'Price', cells: { free: `${formatMoney(0)} per month`, pro: `${formatMoney(8)} per member per month`, business: `${formatMoney(16)} per member per month` } },\n  { feature: 'Members', cells: { free: '3 members', pro: 'Unlimited members', business: 'Unlimited members' } },\n  { feature: 'AI agent responses', cells: { free: '50 AI agent responses a month', pro: '1,000 AI agent responses a month', business: '10,000 AI agent responses a month' } },\n  { feature: 'Storage', cells: { free: '1 GB of storage', pro: '50 GB of storage', business: '500 GB of storage' } },\n  { feature: 'Export to PDF', cells: { free: 'Not included', pro: 'Included', business: 'Included' } },\n  { feature: 'Priority support', cells: { free: 'Not included', pro: 'Not included', business: 'Included' } },\n];\n\nexport default function PlanComparisonTable() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro name=\"Compare plans\" />\n        {/* A named region that scrolls sideways on a phone, so the page never does. The header row stays at every width. */}\n        {/* No Buttons here: the plan cards above the table hold the one action for each plan. */}\n        <TableContainer aria-label=\"Compare plans\" minWidth=\"40rem\">\n          <TableHeader>\n            <TableRow>\n              <TableHeaderCell>Feature</TableHeaderCell>\n              {plans.map((p) => (\n                <TableHeaderCell key={p.id}>{p.name}</TableHeaderCell>\n              ))}\n            </TableRow>\n          </TableHeader>\n          {rows.map((row) => (\n            <TableRow key={row.feature}>\n              {/* The feature names its row, so a screen reader says it with each cell. */}\n              <TableCell rowHeader>{row.feature}</TableCell>\n              {plans.map((p) => (\n                <TableCell key={p.id}>{row.cells[p.id]}</TableCell>\n              ))}\n            </TableRow>\n          ))}\n        </TableContainer>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "PageSection",
+            "PageShell",
+            "SectionIntro",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
       "id": "plan-picker",
       "title": "Plan picker",
       "kind": "design",
@@ -5707,7 +5879,8 @@
         "Do not run the limits together in one line with dots between them. Use a `List`, one limit per item.",
         "Do not add a monthly and yearly switch when no plan bills yearly.",
         "Do not change a Button label to show it is busy, such as to 'Checking...'.",
-        "Do not charge or change the plan from this page. The confirm does that."
+        "Do not charge or change the plan from this page. The confirm does that.",
+        "Do not change a price or a limit here without changing it in the cases 'Plan picker', 'Pricing section' and 'Plan comparison' too."
       ],
       "native": "On Apple use a `List` of plans with the system purchase sheet, and mark the current plan with a checkmark and the words 'Current plan'. Never build a card by hand.",
       "options": [
@@ -5862,7 +6035,7 @@
         "Do not name a Button 'Get Started', 'Choose' or 'Select'. Name the plan it signs up for.",
         "Do not open the sign-up page in a new tab.",
         "Do not give two plans a primary Button.",
-        "Do not change a price or a limit here without changing it in the case 'Plan picker' too. A visitor sees one set of plans.",
+        "Do not change a price or a limit here without changing it in the cases 'Plan picker', 'Pricing section' and 'Plan comparison' too. A visitor sees one set of plans.",
         "Do not make a card clickable as a whole. Its Button is the one control."
       ],
       "native": "On Apple an app has no pricing section. The plans are in the app as a `List` with the system purchase sheet, as the case 'Plan picker' says.",
@@ -6835,7 +7008,8 @@
         "Give each column a short `title`, such as 'Product', 'Company' and 'Legal'. A phone shows two columns across and a wide window up to four.",
         "Put the legal line last, in `legal`: the year and the name, and the license if there is one, such as '© 2026 Acme. Released under the MIT License.'",
         "Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words '(opens in a new tab)' say so.",
-        "Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words."
+        "Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.",
+        "Use the case 'Newsletter sign-up' for a sign-up in the footer."
       ],
       "dont": [
         "Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.",
@@ -6863,7 +7037,7 @@
           "id": "columns",
           "title": "Links in groups",
           "useWhen": "The site has many links that fall into groups, such as product, company and legal.",
-          "source": "'use client';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst columns = [\n  {\n    title: 'Product',\n    links: [\n      { label: 'Features', href: '#features' },\n      { label: 'Pricing', href: '#pricing' },\n      { label: 'Changelog', href: '#changelog' },\n      { label: 'Docs', href: '#docs' },\n    ],\n  },\n  {\n    title: 'Company',\n    links: [\n      { label: 'About', href: '#about' },\n      { label: 'Blog', href: '#blog' },\n      { label: 'Contact', href: '#contact' },\n    ],\n  },\n  {\n    title: 'Follow',\n    links: [\n      { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },\n      { label: 'Newsletter', href: 'https://acme.example/newsletter', external: true },\n    ],\n  },\n  {\n    title: 'Legal',\n    links: [\n      { label: 'Terms', href: '#terms' },\n      { label: 'Privacy', href: '#privacy' },\n    ],\n  },\n];\n\nexport default function SiteFooterColumns() {\n  return (\n    <>\n      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}\n      <Center width=\"page\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">About Acme</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme helps small teams share files and decide together.</Paragraph>\n        </Stack>\n      </Center>\n      {/* Groups of links, two across on a phone and four across from md. The legal line is last. */}\n      <SiteFooter\n        brand={{ href: '#top', name: 'Acme' }}\n        columns={columns}\n        legal=\"© 2026 Acme. All rights reserved.\"\n      />\n    </>\n  );\n}\n",
+          "source": "'use client';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst columns = [\n  {\n    title: 'Product',\n    links: [\n      { label: 'Features', href: '#features' },\n      { label: 'Pricing', href: '#pricing' },\n      { label: 'Changelog', href: '#changelog' },\n      { label: 'Docs', href: '#docs' },\n    ],\n  },\n  {\n    title: 'Company',\n    links: [\n      { label: 'About', href: '#about' },\n      { label: 'Blog', href: '#blog' },\n      { label: 'Contact', href: '#contact' },\n    ],\n  },\n  {\n    title: 'Follow',\n    links: [\n      { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },\n      // The page with the sign-up form of the case 'Newsletter sign-up'. The footer holds the link, not the form.\n      { label: 'Newsletter', href: 'https://acme.example/newsletter', external: true },\n    ],\n  },\n  {\n    title: 'Legal',\n    links: [\n      { label: 'Terms', href: '#terms' },\n      { label: 'Privacy', href: '#privacy' },\n    ],\n  },\n];\n\nexport default function SiteFooterColumns() {\n  return (\n    <>\n      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}\n      <Center width=\"page\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">About Acme</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme helps small teams share files and decide together.</Paragraph>\n        </Stack>\n      </Center>\n      {/* Groups of links, two across on a phone and four across from md. The legal line is last. */}\n      <SiteFooter\n        brand={{ href: '#top', name: 'Acme' }}\n        columns={columns}\n        legal=\"© 2026 Acme. All rights reserved.\"\n      />\n    </>\n  );\n}\n",
           "uses": [
             "Center",
             "Heading",

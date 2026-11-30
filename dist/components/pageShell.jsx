@@ -11,12 +11,12 @@ var __rest = (this && this.__rest) || function (s, e) {
 };
 import React from 'react';
 // The frame of a page: the column, its side space, and the space between sections.
-// Anything else given (data-* attributes, an id) goes to the <main>.
-export default function PageShell(_a) {
+// Anything else given (data-* attributes, an id) goes to the <main>. So does a ref, so a page can move focus there (with tabIndex -1).
+var PageShell = React.forwardRef(function PageShell(_a, ref) {
     var children = _a.children, _b = _a.wide, wide = _b === void 0 ? false : _b, _c = _a.fluid, fluid = _c === void 0 ? false : _c, aside = _a.aside, _d = _a.className, className = _d === void 0 ? '' : _d, rest = __rest(_a, ["children", "wide", "fluid", "aside", "className"]);
     if (aside) {
         // The page column and the aside sit side by side from xl, centered together
-        return (<main className={"min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ".concat(className)} {...rest}>
+        return (<main ref={ref} className={"min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ".concat(className)} {...rest}>
         <div className="mx-auto flex w-full items-start justify-center">
           <div className={"flex min-w-0 w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ".concat(fluid ? '' : "max-w-page ".concat(wide ? '2xl:max-w-page-wide' : ''))}>
             {children}
@@ -27,9 +27,10 @@ export default function PageShell(_a) {
         </div>
       </main>);
     }
-    return (<main className={"min-h-screen ".concat(className)} {...rest}>
+    return (<main ref={ref} className={"min-h-screen ".concat(className)} {...rest}>
       <div className={"mx-auto flex w-full flex-col gap-section px-xlarge pb-page pt-giant md:px-xxlarge ".concat(fluid ? '' : "max-w-page ".concat(wide ? '2xl:max-w-page-wide' : ''))}>
         {children}
       </div>
     </main>);
-}
+});
+export default PageShell;

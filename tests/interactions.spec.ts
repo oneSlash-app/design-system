@@ -5437,3 +5437,131 @@ test.describe('Markdown', () => {
     await expect.poll(() => code.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
 });
+
+test.describe('Batch 10 cases', () => {
+  test('no case of batch 10 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['cookie-choice-banner', 'cookie-choice-settings', 'newsletter-signup-inline', 'newsletter-signup-section', 'plan-comparison-table']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('Reject All is as easy to reach as Accept All and both remove the banner', async ({ page }) => {
+    for (const choice of ['Reject All', 'Accept All']) {
+      await page.goto('/iframe.html?id=cases--cookie-choice-banner&viewMode=story');
+      const accept = page.getByRole('button', { name: 'Accept All' });
+      const reject = page.getByRole('button', { name: 'Reject All' });
+      await expect(accept).toBeVisible();
+      // Same type and size: the same classes and the same height
+      expect(await reject.getAttribute('class')).toBe(await accept.getAttribute('class'));
+      const [a, r] = [await accept.boundingBox(), await reject.boundingBox()];
+      expect(r!.height).toBe(a!.height);
+      // The banner comes first in Tab order, and Reject is the next stop after Accept
+      await page.keyboard.press('Tab');
+      await expect(accept).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(reject).toBeFocused();
+      // The banner sits in the flow above the header, never over it
+      const header = await page.locator('header').boundingBox();
+      const banner = await page.getByRole('heading', { name: 'Cookies on Acme' }).boundingBox();
+      expect(banner!.y + banner!.height).toBeLessThanOrEqual(header!.y);
+      await page.getByRole('button', { name: choice }).click();
+      await expect(page.getByRole('heading', { name: 'Cookies on Acme' })).toHaveCount(0);
+      await expect(page.getByRole('main')).toBeFocused();
+    }
+  });
+
+  test('Cookie Settings saves one choice for the group and starts with every optional switch off', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--cookie-choice-settings&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Cookie Settings' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('switch', { name: 'Needed to run the site' })).toBeChecked();
+    await expect(dialog.getByRole('switch', { name: 'Needed to run the site' })).toBeDisabled();
+    await expect(dialog.getByRole('switch', { name: 'Visit counts' })).not.toBeChecked();
+    await expect(dialog.getByRole('switch', { name: 'Marketing' })).not.toBeChecked();
+    // One Save for the group: a switch saves nothing on its own
+    await expect(dialog.getByRole('button', { name: /^Save/ })).toHaveCount(1);
+    await dialog.getByRole('switch', { name: 'Visit counts' }).click();
+    await expect(dialog.getByRole('switch', { name: 'Visit counts' })).toBeChecked();
+    await expect(dialog.getByRole('button', { name: 'Save Choices' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Save Choices' }).click();
+    await expect(dialog.getByRole('button', { name: 'Saved' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Save Choices' })).toBeVisible({ timeout: 4000 });
+    // Cancel after a save keeps what was saved
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // From the banner, 'Choose Cookies' opens the same switches, all off, and a save removes the banner
+    await page.goto('/iframe.html?id=cases--cookie-choice-banner&viewMode=story');
+    await page.getByRole('button', { name: 'Choose Cookies' }).click();
+    const choose = page.getByRole('dialog', { name: 'Cookie Settings' });
+    await expect(choose.getByRole('switch', { name: 'Visit counts' })).not.toBeChecked();
+    await expect(choose.getByRole('switch', { name: 'Marketing' })).not.toBeChecked();
+    await choose.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('button', { name: 'Choose Cookies' })).toBeFocused();
+    await page.getByRole('button', { name: 'Choose Cookies' }).click();
+    await choose.getByRole('button', { name: 'Save Choices' }).click();
+    await expect(page.getByRole('heading', { name: 'Cookies on Acme' })).toHaveCount(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  test('a bad newsletter address shows the error under the field and the Button stays enabled', async ({ page }) => {
+    for (const id of ['inline', 'section']) {
+      await page.goto(`/iframe.html?id=cases--newsletter-signup-${id}&viewMode=story`);
+      const field = page.getByRole('textbox', { name: 'Email address' });
+      const subscribe = page.getByRole('button', { name: 'Subscribe' });
+      await field.fill('dana@');
+      await subscribe.click();
+      const message = page.getByText('Enter an email address, like name@example.com.');
+      await expect(message).toBeVisible();
+      await expect(field).toHaveAccessibleDescription(/Enter an email address, like name@example.com\./);
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      const [f, m] = [await field.boundingBox(), await message.boundingBox()];
+      expect(m!.y, id).toBeGreaterThanOrEqual(f!.y + f!.height);
+      await expect(subscribe).toBeEnabled();
+      await expect(subscribe).not.toHaveAttribute('aria-disabled', 'true');
+      // An empty field has words of its own
+      await field.fill('');
+      await subscribe.click();
+      await expect(page.getByText('Enter your email address.')).toBeVisible();
+    }
+  });
+
+  test('a newsletter success replaces the form and takes focus', async ({ page }) => {
+    for (const id of ['inline', 'section']) {
+      await page.goto(`/iframe.html?id=cases--newsletter-signup-${id}&viewMode=story`);
+      await page.getByRole('textbox', { name: 'Email address' }).fill('dana@example.com');
+      await page.getByRole('textbox', { name: 'Email address' }).press('Enter');
+      // While it sends, the Button keeps its label and is busy
+      await expect(page.getByRole('button', { name: 'Subscribe' })).toHaveAttribute('aria-busy', 'true');
+      const line = page.getByText('Check your email to confirm.');
+      await expect(line).toBeFocused();
+      await expect(page.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Subscribe' })).toHaveCount(0);
+    }
+  });
+
+  test('the plan comparison reads as a table with row headers', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--plan-comparison-table&viewMode=story');
+    const table = page.getByRole('table', { name: 'Compare plans' });
+    await expect(table.getByRole('columnheader')).toHaveText(['Feature', 'Free', 'Pro', 'Business']);
+    await expect(table.getByRole('rowheader')).toHaveText(['Price', 'Members', 'AI agent responses', 'Storage', 'Export to PDF', 'Priority support']);
+    await expect(table.getByRole('rowheader', { name: 'Members' })).toBeVisible();
+    // The row header is not a cell, so the cells are Free, Pro and Business in order
+    const members = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Members' }) });
+    await expect(members.getByRole('cell').nth(1)).toHaveText('Unlimited members');
+    const pdf = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Export to PDF' }) });
+    await expect(pdf.getByRole('cell')).toHaveText(['Not included', 'Included', 'Included']);
+    await expect(table.getByRole('button')).toHaveCount(0);
+    // On a phone the header row stays and the table scrolls in its own region
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(table.getByRole('columnheader', { name: 'Pro' })).toBeAttached();
+    const region = page.getByRole('region', { name: 'Compare plans' });
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+});
