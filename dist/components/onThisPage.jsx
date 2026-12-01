@@ -8,6 +8,11 @@ var PIN_LIMIT = 1000;
 // With keepInView, how long after a click the heading is held in place
 var KEEP_LIMIT = 3000;
 var headerOffset = function () { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0; };
+// Where a jump puts a heading, from the top of the scroll area: under the header (`gap`), or lower when the
+// heading's own scroll-margin-top asks for it, as a #hash link would
+var landing = function (heading, gap) {
+    return Math.max(gap, parseFloat(getComputedStyle(heading).scrollMarginTop) || 0);
+};
 var INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 /**
  * Links to a long page's headings, with the one the reader is at marked. The current heading is the last one
@@ -52,9 +57,14 @@ export default function OnThisPage(_a) {
             if (pin.current)
                 return;
             var base = rootEl ? rootEl.getBoundingClientRect().top : 0;
+            var gap = rootEl ? 0 : headerOffset();
             var tops = ids.map(function (id) {
                 var el = document.getElementById(id);
-                return el ? el.getBoundingClientRect().top - base : null;
+                if (!el)
+                    return null;
+                // By default a heading with a deeper scroll margin counts as reached that much lower, so it is current
+                // where a jump leaves it. A caller's `offset` is taken as it is.
+                return el.getBoundingClientRect().top - base - (offset === undefined ? landing(el, gap) - gap : 0);
             });
             var metrics = rootEl
                 ? { scrollTop: rootEl.scrollTop, clientHeight: rootEl.clientHeight, scrollHeight: rootEl.scrollHeight }
@@ -63,7 +73,7 @@ export default function OnThisPage(_a) {
                     clientHeight: window.innerHeight,
                     scrollHeight: document.documentElement.scrollHeight,
                 };
-            var i = pickCurrent(tops, offset !== null && offset !== void 0 ? offset : 40 + (rootEl ? 0 : headerOffset()), isAtBottom(metrics));
+            var i = pickCurrent(tops, offset !== null && offset !== void 0 ? offset : 40 + gap, isAtBottom(metrics));
             if (i >= 0)
                 setCurrent(ids[i]);
         };
@@ -124,7 +134,7 @@ export default function OnThisPage(_a) {
             if (!heading.isConnected)
                 return stop();
             var base = rootEl ? rootEl.getBoundingClientRect().top : 0;
-            var delta = heading.getBoundingClientRect().top - base - (rootEl ? 0 : headerOffset());
+            var delta = heading.getBoundingClientRect().top - base - landing(heading, rootEl ? 0 : headerOffset());
             var top = rootEl ? rootEl.scrollTop : window.scrollY;
             var room = rootEl
                 ? rootEl.scrollHeight - rootEl.clientHeight - top
@@ -162,7 +172,7 @@ export default function OnThisPage(_a) {
         // The heading ends just under a header above the page; 'instant' ignores a page's own `scroll-behavior: smooth`
         var behavior = reduced ? 'instant' : 'smooth';
         var gap = rootEl ? 0 : headerOffset();
-        var delta = heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - gap;
+        var delta = heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - landing(heading, gap);
         var address = "#".concat(encodeURIComponent(id));
         if (historyMode === 'replace')
             window.history.replaceState(window.history.state, '', address);

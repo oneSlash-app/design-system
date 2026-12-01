@@ -16,9 +16,13 @@ Two options for `OnThisPage`. Web only.
 - `OnThisPage` `history`: 'replace' changes the address without adding a history entry. The default, 'push', is unchanged.
 - `OnThisPage` `keepInView`: after a click, the heading stays in place while the page changes height, for up to 3 seconds or until the person scrolls, presses a key or presses the pointer.
 
+### Fixed
+
+- A click in `OnThisPage` stops the heading at its `scroll-margin-top` when that is below the header, as a `#hash` link does. Before, a heading with its own margin, such as `SectionIntro`'s, went to the top. Without an `offset`, such a heading also counts as reached that much lower.
+
 ### Notes
 
-- Released parts render as on 2.25.0, and `OnThisPage` behaves as before when the new props are not used.
+- Released parts render as on 2.25.0, and apart from this fix `OnThisPage` behaves as before when the new props are not used.
 - No new dependency and no new colour token.
 
 ---

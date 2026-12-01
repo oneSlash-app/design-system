@@ -16,7 +16,7 @@ interface OnThisPageProps {
     /**
      * How far below the top of the scroll area a heading counts as reached, in px. Default 40, plus the height of a
      * `SiteHeader` above the page (`--os-header-offset`) when the window scrolls. A click scrolls the heading to just
-     * under that header.
+     * under that header, or to its `scroll-margin-top` when that is more.
      */
     offset?: number;
     /**

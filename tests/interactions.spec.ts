@@ -1885,6 +1885,26 @@ test.describe('OnThisPage with history="replace" and keepInView', () => {
     expect(await top(page)).toBeGreaterThan(250);
   });
 
+  test('a click lands the heading at its scroll margin, as a #hash link does, and that section is current', async ({ page }) => {
+    await goto(page, 'probe');
+    await page.addStyleTag({ content: 'h2[id], h3[id] { scroll-margin-top: 96px !important; }' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await top(page)) - 96)).toBeLessThan(5);
+    await expect(current(page)).toHaveText('Set up');
+  });
+
+  test('with keepInView a heading with a scroll margin is held at it', async ({ page }) => {
+    await goto(page);
+    await page.addStyleTag({ content: 'h2[id], h3[id] { scroll-margin-top: 96px !important; }' });
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(1200);
+    await growAbove(page);
+    await expect.poll(async () => Math.abs((await top(page)) - 96)).toBeLessThan(5);
+    await expect(current(page)).toHaveText('Set up');
+  });
+
   test('without keepInView the heading moves with the page', async ({ page }) => {
     await goto(page, 'probe');
     await page.addStyleTag({ content: 'html, body { overflow-anchor: none; }' });

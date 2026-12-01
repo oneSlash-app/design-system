@@ -22,7 +22,7 @@ interface OnThisPageProps {
   /**
    * How far below the top of the scroll area a heading counts as reached, in px. Default 40, plus the height of a
    * `SiteHeader` above the page (`--os-header-offset`) when the window scrolls. A click scrolls the heading to just
-   * under that header.
+   * under that header, or to its `scroll-margin-top` when that is more.
    */
   offset?: number;
   /**
@@ -42,6 +42,11 @@ const PIN_LIMIT = 1000;
 // With keepInView, how long after a click the heading is held in place
 const KEEP_LIMIT = 3000;
 const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0;
+
+// Where a jump puts a heading, from the top of the scroll area: under the header (`gap`), or lower when the
+// heading's own scroll-margin-top asks for it, as a #hash link would
+const landing = (heading: Element, gap: number) =>
+  Math.max(gap, parseFloat(getComputedStyle(heading).scrollMarginTop) || 0);
 
 const INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
@@ -94,9 +99,13 @@ export default function OnThisPage({
       frame = 0;
       if (pin.current) return;
       const base = rootEl ? rootEl.getBoundingClientRect().top : 0;
+      const gap = rootEl ? 0 : headerOffset();
       const tops = ids.map((id) => {
         const el = document.getElementById(id);
-        return el ? el.getBoundingClientRect().top - base : null;
+        if (!el) return null;
+        // By default a heading with a deeper scroll margin counts as reached that much lower, so it is current
+        // where a jump leaves it. A caller's `offset` is taken as it is.
+        return el.getBoundingClientRect().top - base - (offset === undefined ? landing(el, gap) - gap : 0);
       });
       const metrics = rootEl
         ? { scrollTop: rootEl.scrollTop, clientHeight: rootEl.clientHeight, scrollHeight: rootEl.scrollHeight }
@@ -105,7 +114,7 @@ export default function OnThisPage({
             clientHeight: window.innerHeight,
             scrollHeight: document.documentElement.scrollHeight,
           };
-      const i = pickCurrent(tops, offset ?? 40 + (rootEl ? 0 : headerOffset()), isAtBottom(metrics));
+      const i = pickCurrent(tops, offset ?? 40 + gap, isAtBottom(metrics));
       if (i >= 0) setCurrent(ids[i]);
     };
     const schedule = () => {
@@ -162,7 +171,7 @@ export default function OnThisPage({
     const align = () => {
       if (!heading.isConnected) return stop();
       const base = rootEl ? rootEl.getBoundingClientRect().top : 0;
-      const delta = heading.getBoundingClientRect().top - base - (rootEl ? 0 : headerOffset());
+      const delta = heading.getBoundingClientRect().top - base - landing(heading, rootEl ? 0 : headerOffset());
       const top = rootEl ? rootEl.scrollTop : window.scrollY;
       const room = rootEl
         ? rootEl.scrollHeight - rootEl.clientHeight - top
@@ -198,7 +207,8 @@ export default function OnThisPage({
     // The heading ends just under a header above the page; 'instant' ignores a page's own `scroll-behavior: smooth`
     const behavior = reduced ? ('instant' as ScrollBehavior) : 'smooth';
     const gap = rootEl ? 0 : headerOffset();
-    const delta = heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - gap;
+    const delta =
+      heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - landing(heading, gap);
     const address = `#${encodeURIComponent(id)}`;
     if (historyMode === 'replace') window.history.replaceState(window.history.state, '', address);
     else window.history.pushState(window.history.state, '', address);
