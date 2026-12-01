@@ -4,6 +4,7 @@ var sizes = {
     h5: 'text-h5',
     h6: 'text-h6',
     subtitle1: 'text-subtitle1',
+    subtitle2: 'text-subtitle2',
 };
 // The ref lands on the heading element, so a screen can move focus to a step's heading (with tabIndex -1).
 var Heading = React.forwardRef(function Heading(_a, ref) {

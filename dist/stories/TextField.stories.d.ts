@@ -20,3 +20,4 @@ export declare const Autofill: Story;
 export declare const LengthLimits: Story;
 export declare const ReadOnly: Story;
 export declare const SearchWithName: Story;
+export declare const RefFocus: Story;

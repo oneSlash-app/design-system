@@ -13,3 +13,4 @@ export declare const Default: Story;
 export declare const WithPane: Story;
 export declare const Phone: Story;
 export declare const Probe: Story;
+export declare const DisabledChoice: Story;

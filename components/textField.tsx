@@ -48,7 +48,11 @@ interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria
   role?: React.AriaRole;
 }
 
-export default function TextField({
+/**
+ * A ref lands on the `<input>`, or on the `<textarea>` when `multiline`, so a screen can move focus to the field,
+ * for example after a button clears it. Focus moved this way is announced with the field's own name and description.
+ */
+const TextField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, TextFieldProps>(function TextField({
   id,
   label,
   value,
@@ -83,7 +87,7 @@ export default function TextField({
   'aria-controls': ariaControls,
   'aria-activedescendant': ariaActiveDescendant,
   'aria-autocomplete': ariaAutocomplete,
-}: TextFieldProps) {
+}, ref) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     // Ctrl+Enter or Cmd+Enter to submit
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && onSubmit) {
@@ -172,6 +176,7 @@ export default function TextField({
       <div className="relative">
         {multiline ? (
           <textarea
+            ref={ref as React.Ref<HTMLTextAreaElement>}
             id={id}
             rows={maxRows}
             className={containerClasses}
@@ -195,6 +200,7 @@ export default function TextField({
           />
         ) : (
           <input
+            ref={ref as React.Ref<HTMLInputElement>}
             id={id}
             type={type}
             inputMode={getInputMode()}
@@ -231,4 +237,8 @@ export default function TextField({
       )}
     </div>
   );
-}
+});
+
+TextField.displayName = 'TextField';
+
+export default TextField;

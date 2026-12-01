@@ -1,4 +1,6 @@
-// Checks a set of files against what a DropZone accepts. Pure, so it can be tested without a browser.
+// Checks a set of files against what a DropZone accepts (pure, so it can be tested without a browser), and
+// the drag state DropZone and Composer share.
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 
 export type FileRejection = { name: string; reason: 'type' | 'size' | 'count' };
 
@@ -47,4 +49,77 @@ export function checkFiles(files: FileInfo[], { accept, maxBytes, multiple, maxF
     }
   });
   return { accepted, rejected };
+}
+
+const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+
+interface FileDragOptions {
+  /** The box takes no part: the page keeps every drag and drop */
+  off: boolean;
+  /** A file drop is taken from the page, so the browser does not open the file, then ignored, with no highlight */
+  ignore: boolean;
+  /** Every file of a drop, unchecked. May be empty. */
+  onFiles: (files: File[]) => void;
+}
+
+/**
+ * The handlers for a box that takes dropped files, and whether a file drag is over it. Only a drag whose types
+ * include 'Files' is handled, so a text drag stays native. The state clears on drag leave, on drop and when the
+ * drag is cancelled.
+ */
+export function useFileDrag({ off, ignore, onFiles }: FileDragOptions) {
+  // Entering a child fires dragenter before the parent's dragleave, so count them to keep the state steady
+  const depth = useRef(0);
+  const [dragging, setDragging] = useState(false);
+
+  const stop = () => {
+    depth.current = 0;
+    setDragging(false);
+  };
+
+  // A drag cancelled with Escape, or dropped somewhere else, may not reach the box: clear on the page's events
+  useEffect(() => {
+    if (!dragging) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') stop();
+    };
+    window.addEventListener('drop', stop);
+    window.addEventListener('dragend', stop);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('drop', stop);
+      window.removeEventListener('dragend', stop);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [dragging]);
+
+  useEffect(() => {
+    if (off || ignore) stop();
+  }, [off, ignore]);
+
+  const onDragEnter = (e: DragEvent) => {
+    if (off || !hasFiles(e)) return;
+    e.preventDefault();
+    if (ignore) return;
+    depth.current += 1;
+    setDragging(true);
+  };
+  const onDragOver = (e: DragEvent) => {
+    if (off || !hasFiles(e)) return;
+    e.preventDefault();
+  };
+  const onDragLeave = (e: DragEvent) => {
+    if (off || !hasFiles(e)) return;
+    depth.current = Math.max(0, depth.current - 1);
+    if (depth.current === 0) setDragging(false);
+  };
+  const onDrop = (e: DragEvent) => {
+    if (off || !hasFiles(e)) return;
+    e.preventDefault();
+    stop();
+    if (ignore) return;
+    onFiles(Array.from(e.dataTransfer.files));
+  };
+
+  return { dragging, dropProps: { onDragEnter, onDragOver, onDragLeave, onDrop } };
 }

@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import SidePane from "../components/sidePane";
+import SidePane, { type SidePaneHandle } from "../components/sidePane";
 import IconButton from "../components/iconButton";
+import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TitleBar from "../components/titleBar";
 
@@ -49,4 +50,63 @@ function ResizableBox() {
 export const Resizable: Story = {
   tags: ["shell"],
   render: () => <ResizableBox />,
+};
+
+// `back` goes one step up inside the pane, and `meta` is one line under the title. The pane keeps its name.
+function BackAndMetaBox() {
+  const [step, setStep] = useState<"plan" | "history">("history");
+  const pane = useRef<SidePaneHandle>(null);
+  const history = step === "history";
+  return (
+    <div style={{ margin: "-1rem", display: "flex", justifyContent: "flex-end", height: "100dvh" }}>
+      <SidePane
+        ref={pane}
+        title={history ? "History" : "Plan"}
+        onClose={() => {}}
+        width={448}
+        back={
+          history ? (
+            <Button
+              size="small"
+              type="textOnly"
+              state="enabled"
+              label="Back to Plan"
+              decoIcon="ChevronLeft"
+              onClickButton={() => {
+                setStep("plan");
+                // The button goes away, so the title takes focus once it shows the new step
+                requestAnimationFrame(() => pane.current?.focus());
+              }}
+            />
+          ) : undefined
+        }
+        meta="2 of 5 done"
+      >
+        <Paragraph measure="none">{history ? "Dana Lee changed the second step." : "Ship the new home page on Friday."}</Paragraph>
+      </SidePane>
+    </div>
+  );
+}
+
+export const BackAndMeta: Story = {
+  tags: ["shell"],
+  render: () => <BackAndMetaBox />,
+};
+
+// `padding="none"`: for content that draws its own edges, such as code or a full-width list
+export const NoPadding: Story = {
+  tags: ["shell"],
+  render: () => (
+    <div style={{ margin: "-1rem", display: "flex", justifyContent: "flex-end", height: "100dvh" }}>
+      <SidePane title="Documents" onClose={() => {}} width={448} padding="none">
+        <ul>
+          {["Launch plan", "Brief", "Release notes"].map((name) => (
+            <li key={name} className="px-4 py-3">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </SidePane>
+    </div>
+  ),
 };

@@ -44,5 +44,9 @@ interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria
      */
     role?: React.AriaRole;
 }
-export default function TextField({ id, label, value, type, onChange, onBlur, onFocus, onKeyDown, onSubmit, autoFocus, multiline, maxRows, disabled, readOnly, error, errorText, helperText, required, size, placeholder, name, autoComplete, tabIndex, maxLength, minLength, spellCheck, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, role, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, 'aria-controls': ariaControls, 'aria-activedescendant': ariaActiveDescendant, 'aria-autocomplete': ariaAutocomplete, }: TextFieldProps): React.JSX.Element;
-export {};
+/**
+ * A ref lands on the `<input>`, or on the `<textarea>` when `multiline`, so a screen can move focus to the field,
+ * for example after a button clears it. Focus moved this way is announced with the field's own name and description.
+ */
+declare const TextField: React.ForwardRefExoticComponent<TextFieldProps & React.RefAttributes<HTMLInputElement | HTMLTextAreaElement>>;
+export default TextField;

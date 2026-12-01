@@ -9,6 +9,8 @@ interface ImageProps {
     /** How the image fills its box. Not set, the browser default applies. Inside a `Figure` with `crop`, the figure fills the frame and `fit` has no effect. */
     fit?: 'cover' | 'contain';
     loading?: 'lazy' | 'eager';
+    /** Classes on the `<img>`, after the `fit` class, for spacing and corners. Default none. It does not change the accessible name, which is always `alt`. */
+    className?: string;
 }
-export default function Image({ src, alt, width, height, fit, loading }: ImageProps): React.JSX.Element;
+export default function Image({ src, alt, width, height, fit, loading, className }: ImageProps): React.JSX.Element;
 export {};

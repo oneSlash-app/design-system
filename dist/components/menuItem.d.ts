@@ -1,6 +1,6 @@
 import React from 'react';
 interface MenuItemProps {
-    /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. */
+    /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. Ignored while `disabled`. */
     href?: string;
     iconName?: string;
     icon?: React.ReactNode;
@@ -9,6 +9,11 @@ interface MenuItemProps {
     label: string;
     secondLabel?: string;
     isSelected?: boolean;
+    /**
+     * Runs once when the row is chosen, by a click, Enter or Space. With `href` it goes on the `<a>`, so Enter on
+     * the focused link runs it too (Space does not press a link), `event.currentTarget` is the `<a>`, and
+     * `event.preventDefault()` stops the navigation. A press in `rightAction` does not run it. Not called while `disabled`.
+     */
     onClick?: any;
     className?: string;
     size?: 'tiny' | 'small' | 'medium';
@@ -40,8 +45,21 @@ interface MenuItemProps {
     'aria-label'?: string;
     /** For a row that shows or hides others (a group of places): whether they are shown. Use with `role="button"`. On a link it goes on the `<a>`. */
     'aria-expanded'?: boolean;
-    /** `2` indents the row one step, for a place inside another place. Default 1. */
-    level?: 1 | 2;
+    /**
+     * `2` indents the row one step, for a place inside another place. `3` indents it two steps, only for a place
+     * inside a level 2 place. Nothing goes deeper. Default 1. The indent is visual only and a screen reader does
+     * not hear it, so the names or the order must still make sense without it.
+     */
+    level?: 1 | 2 | 3;
+    /**
+     * The row cannot be chosen now. Default false. It is dimmed, has `aria-disabled="true"` and tabIndex -1 (in
+     * place of any `tabIndex`), so Tab and a navigable Menu's arrow keys skip it. `onClick` is not called, by a
+     * click, Enter or Space. `href` is ignored: there is no link, and `role` and the `aria-*` props go on the row.
+     * A selected row keeps its fill. `AppShell`'s phone menu stays open on a press. Disable `rightAction` yourself.
+     * A person cannot reach the row with Tab to learn why: when they need to know, keep it pressable and say why
+     * on press, or show the reason in text they can see.
+     */
+    disabled?: boolean;
 }
-export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, 'aria-current': ariaCurrent, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, level, }: MenuItemProps): React.JSX.Element;
+export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, 'aria-current': ariaCurrent, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, level, disabled, }: MenuItemProps): React.JSX.Element;
 export {};

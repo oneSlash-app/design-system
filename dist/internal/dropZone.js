@@ -1,4 +1,6 @@
-// Checks a set of files against what a DropZone accepts. Pure, so it can be tested without a browser.
+// Checks a set of files against what a DropZone accepts (pure, so it can be tested without a browser), and
+// the drag state DropZone and Composer share.
+import { useEffect, useRef, useState } from 'react';
 function matchesType(file, pattern) {
     var p = pattern.trim().toLowerCase();
     if (!p)
@@ -39,4 +41,72 @@ export function checkFiles(files, _a) {
         }
     });
     return { accepted: accepted, rejected: rejected };
+}
+var hasFiles = function (e) { var _a, _b; return Array.from((_b = (_a = e.dataTransfer) === null || _a === void 0 ? void 0 : _a.types) !== null && _b !== void 0 ? _b : []).includes('Files'); };
+/**
+ * The handlers for a box that takes dropped files, and whether a file drag is over it. Only a drag whose types
+ * include 'Files' is handled, so a text drag stays native. The state clears on drag leave, on drop and when the
+ * drag is cancelled.
+ */
+export function useFileDrag(_a) {
+    var off = _a.off, ignore = _a.ignore, onFiles = _a.onFiles;
+    // Entering a child fires dragenter before the parent's dragleave, so count them to keep the state steady
+    var depth = useRef(0);
+    var _b = useState(false), dragging = _b[0], setDragging = _b[1];
+    var stop = function () {
+        depth.current = 0;
+        setDragging(false);
+    };
+    // A drag cancelled with Escape, or dropped somewhere else, may not reach the box: clear on the page's events
+    useEffect(function () {
+        if (!dragging)
+            return;
+        var onKey = function (e) {
+            if (e.key === 'Escape')
+                stop();
+        };
+        window.addEventListener('drop', stop);
+        window.addEventListener('dragend', stop);
+        window.addEventListener('keydown', onKey);
+        return function () {
+            window.removeEventListener('drop', stop);
+            window.removeEventListener('dragend', stop);
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [dragging]);
+    useEffect(function () {
+        if (off || ignore)
+            stop();
+    }, [off, ignore]);
+    var onDragEnter = function (e) {
+        if (off || !hasFiles(e))
+            return;
+        e.preventDefault();
+        if (ignore)
+            return;
+        depth.current += 1;
+        setDragging(true);
+    };
+    var onDragOver = function (e) {
+        if (off || !hasFiles(e))
+            return;
+        e.preventDefault();
+    };
+    var onDragLeave = function (e) {
+        if (off || !hasFiles(e))
+            return;
+        depth.current = Math.max(0, depth.current - 1);
+        if (depth.current === 0)
+            setDragging(false);
+    };
+    var onDrop = function (e) {
+        if (off || !hasFiles(e))
+            return;
+        e.preventDefault();
+        stop();
+        if (ignore)
+            return;
+        onFiles(Array.from(e.dataTransfer.files));
+    };
+    return { dragging: dragging, dropProps: { onDragEnter: onDragEnter, onDragOver: onDragOver, onDragLeave: onDragLeave, onDrop: onDrop } };
 }

@@ -10,7 +10,7 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { AlertCircle, X } from 'lucide-react';
 import IconButton from './iconButton';
@@ -20,15 +20,28 @@ import { focusRing, stateTransition } from './sharedStyles';
 // 28rem wide so a long name does not stretch it. The name part is the link or button; the remove
 // button is its sibling, never inside it. With no `href` and no `onClick` the name is static text.
 export default function FileChip(_a) {
-    var name = _a.name, kind = _a.kind, meta = _a.meta, _b = _a.state, state = _b === void 0 ? 'ready' : _b, onRemove = _a.onRemove, removeLabel = _a.removeLabel, href = _a.href, onClick = _a.onClick, _c = _a.openInNewTab, openInNewTab = _c === void 0 ? false : _c;
+    var name = _a.name, kind = _a.kind, thumbnail = _a.thumbnail, meta = _a.meta, _b = _a.state, state = _b === void 0 ? 'ready' : _b, onRemove = _a.onRemove, removeLabel = _a.removeLabel, href = _a.href, onClick = _a.onClick, _c = _a.openInNewTab, openInNewTab = _c === void 0 ? false : _c;
     var failed = state === 'failed';
     var interactive = href !== undefined || onClick !== undefined;
     var nameClasses = "flex min-w-0 flex-1 items-center gap-2 rounded-control text-left".concat(interactive ? " cursor-pointer ".concat(stateTransition, " ").concat(focusRing) : '');
+    // The failure belongs to one URL: another URL starts over
+    var _d = useState({ url: thumbnail, failed: false }), picture = _d[0], setPicture = _d[1];
+    if (picture.url !== thumbnail)
+        setPicture({ url: thumbnail, failed: false });
+    var showPicture = Boolean(thumbnail) && !(picture.url === thumbnail && picture.failed);
+    var pictureRef = useRef(null);
+    // A picture that failed before React listened (server-rendered HTML) is complete with no pixels. Loading it
+    // again reports the error; a good one with no natural size (an SVG with only a viewBox) just loads again.
+    useEffect(function () {
+        var img = pictureRef.current;
+        if ((img === null || img === void 0 ? void 0 : img.complete) && img.naturalWidth === 0)
+            img.src = img.src;
+    }, [thumbnail]);
     var lead = state === 'uploading' ? (
     // The caller says "Uploading" in `meta`; the spinner's own "Loading" status is hidden.
     <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center text-fg-primary">
         <LoadingSmall size="tiny"/>
-      </span>) : failed ? (<AlertCircle role="img" aria-label="Failed" className="size-6 shrink-0 p-1 text-error-text" strokeWidth={2}/>) : kind ? (<span aria-hidden="true" className="flex h-6 shrink-0 items-center rounded-inline bg-background-accent300 px-1.5 text-caption text-fg-primary">
+      </span>) : failed ? (<AlertCircle role="img" aria-label="Failed" className="size-6 shrink-0 p-1 text-error-text" strokeWidth={2}/>) : showPicture ? (<img key={thumbnail} ref={pictureRef} src={thumbnail} alt="" className="size-6 shrink-0 rounded-inline object-cover" onError={function () { return setPicture({ url: thumbnail, failed: true }); }}/>) : kind ? (<span aria-hidden="true" className="flex h-6 shrink-0 items-center rounded-inline bg-background-accent300 px-1.5 text-caption text-fg-primary">
         {kind}
       </span>) : null;
     var content = (<>

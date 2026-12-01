@@ -1,8 +1,8 @@
 'use client';
-import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import React, { useRef, useState, type ReactNode } from 'react';
 import { Upload } from 'lucide-react';
 import Button from './button';
-import { checkFiles, type FileRejection } from '../internal/dropZone';
+import { checkFiles, useFileDrag, type FileRejection } from '../internal/dropZone';
 
 export type { FileRejection };
 
@@ -56,8 +56,6 @@ interface DropZoneProps {
   status?: string;
 }
 
-const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
-
 // A place to drop files, and a Button that opens the file chooser for everyone who does not drag (keyboard,
 // touch, screen reader). The drop checks each file against `accept`, `maxBytes` and the count, then reports
 // the good ones through `onFiles` and the bad ones, with a reason, through `onReject`. A drag over the page
@@ -82,37 +80,9 @@ export default function DropZone({
   status,
 }: DropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  // Entering a child fires dragenter before the parent's dragleave, so count them to keep the state steady
-  const depth = useRef(0);
-  const [dragging, setDragging] = useState(false);
   const [said, setSaid] = useState('');
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
-
-  const stop = () => {
-    depth.current = 0;
-    setDragging(false);
-  };
-
-  // A drag cancelled with Escape, or dropped somewhere else, may not reach the zone: clear on the page's events
-  useEffect(() => {
-    if (!dragging) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') stop();
-    };
-    window.addEventListener('drop', stop);
-    window.addEventListener('dragend', stop);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('drop', stop);
-      window.removeEventListener('dragend', stop);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [dragging]);
-
-  useEffect(() => {
-    if (disabled || loading) stop();
-  }, [disabled, loading]);
 
   const handle = (list: File[]) => {
     if (list.length === 0) return;
@@ -126,32 +96,8 @@ export default function DropZone({
     if (rejected.length > 0) onReject?.(rejected);
   };
 
-  const onDragEnter = (e: React.DragEvent) => {
-    if (disabled || !hasFiles(e)) return;
-    e.preventDefault();
-    if (loading) return;
-    depth.current += 1;
-    setDragging(true);
-  };
-  const onDragOver = (e: React.DragEvent) => {
-    if (disabled || !hasFiles(e)) return;
-    e.preventDefault();
-  };
-  const onDragLeave = (e: React.DragEvent) => {
-    if (disabled || !hasFiles(e)) return;
-    depth.current = Math.max(0, depth.current - 1);
-    if (depth.current === 0) setDragging(false);
-  };
-  const onDrop = (e: React.DragEvent) => {
-    if (disabled || !hasFiles(e)) return;
-    // Taken from the page while loading, so the browser does not open the file, then ignored
-    e.preventDefault();
-    stop();
-    if (loading) return;
-    handle(Array.from(e.dataTransfer.files));
-  };
-
-  const dropProps = { onDragEnter, onDragOver, onDragLeave, onDrop };
+  // While loading, a drop is taken from the page and ignored
+  const { dragging, dropProps } = useFileDrag({ off: disabled, ignore: loading, onFiles: handle });
   const button = (
     <Button
       size="small"

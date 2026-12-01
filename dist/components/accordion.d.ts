@@ -4,6 +4,12 @@ export interface AccordionItem {
     id: string;
     /** The words on the heading's button */
     title: string;
+    /**
+     * One line of secondary text under the title, inside the heading's button, such as a preview of the panel. A long
+     * line is cut with an ellipsis. The heading, button and region stay named by the title alone; this line is the
+     * button's description. Default none. For a preview of a closed item only, control `open` and leave it off open items.
+     */
+    secondTitle?: string;
     content: React.ReactNode;
 }
 interface AccordionProps {

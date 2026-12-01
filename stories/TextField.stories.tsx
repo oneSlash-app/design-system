@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import TextField from "../components/textField";
+import Button from "../components/button";
+import { Stack } from "../components/layout";
 
 const meta: Meta<typeof TextField> = {
   title: "Components/TextField",
@@ -233,4 +235,29 @@ export const SearchWithName: Story = {
     value: "",
     size: "medium",
   },
+};
+
+function RefFocusView({ multiline }: { multiline?: boolean }) {
+  const ref = React.useRef<HTMLInputElement>(null);
+  const [value, setValue] = useState("Roadmap");
+  return (
+    <Stack gap="medium" align="start">
+      <TextField ref={ref} id="ref-textfield" label="Search pages" value={value} multiline={multiline} onChange={(e) => setValue(e.target.value)} />
+      <Button
+        size="medium"
+        type="secondary"
+        state="enabled"
+        label="Clear search"
+        onClickButton={() => {
+          setValue("");
+          ref.current?.focus();
+        }}
+      />
+    </Stack>
+  );
+}
+
+// A ref reaches the <input>, so a button can clear the field and put focus back in it
+export const RefFocus: Story = {
+  render: () => <RefFocusView />,
 };

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Accordion from "../components/accordion";
 import SiteHeader from "../components/siteHeader";
@@ -98,4 +98,31 @@ export const DeepLinkScrolledOn: Story = {
   parameters: { layout: "fullscreen" },
   decorators: [],
   render: () => <Page jump scrolledOn />,
+};
+
+const reviews = [
+  { id: "security", title: "Security", preview: "The new route checks the session but not the workspace, so any signed-in person can read it.", text: "Check that the person belongs to the workspace before you return the file." },
+  { id: "design", title: "Design", preview: "The empty state has no action. Add a Button that starts the first export.", text: "Add a Button that starts the first export." },
+];
+
+// A closed item shows one line of its panel; an open item leaves secondTitle off
+function PreviewBox() {
+  const [open, setOpen] = useState(["security"]);
+  return (
+    <Accordion
+      id="accordion-second-title"
+      open={open}
+      onOpenChange={setOpen}
+      items={reviews.map((review) => ({
+        id: review.id,
+        title: review.title,
+        secondTitle: open.includes(review.id) ? undefined : review.preview,
+        content: <Paragraph>{review.text}</Paragraph>,
+      }))}
+    />
+  );
+}
+
+export const SecondTitle: Story = {
+  render: () => <PreviewBox />,
 };

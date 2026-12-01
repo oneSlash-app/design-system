@@ -5795,3 +5795,505 @@ test.describe('Batch 10 updated cases', () => {
     expect(await answer.textContent()).not.toMatch(/\*\*|\]\(|^\d\. /m);
   });
 });
+
+// 2.27.0
+const part = (page: Page, id: string, width?: number, args = '') =>
+  (async () => {
+    if (width) await page.setViewportSize({ width, height: 812 });
+    await page.goto(`/iframe.html?id=components-${id}&viewMode=story${args ? `&args=${args}` : ''}`);
+    await page.locator('#storybook-root > *').first().waitFor();
+  })();
+const noSideScroll = async (page: Page) => {
+  const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+};
+
+test.describe('Composer drop and paste', () => {
+  const open = async (page: Page, disabled = false) => {
+    await part(page, 'composer--drop-probe', undefined, disabled ? 'disabled:!true' : '');
+    const field = page.getByRole('textbox', { name: 'Message Acme Agent' });
+    await field.waitFor();
+    return field;
+  };
+  const box = (page: Page) => page.locator('#story-composer').locator('..');
+  const drops = (page: Page) => page.getByTestId('drops');
+  // Fires a drag event carrying files, or text when `text` is set, and says whether the part took it
+  const fireDrag = (page: Page, type: string, { selector = '#story-composer', files = ['a.png'], text = '' } = {}) =>
+    page.evaluate(
+      ({ type, selector, files, text }) => {
+        const transfer = new DataTransfer();
+        if (text) transfer.setData('text/plain', text);
+        else for (const name of files) transfer.items.add(new File(['x'], name, { type: name.endsWith('.png') ? 'image/png' : 'text/plain' }));
+        const event = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer });
+        const el = selector === 'box' ? document.querySelector('#story-composer')!.parentElement! : document.querySelector(selector)!;
+        el.dispatchEvent(event);
+        return event.defaultPrevented;
+      },
+      { type, selector, files, text },
+    );
+  const lit = async (page: Page, on: boolean) => {
+    if (on) await expect(box(page)).toHaveClass(/border-dashed border-fg-primary/);
+    else await expect(box(page)).not.toHaveClass(/border-dashed/);
+  };
+
+  test('the drag state holds over the textarea and clears on the last leave', async ({ page }) => {
+    await open(page);
+    await lit(page, false);
+    await fireDrag(page, 'dragenter', { selector: 'box' });
+    await lit(page, true);
+    await fireDrag(page, 'dragenter');
+    await fireDrag(page, 'dragleave', { selector: 'box' });
+    await lit(page, true);
+    await fireDrag(page, 'dragleave');
+    await lit(page, false);
+  });
+
+  test('the drag state clears on drop, on Escape and on dragend', async ({ page }) => {
+    await open(page);
+    await fireDrag(page, 'dragenter');
+    await lit(page, true);
+    await fireDrag(page, 'drop');
+    await lit(page, false);
+    await fireDrag(page, 'dragenter');
+    await lit(page, true);
+    await page.keyboard.press('Escape');
+    await lit(page, false);
+    await fireDrag(page, 'dragenter');
+    await lit(page, true);
+    await page.evaluate(() => window.dispatchEvent(new DragEvent('dragend')));
+    await lit(page, false);
+  });
+
+  test('a drop on the textarea passes every file once and leaves the text alone', async ({ page }) => {
+    const field = await open(page);
+    await field.fill('Here it is.');
+    expect(await fireDrag(page, 'drop', { files: ['photo.png', 'notes.txt'] })).toBe(true);
+    await expect(page.getByText('photo.png', { exact: true })).toBeVisible();
+    await expect(page.getByText('notes.txt', { exact: true })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'added' })).toHaveText('2 files added');
+    await expect(drops(page)).toHaveText('1');
+    await expect(field).toHaveValue('Here it is.');
+  });
+
+  test('a text drag is left to the browser', async ({ page }) => {
+    await open(page);
+    expect(await fireDrag(page, 'dragenter', { text: 'words' })).toBe(false);
+    await lit(page, false);
+    expect(await fireDrag(page, 'dragover', { text: 'words' })).toBe(false);
+    expect(await fireDrag(page, 'drop', { text: 'words' })).toBe(false);
+    await expect(drops(page)).toHaveText('0');
+  });
+
+  test("Chrome's own text drop into the textarea still inserts the text", async ({ page }) => {
+    const field = await open(page);
+    const at = (await field.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const data = { items: [{ mimeType: 'text/plain', data: 'dragged' }], dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) await cdp.send('Input.dispatchDragEvent', { type, x: at.x + 20, y: at.y + at.height / 2, data });
+    await expect(field).toHaveValue('dragged');
+    await lit(page, false);
+    await expect(drops(page)).toHaveText('0');
+  });
+
+  test('disabled: a file drop is taken from the page and ignored', async ({ page }) => {
+    await open(page, true);
+    for (const selector of ['#story-composer', 'box']) {
+      await fireDrag(page, 'dragenter', { selector });
+      await lit(page, false);
+      expect(await fireDrag(page, 'dragover', { selector })).toBe(true);
+      expect(await fireDrag(page, 'drop', { selector })).toBe(true);
+    }
+    await expect(drops(page)).toHaveText('0');
+  });
+
+  // Chrome's own drag input, with a real file from disk, not events made in the page
+  for (const disabled of [false, true]) {
+    test(`a real file drag onto the ${disabled ? 'disabled ' : ''}textarea ${disabled ? 'neither opens nor adds it' : 'adds it'}`, async ({ page }) => {
+      const field = await open(page, disabled);
+      const url = page.url();
+      const at = (await field.boundingBox())!;
+      const cdp = await page.context().newCDPSession(page);
+      const data = { items: [], files: [path.join(root, 'README.md')], dragOperationsMask: 1 };
+      const x = at.x + at.width / 2;
+      const y = at.y + at.height / 2;
+      for (const type of ['dragEnter', 'dragOver'] as const) await cdp.send('Input.dispatchDragEvent', { type, x, y, data });
+      await lit(page, !disabled);
+      await cdp.send('Input.dispatchDragEvent', { type: 'drop', x, y, data });
+      await expect(drops(page)).toHaveText(disabled ? '0' : '1');
+      await expect(page.getByText('README.md', { exact: true })).toHaveCount(disabled ? 0 : 1);
+      await lit(page, false);
+      await expect(field).toHaveValue('');
+      expect(page.url()).toBe(url);
+    });
+  }
+
+  test('a pasted file is taken, pasted text stays native, and spellcheck and lang reach the textarea', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const field = await open(page);
+    await expect(field).toHaveAttribute('spellcheck', 'true');
+    await expect(field).toHaveAttribute('lang', 'en');
+    const prevented = await field.evaluate((el) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(['x'], 'pasted.png', { type: 'image/png' }));
+      const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: transfer });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    expect(prevented).toBe(true);
+    await expect(page.getByText('pasted.png', { exact: true })).toBeVisible();
+    await page.evaluate(() => navigator.clipboard.writeText('plain words'));
+    await field.focus();
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(field).toHaveValue('plain words');
+    await expect(page.getByRole('status').filter({ hasText: 'added' })).toHaveText('pasted.png added');
+  });
+});
+
+test.describe('FileChip thumbnail', () => {
+  test('a picture is a 24px decoration; a broken one shows the kind; other states keep their marks', async ({ page }) => {
+    await part(page, 'filechip--thumbnails', 375);
+    const images = page.locator('#storybook-root img');
+    // Only the ready picture is drawn: uploading and failed keep their marks, and the broken one falls back
+    await expect(images).toHaveCount(1);
+    await expect(images).toHaveAttribute('alt', '');
+    const size = await images.boundingBox();
+    expect([size!.width, size!.height]).toEqual([24, 24]);
+    await expect(page.getByText('broken.png', { exact: true })).toBeVisible();
+    await expect(page.locator('#storybook-root').getByText('PNG', { exact: true })).toHaveCount(1);
+    await noSideScroll(page);
+  });
+
+  test('a new URL starts over, and going back to a broken one tries it again', async ({ page }) => {
+    await part(page, 'filechip--thumbnail-probe');
+    const images = page.locator('#storybook-root img');
+    const kind = page.locator('#storybook-root').getByText('PNG', { exact: true });
+    await expect(kind).toBeVisible();
+    await expect(images).toHaveCount(0);
+    await page.getByRole('button', { name: 'Good URL' }).click();
+    await expect(images).toHaveCount(1);
+    await expect.poll(() => images.evaluate((i: HTMLImageElement) => i.complete)).toBe(true);
+    await expect(kind).toHaveCount(0);
+    await page.getByRole('button', { name: 'Broken URL' }).click();
+    await expect(kind).toBeVisible();
+    await expect(images).toHaveCount(0);
+  });
+});
+
+test.describe('Accordion secondTitle', () => {
+  const preview = /The empty state has no action/;
+
+  test('names stay the title, the second line describes the button, and the arrow keys still move', async ({ page }) => {
+    await part(page, 'accordion--second-title');
+    await expect(page.getByRole('heading', { name: 'Design', exact: true })).toBeVisible();
+    const design = page.getByRole('button', { name: 'Design', exact: true });
+    await expect(design).toHaveAccessibleDescription(preview);
+    await design.click();
+    await expect(design).toHaveAccessibleDescription('');
+    await expect(page.getByText(preview)).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Design', exact: true })).toBeVisible();
+    const security = page.getByRole('button', { name: 'Security', exact: true });
+    await design.focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(security).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(design).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(security).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(design).toBeFocused();
+  });
+
+  test('at 320px the second line is one cut line and the page does not scroll sideways', async ({ page }) => {
+    await part(page, 'accordion--second-title', 320);
+    const line = page.getByText(preview);
+    const m = await line.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth, height: el.getBoundingClientRect().height, one: parseFloat(getComputedStyle(el).lineHeight), cut: getComputedStyle(el).textOverflow }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+    expect(m.height).toBeLessThanOrEqual(m.one + 1);
+    expect(m.cut).toBe('ellipsis');
+    const chevron = (await page.getByRole('button', { name: 'Design', exact: true }).locator('svg').boundingBox())!;
+    expect(chevron.width).toBeGreaterThan(0);
+    expect(chevron.x + chevron.width).toBeLessThanOrEqual(320);
+    await noSideScroll(page);
+  });
+});
+
+test.describe('Alert closeLabel and SourceCard onLinkClick', () => {
+  test('closeLabel names the close button, which still closes the alert', async ({ page }) => {
+    await part(page, 'alert--close-label');
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    const close = page.getByRole('button', { name: 'Turn off plan mode' });
+    await close.click();
+    await expect(close).toHaveCount(0);
+  });
+
+  test('onLinkClick hears a click and Enter, and preventDefault keeps the page', async ({ page }) => {
+    await part(page, 'sourcecard--link-click');
+    const url = page.url();
+    const link = page.getByRole('link', { name: /Pricing notes/ });
+    await link.click();
+    await expect(page.getByTestId('link-clicks')).toHaveText('1');
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('link-clicks')).toHaveText('2');
+    expect(page.url()).toBe(url);
+  });
+});
+
+test.describe('CodeBlock maxRows', () => {
+  test('the code is five lines tall, scrolls by keyboard, and Copy takes every row', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await part(page, 'codeblock--max-rows');
+    const region = page.getByRole('region', { name: 'Tool result' });
+    const m = await region.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { scroll: el.scrollHeight, client: el.clientHeight, line: parseFloat(s.lineHeight), pad: parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) };
+    });
+    expect(m.scroll).toBeGreaterThan(m.client);
+    expect(Math.abs(m.client - (5 * m.line + m.pad))).toBeLessThanOrEqual(1);
+    await page.getByRole('button', { name: 'Copy Tool result' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await page.getByRole('button', { name: 'Copy Tool result' }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Row 12: read file 12 of 12');
+    expect((await page.evaluate(() => navigator.clipboard.readText())).split('\n')).toHaveLength(12);
+  });
+});
+
+test.describe('TextField ref, Paragraph status and List', () => {
+  test('a button clears the field and puts focus back in it', async ({ page }) => {
+    await part(page, 'textfield--ref-focus');
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    const field = page.getByRole('textbox', { name: 'Search pages' });
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await page.keyboard.type('plan');
+    await expect(field).toHaveValue('plan');
+  });
+
+  test('the status line is there first and changes in place', async ({ page }) => {
+    await part(page, 'paragraph--status');
+    const status = page.getByRole('status');
+    await expect(status).toHaveText('0 of 3 pages imported.');
+    const node = (await status.elementHandle())!;
+    await page.getByRole('button', { name: 'Import next page' }).click();
+    await expect(status).toHaveText('1 of 3 pages imported.');
+    expect(await status.evaluate((el, first) => el === first, node)).toBe(true);
+  });
+
+  test('start numbers the list and itemProps gives an item its id', async ({ page }) => {
+    await part(page, 'list--number-start');
+    await expect(page.locator('#storybook-root ol')).toHaveAttribute('start', '4');
+    await part(page, 'list--item-props');
+    await expect(page.locator('#storybook-root li').first()).toHaveAttribute('id', 'note-1');
+  });
+});
+
+test.describe('Popover tabWithin and virtual anchor', () => {
+  test('tabWithin: Tab moves inside, and leaving at either end closes to the anchor', async ({ page }) => {
+    await part(page, 'popover--tab-within');
+    const trigger = page.getByRole('button', { name: 'Create Task' });
+    const dialog = page.getByRole('dialog', { name: 'Create task' });
+    const field = dialog.getByRole('textbox', { name: 'Title' });
+    await trigger.click();
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Create' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('tabWithin: a radio group is one stop, and summary and editable text are stops', async ({ page }) => {
+    await part(page, 'popover--tab-within-controls-probe');
+    const trigger = page.getByRole('button', { name: 'Open controls' });
+    const dialog = page.getByRole('dialog', { name: 'Controls' });
+    const before = dialog.getByRole('button', { name: 'Before' });
+    const radio = (name: string) => dialog.getByRole('radio', { name });
+    const summary = dialog.locator('summary');
+    const notes = dialog.getByRole('textbox', { name: 'Notes' });
+    await trigger.click();
+    await before.focus();
+    // Forward: the checked radio stands for its group, and a group with none checked gives its first
+    for (const stop of [radio('Medium'), summary, notes, radio('Ann')]) {
+      await page.keyboard.press('Tab');
+      await expect(stop).toBeFocused();
+    }
+    // Back: the same stops, from any radio of a group
+    for (const stop of [notes, summary, radio('Medium'), before]) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(stop).toBeFocused();
+    }
+    // An unchecked radio focused by script still counts as its group's stop
+    await radio('High').focus();
+    await page.keyboard.press('Tab');
+    await expect(summary).toBeFocused();
+    // An open details puts its content in the order
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Hidden until open' })).toBeFocused();
+    // The last group is the end: from its first radio, none checked, Tab leaves
+    await radio('Ann').focus();
+    await page.keyboard.press('Tab');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    // With none checked, Shift+Tab into a group lands on its last radio
+    await trigger.click();
+    await dialog.evaluate((el) => el.append(Object.assign(document.createElement('button'), { textContent: 'After' })));
+    await dialog.getByRole('button', { name: 'After' }).focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(radio('Ben')).toBeFocused();
+  });
+
+  test('in a Modal: the Tab trap does not take focus, and Escape closes only the Popover', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await part(page, 'popover--in-modal-probe');
+    const modal = page.getByRole('dialog', { name: 'Probe' });
+    const form = page.getByRole('dialog', { name: 'Create task' });
+    await modal.getByRole('button', { name: 'Create Task' }).click();
+    await expect(form.getByRole('textbox', { name: 'Title' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(form.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(form).toHaveCount(0);
+    await expect(modal).toBeVisible();
+
+    await modal.getByRole('button', { name: 'Open virtual' }).click();
+    const virtual = page.getByRole('dialog', { name: 'Virtual' });
+    await expect(virtual).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(virtual).toHaveCount(0);
+    await expect(modal).toBeVisible();
+    // With a virtual anchor, a press anywhere outside closes it, the element it came from too
+    await modal.getByRole('button', { name: 'Open virtual' }).click();
+    await expect(virtual).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(virtual).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('virtual anchor on a selection: it sits below and keeps the selection', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await part(page, 'popover--virtual-anchor-on-selection');
+    const text = page.getByText('Select some of these words.');
+    await text.click({ clickCount: 3 });
+    const dialog = page.getByRole('dialog', { name: 'Selected text' });
+    const quote = dialog.getByRole('button', { name: 'Quote' });
+    await expect(quote).toBeVisible();
+    expect(await page.evaluate(() => getSelection()!.toString().trim())).toContain('Acme ships');
+    const at = (await text.boundingBox())!;
+    await expect.poll(async () => (await dialog.boundingBox())!.y).toBeGreaterThan(at.y);
+    await quote.click();
+    await expect(page.getByText(/^Quoted: Select some/)).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('SidePane back step: the pane takes the new title and focus goes to it', async ({ page }) => {
+    await part(page, 'sidepane--back-and-meta');
+    await page.getByRole('button', { name: 'Back to Plan' }).click();
+    await expect(page.getByRole('complementary', { name: 'Plan', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Plan', exact: true })).toBeFocused();
+  });
+});
+
+test.describe('MenuItem link onClick and disabled', () => {
+  const counts = (page: Page, link: number, stay: number, row: number, off: number) =>
+    expect(page.locator('output')).toHaveText(`link ${link}, stay ${stay}, row ${row}, disabled ${off}`);
+
+  test('a link row runs onClick once for Enter and once for a click', async ({ page }) => {
+    await part(page, 'menuitem--click-probe');
+    const profile = page.getByRole('link', { name: 'Profile' });
+    await profile.focus();
+    await page.keyboard.press('Enter');
+    await counts(page, 1, 0, 0, 0);
+    await profile.click();
+    await counts(page, 2, 0, 0, 0);
+    // Without preventDefault the link still navigates
+    await expect.poll(() => page.url()).toMatch(/#profile$/);
+  });
+
+  test('preventDefault in onClick keeps the page', async ({ page }) => {
+    await part(page, 'menuitem--click-probe');
+    const url = page.url();
+    const stay = page.getByRole('link', { name: 'Stay here' });
+    await stay.focus();
+    await page.keyboard.press('Enter');
+    await counts(page, 0, 1, 0, 0);
+    await stay.click();
+    await counts(page, 0, 2, 0, 0);
+    expect(page.url()).toBe(url);
+  });
+
+  test('a disabled row is no link, is skipped by Tab, and never runs onClick', async ({ page }) => {
+    await part(page, 'menuitem--click-probe');
+    await expect(page.getByRole('link', { name: 'Creating' })).toHaveCount(0);
+    const creating = page.getByText('Creating', { exact: true }).locator('xpath=ancestor::*[@aria-disabled="true"]');
+    const rename = page.getByText('Rename', { exact: true }).locator('xpath=ancestor::*[@tabindex="0"]');
+    await rename.focus();
+    await page.keyboard.press('Tab');
+    await expect(creating).not.toBeFocused();
+    // Playwright counts aria-disabled as not enabled, so the click is forced
+    await creating.click({ force: true });
+    await creating.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await counts(page, 0, 0, 0, 0);
+    await rename.focus();
+    await page.keyboard.press('Space');
+    await counts(page, 0, 0, 1, 0);
+  });
+
+  test("a navigable Menu's arrow keys skip a disabled row", async ({ page }) => {
+    await part(page, 'menuitem--navigable-disabled-probe');
+    await expect(item(page, 'Open')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(item(page, 'Delete')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(item(page, 'Open')).toBeFocused();
+  });
+
+  test('the AppShell phone menu stays open on a disabled item', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-appshell--disabled-choice&viewMode=story');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(drawer).toBeVisible();
+    await settled(page);
+    for (const name of ['Creating…', 'Website']) {
+      await drawer.getByText(name, { exact: true }).click({ force: true });
+      await settled(page);
+      await expect(drawer).toBeVisible();
+    }
+    await drawer.getByText('Inbox', { exact: true }).click();
+    await expect(drawer).toBeHidden();
+  });
+});
+
+test.describe('TitleBar actionsWrap', () => {
+  test('the actions take their own line only in the narrow column', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await part(page, 'titlebar--actions-wrap');
+    const headings = page.getByRole('heading', { name: 'Launch checklist' });
+    const shares = page.getByRole('button', { name: 'Share' });
+    const top = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+    const narrow = [await top(headings.nth(0)), await top(shares.nth(0))];
+    expect(narrow[1].y).toBeGreaterThanOrEqual(narrow[0].y + narrow[0].height);
+    const wide = [await top(headings.nth(1)), await top(shares.nth(1))];
+    expect(wide[1].y).toBeLessThan(wide[0].y + wide[0].height);
+    expect(wide[1].x).toBeGreaterThan(wide[0].x);
+  });
+});

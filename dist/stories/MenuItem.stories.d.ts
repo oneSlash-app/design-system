@@ -14,3 +14,7 @@ export declare const WithRightAction: Story;
 export declare const WithCustomIcon: Story;
 export declare const Danger: Story;
 export declare const SelectedWithTags: Story;
+export declare const Levels: Story;
+export declare const Disabled: Story;
+export declare const ClickProbe: Story;
+export declare const NavigableDisabledProbe: Story;

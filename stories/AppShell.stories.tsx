@@ -225,3 +225,31 @@ export const Probe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <ShellBox resizable />,
 };
+
+// For tests/interactions.spec.ts only: a disabled item leaves the phone menu open; the item under it closes it
+function DisabledChoiceBox() {
+  const [navOpen, setNavOpen] = useState(false);
+  return (
+    <Bleed>
+      <AppShell
+        title="Inbox"
+        navOpen={navOpen}
+        onNavOpenChange={setNavOpen}
+        sidebar={
+          <Navigation aria-label="Main">
+            <MenuItem size="small" iconName="Loader" label="Creating…" disabled />
+            <MenuItem size="small" iconName="Globe" label="Website" href="#website" disabled />
+            <MenuItem size="small" iconName="Inbox" label="Inbox" onClick={() => {}} />
+          </Navigation>
+        }
+      >
+        <TitleBar title="Inbox" />
+      </AppShell>
+    </Bleed>
+  );
+}
+
+export const DisabledChoice: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <DisabledChoiceBox />,
+};

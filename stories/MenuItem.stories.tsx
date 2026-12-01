@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import MenuItem from "../components/menuItem";
+import Menu from "../components/menu";
 import IconButton from "../components/iconButton";
 
 const meta: Meta<typeof MenuItem> = {
@@ -121,5 +122,71 @@ export const SelectedWithTags: Story = {
       <MenuItem label="Drafts" iconName="File" tag={{ label: "3", variant: "textOnly" }} />
       <MenuItem label="Offline" iconName="Users" tag={{ label: "Away", variant: "dot", color: "warning" }} />
     </div>
+  ),
+};
+
+// level 2 is a place inside a place; level 3 is a place inside a level 2 place. Nothing goes deeper.
+export const Levels: Story = {
+  render: () => (
+    <div style={{ width: 280 }} className="flex flex-col gap-1">
+      <MenuItem size="small" iconName="Building2" label="Acme" role="button" aria-expanded iconRight="ChevronDown" />
+      <MenuItem size="small" iconName="Folder" label="Website" level={2} />
+      <MenuItem size="small" iconName="File" label="Launch checklist" level={3} />
+      <MenuItem size="small" iconName="File" label="Pricing page" level={3} href="/pricing" isSelected aria-current="page" />
+    </div>
+  ),
+};
+
+// A disabled row is dimmed and cannot be chosen. A selected one keeps its fill. With href there is no link.
+export const Disabled: Story = {
+  render: () => (
+    <div style={{ width: 280 }} className="flex flex-col gap-1">
+      <MenuItem size="small" iconName="Plus" label="Creating…" role="button" disabled />
+      <MenuItem size="small" iconName="Inbox" label="Inbox" isSelected disabled tag={{ label: "3", variant: "textOnly" }} />
+      <MenuItem size="small" iconName="Globe" label="Website" href="/website" disabled />
+      <MenuItem size="small" iconName="Trash2" label="Delete" color="danger" disabled />
+      <MenuItem size="small" iconName="Copy" label="Duplicate" />
+    </div>
+  ),
+};
+
+// For tests/interactions.spec.ts: counts how often each row's onClick runs. The link goes to a hash,
+// and 'Stay here' cancels its navigation.
+function ClickProbeRows() {
+  const [counts, setCounts] = React.useState({ link: 0, stay: 0, row: 0, off: 0 });
+  const count = (key: keyof typeof counts) => setCounts((c) => ({ ...c, [key]: c[key] + 1 }));
+  return (
+    <div style={{ width: 280 }} className="flex flex-col gap-1">
+      <MenuItem size="small" label="Profile" href="#profile" onClick={() => count("link")} />
+      <MenuItem
+        size="small"
+        label="Stay here"
+        href="#stay"
+        onClick={(e: React.MouseEvent) => {
+          e.preventDefault();
+          count("stay");
+        }}
+      />
+      <MenuItem size="small" label="Rename" onClick={() => count("row")} />
+      <MenuItem size="small" label="Creating" href="#creating" disabled onClick={() => count("off")} />
+      <output>{`link ${counts.link}, stay ${counts.stay}, row ${counts.row}, disabled ${counts.off}`}</output>
+    </div>
+  );
+}
+
+export const ClickProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ClickProbeRows />,
+};
+
+// For tests/interactions.spec.ts only: a navigable Menu's keys skip a disabled row
+export const NavigableDisabledProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Menu navigable aria-label="Row actions" width="240px">
+      <MenuItem size="small" label="Open" role="menuitem" />
+      <MenuItem size="small" label="Rename" role="menuitem" disabled />
+      <MenuItem size="small" label="Delete" role="menuitem" />
+    </Menu>
   ),
 };

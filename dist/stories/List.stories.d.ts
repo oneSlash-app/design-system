@@ -7,3 +7,5 @@ export declare const None: Story;
 export declare const Dot: Story;
 export declare const Number: Story;
 export declare const SecondaryDot: Story;
+export declare const NumberStart: Story;
+export declare const ItemProps: Story;

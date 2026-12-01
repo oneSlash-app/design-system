@@ -5,6 +5,14 @@ interface FileChipProps {
     /** A short type label such as 'PDF', shown in a small tinted box before the name */
     kind?: string;
     /**
+     * An image URL, default undefined. The picture is drawn small and cropped in a square, in place of `kind`.
+     * The uploading and failed marks come first. If the picture does not load, `kind` shows again; a new URL
+     * starts over. With an object URL, the caller makes it once, keeps it, and revokes it when done.
+     * Accessibility: it is decorative (an empty `alt`), since `name` identifies the file, and the chip's name
+     * does not change. It is not a preview: show an image people need to see some other way.
+     */
+    thumbnail?: string;
+    /**
      * One line of secondary text: the size, or the status. An uploading or failed chip
      * does not announce its state in words, so put the words here ('Uploading', 'Upload failed').
      * A change of `state` is not announced either: when it matters, the caller announces it in a live region.
@@ -29,5 +37,5 @@ interface FileChipProps {
     /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */
     openInNewTab?: boolean;
 }
-export default function FileChip({ name, kind, meta, state, onRemove, removeLabel, href, onClick, openInNewTab, }: FileChipProps): React.JSX.Element;
+export default function FileChip({ name, kind, thumbnail, meta, state, onRemove, removeLabel, href, onClick, openInNewTab, }: FileChipProps): React.JSX.Element;
 export {};

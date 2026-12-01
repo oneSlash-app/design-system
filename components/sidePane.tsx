@@ -28,6 +28,26 @@ interface SidePaneProps {
   maxWidth?: number;
   /** The Close button's name. Default 'Close <title>'. */
   closeLabel?: string;
+  /**
+   * A Button before the title that goes one step up inside the pane, such as 'Back to Plan'. It is TitleBar's
+   * `back`: below md it takes its own line. It is not a phone close button, since Close is always there.
+   * Default none. The pane is still named by its title, and focus on open still goes to the title.
+   * Pressing it usually removes it, so call `focus()` on the pane's ref after the step changes.
+   */
+  back?: React.ReactNode;
+  /**
+   * One line under the title: a status Tag, an AvatarStack, short facts. It is TitleBar's `meta`: it wraps
+   * and is not part of the heading, so the pane is still named by the title alone. Default none.
+   * Pass it, or leave it out, for as long as the title is on screen: adding or removing it while the pane
+   * is open replaces the heading, and focus on the title is lost.
+   */
+  meta?: React.ReactNode;
+  /**
+   * The body's inner space. 'none' removes it, for content that draws its own edges, such as code or a
+   * full-width list. The body still scrolls, and the title bar does not change. Default 'default'.
+   * It changes no roles or names. With 'none', give focusable rows room for their focus ring.
+   */
+  padding?: 'default' | 'none';
 }
 
 /** What a ref on SidePane gets: `focus()` moves focus to the pane's title, to bring an open pane forward */
@@ -43,7 +63,7 @@ const DEFAULT_WIDTH = 384;
  * Escape anywhere inside the pane closes it, including an Escape that hides a tooltip or clears a field.
  */
 const SidePane = forwardRef<SidePaneHandle, SidePaneProps>(function SidePane(
-  { title, onClose, children, actions, width, onWidthChange, minWidth = 320, maxWidth, closeLabel },
+  { title, onClose, children, actions, width, onWidthChange, minWidth = 320, maxWidth, closeLabel, back, meta, padding = 'default' },
   ref,
 ) {
   const asideRef = useRef<HTMLElement>(null);
@@ -164,6 +184,8 @@ const SidePane = forwardRef<SidePaneHandle, SidePaneProps>(function SidePane(
           title={title}
           level={2}
           id={titleId}
+          back={back}
+          meta={meta}
           actions={
             <>
               {actions}
@@ -172,7 +194,7 @@ const SidePane = forwardRef<SidePaneHandle, SidePaneProps>(function SidePane(
           }
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-body1 text-fg-primary" style={{ scrollbarWidth: 'thin' }}>
+      <div className={`min-h-0 flex-1 overflow-y-auto${padding === 'none' ? '' : ' px-4 py-4'} text-body1 text-fg-primary`} style={{ scrollbarWidth: 'thin' }}>
         {children}
       </div>
     </aside>

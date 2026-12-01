@@ -33,3 +33,11 @@ export const None: Story = { args: { marker: "none" } };
 export const Dot: Story = { args: { marker: "dot" } };
 export const Number: Story = { args: { marker: "number" } };
 export const SecondaryDot: Story = { args: { marker: "dot", tone: "secondary" } };
+
+// `start` keeps the numbers of a list that was split in two
+export const NumberStart: Story = { args: { marker: "number", start: 4 } };
+
+// `itemProps` gives an item an id, so an in-page link can point at it, or classes
+export const ItemProps: Story = {
+  args: { marker: "number", itemProps: [{ id: "note-1" }, undefined, { className: "list-none" }] },
+};

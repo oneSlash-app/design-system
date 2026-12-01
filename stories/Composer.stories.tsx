@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import Composer from "../components/composer";
 import IconButton from "../components/iconButton";
 import Tag from "../components/tag";
+import FileChip from "../components/fileChip";
 import Alert from "../components/alert";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
@@ -107,6 +108,63 @@ export const WithActions: Story = {
       }
     />
   ),
+};
+
+// Dropped and pasted files wait in `above`. The attach button stays, for people who do not drag.
+// A live line says what was added: the Composer announces nothing.
+function DropBox({ disabled = false }: { disabled?: boolean }) {
+  const [files, setFiles] = useState<string[]>([]);
+  const [drops, setDrops] = useState(0);
+  const [said, setSaid] = useState("");
+  const add = (added: File[]) => {
+    setFiles((list) => [...list, ...added.map((f) => f.name)]);
+    setSaid(added.length === 1 ? `${added[0].name} added` : `${added.length} files added`);
+  };
+  return (
+    <>
+      <Box
+        disabled={disabled}
+        tools={tools}
+        spellCheck
+        lang="en"
+        onDropFiles={(added) => {
+          setDrops((n) => n + 1);
+          add(added);
+        }}
+        onPaste={(e) => {
+          const pasted = Array.from(e.clipboardData.files);
+          if (pasted.length === 0) return; // Text pastes as usual
+          e.preventDefault();
+          add(pasted);
+        }}
+        above={
+          files.length > 0 ? (
+            <Cluster gap="small">
+              {files.map((name, i) => (
+                <FileChip key={`${name}-${i}`} name={name} onRemove={() => setFiles((list) => list.filter((_, n) => n !== i))} />
+              ))}
+            </Cluster>
+          ) : undefined
+        }
+      />
+      <Paragraph size="caption" tone="secondary">
+        <span role="status">{said}</span>
+      </Paragraph>
+      <output data-testid="drops" hidden>
+        {drops}
+      </output>
+    </>
+  );
+}
+
+// Drag a file from the desktop onto the box: its border turns dashed. Dropped and pasted files are added.
+export const DropAndPaste: Story = { render: () => <DropBox /> };
+
+export const DropProbe: StoryObj<{ disabled: boolean }> = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  args: { disabled: false },
+  render: (args) => <DropBox disabled={args.disabled} />,
 };
 
 interface ProbeArgs {

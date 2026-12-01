@@ -52,3 +52,16 @@ export var WithMeta = {
           </>}/>
     </div>); },
 };
+// actionsWrap follows the column, not the window: in the narrow column the actions take their own line,
+// because beside them the title would have less than 15rem. In the wide one they stay on the title's line.
+export var ActionsWrap = {
+    render: function () { return (<div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+      {[360, 720].map(function (width) { return (<div key={width} style={{ width: width }} className="border border-misc-divider p-2">
+          <TitleBar title="Launch checklist" level={2} actionsWrap meta={<span>Due Nov 20, 2026</span>} actions={<>
+                <Button size="small" type="secondary" state="enabled" label="In progress"/>
+                <Button size="small" type="primary" state="enabled" label="Share"/>
+                {more}
+              </>}/>
+        </div>); })}
+    </div>); },
+};

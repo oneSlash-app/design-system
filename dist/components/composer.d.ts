@@ -69,6 +69,35 @@ interface ComposerProps extends React.AriaAttributes {
      * word it completes.
      */
     onSelect?: (event: React.SyntheticEvent<HTMLTextAreaElement>) => void;
+    /**
+     * Default undefined: the box takes no drop. When set, files can be dropped anywhere on the box. Only a drag
+     * of files is handled, so dragging text into the field works as before. During such a drag the border is
+     * dashed in the primary text color. Every dropped file is passed on: the caller checks type and size and
+     * words any errors. While `disabled`, a file drop is taken from the page and ignored, with no highlight.
+     * Accessibility: dropping is only an extra way in. Keep an attach control in `tools` for keyboard, touch and
+     * screen reader users. The Composer announces nothing: the caller says which files were added or refused.
+     */
+    onDropFiles?: (files: File[]) => void;
+    /**
+     * Default undefined. React's `onPaste` on the text area. Call `preventDefault()` to take a paste, for
+     * instance to attach pasted files or a long text. The Composer adds no paste handling of its own, so
+     * without that call the paste stays native. When you take a paste, say what was added.
+     */
+    onPaste?: React.ClipboardEventHandler<HTMLTextAreaElement>;
+    /** Default undefined, so the browser decides. The text area's `spellcheck`. */
+    spellCheck?: boolean;
+    /**
+     * Default undefined, so the field has the page's language. The text area's `lang`: it tells assistive
+     * technology which language the field is in, and the browser may use it to check spelling.
+     */
+    lang?: string;
+    /**
+     * Default undefined. On the text area, after the Composer's own composition tracking (an input method,
+     * such as Korean, Japanese or Chinese, has started to compose text)
+     */
+    onCompositionStart?: (event: React.CompositionEvent<HTMLTextAreaElement>) => void;
+    /** Default undefined. On the text area, after the Composer's own composition tracking */
+    onCompositionEnd?: (event: React.CompositionEvent<HTMLTextAreaElement>) => void;
 }
 declare const Composer: React.ForwardRefExoticComponent<ComposerProps & React.RefAttributes<HTMLTextAreaElement>>;
 export default Composer;

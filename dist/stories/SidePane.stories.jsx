@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import SidePane from "../components/sidePane";
 import IconButton from "../components/iconButton";
+import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TitleBar from "../components/titleBar";
 var meta = {
@@ -34,4 +35,36 @@ function ResizableBox() {
 export var Resizable = {
     tags: ["shell"],
     render: function () { return <ResizableBox />; },
+};
+// `back` goes one step up inside the pane, and `meta` is one line under the title. The pane keeps its name.
+function BackAndMetaBox() {
+    var _a = useState("history"), step = _a[0], setStep = _a[1];
+    var pane = useRef(null);
+    var history = step === "history";
+    return (<div style={{ margin: "-1rem", display: "flex", justifyContent: "flex-end", height: "100dvh" }}>
+      <SidePane ref={pane} title={history ? "History" : "Plan"} onClose={function () { }} width={448} back={history ? (<Button size="small" type="textOnly" state="enabled" label="Back to Plan" decoIcon="ChevronLeft" onClickButton={function () {
+                setStep("plan");
+                // The button goes away, so the title takes focus once it shows the new step
+                requestAnimationFrame(function () { var _a; return (_a = pane.current) === null || _a === void 0 ? void 0 : _a.focus(); });
+            }}/>) : undefined} meta="2 of 5 done">
+        <Paragraph measure="none">{history ? "Dana Lee changed the second step." : "Ship the new home page on Friday."}</Paragraph>
+      </SidePane>
+    </div>);
+}
+export var BackAndMeta = {
+    tags: ["shell"],
+    render: function () { return <BackAndMetaBox />; },
+};
+// `padding="none"`: for content that draws its own edges, such as code or a full-width list
+export var NoPadding = {
+    tags: ["shell"],
+    render: function () { return (<div style={{ margin: "-1rem", display: "flex", justifyContent: "flex-end", height: "100dvh" }}>
+      <SidePane title="Documents" onClose={function () { }} width={448} padding="none">
+        <ul>
+          {["Launch plan", "Brief", "Release notes"].map(function (name) { return (<li key={name} className="px-4 py-3">
+              {name}
+            </li>); })}
+        </ul>
+      </SidePane>
+    </div>); },
 };

@@ -4,3 +4,5 @@ declare const meta: Meta<typeof SidePane>;
 export default meta;
 type Story = StoryObj<typeof SidePane>;
 export declare const Resizable: Story;
+export declare const BackAndMeta: Story;
+export declare const NoPadding: Story;

@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.27.0] - 2026-11-30
+
+Options that fill gaps in released parts. Web only.
+
+### Added
+
+- `Composer` takes dropped files with `onDropFiles`, and forwards `onPaste`, `spellCheck`, `lang`, `onCompositionStart` and `onCompositionEnd` to its text area.
+- `FileChip` takes a small `thumbnail` in place of `kind`. If the picture does not load, `kind` shows.
+- `Alert` `closeLabel` names the close button. The default is still 'Dismiss'.
+- `SourceCard` `onLinkClick` lets a page hear a link card's click while the link still opens.
+- An `Accordion` item takes `secondTitle`, one line of secondary text under the title. The heading, button and region are still named by the title.
+- `CodeBlock` `maxRows` caps the height, and the code scrolls inside the block. Copy still takes the whole text.
+- `Paragraph` takes `tone="inherit"` and `role="status"`, and forwards a ref to the `<p>`.
+- `Heading` takes `size="subtitle2"`. `Image` takes `className`.
+- `List` takes `start` for numbered lists, and `itemProps` for an id and classes on each item.
+- `AvatarStack` takes `grayscale`, which greys the letter circles. Pictures keep their colors.
+- `TextField` forwards a ref to its input or textarea.
+- `Popover` `anchorEl` also takes a `VirtualAnchor` (a box and a required `contextElement`), such as a text selection. With one, `returnFocus` and `tabWithin` do nothing, and every press outside closes the Popover.
+- `Popover` `tabWithin`, with `returnFocus`: Tab moves between the controls inside, and only leaving at either end closes the Popover. A radio group is one stop. A `summary`, editable text and an `iframe` are stops too.
+- `SidePane` takes `padding="none"` for content that draws its own edges, and passes `back` and `meta` to its `TitleBar`.
+- `MenuItem` `level={3}` is for a place inside a level 2 place. `disabled` is for a row that cannot be chosen now.
+- `TitleBar` `actionsWrap` moves the actions to their own line when the column leaves the title less than 15rem.
+- Case text: `message-attachments` and `side-pane` have new lines. The `file-upload` and `sidebar-nav` `notBuiltYet` lines say what the parts now offer.
+
+### Fixed
+
+- A `MenuItem` with `href` now calls `onClick` when Enter is pressed on the focused link, as a click does, and still once for each press. The handler is now on the link, so `event.currentTarget` is the `<a>`.
+
+### Notes
+
+- Apart from the notes here and the fix above, released parts are meant to render and behave as on 2.26.0 when the new props are not used.
+- `AppShell`'s phone menu now stays open on any sidebar choice with `aria-disabled="true"`.
+- On a link row, `event.stopPropagation()` inside `onClick` no longer stops Next's own link handling, because both now run on the `<a>`.
+- `Paragraph` and `TextField` are now `forwardRef` components. Code that calls one as a plain function no longer works.
+- `Popover`'s `anchorEl` type is now wider than `HTMLElement`.
+- `DropZone` now shares its drag handling with `Composer`. Its props are unchanged.
+- Dropping is only an extra way to add a file. Keep an attach button, and announce the files you add or refuse.
+- `CodeBlock` `maxRows` uses the CSS `lh` unit (Chrome 109, Safari 16.4, Firefox 120). An older browser ignores the cap and shows the whole block.
+- No Swift or Android code changed. No new dependency and no new colour token.
+
+---
+
 ## [2.26.0] - 2026-11-30
 
 Two options for `OnThisPage`. Web only.

@@ -12,6 +12,8 @@ interface AlertProps {
   secondMessage?: string;
   onClose?: () => void;
   showCloseButton?: boolean;
+  /** The close button's accessible name, for a close that does more than dismiss a message ('Turn off plan mode'). Default 'Dismiss'. No effect without `showCloseButton`. */
+  closeLabel?: string;
   variant?: 'toast' | 'inline';
   /** Not set: the alert dismisses itself after 5 seconds unless it has a close button. `false` keeps it open; `true` dismisses it even with a close button. */
   autoDismiss?: boolean;
@@ -44,6 +46,7 @@ export default function Alert({
   secondMessage,
   onClose,
   showCloseButton = false,
+  closeLabel = 'Dismiss',
   variant = 'toast',
   autoDismiss,
   announce = true,
@@ -127,7 +130,7 @@ export default function Alert({
             state="enabled"
             size="small"
             iconName="X"
-            ariaLabel="Dismiss"
+            ariaLabel={closeLabel}
             onClick={handleClose}
           />
         </div>
