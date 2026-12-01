@@ -61,7 +61,7 @@ export var NoPadding = {
     render: function () { return (<div style={{ margin: "-1rem", display: "flex", justifyContent: "flex-end", height: "100dvh" }}>
       <SidePane title="Documents" onClose={function () { }} width={448} padding="none">
         <ul>
-          {["Launch plan", "Brief", "Release notes"].map(function (name) { return (<li key={name} className="border-b border-misc-divider px-4 py-3">
+          {["Launch plan", "Brief", "Release notes"].map(function (name) { return (<li key={name} className="px-4 py-3">
               {name}
             </li>); })}
         </ul>

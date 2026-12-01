@@ -101,7 +101,7 @@ export const NoPadding: Story = {
       <SidePane title="Documents" onClose={() => {}} width={448} padding="none">
         <ul>
           {["Launch plan", "Brief", "Release notes"].map((name) => (
-            <li key={name} className="border-b border-misc-divider px-4 py-3">
+            <li key={name} className="px-4 py-3">
               {name}
             </li>
           ))}
