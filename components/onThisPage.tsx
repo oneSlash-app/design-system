@@ -22,23 +22,48 @@ interface OnThisPageProps {
   /**
    * How far below the top of the scroll area a heading counts as reached, in px. Default 40, plus the height of a
    * `SiteHeader` above the page (`--os-header-offset`) when the window scrolls. A click scrolls the heading to just
-   * under that header.
+   * under that header, or to its `scroll-margin-top` when that is more.
    */
   offset?: number;
+  /**
+   * What a click does to the browser history. 'push', the default, adds an entry for the `#hash`, so Back returns
+   * to where the reader was. 'replace' changes the address only, for a page that Back should leave.
+   */
+  history?: 'push' | 'replace';
+  /**
+   * After a click, keep the heading in place while the page changes height, as images above it load. It lets go
+   * after 3 seconds, or when the reader scrolls, presses a key or presses the pointer.
+   */
+  keepInView?: boolean;
 }
 
 // A click or a #hash pins its item as current while the page scrolls there, so the items in between don't flash past
 const PIN_LIMIT = 1000;
+// With keepInView, how long after a click the heading is held in place
+const KEEP_LIMIT = 3000;
 const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--os-header-offset')) || 0;
+
+// Where a jump puts a heading, from the top of the scroll area: under the header (`gap`), or lower when the
+// heading's own scroll-margin-top asks for it, as a #hash link would
+const landing = (heading: Element, gap: number) =>
+  Math.max(gap, parseFloat(getComputedStyle(heading).scrollMarginTop) || 0);
 
 const INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
 /**
  * Links to a long page's headings, with the one the reader is at marked. The current heading is the last one
  * above `offset`; the last item at the end of the scroll; the one in the `#hash` on load. A click keeps its item
- * current until the scroll ends. Reduced motion jumps instead of scrolling.
+ * current until the scroll ends. Reduced motion jumps instead of scrolling. `history="replace"` leaves no entry
+ * for Back, and `keepInView` holds the heading while the page above it loads.
  */
-export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this page', root, offset }: OnThisPageProps) {
+export default function OnThisPage({
+  items,
+  'aria-label': ariaLabel = 'On this page',
+  root,
+  offset,
+  history: historyMode = 'push',
+  keepInView = false,
+}: OnThisPageProps) {
   const ids = items.map((item) => item.id);
   const key = ids.join('\n');
   const [current, setCurrent] = useState<string | null>(items[0]?.id ?? null);
@@ -47,6 +72,9 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
   const pinTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The effect below puts its recompute here, for the click handler
   const refresh = useRef<() => void>(() => {});
+  // Ends the hold a click with keepInView started
+  const letGo = useRef<() => void>(() => {});
+  useEffect(() => () => letGo.current(), []);
 
   const setPin = (id: string, until: 'input' | 'scrollend') => {
     clearTimeout(pinTimer.current);
@@ -71,9 +99,13 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
       frame = 0;
       if (pin.current) return;
       const base = rootEl ? rootEl.getBoundingClientRect().top : 0;
+      const gap = rootEl ? 0 : headerOffset();
       const tops = ids.map((id) => {
         const el = document.getElementById(id);
-        return el ? el.getBoundingClientRect().top - base : null;
+        if (!el) return null;
+        // By default a heading with a deeper scroll margin counts as reached that much lower, so it is current
+        // where a jump leaves it. A caller's `offset` is taken as it is.
+        return el.getBoundingClientRect().top - base - (offset === undefined ? landing(el, gap) - gap : 0);
       });
       const metrics = rootEl
         ? { scrollTop: rootEl.scrollTop, clientHeight: rootEl.clientHeight, scrollHeight: rootEl.scrollHeight }
@@ -82,7 +114,7 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
             clientHeight: window.innerHeight,
             scrollHeight: document.documentElement.scrollHeight,
           };
-      const i = pickCurrent(tops, offset ?? 40 + (rootEl ? 0 : headerOffset()), isAtBottom(metrics));
+      const i = pickCurrent(tops, offset ?? 40 + gap, isAtBottom(metrics));
       if (i >= 0) setCurrent(ids[i]);
     };
     const schedule = () => {
@@ -126,6 +158,45 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
     };
   }, [key, root, offset]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Scrolls to the heading again each time the page changes height. Until the click's own scroll ends it keeps
+  // that scroll's behavior, so the glide carries on to where the heading is now; after that it jumps.
+  const keep = (id: string, heading: HTMLElement, rootEl: HTMLElement | null, behavior: ScrollBehavior) => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const target: Window | HTMLElement = rootEl ?? window;
+    let arrived = false;
+    const onScrollEnd = () => {
+      arrived = true;
+    };
+    const arrival = setTimeout(onScrollEnd, PIN_LIMIT);
+    const align = () => {
+      if (!heading.isConnected) return stop();
+      const base = rootEl ? rootEl.getBoundingClientRect().top : 0;
+      const delta = heading.getBoundingClientRect().top - base - landing(heading, rootEl ? 0 : headerOffset());
+      const top = rootEl ? rootEl.scrollTop : window.scrollY;
+      const room = rootEl
+        ? rootEl.scrollHeight - rootEl.clientHeight - top
+        : document.documentElement.scrollHeight - window.innerHeight - top;
+      if (Math.abs(delta > 0 ? Math.min(delta, room) : Math.max(delta, -top)) < 1) return;
+      setPin(id, 'scrollend');
+      (rootEl ?? window).scrollBy({ top: delta, behavior: arrived ? ('instant' as ScrollBehavior) : behavior });
+    };
+    const observer = new ResizeObserver(align);
+    // A scrolling element keeps its own size as its content grows, so its children are watched
+    (rootEl ? Array.from(rootEl.children) : [document.body]).forEach((el) => observer.observe(el));
+    const limit = setTimeout(() => stop(), KEEP_LIMIT);
+    const onInput = () => stop();
+    function stop() {
+      clearTimeout(arrival);
+      clearTimeout(limit);
+      observer.disconnect();
+      target.removeEventListener('scrollend', onScrollEnd);
+      INPUT_EVENTS.forEach((type) => window.removeEventListener(type, onInput));
+    }
+    target.addEventListener('scrollend', onScrollEnd);
+    INPUT_EVENTS.forEach((type) => window.addEventListener(type, onInput, { passive: true }));
+    letGo.current = stop;
+  };
+
   const onLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const heading = document.getElementById(id);
@@ -136,8 +207,13 @@ export default function OnThisPage({ items, 'aria-label': ariaLabel = 'On this p
     // The heading ends just under a header above the page; 'instant' ignores a page's own `scroll-behavior: smooth`
     const behavior = reduced ? ('instant' as ScrollBehavior) : 'smooth';
     const gap = rootEl ? 0 : headerOffset();
-    const delta = heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - gap;
-    window.history.pushState(window.history.state, '', `#${encodeURIComponent(id)}`);
+    const delta =
+      heading.getBoundingClientRect().top - (rootEl ? rootEl.getBoundingClientRect().top : 0) - landing(heading, gap);
+    const address = `#${encodeURIComponent(id)}`;
+    if (historyMode === 'replace') window.history.replaceState(window.history.state, '', address);
+    else window.history.pushState(window.history.state, '', address);
+    letGo.current();
+    if (keepInView) keep(id, heading, rootEl, behavior);
     const top = rootEl ? rootEl.scrollTop : window.scrollY;
     const room = rootEl
       ? rootEl.scrollHeight - rootEl.clientHeight - top
