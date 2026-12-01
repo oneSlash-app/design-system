@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { CheckSquare, FileText, MessageSquare, Paperclip } from "lucide-react";
 import SourceCard from "../components/sourceCard";
@@ -48,4 +48,30 @@ export const WithAction: Story = {
       <SourceCard icon={CheckSquare} title="Write the release notes" meta="Task" action="Show" onClick={() => {}} />
     </CardGrid>
   ),
+};
+
+// The page hears the link's click. This story keeps the page here with preventDefault; without it the link opens.
+function LinkClickBox() {
+  const [clicks, setClicks] = useState(0);
+  return (
+    <div>
+      <SourceCard
+        icon={FileText}
+        title="Pricing notes"
+        meta="Knowledge base"
+        href="/docs/pricing"
+        onLinkClick={(event) => {
+          event.preventDefault();
+          setClicks((n) => n + 1);
+        }}
+      />
+      <p className="text-body2 text-fg-primary">
+        Clicks: <output data-testid="link-clicks">{clicks}</output>
+      </p>
+    </div>
+  );
+}
+
+export const LinkClick: Story = {
+  render: () => <LinkClickBox />,
 };

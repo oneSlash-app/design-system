@@ -20,7 +20,7 @@ import { focusRing, stateTransition } from './sharedStyles';
 // Like Link, it only sets new-tab attributes and shows no extra icon.
 /** The ref reaches the link or the button, so a page can move focus back to the card that opened something. A static card has no ref target. */
 var SourceCard = forwardRef(function SourceCard(_a, ref) {
-    var icon = _a.icon, title = _a.title, meta = _a.meta, href = _a.href, onClick = _a.onClick, action = _a.action, _b = _a.openInNewTab, openInNewTab = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"];
+    var icon = _a.icon, title = _a.title, meta = _a.meta, href = _a.href, onClick = _a.onClick, onLinkClick = _a.onLinkClick, action = _a.action, _b = _a.openInNewTab, openInNewTab = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"];
     var interactive = href !== undefined || onClick !== undefined;
     var showAction = interactive && !!action;
     // A link or button is named in one string, so the parts are read with a pause between them
@@ -40,7 +40,7 @@ var SourceCard = forwardRef(function SourceCard(_a, ref) {
     if (href !== undefined) {
         var isExternal = href.startsWith('http://') || href.startsWith('https://');
         var newTab = openInNewTab || isExternal;
-        var props = __assign({ className: classes, 'aria-label': name }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
+        var props = __assign({ className: classes, 'aria-label': name, onClick: onLinkClick }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
         if (newTab) {
             return <a href={href} {...props} ref={ref}>{content}</a>;
         }

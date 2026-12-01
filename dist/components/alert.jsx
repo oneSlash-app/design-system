@@ -18,11 +18,11 @@ var motionClasses = {
 };
 export default function Alert(_a) {
     var _b;
-    var id = _a.id, _c = _a.open, open = _c === void 0 ? true : _c, type = _a.type, message = _a.message, secondMessage = _a.secondMessage, onClose = _a.onClose, _d = _a.showCloseButton, showCloseButton = _d === void 0 ? false : _d, _e = _a.variant, variant = _e === void 0 ? 'toast' : _e, autoDismiss = _a.autoDismiss, _f = _a.announce, announce = _f === void 0 ? true : _f;
-    var _g = useState(false), isVisible = _g[0], setIsVisible = _g[1];
-    var _h = useState(false), shouldRender = _h[0], setShouldRender = _h[1];
+    var id = _a.id, _c = _a.open, open = _c === void 0 ? true : _c, type = _a.type, message = _a.message, secondMessage = _a.secondMessage, onClose = _a.onClose, _d = _a.showCloseButton, showCloseButton = _d === void 0 ? false : _d, _e = _a.closeLabel, closeLabel = _e === void 0 ? 'Dismiss' : _e, _f = _a.variant, variant = _f === void 0 ? 'toast' : _f, autoDismiss = _a.autoDismiss, _g = _a.announce, announce = _g === void 0 ? true : _g;
+    var _h = useState(false), isVisible = _h[0], setIsVisible = _h[1];
+    var _j = useState(false), shouldRender = _j[0], setShouldRender = _j[1];
     // Auto-dismiss pauses while the toast is hovered or focused
-    var _j = useState(false), isPaused = _j[0], setIsPaused = _j[1];
+    var _k = useState(false), isPaused = _k[0], setIsPaused = _k[1];
     var remainingMs = useRef(AUTO_DISMISS_MS);
     useEffect(function () {
         if (open) {
@@ -77,7 +77,7 @@ export default function Alert(_a) {
         </div>
       </div>
       {showCloseButton && (<div className="ml-4">
-          <IconButton color="iconOnly" state="enabled" size="small" iconName="X" ariaLabel="Dismiss" onClick={handleClose}/>
+          <IconButton color="iconOnly" state="enabled" size="small" iconName="X" ariaLabel={closeLabel} onClick={handleClose}/>
         </div>)}
     </div>);
     if (variant === 'inline') {

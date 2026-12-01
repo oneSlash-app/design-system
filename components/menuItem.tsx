@@ -8,7 +8,7 @@ import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
 
 
 interface MenuItemProps {
-  /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. */
+  /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. Ignored while `disabled`. */
   href?: string;
   iconName?: string;
   icon?: React.ReactNode; // Custom left icon (e.g. a brand logo); wins over iconName
@@ -17,6 +17,11 @@ interface MenuItemProps {
   label: string;
   secondLabel?: string;
   isSelected?: boolean;
+  /**
+   * Runs once when the row is chosen, by a click, Enter or Space. With `href` it goes on the `<a>`, so Enter on
+   * the focused link runs it too (Space does not press a link), `event.currentTarget` is the `<a>`, and
+   * `event.preventDefault()` stops the navigation. A press in `rightAction` does not run it. Not called while `disabled`.
+   */
   onClick?: any;
   className?: string;
   size?: 'tiny' | 'small' | 'medium';
@@ -48,8 +53,21 @@ interface MenuItemProps {
   'aria-label'?: string;
   /** For a row that shows or hides others (a group of places): whether they are shown. Use with `role="button"`. On a link it goes on the `<a>`. */
   'aria-expanded'?: boolean;
-  /** `2` indents the row one step, for a place inside another place. Default 1. */
-  level?: 1 | 2;
+  /**
+   * `2` indents the row one step, for a place inside another place. `3` indents it two steps, only for a place
+   * inside a level 2 place. Nothing goes deeper. Default 1. The indent is visual only and a screen reader does
+   * not hear it, so the names or the order must still make sense without it.
+   */
+  level?: 1 | 2 | 3;
+  /**
+   * The row cannot be chosen now. Default false. It is dimmed, has `aria-disabled="true"` and tabIndex -1 (in
+   * place of any `tabIndex`), so Tab and a navigable Menu's arrow keys skip it. `onClick` is not called, by a
+   * click, Enter or Space. `href` is ignored: there is no link, and `role` and the `aria-*` props go on the row.
+   * A selected row keeps its fill. `AppShell`'s phone menu stays open on a press. Disable `rightAction` yourself.
+   * A person cannot reach the row with Tab to learn why: when they need to know, keep it pressable and say why
+   * on press, or show the reason in text they can see.
+   */
+  disabled?: boolean;
 }
 
 export default function MenuItem({
@@ -77,6 +95,7 @@ export default function MenuItem({
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
   level = 1,
+  disabled = false,
 }: MenuItemProps) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
@@ -86,31 +105,36 @@ export default function MenuItem({
   const tagSize = { tiny: 'tiny', small: 'tiny', medium: 'small' }[size] as 'tiny' | 'small';
   const paddingClass = size === 'tiny' ? 'p-1' : 'p-2';
   const danger = color === 'danger' && !isSelected;
+  // A disabled row is never a link, so everything a plain row carries stays on it
+  const link = disabled ? undefined : href;
 
   const content = (
     <div
       id={id}
-      role={href ? undefined : role}
+      role={link ? undefined : role}
       // A link wrapper is already focusable; otherwise the row itself takes focus
-      tabIndex={href ? undefined : tabIndex ?? 0}
+      tabIndex={disabled ? -1 : link ? undefined : tabIndex ?? 0}
+      aria-disabled={disabled || undefined}
       aria-selected={role === 'option' ? ariaSelected ?? !!isSelected : undefined}
-      aria-checked={!href && role === 'menuitemradio' ? !!isSelected : undefined}
-      aria-current={href ? undefined : ariaCurrent}
-      aria-label={href ? undefined : ariaLabel}
-      aria-expanded={href ? undefined : ariaExpanded}
+      aria-checked={!link && role === 'menuitemradio' ? !!isSelected : undefined}
+      aria-current={link ? undefined : ariaCurrent}
+      aria-label={link ? undefined : ariaLabel}
+      aria-expanded={link ? undefined : ariaExpanded}
       className={`
-        flex items-center ${paddingClass} rounded-control cursor-pointer justify-between text-left ${stateTransition} ${pressFeedbackAny} ${focusRing}
+        flex items-center ${paddingClass} rounded-control ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} justify-between text-left ${stateTransition} ${disabled ? '' : pressFeedbackAny} ${focusRing}
         ${isSelected
           ? 'bg-primary-dark text-primary-contrast'
-          : `hover:bg-background-accent200 ${isActive ? 'bg-background-accent200' : ''}`}
+          : disabled ? '' : `hover:bg-background-accent200 ${isActive ? 'bg-background-accent200' : ''}`}
         ${className}
       `}
       style={{ width: '100%' }}
-      onClick={onClick}
+      // A link row's onClick is on the <a>: a click on the row bubbles to it, and Enter on the link reaches it
+      onClick={disabled || link ? undefined : onClick}
       onKeyDown={(e) => {
-        if (!href && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+        if (!link && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          e.currentTarget.click();
+          // No click from a disabled row, so nothing around it takes the key as a choice
+          if (!disabled) e.currentTarget.click();
         }
       }}
     >
@@ -164,6 +188,7 @@ export default function MenuItem({
     </div>
   );
 
-  const row = href ? <NextLink href={href} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} tabIndex={tabIndex} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
-  return level === 2 ? <div className="pl-6">{row}</div> : row;
+  const row = link ? <NextLink href={link} onClick={onClick} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} tabIndex={tabIndex} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
+  if (level === 1) return row;
+  return <div className={level === 3 ? 'pl-12' : 'pl-6'}>{row}</div>;
 }

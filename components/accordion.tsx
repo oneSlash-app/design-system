@@ -9,6 +9,12 @@ export interface AccordionItem {
   id: string;
   /** The words on the heading's button */
   title: string;
+  /**
+   * One line of secondary text under the title, inside the heading's button, such as a preview of the panel. A long
+   * line is cut with an ellipsis. The heading, button and region stay named by the title alone; this line is the
+   * button's description. Default none. For a preview of a closed item only, control `open` and leave it off open items.
+   */
+  secondTitle?: string;
   content: React.ReactNode;
 }
 
@@ -115,9 +121,13 @@ export default function Accordion({
         const headingId = `${id}-${item.id}`;
         const buttonId = `${headingId}-button`;
         const panelId = `${headingId}-panel`;
+        const { secondTitle } = item;
+        // With a second line, names point at the title's own span: a reference to the button would read both lines
+        const titleId = secondTitle ? `${headingId}-title` : undefined;
+        const secondId = secondTitle ? `${headingId}-second` : undefined;
         return (
           <div key={item.id}>
-            <Heading id={headingId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
+            <Heading id={headingId} aria-labelledby={titleId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
               <button
                 ref={(el) => {
                   buttons.current[index] = el;
@@ -126,11 +136,20 @@ export default function Accordion({
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
+                aria-labelledby={titleId}
+                aria-describedby={secondId}
                 onClick={() => change(toggleOpen(current, item.id, multiple))}
                 onKeyDown={(e) => onKeyDown(e, index)}
                 className={`flex w-full items-center justify-between gap-3 rounded-control py-3 text-left text-subtitle1 text-fg-primary ${focusRing}`}
               >
-                <span className="min-w-0 break-words">{item.title}</span>
+                {secondTitle ? (
+                  <span className="flex min-w-0 flex-col">
+                    <span id={titleId} className="min-w-0 break-words">{item.title}</span>
+                    <span id={secondId} className="truncate text-body2 text-fg-secondary">{secondTitle}</span>
+                  </span>
+                ) : (
+                  <span className="min-w-0 break-words">{item.title}</span>
+                )}
                 <ChevronDown
                   aria-hidden
                   strokeWidth={2}
@@ -144,7 +163,7 @@ export default function Accordion({
               id={panelId}
               hidden={!isOpen}
               role={regions ? 'region' : undefined}
-              aria-labelledby={regions ? buttonId : undefined}
+              aria-labelledby={regions ? titleId ?? buttonId : undefined}
               className="pb-4 text-body1 text-fg-secondary"
             >
               {item.content}

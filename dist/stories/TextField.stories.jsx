@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import TextField from "../components/textField";
+import Button from "../components/button";
+import { Stack } from "../components/layout";
 var meta = {
     title: "Components/TextField",
     component: TextField,
@@ -203,4 +205,21 @@ export var SearchWithName = {
         value: "",
         size: "medium",
     },
+};
+function RefFocusView(_a) {
+    var multiline = _a.multiline;
+    var ref = React.useRef(null);
+    var _b = useState("Roadmap"), value = _b[0], setValue = _b[1];
+    return (<Stack gap="medium" align="start">
+      <TextField ref={ref} id="ref-textfield" label="Search pages" value={value} multiline={multiline} onChange={function (e) { return setValue(e.target.value); }}/>
+      <Button size="medium" type="secondary" state="enabled" label="Clear search" onClickButton={function () {
+            var _a;
+            setValue("");
+            (_a = ref.current) === null || _a === void 0 ? void 0 : _a.focus();
+        }}/>
+    </Stack>);
+}
+// A ref reaches the <input>, so a button can clear the field and put focus back in it
+export var RefFocus = {
+    render: function () { return <RefFocusView />; },
 };

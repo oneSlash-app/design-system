@@ -21,6 +21,8 @@ module.exports = {
   ],
   do: [
     "Show each waiting file as a `FileChip` in the Composer's `above` slot, with `onRemove`.",
+    "To take dropped files too, pass `onDropFiles` to the Composer. Check the type and size of each file, and announce what was added or refused.",
+    "A waiting picture can show a small `thumbnail` on its chip. Make its object URL once, and revoke it when the file is removed or sent.",
     "Show a file that is still uploading with `state=\"uploading\"` and the `meta` 'Uploading'.",
     "Show a file that cannot be sent with `state=\"failed\"` and the reason in `meta`: 'Too large. The limit is 25 MB.'",
     "Pass `onClick` and the `meta` 'Failed. Try again' when the upload can be tried again. A file that is too large can only be removed.",
@@ -37,6 +39,7 @@ module.exports = {
     'Open an image at full size in a `Lightbox`: render one with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`, as the case \'Image viewer\' says. Closing it gives focus back to the thumbnail.',
   ],
   dont: [
+    'Do not make dropping the only way to add a file. Keep the attach button.',
     'Do not show a failed upload only in an Alert away from the file.',
     "Do not use the file name as the `alt` text of an image. Say what it shows.",
     'Do not send a message while one of its files is still uploading.',

@@ -9,6 +9,8 @@ interface AvatarStackProps {
     max?: number;
     /** Face diameter in pixels. Default 24. */
     size?: number;
+    /** Draws the letter circles in grey, as `UserImage grayscale` does. A picture keeps its own colors. Default false. It does not change the spoken names. */
+    grayscale?: boolean;
     /** The spoken name of the group. Defaults to the names, e.g. 'Dana Lee, Ben Carter and 4 others'. */
     'aria-label'?: string;
     /** Makes the stack one button. The caller anchors a Popover on `event.currentTarget` to list everyone. */
@@ -18,5 +20,5 @@ interface AvatarStackProps {
     /** With `onClick`: whether what it opens is open now */
     'aria-expanded'?: boolean;
 }
-export default function AvatarStack({ people, max, size, 'aria-label': ariaLabel, onClick, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, }: AvatarStackProps): React.JSX.Element | null;
+export default function AvatarStack({ people, max, size, grayscale, 'aria-label': ariaLabel, onClick, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, }: AvatarStackProps): React.JSX.Element | null;
 export {};

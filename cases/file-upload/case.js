@@ -40,7 +40,7 @@ module.exports = {
     'Do not refuse a file without saying why.',
   ],
   native: 'On Apple use a `PhotosPicker` for a picture and `.fileImporter` for files, and take drops with `.dropDestination`. On Android use the photo picker and the system file picker.',
-  notBuiltYet: "Commentify opens a hidden file input from its profile picture and a 'Change picture' Button, and takes no drop. Its errors, such as 'That file could not be read as a picture.', show in a toast, not under the picture. Its Button reads 'Saving…' while the picture saves. Scindo's composer takes dropped files with a hand-made `ring-2` highlight and joins every refused file into one line of text.",
+  notBuiltYet: "Commentify opens a hidden file input from its profile picture and a 'Change picture' Button, and takes no drop. Its errors, such as 'That file could not be read as a picture.', show in a toast, not under the picture. Its Button reads 'Saving…' while the picture saves. Scindo's composer takes dropped files with a hand-made `ring-2` highlight and joins every refused file into one line of text. `Composer` now takes dropped files through `onDropFiles`, with its own highlight.",
   seenIn: [
     { product: 'Commentify', path: 'src/app/(main)/settings/[[...user-profile]]/UserProfileComponent.tsx' },
     { product: 'Commentify', path: 'src/utils/profileImage.ts' },

@@ -11,6 +11,12 @@ interface SourceCardProps {
     href?: string;
     /** Makes the card a button. Ignored when `href` is set: the link wins and `onClick` does not run. */
     onClick?: () => void;
+    /**
+     * With `href`: hears the link's click, also from Enter and from a click with a modifier key. The link still opens
+     * unless this calls `event.preventDefault()`. A middle click does not call it. Ignored without `href`.
+     * Default none. It changes no role or name.
+     */
+    onLinkClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
     /** A short text at the right end ('Open'), in the info text color. Shown only on a link or button card, and part of its accessible name. */
     action?: string;
     /** With `href`: open in a new tab. Another site (`http(s)://`) always opens in a new tab. */

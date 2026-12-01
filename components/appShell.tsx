@@ -110,10 +110,12 @@ export default function AppShell({
   }, [navOpen]);
 
   // A choice in the menu (a link or a menu item in the sidebar itself) closes it. A Button that opens
-  // its own menu (aria-haspopup) does not, and neither does an item in a Popover, which is not in the panel.
+  // its own menu (aria-haspopup) does not, nor does a disabled item (aria-disabled), and neither does
+  // an item in a Popover, which is not in the panel.
   const closeOnChoice = (e: React.MouseEvent<HTMLDivElement>) => {
     const choice = (e.target as Element).closest?.('a[href], [role="menuitem"]');
-    if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup')) onNavOpenChange(false);
+    if (!choice || !e.currentTarget.contains(choice)) return;
+    if (!choice.hasAttribute('aria-haspopup') && choice.getAttribute('aria-disabled') !== 'true') onNavOpenChange(false);
   };
 
   const skipLink = (target: string, shown: string) => (

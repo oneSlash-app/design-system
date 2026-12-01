@@ -25,3 +25,7 @@ export var RefProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <RefProbeView />; },
 };
+// `size="subtitle2"` is the smallest heading. The element still follows `level`.
+export var Subtitle2 = {
+    args: { level: 4, size: "subtitle2", children: "Notification rules" },
+};

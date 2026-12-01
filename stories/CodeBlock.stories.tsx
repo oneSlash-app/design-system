@@ -9,6 +9,7 @@ const meta: Meta<typeof CodeBlock> = {
     label: { control: "text" },
     language: { control: "text" },
     wrap: { control: "boolean" },
+    maxRows: { control: "number" },
     copyLabel: { control: "text" },
     copiedLabel: { control: "text" },
   },
@@ -37,6 +38,17 @@ const longLine = `curl -X POST 'https://api.acme.example/v1/projects/4f9c2a/expo
 export const LongLine: Story = {
   tags: ["phone"],
   args: { id: "codeblock-long-line", label: "Install command", language: "bash", code: longLine },
+};
+
+// Five lines tall; the rest scrolls inside the block, and Copy takes all of it
+export const MaxRows: Story = {
+  args: {
+    id: "codeblock-max-rows",
+    label: "Tool result",
+    wrap: true,
+    maxRows: 5,
+    code: Array.from({ length: 12 }, (_, i) => `Row ${i + 1}: read file ${i + 1} of 12`).join("\n"),
+  },
 };
 
 interface ProbeArgs {

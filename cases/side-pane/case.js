@@ -27,6 +27,7 @@ module.exports = {
     'Let Close and Escape close the pane. Focus goes back to the opener.',
     "Open a pane only from the person's own action. It takes focus when it mounts.",
     "Make a pane resizable only when it holds a document: pass `width` and `onWidthChange`. The start edge then moves with the pointer and with the arrow keys.",
+    'Keep the space around a pane\'s content. Pass `padding="none"` only when the content draws its own edges, such as code or a full-width list.',
     "Use `Drawer side=\"end\"` with a `title` for a short task. On a phone it is a sheet from the bottom.",
     "Give a Drawer `initialFocus=\"body\"` when it holds a control, so focus lands on the control. Keep the Drawer open while its request runs.",
     "Show the result of a task in the page behind the Drawer, such as 'Assigned to Ben Carter.' Show no toast.",

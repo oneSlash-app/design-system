@@ -15,6 +15,7 @@ var meta = {
         },
         message: { control: "text" },
         showCloseButton: { control: "boolean" },
+        closeLabel: { control: "text" },
     },
 };
 export default meta;
@@ -134,4 +135,17 @@ export var InlineAllTypes = {
       <Alert type="info" message="Info alert message" variant="inline" showCloseButton/>
       <Alert type="default" message="Default alert message" variant="inline" showCloseButton/>
     </div>); },
+};
+// The close button says what it turns off, not "Dismiss"
+export var CloseLabel = {
+    render: function (args) { return <InlineAlertWrapper {...args}/>; },
+    args: {
+        type: "info",
+        message: "Plan mode",
+        secondMessage: "The next request needs a plan first",
+        variant: "inline",
+        showCloseButton: true,
+        closeLabel: "Turn off plan mode",
+        autoDismiss: false,
+    },
 };

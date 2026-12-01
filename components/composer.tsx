@@ -6,6 +6,7 @@ import { Cluster } from './layout';
 import { stateTransition } from './sharedStyles';
 import { fitToContent } from '../internal/autoGrow';
 import { isComposing, shouldSubmit } from '../internal/composer';
+import { useFileDrag } from '../internal/dropZone';
 
 /** `role` and every `aria-*` prop are passed to the `<textarea>`, as is the ref */
 interface ComposerProps extends React.AriaAttributes {
@@ -77,6 +78,35 @@ interface ComposerProps extends React.AriaAttributes {
    * word it completes.
    */
   onSelect?: (event: React.SyntheticEvent<HTMLTextAreaElement>) => void;
+  /**
+   * Default undefined: the box takes no drop. When set, files can be dropped anywhere on the box. Only a drag
+   * of files is handled, so dragging text into the field works as before. During such a drag the border is
+   * dashed in the primary text color. Every dropped file is passed on: the caller checks type and size and
+   * words any errors. While `disabled`, a file drop is taken from the page and ignored, with no highlight.
+   * Accessibility: dropping is only an extra way in. Keep an attach control in `tools` for keyboard, touch and
+   * screen reader users. The Composer announces nothing: the caller says which files were added or refused.
+   */
+  onDropFiles?: (files: File[]) => void;
+  /**
+   * Default undefined. React's `onPaste` on the text area. Call `preventDefault()` to take a paste, for
+   * instance to attach pasted files or a long text. The Composer adds no paste handling of its own, so
+   * without that call the paste stays native. When you take a paste, say what was added.
+   */
+  onPaste?: React.ClipboardEventHandler<HTMLTextAreaElement>;
+  /** Default undefined, so the browser decides. The text area's `spellcheck`. */
+  spellCheck?: boolean;
+  /**
+   * Default undefined, so the field has the page's language. The text area's `lang`: it tells assistive
+   * technology which language the field is in, and the browser may use it to check spelling.
+   */
+  lang?: string;
+  /**
+   * Default undefined. On the text area, after the Composer's own composition tracking (an input method,
+   * such as Korean, Japanese or Chinese, has started to compose text)
+   */
+  onCompositionStart?: (event: React.CompositionEvent<HTMLTextAreaElement>) => void;
+  /** Default undefined. On the text area, after the Composer's own composition tracking */
+  onCompositionEnd?: (event: React.CompositionEvent<HTMLTextAreaElement>) => void;
 }
 
 // The outline the text area's focus gives the box: Textarea's focus look, on the border around everything
@@ -108,6 +138,12 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
     onFocus,
     onBlur,
     onSelect,
+    onDropFiles,
+    onPaste,
+    spellCheck,
+    lang,
+    onCompositionStart,
+    onCompositionEnd,
     ...textareaProps // role and aria-*
   },
   ref,
@@ -127,6 +163,15 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
   useEffect(() => {
     adjustHeight();
   }, [adjustHeight, value]);
+
+  const { dragging, dropProps } = useFileDrag({
+    off: !onDropFiles,
+    ignore: disabled,
+    onFiles: (files) => {
+      if (files.length > 0) onDropFiles?.(files);
+    },
+  });
+  const dropping = dragging && !disabled && onDropFiles !== undefined;
 
   const hasSomething = canSubmit ?? value.trim() !== '';
   const canSend = hasSomething && !disabled && !sending;
@@ -173,9 +218,11 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
     textareaRef.current?.focus();
   };
 
+  // While files are dragged over the box, DropZone's drag look: a dashed border in the primary text color
+  const edgeClasses = dropping ? 'border-dashed border-fg-primary' : 'border-fg-disabled hover:border-fg-secondary';
   const boxClasses = disabled
     ? 'bg-transparent border-fg-disabled'
-    : `bg-background-default border-fg-disabled hover:border-fg-secondary cursor-text${focused ? ` ${focusedOutline}` : ''}`;
+    : `bg-background-default ${edgeClasses} cursor-text${focused ? ` ${focusedOutline}` : ''}`;
 
   const textClasses = disabled ? 'text-fg-disabled cursor-not-allowed' : 'text-fg-primary';
 
@@ -210,6 +257,7 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
     <div
       className={`flex flex-col gap-small w-full p-2 border rounded-control ${stateTransition} ${boxClasses}`}
       onMouseDown={handleMouseDown}
+      {...(onDropFiles && dropProps)}
     >
       {above && <div ref={aboveRef}>{above}</div>}
       <textarea
@@ -231,11 +279,16 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
           onBlur?.(e);
         }}
         onSelect={onSelect}
-        onCompositionStart={() => {
+        onPaste={onPaste}
+        spellCheck={spellCheck}
+        lang={lang}
+        onCompositionStart={(e) => {
           composingRef.current = true;
+          onCompositionStart?.(e);
         }}
-        onCompositionEnd={() => {
+        onCompositionEnd={(e) => {
           composingRef.current = false;
+          onCompositionEnd?.(e);
         }}
         placeholder={placeholder}
         aria-label={ariaLabel}

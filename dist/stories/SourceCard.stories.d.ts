@@ -6,3 +6,4 @@ type Story = StoryObj<typeof SourceCard>;
 export declare const Grid: Story;
 export declare const Static: Story;
 export declare const WithAction: Story;
+export declare const LinkClick: Story;

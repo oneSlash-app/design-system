@@ -43,12 +43,12 @@ import { focusRing } from './sharedStyles';
  * Code in a figure: a visible label, a Copy button at the end of the label row, and the code on the panel
  * surface. A long line scrolls inside the code, a named region a keyboard can focus and scroll; the page never
  * does. "Copied" shows only after the browser accepted the text; otherwise a line says to copy by hand.
- * With `wrap` the block is still a Tab stop, so use `wrap` only for short blocks.
+ * With `wrap` the block is still a Tab stop, so use `wrap` only for short blocks, or give a long one `maxRows`.
  * No highlighting and no line numbers. One line to paste is a `CopyField`.
  */
 export default function CodeBlock(_a) {
     var _this = this;
-    var code = _a.code, label = _a.label, language = _a.language, _b = _a.wrap, wrap = _b === void 0 ? false : _b, _c = _a.copyLabel, copyLabel = _c === void 0 ? 'Copy' : _c, _d = _a.copiedLabel, copiedLabel = _d === void 0 ? 'Copied' : _d, id = _a.id;
+    var code = _a.code, label = _a.label, language = _a.language, _b = _a.wrap, wrap = _b === void 0 ? false : _b, maxRows = _a.maxRows, _c = _a.copyLabel, copyLabel = _c === void 0 ? 'Copy' : _c, _d = _a.copiedLabel, copiedLabel = _d === void 0 ? 'Copied' : _d, id = _a.id;
     var _e = useState(false), copied = _e[0], setCopied = _e[1];
     var _f = useState(false), blocked = _f[0], setBlocked = _f[1];
     var timer = useRef(undefined);
@@ -87,7 +87,9 @@ export default function CodeBlock(_a) {
       <div className="flex-shrink-0">
         <Button size="small" type="tertiary" state="enabled" label={copied ? copiedLabel : copyLabel} aria-label={"".concat(copied ? copiedLabel : copyLabel, " ").concat(label)} aria-describedby={blocked ? blockedId : undefined} onClickButton={handleCopy}/>
       </div>
-      <pre id={"".concat(id, "-code")} tabIndex={0} role="region" aria-label={label} className={"col-span-2 m-0 max-w-full overflow-x-auto rounded-control bg-background-panel p-medium font-mono text-body2 text-fg-primary ".concat(wrap ? 'whitespace-pre-wrap break-words' : '', " ").concat(focusRing)}>
+      <pre id={"".concat(id, "-code")} tabIndex={0} role="region" aria-label={label} 
+    // The height of that many lines plus the p-medium above and below them
+    style={maxRows ? { maxHeight: "calc(".concat(maxRows, "lh + 2 * var(--os-spacing-medium))") } : undefined} className={"col-span-2 m-0 max-w-full ".concat(maxRows ? 'overflow-auto' : 'overflow-x-auto', " rounded-control bg-background-panel p-medium font-mono text-body2 text-fg-primary ").concat(wrap ? 'whitespace-pre-wrap break-words' : '', " ").concat(focusRing)}>
         <code>{code}</code>
       </pre>
       {blocked && (<p id={blockedId} role="alert" className="col-span-2 text-error-text text-body2">

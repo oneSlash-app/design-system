@@ -9,3 +9,4 @@ export declare const Single: Story;
 export declare const DeepLink: Story;
 export declare const DeepLinkJumped: Story;
 export declare const DeepLinkScrolledOn: Story;
+export declare const SecondTitle: Story;

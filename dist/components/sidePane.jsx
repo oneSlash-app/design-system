@@ -15,7 +15,7 @@ var DEFAULT_WIDTH = 384;
  * Escape anywhere inside the pane closes it, including an Escape that hides a tooltip or clears a field.
  */
 var SidePane = forwardRef(function SidePane(_a, ref) {
-    var title = _a.title, onClose = _a.onClose, children = _a.children, actions = _a.actions, width = _a.width, onWidthChange = _a.onWidthChange, _b = _a.minWidth, minWidth = _b === void 0 ? 320 : _b, maxWidth = _a.maxWidth, closeLabel = _a.closeLabel;
+    var title = _a.title, onClose = _a.onClose, children = _a.children, actions = _a.actions, width = _a.width, onWidthChange = _a.onWidthChange, _b = _a.minWidth, minWidth = _b === void 0 ? 320 : _b, maxWidth = _a.maxWidth, closeLabel = _a.closeLabel, back = _a.back, meta = _a.meta, _c = _a.padding, padding = _c === void 0 ? 'default' : _c;
     var asideRef = useRef(null);
     var titleId = useId();
     var onCloseRef = useRef(onClose);
@@ -64,7 +64,7 @@ var SidePane = forwardRef(function SidePane(_a, ref) {
     var resizable = !!onWidthChange;
     var sized = resizable || width !== undefined;
     // The default maximum needs the window, so it is known only after mount (the server uses the width)
-    var _c = useState(null), windowWidth = _c[0], setWindowWidth = _c[1];
+    var _d = useState(null), windowWidth = _d[0], setWindowWidth = _d[1];
     useEffect(function () {
         if (!sized || maxWidth !== undefined)
             return;
@@ -114,12 +114,12 @@ var SidePane = forwardRef(function SidePane(_a, ref) {
           <div className="mx-auto h-full w-0.5 group-hover:bg-fg-secondary group-active:bg-fg-primary"/>
         </div>)}
       <div className="shrink-0 border-b border-misc-divider py-2 pl-4 pr-2">
-        <TitleBar title={title} level={2} id={titleId} actions={<>
+        <TitleBar title={title} level={2} id={titleId} back={back} meta={meta} actions={<>
               {actions}
               <IconButton color="iconOnly" state="enabled" size="medium" icon={X} ariaLabel={closeLabel !== null && closeLabel !== void 0 ? closeLabel : "Close ".concat(title)} onClick={onClose}/>
             </>}/>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-body1 text-fg-primary" style={{ scrollbarWidth: 'thin' }}>
+      <div className={"min-h-0 flex-1 overflow-y-auto".concat(padding === 'none' ? '' : ' px-4 py-4', " text-body1 text-fg-primary")} style={{ scrollbarWidth: 'thin' }}>
         {children}
       </div>
     </aside>);

@@ -8,3 +8,7 @@ export declare const WithMenu: Story;
 export declare const ClearAnchorProbe: Story;
 export declare const NamesProbe: Story;
 export declare const LabelledByProbe: Story;
+export declare const VirtualAnchorOnSelection: Story;
+export declare const TabWithin: Story;
+export declare const InModalProbe: Story;
+export declare const TabWithinControlsProbe: Story;

@@ -10,6 +10,10 @@ export declare const WithAttachments: Story;
 export declare const Stop: Story;
 export declare const Disabled: Story;
 export declare const WithActions: Story;
+export declare const DropAndPaste: Story;
+export declare const DropProbe: StoryObj<{
+    disabled: boolean;
+}>;
 interface ProbeArgs {
     submitOnEnter: boolean;
     canSubmit?: boolean;

@@ -84,16 +84,23 @@ export default function Accordion(_a) {
             var headingId = "".concat(id, "-").concat(item.id);
             var buttonId = "".concat(headingId, "-button");
             var panelId = "".concat(headingId, "-panel");
+            var secondTitle = item.secondTitle;
+            // With a second line, names point at the title's own span: a reference to the button would read both lines
+            var titleId = secondTitle ? "".concat(headingId, "-title") : undefined;
+            var secondId = secondTitle ? "".concat(headingId, "-second") : undefined;
             return (<div key={item.id}>
-            <Heading id={headingId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
+            <Heading id={headingId} aria-labelledby={titleId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
               <button ref={function (el) {
                     buttons.current[index] = el;
-                }} id={buttonId} type="button" aria-expanded={isOpen} aria-controls={panelId} onClick={function () { return change(toggleOpen(current, item.id, multiple)); }} onKeyDown={function (e) { return onKeyDown(e, index); }} className={"flex w-full items-center justify-between gap-3 rounded-control py-3 text-left text-subtitle1 text-fg-primary ".concat(focusRing)}>
-                <span className="min-w-0 break-words">{item.title}</span>
+                }} id={buttonId} type="button" aria-expanded={isOpen} aria-controls={panelId} aria-labelledby={titleId} aria-describedby={secondId} onClick={function () { return change(toggleOpen(current, item.id, multiple)); }} onKeyDown={function (e) { return onKeyDown(e, index); }} className={"flex w-full items-center justify-between gap-3 rounded-control py-3 text-left text-subtitle1 text-fg-primary ".concat(focusRing)}>
+                {secondTitle ? (<span className="flex min-w-0 flex-col">
+                    <span id={titleId} className="min-w-0 break-words">{item.title}</span>
+                    <span id={secondId} className="truncate text-body2 text-fg-secondary">{secondTitle}</span>
+                  </span>) : (<span className="min-w-0 break-words">{item.title}</span>)}
                 <ChevronDown aria-hidden strokeWidth={2} className={"h-6 w-6 shrink-0 text-fg-secondary transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ".concat(isOpen ? 'rotate-180' : '')}/>
               </button>
             </Heading>
-            <div id={panelId} hidden={!isOpen} role={regions ? 'region' : undefined} aria-labelledby={regions ? buttonId : undefined} className="pb-4 text-body1 text-fg-secondary">
+            <div id={panelId} hidden={!isOpen} role={regions ? 'region' : undefined} aria-labelledby={regions ? titleId !== null && titleId !== void 0 ? titleId : buttonId : undefined} className="pb-4 text-body1 text-fg-secondary">
               {item.content}
             </div>
           </div>);

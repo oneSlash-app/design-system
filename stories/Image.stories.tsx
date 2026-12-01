@@ -27,3 +27,8 @@ export const Default: Story = {
 export const Decoration: Story = {
   args: { src, alt: "", width: 160, height: 90, fit: "cover" },
 };
+
+// `className` adds spacing and corners to the <img> itself, so it needs no wrapper
+export const ClassName: Story = {
+  args: { src, alt: "A grey rectangle with round corners", width: 320, height: 180, className: "my-2 block max-w-full rounded-control" },
+};

@@ -61,11 +61,14 @@ export default function AppShell(_a) {
         (_c = ((_b = (_a = columnRef.current) === null || _a === void 0 ? void 0 : _a.querySelector('[aria-current]')) !== null && _b !== void 0 ? _b : mainRef.current)) === null || _c === void 0 ? void 0 : _c.focus();
     }, [navOpen]);
     // A choice in the menu (a link or a menu item in the sidebar itself) closes it. A Button that opens
-    // its own menu (aria-haspopup) does not, and neither does an item in a Popover, which is not in the panel.
+    // its own menu (aria-haspopup) does not, nor does a disabled item (aria-disabled), and neither does
+    // an item in a Popover, which is not in the panel.
     var closeOnChoice = function (e) {
         var _a, _b;
         var choice = (_b = (_a = e.target).closest) === null || _b === void 0 ? void 0 : _b.call(_a, 'a[href], [role="menuitem"]');
-        if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup'))
+        if (!choice || !e.currentTarget.contains(choice))
+            return;
+        if (!choice.hasAttribute('aria-haspopup') && choice.getAttribute('aria-disabled') !== 'true')
             onNavOpenChange(false);
     };
     var skipLink = function (target, shown) { return (<a href={"#".concat(target)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing).concat(shown)}>

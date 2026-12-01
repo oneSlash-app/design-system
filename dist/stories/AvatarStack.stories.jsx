@@ -44,3 +44,7 @@ function PopoverBox() {
 export var WithPopover = {
     render: function () { return <PopoverBox />; },
 };
+// `grayscale` greys the letter circles
+export var Grayscale = {
+    args: { people: everyone.slice(0, 6), grayscale: true },
+};

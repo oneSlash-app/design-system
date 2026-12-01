@@ -34,3 +34,8 @@ export const RefProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <RefProbeView />,
 };
+
+// `size="subtitle2"` is the smallest heading. The element still follows `level`.
+export const Subtitle2: Story = {
+  args: { level: 4, size: "subtitle2", children: "Notification rules" },
+};

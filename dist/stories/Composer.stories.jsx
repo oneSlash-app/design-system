@@ -22,6 +22,7 @@ import React, { useRef, useState } from "react";
 import Composer from "../components/composer";
 import IconButton from "../components/iconButton";
 import Tag from "../components/tag";
+import FileChip from "../components/fileChip";
 import Alert from "../components/alert";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
@@ -69,6 +70,46 @@ export var WithActions = {
           <Button size="small" type="secondary" state="enabled" label="Cancel"/>
           <Button size="small" type="primary" state="enabled" label="Save"/>
         </Cluster>}/>); },
+};
+// Dropped and pasted files wait in `above`. The attach button stays, for people who do not drag.
+// A live line says what was added: the Composer announces nothing.
+function DropBox(_a) {
+    var _b = _a.disabled, disabled = _b === void 0 ? false : _b;
+    var _c = useState([]), files = _c[0], setFiles = _c[1];
+    var _d = useState(0), drops = _d[0], setDrops = _d[1];
+    var _e = useState(""), said = _e[0], setSaid = _e[1];
+    var add = function (added) {
+        setFiles(function (list) { return __spreadArray(__spreadArray([], list, true), added.map(function (f) { return f.name; }), true); });
+        setSaid(added.length === 1 ? "".concat(added[0].name, " added") : "".concat(added.length, " files added"));
+    };
+    return (<>
+      <Box disabled={disabled} tools={tools} spellCheck lang="en" onDropFiles={function (added) {
+            setDrops(function (n) { return n + 1; });
+            add(added);
+        }} onPaste={function (e) {
+            var pasted = Array.from(e.clipboardData.files);
+            if (pasted.length === 0)
+                return; // Text pastes as usual
+            e.preventDefault();
+            add(pasted);
+        }} above={files.length > 0 ? (<Cluster gap="small">
+              {files.map(function (name, i) { return (<FileChip key={"".concat(name, "-").concat(i)} name={name} onRemove={function () { return setFiles(function (list) { return list.filter(function (_, n) { return n !== i; }); }); }}/>); })}
+            </Cluster>) : undefined}/>
+      <Paragraph size="caption" tone="secondary">
+        <span role="status">{said}</span>
+      </Paragraph>
+      <output data-testid="drops" hidden>
+        {drops}
+      </output>
+    </>);
+}
+// Drag a file from the desktop onto the box: its border turns dashed. Dropped and pasted files are added.
+export var DropAndPaste = { render: function () { return <DropBox />; } };
+export var DropProbe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { disabled: false },
+    render: function (args) { return <DropBox disabled={args.disabled}/>; },
 };
 // For tests/interactions.spec.ts: counts submits and stops on screen. Its args are set from the URL.
 function ProbeBox(_a) {

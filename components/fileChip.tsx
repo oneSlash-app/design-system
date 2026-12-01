@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { AlertCircle, X } from 'lucide-react';
 import IconButton from './iconButton';
@@ -11,6 +11,14 @@ interface FileChipProps {
   name: string;
   /** A short type label such as 'PDF', shown in a small tinted box before the name */
   kind?: string;
+  /**
+   * An image URL, default undefined. The picture is drawn small and cropped in a square, in place of `kind`.
+   * The uploading and failed marks come first. If the picture does not load, `kind` shows again; a new URL
+   * starts over. With an object URL, the caller makes it once, keeps it, and revokes it when done.
+   * Accessibility: it is decorative (an empty `alt`), since `name` identifies the file, and the chip's name
+   * does not change. It is not a preview: show an image people need to see some other way.
+   */
+  thumbnail?: string;
   /**
    * One line of secondary text: the size, or the status. An uploading or failed chip
    * does not announce its state in words, so put the words here ('Uploading', 'Upload failed').
@@ -43,6 +51,7 @@ interface FileChipProps {
 export default function FileChip({
   name,
   kind,
+  thumbnail,
   meta,
   state = 'ready',
   onRemove,
@@ -57,6 +66,18 @@ export default function FileChip({
     interactive ? ` cursor-pointer ${stateTransition} ${focusRing}` : ''
   }`;
 
+  // The failure belongs to one URL: another URL starts over
+  const [picture, setPicture] = useState({ url: thumbnail, failed: false });
+  if (picture.url !== thumbnail) setPicture({ url: thumbnail, failed: false });
+  const showPicture = Boolean(thumbnail) && !(picture.url === thumbnail && picture.failed);
+  const pictureRef = useRef<HTMLImageElement>(null);
+  // A picture that failed before React listened (server-rendered HTML) is complete with no pixels. Loading it
+  // again reports the error; a good one with no natural size (an SVG with only a viewBox) just loads again.
+  useEffect(() => {
+    const img = pictureRef.current;
+    if (img?.complete && img.naturalWidth === 0) img.src = img.src;
+  }, [thumbnail]);
+
   const lead =
     state === 'uploading' ? (
       // The caller says "Uploading" in `meta`; the spinner's own "Loading" status is hidden.
@@ -65,6 +86,15 @@ export default function FileChip({
       </span>
     ) : failed ? (
       <AlertCircle role="img" aria-label="Failed" className="size-6 shrink-0 p-1 text-error-text" strokeWidth={2} />
+    ) : showPicture ? (
+      <img
+        key={thumbnail}
+        ref={pictureRef}
+        src={thumbnail}
+        alt=""
+        className="size-6 shrink-0 rounded-inline object-cover"
+        onError={() => setPicture({ url: thumbnail, failed: true })}
+      />
     ) : kind ? (
       <span
         aria-hidden="true"
