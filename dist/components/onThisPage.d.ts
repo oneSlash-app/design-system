@@ -19,11 +19,22 @@ interface OnThisPageProps {
      * under that header.
      */
     offset?: number;
+    /**
+     * What a click does to the browser history. 'push', the default, adds an entry for the `#hash`, so Back returns
+     * to where the reader was. 'replace' changes the address only, for a page that Back should leave.
+     */
+    history?: 'push' | 'replace';
+    /**
+     * After a click, keep the heading in place while the page changes height, as images above it load. It lets go
+     * after 3 seconds, or when the reader scrolls, presses a key or presses the pointer.
+     */
+    keepInView?: boolean;
 }
 /**
  * Links to a long page's headings, with the one the reader is at marked. The current heading is the last one
  * above `offset`; the last item at the end of the scroll; the one in the `#hash` on load. A click keeps its item
- * current until the scroll ends. Reduced motion jumps instead of scrolling.
+ * current until the scroll ends. Reduced motion jumps instead of scrolling. `history="replace"` leaves no entry
+ * for Back, and `keepInView` holds the heading while the page above it loads.
  */
-export default function OnThisPage({ items, 'aria-label': ariaLabel, root, offset }: OnThisPageProps): React.JSX.Element | null;
+export default function OnThisPage({ items, 'aria-label': ariaLabel, root, offset, history: historyMode, keepInView, }: OnThisPageProps): React.JSX.Element | null;
 export { OnThisPage };

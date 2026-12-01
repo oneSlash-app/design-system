@@ -103,3 +103,14 @@ export var HashScrolledProbe = {
       <JumpToHash scrolledOn/>
     </Bleed>); },
 };
+// For tests/interactions.spec.ts only: Probe with the address replaced and the heading kept in view. Scroll anchoring
+// is off, as in a browser without it, so only OnThisPage can hold the heading when something loads above it
+export var KeepProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      <style>{"html, body { overflow-anchor: none; }"}</style>
+      <PageShell id="main" aside={<OnThisPage items={items} history="replace" keepInView/>}>
+        <Sections />
+      </PageShell>
+    </Bleed>); },
+};

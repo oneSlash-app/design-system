@@ -5146,6 +5146,8 @@
         "Keep the labels the same as the headings, in the same case.",
         "Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.",
         "Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.",
+        "Pass `history=\"replace\"` when Back should leave the page, such as a page that closes by going back. Keep the default when a person should be able to go back to where they were reading.",
+        "Pass `keepInView` when images or other content above a section can load late and push it down.",
         "Keep the aside to the list. A phone does not show it, so the page must read in order without it. The sections are not places: on a phone the person scrolls to them."
       ],
       "dont": [

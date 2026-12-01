@@ -8,3 +8,4 @@ export declare const Probe: Story;
 export declare const HeaderProbe: Story;
 export declare const HashProbe: Story;
 export declare const HashScrolledProbe: Story;
+export declare const KeepProbe: Story;

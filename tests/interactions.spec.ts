@@ -1815,6 +1815,87 @@ test.describe('OnThisPage', () => {
   });
 });
 
+test.describe('OnThisPage with history="replace" and keepInView', () => {
+  const nav = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
+  const current = (page: Page) => nav(page).locator('[aria-current="location"]');
+  const goto = async (page: Page, story = 'keep-probe') => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/iframe.html?id=components-onthispage--${story}&viewMode=story`);
+    await page.locator('#overview').waitFor();
+  };
+  const top = (page: Page) => page.evaluate(() => document.getElementById('set-up')!.getBoundingClientRect().top);
+  // What an image above the section does when it loads
+  const growAbove = (page: Page) =>
+    page.evaluate(() => {
+      const block = document.createElement('div');
+      block.style.height = '300px';
+      document.getElementById('overview')!.parentElement!.before(block);
+    });
+
+  test('a click replaces the address, and by default adds a history entry', async ({ page }) => {
+    await goto(page);
+    const before = await page.evaluate(() => history.length);
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#set-up');
+    expect(await page.evaluate(() => history.length)).toBe(before);
+
+    await goto(page, 'probe');
+    const start = await page.evaluate(() => history.length);
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await expect.poll(() => page.evaluate(() => history.length)).toBe(start + 1);
+  });
+
+  test('the heading stays in place when something loads above it after the jump', async ({ page }) => {
+    await goto(page);
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(1200);
+    await growAbove(page);
+    await expect.poll(async () => Math.abs(await top(page))).toBeLessThan(5);
+    await expect(current(page)).toHaveText('Set up');
+  });
+
+  test('the jump still ends on the heading when something loads above it on the way', async ({ page }) => {
+    await goto(page);
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(80);
+    await growAbove(page);
+    await page.waitForTimeout(1500);
+    expect(Math.abs(await top(page))).toBeLessThan(5);
+    await expect(current(page)).toHaveText('Set up');
+  });
+
+  test('lets go when the reader scrolls', async ({ page }) => {
+    await goto(page);
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(1200);
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 100);
+    await expect.poll(() => top(page)).toBeLessThan(-50);
+    await growAbove(page);
+    await page.waitForTimeout(500);
+    expect(await top(page)).toBeGreaterThan(150);
+  });
+
+  test('lets go after 3 seconds', async ({ page }) => {
+    await goto(page);
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(3500);
+    await growAbove(page);
+    await page.waitForTimeout(500);
+    expect(await top(page)).toBeGreaterThan(250);
+  });
+
+  test('without keepInView the heading moves with the page', async ({ page }) => {
+    await goto(page, 'probe');
+    await page.addStyleTag({ content: 'html, body { overflow-anchor: none; }' });
+    await nav(page).getByRole('link', { name: 'Set up' }).click();
+    await page.waitForTimeout(1200);
+    await growAbove(page);
+    await page.waitForTimeout(500);
+    expect(await top(page)).toBeGreaterThan(250);
+  });
+});
+
 test.describe('SiteHeader with a page and OnThisPage', () => {
   test('the header publishes its height; the aside and a clicked heading sit below it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
