@@ -6,4 +6,6 @@ export declare const pressFeedbackAny = "active:scale-[0.97]";
 export declare const overlayTransition = "transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none";
 export declare const overlayHidden = "opacity-0 scale-[0.96]";
 export declare const overlayVisible = "opacity-100 scale-100";
+export declare const anchoredTransition = "transition-[opacity,transform] duration-100 ease-emphasized motion-reduce:transition-none";
+export declare const anchoredHidden = "opacity-0 scale-[0.85]";
 export declare const popTransition = "transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none";

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.27.1] - 2026-12-02
+
+### Changed
+
+- A `Popover` grows out of the center of its anchor as it opens, from 85% of its size in 100ms, so a menu looks like it comes from the button that opened it. Before, it grew from its own top-left corner, from 96% in 150ms. With reduced motion it still appears at once.
+
 ## [2.27.0] - 2026-11-30
 
 Options that fill gaps in released parts. Web only.

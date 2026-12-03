@@ -34,7 +34,7 @@ const probe = async (page: Page, args: Record<string, boolean> = {}) => {
 };
 const submits = (page: Page) => page.getByTestId('submits');
 
-// Waits until no CSS transition or animation is running. A Popover scales in from 0.96, so a click
+// Waits until no CSS transition or animation is running. A Popover scales in from 0.85, so a click
 // aimed at an item mid-scale can hit the item above it; Playwright then scrolls the window to retry,
 // and a Popover inside a fixed Drawer lags one frame behind that scroll, so the retried click misses too.
 // An endless animation (a spinner, a skeleton's pulse) never ends, so it is not waited for.
@@ -238,6 +238,20 @@ const navigable = async (page: Page, inModal = false) => {
 const item = (page: Page, name: string) => page.getByRole('menuitem', { name });
 
 test.describe('Menu navigable', () => {
+  test('the menu grows out of the center of its trigger', async ({ page }) => {
+    const trigger = await navigable(page);
+    await trigger.click();
+    await settled(page);
+    const from = (await trigger.boundingBox())!;
+    const origin = await page.locator('[role="dialog"] > div').evaluate((panel) => {
+      const box = panel.parentElement!.getBoundingClientRect();
+      const [x, y] = getComputedStyle(panel).transformOrigin.split(' ').map(parseFloat);
+      return { x: box.left + x, y: box.top + y };
+    });
+    expect(Math.abs(origin.x - (from.x + from.width / 2))).toBeLessThan(1);
+    expect(Math.abs(origin.y - (from.y + from.height / 2))).toBeLessThan(1);
+  });
+
   test('opening focuses the first item; the list is a named menu', async ({ page }) => {
     const trigger = await navigable(page);
     await trigger.click();
