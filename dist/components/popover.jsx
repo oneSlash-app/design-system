@@ -1,11 +1,13 @@
 'use client';
-import React, { useState, useEffect, useRef, isValidElement } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
-import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
+import { anchoredHidden, anchoredTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 import { PICKABLE, isInTopOverlay } from '../internal/overlayStack';
+// useLayoutEffect warns during server rendering on React 18
+var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 // PICKABLE plus the other things a browser stops on with Tab
 var TAB_STOPS = "".concat(PICKABLE, ", details > summary:first-of-type, [contenteditable]:not([contenteditable=\"false\"]), iframe");
 var isRadio = function (el) { return el instanceof HTMLInputElement && el.type === 'radio'; };
@@ -118,6 +120,17 @@ export default function Popover(_a) {
         }, 0);
         return function () { return clearTimeout(timer); };
     }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Grow from the anchor: the scale's origin is the anchor's center, measured from the panel's
+    // unscaled box, so the Popover comes out of the button whichever side Popper put it on
+    var panelRef = useRef(null);
+    useIsomorphicLayoutEffect(function () {
+        var panel = panelRef.current;
+        if (!panel || !popoverElement || !anchorEl)
+            return;
+        var from = anchorEl.getBoundingClientRect();
+        var box = popoverElement.getBoundingClientRect();
+        panel.style.transformOrigin = "".concat(from.left + from.width / 2 - box.left, "px ").concat(from.top + from.height / 2 - box.top, "px");
+    }, [styles.popper, anchorEl, popoverElement, visible]);
     // Ensure popover is only rendered after the component mounts
     useEffect(function () {
         setHasMounted(true);
@@ -135,7 +148,7 @@ export default function Popover(_a) {
     // dark-only edge: a ring only in dark mode, so it keeps a dark: variant (it follows whatever dark variant the app's preset/@theme defines, class-only or OS-aware)
     return createPortal(<div id={id} ref={setPopoverElement} style={styles.popper} {...attributes.popper} className="z-[var(--os-z-overlay)]" role="dialog" aria-label={dialogLabel} aria-labelledby={ariaLabelledby}>
       {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
-      <div className={"".concat(panelClass, " origin-top-left\n          ").concat(overlayTransition, " ").concat(visible ? overlayVisible : overlayHidden)}>
+      <div ref={panelRef} className={"".concat(panelClass, " origin-top-left\n          ").concat(anchoredTransition, " ").concat(visible ? overlayVisible : anchoredHidden)}>
         {children}
       </div>
     </div>, document.body // Mounting the popover in the document body for isolation

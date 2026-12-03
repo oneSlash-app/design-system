@@ -16,5 +16,9 @@ export var pressFeedbackAny = 'active:scale-[0.97]';
 export var overlayTransition = 'transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none';
 export var overlayHidden = 'opacity-0 scale-[0.96]';
 export var overlayVisible = 'opacity-100 scale-100';
+// A Popover starts smaller and grows out of its trigger, so the scale reads as movement.
+// It runs quicker than the other overlays, since it opens on every click of its trigger.
+export var anchoredTransition = 'transition-[opacity,transform] duration-100 ease-emphasized motion-reduce:transition-none';
+export var anchoredHidden = 'opacity-0 scale-[0.85]';
 // Small marks (checkbox tick, radio dot) pop in with a slight overshoot
 export var popTransition = 'transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none';

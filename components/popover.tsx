@@ -1,8 +1,8 @@
 'use client';
-import React, { useState, useEffect, useRef, isValidElement } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
-import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
+import { anchoredHidden, anchoredTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 import { PICKABLE, isInTopOverlay } from '../internal/overlayStack';
@@ -17,6 +17,9 @@ export interface VirtualAnchor {
   /** The element the box is in. The Popover follows its scroll containers, and uses it to tell whether it sits in the top Modal or Drawer. */
   contextElement: Element;
 }
+
+// useLayoutEffect warns during server rendering on React 18
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 // PICKABLE plus the other things a browser stops on with Tab
 const TAB_STOPS = `${PICKABLE}, details > summary:first-of-type, [contenteditable]:not([contenteditable="false"]), iframe`;
@@ -178,6 +181,17 @@ export default function Popover({
     return () => clearTimeout(timer);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Grow from the anchor: the scale's origin is the anchor's center, measured from the panel's
+  // unscaled box, so the Popover comes out of the button whichever side Popper put it on
+  const panelRef = useRef<HTMLDivElement>(null);
+  useIsomorphicLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !popoverElement || !anchorEl) return;
+    const from = anchorEl.getBoundingClientRect();
+    const box = popoverElement.getBoundingClientRect();
+    panel.style.transformOrigin = `${from.left + from.width / 2 - box.left}px ${from.top + from.height / 2 - box.top}px`;
+  }, [styles.popper, anchorEl, popoverElement, visible]);
+
   // Ensure popover is only rendered after the component mounts
   useEffect(() => {
     setHasMounted(true);
@@ -209,8 +223,9 @@ export default function Popover({
     >
       {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
       <div
+        ref={panelRef}
         className={`${panelClass} origin-top-left
-          ${overlayTransition} ${visible ? overlayVisible : overlayHidden}`}
+          ${anchoredTransition} ${visible ? overlayVisible : anchoredHidden}`}
       >
         {children}
       </div>
