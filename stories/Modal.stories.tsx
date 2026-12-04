@@ -154,3 +154,43 @@ export const WithSelect: Story = {
   render: (args) => <WithSelectModal {...args} />,
   args: { title: "Move Project", size: "small" },
 };
+
+// A row whose Delete opens a confirm; confirming removes the row, and with it the opener
+const RemovedOpenerProbeBox = ({ withReturnFocus }: { withReturnFocus?: boolean }) => {
+  const [rows, setRows] = useState(["Alpha", "Beta"]);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  return (
+    <div style={{ padding: "24px" }}>
+      <h2 ref={heading} tabIndex={-1}>Rows</h2>
+      {rows.map((row) => (
+        <div key={row}>
+          {row}{" "}
+          <button type="button" onClick={() => setDeleting(row)}>{`Delete ${row}`}</button>
+        </div>
+      ))}
+      <Modal
+        isOpen={deleting !== null}
+        size="small"
+        title="Delete Row"
+        onClose={() => setDeleting(null)}
+        returnFocus={withReturnFocus ? () => heading.current : undefined}
+      >
+        <button type="button" onClick={() => { setRows(rows.filter((r) => r !== deleting)); setDeleting(null); }}>
+          Delete
+        </button>
+      </Modal>
+    </div>
+  );
+};
+
+export const RemovedOpenerProbe: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <RemovedOpenerProbeBox />,
+};
+
+export const RemovedOpenerReturnFocusProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <RemovedOpenerProbeBox withReturnFocus />,
+};

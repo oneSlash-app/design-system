@@ -96,7 +96,7 @@ export default function DateFieldCalendar() {
               onChange={(day, detail) => { setExpires(day); setExpiresError(detail.error); }}
               min={today}
               disabled={creating}
-              helperText="MM/DD/YYYY. Leave empty for no end date."
+              helperText="MM/DD/YYYY, or empty for no end date."
             />
             <Cluster>
               <Button size="medium" type="primary" state="enabled" label="Create Token" htmlType="submit" loading={creating} />

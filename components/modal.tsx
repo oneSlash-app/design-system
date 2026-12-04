@@ -25,6 +25,11 @@ interface ModalProps {
   'aria-label'?: string;
   /** `top` sits the panel at the top below sm, so a phone keyboard does not cover a field in it. Centered from sm up. Default 'center'. */
   placement?: 'center' | 'top';
+  /**
+   * Where focus goes on close when the element that opened the Modal is no longer on the page, such as
+   * a row the Modal deleted. Without it, focus falls to the page. Unused while the opener is still there.
+   */
+  returnFocus?: () => HTMLElement | null | undefined;
 }
 
 export default function Modal({
@@ -38,6 +43,7 @@ export default function Modal({
   initialFocus = 'first',
   'aria-label': ariaLabel,
   placement = 'center',
+  returnFocus,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -47,6 +53,8 @@ export default function Modal({
   // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const returnFocusRef = useRef(returnFocus);
+  returnFocusRef.current = returnFocus;
 
   // Move focus into the panel, trap Tab inside it, close on Escape,
   // lock page scroll, and give focus back to the trigger on close.
@@ -85,7 +93,8 @@ export default function Modal({
       window.removeEventListener('keydown', handleKeyDown);
       popOverlay(titleId);
       unlockScroll();
-      previouslyFocused?.focus?.();
+      if (previouslyFocused?.isConnected) previouslyFocused.focus?.();
+      else returnFocusRef.current?.()?.focus();
     };
   }, [isOpen, mounted]);
 

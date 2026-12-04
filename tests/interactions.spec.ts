@@ -4698,7 +4698,7 @@ test.describe('Batch 8 new cases', () => {
 
   test('the date field: a date typed wrong blocks Create, an empty date means no end date', async ({ page }) => {
     await page.goto(story('date-field-calendar'));
-    await expect(page.locator('#date-field-expires-helper')).toHaveText('MM/DD/YYYY. Leave empty for no end date.');
+    await expect(page.locator('#date-field-expires-helper')).toHaveText('MM/DD/YYYY, or empty for no end date.');
     const field = page.locator('#date-field-expires');
     const create = page.getByRole('button', { name: 'Create Token' });
     const error = page.locator('#date-field-expires-error');
@@ -4732,7 +4732,7 @@ test.describe('Batch 8 new cases', () => {
     const field = page.locator('#date-field-expires');
     const create = page.getByRole('button', { name: 'Create Token' });
     const top = async () => (await create.boundingBox())!.y;
-    // Tests run offline with fallback fonts only (tests/offline.ts), so this resolves at once. It stays for when the fonts are served.
+    // Inter comes from node_modules (tests/offline.ts); measure only after it has swapped in
     await page.evaluate(() => document.fonts.ready);
     const before = await top();
     await field.fill('02/30/2026');
@@ -6309,5 +6309,62 @@ test.describe('TitleBar actionsWrap', () => {
     const wide = [await top(headings.nth(1)), await top(shares.nth(1))];
     expect(wide[1].y).toBeLessThan(wide[0].y + wide[0].height);
     expect(wide[1].x).toBeGreaterThan(wide[0].x);
+  });
+});
+
+test.describe('Tooltip in a Modal', () => {
+  test('Escape hides the tooltip and leaves the Modal open; a second Escape closes the Modal', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-tooltip--in-modal-probe&viewMode=story');
+    const settings = page.getByRole('button', { name: 'Settings' });
+    // The Modal focuses its first control, which shows the tooltip
+    await expect(settings).toBeFocused();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
+    await expect(page.getByTestId('modal-state')).toHaveText('open');
+    await expect(page.getByRole('dialog', { name: 'Probe' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('modal-state')).toHaveText('closed');
+  });
+});
+
+test.describe('Modal when its opener is removed', () => {
+  const confirm = async (page: Page, id: string) => {
+    await page.goto(`/iframe.html?id=components-modal--${id}&viewMode=story`);
+    await page.getByRole('button', { name: 'Delete Alpha' }).click();
+    await page.getByRole('dialog', { name: 'Delete Row' }).getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Delete Alpha' })).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+
+  test('focus goes where returnFocus points', async ({ page }) => {
+    await confirm(page, 'removed-opener-return-focus-probe');
+    await expect(page.getByRole('heading', { name: 'Rows' })).toBeFocused();
+  });
+
+  test('without returnFocus, focus falls to the page as before', async ({ page }) => {
+    await confirm(page, 'removed-opener-probe');
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  });
+
+  test('when the opener is still there, focus goes back to it even with returnFocus', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-modal--removed-opener-return-focus-probe&viewMode=story');
+    const opener = page.getByRole('button', { name: 'Delete Beta' });
+    await opener.click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+});
+
+test.describe('Fonts', () => {
+  test('stories render in Inter and Fira Code, served from node_modules', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-codeblock--short&viewMode=story');
+    await page.locator('#storybook-root > *').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const loaded = await page.evaluate(() =>
+      Array.from(document.fonts).filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`),
+    );
+    expect(loaded).toEqual(expect.arrayContaining(['Inter 400', 'Fira Code 400']));
   });
 });

@@ -111,3 +111,31 @@ export var WithSelect = {
     render: function (args) { return <WithSelectModal {...args}/>; },
     args: { title: "Move Project", size: "small" },
 };
+// A row whose Delete opens a confirm; confirming removes the row, and with it the opener
+var RemovedOpenerProbeBox = function (_a) {
+    var withReturnFocus = _a.withReturnFocus;
+    var _b = useState(["Alpha", "Beta"]), rows = _b[0], setRows = _b[1];
+    var _c = useState(null), deleting = _c[0], setDeleting = _c[1];
+    var heading = React.useRef(null);
+    return (<div style={{ padding: "24px" }}>
+      <h2 ref={heading} tabIndex={-1}>Rows</h2>
+      {rows.map(function (row) { return (<div key={row}>
+          {row}{" "}
+          <button type="button" onClick={function () { return setDeleting(row); }}>{"Delete ".concat(row)}</button>
+        </div>); })}
+      <Modal isOpen={deleting !== null} size="small" title="Delete Row" onClose={function () { return setDeleting(null); }} returnFocus={withReturnFocus ? function () { return heading.current; } : undefined}>
+        <button type="button" onClick={function () { setRows(rows.filter(function (r) { return r !== deleting; })); setDeleting(null); }}>
+          Delete
+        </button>
+      </Modal>
+    </div>);
+};
+export var RemovedOpenerProbe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <RemovedOpenerProbeBox />; },
+};
+export var RemovedOpenerReturnFocusProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <RemovedOpenerProbeBox withReturnFocus/>; },
+};

@@ -2,6 +2,7 @@
 import React, { useState, useRef, useLayoutEffect, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useOverlayTransition } from './useOverlayTransition';
+import { claimEvent, isInOpenOverlay } from '../internal/overlayStack';
 // useLayoutEffect warns on a server render, where it cannot run; useEffect is the same there and silent
 var useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 var VIEWPORT_MARGIN = 8;
@@ -74,13 +75,17 @@ export default function Tooltip(_a) {
         target.setAttribute('aria-describedby', tooltipId);
         return function () { return target.removeAttribute('aria-describedby'); };
     }, [mounted, tooltipId]);
-    // Escape dismisses an open tooltip
+    // Escape dismisses an open tooltip. In a Modal or Drawer it does only that, and a second Escape
+    // closes the overlay. The event is claimed, not stopped, so a SidePane still closes on it.
     useEffect(function () {
         if (!open)
             return;
         var handleKeyDown = function (e) {
-            if (e.key === 'Escape')
-                hide();
+            if (e.key !== 'Escape')
+                return;
+            hide();
+            if (isInOpenOverlay(triggerRef.current))
+                claimEvent(e);
         };
         document.addEventListener('keydown', handleKeyDown);
         return function () { return document.removeEventListener('keydown', handleKeyDown); };

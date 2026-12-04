@@ -2283,6 +2283,18 @@ test('overlay stack: isInTopOverlay is true with no overlay or inside the top pa
   popOverlay('d');
 });
 
+test('overlay stack: isInOpenOverlay is true only inside the top panel, never with no overlay', () => {
+  const { pushOverlay, popOverlay, isInOpenOverlay } = stack();
+  const node = (parent) => ({ parent });
+  const panel = (name) => ({ contains: (n) => n.parent === name });
+  assert.equal(isInOpenOverlay(node('modal')), false);
+  pushOverlay('m', panel('modal'));
+  assert.equal(isInOpenOverlay(node('modal')), true);
+  assert.equal(isInOpenOverlay(node('page')), false);
+  popOverlay('m');
+  assert.equal(isInOpenOverlay(node('modal')), false);
+});
+
 test('scroll lock is counted: the first lock saves body overflow, the last unlock restores it once', () => {
   const { lockScroll, unlockScroll } = stack();
   const writes = [];

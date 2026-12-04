@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.28.0] - 2026-12-03
+
+Overlay focus fixes, and tests in the real fonts. Web only.
+
+### Added
+
+- `Modal` `returnFocus` says where focus goes on close when the element that opened the Modal is gone, such as a row the Modal deleted. Without it focus falls to the page, as before. While the opener is still there, focus goes back to it.
+
+### Fixed
+
+- Escape on a `Tooltip` inside a `Modal` or `Drawer` now only hides the tooltip. A second Escape closes the overlay. Before, one Escape closed both. In a `SidePane` one Escape still closes the pane, as it says.
+- The case 'Date field' says 'MM/DD/YYYY, or empty for no end date.' under the field. The old line took two lines on a 375px phone, so Create Token jumped up when the shorter error replaced it.
+
+### Tests
+
+- The browser tests now render Inter and Fira Code, served from the `@fontsource` packages with no network. Before, they used fallback fonts, which hid the jump above. Every visual snapshot was regenerated.
+
 ## [2.27.1] - 2026-12-02
 
 ### Changed

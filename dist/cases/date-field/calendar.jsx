@@ -70,7 +70,7 @@ export default function DateFieldCalendar() {
             </FormField>
             {/* Typed as MM/DD/YYYY or picked from the calendar. A day before today says 'Choose Nov 16, 2026 or later.'
                 The second argument of onChange tells an empty field (no error) from a date typed wrong. */}
-            <DateField id="date-field-expires" label="Expires on" value={expires} onChange={function (day, detail) { setExpires(day); setExpiresError(detail.error); }} min={today} disabled={creating} helperText="MM/DD/YYYY. Leave empty for no end date."/>
+            <DateField id="date-field-expires" label="Expires on" value={expires} onChange={function (day, detail) { setExpires(day); setExpiresError(detail.error); }} min={today} disabled={creating} helperText="MM/DD/YYYY, or empty for no end date."/>
             <Cluster>
               <Button size="medium" type="primary" state="enabled" label="Create Token" htmlType="submit" loading={creating}/>
             </Cluster>

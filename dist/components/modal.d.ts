@@ -16,6 +16,11 @@ interface ModalProps {
     'aria-label'?: string;
     /** `top` sits the panel at the top below sm, so a phone keyboard does not cover a field in it. Centered from sm up. Default 'center'. */
     placement?: 'center' | 'top';
+    /**
+     * Where focus goes on close when the element that opened the Modal is no longer on the page, such as
+     * a row the Modal deleted. Without it, focus falls to the page. Unused while the opener is still there.
+     */
+    returnFocus?: () => HTMLElement | null | undefined;
 }
-export default function Modal({ isOpen, title, secondTitle, children, onClose, actions, size, initialFocus, 'aria-label': ariaLabel, placement, }: ModalProps): React.JSX.Element | null;
+export default function Modal({ isOpen, title, secondTitle, children, onClose, actions, size, initialFocus, 'aria-label': ariaLabel, placement, returnFocus, }: ModalProps): React.JSX.Element | null;
 export {};
