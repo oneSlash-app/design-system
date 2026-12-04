@@ -2,6 +2,7 @@ import React from "react";
 import Tooltip from "../components/tooltip";
 import Button from "../components/button";
 import IconButton from "../components/iconButton";
+import Modal from "../components/modal";
 var meta = {
     title: "Components/Tooltip",
     component: Tooltip,
@@ -49,4 +50,20 @@ export var MultipleTooltips = {
         <IconButton color="tertiary" state="enabled" size="medium" iconName="Download"/>
       </Tooltip>
     </div>); },
+};
+var InModalProbeBox = function () {
+    var _a = React.useState(true), open = _a[0], setOpen = _a[1];
+    return (<>
+      <p data-testid="modal-state">{open ? "open" : "closed"}</p>
+      <Modal isOpen={open} title="Probe" onClose={function () { return setOpen(false); }}>
+        <Tooltip title="Settings">
+          <button type="button">Settings</button>
+        </Tooltip>
+      </Modal>
+    </>);
+};
+export var InModalProbe = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <InModalProbeBox />; },
 };

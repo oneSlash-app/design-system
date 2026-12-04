@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import Tooltip from "../components/tooltip";
 import Button from "../components/button";
 import IconButton from "../components/iconButton";
+import Modal from "../components/modal";
 
 const meta: Meta<typeof Tooltip> = {
   title: "Components/Tooltip",
@@ -82,4 +83,24 @@ export const MultipleTooltips: Story = {
       </Tooltip>
     </div>
   ),
+};
+
+const InModalProbeBox = () => {
+  const [open, setOpen] = React.useState(true);
+  return (
+    <>
+      <p data-testid="modal-state">{open ? "open" : "closed"}</p>
+      <Modal isOpen={open} title="Probe" onClose={() => setOpen(false)}>
+        <Tooltip title="Settings">
+          <button type="button">Settings</button>
+        </Tooltip>
+      </Modal>
+    </>
+  );
+};
+
+export const InModalProbe: Story = {
+  // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <InModalProbeBox />,
 };

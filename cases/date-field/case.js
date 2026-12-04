@@ -25,7 +25,7 @@ module.exports = {
     'Pass `min` or `max` as an ISO day when only some days can be chosen. Days outside them cannot be picked in the calendar.',
     "Let the field say why a date cannot be used: 'Choose Nov 16, 2026 or later.' for a day before `min`, and 'Choose Dec 31, 2026 or earlier.' for a day after `max`.",
     "Let the field say how to fix a date that is not real, such as '02/30/2026': 'Enter a real date as MM/DD/YYYY.' A two-digit year says 'Enter the year in four digits, like 2026.'",
-    "Name the format in the helper text, and say what an empty field means: 'MM/DD/YYYY. Leave empty for no end date.'",
+    "Name the format in the helper text, and say what an empty field means: 'MM/DD/YYYY, or empty for no end date.'",
     "Pass `calendar={false}` for a date years away, such as a date of birth. Paging a calendar back 30 years takes too long.",
     "Read the second argument of `onChange`: `''` with `error: null` is an empty field, and `''` with an error is a date typed wrong. Do not submit while `error` is set. The field already shows why under itself.",
     "Treat an empty optional date as no date, such as no end date for a token.",

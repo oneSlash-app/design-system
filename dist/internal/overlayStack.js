@@ -21,6 +21,12 @@ export function isInTopOverlay(node) {
     var top = stack[stack.length - 1];
     return !(top === null || top === void 0 ? void 0 : top.panel) || top.panel.contains(node);
 }
+// True when an overlay is open and the top one holds `node`
+export function isInOpenOverlay(node) {
+    var _a;
+    var top = stack[stack.length - 1];
+    return !!((_a = top === null || top === void 0 ? void 0 : top.panel) === null || _a === void 0 ? void 0 : _a.contains(node));
+}
 // Every overlay hears the same keydown on window. A browser runs React's update between two
 // listeners, so the top overlay may already be gone when the next one asks: the first to claim
 // an event acts on it, and the others leave it.

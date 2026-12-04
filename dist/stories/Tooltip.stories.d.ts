@@ -7,3 +7,4 @@ export declare const Default: Story;
 export declare const OnIconButton: Story;
 export declare const LongText: Story;
 export declare const MultipleTooltips: Story;
+export declare const InModalProbe: Story;

@@ -5,7 +5,7 @@ import { useOverlayTransition } from './useOverlayTransition';
 import { initialFocusCandidates } from '../internal/modal';
 import { PICKABLE, claimEvent, isTopOverlay, lockScroll, popOverlay, pushOverlay, trapTab, unlockScroll } from '../internal/overlayStack';
 export default function Modal(_a) {
-    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c, ariaLabel = _a["aria-label"], _d = _a.placement, placement = _d === void 0 ? 'center' : _d;
+    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c, ariaLabel = _a["aria-label"], _d = _a.placement, placement = _d === void 0 ? 'center' : _d, returnFocus = _a.returnFocus;
     var panelRef = useRef(null);
     var bodyRef = useRef(null);
     var titleId = useId();
@@ -13,6 +13,8 @@ export default function Modal(_a) {
     // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
     var onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
+    var returnFocusRef = useRef(returnFocus);
+    returnFocusRef.current = returnFocus;
     // Move focus into the panel, trap Tab inside it, close on Escape,
     // lock page scroll, and give focus back to the trigger on close.
     // Escape and Tab act only while this Modal is the top overlay (see internal/overlayStack).
@@ -49,11 +51,14 @@ export default function Modal(_a) {
         };
         window.addEventListener('keydown', handleKeyDown);
         return function () {
-            var _a;
+            var _a, _b, _c;
             window.removeEventListener('keydown', handleKeyDown);
             popOverlay(titleId);
             unlockScroll();
-            (_a = previouslyFocused === null || previouslyFocused === void 0 ? void 0 : previouslyFocused.focus) === null || _a === void 0 ? void 0 : _a.call(previouslyFocused);
+            if (previouslyFocused === null || previouslyFocused === void 0 ? void 0 : previouslyFocused.isConnected)
+                (_a = previouslyFocused.focus) === null || _a === void 0 ? void 0 : _a.call(previouslyFocused);
+            else
+                (_c = (_b = returnFocusRef.current) === null || _b === void 0 ? void 0 : _b.call(returnFocusRef)) === null || _c === void 0 ? void 0 : _c.focus();
         };
     }, [isOpen, mounted]);
     // Determine width based on size prop

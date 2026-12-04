@@ -35,7 +35,7 @@ for (const { id, size, suffix } of shots) {
       // Turning transitions off makes the final state the only state.
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
       await page.waitForFunction(() => !!document.querySelector('#storybook-root')?.firstElementChild);
-      // Tests run offline with fallback fonts only (tests/offline.ts), so this resolves at once. It stays for when the fonts are served.
+      // Inter and Fira Code come from node_modules (tests/offline.ts); wait until they have swapped in
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() =>
         Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => {}))),
