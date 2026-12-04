@@ -27,6 +27,8 @@ const firstKeys: Key[] = [
 const madeKey = 'acme_live_4f9kQ27xLmT4vB8cRw1ZdN6yHs3P';
 const prefixLength = 14;
 
+type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
+
 export default function ApiKeysList() {
   // Opens on the new key, as if the person just chose Create. The list already holds it, without the key.
   const [keys, setKeys] = useState<Key[]>(() => [
@@ -44,6 +46,12 @@ export default function ApiKeysList() {
   // Gives each new key its own id, so no two rows share a key.
   const keyCount = useRef(0);
   const toastIds = useRef<string[]>([]);
+  const createButton = useRef<Focusable>(null);
+  const cancelRevoke = useRef<Focusable>(null);
+  // Each row's Revoke button by key id, so focus can move to one when the button that had it is gone.
+  const revokeButtons = useRef<Record<string, Focusable>>({});
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
 
   // On unmount it stops every request and closes every toast it opened.
   useEffect(() => () => {
@@ -51,6 +59,12 @@ export default function ApiKeysList() {
     toastIds.current.forEach((id) => dismissToast(id));
     toastIds.current = [];
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   // Stands in for the request to the server.
   function later(callback: () => void, ms: number) {
@@ -94,13 +108,30 @@ export default function ApiKeysList() {
     }, 1200);
   }
 
+  // The confirm opens in the row, with focus on 'Cancel'.
+  function askToRevoke(key: Key) {
+    setConfirming(key.id);
+    focusNext.current = () => cancelRevoke.current?.focus();
+  }
+
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's Revoke button.
+  function keepKey(key: Key) {
+    setConfirming(null);
+    focusNext.current = () => revokeButtons.current[key.id]?.focus();
+  }
+
   function handleRevoke(key: Key) {
     if (revoking) return;
+    const at = keys.findIndex((k) => k.id === key.id);
+    const neighbor = keys[at + 1] ?? keys[at - 1];
     setRevoking(key.id);
     later(() => {
       setRevoking(null);
       setConfirming(null);
       setKeys((list) => list.filter((k) => k.id !== key.id));
+      // The row is gone: focus goes to the next row's Revoke, or the one before it when it was the last.
+      // With no key left, it goes to 'Create Key'.
+      focusNext.current = () => (neighbor ? revokeButtons.current[neighbor.id] : createButton.current)?.focus();
       toastIds.current.push(toast({ type: 'success', message: `${key.name} key revoked.` }));
     }, 1200);
   }
@@ -113,7 +144,7 @@ export default function ApiKeysList() {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">API keys</Heading>
-            <Button size="small" type="primary" state="enabled" label="Create Key" decoIcon="Plus" onClickButton={handleOpen} />
+            <Button ref={createButton} size="small" type="primary" state="enabled" label="Create Key" decoIcon="Plus" onClickButton={handleOpen} />
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">Keys let a script or a service use Acme as you. The list shows the start of each key, never the whole key.</Paragraph>
         </Stack>
@@ -143,12 +174,12 @@ export default function ApiKeysList() {
                     <Stack gap="small">
                       <Paragraph size="body2" measure="none">Revoke {k.name}?</Paragraph>
                       <Cluster gap="small">
-                        <Button size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking ${k.name}`} onClickButton={() => setConfirming(null)} />
+                        <Button ref={cancelRevoke} size="small" type="tertiary" state={revoking === k.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking ${k.name}`} onClickButton={() => keepKey(k)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke ${k.name}`} loading={revoking === k.id} onClickButton={() => handleRevoke(k)} />
                       </Cluster>
                     </Stack>
                   ) : (
-                    <Button size="small" type="tertiary" state={revoking ? 'disabled' : 'enabled'} label="Revoke" aria-label={`Revoke ${k.name}`} onClickButton={() => setConfirming(k.id)} />
+                    <Button ref={(el) => { revokeButtons.current[k.id] = el; }} size="small" type="tertiary" state={revoking ? 'disabled' : 'enabled'} label="Revoke" aria-label={`Revoke ${k.name}`} onClickButton={() => askToRevoke(k)} />
                   )}
                 </TableCell>
               </TableRow>

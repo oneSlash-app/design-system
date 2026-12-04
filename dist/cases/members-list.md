@@ -11,6 +11,7 @@ An admin sees who is in the workspace, changes their roles, removes people and i
 - Show your own role as text with a 'You' Tag, and give your row no Remove.
 - Confirm 'Remove' in the row, as the case 'Delete confirm' does: the row asks 'Remove Ben Carter?' and shows 'Cancel' and a danger 'Remove'. Then show a toast: 'Ben Carter removed from Acme.'
 - Give each row's 'Remove', and the confirm's 'Cancel' and 'Remove', an `aria-label` that names the person: 'Remove Ben Carter' and 'Cancel removing Ben Carter'.
+- Move focus with the confirm, since the button that had it goes away: to 'Cancel' when the confirm opens, back to the row's button on Cancel, and after a remove or revoke to the next row's button, or the one before it on the last row. With no such row left, focus goes to 'Invite Member'.
 - List pending invites under the members. Each has 'Copy Link', which reads 'Copied' for 2 seconds, and 'Revoke Invite'.
 - Confirm 'Revoke Invite' in the row before it ends the link: the row shows 'Cancel' and a danger 'Revoke'. Then show a toast: 'Invite for sam@partner.example revoked.'
 - Name the invite in each `aria-label`: 'Revoke invite for sam@partner.example' and 'Cancel revoking the invite for sam@partner.example'.
@@ -58,6 +59,7 @@ import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
+type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 // A real app reads these from the signed-in person and the plan.
 const youId = 'dana';
@@ -116,6 +118,12 @@ export default function MembersListRows() {
   const copyTimer = useRef<ReturnType<typeof setTimeout>>();
   const mounted = useRef(true);
   const toastIds = useRef<string[]>([]);
+  const inviteButton = useRef<Focusable>(null);
+  const cancelConfirm = useRef<Focusable>(null);
+  // Each row's Remove or Revoke Invite button by row id, so focus can move to one when the button that had it is gone.
+  const rowButtons = useRef<Record<string, Focusable>>({});
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
   // Gives each new invite its own id, so no two rows share a key.
   const inviteCount = useRef(0);
 
@@ -130,6 +138,12 @@ export default function MembersListRows() {
       toastIds.current = [];
     };
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   // Stands in for the request to the server.
   function later(callback: () => void, ms: number) {
@@ -157,30 +171,51 @@ export default function MembersListRows() {
     }, 900);
   }
 
-  // Starting a confirm on one row cancels the confirm on any other.
+  // Starting a confirm on one row cancels the confirm on any other. It opens in the row, with focus on 'Cancel'.
   function startConfirm(kind: 'member' | 'invite', id: string) {
     setConfirmingMember(kind === 'member' ? id : null);
     setConfirmingInvite(kind === 'invite' ? id : null);
+    focusNext.current = () => cancelConfirm.current?.focus();
+  }
+
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's button.
+  function cancelConfirmOn(id: string) {
+    setConfirmingMember(null);
+    setConfirmingInvite(null);
+    focusNext.current = () => rowButtons.current[id]?.focus();
+  }
+
+  // The row is gone: focus goes to the next row's button, or the one before it when it was the last.
+  // With no such row left, it goes to 'Invite Member'.
+  function focusAfterRemoving(ids: string[], id: string) {
+    const at = ids.indexOf(id);
+    const neighbor = ids[at + 1] ?? ids[at - 1];
+    focusNext.current = () => (neighbor ? rowButtons.current[neighbor] : inviteButton.current)?.focus();
   }
 
   function handleRemove(member: Member) {
     if (busyRow) return;
+    // Only other people's rows have Remove, in the order they show
+    const removable = members.filter((m) => m.id !== youId).map((m) => m.id);
     setBusyRow(member.id);
     later(() => {
       setBusyRow(null);
       setConfirmingMember(null);
       setMembers((list) => list.filter((m) => m.id !== member.id));
+      focusAfterRemoving(removable, member.id);
       toastIds.current.push(toast({ type: 'success', message: `${member.name} removed from Acme.` }));
     }, 1200);
   }
 
   function handleRevokeInvite(invite: Invite) {
     if (busyRow) return;
+    const shown = invites.map((i) => i.id);
     setBusyRow(invite.id);
     later(() => {
       setBusyRow(null);
       setConfirmingInvite(null);
       setInvites((list) => list.filter((i) => i.id !== invite.id));
+      focusAfterRemoving(shown, invite.id);
       toastIds.current.push(toast({ type: 'success', message: `Invite for ${invite.email} revoked.` }));
     }, 1200);
   }
@@ -253,7 +288,7 @@ export default function MembersListRows() {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">Members</Heading>
-            {canManage && <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember} />}
+            {canManage && <Button ref={inviteButton} size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember} />}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">{seatsUsed} of {seatLimit} seats used on the Free plan.</Paragraph>
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
@@ -302,11 +337,11 @@ export default function MembersListRows() {
                     confirmingMember === m.id ? (
                       <Cluster gap="small">
                         <Paragraph size="body2" measure="none">Remove {m.name}?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${m.name}`} onClickButton={() => setConfirmingMember(null)} />
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${m.name}`} onClickButton={() => cancelConfirmOn(m.id)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={`Remove ${m.name}`} loading={busyRow === m.id} onClickButton={() => handleRemove(m)} />
                       </Cluster>
                     ) : (
-                      <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={`Remove ${m.name}`} onClickButton={() => startConfirm('member', m.id)} />
+                      <Button ref={(el) => { rowButtons.current[m.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={`Remove ${m.name}`} onClickButton={() => startConfirm('member', m.id)} />
                     )
                   )}
                 </TableCell>
@@ -332,14 +367,14 @@ export default function MembersListRows() {
                     {confirmingInvite === i.id ? (
                       <Cluster gap="small">
                         <Paragraph size="body2" measure="none">Revoke this invite?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking the invite for ${i.email}`} onClickButton={() => setConfirmingInvite(null)} />
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking the invite for ${i.email}`} onClickButton={() => cancelConfirmOn(i.id)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke invite for ${i.email}`} loading={busyRow === i.id} onClickButton={() => handleRevokeInvite(i)} />
                       </Cluster>
                     ) : (
                       <Stack gap="small">
                         <Cluster gap="small">
                           <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={`${copiedInvite === i.id ? 'Copied' : 'Copy Link'} for ${i.email}`} onClickButton={() => handleCopy(i)} />
-                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={`Revoke invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)} />
+                          <Button ref={(el) => { rowButtons.current[i.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={`Revoke invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)} />
                         </Cluster>
                         {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it: {i.link}</Paragraph>}
                       </Stack>
@@ -420,6 +455,7 @@ import { formatMoney } from 'oneslash-design-system/components/formatNumber';
 
 type Member = { id: string; name: string; email: string; role: string };
 type Invite = { id: string; email: string; sent: string; link: string };
+type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 // A real app reads these from the signed-in person and the plan.
 const youId = 'dana';
@@ -485,6 +521,12 @@ export default function MembersListTable() {
   const copyTimer = useRef<ReturnType<typeof setTimeout>>();
   const mounted = useRef(true);
   const toastIds = useRef<string[]>([]);
+  const inviteButton = useRef<Focusable>(null);
+  const cancelConfirm = useRef<Focusable>(null);
+  // Each row's Remove or Revoke Invite button by row id, so focus can move to one when the button that had it is gone.
+  const rowButtons = useRef<Record<string, Focusable>>({});
+  // Where focus goes after the next render, once the element it goes to is on screen.
+  const focusNext = useRef<() => void>();
   // Gives each new invite its own id, so no two rows share a key.
   const inviteCount = useRef(0);
 
@@ -499,6 +541,12 @@ export default function MembersListTable() {
       toastIds.current = [];
     };
   }, []);
+
+  useEffect(() => {
+    const move = focusNext.current;
+    focusNext.current = undefined;
+    move?.();
+  });
 
   // Stands in for the request to the server.
   function later(callback: () => void, ms: number) {
@@ -553,30 +601,51 @@ export default function MembersListTable() {
     }, 900);
   }
 
-  // Starting a confirm on one row cancels the confirm on any other.
+  // Starting a confirm on one row cancels the confirm on any other. It opens in the row, with focus on 'Cancel'.
   function startConfirm(kind: 'member' | 'invite', id: string) {
     setConfirmingMember(kind === 'member' ? id : null);
     setConfirmingInvite(kind === 'invite' ? id : null);
+    focusNext.current = () => cancelConfirm.current?.focus();
+  }
+
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's button.
+  function cancelConfirmOn(id: string) {
+    setConfirmingMember(null);
+    setConfirmingInvite(null);
+    focusNext.current = () => rowButtons.current[id]?.focus();
+  }
+
+  // The row is gone: focus goes to the next row's button, or the one before it when it was the last.
+  // With no such row left, it goes to 'Invite Member'.
+  function focusAfterRemoving(ids: string[], id: string) {
+    const at = ids.indexOf(id);
+    const neighbor = ids[at + 1] ?? ids[at - 1];
+    focusNext.current = () => (neighbor ? rowButtons.current[neighbor] : inviteButton.current)?.focus();
   }
 
   function handleRemove(member: Member) {
     if (busyRow) return;
+    // Only other people's rows have Remove, in the order they show
+    const removable = sorted.filter((m) => m.id !== youId).map((m) => m.id);
     setBusyRow(member.id);
     later(() => {
       setBusyRow(null);
       setConfirmingMember(null);
       setMembers((list) => list.filter((m) => m.id !== member.id));
+      focusAfterRemoving(removable, member.id);
       toastIds.current.push(toast({ type: 'success', message: `${member.name} removed from Acme.` }));
     }, 1200);
   }
 
   function handleRevokeInvite(invite: Invite) {
     if (busyRow) return;
+    const shown = invites.map((i) => i.id);
     setBusyRow(invite.id);
     later(() => {
       setBusyRow(null);
       setConfirmingInvite(null);
       setInvites((list) => list.filter((i) => i.id !== invite.id));
+      focusAfterRemoving(shown, invite.id);
       toastIds.current.push(toast({ type: 'success', message: `Invite for ${invite.email} revoked.` }));
     }, 1200);
   }
@@ -649,7 +718,7 @@ export default function MembersListTable() {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">Members</Heading>
-            {canManage && <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember} />}
+            {canManage && <Button ref={inviteButton} size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember} />}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">{seatsUsed} of {seatLimit} seats used on the Free plan.</Paragraph>
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
@@ -705,11 +774,11 @@ export default function MembersListTable() {
                     confirmingMember === m.id ? (
                       <Cluster gap="small">
                         <Paragraph size="body2" measure="none">Remove {m.name}?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${m.name}`} onClickButton={() => setConfirmingMember(null)} />
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${m.name}`} onClickButton={() => cancelConfirmOn(m.id)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={`Remove ${m.name}`} loading={busyRow === m.id} onClickButton={() => handleRemove(m)} />
                       </Cluster>
                     ) : (
-                      <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={`Remove ${m.name}`} onClickButton={() => startConfirm('member', m.id)} />
+                      <Button ref={(el) => { rowButtons.current[m.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={`Remove ${m.name}`} onClickButton={() => startConfirm('member', m.id)} />
                     )
                   )}
                 </TableCell>
@@ -735,14 +804,14 @@ export default function MembersListTable() {
                     {confirmingInvite === i.id ? (
                       <Cluster gap="small">
                         <Paragraph size="body2" measure="none">Revoke this invite?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking the invite for ${i.email}`} onClickButton={() => setConfirmingInvite(null)} />
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking the invite for ${i.email}`} onClickButton={() => cancelConfirmOn(i.id)} />
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke invite for ${i.email}`} loading={busyRow === i.id} onClickButton={() => handleRevokeInvite(i)} />
                       </Cluster>
                     ) : (
                       <Stack gap="small">
                         <Cluster gap="small">
                           <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={`${copiedInvite === i.id ? 'Copied' : 'Copy Link'} for ${i.email}`} onClickButton={() => handleCopy(i)} />
-                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={`Revoke invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)} />
+                          <Button ref={(el) => { rowButtons.current[i.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={`Revoke invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)} />
                         </Cluster>
                         {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it: {i.link}</Paragraph>}
                       </Stack>

@@ -94,6 +94,12 @@ export default function MembersListTable() {
     var copyTimer = useRef();
     var mounted = useRef(true);
     var toastIds = useRef([]);
+    var inviteButton = useRef(null);
+    var cancelConfirm = useRef(null);
+    // Each row's Remove or Revoke Invite button by row id, so focus can move to one when the button that had it is gone.
+    var rowButtons = useRef({});
+    // Where focus goes after the next render, once the element it goes to is on screen.
+    var focusNext = useRef();
     // Gives each new invite its own id, so no two rows share a key.
     var inviteCount = useRef(0);
     // On unmount it stops every request and closes every toast it opened.
@@ -107,6 +113,11 @@ export default function MembersListTable() {
             toastIds.current = [];
         };
     }, []);
+    useEffect(function () {
+        var move = focusNext.current;
+        focusNext.current = undefined;
+        move === null || move === void 0 ? void 0 : move();
+    });
     // Stands in for the request to the server.
     function later(callback, ms) {
         timers.current.push(setTimeout(callback, ms));
@@ -158,30 +169,50 @@ export default function MembersListTable() {
             }
         }, 900);
     }
-    // Starting a confirm on one row cancels the confirm on any other.
+    // Starting a confirm on one row cancels the confirm on any other. It opens in the row, with focus on 'Cancel'.
     function startConfirm(kind, id) {
         setConfirmingMember(kind === 'member' ? id : null);
         setConfirmingInvite(kind === 'invite' ? id : null);
+        focusNext.current = function () { var _a; return (_a = cancelConfirm.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+    }
+    // 'Cancel' goes away with the confirm, so focus goes back to the row's button.
+    function cancelConfirmOn(id) {
+        setConfirmingMember(null);
+        setConfirmingInvite(null);
+        focusNext.current = function () { var _a; return (_a = rowButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+    }
+    // The row is gone: focus goes to the next row's button, or the one before it when it was the last.
+    // With no such row left, it goes to 'Invite Member'.
+    function focusAfterRemoving(ids, id) {
+        var _a;
+        var at = ids.indexOf(id);
+        var neighbor = (_a = ids[at + 1]) !== null && _a !== void 0 ? _a : ids[at - 1];
+        focusNext.current = function () { var _a; return (_a = (neighbor ? rowButtons.current[neighbor] : inviteButton.current)) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
     function handleRemove(member) {
         if (busyRow)
             return;
+        // Only other people's rows have Remove, in the order they show
+        var removable = sorted.filter(function (m) { return m.id !== youId; }).map(function (m) { return m.id; });
         setBusyRow(member.id);
         later(function () {
             setBusyRow(null);
             setConfirmingMember(null);
             setMembers(function (list) { return list.filter(function (m) { return m.id !== member.id; }); });
+            focusAfterRemoving(removable, member.id);
             toastIds.current.push(toast({ type: 'success', message: "".concat(member.name, " removed from Acme.") }));
         }, 1200);
     }
     function handleRevokeInvite(invite) {
         if (busyRow)
             return;
+        var shown = invites.map(function (i) { return i.id; });
         setBusyRow(invite.id);
         later(function () {
             setBusyRow(null);
             setConfirmingInvite(null);
             setInvites(function (list) { return list.filter(function (i) { return i.id !== invite.id; }); });
+            focusAfterRemoving(shown, invite.id);
             toastIds.current.push(toast({ type: 'success', message: "Invite for ".concat(invite.email, " revoked.") }));
         }, 1200);
     }
@@ -252,7 +283,7 @@ export default function MembersListTable() {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">Members</Heading>
-            {canManage && <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember}/>}
+            {canManage && <Button ref={inviteButton} size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember}/>}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">{seatsUsed} of {seatLimit} seats used on the Free plan.</Paragraph>
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
@@ -293,9 +324,9 @@ export default function MembersListTable() {
                 <TableCell width="340px">
                   {canManage && !isYou && (confirmingMember === m.id ? (<Cluster gap="small">
                         <Paragraph size="body2" measure="none">Remove {m.name}?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel removing ".concat(m.name)} onClickButton={function () { return setConfirmingMember(null); }}/>
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel removing ".concat(m.name)} onClickButton={function () { return cancelConfirmOn(m.id); }}/>
                         <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={"Remove ".concat(m.name)} loading={busyRow === m.id} onClickButton={function () { return handleRemove(m); }}/>
-                      </Cluster>) : (<Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={"Remove ".concat(m.name)} onClickButton={function () { return startConfirm('member', m.id); }}/>))}
+                      </Cluster>) : (<Button ref={function (el) { rowButtons.current[m.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={"Remove ".concat(m.name)} onClickButton={function () { return startConfirm('member', m.id); }}/>))}
                 </TableCell>
               </TableRow>);
         })}
@@ -315,12 +346,12 @@ export default function MembersListTable() {
                   <TableCell width="340px">
                     {confirmingInvite === i.id ? (<Cluster gap="small">
                         <Paragraph size="body2" measure="none">Revoke this invite?</Paragraph>
-                        <Button size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel revoking the invite for ".concat(i.email)} onClickButton={function () { return setConfirmingInvite(null); }}/>
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel revoking the invite for ".concat(i.email)} onClickButton={function () { return cancelConfirmOn(i.id); }}/>
                         <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={"Revoke invite for ".concat(i.email)} loading={busyRow === i.id} onClickButton={function () { return handleRevokeInvite(i); }}/>
                       </Cluster>) : (<Stack gap="small">
                         <Cluster gap="small">
                           <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={"".concat(copiedInvite === i.id ? 'Copied' : 'Copy Link', " for ").concat(i.email)} onClickButton={function () { return handleCopy(i); }}/>
-                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={"Revoke invite for ".concat(i.email)} onClickButton={function () { return startConfirm('invite', i.id); }}/>
+                          <Button ref={function (el) { rowButtons.current[i.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={"Revoke invite for ".concat(i.email)} onClickButton={function () { return startConfirm('invite', i.id); }}/>
                         </Cluster>
                         {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it: {i.link}</Paragraph>}
                       </Stack>)}

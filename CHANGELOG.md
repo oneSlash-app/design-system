@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.28.1] - 2026-12-03
+
+### Fixed
+
+- In the cases 'API keys' and 'Members list', focus now moves with the confirm in the row. It goes to 'Cancel' when the confirm opens, back to the row's button on Cancel, and after a revoke or remove to the next row's button, or the one before it on the last row. With no row left it goes to 'Create Key' or 'Invite Member'. Before, focus fell to the page each time the button that had it went away.
+
 ## [2.28.0] - 2026-12-03
 
 Overlay focus fixes, and tests in the real fonts. Web only.
