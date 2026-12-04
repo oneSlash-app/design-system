@@ -6368,3 +6368,71 @@ test.describe('Fonts', () => {
     expect(loaded).toEqual(expect.arrayContaining(['Inter 400', 'Fira Code 400']));
   });
 });
+
+test.describe('Focus after a confirm in the row', () => {
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  // Opens the confirm on a row and checks focus is on its Cancel
+  const ask = async (page: Page, opener: string, cancel: string) => {
+    await button(page, opener).click();
+    await expect(button(page, cancel)).toBeFocused();
+  };
+  // Confirms, waits for the request, and checks the row is gone
+  const confirm = async (page: Page, name: string) => {
+    await button(page, name).click();
+    await expect(button(page, name)).toHaveCount(0);
+  };
+
+  test('API keys: Cancel, then Revoke on the middle, last and only rows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--api-keys-list&viewMode=story');
+    await button(page, 'Done').click();
+    await ask(page, 'Revoke CI pipeline', 'Cancel revoking CI pipeline');
+    await page.keyboard.press('Enter');
+    await expect(button(page, 'Revoke CI pipeline')).toBeFocused();
+
+    await ask(page, 'Revoke CI pipeline', 'Cancel revoking CI pipeline');
+    await confirm(page, 'Revoke CI pipeline');
+    await expect(button(page, 'Revoke Reporting script')).toBeFocused();
+
+    await ask(page, 'Revoke Reporting script', 'Cancel revoking Reporting script');
+    await confirm(page, 'Revoke Reporting script');
+    await expect(button(page, 'Revoke Deploy bot')).toBeFocused();
+
+    await ask(page, 'Revoke Deploy bot', 'Cancel revoking Deploy bot');
+    await confirm(page, 'Revoke Deploy bot');
+    await expect(button(page, 'Create Key')).toBeFocused();
+  });
+
+  test('Members list rows: members skip your own row, and the last invite sends focus to Invite Member', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--members-list-rows&viewMode=story');
+    // Opens with Ben confirming
+    await button(page, 'Cancel removing Ben Carter').click();
+    await expect(button(page, 'Remove Ben Carter')).toBeFocused();
+
+    await ask(page, 'Remove Omar Reyes', 'Cancel removing Omar Reyes');
+    await confirm(page, 'Remove Omar Reyes');
+    await expect(button(page, 'Remove Mei Tanaka')).toBeFocused();
+
+    await ask(page, 'Remove Luis Ortega', 'Cancel removing Luis Ortega');
+    await confirm(page, 'Remove Luis Ortega');
+    await expect(button(page, 'Remove Mei Tanaka')).toBeFocused();
+
+    await ask(page, 'Revoke invite for priya@acme.example', 'Cancel revoking the invite for priya@acme.example');
+    await confirm(page, 'Revoke invite for priya@acme.example');
+    await expect(button(page, 'Revoke invite for sam@partner.example')).toBeFocused();
+
+    await ask(page, 'Revoke invite for sam@partner.example', 'Cancel revoking the invite for sam@partner.example');
+    await confirm(page, 'Revoke invite for sam@partner.example');
+    await expect(button(page, 'Invite Member')).toBeFocused();
+  });
+
+  test('Members list table: the next row is the next one as sorted', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--members-list-table&viewMode=story');
+    const removes = page.getByRole('button', { name: /^Remove / });
+    await removes.first().waitFor();
+    const order = await removes.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!));
+    const [first, second] = order;
+    await ask(page, first, `Cancel removing ${first.slice('Remove '.length)}`);
+    await confirm(page, first);
+    await expect(button(page, second)).toBeFocused();
+  });
+});
