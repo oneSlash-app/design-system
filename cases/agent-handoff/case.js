@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'agent-handoff',
+  title: 'Hand-off',
+  kind: 'design',
+  level: 'organism',
+  area: 'agent',
+  surface: ['agent'],
+  situation: 'The agent cannot finish the work itself and hands it to a named person, or to another agent with a different job.',
+  options: [
+    {
+      id: 'to-person',
+      title: 'To a person',
+      useWhen: 'The agent cannot go on and a named person must.',
+      example: 'to-person.tsx',
+    },
+    {
+      id: 'to-agent',
+      title: 'To another agent',
+      useWhen: 'Another agent with a different job takes over.',
+      example: 'to-agent.tsx',
+    },
+  ],
+  do: [
+    "Hand off in a `Message` from the agent, in the thread where the work is, marked as the rule 'An agent says what it is' says.",
+    "Say what the agent did, what it needs and from whom: 'I need Ben Carter to approve the production deploy.'",
+    'Mention the person by name, so the product notifies them.',
+    'Link the thing they must act on in a `SourceCard`, so they do not have to look for it.',
+    "Show who the work waits for in a `Tag`: 'Waiting for Ben Carter'.",
+    "Say what happens if nobody acts, as the rule 'An agent cancels and reports when nobody answers' says: 'If nobody approves by 5:00 PM, I cancel the deploy.'",
+    "Offer 'Take Over' as a secondary Button to a reader who can do the work. Remove it once it is pressed, put the reader's name in the Tag, say who took over, and move focus to the `SourceCard`.",
+    "Say the hand-off to another agent in one line with its reason: 'Handed off to Acme Reviewer. It checks every change before it merges.'",
+    "Let the new agent's first message say what it is and what it will do, as the rule 'An agent says what it is' says.",
+  ],
+  dont: [
+    'Do not hand off silently. The thread says who has the work now.',
+    "Do not show a caption such as 'Handing off to' with no reason.",
+    'Do not hand off to a person without saying what they must do.',
+    'Do not let the work wait with no end. Say when it is cancelled.',
+  ],
+  notBuiltYet: "Verified at origin/main. Scindo shows an agent-to-agent hand-off as a caption, 'Handing off to' or 'Handed off from', with a role tag and no reason (MessageItem.tsx). A task can be set to 'Needs Approval' (TaskHeader.tsx), but the agent never hands work to a named person, and a question waits with no end (UserQuestion.tsx).",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/MessageItem.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/TaskHeader.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/UserQuestion.tsx' },
+  ],
+};

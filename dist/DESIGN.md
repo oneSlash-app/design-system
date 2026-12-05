@@ -551,10 +551,15 @@ File: cases/success-feedback.md
 | Account menu | A person opens a menu for their own account to change settings, get help or log out. | cases/account-menu.md |
 | History and activity | A person reads what happened on a task, or opens an older version of a document and brings it back. | cases/activity-timeline.md |
 | Admin inbox | The owner of a site reads the messages that visitors sent through its contact form. | cases/admin-inbox.md |
+| Review of an agent's changes | The agent has changed files or other work and a person reviews the changes before they are applied. | cases/agent-changes-review.md |
+| Hand-off | The agent cannot finish the work itself and hands it to a named person, or to another agent with a different job. | cases/agent-handoff.md |
+| Agent memory | A person wants to see what the agent remembers about them or the workspace, and to correct it or have it forgotten. | cases/agent-memory.md |
 | Agent options | The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'. | cases/agent-options.md |
 | Agent at work | The agent is working on a request in the thread, and its reply is not ready yet. | cases/agent-pending-reply.md |
+| What an agent may do | A person or an admin sets how much the agent does without asking, and which tools it may use. | cases/agent-permissions.md |
 | Plan proposal | The agent is about to change shared work and needs the person to approve it first. | cases/agent-plan-proposal.md |
 | Agent question | The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'. | cases/agent-question.md |
+| Run that stopped short | The agent's run stopped before the end: one step failed, or the run reached a limit of steps, time or budget with work left. | cases/agent-run-failure.md |
 | Agent settings | An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend. | cases/agent-settings.md |
 | API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
 | App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
