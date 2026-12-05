@@ -1,0 +1,42 @@
+module.exports = {
+  id: 'comparison-page',
+  title: 'Comparison with another product',
+  kind: 'design',
+  level: 'page',
+  area: 'marketing',
+  surface: ['site'],
+  situation: 'A visitor to the public site is choosing between this product and one other, and wants a fair side-by-side view.',
+  options: [
+    {
+      id: 'table',
+      title: 'Table with sources',
+      useWhen: 'A visitor is choosing between this product and one other.',
+      example: 'table.tsx',
+    },
+  ],
+  do: [
+    "Follow the rule 'A site promises only what the app does, in the app's words': name each feature as the app names it.",
+    'Open the page with `PageHeader` at level 1. Name both products in the title.',
+    "Put a short 'When to pick which' section next, in a `Grid` of two `Surface`s, one for each product.",
+    'Be fair to the other product. Say what it does well, and when a visitor should pick it.',
+    "Put the table in `TableContainer` with an `aria-label` and a `minWidth`, as the case 'Plan comparison' does, so it scrolls in its region on a phone.",
+    'Put each feature in `TableCell rowHeader`, so a screen reader says it with each cell.',
+    "Write 'Yes' and 'No' in words, with a short note when it helps, such as 'Yes, up to 3 members'.",
+    "Give every claim about the other product a source: a link to its public page in the row's last column.",
+    "Say when the table was checked, under it: 'Checked on Nov 16, 2026, on Northwind's public pages.'",
+    "Ask for one main action, as the rule 'A marketing page asks for one main action, in the same words everywhere' says: 'Sign Up'.",
+  ],
+  dont: [
+    'Do not add a row about the other product with no source.',
+    'Do not show a check mark or a cross with no words.',
+    'Do not leave out the rows where the other product does better.',
+    "Do not compare against a plan or a price of your own that the app does not have.",
+    'Do not compare more than two products on one page. Make one page for each.',
+  ],
+  native: 'On Apple and Android an app has no comparison page. It lives on the site.',
+  notBuiltYet: "Verified at origin/main. Scindo's site has compare pages (compare/compare-page.tsx, compare/cursor/page.tsx) with a feature grid of `div`s, 'When to use which.' cards and a 'Start free' Button. A missing feature is a minus icon with 'Not offered'. No row links a source for a claim about the other product, and the page does not say when it was checked. Commentify has no comparison page.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/compare/compare-page.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/compare/cursor/page.tsx' },
+  ],
+};

@@ -577,6 +577,7 @@ File: cases/success-feedback.md
 | Code sample | A page shows code that a person reads, or copies to run. | cases/code-sample.md |
 | Collapsible search | A person filters a list by a word, and the list should keep its room when they are not typing. | cases/collapsible-search.md |
 | Comment and thread | A person reads comments left on a piece of work, opens one, and reads and answers its thread. | cases/comment-thread.md |
+| Comparison with another product | A visitor to the public site is choosing between this product and one other, and wants a fair side-by-side view. | cases/comparison-page.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Status of a connected source | A person connected other tools to the product, and wants to know if each one still works, is busy, or needs them. | cases/connection-status.md |
@@ -646,6 +647,7 @@ File: cases/success-feedback.md
 | Plan sign-off | The agent wrote a plan for a task, and people approve it before the agent starts the work. | cases/plan-sign-off.md |
 | Pricing section | A visitor to the public site compares the plans and signs up for one. | cases/pricing-section.md |
 | Product cards | A maker lists its products on one page, and each product has its own site. | cases/product-cards.md |
+| Product demo on a site | A page on the public site shows the product at work, so a visitor sees what it does before they sign up. | cases/product-demo.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
@@ -661,6 +663,7 @@ File: cases/success-feedback.md
 | Side pane | A person opens more about the page, such as its members, its history or a document, without leaving the page. | cases/side-pane.md |
 | Sidebar with sections and counts | A person looks down the sidebar for a place, and for what has something new in it. | cases/sidebar-nav.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
+| Sign-up from the site | A visitor pressed a Button on the public site and lands on the app's sign-up page, sometimes with a paid plan already picked. | cases/signup-from-site.md |
 | Site footer | A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site. | cases/site-footer.md |
 | Site header | A site's pages name the site at the top and show the person where to go and what to do next. | cases/site-header.md |
 | Site search | A site has many pages, and a person wants to reach one by its name or by a word in it, from any page. | cases/site-search.md |

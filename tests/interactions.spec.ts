@@ -6479,7 +6479,7 @@ test.describe('Focus after a confirm in the row', () => {
 test.describe('Agent cases of batch 11', () => {
   test('no case of batch 11 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['agent-run-failure-step-failed', 'agent-run-failure-limit-reached', 'agent-changes-review-all-at-once', 'agent-changes-review-per-change', 'agent-handoff-to-person', 'agent-handoff-to-agent', 'agent-permissions-levels', 'agent-permissions-per-tool', 'agent-memory-list', 'connection-status-row', 'connection-status-card', 'bulk-actions-list', 'bulk-actions-paged-table', 'message-send-failure-retrying', 'message-send-failure-needs-a-person', 'no-access-page', 'no-access-read-only', 'session-expired-in-place', 'session-expired-redirect']) {
+    for (const id of ['agent-run-failure-step-failed', 'agent-run-failure-limit-reached', 'agent-changes-review-all-at-once', 'agent-changes-review-per-change', 'agent-handoff-to-person', 'agent-handoff-to-agent', 'agent-permissions-levels', 'agent-permissions-per-tool', 'agent-memory-list', 'connection-status-row', 'connection-status-card', 'bulk-actions-list', 'bulk-actions-paged-table', 'message-send-failure-retrying', 'message-send-failure-needs-a-person', 'no-access-page', 'no-access-read-only', 'session-expired-in-place', 'session-expired-redirect', 'product-demo-still', 'product-demo-scripted', 'comparison-page-table', 'signup-from-site-plain', 'signup-from-site-with-plan']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -6928,5 +6928,77 @@ test.describe('App cases of batch 11', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Sources', exact: true })).toBeFocused({ timeout: 3000 });
     await expect(page.getByText('All 5 sources are working.')).toBeVisible();
+  });
+});
+
+test.describe('Site cases of batch 11', () => {
+  test('the scripted demo does not start under reduced motion and Pause is the first control', async ({ page }) => {
+    test.setTimeout(45000);
+    const pause = page.getByRole('button', { name: 'Pause' });
+    const scene = (name: string) => page.getByRole('radio', { name });
+    // The probe plays on open as a real site does, unless the visitor asks for reduced motion
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=productdemo--scripted-probe&viewMode=story');
+    await expect(pause).toBeVisible();
+    // Pause comes before the scenes, and says it is paused
+    const controls = await page.locator('#storybook-root button, #storybook-root [role="radio"]').evaluateAll((els) => els.map((e) => e.textContent?.trim()));
+    expect(controls[0]).toBe('Pause');
+    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await expect(scene('Answer')).toBeChecked();
+    await page.waitForTimeout(6500);
+    await expect(scene('Answer')).toBeChecked();
+    // Not a live region: nothing in the demo is announced as it changes
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live]')).toHaveCount(0);
+
+    // Without reduced motion it plays, and Pause stops it where it is
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await expect(pause).toHaveAttribute('aria-pressed', 'false');
+    await expect(scene('Ask')).toBeChecked();
+    await expect(scene('Work')).toBeChecked({ timeout: 7000 });
+    await pause.click();
+    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(6500);
+    await expect(scene('Work')).toBeChecked();
+    // Picking a scene shows it and keeps the demo paused
+    await scene('Answer').click();
+    await expect(page.getByText('The new pricing page goes live on Nov 20, 2026.', { exact: false })).toBeVisible();
+    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('an unknown plan shows the plain sign-up', async ({ page }) => {
+    const root = page.locator('#storybook-root');
+    await page.goto('/iframe.html?id=cases--signup-from-site-plain&viewMode=story');
+    await expect(page.getByRole('form', { name: 'Sign up' })).toBeVisible();
+    const plain = await root.innerHTML();
+    await page.goto('/iframe.html?id=signupfromsite--unknown-plan-probe&viewMode=story');
+    await expect(page.getByRole('form', { name: 'Sign up' })).toBeVisible();
+    expect(await root.innerHTML()).toBe(plain);
+    await expect(page.getByRole('link', { name: 'Change Plan' })).toHaveCount(0);
+  });
+
+  test('the picked plan survives a failed submit', async ({ page }) => {
+    await page.goto('/iframe.html?id=signupfromsite--fail-once-probe&viewMode=story');
+    const planLine = page.getByText('You picked Pro, $8.00 per member per month. You pay after a 14-day trial.');
+    await expect(planLine).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Change Plan' })).toBeVisible();
+    const password = page.getByLabel('Password', { exact: true });
+    await password.fill('test-password');
+    await page.getByRole('button', { name: 'Sign Up' }).click();
+    // The request fails: the plan line, the plan and the fields stay as they were
+    await expect(page.getByText('Your account was not created. Try again.')).toBeVisible({ timeout: 3000 });
+    await expect(planLine).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Change Plan' })).toBeVisible();
+    // The Log In tab keeps the plan too: the example's router logs where it goes
+    const went = page.waitForEvent('console', (m) => m.text().startsWith('Go to '));
+    await page.getByRole('tab', { name: 'Log In' }).click();
+    expect((await went).text()).toBe('Go to /login?plan=pro');
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Dana Lee');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('dana@acme.example');
+    await expect(password).toHaveValue('test-password');
+    // The second try works, and the first page after sign-up names the plan again
+    await page.getByRole('button', { name: 'Sign Up' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Your plan is Pro. The 14-day trial starts when you open the link.')).toBeVisible();
   });
 });

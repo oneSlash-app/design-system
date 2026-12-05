@@ -2332,6 +2332,66 @@
       ]
     },
     {
+      "id": "comparison-page",
+      "title": "Comparison with another product",
+      "kind": "design",
+      "level": "page",
+      "area": "marketing",
+      "surface": [
+        "site"
+      ],
+      "situation": "A visitor to the public site is choosing between this product and one other, and wants a fair side-by-side view.",
+      "do": [
+        "Follow the rule 'A site promises only what the app does, in the app's words': name each feature as the app names it.",
+        "Open the page with `PageHeader` at level 1. Name both products in the title.",
+        "Put a short 'When to pick which' section next, in a `Grid` of two `Surface`s, one for each product.",
+        "Be fair to the other product. Say what it does well, and when a visitor should pick it.",
+        "Put the table in `TableContainer` with an `aria-label` and a `minWidth`, as the case 'Plan comparison' does, so it scrolls in its region on a phone.",
+        "Put each feature in `TableCell rowHeader`, so a screen reader says it with each cell.",
+        "Write 'Yes' and 'No' in words, with a short note when it helps, such as 'Yes, up to 3 members'.",
+        "Give every claim about the other product a source: a link to its public page in the row's last column.",
+        "Say when the table was checked, under it: 'Checked on Nov 16, 2026, on Northwind's public pages.'",
+        "Ask for one main action, as the rule 'A marketing page asks for one main action, in the same words everywhere' says: 'Sign Up'."
+      ],
+      "dont": [
+        "Do not add a row about the other product with no source.",
+        "Do not show a check mark or a cross with no words.",
+        "Do not leave out the rows where the other product does better.",
+        "Do not compare against a plan or a price of your own that the app does not have.",
+        "Do not compare more than two products on one page. Make one page for each."
+      ],
+      "native": "On Apple and Android an app has no comparison page. It lives on the site.",
+      "options": [
+        {
+          "id": "table",
+          "title": "Table with sources",
+          "useWhen": "A visitor is choosing between this product and one other.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Button from 'oneslash-design-system/components/button';\nimport Link from 'oneslash-design-system/components/link';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Fair to both: each says when a visitor should pick it.\nconst picks = [\n  {\n    name: 'Acme',\n    items: ['Your team plans its work in threads.', 'You want an agent that reads the thread and asks before it changes shared work.', 'A small team wants a free plan.'],\n  },\n  {\n    name: 'Northwind',\n    items: ['Your team works mostly in long documents.', 'You need single sign-on today.', 'You want a desktop app that works offline.'],\n  },\n];\n\n// Acme's cells use the plan names, prices and limits of the cases 'Plan picker' and 'Pricing section'.\n// Every claim about Northwind links the public page it came from.\nconst rows: { feature: string; acme: string; northwind: string; source: { label: string; href: string } }[] = [\n  { feature: 'Price', acme: `Pro, ${formatMoney(8)} per member per month`, northwind: `Team, ${formatMoney(10)} per member per month`, source: { label: 'Northwind pricing', href: 'https://northwind.example/pricing' } },\n  { feature: 'Free plan', acme: 'Yes, up to 3 members', northwind: 'No, a 30-day trial', source: { label: 'Northwind pricing', href: 'https://northwind.example/pricing' } },\n  { feature: 'AI agent responses', acme: '1,000 a month on Pro', northwind: '500 a month on Team', source: { label: 'Northwind plan limits', href: 'https://northwind.example/help/limits' } },\n  { feature: 'Agent asks before it changes work', acme: 'Yes', northwind: 'No', source: { label: 'Northwind agent help', href: 'https://northwind.example/help/agent' } },\n  { feature: 'Export to PDF', acme: 'Yes, on Pro', northwind: 'Yes, on Team', source: { label: 'Northwind export help', href: 'https://northwind.example/help/export' } },\n  { feature: 'Single sign-on', acme: 'No', northwind: 'Yes, on Team', source: { label: 'Northwind security', href: 'https://northwind.example/security' } },\n  { feature: 'Desktop app that works offline', acme: 'No', northwind: 'Yes', source: { label: 'Northwind downloads', href: 'https://northwind.example/download' } },\n];\n\nexport default function ComparisonPageTable() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <Stack gap=\"xxlarge\">\n          <PageHeader\n            level={1}\n            eyebrow=\"Compare\"\n            title=\"Acme and Northwind\"\n            lede=\"Both help a team plan its work with an AI agent. Here is where they differ, so you can pick the one that fits.\"\n          />\n          {/* The one main action, with the same label as the rest of the site. */}\n          <Cluster>\n            <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"/sign-up\" />\n          </Cluster>\n        </Stack>\n        <PageSection gap=\"xxlarge\">\n          <SectionIntro id=\"comparison-page-pick\" name=\"When to pick which\" />\n          <Grid columns={2}>\n            {picks.map((p) => (\n              <Surface key={p.name} padding=\"medium\">\n                <Stack gap=\"medium\">\n                  <Heading level={3} size=\"h6\">{`Pick ${p.name} when`}</Heading>\n                  <List items={p.items} size=\"body2\" marker=\"dot\" />\n                </Stack>\n              </Surface>\n            ))}\n          </Grid>\n        </PageSection>\n        <PageSection gap=\"xxlarge\">\n          <SectionIntro id=\"comparison-page-features\" name=\"Feature by feature\" />\n          <Stack gap=\"medium\">\n            {/* A named region that scrolls sideways on a phone, so the page never does. */}\n            <TableContainer aria-label=\"Acme and Northwind compared\" minWidth=\"44rem\">\n              <TableHeader>\n                <TableRow>\n                  <TableHeaderCell>Feature</TableHeaderCell>\n                  <TableHeaderCell>Acme</TableHeaderCell>\n                  <TableHeaderCell>Northwind</TableHeaderCell>\n                  <TableHeaderCell>Source</TableHeaderCell>\n                </TableRow>\n              </TableHeader>\n              {rows.map((row) => (\n                <TableRow key={row.feature}>\n                  <TableCell rowHeader>{row.feature}</TableCell>\n                  <TableCell>{row.acme}</TableCell>\n                  <TableCell>{row.northwind}</TableCell>\n                  {/* The page the claim came from, so a visitor can check it. */}\n                  <TableCell>\n                    <Link href={row.source.href} size=\"body2\">{row.source.label}</Link>\n                  </TableCell>\n                </TableRow>\n              ))}\n            </TableContainer>\n            <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">Checked on Nov 16, 2026, on Northwind's public pages.</Paragraph>\n          </Stack>\n        </PageSection>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Grid",
+            "Heading",
+            "Link",
+            "List",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "Surface",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
       "id": "composer-limit",
       "title": "Composer at a limit",
       "kind": "design",
@@ -7174,6 +7234,76 @@
       ]
     },
     {
+      "id": "product-demo",
+      "title": "Product demo on a site",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "surface": [
+        "site"
+      ],
+      "situation": "A page on the public site shows the product at work, so a visitor sees what it does before they sign up.",
+      "do": [
+        "Follow the rule 'A site promises only what the app does, in the app's words': show only the controls, labels and features the app has.",
+        "Mark the demo as an example. Put a `Tag` 'Example' on a scripted demo, and say it in the caption of a picture.",
+        "Use made-up people and made-up work in the demo, never a real customer.",
+        "Put a picture in a `Figure` with a caption that says what it shows. Give the `Image` an `alt` that says the same for a screen reader.",
+        "Build a scripted demo from the real parts, such as `Message`, `StepList` and `SourceCard`, in a `Surface`. Then it looks like the app and changes with it.",
+        "Put a 'Pause' Button first, before the scenes, with `aria-pressed` that says whether the demo is paused.",
+        "Let the visitor pick a scene with a `SegmentedControl`. Picking a scene pauses the demo.",
+        "Start a scripted demo paused when the visitor asks for reduced motion. Start it only when they press the Button.",
+        "Show each scene for at least 6 seconds, so a visitor can read it.",
+        "Keep the demo out of live regions, so a screen reader is not read each scene as it changes.",
+        "Stop the timers when the demo leaves the page."
+      ],
+      "dont": [
+        "Do not pause the demo on hover only. A keyboard or touch visitor cannot hover.",
+        "Do not rotate words in the page's h1.",
+        "Do not show a control, a label or a plan the app does not have.",
+        "Do not make the demo look like the real app the visitor can type into."
+      ],
+      "native": "On Apple and Android an app has no product demo. The store page shows screenshots and an app preview video, with only what the app has.",
+      "options": [
+        {
+          "id": "still",
+          "title": "One picture",
+          "useWhen": "One picture of the product says enough.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\n// A stand-in for a screenshot of the app: a thread with a question, the agent's reply and two source cards.\n// A real page passes a screenshot of the app as it is today, with made-up people and work in it.\nconst threadPicture =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='%23eef2f6'/%3E%3Crect width='150' height='400' fill='%23dfe7ef'/%3E%3Crect x='20' y='28' width='80' height='12' rx='6' fill='%23aab8c6'/%3E%3Crect x='20' y='68' width='100' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='20' y='94' width='90' height='10' rx='5' fill='%23c2cfdb'/%3E%3Ccircle cx='190' cy='52' r='12' fill='%23aab8c6'/%3E%3Crect x='212' y='44' width='120' height='10' rx='5' fill='%23aab8c6'/%3E%3Crect x='212' y='64' width='300' height='10' rx='5' fill='%23c2cfdb'/%3E%3Ccircle cx='190' cy='132' r='12' fill='%232f6b4f'/%3E%3Crect x='212' y='124' width='100' height='10' rx='5' fill='%232f6b4f'/%3E%3Crect x='212' y='144' width='360' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='212' y='164' width='280' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='212' y='192' width='170' height='48' rx='10' fill='%23ffffff'/%3E%3Crect x='392' y='192' width='170' height='48' rx='10' fill='%23ffffff'/%3E%3Crect x='170' y='336' width='440' height='40' rx='10' fill='%23ffffff'/%3E%3C/svg%3E\";\n\nexport default function ProductDemoStill() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"product-demo-still\" name=\"Ask the agent in the thread\" statement=\"Acme Agent reads the thread and the docs, then answers with its sources.\" />\n        {/* The caption says what the picture shows and that it is an example. The alt says it for a screen reader. */}\n        <Figure crop={16 / 10} caption=\"Example: Dana asks when the pricing page goes live, and Acme Agent answers with two sources. The names are made up.\">\n          <Image\n            src={threadPicture}\n            alt=\"A thread in Acme. Dana Lee asks when the new pricing page goes live. Acme Agent answers Nov 20, 2026, and links the launch plan and a message in the launch channel.\"\n            width={640}\n            height={400}\n          />\n        </Figure>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Figure",
+            "Image",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "scripted",
+          "title": "Scripted scenes",
+          "useWhen": "The product is about a flow, such as asking an agent and getting an answer.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { BookOpen, Bot, MessageSquare } from 'lucide-react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport StepList from 'oneslash-design-system/components/stepList';\nimport SourceCard from 'oneslash-design-system/components/sourceCard';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\n\n// A made-up thread. Every label in it is one the app has: the agent's marks, its steps and its source cards.\nconst request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'When does the new pricing page go live?' };\nconst repliedAt = new Date('2026-11-16T14:31:00Z');\nconst reply = 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.';\n\nconst scenes = [\n  { value: 'ask', label: 'Ask' },\n  { value: 'work', label: 'Work' },\n  { value: 'answer', label: 'Answer' },\n];\n\n// Long enough to read each scene.\nconst sceneTime = 6000;\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\n// `autoPlay` starts the scenes when the page opens. A real site passes it only when the visitor has not asked for\n// reduced motion, from `matchMedia('(prefers-reduced-motion: reduce)')`. Left out, the demo waits for the visitor.\nexport default function ProductDemoScripted({ autoPlay = false }: { autoPlay?: boolean } = {}) {\n  const [scene, setScene] = useState(autoPlay ? 'ask' : 'answer');\n  const [paused, setPaused] = useState(!autoPlay);\n  const timer = useRef<ReturnType<typeof setInterval>>();\n\n  // Moves to the next scene while the demo plays, and stops when it is paused or leaves the page.\n  useEffect(() => {\n    if (paused) return undefined;\n    timer.current = setInterval(() => {\n      setScene((s) => scenes[(scenes.findIndex((x) => x.value === s) + 1) % scenes.length].value);\n    }, sceneTime);\n    return () => clearInterval(timer.current);\n  }, [paused]);\n\n  const at = scenes.findIndex((x) => x.value === scene);\n\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"product-demo-scripted\" name=\"Ask the agent in the thread\" statement=\"Acme Agent reads the thread and the docs, then answers with its sources.\" />\n        {/* No live region: a screen reader is not read each scene as it changes. */}\n        <Surface padding=\"medium\">\n          <Stack gap=\"large\">\n            {/* Pause comes first, so a keyboard reaches it before anything moves. Picking a scene pauses too. */}\n            <Cluster justify=\"between\">\n              <Cluster gap=\"small\">\n                <Button\n                  size=\"small\"\n                  type=\"secondary\"\n                  state={paused ? 'selected' : 'enabled'}\n                  label=\"Pause\"\n                  aria-pressed={paused}\n                  onClickButton={() => setPaused((p) => !p)}\n                />\n                <SegmentedControl\n                  size=\"small\"\n                  width=\"fit\"\n                  aria-label=\"Scene\"\n                  options={scenes}\n                  value={scene}\n                  onChange={(value) => {\n                    setPaused(true);\n                    setScene(value);\n                  }}\n                />\n              </Cluster>\n              <Tag variant=\"textOnly\" size=\"small\" label=\"Example\" />\n            </Cluster>\n            <Stack gap=\"small\">\n              <Message\n                aria-label={request.from}\n                avatar={<UserImage userHandle={request.from} decorative />}\n                name={request.from}\n                meta={<TimeStamp createdAt={request.at} dateFormat=\"absolute\" data=\"time\" />}\n              >\n                <Paragraph measure=\"none\">{request.text}</Paragraph>\n              </Message>\n              {at >= 1 && (\n                <Message\n                  aria-label={`${agentName}, agent`}\n                  avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}\n                  name={agentName}\n                  meta={agentMeta(repliedAt)}\n                  footer={\n                    at === 2 ? (\n                      // Plain cards: a demo on the site opens nothing.\n                      <Grid columns={2} gap=\"medium\">\n                        <SourceCard icon={BookOpen} title=\"Launch plan\" meta=\"Docs · Nov 14, 2026\" />\n                        <SourceCard icon={MessageSquare} title=\"Pricing page date\" meta=\"#launch · Nov 15, 2026\" />\n                      </Grid>\n                    ) : undefined\n                  }\n                >\n                  {at === 2 ? (\n                    <Paragraph measure=\"none\">{reply}</Paragraph>\n                  ) : (\n                    <Stack gap=\"medium\">\n                      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Working for 4 seconds</Paragraph>\n                      <StepList\n                        aria-label=\"Acme Agent's steps\"\n                        steps={[\n                          { label: 'Read the thread in #launch', status: 'done' },\n                          { label: 'Read the launch plan', status: 'running' },\n                        ]}\n                      />\n                    </Stack>\n                  )}\n                </Message>\n              )}\n            </Stack>\n          </Stack>\n        </Surface>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Grid",
+            "Message",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SegmentedControl",
+            "SourceCard",
+            "Stack",
+            "StepList",
+            "Surface",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "profile-form",
       "title": "Profile",
       "kind": "design",
@@ -8175,6 +8305,86 @@
             "Paragraph",
             "Stack",
             "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signup-from-site",
+      "title": "Sign-up from the site",
+      "kind": "design",
+      "level": "page",
+      "area": "auth",
+      "surface": [
+        "site",
+        "app"
+      ],
+      "situation": "A visitor pressed a Button on the public site and lands on the app's sign-up page, sometimes with a paid plan already picked.",
+      "do": [
+        "Follow the rule 'A site promises only what the app does, in the app's words': 'Sign Up' lands on sign-up, and a picked plan comes with it.",
+        "Follow the case 'Sign-up page' in 'Centered column' for the fields, the errors and the loading Button.",
+        "Open the 'Sign Up' tab, not 'Log In', when the visitor pressed 'Sign Up'.",
+        "Carry the plan in the address, such as '/sign-up?plan=pro', and read it on the sign-up page.",
+        "Put an info line above the form that names the plan, its price and when the person pays: 'You picked Pro, $8.00 per member per month. You pay after a 14-day trial.'",
+        "Put a `Link` 'Change Plan' under that line. It goes back to the pricing section.",
+        "Use the plan names and prices of the case 'Plan picker', word for word.",
+        "Keep the plan when a submit fails, with the line and the fields as they were.",
+        "Show the plan again on the first page after sign-up, so the person sees it was kept.",
+        "Keep the plan in the 'Log In' tab's address too, for a visitor who already has an account.",
+        "Show the plain sign-up when the address names a plan the app does not know."
+      ],
+      "dont": [
+        "Do not ask for a card before the account exists.",
+        "Do not drop a picked plan without a word. Say it, or keep it.",
+        "Do not send a 'Sign Up' Button to the login page.",
+        "Do not show a plan line for a plan the app does not have."
+      ],
+      "native": "On Apple and Android the store page is the site. A plan is bought in the app with the system purchase sheet, after the account exists.",
+      "options": [
+        {
+          "id": "plain",
+          "title": "From Sign Up",
+          "useWhen": "The visitor pressed 'Sign Up' on the site.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Mail } from 'lucide-react';\nimport Image from 'oneslash-design-system/components/image';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport Form from 'oneslash-design-system/components/form';\nimport Alert from 'oneslash-design-system/components/alert';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Icon from 'oneslash-design-system/components/icon';\nimport Button from 'oneslash-design-system/components/button';\nimport Line from 'oneslash-design-system/components/line';\nimport BrandIcon from 'oneslash-design-system/components/brandIcon';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// The product's mark. A real app passes its own file.\nconst productMark =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E\";\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// A small check: some text, an @, then some text.\nfunction looksLikeEmail(value: string) {\n  return /^[^@\\s]+@[^@\\s]+$/.test(value);\n}\n\n// The visitor pressed 'Sign Up' on the site, which links to '/sign-up', so the page opens on the Sign Up tab.\nexport default function SignupFromSitePlain() {\n  const [name, setName] = useState('Dana Lee');\n  const [email, setEmail] = useState('dana@acme.example');\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n  const [passwordError, setPasswordError] = useState('');\n  const [loading, setLoading] = useState(false);\n  // The address the link went to. Set once the account request ends, which shows the check-your-email view.\n  const [sentTo, setSentTo] = useState('');\n  const [resending, setResending] = useState(false);\n  const [resent, setResent] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // 'Sent' shows for 2 seconds, then the Button reads 'Send Again'.\n  useEffect(() => {\n    if (!resent) return;\n    const timer = setTimeout(() => setResent(false), 2000);\n    return () => clearTimeout(timer);\n  }, [resent]);\n\n  function handleSubmit() {\n    if (loading) return;\n    setError('');\n    setNameError('');\n    setEmailError('');\n    setPasswordError('');\n    if (!name.trim()) {\n      setNameError('Enter your name.');\n      return;\n    }\n    if (!email.trim()) {\n      setEmailError('Enter your email.');\n      return;\n    }\n    if (!looksLikeEmail(email.trim())) {\n      setEmailError('Enter an email address, like name@example.com.');\n      return;\n    }\n    if (password.length < 8) {\n      setPasswordError('Use at least 8 characters.');\n      return;\n    }\n    setLoading(true);\n    const address = email.trim();\n    // Stands in for the request to the server.\n    // A failed request calls setError with one sentence instead, such as 'Your account was not created. Try again.'\n    timer.current = setTimeout(() => {\n      // Every address goes on to the same view, so the page never says whether it has an account.\n      // The Button stays loading until the view changes.\n      setLoading(false);\n      setSentTo(address);\n    }, 1200);\n  }\n\n  function handleSendAgain() {\n    // One click sends one email: clicks while it sends or reads 'Sent' do nothing.\n    if (resending || resent) return;\n    setResending(true);\n    // Stands in for the request to the server.\n    // A failed request shows an inline error Alert above the Buttons, such as 'The email was not sent. Try again.'\n    timer.current = setTimeout(() => {\n      setResending(false);\n      setResent(true);\n    }, 1200);\n  }\n\n  // The same view as the 'Check your email' case, in place of the form.\n  if (sentTo) {\n    return (\n      <Center fill>\n        <Icon icon={Mail} size=\"large\" color=\"secondary\" />\n        <Stack gap=\"medium\">\n          <Heading level={1} size=\"h5\">Check your email</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">We sent a link to {sentTo}. Open it to continue.</Paragraph>\n        </Stack>\n        <Stack gap=\"large\">\n          <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label={resent ? 'Sent' : 'Send Again'} loading={resending} onClickButton={handleSendAgain} />\n          <Button size=\"medium\" type=\"textOnly\" state=\"enabled\" label=\"Back to Login\" onClickButton={() => router.push('/login')} />\n        </Stack>\n      </Center>\n    );\n  }\n\n  return (\n    <Center fill>\n      <Image src={productMark} alt=\"Acme\" width={40} height={40} />\n      <TabsContainer fill>\n        <Tab label=\"Log In\" isSelected={false} href=\"/login\" router={router} onClickTab={() => {}} />\n        <Tab label=\"Sign Up\" isSelected onClickTab={() => {}} />\n      </TabsContainer>\n      <Form aria-label=\"Sign up\" onSubmit={handleSubmit}>\n        {error && <Alert type=\"error\" variant=\"inline\" message={error} showCloseButton onClose={() => setError('')} />}\n        <TextField id=\"signup-from-site-name\" label=\"Name\" autoComplete=\"name\" value={name} disabled={loading} error={Boolean(nameError)} errorText={nameError} onChange={(e) => { setName(e.target.value); setNameError(''); }} />\n        <TextField id=\"signup-from-site-email\" label=\"Email\" type=\"email\" autoComplete=\"username\" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }} />\n        <TextField id=\"signup-from-site-password\" label=\"Password\" type=\"password\" autoComplete=\"new-password\" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} helperText=\"Use at least 8 characters.\" onChange={(e) => { setPassword(e.target.value); setPasswordError(''); }} />\n        <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" htmlType=\"submit\" loading={loading} />\n      </Form>\n      <Line label=\"or\" />\n      <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Continue with Google\" decoIcon={<BrandIcon name=\"google\" />} />\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "BrandIcon",
+            "Button",
+            "Center",
+            "Form",
+            "Heading",
+            "Icon",
+            "Image",
+            "Line",
+            "Paragraph",
+            "Stack",
+            "Tab",
+            "TabsContainer",
+            "TextField"
+          ]
+        },
+        {
+          "id": "with-plan",
+          "title": "With a plan",
+          "useWhen": "The visitor chose a paid plan on the site, such as 'Sign Up for Pro'.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Mail } from 'lucide-react';\nimport Image from 'oneslash-design-system/components/image';\nimport TabsContainer from 'oneslash-design-system/components/tabsContainer';\nimport Tab from 'oneslash-design-system/components/tab';\nimport Form from 'oneslash-design-system/components/form';\nimport Alert from 'oneslash-design-system/components/alert';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Icon from 'oneslash-design-system/components/icon';\nimport Button from 'oneslash-design-system/components/button';\nimport Link from 'oneslash-design-system/components/link';\nimport Line from 'oneslash-design-system/components/line';\nimport BrandIcon from 'oneslash-design-system/components/brandIcon';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// The product's mark. A real app passes its own file.\nconst productMark =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E\";\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// The paid plans, with the names and prices of the case 'Plan picker'. A real app reads them from the same place.\n// Free needs no line: it is what the plain sign-up gives.\nconst paidPlans: Record<string, { name: string; price: number }> = {\n  pro: { name: 'Pro', price: 8 },\n  business: { name: 'Business', price: 16 },\n};\n\nconst trialDays = 14;\n\n// A small check: some text, an @, then some text.\nfunction looksLikeEmail(value: string) {\n  return /^[^@\\s]+@[^@\\s]+$/.test(value);\n}\n\n// `plan` is read from the address, such as '/sign-up?plan=pro'. A plan the app does not know shows the plain sign-up.\n// `failOnce` is for tests only: the first request fails, so the plan can be seen to stay.\nexport default function SignupFromSiteWithPlan({ plan = 'pro', failOnce = false }: { plan?: string; failOnce?: boolean } = {}) {\n  const picked = Object.prototype.hasOwnProperty.call(paidPlans, plan) ? paidPlans[plan] : undefined;\n  const [name, setName] = useState('Dana Lee');\n  const [email, setEmail] = useState('dana@acme.example');\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n  const [passwordError, setPasswordError] = useState('');\n  const [loading, setLoading] = useState(false);\n  // The address the link went to. Set once the account request ends, which shows the check-your-email view.\n  const [sentTo, setSentTo] = useState('');\n  const [resending, setResending] = useState(false);\n  const [resent, setResent] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const failNext = useRef(failOnce);\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // 'Sent' shows for 2 seconds, then the Button reads 'Send Again'.\n  useEffect(() => {\n    if (!resent) return;\n    const timer = setTimeout(() => setResent(false), 2000);\n    return () => clearTimeout(timer);\n  }, [resent]);\n\n  function handleSubmit() {\n    if (loading) return;\n    setError('');\n    setNameError('');\n    setEmailError('');\n    setPasswordError('');\n    if (!name.trim()) {\n      setNameError('Enter your name.');\n      return;\n    }\n    if (!email.trim()) {\n      setEmailError('Enter your email.');\n      return;\n    }\n    if (!looksLikeEmail(email.trim())) {\n      setEmailError('Enter an email address, like name@example.com.');\n      return;\n    }\n    if (password.length < 8) {\n      setPasswordError('Use at least 8 characters.');\n      return;\n    }\n    setLoading(true);\n    const address = email.trim();\n    // Stands in for the request to the server. It sends the plan with the account, so the app starts the trial on it.\n    timer.current = setTimeout(() => {\n      setLoading(false);\n      if (failNext.current) {\n        failNext.current = false;\n        // The plan line, the plan and the fields stay as they were.\n        setError('Your account was not created. Try again.');\n        return;\n      }\n      // Every address goes on to the same view, so the page never says whether it has an account.\n      // The Button stays loading until the view changes.\n      setSentTo(address);\n    }, 1200);\n  }\n\n  function handleSendAgain() {\n    // One click sends one email: clicks while it sends or reads 'Sent' do nothing.\n    if (resending || resent) return;\n    setResending(true);\n    // Stands in for the request to the server.\n    // A failed request shows an inline error Alert above the Buttons, such as 'The email was not sent. Try again.'\n    timer.current = setTimeout(() => {\n      setResending(false);\n      setResent(true);\n    }, 1200);\n  }\n\n  // The first page after sign-up says the plan again, so the person sees it was kept.\n  if (sentTo) {\n    return (\n      <Center fill>\n        <Icon icon={Mail} size=\"large\" color=\"secondary\" />\n        <Stack gap=\"medium\">\n          <Heading level={1} size=\"h5\">Check your email</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">We sent a link to {sentTo}. Open it to continue.</Paragraph>\n          {picked && <Paragraph tone=\"secondary\" measure=\"none\">{`Your plan is ${picked.name}. The ${trialDays}-day trial starts when you open the link.`}</Paragraph>}\n        </Stack>\n        <Stack gap=\"large\">\n          <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label={resent ? 'Sent' : 'Send Again'} loading={resending} onClickButton={handleSendAgain} />\n          <Button size=\"medium\" type=\"textOnly\" state=\"enabled\" label=\"Back to Login\" onClickButton={() => router.push('/login')} />\n        </Stack>\n      </Center>\n    );\n  }\n\n  return (\n    <Center fill>\n      <Image src={productMark} alt=\"Acme\" width={40} height={40} />\n      <TabsContainer fill>\n        {/* Log In keeps the plan too, for a visitor who already has an account. */}\n        <Tab label=\"Log In\" isSelected={false} href={picked ? `/login?plan=${plan}` : '/login'} router={router} onClickTab={() => {}} />\n        <Tab label=\"Sign Up\" isSelected onClickTab={() => {}} />\n      </TabsContainer>\n      {picked && (\n        // No card here: the person pays after the trial, once the account exists.\n        <Stack gap=\"small\">\n          <Alert type=\"info\" variant=\"inline\" message={`You picked ${picked.name}, ${formatMoney(picked.price)} per member per month. You pay after a ${trialDays}-day trial.`} autoDismiss={false} />\n          <Link href=\"/#pricing\" size=\"body2\">Change Plan</Link>\n        </Stack>\n      )}\n      <Form aria-label=\"Sign up\" onSubmit={handleSubmit}>\n        {error && <Alert type=\"error\" variant=\"inline\" message={error} showCloseButton onClose={() => setError('')} />}\n        <TextField id=\"signup-from-site-name\" label=\"Name\" autoComplete=\"name\" value={name} disabled={loading} error={Boolean(nameError)} errorText={nameError} onChange={(e) => { setName(e.target.value); setNameError(''); }} />\n        <TextField id=\"signup-from-site-email\" label=\"Email\" type=\"email\" autoComplete=\"username\" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }} />\n        <TextField id=\"signup-from-site-password\" label=\"Password\" type=\"password\" autoComplete=\"new-password\" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} helperText=\"Use at least 8 characters.\" onChange={(e) => { setPassword(e.target.value); setPasswordError(''); }} />\n        <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" htmlType=\"submit\" loading={loading} />\n      </Form>\n      <Line label=\"or\" />\n      <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Continue with Google\" decoIcon={<BrandIcon name=\"google\" />} />\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "BrandIcon",
+            "Button",
+            "Center",
+            "Form",
+            "Heading",
+            "Icon",
+            "Image",
+            "Line",
+            "Link",
+            "Paragraph",
+            "Stack",
+            "Tab",
+            "TabsContainer",
+            "TextField",
+            "formatMoney"
           ]
         }
       ]

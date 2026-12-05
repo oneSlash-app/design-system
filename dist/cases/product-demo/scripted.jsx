@@ -1,0 +1,94 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Bot, MessageSquare } from 'lucide-react';
+import PageShell from '../../components/pageShell';
+import SectionIntro from '../../components/sectionIntro';
+import Surface from '../../components/surface';
+import Message from '../../components/message';
+import UserImage from '../../components/userImage';
+import Tag from '../../components/tag';
+import TimeStamp from '../../components/timeStamp';
+import Paragraph from '../../components/paragraph';
+import Button from '../../components/button';
+import SegmentedControl from '../../components/segmentedControl';
+import StepList from '../../components/stepList';
+import SourceCard from '../../components/sourceCard';
+import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
+var agentName = 'Acme Agent';
+// A made-up thread. Every label in it is one the app has: the agent's marks, its steps and its source cards.
+var request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'When does the new pricing page go live?' };
+var repliedAt = new Date('2026-11-16T14:31:00Z');
+var reply = 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.';
+var scenes = [
+    { value: 'ask', label: 'Ask' },
+    { value: 'work', label: 'Work' },
+    { value: 'answer', label: 'Answer' },
+];
+// Long enough to read each scene.
+var sceneTime = 6000;
+// The agent's marks, as the rule 'An agent says what it is' says.
+function agentMeta(at) {
+    return (<>
+      <Tag variant="contained" size="small" label="Agent"/>
+      <TimeStamp createdAt={at} dateFormat="absolute" data="time"/>
+      <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
+    </>);
+}
+// `autoPlay` starts the scenes when the page opens. A real site passes it only when the visitor has not asked for
+// reduced motion, from `matchMedia('(prefers-reduced-motion: reduce)')`. Left out, the demo waits for the visitor.
+export default function ProductDemoScripted(_a) {
+    var _b = _a === void 0 ? {} : _a, _c = _b.autoPlay, autoPlay = _c === void 0 ? false : _c;
+    var _d = useState(autoPlay ? 'ask' : 'answer'), scene = _d[0], setScene = _d[1];
+    var _e = useState(!autoPlay), paused = _e[0], setPaused = _e[1];
+    var timer = useRef();
+    // Moves to the next scene while the demo plays, and stops when it is paused or leaves the page.
+    useEffect(function () {
+        if (paused)
+            return undefined;
+        timer.current = setInterval(function () {
+            setScene(function (s) { return scenes[(scenes.findIndex(function (x) { return x.value === s; }) + 1) % scenes.length].value; });
+        }, sceneTime);
+        return function () { return clearInterval(timer.current); };
+    }, [paused]);
+    var at = scenes.findIndex(function (x) { return x.value === scene; });
+    return (<PageShell>
+      <PageSection gap="xxlarge">
+        <SectionIntro id="product-demo-scripted" name="Ask the agent in the thread" statement="Acme Agent reads the thread and the docs, then answers with its sources."/>
+        {/* No live region: a screen reader is not read each scene as it changes. */}
+        <Surface padding="medium">
+          <Stack gap="large">
+            {/* Pause comes first, so a keyboard reaches it before anything moves. Picking a scene pauses too. */}
+            <Cluster justify="between">
+              <Cluster gap="small">
+                <Button size="small" type="secondary" state={paused ? 'selected' : 'enabled'} label="Pause" aria-pressed={paused} onClickButton={function () { return setPaused(function (p) { return !p; }); }}/>
+                <SegmentedControl size="small" width="fit" aria-label="Scene" options={scenes} value={scene} onChange={function (value) {
+            setPaused(true);
+            setScene(value);
+        }}/>
+              </Cluster>
+              <Tag variant="textOnly" size="small" label="Example"/>
+            </Cluster>
+            <Stack gap="small">
+              <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
+                <Paragraph measure="none">{request.text}</Paragraph>
+              </Message>
+              {at >= 1 && (<Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(repliedAt)} footer={at === 2 ? (
+            // Plain cards: a demo on the site opens nothing.
+            <Grid columns={2} gap="medium">
+                        <SourceCard icon={BookOpen} title="Launch plan" meta="Docs · Nov 14, 2026"/>
+                        <SourceCard icon={MessageSquare} title="Pricing page date" meta="#launch · Nov 15, 2026"/>
+                      </Grid>) : undefined}>
+                  {at === 2 ? (<Paragraph measure="none">{reply}</Paragraph>) : (<Stack gap="medium">
+                      <Paragraph size="caption" tone="secondary" measure="none">Working for 4 seconds</Paragraph>
+                      <StepList aria-label="Acme Agent's steps" steps={[
+                    { label: 'Read the thread in #launch', status: 'done' },
+                    { label: 'Read the launch plan', status: 'running' },
+                ]}/>
+                    </Stack>)}
+                </Message>)}
+            </Stack>
+          </Stack>
+        </Surface>
+      </PageSection>
+    </PageShell>);
+}
