@@ -6897,6 +6897,8 @@ test.describe('App cases of batch 11', () => {
     await expect(count).toHaveText('8 tasks');
     // One row by keyboard makes the header mixed again, and the bar takes the toolbar's place
     await expect(page.getByRole('button', { name: 'Add Task' })).toBeVisible();
+    // Checkbox follows `checked` in an effect, so a row shows the cleared state a few ms after the header does
+    await expect(box(page, 'Select Translate the FAQ')).toBeChecked({ checked: false });
     await box(page, 'Select Translate the FAQ').focus();
     await page.keyboard.press('Space');
     await expect(header).toBeChecked({ indeterminate: true });
