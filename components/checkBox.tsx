@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { popTransition, stateTransition } from './sharedStyles';
 
 interface CheckboxProps {
@@ -12,6 +12,10 @@ interface CheckboxProps {
   id?: string;
   /** Id of the element that describes the checkbox, e.g. help or error text */
   'aria-describedby'?: string;
+  /** Names a checkbox that has no visible label, e.g. a row checkbox named for its row */
+  'aria-label'?: string;
+  /** Mixed state, e.g. the header checkbox of a partly selected list. Shows a dash. A press calls `onChange(true)`. Does nothing while `checked` */
+  indeterminate?: boolean;
 }
 
 export default function Checkbox({
@@ -22,13 +26,23 @@ export default function Checkbox({
   disabled = false,
   id,
   'aria-describedby': ariaDescribedBy,
+  'aria-label': ariaLabel,
+  indeterminate = false,
 }: CheckboxProps) {
   const [isChecked, setIsChecked] = useState(checked);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isMixed = indeterminate && !isChecked;
+  const filled = isChecked || isMixed;
 
   // Follow the parent when it changes `checked` (e.g. resetting a form)
   useEffect(() => {
     setIsChecked(checked);
   }, [checked]);
+
+  // The DOM property is what browsers expose to assistive tech as mixed
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = isMixed;
+  }, [isMixed]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (disabled) return;
@@ -41,8 +55,11 @@ export default function Checkbox({
       {/* Native input keeps keyboard focus, Space to toggle and screen-reader semantics */}
       <input
         type="checkbox"
+        ref={inputRef}
         id={id}
         aria-describedby={ariaDescribedBy}
+        aria-label={ariaLabel}
+        data-indeterminate={isMixed ? 'true' : undefined}
         className="peer sr-only"
         checked={isChecked}
         disabled={disabled}
@@ -57,24 +74,24 @@ export default function Checkbox({
         <span
           className={`relative w-4 h-4 border-2 rounded ${stateTransition} ${
             disabled
-              ? isChecked
+              ? filled
                 ? 'bg-fg-disabled border-transparent'
                 : 'border-fg-disabled'
-              : isChecked
+              : filled
                 ? 'bg-fg-primary border-transparent'
                 : 'border-fg-secondary'
           } flex items-center justify-center`}
         >
-          {/* Always rendered so the tick can scale in and out */}
+          {/* Always rendered so the tick can scale in and out. The dash takes its place while mixed */}
           <svg
-            className={`w-3 h-3 text-fg-contrast ${popTransition} ${isChecked ? 'scale-100' : 'scale-0'}`}
+            className={`w-3 h-3 text-fg-contrast ${popTransition} ${filled ? 'scale-100' : 'scale-0'}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 12 12"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden
           >
-            <path strokeWidth="2" d="M1 6l4 3 6-7" />
+            <path strokeWidth="2" d={isMixed ? 'M2 6h8' : 'M1 6l4 3 6-7'} />
           </svg>
         </span>
       </span>

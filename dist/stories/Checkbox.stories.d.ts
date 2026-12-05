@@ -8,3 +8,4 @@ export declare const Checked: Story;
 export declare const Disabled: Story;
 export declare const DisabledChecked: Story;
 export declare const NoLabel: Story;
+export declare const Indeterminate: Story;

@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import Checkbox from "../components/checkBox";
 var meta = {
     title: "Components/Checkbox",
@@ -42,4 +43,12 @@ export var NoLabel = {
         checked: false,
         disabled: false,
     },
+};
+// Mixed: the header checkbox of a partly selected list. A press checks it
+function IndeterminateExample() {
+    var _a = useState(false), checked = _a[0], setChecked = _a[1];
+    return (<Checkbox label="Select all members" secondLabel="2 of 3 selected" checked={checked} indeterminate onChange={setChecked}/>);
+}
+export var Indeterminate = {
+    render: function () { return <IndeterminateExample />; },
 };

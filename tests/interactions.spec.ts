@@ -453,6 +453,21 @@ test.describe('Message actions', () => {
   });
 });
 
+test.describe('Checkbox', () => {
+  test('an indeterminate checkbox is mixed, and Space checks it and clears the mixed state', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-checkbox--indeterminate&viewMode=story');
+    const box = page.getByRole('checkbox', { name: /Select all members/ });
+    await expect(box).toBeAttached();
+    expect(await box.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
+    await expect(box).toBeChecked({ indeterminate: true });
+    await box.focus();
+    await page.keyboard.press('Space');
+    await expect(box).toBeChecked();
+    expect(await box.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(false);
+    await expect(box).not.toBeChecked({ indeterminate: true });
+  });
+});
+
 test.describe('FileChip', () => {
   test('the remove button calls onRemove', async ({ page }) => {
     await page.goto('/iframe.html?id=components-filechip--remove-probe&viewMode=story');

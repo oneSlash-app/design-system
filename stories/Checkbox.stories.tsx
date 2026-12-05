@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Checkbox from "../components/checkBox";
 
@@ -51,4 +52,22 @@ export const NoLabel: Story = {
     checked: false,
     disabled: false,
   },
+};
+
+// Mixed: the header checkbox of a partly selected list. A press checks it
+function IndeterminateExample() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <Checkbox
+      label="Select all members"
+      secondLabel="2 of 3 selected"
+      checked={checked}
+      indeterminate
+      onChange={setChecked}
+    />
+  );
+}
+
+export const Indeterminate: Story = {
+  render: () => <IndeterminateExample />,
 };
