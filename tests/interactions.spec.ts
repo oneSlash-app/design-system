@@ -7332,3 +7332,995 @@ test.describe('Part gaps of batch 11', () => {
     await expect(firstRow.locator('td')).toHaveText(['1', '1', '', 'export const limits = {']);
   });
 });
+
+test.describe('Mention in a message (batch 12)', () => {
+  const open = async (page: Page, option: string, width?: number) => {
+    if (width) await page.setViewportSize({ width, height: 812 });
+    await page.goto(`/iframe.html?id=cases--message-mention-${option}&viewMode=story`);
+    await page.locator('#storybook-root > *').first().waitFor();
+  };
+
+  test('a plain mention is text: Tab stops on none, the reader hears (you), and other @ words are not marked', async ({ page }) => {
+    await open(page, 'plain');
+    await expect(page.getByRole('link')).toHaveCount(0);
+    // The reader is named twice, and each mention says so in words, not only with its fill
+    await expect(page.getByText('@Dana Lee (you)', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('@Omar Reyes', { exact: true })).toHaveCount(1);
+    await expect(page.getByText('@Acme Agent', { exact: true })).toHaveCount(1);
+    // '@marketing' and the email address were not picked from the list: the line holds no mention
+    const plain = page.getByText('Thanks. I will tell @marketing, and questions can go to press@example.com.', { exact: true });
+    await expect(plain).toBeVisible();
+    await expect(plain.locator('*')).toHaveCount(0);
+    // Nothing in the thread takes focus
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.querySelector('#storybook-root')?.contains(document.activeElement))).toBe(false);
+  });
+
+  test('a linked mention is a link named by the @ and the name, in reading order, and the agent stays plain', async ({ page }) => {
+    await open(page, 'linked');
+    const links = page.getByRole('link');
+    await expect(links).toHaveText(['@Dana Lee (you)', '@Omar Reyes', '@Dana Lee (you)', '@Ben Carter']);
+    await expect(links.nth(1)).toHaveAttribute('href', '/people/omar-reyes');
+    await expect(page.getByRole('link', { name: '@Acme Agent' })).toHaveCount(0);
+    await expect(page.getByText('@Acme Agent', { exact: true })).toBeVisible();
+    for (const i of [0, 1, 2, 3]) {
+      await page.keyboard.press('Tab');
+      await expect(links.nth(i)).toBeFocused();
+    }
+  });
+
+  test('mentions wrap with the line at 375px', async ({ page }) => {
+    for (const option of ['plain', 'linked']) {
+      await open(page, option, 375);
+      await page.evaluate(() => document.fonts.ready);
+      await noSideScroll(page);
+    }
+  });
+});
+
+test.describe('Tool call (batch 12)', () => {
+  const open = async (page: Page, option: string, width?: number) => {
+    if (width) await page.setViewportSize({ width, height: 812 });
+    await page.goto(`/iframe.html?id=cases--agent-tool-call-${option}&viewMode=story`);
+    await page.locator('#storybook-root > *').first().waitFor();
+  };
+  const row = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  const issues = 'Search issues in the code host';
+  const visits = 'Read page visits from the analytics app';
+  const links = 'Check the links on the web';
+
+  test('each call is a closed row that says its state in words and opens in place with the keyboard', async ({ page }) => {
+    await open(page, 'rows');
+    for (const name of [issues, visits, links]) await expect(row(page, name)).toHaveAttribute('aria-expanded', 'false');
+    await expect(row(page, issues)).toHaveAccessibleDescription('Done. 2 open issues found.');
+    await expect(row(page, visits)).toHaveAccessibleDescription('Failed. The analytics app did not answer in time.');
+    await expect(row(page, links)).toHaveAccessibleDescription('Running');
+    // The steps of 'Agent at work' are still there, above the calls
+    await expect(page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem')).toHaveText([
+      'Done: Read the pricing page',
+      'Done: Looked for known problems',
+      'Running: Checking every link on the page',
+    ]);
+
+    await row(page, visits).focus();
+    await page.keyboard.press('Enter');
+    await expect(row(page, visits)).toHaveAttribute('aria-expanded', 'true');
+    await expect(row(page, visits)).toBeFocused();
+    const panel = page.getByRole('region', { name: visits });
+    await expect(panel.getByText('The analytics app did not answer in 30 seconds. The run went on without the visits.')).toBeVisible();
+    // The key is left out of the input
+    await expect(panel.getByRole('region', { name: 'Input to analytics.page_visits' })).toContainText('"api_key": "(hidden)"');
+    await expect(panel.getByRole('region', { name: 'Result from analytics.page_visits' })).toHaveText('Error 504: the request timed out after 30 seconds.');
+    // The other rows stay closed, and Down moves to the next one
+    await expect(row(page, issues)).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, links)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', { name: links }).getByText('No result yet.')).toBeVisible();
+  });
+
+  test('Stop is on the run only, and focus follows it when the run ends', async ({ page }) => {
+    await open(page, 'rows');
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toHaveCount(1);
+    await stop.focus();
+    await page.keyboard.press('Enter');
+    // Stop went away with focus on it, so the control that takes its place has focus
+    await expect(page.getByRole('button', { name: 'Run Again' })).toBeFocused({ timeout: 4000 });
+    await expect(row(page, links)).toHaveAccessibleDescription('Cancelled. The run was stopped.');
+    await expect(page.getByRole('status').filter({ hasText: 'Stopped' })).toHaveText('Stopped after 2 of 3 steps. Nothing was changed.');
+    // The calls that ran keep their rows
+    await expect(row(page, visits)).toHaveAccessibleDescription('Failed. The analytics app did not answer in time.');
+
+    await page.keyboard.press('Enter');
+    await expect(stop).toBeFocused();
+  });
+
+  test('a person reading a call keeps their place when the run ends, and the calls stay under the reply', async ({ page }) => {
+    await open(page, 'rows');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await page.getByRole('button', { name: 'Run Again' }).click({ timeout: 4000 });
+    await row(page, links).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', { name: links }).getByText('No result yet.')).toBeVisible();
+    // The call answers and the reply lands: focus is still on the row, which now shows the result
+    await expect(page.getByText(/^All 14 links on the pricing page work\./)).toBeVisible({ timeout: 6000 });
+    await expect(row(page, links)).toBeFocused();
+    await expect(row(page, links)).toHaveAccessibleDescription('Done. All 14 links work.');
+    await expect(page.getByRole('region', { name: 'Result from links.check' })).toContainText('"working": 14');
+    // The failed call is still there, and the reply says what it left out
+    await expect(row(page, visits)).toHaveAccessibleDescription('Failed. The analytics app did not answer in time.');
+    await expect(page.getByText(/I could not read how many people visit the page/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop' })).toHaveCount(0);
+  });
+
+  test('the run log shows every call open, with its state in words and no Stop', async ({ page }) => {
+    await open(page, 'run-log');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText([issues, visits, links]);
+    for (const state of ['Done', 'Failed', 'Running']) await expect(page.getByText(state, { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Input to analytics.page_visits' })).toContainText('"api_key": "(hidden)"');
+    await expect(page.getByText('No result yet.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Try/ })).toHaveCount(0);
+    // Every Copy button says what it copies
+    await expect(page.getByRole('button', { name: 'Copy Input to issues.search' })).toHaveCount(1);
+  });
+
+  test('neither option scrolls sideways at 375px, with every row open', async ({ page }) => {
+    await open(page, 'rows', 375);
+    for (const name of [issues, visits, links]) await row(page, name).click();
+    await page.evaluate(() => document.fonts.ready);
+    await noSideScroll(page);
+    await open(page, 'run-log', 375);
+    await page.evaluate(() => document.fonts.ready);
+    await noSideScroll(page);
+  });
+});
+
+test.describe('Connect a tool server (batch 12)', () => {
+  const field = (page: Page) => page.getByRole('textbox', { name: 'Server address' });
+  const named = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  test('neither option scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['tool-server-connect-by-address', 'tool-server-connect-from-list']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.getByRole('dialog').waitFor({ timeout: 5000 });
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('an address problem shows under the field, keeps what was typed and keeps focus in the field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-connect-by-address&viewMode=story');
+    await expect(field(page)).toBeFocused();
+    // Continue is disabled while the field is empty
+    await field(page).fill('');
+    await expect(named(page, 'Continue')).toBeDisabled();
+    // Not a full https address
+    await field(page).fill('tools.northwind.example');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Enter a full address that starts with https://, like https://tools.example.com/mcp.')).toBeVisible();
+    await expect(field(page)).toBeFocused();
+    await expect(field(page)).toHaveValue('tools.northwind.example');
+    // Already connected
+    await field(page).fill('https://tools.harbor.example/mcp');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('This server is already connected as Harbor Docs.')).toBeVisible();
+    await expect(field(page)).toBeFocused();
+    // Nothing answers: the field was disabled while the check ran, and focus comes back to it
+    await field(page).fill('https://down.northwind.example/mcp');
+    await page.keyboard.press('Enter');
+    await expect(field(page)).toBeDisabled();
+    // Escape does not close the Modal while the check runs
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Nothing answered at this address. Check it for typos, or try again in a minute.')).toBeVisible({ timeout: 3000 });
+    await expect(field(page)).toBeFocused();
+    await expect(field(page)).toHaveValue('https://down.northwind.example/mcp');
+    // Something answers that is not a tool server
+    await field(page).fill('https://www.northwind.example');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('This address answered, but not as a tool server. Ask whoever runs the server for its address.')).toBeVisible({ timeout: 3000 });
+    await expect(field(page)).toBeFocused();
+  });
+
+  test('each step moves focus to its heading, and the connected server takes focus on Manage Tools', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-connect-by-address&viewMode=story');
+    await expect(field(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Northwind CRM asks you to log in' })).toBeFocused({ timeout: 3000 });
+    await named(page, 'Log In').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Northwind CRM offers 5 tools' })).toBeFocused({ timeout: 3000 });
+    // Nothing is connected until Connect is pressed
+    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toHaveCount(0);
+    await expect(page.getByText('Risky: it deletes a contact for good.')).toBeVisible();
+    await named(page, 'Connect').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('a server that asks for no login goes straight to its tools, and Escape gives focus back to Connect Tool Server', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-connect-by-address&viewMode=story');
+    await field(page).fill('https://open.northwind.example/mcp');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Northwind CRM offers 5 tools' })).toBeFocused({ timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await expect(named(page, 'Connect Tool Server')).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toHaveCount(0);
+    // It opens again on an empty field
+    await page.keyboard.press('Enter');
+    await expect(field(page)).toBeFocused();
+    await expect(field(page)).toHaveValue('');
+  });
+
+  test('in the list, Cancel gives focus back to the row, a server that does not answer says so, and Connect ends on Manage Tools', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-connect-from-list&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Connect Northwind CRM' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(named(page, 'Connect Northwind CRM')).toBeFocused();
+    // A server that does not answer: the row says so and its Button keeps focus
+    await named(page, 'Connect Beacon Status').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Beacon Status did not answer, so nothing was connected. Try again in a minute.')).toBeVisible({ timeout: 3000 });
+    await expect(named(page, 'Connect Beacon Status')).toBeFocused();
+    // The tools show before anything is connected
+    await named(page, 'Connect Northwind CRM').focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible({ timeout: 3000 });
+    await expect(dialog.getByText('Risky: it deletes a contact for good.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Connect', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toBeFocused({ timeout: 3000 });
+    await expect(named(page, 'Connect Northwind CRM')).toHaveCount(0);
+  });
+});
+
+test.describe('Tools of a connected server (batch 12)', () => {
+  const named = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  test('neither option scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['tool-server-tools-per-tool', 'tool-server-tools-on-off']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await page.getByRole('heading', { name: 'Northwind CRM' }).waitFor({ timeout: 5000 });
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('a risky tool offers no Allow, a new tool starts on Never, and a choice keeps focus while it saves', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-tools-per-tool&viewMode=story');
+    const group = (name: string) => page.getByRole('radiogroup', { name });
+    await expect(group('Delete a contact').getByRole('radio')).toHaveText(['Ask', 'Never']);
+    await expect(group('Search contacts').getByRole('radio')).toHaveText(['Allow', 'Ask', 'Never']);
+    await expect(group('Export contacts').getByRole('radio', { name: 'Never' })).toBeChecked();
+    await expect(group('Merge contacts').getByRole('radio')).toHaveText(['Ask', 'Never']);
+    await expect(group('Merge contacts').getByRole('radio', { name: 'Never' })).toBeChecked();
+    // Arrow keys change the choice, and focus stays in the group while it saves
+    await group('Export contacts').getByRole('radio', { name: 'Never' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(group('Export contacts').getByRole('radio', { name: 'Ask' })).toBeChecked();
+    await expect(group('Export contacts').getByRole('radio', { name: 'Ask' })).toBeFocused();
+  });
+
+  test('Try Again moves focus to Disconnect, and Disconnect confirms in the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-tools-per-tool&viewMode=story');
+    await expect(page.getByText('Not responding', { exact: true })).toBeVisible();
+    const disconnect = named(page, 'Disconnect Northwind CRM');
+    const cancel = named(page, 'Cancel disconnecting Northwind CRM');
+    await named(page, 'Try again to reach Northwind CRM').focus();
+    await page.keyboard.press('Enter');
+    await expect(disconnect).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Connected', { exact: true })).toBeVisible();
+    await expect(named(page, 'Try again to reach Northwind CRM')).toHaveCount(0);
+    // The confirm opens with focus on Cancel and says what is lost
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await expect(page.getByText('Disconnect Northwind CRM? Acme Agent loses its 7 tools at once. You can connect it again.')).toBeVisible();
+    // Cancel gives focus back to Disconnect
+    await page.keyboard.press('Enter');
+    await expect(disconnect).toBeFocused();
+    await expect(cancel).toHaveCount(0);
+    // After the server is gone, focus goes to Connect Tool Server and a toast names the server
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Connect Tool Server')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Northwind CRM disconnected.')).toBeVisible();
+    await expect(page.getByText('No tool servers')).toBeVisible();
+  });
+
+  test('Reconnect moves focus to Disconnect, a switch keeps focus while it saves, and a failed save goes back and says why', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--tool-server-tools-on-off&viewMode=story');
+    await expect(page.getByText('Needs reconnect', { exact: true })).toBeVisible();
+    await named(page, 'Reconnect Northwind CRM').focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Disconnect Northwind CRM')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Connected', { exact: true })).toBeVisible();
+    // New tools start off
+    const tool = (name: string) => page.getByRole('switch', { name });
+    await expect(tool('Export contacts')).not.toBeChecked();
+    await expect(tool('Merge contacts')).not.toBeChecked();
+    // A switch saves in place and keeps focus while it is busy
+    await tool('Export contacts').focus();
+    await page.keyboard.press('Space');
+    await expect(tool('Export contacts')).toBeChecked();
+    await expect(tool('Export contacts')).toHaveAttribute('aria-busy', 'true');
+    await expect(tool('Export contacts')).toBeFocused();
+    await expect(tool('Export contacts')).not.toHaveAttribute('aria-busy', 'true', { timeout: 3000 });
+    await expect(tool('Export contacts')).toBeChecked();
+    // A save that fails puts the old value back and says why beside the switch
+    await tool('Update a deal').focus();
+    await page.keyboard.press('Space');
+    await expect(tool('Update a deal')).not.toBeChecked();
+    await expect(page.getByText('Could not save. Try again.')).toBeVisible({ timeout: 3000 });
+    await expect(tool('Update a deal')).toBeChecked();
+    await expect(tool('Update a deal')).toBeFocused();
+  });
+});
+
+test.describe('Share dialog (batch 12)', () => {
+  const open = async (page: Page, option = 'people-and-link') => {
+    await page.goto(`/iframe.html?id=cases--share-dialog-${option}&viewMode=story`);
+    const dialog = page.getByRole('dialog', { name: 'Share Report' });
+    await expect(dialog).toBeVisible();
+    return dialog;
+  };
+
+  test('focus starts in the field, and adding a person keeps it there and says the new count', async ({ page }) => {
+    const dialog = await open(page);
+    const field = dialog.getByLabel('Name or email');
+    await expect(field).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Add' })).toBeDisabled();
+    // A person who is already there shows under the field, and the field keeps focus
+    await page.keyboard.type('ben carter');
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveAccessibleDescription('Ben Carter already has access.');
+    await expect(field).toBeFocused();
+    // Enter adds. While it runs the field is read-only, not disabled, so focus stays in it
+    await field.fill('Mia Park');
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveAttribute('readonly', '');
+    await expect(field).toBeFocused();
+    await expect(dialog.getByRole('combobox', { name: 'Access for Mia Park' })).toBeVisible({ timeout: 3000 });
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await expect(dialog.getByRole('status').filter({ hasText: 'have access' })).toHaveText('4 people have access.');
+    // The list shows the new person, so there is no toast
+    await expect(page.getByText('Mia Park', { exact: true })).toHaveCount(1);
+    // Pressing 'Add' with a pointer puts focus back in the field too, because 'Add' is disabled again
+    await field.fill('sam@partner.example');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    await expect(dialog.getByRole('combobox', { name: 'Access for sam@partner.example' })).toBeVisible({ timeout: 3000 });
+    await expect(field).toBeFocused();
+  });
+
+  test('remove is confirmed in the row and focus moves with the confirm', async ({ page }) => {
+    const dialog = await open(page);
+    const field = dialog.getByLabel('Name or email');
+    await dialog.getByRole('button', { name: 'Remove Ben Carter' }).focus();
+    await page.keyboard.press('Enter');
+    const cancel = dialog.getByRole('button', { name: 'Cancel removing Ben Carter' });
+    await expect(cancel).toBeFocused();
+    await expect(dialog.getByText('Remove Ben Carter?')).toBeVisible();
+    // Cancel puts focus back on the row's Remove
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Remove Ben Carter' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    // While the remove runs, Escape does not close the Modal and 'Done' is disabled
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeDisabled();
+    // The row is gone: focus is on the next row's Remove, and a toast names the person
+    await expect(dialog.getByRole('button', { name: 'Remove Omar Reyes' })).toBeFocused({ timeout: 3000 });
+    await expect(dialog.getByRole('button', { name: 'Remove Ben Carter' })).toHaveCount(0);
+    await expect(page.getByText('Ben Carter removed from Q3 report.').first()).toBeVisible();
+    await expect(dialog.getByRole('status').filter({ hasText: 'have access' })).toHaveText('2 people have access.');
+    // With no row left to remove, focus goes to the field
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(field).toBeFocused({ timeout: 3000 });
+    await expect(dialog.getByRole('status').filter({ hasText: 'has access' })).toHaveText('1 person has access.');
+  });
+
+  test('a level and the link choice save in place and keep focus, and the Modal gives focus back to Share', async ({ page }) => {
+    const dialog = await open(page);
+    const level = dialog.getByRole('combobox', { name: 'Access for Omar Reyes' });
+    await level.click();
+    await page.getByRole('option', { name: 'Can edit' }).click();
+    await expect(level).toContainText('Can edit');
+    await expect(level).toBeFocused();
+    const link = dialog.getByRole('combobox', { name: 'Who can open the link' });
+    await link.click();
+    await page.getByRole('option', { name: 'Anyone with the link' }).click();
+    await expect(dialog.getByText('Anyone who has the link can view this report. They do not need to log in.')).toBeVisible();
+    await expect(link).toBeFocused();
+    // 'Copied' shows only once the link is on the clipboard
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await dialog.getByRole('button', { name: 'Copy Link to this report' }).click();
+    await expect(dialog.getByRole('button', { name: 'Copied Link to this report' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://acme.example/reports/q3');
+    // Opened from 'Share', it gives focus back to 'Share'
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toHaveCount(0);
+    const share = page.getByRole('button', { name: 'Share' });
+    await share.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByLabel('Name or email')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(share).toBeFocused();
+  });
+
+  test('a person who cannot share sees who has access as text, with the link and no control that changes it', async ({ page }) => {
+    const dialog = await open(page, 'view-only');
+    await expect(dialog.getByText('Only the owner can change who has access. The owner is Ben Carter.')).toBeVisible();
+    await expect(dialog.getByRole('combobox')).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /Remove/ })).toHaveCount(0);
+    await expect(dialog.getByRole('listitem')).toHaveCount(3);
+    await expect(dialog.getByRole('button', { name: 'Copy Link to this report' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused();
+    for (const width of [1024, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+      expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    }
+  });
+});
+
+test.describe('Undo (batch 12)', () => {
+  test('a row is archived at once, keeps its place, and focus moves between Archive and Undo', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--undo-action-in-the-row&viewMode=story');
+    const archive = page.getByRole('button', { name: 'Archive Q3 report' });
+    const undo = page.getByRole('button', { name: 'Undo archiving Q3 report' });
+    const below = page.getByRole('button', { name: 'Archive Roadmap' });
+    const before = await below.boundingBox();
+    await archive.focus();
+    await page.keyboard.press('Enter');
+    // No confirm and no toast: the row says it, and focus is on 'Undo' where 'Archive' was
+    await expect(undo).toBeFocused();
+    await expect(page.getByText('Q3 report archived.')).toHaveCount(1);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect((await below.boundingBox())?.y).toBe(before?.y);
+    // 'Undo' has no timer: it is still there after a toast would have closed
+    await page.waitForTimeout(5500);
+    await expect(undo).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(archive).toBeFocused();
+    await expect(page.getByText('Q3 report archived.')).toHaveCount(0);
+    expect((await below.boundingBox())?.y).toBe(before?.y);
+    // The row that opened archived can be undone too
+    await page.getByRole('button', { name: 'Undo archiving Budget review' }).click();
+    await expect(page.getByRole('button', { name: 'Archive Budget review' })).toBeFocused();
+    // On a phone the archived row is as tall as it was too
+    await page.setViewportSize({ width: 375, height: 812 });
+    const narrow = await below.boundingBox();
+    await archive.click();
+    await expect(undo).toBeFocused();
+    expect((await below.boundingBox())?.y).toBe(narrow?.y);
+  });
+
+  test('a failed archive puts the row back, moves focus back to Archive and says so in a toast that stays', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--undo-action-in-the-row&viewMode=story');
+    const archive = page.getByRole('button', { name: 'Archive Hiring plan' });
+    await archive.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Undo archiving Hiring plan' })).toBeFocused();
+    await expect(archive).toBeFocused({ timeout: 3000 });
+    const message = page.getByText('Could not archive Hiring plan. Try again.').first();
+    await expect(message).toBeVisible();
+    await page.waitForTimeout(5500);
+    await expect(message).toBeVisible();
+  });
+
+  test('archiving the open report shows one line above the list, and Undo puts focus on the row that came back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--undo-action-line&viewMode=story');
+    // Opens as if 'Q3 report' was just archived
+    await expect(page.getByText('Q3 report archived.')).toBeVisible();
+    await page.getByRole('button', { name: 'Undo archiving Q3 report' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Open Q3 report' })).toBeFocused();
+    await expect(page.getByText('Q3 report archived.')).toHaveCount(0);
+    // Archive from the report's own page: the page closes and focus is on 'Undo' in the line
+    await page.getByRole('button', { name: 'Open Budget review' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Back to Reports' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Archive' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Undo archiving Budget review' })).toBeFocused();
+    await expect(page.getByText('Budget review archived.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open Budget review' })).toHaveCount(0);
+    // The line has no timer
+    await page.waitForTimeout(5500);
+    await expect(page.getByRole('button', { name: 'Undo archiving Budget review' })).toBeFocused();
+    // Leaving the list ends the line, and coming back puts focus on the row that was open
+    await page.getByRole('button', { name: 'Open Hiring plan' }).click();
+    await page.getByRole('button', { name: 'Back to Reports' }).click();
+    await expect(page.getByRole('button', { name: 'Open Hiring plan' })).toBeFocused();
+    await expect(page.getByText('Budget review archived.')).toHaveCount(0);
+  });
+});
+
+test.describe('Keyboard shortcuts help (batch 12)', () => {
+  // The example reads the system from the user agent, so each test sets it
+  const asSystem = (page: Page, userAgent: string) =>
+    page.addInitScript((ua) => Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => ua }), userAgent);
+  const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36';
+  const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+
+  test('the list opens from the Help menu and from Cmd or Ctrl+/, and closing gives focus to the Help button', async ({ page }) => {
+    await asSystem(page, MAC);
+    await page.goto('/iframe.html?id=cases--keyboard-shortcuts-modal&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+    await expect(dialog).toBeVisible();
+    // Focus lands on Close, the only control
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    // Three groups, each a list under its heading
+    await expect(dialog.getByRole('heading', { level: 3 })).toHaveText(['Anywhere', 'In a message field', 'In a list or a menu']);
+    await expect(dialog.getByRole('list')).toHaveCount(3);
+    await expect(dialog.getByRole('listitem').first()).toHaveText('Go to a placeCmdK');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    // The menu item opens it. The item is gone on close, so focus goes to the Help button
+    const help = page.getByRole('button', { name: 'Help' });
+    await help.click();
+    await settled(page);
+    const item = page.getByRole('menuitem', { name: /Keyboard Shortcuts/ });
+    await expect(item).toContainText('Cmd+/');
+    await item.click();
+    await expect(dialog).toBeVisible();
+    await expect(help).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(help).toBeFocused();
+    // The shortcut opens it from there, with Ctrl or Cmd, and focus comes back to where it was
+    await page.keyboard.press('Control+/');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(help).toBeFocused();
+    await page.keyboard.press('Meta+/');
+    await expect(dialog).toBeVisible();
+    // Pressed again while the list is open, it does nothing
+    await page.keyboard.press('Meta+/');
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog).toBeVisible();
+  });
+
+  test('the keys are named for the system: Ctrl on Windows, in the list and on the menu item', async ({ page }) => {
+    await asSystem(page, WINDOWS);
+    await page.goto('/iframe.html?id=cases--keyboard-shortcuts-modal&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+    await expect(dialog.getByRole('listitem').first()).toHaveText('Go to a placeCtrlK');
+    await expect(dialog.getByText('Cmd')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Help' }).click();
+    await expect(page.getByRole('menuitem', { name: /Keyboard Shortcuts/ })).toContainText('Ctrl+/');
+  });
+
+  test('the searchable list finds an action or a key, leaves the shortcut alone in its field, and Clear Search puts focus back', async ({ page }) => {
+    await asSystem(page, MAC);
+    await page.goto('/iframe.html?id=cases--keyboard-shortcuts-searchable&viewMode=story');
+    const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+    const field = dialog.getByRole('searchbox', { name: 'Search shortcuts' });
+    await expect(field).toBeFocused();
+    const status = dialog.getByRole('status');
+    await expect(status).toHaveText('20 shortcuts');
+    // By the action's words
+    await field.fill('send');
+    await expect(status).toHaveText('1 shortcut matches "send"');
+    await expect(dialog.getByRole('listitem')).toHaveText(['Send the messageEnter']);
+    // By a key's name
+    await field.fill('cmd');
+    await expect(status).toHaveText('11 shortcuts match "cmd"');
+    // The shortcut does nothing while the person types in the field
+    await page.keyboard.press('Control+/');
+    await expect(dialog).toHaveCount(1);
+    await expect(field).toHaveValue('cmd');
+    await expect(field).toBeFocused();
+    // Nothing matches: the words, and a Button that clears them and gives focus to the field
+    await field.fill('zzz');
+    await expect(dialog.getByText('No shortcuts match "zzz"', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Clear Search' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await expect(status).toHaveText('20 shortcuts');
+    // It opens whole the next time
+    await field.fill('undo');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: 'Help' }).click();
+    await settled(page);
+    await page.getByRole('menuitem', { name: /Keyboard Shortcuts/ }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Help' })).toBeFocused();
+  });
+
+  test('the list fits a phone: the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['modal', 'searchable']) {
+      await page.goto(`/iframe.html?id=cases--keyboard-shortcuts-${id}&viewMode=story`);
+      const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+      await expect(dialog).toBeVisible();
+      const m = await dialog.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth, doc: document.documentElement.scrollWidth, view: document.documentElement.clientWidth }));
+      expect(m.scroll).toBeLessThanOrEqual(m.client);
+      expect(m.doc).toBeLessThanOrEqual(m.view);
+    }
+  });
+});
+
+test.describe('Audit log (batch 12)', () => {
+  test('each filter is a menu that gives focus back to its Button, and the count line follows', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--audit-log-table&viewMode=story');
+    const status = page.getByRole('status').filter({ hasText: 'events' });
+    await expect(status).toHaveText('103 of 312 events, last 30 days.');
+    const table = page.getByRole('table', { name: 'Audit log' });
+    await expect(table.getByRole('row')).toHaveCount(26);
+    // Opened with the keyboard: the current choice is checked, and Escape gives focus back
+    const anyone = page.getByRole('button', { name: 'Anyone, filter by who did it' });
+    await anyone.focus();
+    await page.keyboard.press('Enter');
+    const whoMenu = page.getByRole('menu', { name: 'Filter by who did it' });
+    await expect(whoMenu).toBeVisible();
+    await expect(anyone).toHaveAttribute('aria-expanded', 'true');
+    await expect(whoMenu.getByRole('menuitemradio', { name: 'Anyone' })).toHaveAttribute('aria-checked', 'true');
+    // The agent is in the list under its own name, after the people
+    await expect(whoMenu.getByRole('menuitemradio')).toHaveText(['Anyone', 'Dana Lee', 'Ben Carter', 'Omar Reyes', 'Mia Park', 'Acme Agent']);
+    await page.keyboard.press('Escape');
+    await expect(whoMenu).toBeHidden();
+    await expect(anyone).toBeFocused();
+    // A choice closes the menu, renames the Button and keeps focus on it
+    await anyone.click();
+    await settled(page);
+    await whoMenu.getByRole('menuitemradio', { name: 'Acme Agent' }).click();
+    await expect(whoMenu).toBeHidden();
+    const agent = page.getByRole('button', { name: 'Acme Agent, filter by who did it' });
+    await expect(agent).toBeFocused();
+    await expect(status).toHaveText('16 of 312 events, Acme Agent, last 30 days.');
+    // Every row left is the agent's, and says who asked or approved
+    for (const row of (await table.getByRole('row').all()).slice(1)) {
+      await expect(row.getByRole('cell').nth(1)).toHaveText('Acme Agent');
+      await expect(row.getByRole('cell').nth(2)).toHaveText(/, (approved|asked) by /);
+    }
+    // The date is a preset, and one is always on
+    await page.getByRole('button', { name: 'Last 30 Days, filter by date' }).click();
+    await settled(page);
+    const dateMenu = page.getByRole('menu', { name: 'Filter by date' });
+    await expect(dateMenu.getByRole('menuitemradio', { name: 'Last 30 Days' })).toHaveAttribute('aria-checked', 'true');
+    await dateMenu.getByRole('menuitemradio', { name: 'All Time' }).click();
+    await expect(page.getByRole('button', { name: 'All Time, filter by date' })).toBeFocused();
+    await expect(status).toHaveText('48 of 312 events, Acme Agent.');
+  });
+
+  test('filters that find nothing name themselves, and Clear Filters gives focus to the first filter', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--audit-log-table&viewMode=story');
+    await page.getByRole('button', { name: 'Anyone, filter by who did it' }).click();
+    await settled(page);
+    await page.getByRole('menuitemradio', { name: 'Omar Reyes' }).click();
+    await page.getByRole('button', { name: 'Any Action, filter by action' }).click();
+    await settled(page);
+    await page.getByRole('menuitemradio', { name: 'Billing' }).click();
+    await expect(page.getByText('No events match Omar Reyes, billing, last 30 days')).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Clear Filters' }).click();
+    await expect(page.getByRole('button', { name: 'Anyone, filter by who did it' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Any Action, filter by action' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'All Time, filter by date' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'events' })).toHaveText('312 events');
+    await expect(page.getByRole('table', { name: 'Audit log' })).toBeVisible();
+  });
+
+  test('Next keeps focus, a filter goes back to page 1, and an export is written to the log', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--audit-log-table&viewMode=story');
+    const pager = page.getByRole('navigation', { name: 'Audit log pages' });
+    await expect(pager).toContainText('Page 1 of 5');
+    const next = pager.getByRole('button', { name: 'Next page' });
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(pager).toContainText('Page 2 of 5');
+    await expect(next).toBeFocused();
+    await page.getByRole('button', { name: 'Any Action, filter by action' }).click();
+    await settled(page);
+    await page.getByRole('menuitemradio', { name: 'Members' }).click();
+    // One page is left, so the pager shows nothing
+    const table = page.getByRole('table', { name: 'Audit log' });
+    await expect(table.getByRole('row').nth(1).getByRole('cell').nth(0)).toHaveText('Nov 16, 2026, 5:27 AM');
+    await expect(pager).toBeHidden();
+    // The export holds what the filters leave. The Button keeps its label and focus while it works
+    const before = (await table.getByRole('row').count()) - 1;
+    const exportButton = page.getByRole('button', { name: 'Export CSV' });
+    await exportButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(exportButton).toHaveAttribute('aria-busy', 'true');
+    await expect(exportButton).toBeFocused();
+    // The toast says it, on screen and in the Toaster's polite status
+    await expect(page.getByText(`Exported ${before} events to acme-audit-log.csv.`)).toHaveCount(2);
+    await expect(exportButton).toBeFocused();
+    // It is an event too: clear the action filter and it is the newest row
+    await page.getByRole('button', { name: 'Members, filter by action' }).click();
+    await settled(page);
+    await page.getByRole('menuitemradio', { name: 'Any Action' }).click();
+    const first = table.getByRole('row').nth(1);
+    await expect(first.getByRole('cell').nth(0)).toHaveText('Nov 16, 2026, 2:40 PM');
+    // The cell's text starts with the initial in the decorative avatar
+    await expect(first.getByRole('cell').nth(1)).toContainText('Dana Lee');
+    await expect(first.getByRole('cell').nth(2)).toHaveText(`Exported ${before} events from the audit log`);
+    await expect(page.getByRole('status').filter({ hasText: 'of 313' })).toHaveText('104 of 313 events, last 30 days.');
+  });
+
+  test('on a phone the table scrolls inside its named region and the page does not', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--audit-log-table&viewMode=story');
+    const region = page.getByRole('region', { name: 'Audit log' });
+    await expect(region).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    const m = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+  });
+});
+
+test.describe('Two-step login setup (batch 12)', () => {
+  const story = (page: Page, id: string) => page.goto(`/iframe.html?id=cases--two-step-setup-${id}&viewMode=story`);
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  const stepHeading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
+  const passwordField = (page: Page) => page.getByRole('textbox', { name: 'Password' });
+  const codeField = (page: Page) => page.getByRole('textbox', { name: '6-digit code' });
+  const section = (page: Page) => page.getByRole('region', { name: 'Two-step login' });
+
+  test('neither example scrolls sideways at 375px, in any step', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const fits = async (what: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), what).toBe(false);
+    };
+    // On the page: the backup codes, then the password step, then the key and the code
+    await story(page, 'on-page');
+    await page.getByText('Copy them now. You will not see them again.').waitFor();
+    await fits('on-page codes');
+    await button(page, 'Done').click();
+    await button(page, 'Get New Backup Codes').click();
+    await passwordField(page).waitFor();
+    await fits('on-page password');
+    // In the Modal: the password, then the key, whose whole text shows on a phone
+    await story(page, 'modal');
+    await passwordField(page).fill('long-enough');
+    await page.keyboard.press('Enter');
+    await codeField(page).waitFor();
+    await fits('modal key');
+    const key = page.getByRole('region', { name: 'Setup key' });
+    await expect(key).toContainText('KR4W 2ZLT MFXG 6ZDF ONSW 45DJ NZTS 4LTB');
+    expect(await key.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+  });
+
+  test('on the page, focus follows every step by keyboard, and a refused password or code puts it in the field', async ({ page }) => {
+    test.setTimeout(60000);
+    await story(page, 'on-page');
+    // Opens on the backup codes, shown once: 'Done' takes them away and focus goes to the first Button of the section
+    await expect(stepHeading(page, 'Step 3 of 3: Save your backup codes')).toBeVisible();
+    const codes = page.getByRole('region', { name: 'Backup codes' });
+    await expect(codes).toContainText('4f7k-29qm');
+    await button(page, 'Done').focus();
+    await page.keyboard.press('Enter');
+    await expect(button(page, 'Get New Backup Codes')).toBeFocused();
+    await expect(codes).toHaveCount(0);
+    await expect(section(page)).toContainText('On. You enter a code from your authenticator app when you log in.');
+
+    // Turning it off asks for the password in place: focus on the step's heading, 'Cancel' first, the danger Button waits
+    await page.keyboard.press('Tab');
+    await expect(button(page, 'Turn Off Two-Step Login')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Turn off two-step login')).toBeFocused();
+    await expect(button(page, 'Turn Off')).toBeDisabled();
+    // Cancel gives focus back to the Button that opened the step
+    await page.keyboard.press('Tab');
+    await expect(passwordField(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(button(page, 'Cancel')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(button(page, 'Turn Off Two-Step Login')).toBeFocused();
+    // A wrong password shows under the field, keeps it on, and focus goes to the field
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('incorrect');
+    await expect(button(page, 'Turn Off')).toBeEnabled();
+    await page.keyboard.press('Enter');
+    // The Button keeps its label while the request runs
+    await expect(button(page, 'Turn Off')).toHaveAttribute('aria-busy', 'true');
+    const passwordError = page.locator('#two-step-setup-on-page-password-error');
+    await expect(passwordError).toHaveText('That password is not right. Try again.');
+    await expect(passwordField(page)).toBeFocused();
+    await expect(passwordField(page)).toHaveAttribute('aria-describedby', /two-step-setup-on-page-password-error/);
+    await expect(section(page)).toContainText('On.');
+    // The right one turns it off. The Buttons are gone, so the only one left takes focus, and no toast shows
+    await passwordField(page).fill('long-enough');
+    await page.keyboard.press('Enter');
+    await expect(button(page, 'Set Up Two-Step Login')).toBeFocused();
+    await expect(section(page)).toContainText('Off. You log in with your password only.');
+    await expect(page.getByRole('status')).toHaveCount(0);
+
+    // The setup: every step opens with focus on its numbered heading
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Step 1 of 3: Enter your password')).toBeFocused();
+    await expect(passwordField(page)).toHaveAttribute('autocomplete', 'current-password');
+    await expect(passwordField(page)).toHaveAttribute('type', 'password');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(passwordError).toHaveText('Enter your password.');
+    await expect(passwordField(page)).toBeFocused();
+    await page.keyboard.type('long-enough');
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Step 2 of 3: Add Acme to your authenticator app')).toBeFocused();
+    // The key is text, and nothing on the page is a picture of it
+    await expect(page.getByRole('region', { name: 'Setup key' })).toContainText('KR4W 2ZLT MFXG 6ZDF ONSW 45DJ NZTS 4LTB');
+    await expect(page.getByRole('img')).toHaveCount(0);
+    await expect(codeField(page)).toHaveAttribute('autocomplete', 'one-time-code');
+    await expect(codeField(page)).toHaveAttribute('type', 'text');
+    // Too few digits, then a wrong code: both show under the field and it stays off
+    const codeError = page.locator('#two-step-setup-on-page-code-error');
+    await codeField(page).focus();
+    await page.keyboard.type('12');
+    await page.keyboard.press('Enter');
+    await expect(codeError).toHaveText('Enter the 6 digits your app shows.');
+    await expect(codeField(page)).toBeFocused();
+    await codeField(page).fill('000000');
+    await page.keyboard.press('Enter');
+    await expect(codeError).toHaveText('That code is not right. Enter the newest code from your app.');
+    await expect(codeField(page)).toBeFocused();
+    await expect(section(page)).toContainText('Off.');
+    // A code pasted with a space is fine. It turns on, and the codes show with focus on the step's heading
+    await codeField(page).fill('123 456');
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Step 3 of 3: Save your backup codes')).toBeFocused();
+    await expect(section(page)).toContainText('On.');
+    await expect(page.getByText('Copy them now. You will not see them again.')).toBeVisible();
+
+    // New codes replace the old ones, after the password
+    await button(page, 'Done').click();
+    await button(page, 'Get New Backup Codes').focus();
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Get new backup codes')).toBeFocused();
+    await passwordField(page).fill('long-enough');
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Save your new backup codes')).toBeFocused();
+    await expect(codes).toContainText('h8cq-40rt');
+    await expect(codes).not.toContainText('4f7k-29qm');
+  });
+
+  test('in the Modal, focus starts in the password field, only Done closes the codes, and focus lands on a Button that is still there', async ({ page }) => {
+    test.setTimeout(60000);
+    await story(page, 'modal');
+    const dialog = page.getByRole('dialog');
+    await expect(page.getByRole('dialog', { name: 'Set Up Two-Step Login' })).toBeVisible();
+    await expect(passwordField(page)).toBeFocused();
+    // Escape on the first step closes it, and focus goes to the Button that opens it
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(button(page, 'Set Up Two-Step Login')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(passwordField(page)).toBeFocused();
+    // A wrong password keeps the Modal on the first step, with focus in the field
+    await page.keyboard.type('incorrect');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#two-step-setup-modal-password-error')).toHaveText('That password is not right. Try again.');
+    await expect(passwordField(page)).toBeFocused();
+    await passwordField(page).fill('long-enough');
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Step 2 of 3: Add Acme to your authenticator app')).toBeFocused();
+    await codeField(page).focus();
+    await page.keyboard.type('000000');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#two-step-setup-modal-code-error')).toHaveText('That code is not right. Enter the newest code from your app.');
+    await expect(codeField(page)).toBeFocused();
+    await codeField(page).fill('123456');
+    await page.keyboard.press('Enter');
+    await expect(stepHeading(page, 'Step 3 of 3: Save your backup codes')).toBeFocused();
+    // The codes show once: Escape and a click outside do not close the Modal, and the only Button is Done
+    await settled(page);
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Copy them now. You will not see them again.')).toBeVisible();
+    await expect(button(page, 'Cancel')).toHaveCount(0);
+    await button(page, 'Done').focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    // The Button that opened the Modal is gone, so focus goes to the first Button of the section
+    await expect(button(page, 'Get New Backup Codes')).toBeFocused();
+    await expect(section(page)).toContainText('On.');
+
+    // Turning it off is a small confirm with the title's verb, 'Cancel' first, and a danger Button that waits for the password
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Turn Off Two-Step Login' })).toBeVisible();
+    await expect(passwordField(page)).toBeFocused();
+    expect(await dialog.getByRole('button').evaluateAll((els) => els.map((e) => e.textContent?.trim()))).toEqual(['Cancel', 'Turn Off']);
+    await expect(button(page, 'Turn Off')).toBeDisabled();
+    await page.keyboard.type('long-enough');
+    await expect(button(page, 'Turn Off')).toBeEnabled();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(button(page, 'Set Up Two-Step Login')).toBeFocused();
+    await expect(section(page)).toContainText('Off. You log in with your password only.');
+  });
+});
+
+test.describe('Customer quotes (batch 12)', () => {
+  const story = (page: Page, id: string) => page.goto(`/iframe.html?id=cases--customer-quotes-${id}&viewMode=story`);
+
+  test('every quote is text with a name, a role and a company, the avatar is hidden, and nothing moves or asks for an action', async ({ page }) => {
+    const people = [
+      ['Mia Park', 'Head of Support', 'Harbor Studio'],
+      ['Leo Grant', 'Engineering Manager', 'Lumen Labs'],
+      ['Ana Silva', 'Founder', 'Cedar Works'],
+    ];
+    for (const id of ['featured', 'grid']) {
+      await story(page, id);
+      const root = page.locator('#storybook-root');
+      // One h2 names the section
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(['What customers say']);
+      // The quotes are text in quotation marks, never a picture
+      const shown = id === 'featured' ? people.slice(0, 1) : people;
+      await expect(root.getByText(/^“.+”$/)).toHaveCount(shown.length);
+      await expect(root.locator('img, svg, picture, video, canvas')).toHaveCount(0);
+      for (const [name, role, company] of shown) {
+        await expect(root.getByText(name, { exact: true })).toBeVisible();
+        // One line under the large quote, a line each in the grid
+        if (id === 'featured') {
+          await expect(root.getByText(`${role}, ${company}`, { exact: true })).toBeVisible();
+        } else {
+          await expect(root.getByText(role, { exact: true })).toBeVisible();
+          await expect(root.getByText(company, { exact: true })).toBeVisible();
+        }
+      }
+      // The avatar is decorative: hidden from a screen reader, since the name is beside it in text
+      await expect(page.getByRole('img')).toHaveCount(0);
+      await expect(root.locator('[aria-hidden="true"]')).toHaveCount(shown.length);
+      // No Button, so the page keeps its one main action. The featured quote has one link that teaches
+      await expect(page.getByRole('button')).toHaveCount(0);
+      await expect(page.getByRole('link')).toHaveText(id === 'featured' ? ['Read the Harbor Studio story'] : []);
+      // Nothing moves and nothing is announced: no carousel, no live region
+      await expect(root.locator('[role="status"], [role="alert"], [aria-live]')).toHaveCount(0);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    }
+  });
+
+  test('neither example scrolls sideways at 375px, and the grid is one quote under the other', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['featured', 'grid']) {
+      await story(page, id);
+      await page.getByRole('heading', { level: 2 }).waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), id).toBe(false);
+    }
+    const tops = await page.locator('#storybook-root').getByText(/^“.+”$/).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(tops).toHaveLength(3);
+    expect(tops[0]).toBeLessThan(tops[1]);
+    expect(tops[1]).toBeLessThan(tops[2]);
+    // From md the three sit side by side, and the names line up
+    await page.setViewportSize({ width: 1024, height: 768 });
+    const names = await Promise.all(['Mia Park', 'Leo Grant', 'Ana Silva'].map((n) => page.getByText(n, { exact: true }).boundingBox()));
+    expect(new Set(names.map((b) => Math.round(b!.y))).size).toBe(1);
+    expect(names[0]!.x).toBeLessThan(names[1]!.x);
+    expect(names[1]!.x).toBeLessThan(names[2]!.x);
+  });
+});

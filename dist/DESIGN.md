@@ -562,10 +562,12 @@ File: cases/success-feedback.md
 | Agent question | The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'. | cases/agent-question.md |
 | Run that stopped short | The agent's run stopped before the end: one step failed, or the run reached a limit of steps, time or budget with work left. | cases/agent-run-failure.md |
 | Agent settings | An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend. | cases/agent-settings.md |
+| Tool call | The agent used a tool during a run, and a person wants to see what it ran, with what input, and what came back. | cases/agent-tool-call.md |
 | API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
 | App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Ask page | A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources. | cases/ask-page.md |
+| Audit log | An admin reads who did what and when in the workspace, to check on security and on changes. | cases/audit-log.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
 | Billing page | A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid. | cases/billing-page.md |
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
@@ -586,6 +588,7 @@ File: cases/success-feedback.md
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Cookie choice | A site sets cookies it does not need to run, and asks the visitor whether it may. | cases/cookie-choice.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
+| Customer quotes | A marketing page shows what customers say about the product, so a visitor hears it from someone like them. | cases/customer-quotes.md |
 | Danger zone | A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one. | cases/danger-zone.md |
 | Dashboard | A page that opens an app and says how things are going and what waits on the person. | cases/dashboard.md |
 | Data table page | A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on. | cases/data-table-page.md |
@@ -609,6 +612,7 @@ File: cases/success-feedback.md
 | Integrations | A person connects the product to other tools, sees which ones are connected and disconnects them. | cases/integrations-list.md |
 | Member invite | A person invites someone to join a workspace. | cases/invite-member.md |
 | Invoices | A billing page lists what the workspace has paid, so an admin can find an invoice, check an amount and keep a copy. | cases/invoice-list.md |
+| Keyboard shortcuts help | A person wants to know which keys do what in the app, and opens a list of its keyboard shortcuts. | cases/keyboard-shortcuts.md |
 | Hero | A marketing page opens by saying what the product is and asking for one thing. | cases/landing-hero.md |
 | Leaderboard | A dashboard shows who did the most of something over its range, such as who left the most comments this week. | cases/leaderboard.md |
 | Legal page | A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree. | cases/legal-page.md |
@@ -623,6 +627,7 @@ File: cases/success-feedback.md
 | Attachments | A person adds files to a message, and people open the files in a message that was sent. | cases/message-attachments.md |
 | Message composer | A person writes a message at the bottom of a thread. | cases/message-composer.md |
 | Message edit | A person changes the text of a message they sent. | cases/message-edit.md |
+| Mention in a message | A sent message names a person or the agent with an @. | cases/message-mention.md |
 | Reactions | People answer a message with an emoji instead of a reply. | cases/message-reactions.md |
 | Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
 | Message that did not send | A person sent a message and it did not reach the people it was for, because the app is offline or because something needs fixing first. | cases/message-send-failure.md |
@@ -661,6 +666,7 @@ File: cases/success-feedback.md
 | Session that ended | A person is using the app when their login ends, such as after a long break or a password change somewhere else. | cases/session-expired.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
+| Share dialog | A person shares one thing, such as a report or a project, with people by name and by a link. | cases/share-dialog.md |
 | Side pane | A person opens more about the page, such as its members, its history or a document, without leaving the page. | cases/side-pane.md |
 | Sidebar with sections and counts | A person looks down the sidebar for a place, and for what has something new in it. | cases/sidebar-nav.md |
 | Sign-up page | A person who has no account yet opens the product and wants one. | cases/sign-up-page.md |
@@ -675,8 +681,12 @@ File: cases/success-feedback.md
 | Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |
 | Task header | A task page shows its name, its state, who is on it and when it is due, with the panes and actions for it. | cases/task-header.md |
 | Theme switcher | A person chooses between a light page, a dark page, or the one their device uses. | cases/theme-switcher.md |
+| Connect a tool server | A person adds a tool server, a server that speaks the Model Context Protocol (MCP), so the agent can use its tools. | cases/tool-server-connect.md |
+| Tools of a connected server | A tool server is connected. An admin sees its tools, sets what the agent may do with each one, checks that the server still works, and disconnects it. | cases/tool-server-tools.md |
+| Two-step login setup | A person adds a second step to logging in, a code from an authenticator app, and later gets new backup codes or turns the second step off. | cases/two-step-setup.md |
 | Type to confirm | A person asks to delete something large that cannot be brought back, such as a workspace or an account. | cases/type-to-confirm.md |
 | Typing line | Other people in the thread are writing a message that has not arrived yet. | cases/typing-and-status.md |
+| Undo | A person does something small that can be put back, such as archiving a report, moving a task or taking a thing off a list. It happens at once, with no confirm. | cases/undo-action.md |
 | Unsaved changes | A person closes or leaves something they changed and did not save. | cases/unsaved-changes-guard.md |
 | Upgrade prompt | A person reaches something their plan does not include, or a limit of their plan. | cases/upgrade-prompt.md |
 | Usage against limits | A plan limits some things, such as AI agent responses, members and storage. The admin checks how close the workspace is. | cases/usage-meters.md |
