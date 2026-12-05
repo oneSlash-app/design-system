@@ -38,7 +38,7 @@ module.exports = {
     "Do not add a monthly and yearly switch when no plan bills yearly.",
     "Do not change a Button label to show it is busy, such as to 'Checking...'.",
     'Do not charge or change the plan from this page. The confirm does that.',
-    "Do not change a price or a limit here without changing it in the cases 'Pricing section' and 'Plan comparison' too.",
+    "Do not change a price or a limit here without changing it in the cases 'Pricing section', 'Plan comparison', 'Comparison with another product' and 'Sign-up from the site' too.",
   ],
   native: "On Apple use a `List` of plans with the system purchase sheet, and mark the current plan with a checkmark and the words 'Current plan'. Never build a card by hand.",
   notBuiltYet: "Verified at origin/main. Scindo's web plan list (apps/web/src/components/billing/BillingSettings.tsx) stacks bordered divs in one column, marks the current plan with an accent border and no words, writes limits as one run-on line with 'Unlimited' and the price as '$x/workspace/mo', and gives every other plan a 'Select' Button, which reads 'Checking...' while it checks a downgrade. Commentify's subscription page (src/app/(main)/settings/[[...user-profile]]/Subscription.tsx) draws two plan cards as divs with an onClick and no role or tab stop, so a keyboard cannot reach them, and labels them with a 'Select' or 'Selected' text Tag. Its plan details (src/components/plan/pro.tsx) say '$2.99 / month' while its upgrade Modal says $4.99. It has no 'Current plan' words.",

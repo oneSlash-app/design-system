@@ -44,7 +44,7 @@ export default function AgentHandoffToAgent() {
             <Stack gap="medium">
               {/* Its first message says what it is and what it will do. */}
               <Paragraph measure="none">I am {reviewerName}, the agent that checks changes before they merge. I am reviewing the fix to the Terms link now, and I will post what I find here.</Paragraph>
-              <Paragraph size="caption" tone="secondary" measure="none">If the review needs a decision and nobody answers by 5:00 PM, the pull request stays open and nothing merges.</Paragraph>
+              <Paragraph size="caption" tone="secondary" measure="none">If the review needs a decision and nobody answers by 5:00 PM, I cancel the review and say so here. Nothing merges.</Paragraph>
             </Stack>
           </Message>
         </Stack>

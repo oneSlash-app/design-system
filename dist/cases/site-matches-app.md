@@ -6,7 +6,7 @@ For: a marketing site, an app
 
 ## Answer
 
-The site and the app use the same plan names, prices, limits and feature names. A button on the site lands on the page it names and carries the choice: 'Sign Up for Pro' opens the sign-up page with Pro chosen. A visitor who is logged in sees 'Open App' instead of 'Sign Up'. Anything on the site that looks like the app is marked as an example and shows only what the app has.
+The site and the app use the same plan names, prices, limits and feature names. A button on the site lands on the page it names and carries the choice: 'Sign Up for Pro' opens the sign-up page with Pro chosen. A visitor who is logged in sees 'Open App' instead of 'Sign Up'. A demo of the app is marked as an example, and anything on the site that looks like the app shows only what the app has.
 
 ## Why
 
@@ -19,7 +19,7 @@ A visitor who signs up for what the site promised and finds less in the app stop
 - Send 'Sign Up' to the sign-up page.
 - Carry a chosen plan into sign-up: 'Sign Up for Pro' opens sign-up with Pro chosen.
 - Show a logged-in visitor 'Open App' in place of 'Sign Up'.
-- Mark a picture or demo of the app as an example, and show only what the app has.
+- Mark a demo of the app as an example, and show only what the app has.
 
 ## Don't
 

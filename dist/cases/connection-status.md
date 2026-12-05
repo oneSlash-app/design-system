@@ -12,12 +12,13 @@ For: an app
 - Put a `TimeStamp` beside the status that says when the source last synced: 'Synced 2 minutes ago'.
 - Say in the line what is wrong and what fixes it: 'Access ran out on Nov 14, 2026. Reconnect to keep files in sync.'
 - Give a source that needs reconnecting a primary 'Reconnect' on its row, named for it: 'Reconnect Figma'. It is `loading` while it runs and keeps its label.
+- Give a source that is not responding a secondary 'Try Again', named for it: 'Try again to reach Notion'.
 - Show a first import as 'Syncing' with a `Progress` that counts: '12 of 40 files'.
 - Show a rate limit as 'Syncing', with a line that says when it goes on: 'GitHub asked Acme to slow down. Syncing again at 2:45 PM.'
 - List only the sources that need a person on a dashboard card, with the same words. Say how many there are in the title.
 - Say so in one line when every source works: 'All 5 sources are working.'
 - Move focus to the row's 'Disconnect' after 'Reconnect' or 'Try Again' works. On the card, the fixed source leaves the list, so focus goes to the next source's Button, or to the card's title when none is left.
-- Say once that a source works again, in a toast that names it.
+- Say in a toast that names it that a source works again, on the dashboard card, where the source leaves the list. On a row, the new status is enough.
 
 ## Don't
 
@@ -31,13 +32,12 @@ For: an app
 
 Use when: On the integrations page, where each connected account has its own row.
 
-Uses: `BrandIcon`, `Button`, `Center`, `Cluster`, `Heading`, `Icon`, `Paragraph`, `Progress`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TimeStamp`, `Toaster`, `dismissToast`, `toast`
+Uses: `BrandIcon`, `Button`, `Center`, `Cluster`, `Heading`, `Icon`, `Paragraph`, `Progress`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `TimeStamp`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Figma, FileText, Slack } from 'lucide-react';
-import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import TableContainer from 'oneslash-design-system/components/tableContainer';
@@ -95,17 +95,14 @@ export default function ConnectionStatusRow() {
   // The minutes above count back from when the page opened.
   const [openedAt] = useState(() => Date.now());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const toastIds = useRef<string[]>([]);
   // Each row's Disconnect by source id, so focus can move there when Reconnect or Try Again goes away.
   const disconnectButtons = useRef<Record<string, Focusable>>({});
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
-  // On unmount it stops every request and closes every toast it opened.
+  // On unmount it stops every request.
   useEffect(() => () => {
     timers.current.forEach(clearTimeout);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
   }, []);
 
   useEffect(() => {
@@ -121,16 +118,14 @@ export default function ConnectionStatusRow() {
     timers.current.push(setTimeout(() => {
       setWorking(null);
       setSources((list) => list.map((x) => (x.id === s.id ? { ...x, status: 'Connected', syncedMinutesAgo: 0, line: undefined } : x)));
-      toastIds.current.push(toast({ type: 'success', message: `${s.name} is connected and syncing again.` }));
-      // The Button that had focus is gone, so focus goes to the row's Disconnect.
+      // The row's new status says it works again, so no toast. The Button that had focus is gone,
+      // so focus goes to the row's Disconnect.
       focusNext.current = () => disconnectButtons.current[s.id]?.focus();
     }, 1200));
   }
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={1} size="h5">Integrations</Heading>

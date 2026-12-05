@@ -4,7 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
-  surface: ['site'],
+  surface: ['site', 'app'],
   situation: 'A page on a site sits under other pages, and the person needs to see where it is and go back up.',
   options: [
     {

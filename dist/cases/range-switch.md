@@ -2,7 +2,7 @@
 
 A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter.
 
-For: an app
+For: a marketing site, an app
 
 ## Do
 

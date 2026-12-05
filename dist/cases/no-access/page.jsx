@@ -30,7 +30,7 @@ export default function NoAccessPage() {
         {/* The page exists, so it keeps its name. It is not a 404. */}
         <TitleBar title="Billing"/>
         <Surface minHeight="tall" align="center">
-          <EmptyBox size="large" icon="Lock" text="You do not have access to Billing" secondText="Ask an admin: Dana Lee" action={<Button size="medium" type="secondary" state="enabled" label="Back to Home" href="/"/>}/>
+          <EmptyBox size="large" icon="Lock" text="You do not have access to Billing" secondText="Ask an admin: Dana Lee" action={<Button size="medium" type="secondary" state="enabled" label="Go Home" href="/"/>}/>
         </Surface>
       </Stack>
     </AppShell>);

@@ -23,8 +23,10 @@ var firstSteps = [
 ];
 var reply = 'The pricing page is updated, and the pull request is open for review.';
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(steps, current) {
-    return steps.slice(0, current + 1).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : 'running' }); });
+// Once the run is stopped, the step it stopped on is cancelled.
+function stepsUpTo(steps, current, stopped) {
+    if (stopped === void 0) { stopped = false; }
+    return steps.slice(0, current + 1).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }); });
 }
 function secondsLine(seconds) {
     return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
@@ -198,7 +200,12 @@ export default function AgentPlanProposalSteps() {
             <Cluster>
                     <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={run === 'stopping'} onClickButton={stop}/>
                   </Cluster>) : undefined}>
-              {run === 'done' ? (<Paragraph measure="none">{reply}</Paragraph>) : run === 'stopped' ? (<Paragraph measure="none">{stoppedNote}</Paragraph>) : (
+              {run === 'done' ? (<Paragraph measure="none">{reply}</Paragraph>) : run === 'stopped' ? (
+            // The steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
+            <Stack gap="medium">
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(steps, current, true)}/>
+                  <Paragraph measure="none">{stoppedNote}</Paragraph>
+                </Stack>) : (
             // A real app wraps this part in a polite live region, since StepList has none.
             <Stack gap="medium">
                   <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>

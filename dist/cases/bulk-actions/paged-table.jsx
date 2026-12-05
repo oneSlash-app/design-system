@@ -42,7 +42,7 @@ import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
 import { formatCount, formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
-var customers = ['Northwind', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];
+var customers = ['Willow Bakery', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];
 var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // A real app asks the server for one page. This makes the 240 invoices the server would hold, newest first.
 var firstInvoices = Array.from({ length: 240 }, function (_, i) {
@@ -193,7 +193,7 @@ export default function BulkActionsPagedTable() {
         {invoices.length === 0 ? (
         // The case 'Empty list' takes the table's place.
         <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" text="No invoices yet" secondText="Your next invoice appears here after the next payment." action={<Button ref={createButton} size="medium" type="secondary" state="enabled" label="Create Invoice" onClickButton={function () { return console.info('Open the new invoice form'); }}/>}/>
+            <EmptyBox size="large" text="No invoices yet" secondText="Your next invoice appears here after the next payment." action={<Button ref={createButton} size="medium" type="primary" state="enabled" label="Create Invoice" onClickButton={function () { return console.info('Open the new invoice form'); }}/>}/>
           </Surface>) : (<TableContainer aria-label="Invoices" minWidth="640px">
             <TableHeader>
               <TableRow>

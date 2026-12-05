@@ -9,9 +9,10 @@ For: an app
 - Keep the shell and the navigation, as the case 'Error page' does inside the shell. Name the page in the `TitleBar`, so the person knows the link was right.
 - Show an `EmptyBox` in the page's place that names what they cannot see: 'You do not have access to Billing'.
 - Say who can give access, by name: 'Ask an admin: Dana Lee'.
-- Offer one way out, 'Back to Home', as the `EmptyBox` action.
+- Offer one way out, 'Go Home', as the `EmptyBox` action.
 - Show one info `Alert` at the top of a settings page the person can only read: 'Only admins can change these settings. Your admin is Dana Lee.' Give it no close button and `autoDismiss={false}`.
 - Show the fields with `readOnly`, so the person can still read, select and copy the values.
+- Show a choice that has no read-only state, such as a `RadioGroup`, disabled, under the line that says who can change it.
 - Leave out the Save Button and every Button that would change a setting.
 
 ## Don't
@@ -20,7 +21,7 @@ For: an app
 - Do not hide a navigation item and leave the page blank when a person followed a link to it. Say why they cannot see it.
 - Do not show disabled Buttons with no reason. Leave them out, and say once at the top who can change things.
 - Do not use `disabled` fields for a page the person can read. Disabled text is faint and cannot be focused.
-- Do not say 'Contact your admin' without saying who that is.
+- Do not say 'Contact your admin' on a page the person cannot change without saying who that is.
 
 ## Option: Page they cannot see
 
@@ -81,7 +82,7 @@ export default function NoAccessPage() {
             icon="Lock"
             text="You do not have access to Billing"
             secondText="Ask an admin: Dana Lee"
-            action={<Button size="medium" type="secondary" state="enabled" label="Back to Home" href="/" />}
+            action={<Button size="medium" type="secondary" state="enabled" label="Go Home" href="/" />}
           />
         </Surface>
       </Stack>
@@ -143,4 +144,4 @@ export default function NoAccessReadOnly() {
 
 ## Native
 
-On Apple use `ContentUnavailableView` with a lock image, the line on who can give access, and 'Back to Home' in its `actions`. For a read-only settings screen, show `LabeledContent` rows in place of controls, with one footer line on who can change them.
+On Apple use `ContentUnavailableView` with a lock image, the line on who can give access, and 'Go Home' in its `actions`. For a read-only settings screen, show `LabeledContent` rows in place of controls, with one footer line on who can change them.

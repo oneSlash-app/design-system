@@ -30,7 +30,7 @@ module.exports = {
     "Follow the case 'Data table page' for a table over many pages. The header Checkbox picks the rows of the page shown.",
     "Offer 'Select All 240' as a text Button in the bar of a paged table, until every row is picked. Focus then goes to 'Clear Selection'.",
     'Keep the picked rows when the person changes page, sorts or comes back.',
-    "Confirm a delete as the case 'Delete confirm' does for many things at once: a small Modal titled with the count, 'Delete 3 Invoices', that names what goes.",
+    "Confirm a delete in a small Modal, as the case 'Delete confirm' does, titled with the count: 'Delete 3 Invoices'.",
     "Move focus to the header Checkbox after 'Clear Selection' and after a delete, because the bar and its Buttons are gone.",
     'Stay on the same page after a delete if it still has rows, or go to the last page that does.',
     "Show the case 'Empty list' in the table's place when a delete leaves no rows. Focus goes to its Button.",

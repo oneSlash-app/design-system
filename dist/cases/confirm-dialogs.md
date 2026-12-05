@@ -2,7 +2,7 @@
 
 An action a person takes themselves needs their yes before it happens. An action the agent wants to take follows the rule 'An agent asks before a risky action', a card in the conversation, not this one.
 
-For: an app
+For: a marketing site, an app
 
 ## Answer
 

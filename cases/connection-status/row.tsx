@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Figma, FileText, Slack } from 'lucide-react';
-import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TableContainer from '../../components/tableContainer';
@@ -59,17 +58,14 @@ export default function ConnectionStatusRow() {
   // The minutes above count back from when the page opened.
   const [openedAt] = useState(() => Date.now());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const toastIds = useRef<string[]>([]);
   // Each row's Disconnect by source id, so focus can move there when Reconnect or Try Again goes away.
   const disconnectButtons = useRef<Record<string, Focusable>>({});
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
-  // On unmount it stops every request and closes every toast it opened.
+  // On unmount it stops every request.
   useEffect(() => () => {
     timers.current.forEach(clearTimeout);
-    toastIds.current.forEach((id) => dismissToast(id));
-    toastIds.current = [];
   }, []);
 
   useEffect(() => {
@@ -85,16 +81,14 @@ export default function ConnectionStatusRow() {
     timers.current.push(setTimeout(() => {
       setWorking(null);
       setSources((list) => list.map((x) => (x.id === s.id ? { ...x, status: 'Connected', syncedMinutesAgo: 0, line: undefined } : x)));
-      toastIds.current.push(toast({ type: 'success', message: `${s.name} is connected and syncing again.` }));
-      // The Button that had focus is gone, so focus goes to the row's Disconnect.
+      // The row's new status says it works again, so no toast. The Button that had focus is gone,
+      // so focus goes to the row's Disconnect.
       focusNext.current = () => disconnectButtons.current[s.id]?.focus();
     }, 1200));
   }
 
   return (
     <Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={1} size="h5">Integrations</Heading>

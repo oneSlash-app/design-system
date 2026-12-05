@@ -2,7 +2,7 @@
 
 A page shows images small, and a person wants to see one larger without leaving the page.
 
-For: a marketing site
+For: a marketing site, an app
 
 ## Do
 

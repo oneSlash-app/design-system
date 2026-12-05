@@ -16,8 +16,10 @@ For: an agent
 - Move focus to the row's first Button when the run stops, since 'Stop' had focus and is gone.
 - Offer 'Stop Here' and then 'Try Step Again' as the primary Button when one step failed and can run again.
 - Run only the failed step and the ones after it on 'Try Step Again'. The steps that are done stay done.
-- Offer 'Stop Here' and then 'Continue' as the primary Button when the person can lift the limit. Say what 'Continue' does: 'Continue lets this run go past the budget.'
-- Say who can lift the limit when the person cannot, in the words of the case 'Composer at a limit': 'Ask a workspace admin to raise the budget.'
+- Offer 'Stop Here' and then 'Continue' as the primary Button when the person can lift the limit. Say what 'Continue' does: 'Continue lets this run go past the budget cap.'
+- Offer 'Upgrade to Pro' in place of 'Continue' when the limit is the plan's, as the case 'Upgrade prompt' says, to a person who can upgrade.
+- Say who can lift the limit when the person cannot, in the words of the case 'Composer at a limit': 'Ask a workspace admin to raise the budget cap.'
+- Show how long the run waits for an answer: 'Waits 10 more minutes, then stops here.' Then mark the steps left cancelled and say so in the thread.
 - Mark the steps that will not run cancelled after 'Stop Here', and say what was left undone.
 - Move focus to 'Stop' when the run goes on, and to the message box when the row's Buttons go away.
 
@@ -236,10 +238,14 @@ export default function AgentRunFailureStepFailed({ live = false }: { live?: boo
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
               ) : phase === 'failed' ? (
-                <Cluster gap="small">
-                  <Button ref={firstButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere} />
-                  <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain} />
-                </Cluster>
+                <Stack gap="small">
+                  {/* The product sets the waiting time and counts it down. When it is up, the steps left are cancelled. */}
+                  <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then stops here.</Paragraph>
+                  <Cluster gap="small">
+                    <Button ref={firstButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere} />
+                    <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain} />
+                  </Cluster>
+                </Stack>
               ) : undefined
             }
           >
@@ -285,7 +291,7 @@ import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout
 
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
-// A real app reads this from the person's role. Only an admin can let a run go past the budget.
+// A real app reads this from the person's role. Only an admin can let a run go past the budget cap.
 const canLift = true;
 
 const agentName = 'Acme Agent';
@@ -302,7 +308,7 @@ const plan = [
 
 // Where the run stopped, and why. A real app takes both from the server's answer.
 const limitStep = 2;
-const limitReason = "Stopped here. The workspace reached its $200.00 agent budget for November.";
+const limitReason = "Stopped here. The workspace reached its $200.00 budget cap for November.";
 
 const reply = 'The French and German pages are ready, and the pull request is open for review.';
 
@@ -324,7 +330,7 @@ function agentMeta(at: Date) {
 }
 
 export default function AgentRunFailureLimitReached() {
-  // Opens on a still of the run stopped at the budget, so the picture in the docs does not move.
+  // Opens on a still of the run stopped at the budget cap, so the picture in the docs does not move.
   const [phase, setPhase] = useState<Phase>('limit');
   const [current, setCurrent] = useState(limitStep);
   const [seconds, setSeconds] = useState(0);
@@ -452,16 +458,18 @@ export default function AgentRunFailureLimitReached() {
               ) : phase === 'limit' ? (
                 // In the row, never an upgrade Modal over the thread.
                 <Stack gap="small">
+                  {/* The product sets the waiting time and counts it down. When it is up, the steps left are cancelled. */}
+                  <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then stops here.</Paragraph>
                   {canLift ? (
-                    <Paragraph size="caption" tone="secondary" measure="none">Continue lets this run go past the budget. The budget stays $200.00 for everything else.</Paragraph>
+                    <Paragraph size="caption" tone="secondary" measure="none">Continue lets this run go past the budget cap. The cap stays $200.00 for everything else.</Paragraph>
                   ) : (
                     // This person cannot lift the limit, so it says who can, in the words of the case 'Composer at a limit'.
                     <Alert
                       type="warning"
                       variant="inline"
                       autoDismiss={false}
-                      message="You've used all of this month's $200.00 agent budget."
-                      secondMessage="It starts again on Dec 1. Ask a workspace admin to raise the budget so Acme Agent can finish."
+                      message="You've used all of this month's $200.00 budget cap."
+                      secondMessage="It starts again on Dec 1. Ask a workspace admin to raise the budget cap so Acme Agent can finish."
                     />
                   )}
                   <Cluster gap="small">

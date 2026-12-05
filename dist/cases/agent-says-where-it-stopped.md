@@ -14,8 +14,8 @@ A person who reads only 'Something went wrong' cannot tell what changed, so they
 
 ## Do
 
-- Keep the step list on screen, with each step marked done, stopped or not started.
-- Say the reason in plain words: 'Stopped at step 3. The workspace reached its spending cap.'
+- Keep the step list on screen, with each step marked done, failed or cancelled, or not started.
+- Say the reason in plain words: 'Stopped at step 3. The workspace reached its budget cap.'
 - Say whether anything was changed, and what.
 - Offer the next move: try the stopped step again, continue, or leave it.
 - Retry from the step that stopped, and keep the steps that are done.

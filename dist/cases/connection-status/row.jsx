@@ -12,7 +12,6 @@ var __assign = (this && this.__assign) || function () {
 };
 import { useEffect, useRef, useState } from 'react';
 import { Figma, FileText, Slack } from 'lucide-react';
-import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TableContainer from '../../components/tableContainer';
@@ -51,16 +50,13 @@ export default function ConnectionStatusRow() {
     // The minutes above count back from when the page opened.
     var openedAt = useState(function () { return Date.now(); })[0];
     var timers = useRef([]);
-    var toastIds = useRef([]);
     // Each row's Disconnect by source id, so focus can move there when Reconnect or Try Again goes away.
     var disconnectButtons = useRef({});
     // Where focus goes after the next render, once the element it goes to is on screen.
     var focusNext = useRef();
-    // On unmount it stops every request and closes every toast it opened.
+    // On unmount it stops every request.
     useEffect(function () { return function () {
         timers.current.forEach(clearTimeout);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
-        toastIds.current = [];
     }; }, []);
     useEffect(function () {
         var move = focusNext.current;
@@ -75,14 +71,12 @@ export default function ConnectionStatusRow() {
         timers.current.push(setTimeout(function () {
             setWorking(null);
             setSources(function (list) { return list.map(function (x) { return (x.id === s.id ? __assign(__assign({}, x), { status: 'Connected', syncedMinutesAgo: 0, line: undefined }) : x); }); });
-            toastIds.current.push(toast({ type: 'success', message: "".concat(s.name, " is connected and syncing again.") }));
-            // The Button that had focus is gone, so focus goes to the row's Disconnect.
+            // The row's new status says it works again, so no toast. The Button that had focus is gone,
+            // so focus goes to the row's Disconnect.
             focusNext.current = function () { var _a; return (_a = disconnectButtons.current[s.id]) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200));
     }
     return (<Center width="page">
-      {/* A real app mounts one Toaster near its root. */}
-      <Toaster />
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={1} size="h5">Integrations</Heading>

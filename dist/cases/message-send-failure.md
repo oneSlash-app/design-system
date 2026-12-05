@@ -2,7 +2,7 @@
 
 A person sent a message and it did not reach the people it was for, because the app is offline or because something needs fixing first.
 
-For: an app
+For: an app, an agent
 
 ## Do
 
@@ -14,6 +14,7 @@ For: an app
 - Keep the `Composer` working. The person can type and send more, and each new message waits in the thread too.
 - Show 'Send Now' and 'Try Again' as `loading` while they send, and keep their labels.
 - Move focus to the `Composer` when the message sends or is discarded, because the line and its Buttons are gone.
+- Send focus to the `Composer` after 'Discard', not to the next row as the case 'Message actions' does after a delete. A failed message is usually the last one.
 - Say in a polite status line, once, when waiting messages have sent: 'Back online. 2 messages sent.'
 
 ## Don't

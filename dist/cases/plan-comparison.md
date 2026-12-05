@@ -21,7 +21,7 @@ For: a marketing site
 - Do not build the table from a grid of boxes. A screen reader cannot read it as a table.
 - Do not hide the header row on a phone. Let the table scroll sideways in its region.
 - Do not put a Button in every column.
-- Do not change a price or a limit here without changing it in the cases 'Plan picker' and 'Pricing section' too.
+- Do not change a price or a limit here without changing it in the cases 'Plan picker', 'Pricing section', 'Comparison with another product' and 'Sign-up from the site' too.
 - Do not dim the other columns with tabs. Every plan stays in view.
 
 ## Example: Table under the plan cards

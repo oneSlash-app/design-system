@@ -29,11 +29,11 @@ module.exports = {
     "Say what happens if nobody acts, as the rule 'An agent cancels and reports when nobody answers' says: 'If nobody approves by 5:00 PM, I cancel the deploy.'",
     "Offer 'Take Over' as a secondary Button to a reader who can do the work. Remove it once it is pressed, put the reader's name in the Tag, say who took over, and move focus to the `SourceCard`.",
     "Say the hand-off to another agent in one line with its reason: 'Handed off to Acme Reviewer. It checks every change before it merges.'",
-    "Let the new agent's first message say what it is and what it will do, as the rule 'An agent says what it is' says.",
+    "Let the new agent's first message say what it will do. Mark it as the rule 'An agent says what it is' says.",
   ],
   dont: [
     'Do not hand off silently. The thread says who has the work now.',
-    "Do not show a caption such as 'Handing off to' with no reason.",
+    "Do not show a bare caption that names the new owner and gives no reason.",
     'Do not hand off to a person without saying what they must do.',
     'Do not let the work wait with no end. Say when it is cancelled.',
   ],

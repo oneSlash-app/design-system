@@ -25,7 +25,7 @@ type Tool = { id: string; name: string; does: string; risky?: string };
 const tools: Tool[] = [
   { id: 'read', name: 'Read pages and files', does: 'Reads the workspace to answer and to plan.' },
   { id: 'post', name: 'Post in threads', does: 'Posts replies and updates in Acme threads.' },
-  { id: 'edit', name: 'Edit pages', does: 'Changes the text of a page.' },
+  { id: 'edit', name: 'Edit pages', does: 'Changes the text of a page.', risky: 'Risky: it changes shared work, so it cannot be set to Allow.' },
   { id: 'pull', name: 'Open pull requests', does: 'Proposes code changes for review.', risky: 'Risky: it changes shared work, so it cannot be set to Allow.' },
   { id: 'deploy', name: 'Deploy to production', does: 'Puts a change live.', risky: 'Risky: it changes what customers see, so it cannot be set to Allow.' },
   { id: 'delete', name: 'Delete files', does: 'Removes files from the workspace.', risky: 'Risky: a deleted file cannot be brought back, so it cannot be set to Allow.' },
@@ -159,7 +159,7 @@ export default function AgentPermissionsPerTool() {
           </TableContainer>
         </SettingsSection>
 
-        <SettingsSection title="Connected clients" description="Apps that use Acme Agent from outside Acme. They can use the tools above.">
+        <SettingsSection title="Connected apps" description="Apps that use Acme Agent from outside Acme. They can use the tools above.">
           {clients.length > 0 ? (
             <TableContainer>
               {clients.map((c) => (
@@ -192,7 +192,7 @@ export default function AgentPermissionsPerTool() {
             <EmptyBox
               size="small"
               icon="Plug"
-              text="No connected clients"
+              text="No connected apps"
               secondText="Apps you connect to Acme Agent appear here."
               action={<Button ref={guideButton} size="small" type="secondary" state="enabled" label="Read the Setup Guide" href="/docs/agent/clients" />}
             />

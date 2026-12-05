@@ -8,16 +8,17 @@ For: an app, an agent
 
 - Follow the rule 'A setting saves in place, or with one Save Button': each choice saves as soon as it is made, and shows nothing when it works.
 - Offer three levels in a `RadioGroup`, named in plain words for what changes: 'Only suggest changes', 'Ask before every change', 'Ask before risky changes'.
-- Give each level a `secondLabel` with an example: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.'
+- Give each level a `secondLabel` with an example: 'It drafts and checks alone. Every change to shared work, such as a page edit, a pull request or a deploy, waits for a yes.'
+- Make plain how 'Ask before every change' differs: it asks even before it changes its own drafts.
 - Say what counts as risky, under the levels.
 - Keep every risky action behind a yes at every level, as the rule 'An agent asks before a risky action' says.
 - Disable the group while it saves. When the save fails, put the old level back and say why under it: 'Could not save. Try again.'
 - List the tools in a `TableContainer`, one row per tool, each with a line on what it does and a `SegmentedControl` of 'Allow', 'Ask' and 'Never'.
 - Name each `SegmentedControl` for its row: 'Edit pages'.
 - Offer only 'Ask' and 'Never' on a risky tool, and say why on its row: 'Risky: it changes what customers see, so it cannot be set to Allow.'
-- List the connected clients that use these tools under the table, each with who connected it and when, and 'Revoke'.
-- Confirm 'Revoke' in the row, as the case 'API keys' does. Focus moves to 'Cancel' when the confirm opens, back to 'Revoke' on 'Cancel', and to the next row's 'Revoke' after the client is gone.
-- Show everything read-only to a person who cannot change it, with one line that says who can: 'Only admins can change this.'
+- List the apps that use these tools under the table, in a section titled 'Connected apps', each with who connected it and when, and 'Revoke'.
+- Confirm 'Revoke' in the row, as the case 'API keys' does. Focus moves to 'Cancel' when the confirm opens, back to 'Revoke' on 'Cancel', and to the next row's 'Revoke' after the app is gone.
+- Show everything read-only to a person who cannot change it, as the case 'No access' says.
 
 ## Don't
 
@@ -25,7 +26,7 @@ For: an app, an agent
 - Do not offer four or more levels whose names do not say what the agent does at each one.
 - Do not let a risky tool be set to 'Allow'.
 - Do not offer a level that lets the agent do a risky action alone.
-- Do not revoke a client on the first press.
+- Do not revoke an app on the first press.
 
 ## Option: One level
 
@@ -49,8 +50,8 @@ const canChange = true;
 // Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
   { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
-  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before it edits a page, posts a message or opens a pull request.' },
-  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.' },
+  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before every change, even to its own drafts.' },
+  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It drafts and checks alone. Every change to shared work, such as a page edit, a pull request or a deploy, waits for a yes.' },
 ];
 
 export default function AgentPermissionsLevels() {
@@ -81,7 +82,7 @@ export default function AgentPermissionsLevels() {
           {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
-          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are pull requests, messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
+          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are any change to shared work, such as a page edit or a pull request, and messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
             {(f) => (
               <RadioGroup
                 id={f.id}
@@ -135,7 +136,7 @@ type Tool = { id: string; name: string; does: string; risky?: string };
 const tools: Tool[] = [
   { id: 'read', name: 'Read pages and files', does: 'Reads the workspace to answer and to plan.' },
   { id: 'post', name: 'Post in threads', does: 'Posts replies and updates in Acme threads.' },
-  { id: 'edit', name: 'Edit pages', does: 'Changes the text of a page.' },
+  { id: 'edit', name: 'Edit pages', does: 'Changes the text of a page.', risky: 'Risky: it changes shared work, so it cannot be set to Allow.' },
   { id: 'pull', name: 'Open pull requests', does: 'Proposes code changes for review.', risky: 'Risky: it changes shared work, so it cannot be set to Allow.' },
   { id: 'deploy', name: 'Deploy to production', does: 'Puts a change live.', risky: 'Risky: it changes what customers see, so it cannot be set to Allow.' },
   { id: 'delete', name: 'Delete files', does: 'Removes files from the workspace.', risky: 'Risky: a deleted file cannot be brought back, so it cannot be set to Allow.' },
@@ -269,7 +270,7 @@ export default function AgentPermissionsPerTool() {
           </TableContainer>
         </SettingsSection>
 
-        <SettingsSection title="Connected clients" description="Apps that use Acme Agent from outside Acme. They can use the tools above.">
+        <SettingsSection title="Connected apps" description="Apps that use Acme Agent from outside Acme. They can use the tools above.">
           {clients.length > 0 ? (
             <TableContainer>
               {clients.map((c) => (
@@ -302,7 +303,7 @@ export default function AgentPermissionsPerTool() {
             <EmptyBox
               size="small"
               icon="Plug"
-              text="No connected clients"
+              text="No connected apps"
               secondText="Apps you connect to Acme Agent appear here."
               action={<Button ref={guideButton} size="small" type="secondary" state="enabled" label="Read the Setup Guide" href="/docs/agent/clients" />}
             />

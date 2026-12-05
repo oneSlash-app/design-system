@@ -11,7 +11,7 @@ import Button from '../../components/button';
 import Alert from '../../components/alert';
 import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
-// A real app reads this from the person's role. Only an admin can let a run go past the budget.
+// A real app reads this from the person's role. Only an admin can let a run go past the budget cap.
 var canLift = true;
 var agentName = 'Acme Agent';
 var request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add French and German versions of the pricing page and open a pull request?' };
@@ -24,7 +24,7 @@ var plan = [
 ];
 // Where the run stopped, and why. A real app takes both from the server's answer.
 var limitStep = 2;
-var limitReason = "Stopped here. The workspace reached its $200.00 agent budget for November.";
+var limitReason = "Stopped here. The workspace reached its $200.00 budget cap for November.";
 var reply = 'The French and German pages are ready, and the pull request is open for review.';
 function secondsLine(seconds) {
     return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
@@ -38,7 +38,7 @@ function agentMeta(at) {
     </>);
 }
 export default function AgentRunFailureLimitReached() {
-    // Opens on a still of the run stopped at the budget, so the picture in the docs does not move.
+    // Opens on a still of the run stopped at the budget cap, so the picture in the docs does not move.
     var _a = useState('limit'), phase = _a[0], setPhase = _a[1];
     var _b = useState(limitStep), current = _b[0], setCurrent = _b[1];
     var _c = useState(0), seconds = _c[0], setSeconds = _c[1];
@@ -147,9 +147,11 @@ export default function AgentRunFailureLimitReached() {
                 </Cluster>) : phase === 'limit' ? (
         // In the row, never an upgrade Modal over the thread.
         <Stack gap="small">
-                  {canLift ? (<Paragraph size="caption" tone="secondary" measure="none">Continue lets this run go past the budget. The budget stays $200.00 for everything else.</Paragraph>) : (
+                  {/* The product sets the waiting time and counts it down. When it is up, the steps left are cancelled. */}
+                  <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then stops here.</Paragraph>
+                  {canLift ? (<Paragraph size="caption" tone="secondary" measure="none">Continue lets this run go past the budget cap. The cap stays $200.00 for everything else.</Paragraph>) : (
             // This person cannot lift the limit, so it says who can, in the words of the case 'Composer at a limit'.
-            <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all of this month's $200.00 agent budget." secondMessage="It starts again on Dec 1. Ask a workspace admin to raise the budget so Acme Agent can finish."/>)}
+            <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all of this month's $200.00 budget cap." secondMessage="It starts again on Dec 1. Ask a workspace admin to raise the budget cap so Acme Agent can finish."/>)}
                   <Cluster gap="small">
                     <Button size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere}/>
                     {canLift && <Button size="small" type="primary" state="enabled" label="Continue" onClickButton={continueRun}/>}

@@ -532,7 +532,7 @@ File: cases/settings-save.md
 
 A product has a public site and an app. The site names the plans, shows the app and sends visitors into it.
 
-Answer: The site and the app use the same plan names, prices, limits and feature names. A button on the site lands on the page it names and carries the choice: 'Sign Up for Pro' opens the sign-up page with Pro chosen. A visitor who is logged in sees 'Open App' instead of 'Sign Up'. Anything on the site that looks like the app is marked as an example and shows only what the app has.
+Answer: The site and the app use the same plan names, prices, limits and feature names. A button on the site lands on the page it names and carries the choice: 'Sign Up for Pro' opens the sign-up page with Pro chosen. A visitor who is logged in sees 'Open App' instead of 'Sign Up'. A demo of the app is marked as an example, and anything on the site that looks like the app shows only what the app has.
 
 File: cases/site-matches-app.md
 

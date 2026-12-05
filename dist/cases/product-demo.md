@@ -11,7 +11,7 @@ For: a marketing site
 - Use made-up people and made-up work in the demo, never a real customer.
 - Put a picture in a `Figure` with a caption that says what it shows. Give the `Image` an `alt` that says the same for a screen reader.
 - Build a scripted demo from the real parts, such as `Message`, `StepList` and `SourceCard`, in a `Surface`. Then it looks like the app and changes with it.
-- Put one Button first, before the scenes and apart from them. It reads 'Pause' while the demo plays and 'Play' while it does not.
+- Put one Button first, before the scenes and apart from them. It reads 'Pause' while the demo plays and 'Play' while it does not. This label says what a press does next, as 'Show Danger Zone' does. It is not a status, so it may change.
 - Keep it the same Button when its label changes, so focus stays on it.
 - Let the visitor pick a scene with a `SegmentedControl`. Picking a scene pauses the demo.
 - Start a scripted demo stopped, with 'Play', when the visitor asks for reduced motion. It plays only when they press 'Play'.
@@ -24,7 +24,7 @@ For: a marketing site
 - Do not pause the demo on hover only. A keyboard or touch visitor cannot hover.
 - Do not rotate words in the page's h1.
 - Do not show a control, a label or a plan the app does not have.
-- Do not make the demo look like the real app the visitor can type into.
+- Do not add a message box or other field a visitor might try to type into.
 
 ## Option: One picture
 

@@ -2,7 +2,7 @@
 
 A person changes a setting.
 
-For: an app
+For: a marketing site, an app
 
 ## Answer
 

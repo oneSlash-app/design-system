@@ -31,10 +31,10 @@ module.exports = {
     'Pass `onStop` in a conversation with the agent only, so Send becomes Stop.',
     "Show the agent's name, its 'Agent' `Tag`, the model line, the seconds so far and a `StepList` on the progress row. The case 'Agent at work' has the full pattern.",
     "Show 'Working for 12 seconds' in the progress row's body, above the steps.",
-    "Show 'Stop' as `loading` until the run has ended. Then 'Stopped. Nothing was changed.' replaces the progress row in the same place.",
+    "Show 'Stop' as `loading` until the run has ended. Then the row keeps its steps and says what was done, as the case 'Agent at work' says.",
     'Move focus to the message box when Stop goes away.',
     'Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.',
-    "Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. Keep an inline error Alert above the message box for when nothing can be sent, such as when the app is offline.",
+    "Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. While the app is offline, a warning Alert sits above the message box.",
     'Keep the draft when the person leaves the thread, and show it again when they come back.',
   ],
   dont: [

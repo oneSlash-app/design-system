@@ -50,7 +50,7 @@ export default function NoAccessPage() {
             icon="Lock"
             text="You do not have access to Billing"
             secondText="Ask an admin: Dana Lee"
-            action={<Button size="medium" type="secondary" state="enabled" label="Back to Home" href="/" />}
+            action={<Button size="medium" type="secondary" state="enabled" label="Go Home" href="/" />}
           />
         </Surface>
       </Stack>

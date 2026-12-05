@@ -21,7 +21,7 @@ module.exports = {
     'Be fair to the other product. Say what it does well, and when a visitor should pick it.',
     "Put the table in `TableContainer` with an `aria-label` and a `minWidth`, as the case 'Plan comparison' does, so it scrolls in its region on a phone.",
     'Put each feature in `TableCell rowHeader`, so a screen reader says it with each cell.',
-    "Write 'Yes' and 'No' in words, with a short note when it helps, such as 'Yes, up to 3 members'.",
+    "Write 'Yes' and 'No' here, since each column is a product, not a plan. Add a short note when it helps, such as 'Yes, up to 3 members'.",
     "Give every claim about the other product a source. Name it in the cell by number, such as 'Yes, on Team (Source 5)'.",
     'List the sources under the table, numbered, as `Link`s with `announceNewTab`. Keep them out of the table, so its region scrolls alone.',
     "Say when the sources were checked, above the list: 'Checked on Nov 16, 2026, on Northwind's public pages.'",

@@ -6594,8 +6594,12 @@ test.describe('Agent cases of batch 11', () => {
       'Waiting: Open a pull request',
     ]);
     await expect(page.getByRole('status')).toHaveText('2 of 4 steps are done. No files were changed after step 2.');
+    // The row says how long it waits for an answer, and the line goes once the run goes on
+    const waiting = page.getByText('Waits 10 more minutes, then stops here.');
+    await expect(waiting).toBeVisible();
 
     await page.getByRole('button', { name: 'Try Step Again' }).click();
+    await expect(waiting).toHaveCount(0);
     // The done steps stay done; only the failed step runs again, and Stop takes focus
     await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
     await expect(steps).toHaveText([
@@ -6664,6 +6668,59 @@ test.describe('Agent cases of batch 11', () => {
     await expect(runAgain).toBeFocused();
     await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Failed: Reading the pricing page']);
     await expect(status).toHaveText('Stopped after 2 of 4 steps. The rest of the plan was not done. Nothing was changed.');
+  });
+
+  test('Stop in the composer example keeps the steps, cancels the one not done, and says what was done', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--message-composer-with-tools&viewMode=story');
+    await page.getByRole('button', { name: 'Mention the agent' }).click();
+    const box = page.getByRole('textbox', { name: 'Message' });
+    await box.fill('Check the email, please.');
+    await box.press('Enter');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(box).toBeFocused({ timeout: 3000 });
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps).toHaveText(['Done: Read the thread', 'Cancelled: Checking the links in the email']);
+    await expect(page.getByText('Stopped after 1 of 2 steps. Nothing was changed.')).toBeVisible();
+  });
+
+  test('the changes card of a plan proposal reads Cancel, Request Changes, Apply Changes, and is marked Applied', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-plan-proposal-changes&viewMode=story');
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveText(['Cancel', 'Request Changes', 'Apply Changes']);
+    await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Apply Changes' }).click();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Applied', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveCount(0);
+  });
+
+  test('Take Over goes away, puts the reader in the Tag, says who took over, and moves focus to the SourceCard', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-handoff-to-person&viewMode=story');
+    await expect(page.getByText('Waiting for Ben Carter')).toBeVisible();
+    await page.getByRole('button', { name: 'Take Over' }).click();
+    await expect(page.getByRole('link', { name: /Pricing page deploy/ })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Take Over' })).toHaveCount(0);
+    await expect(page.getByText('Waiting for Dana Lee')).toBeVisible();
+    await expect(page.getByText('Dana Lee took over from Ben Carter.')).toBeVisible();
+  });
+
+  test('Revoke confirms in the row: focus to Cancel, back to Revoke, then to the next row after the app is gone', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-permissions-per-tool&viewMode=story');
+    await expect(page.getByText('Connected apps', { exact: true })).toBeVisible();
+    const revoke = (name: string) => page.getByRole('button', { name: `Revoke ${name}` });
+    const cancel = (name: string) => page.getByRole('button', { name: `Cancel revoking ${name}` });
+    // The confirm opens with focus on Cancel and says what happens
+    await revoke('Acme CLI').click();
+    await expect(cancel('Acme CLI')).toBeFocused();
+    await expect(page.getByText('Revoke Acme CLI? It stops working until someone connects it again.')).toBeVisible();
+    // Cancel gives focus back to the row's Revoke
+    await page.keyboard.press('Enter');
+    await expect(revoke('Acme CLI')).toBeFocused();
+    await expect(cancel('Acme CLI')).toHaveCount(0);
+    // After the app is gone, focus goes to the next row's Revoke
+    await revoke('Acme CLI').click();
+    await page.getByRole('button', { name: 'Revoke Acme CLI', exact: true }).last().click();
+    await expect(revoke('Acme for Slack')).toBeFocused({ timeout: 3000 });
+    await expect(revoke('Acme CLI')).toHaveCount(0);
   });
 
   test('Forget in a memory row moves focus as the row confirm does', async ({ page }) => {
@@ -7022,7 +7079,8 @@ test.describe('App cases of batch 11', () => {
     await expect(page.getByRole('button', { name: 'Disconnect Figma' })).toBeFocused({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Reconnect Figma' })).toHaveCount(0);
     await expect(page.getByText('Needs reconnect')).toHaveCount(0);
-    await expect(page.getByText('Figma is connected and syncing again.')).toBeVisible();
+    // On a row the new status is enough: no toast
+    await expect(page.getByText('Figma is connected and syncing again.')).toHaveCount(0);
 
     // On the card the fixed source leaves: focus goes to the next one, then to the card's title
     await story(page, 'connection-status-card');
@@ -7031,6 +7089,8 @@ test.describe('App cases of batch 11', () => {
     const tryAgain = page.getByRole('button', { name: 'Try again to reach Notion' });
     await expect(tryAgain).toBeFocused({ timeout: 3000 });
     await expect(page.getByRole('heading', { name: '1 source needs you' })).toBeVisible();
+    // The fixed source left the card, so a toast names it
+    await expect(page.getByText('Figma is connected and syncing again.')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Sources', exact: true })).toBeFocused({ timeout: 3000 });
     await expect(page.getByText('All 5 sources are working.')).toBeVisible();

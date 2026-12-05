@@ -164,10 +164,14 @@ export default function AgentRunFailureStepFailed(_a) {
         // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
-                </Cluster>) : phase === 'failed' ? (<Cluster gap="small">
-                  <Button ref={firstButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere}/>
-                  <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain}/>
-                </Cluster>) : undefined}>
+                </Cluster>) : phase === 'failed' ? (<Stack gap="small">
+                  {/* The product sets the waiting time and counts it down. When it is up, the steps left are cancelled. */}
+                  <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then stops here.</Paragraph>
+                  <Cluster gap="small">
+                    <Button ref={firstButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere}/>
+                    <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain}/>
+                  </Cluster>
+                </Stack>) : undefined}>
             {phase === 'done' ? (
         // The run is over: the row is the reply, and Stop is gone. A real app moves focus to the message box.
         <Paragraph measure="none">{reply}</Paragraph>) : (<Stack gap="medium">

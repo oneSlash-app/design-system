@@ -14,12 +14,12 @@ For: an agent
 - Say what happens if nobody acts, as the rule 'An agent cancels and reports when nobody answers' says: 'If nobody approves by 5:00 PM, I cancel the deploy.'
 - Offer 'Take Over' as a secondary Button to a reader who can do the work. Remove it once it is pressed, put the reader's name in the Tag, say who took over, and move focus to the `SourceCard`.
 - Say the hand-off to another agent in one line with its reason: 'Handed off to Acme Reviewer. It checks every change before it merges.'
-- Let the new agent's first message say what it is and what it will do, as the rule 'An agent says what it is' says.
+- Let the new agent's first message say what it will do. Mark it as the rule 'An agent says what it is' says.
 
 ## Don't
 
 - Do not hand off silently. The thread says who has the work now.
-- Do not show a caption such as 'Handing off to' with no reason.
+- Do not show a bare caption that names the new owner and gives no reason.
 - Do not hand off to a person without saying what they must do.
 - Do not let the work wait with no end. Say when it is cancelled.
 
@@ -220,7 +220,7 @@ export default function AgentHandoffToAgent() {
             <Stack gap="medium">
               {/* Its first message says what it is and what it will do. */}
               <Paragraph measure="none">I am {reviewerName}, the agent that checks changes before they merge. I am reviewing the fix to the Terms link now, and I will post what I find here.</Paragraph>
-              <Paragraph size="caption" tone="secondary" measure="none">If the review needs a decision and nobody answers by 5:00 PM, the pull request stays open and nothing merges.</Paragraph>
+              <Paragraph size="caption" tone="secondary" measure="none">If the review needs a decision and nobody answers by 5:00 PM, I cancel the review and say so here. Nothing merges.</Paragraph>
             </Stack>
           </Message>
         </Stack>

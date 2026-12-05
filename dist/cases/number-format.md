@@ -2,7 +2,7 @@
 
 A page shows counts, money, sizes, shares or changes.
 
-For: an app
+For: a marketing site, an app
 
 ## Answer
 

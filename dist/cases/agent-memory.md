@@ -13,8 +13,8 @@ For: an app, an agent
 - Give each row a More menu with 'Edit' and 'Forget', as the case 'More menu' does. Name the More button for its memory.
 - Turn the row into a field on 'Edit', with 'Cancel' and 'Save'. Focus goes to the field, then back to the row's More button.
 - Confirm 'Forget' in the row, as the case 'More menu' confirms a delete. Focus moves to 'Cancel' when the confirm opens, and back to the row's More button on 'Cancel'.
-- Move focus to the next row's More button after a memory is forgotten, or the one before it on the last row, and to the search field when no row is left.
-- Put 'Forget Everything' in a danger zone, as the case 'Danger zone' says, under the memories. Say what is forgotten and what stays, and confirm it in place.
+- Move focus to the next row's More button after a memory is forgotten, or to the one before it on the last row. With no row left, move it to the search field.
+- Put 'Forget Everything' in a danger zone, as the case 'Danger zone' says, under the memories. Say what is forgotten and what stays, and confirm it in the section, with 'Cancel' first.
 - Show an empty list as the rule 'An empty list says what will fill it' says: 'No memories'. A search that finds nothing offers 'Clear Search'.
 
 ## Don't
@@ -157,7 +157,8 @@ export default function AgentMemoryList() {
       setPending(null);
       setMemories((list) => list.map((m) => (m.id === id ? { ...m, text } : m)));
       setEditingId(null);
-      focusNext.current = () => moreButtons.current[id]?.focus();
+      // The row's More button, or the search field when the saved memory no longer matches the search.
+      focusNext.current = () => (moreButtons.current[id] ?? searchField.current)?.focus();
     }, 1200);
   }
 
@@ -218,7 +219,7 @@ export default function AgentMemoryList() {
       setEditingId(null);
       setMemories([]);
       setQuery('');
-      toastIds.current.push(toast({ type: 'success', message: 'Acme Agent forgot everything it knew about you.' }));
+      toastIds.current.push(toast({ type: 'success', message: 'Acme Agent forgot every memory.' }));
       focusNext.current = () => searchField.current?.focus();
     }, 1200);
   }
@@ -322,7 +323,7 @@ export default function AgentMemoryList() {
 
         {memories.length > 0 && (
           <SettingsSection tone="danger" title="Forget everything" description="This cannot be undone.">
-            <Paragraph size="body2" measure="none">Acme Agent forgets all {memories.length} memories listed above. Your chats stay as they are, and it can learn again from new ones.</Paragraph>
+            <Paragraph size="body2" measure="none">Acme Agent forgets every memory listed here. Your chats and files stay.</Paragraph>
             {confirmingAll ? (
               <>
                 <Paragraph size="body2" measure="none">Forget all {memories.length} memories?</Paragraph>

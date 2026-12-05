@@ -12,12 +12,12 @@ For: an agent
 - Show the steps in a `StepList`: the finished ones with a check, and the current one running, in plain words.
 - Leave out steps the agent has not started, unless it knows them.
 - Put the only 'Stop' in the row's `footer`, for the whole run, and under the reply while it is written.
-- Make 'Stop' `loading` while the run stops. Once the run has ended, replace the row in place with a note on what was and was not done.
+- Make 'Stop' `loading` while the run stops. Once it has ended, keep the steps, mark the ones not done cancelled, and add a line on what was done.
 - Say 'Stopped. Nothing was changed.' when nothing was. When part was done, say what: 'Stopped after 2 of 4 steps. The rest of the plan was not done.'
 - Say 'Stopped. Nothing was written.' when a streaming reply is stopped before any text.
 - Keep the text and say 'Stopped before the reply was finished.' when a streaming reply is stopped after some text.
 - Follow the case 'Run that stopped short' when a run with steps fails or stops at a limit.
-- Show a reply that failed with no steps to go back to, such as a streaming reply, in the row: an inline error `Alert` that says what went wrong, and one 'Try Again'.
+- Show a reply that failed with no steps to go back to, such as a streaming reply, in the row. Use an inline error `Alert` that says what went wrong, and one 'Try Again'.
 - Turn the row into the agent's reply when the run is done, and remove 'Stop'.
 - Move focus to the message box when 'Stop' goes away and no other control takes its place.
 - Announce the changing part politely, such as the running step: the app wraps it in a polite live region, since `StepList` has none.
@@ -72,11 +72,15 @@ const failReason = 'Could not open the pricing page. It did not answer in time.'
 type Phase = 'running' | 'stopping' | 'stopped' | 'failed' | 'done';
 
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-// A failed step says why, as the case 'Run that stopped short' does.
-function stepsUpTo(current: number, failed: boolean): StepListStep[] {
-  return plan.slice(0, current + 1).map((s, i) =>
-    i < current ? { label: s.done, status: 'done' } : failed ? { label: s.doing, status: 'failed', detail: failReason } : { label: s.doing, status: 'running' },
-  );
+// A failed step says why, as the case 'Run that stopped short' does. Once the run is stopped, the step it
+// stopped on stays failed after 'Stop Here' and is cancelled after 'Stop'.
+function stepsUpTo(current: number, phase: Phase, endedOnFailure: boolean): StepListStep[] {
+  return plan.slice(0, current + 1).map((s, i) => {
+    if (i < current) return { label: s.done, status: 'done' };
+    if (phase === 'failed') return { label: s.doing, status: 'failed', detail: failReason };
+    if (phase === 'stopped') return { label: s.doing, status: endedOnFailure ? 'failed' : 'cancelled' };
+    return { label: s.doing, status: 'running' };
+  });
 }
 
 function secondsLine(seconds: number) {
@@ -107,8 +111,8 @@ export default function AgentPendingReplySteps() {
   const runAgainButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const stopHereButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const stopButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-  // Set by 'Stop Here': the run ended on the failed step, so the note says how far it got.
-  const [stoppedAt, setStoppedAt] = useState<number | null>(null);
+  // Whether the run ended on the failed step ('Stop Here') or was stopped while a step ran ('Stop').
+  const [endedOnFailure, setEndedOnFailure] = useState(false);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
   // The first live run fails at the pricing page, so the example shows the failed row; 'Try Step Again' then works.
@@ -156,7 +160,7 @@ export default function AgentPendingReplySteps() {
   function runFrom(from: number) {
     stopTimers();
     setPhase('running');
-    setStoppedAt(null);
+    setEndedOnFailure(false);
     setCurrent(from);
     setSeconds(0);
     setStartedAt(new Date());
@@ -179,7 +183,7 @@ export default function AgentPendingReplySteps() {
   // The run ends on the failed step. 'Run Again' takes the place of the Buttons; in a real app, the message box.
   function stopHere() {
     if (phase !== 'failed') return;
-    setStoppedAt(current);
+    setEndedOnFailure(true);
     setPhase('stopped');
     focusNext.current = () => runAgainButton.current?.focus();
   }
@@ -199,6 +203,16 @@ export default function AgentPendingReplySteps() {
   }
 
   const working = phase === 'running' || phase === 'stopping';
+
+  // What was done, under the list. Empty while the run goes on. A real app takes the count from the server's answer.
+  const statusLine =
+    phase === 'failed'
+      ? `${current} of ${plan.length} steps are done. Nothing was changed.`
+      : phase === 'stopped'
+        ? current === 0
+          ? 'Stopped. Nothing was changed.'
+          : `Stopped after ${current} of ${plan.length} steps. The rest of the plan was not done. Nothing was changed.`
+        : '';
 
   return (
     <Center width="page">
@@ -226,11 +240,14 @@ export default function AgentPendingReplySteps() {
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop} />
                 </Cluster>
               ) : phase === 'failed' ? (
-                // As in the case 'Run that stopped short': 'Stop Here', then 'Try Step Again' as the primary Button.
-                <Cluster gap="small">
-                  <Button ref={stopHereButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere} />
-                  <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain} />
-                </Cluster>
+                // As in the case 'Run that stopped short': how long it waits, then 'Stop Here' and 'Try Step Again' as the primary Button.
+                <Stack gap="small">
+                  <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then stops here.</Paragraph>
+                  <Cluster gap="small">
+                    <Button ref={stopHereButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere} />
+                    <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain} />
+                  </Cluster>
+                </Stack>
               ) : phase === 'stopped' ? (
                 <Cluster>
                   <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive} />
@@ -241,21 +258,14 @@ export default function AgentPendingReplySteps() {
             {phase === 'done' ? (
               // The run is over: the row is the reply, and Stop is gone. A real app moves focus to the message box.
               <Paragraph measure="none">{reply}</Paragraph>
-            ) : phase === 'stopped' ? (
-              <Paragraph measure="none">
-                {stoppedAt === null
-                  ? 'Stopped. Nothing was changed.'
-                  : `Stopped after ${stoppedAt} of ${plan.length} steps. The rest of the plan was not done. Nothing was changed.`}
-              </Paragraph>
             ) : (
-              // A real app wraps this part in a polite live region, since StepList has none.
+              // A real app wraps the running step in a polite live region, since StepList has none.
+              // After a stop the steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
               <Stack gap="medium">
                 {working && <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>}
-                <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current, phase === 'failed')} />
-                {phase === 'failed' && (
-                  // What is done, under the list, as the case 'Run that stopped short' says. A polite live region.
-                  <Paragraph role="status" measure="none">{`${current} of ${plan.length} steps are done. Nothing was changed.`}</Paragraph>
-                )}
+                <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current, phase, endedOnFailure)} />
+                {/* What is done, as the case 'Run that stopped short' says. A polite live region, on the page before its text changes, so it is heard. */}
+                <Paragraph role="status" measure="none">{statusLine}</Paragraph>
               </Stack>
             )}
           </Message>

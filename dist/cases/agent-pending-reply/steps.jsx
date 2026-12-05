@@ -167,11 +167,14 @@ export default function AgentPendingReplySteps() {
         <Cluster>
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
                 </Cluster>) : phase === 'failed' ? (
-        // As in the case 'Run that stopped short': 'Stop Here', then 'Try Step Again' as the primary Button.
-        <Cluster gap="small">
-                  <Button ref={stopHereButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere}/>
-                  <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain}/>
-                </Cluster>) : phase === 'stopped' ? (<Cluster>
+        // As in the case 'Run that stopped short': how long it waits, then 'Stop Here' and 'Try Step Again' as the primary Button.
+        <Stack gap="small">
+                  <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then stops here.</Paragraph>
+                  <Cluster gap="small">
+                    <Button ref={stopHereButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere}/>
+                    <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain}/>
+                  </Cluster>
+                </Stack>) : phase === 'stopped' ? (<Cluster>
                   <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive}/>
                 </Cluster>) : undefined}>
             {phase === 'done' ? (

@@ -27,7 +27,7 @@ type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 type Status = 'Paid' | 'Past due';
 type Invoice = { id: string; number: string; customer: string; date: string; cents: number; status: Status };
 
-const customers = ['Northwind', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];
+const customers = ['Willow Bakery', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // A real app asks the server for one page. This makes the 240 invoices the server would hold, newest first.
@@ -209,7 +209,7 @@ export default function BulkActionsPagedTable() {
               size="large"
               text="No invoices yet"
               secondText="Your next invoice appears here after the next payment."
-              action={<Button ref={createButton} size="medium" type="secondary" state="enabled" label="Create Invoice" onClickButton={() => console.info('Open the new invoice form')} />}
+              action={<Button ref={createButton} size="medium" type="primary" state="enabled" label="Create Invoice" onClickButton={() => console.info('Open the new invoice form')} />}
             />
           </Surface>
         ) : (

@@ -2,7 +2,7 @@
 
 A layout with a sidebar, a list beside its detail, or a side pane meets a phone screen.
 
-For: an app
+For: a marketing site, an app
 
 ## Answer
 

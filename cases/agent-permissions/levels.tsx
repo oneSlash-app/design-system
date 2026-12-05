@@ -13,8 +13,8 @@ const canChange = true;
 // Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
   { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
-  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before it edits a page, posts a message or opens a pull request.' },
-  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.' },
+  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before every change, even to its own drafts.' },
+  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It drafts and checks alone. Every change to shared work, such as a page edit, a pull request or a deploy, waits for a yes.' },
 ];
 
 export default function AgentPermissionsLevels() {
@@ -45,7 +45,7 @@ export default function AgentPermissionsLevels() {
           {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
-          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are pull requests, messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
+          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are any change to shared work, such as a page edit or a pull request, and messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
             {(f) => (
               <RadioGroup
                 id={f.id}

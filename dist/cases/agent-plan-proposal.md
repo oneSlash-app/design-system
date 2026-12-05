@@ -6,7 +6,7 @@ For: an agent
 
 ## Do
 
-- Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve'.
+- Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve', or 'Apply Changes' on a changes card.
 - Put the card in the agent's `Message`, in a `Surface` with a heading, the plan, then the buttons.
 - List every step in a `<StepList numbered>`, in the order the agent will do them, each one waiting.
 - Say what the run will touch before it starts: the files, tools or people.
@@ -14,13 +14,14 @@ For: an agent
 - List each changed file in that Modal with one line on what changes in it.
 - Follow the case 'Review of an agent's changes' when the person needs to read the changed lines.
 - Order the steps card's buttons 'Cancel', 'Edit', then 'Approve' as the primary Button, at the start of the row under the plan.
-- Order the changes card's buttons 'Cancel', 'Request Changes', then 'Approve' as the primary Button.
-- Let the product write the label 'Approve'. The agent never writes the label of an approve or merge button.
+- Order the changes card's buttons 'Cancel', 'Request Changes', then 'Apply Changes' as the primary Button, as the case 'Review of an agent's changes' does.
+- Let the product write the labels 'Approve' and 'Apply Changes'. The agent never writes the label of an approve or merge button.
 - Show the waiting time on the card while it waits, and while the person edits: 'Waits 10 more minutes, then cancels.'
 - Notify the person who asked when the agent needs their answer.
 - Make the pressed Button `loading` and keep its label. Disable the others while the request runs.
 - Keep the card and its buttons when a request fails. Show an inline error `Alert` above the buttons, as the rule 'A form error shows next to the problem' says.
-- Mark the card with an 'Approved' or 'Cancelled' `Tag` once it is decided, and remove its buttons.
+- Mark a steps card with an 'Approved' or 'Cancelled' `Tag` once it is decided, and remove its buttons.
+- Mark a changes card with an 'Applied', 'Rejected' or 'Cancelled' `Tag`, as the case 'Review of an agent's changes' does.
 - Announce the decided `Tag` politely: the app wraps it in a polite live region.
 - Keep an approved card as the record: the steps as they were approved, none running, and no buttons.
 - Move the run to its own progress row under the card, as the case 'Agent at work' shows, with its 'Stop'.
@@ -89,8 +90,9 @@ type Status = 'open' | 'editing' | 'approved' | 'cancelled';
 type Run = 'running' | 'stopping' | 'stopped' | 'done';
 
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(steps: string[], current: number): StepListStep[] {
-  return steps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : 'running' }));
+// Once the run is stopped, the step it stopped on is cancelled.
+function stepsUpTo(steps: string[], current: number, stopped = false): StepListStep[] {
+  return steps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 
 function secondsLine(seconds: number) {
@@ -323,7 +325,11 @@ export default function AgentPlanProposalSteps() {
               {run === 'done' ? (
                 <Paragraph measure="none">{reply}</Paragraph>
               ) : run === 'stopped' ? (
-                <Paragraph measure="none">{stoppedNote}</Paragraph>
+                // The steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
+                <Stack gap="medium">
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(steps, current, true)} />
+                  <Paragraph measure="none">{stoppedNote}</Paragraph>
+                </Stack>
               ) : (
                 // A real app wraps this part in a polite live region, since StepList has none.
                 <Stack gap="medium">
@@ -378,7 +384,7 @@ const changedFiles = [
   { path: 'components/planTable.tsx', change: 'Adds a column for the Team plan.' },
 ];
 
-// The run after 'Approve': one step per file.
+// The run after 'Apply Changes': one step per file.
 const runSteps = changedFiles.map((f) => `Change ${f.path}`);
 
 const reply = 'The three files are changed. The pricing page shows the new plans.';
@@ -387,8 +393,9 @@ type Status = 'open' | 'requesting' | 'redoing' | 'approved' | 'cancelled';
 type Run = 'running' | 'stopping' | 'stopped' | 'done';
 
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(current: number): StepListStep[] {
-  return runSteps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : 'running' }));
+// Once the run is stopped, the step it stopped on is cancelled.
+function stepsUpTo(current: number, stopped = false): StepListStep[] {
+  return runSteps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 
 function secondsLine(seconds: number) {
@@ -411,7 +418,7 @@ export default function AgentPlanProposalChanges() {
   const [pending, setPending] = useState<'approve' | 'cancel' | 'send' | null>(null);
   const [viewing, setViewing] = useState(false);
   const [draft, setDraft] = useState('');
-  // The run after 'Approve', in its own progress row under the card.
+  // The run after 'Apply Changes', in its own progress row under the card.
   const [run, setRun] = useState<Run | null>(null);
   const [current, setCurrent] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -453,7 +460,7 @@ export default function AgentPlanProposalChanges() {
   }
 
   // The card stays as the record, and the run shows in its own progress row below it.
-  // 'Approve' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
+  // 'Apply Changes' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
   function startRun() {
     setRun('running');
     setCurrent(0);
@@ -551,7 +558,7 @@ export default function AgentPlanProposalChanges() {
                 {/* A real app announces the decided Tag in a polite live region. */}
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">Changes ready</Heading>
-                  {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Approved" />}
+                  {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Applied" />}
                   {status === 'cancelled' && <Tag variant="contained" size="small" label="Cancelled" />}
                 </Cluster>
                 <Paragraph measure="none">These changes set the Pro price to $15 and add the Team plan to the pricing page. Three files change.</Paragraph>
@@ -583,7 +590,7 @@ export default function AgentPlanProposalChanges() {
                     <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest} />
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Approve" loading={pending === 'approve'} onClickButton={() => decide('approve')} />
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'approve'} onClickButton={() => decide('approve')} />
                   </Cluster>
                 )}
                 {status === 'requesting' && (
@@ -621,7 +628,11 @@ export default function AgentPlanProposalChanges() {
               {run === 'done' ? (
                 <Paragraph measure="none">{reply}</Paragraph>
               ) : run === 'stopped' ? (
-                <Paragraph measure="none">{stoppedNote}</Paragraph>
+                // The steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
+                <Stack gap="medium">
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current, true)} />
+                  <Paragraph measure="none">{stoppedNote}</Paragraph>
+                </Stack>
               ) : (
                 // A real app wraps this part in a polite live region, since StepList has none.
                 <Stack gap="medium">
@@ -639,7 +650,7 @@ export default function AgentPlanProposalChanges() {
         onClose={() => setViewing(false)}
         actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setViewing(false)} />}
       >
-        <Paragraph measure="none">Approve changes these files.</Paragraph>
+        <Paragraph measure="none">These files change when you apply the changes.</Paragraph>
         <List
           marker="dot"
           size="body1"

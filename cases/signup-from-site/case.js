@@ -31,7 +31,8 @@ module.exports = {
     'Keep the plan when a submit fails, with the line and the fields as they were.',
     'Show the plan again on the first page after sign-up, so the person sees it was kept.',
     "Keep the plan in the 'Log In' tab's address too, for a visitor who already has an account.",
-    'Show the plain sign-up when the address names a plan the app does not know.',
+    'Show the plain sign-up for Free, and for a plan the app does not know.',
+    "Carry the plan through a provider's sign-in, such as 'Continue with Google', too.",
   ],
   dont: [
     'Do not ask for a card before the account exists.',
