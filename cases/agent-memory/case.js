@@ -20,7 +20,7 @@ module.exports = {
     "Link where a memory came from to that place: 'From a chat on Nov 12, 2026'.",
     "Say who can see each memory: 'Only you can see this.' or 'Everyone in Acme can see this.'",
     "Give each row a More menu with 'Edit' and 'Forget', as the case 'More menu' does. Name the More button for its memory.",
-    "Turn the row into a field on 'Edit', with 'Cancel' and 'Save'. Focus goes to the field, then back to the row's More button.",
+    "Turn the row into a field on 'Edit', with 'Cancel' and 'Save'. Focus goes to the field, then back to the row's More button. If the saved row no longer matches the search, focus goes to the search field.",
     "Confirm 'Forget' in the row, as the case 'More menu' confirms a delete. Focus moves to 'Cancel' when the confirm opens, and back to the row's More button on 'Cancel'.",
     "Move focus to the next row's More button after a memory is forgotten, or to the one before it on the last row. With no row left, move it to the search field.",
     "Put 'Forget Everything' in a danger zone, as the case 'Danger zone' says, under the memories. Say what is forgotten and what stays, and confirm it in the section, with 'Cancel' first.",

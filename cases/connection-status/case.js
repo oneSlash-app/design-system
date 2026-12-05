@@ -33,7 +33,7 @@ module.exports = {
     "List only the sources that need a person on a dashboard card, with the same words. Say how many there are in the title.",
     "Say so in one line when every source works: 'All 5 sources are working.'",
     "Move focus to the row's 'Disconnect' after 'Reconnect' or 'Try Again' works. On the card, the fixed source leaves the list, so focus goes to the next source's Button, or to the card's title when none is left.",
-    'Say in a toast that names it that a source works again, on the dashboard card, where the source leaves the list. On a row, the new status is enough.',
+    'Say in a toast when a source on the dashboard card works again, since it leaves the list there. Name the source in the toast. On a row, the new status is enough.',
   ],
   dont: [
     'Do not blink or pulse the dot. Motion does not say what is wrong.',

@@ -17,8 +17,6 @@ import { Center, Cluster, Stack } from '../../components/layout';
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 type Setting = 'allow' | 'ask' | 'never';
 
-// A real app reads this from the person's role. Only an admin can change the tools.
-const canChange = true;
 
 type Tool = { id: string; name: string; does: string; risky?: string };
 
@@ -47,7 +45,9 @@ const firstClients: Client[] = [
   { id: 'reports', name: 'Reporting script', connected: 'Connected by Omar Reyes on Nov 2, 2026' },
 ];
 
-export default function AgentPermissionsPerTool() {
+// A real app reads `canChange` from the person's role. Only an admin can change the tools.
+// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+export default function AgentPermissionsPerTool({ canChange = true }: { canChange?: boolean } = {}) {
   const [settings, setSettings] = useState<Record<string, Setting>>({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' });
   const [savingTool, setSavingTool] = useState<string | null>(null);
   const [clients, setClients] = useState(firstClients);
@@ -126,7 +126,7 @@ export default function AgentPermissionsPerTool() {
         <Stack gap="small">
           <Heading level={1} size="h5">Agent tools</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">What Acme Agent may do in this workspace, for everyone.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
+          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">

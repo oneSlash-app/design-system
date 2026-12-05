@@ -1,1 +1,3 @@
-export default function AgentPermissionsPerTool(): import("react").JSX.Element;
+export default function AgentPermissionsPerTool({ canChange }?: {
+    canChange?: boolean;
+}): import("react").JSX.Element;

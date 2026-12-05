@@ -71,12 +71,14 @@ const failReason = 'Could not open the pricing page. It did not answer in time.'
 
 type Phase = 'running' | 'stopping' | 'stopped' | 'failed' | 'done';
 
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-// A failed step says why, as the case 'Run that stopped short' does. Once the run is stopped, the step it
-// stopped on stays failed after 'Stop Here' and is cancelled after 'Stop'.
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// A failed step says why, as the case 'Run that stopped short' does, and the steps after it wait. Once the run is
+// stopped, the step it stopped on stays failed after 'Stop Here' and is cancelled after 'Stop', and the steps after it are cancelled.
 function stepsUpTo(current: number, phase: Phase, endedOnFailure: boolean): StepListStep[] {
-  return plan.slice(0, current + 1).map((s, i) => {
+  const shown = phase === 'failed' || phase === 'stopped' ? plan : plan.slice(0, current + 1);
+  return shown.map((s, i) => {
     if (i < current) return { label: s.done, status: 'done' };
+    if (i > current) return { label: s.doing, status: phase === 'stopped' ? 'cancelled' : 'waiting' };
     if (phase === 'failed') return { label: s.doing, status: 'failed', detail: failReason };
     if (phase === 'stopped') return { label: s.doing, status: endedOnFailure ? 'failed' : 'cancelled' };
     return { label: s.doing, status: 'running' };

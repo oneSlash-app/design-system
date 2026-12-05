@@ -6640,7 +6640,7 @@ test.describe('Agent cases of batch 11', () => {
     await page.getByRole('button', { name: 'Stop' }).click();
     const runAgain = page.getByRole('button', { name: 'Run Again' });
     await expect(runAgain).toBeFocused({ timeout: 3000 });
-    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Cancelled: Reading the pricing page']);
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Cancelled: Reading the pricing page', 'Cancelled: Comparing the prices']);
     await expect(status).toHaveText('Stopped after 2 of 4 steps. The rest of the plan was not done. Nothing was changed.');
     // Run it live: the first live run fails at the pricing page
     await page.keyboard.press('Enter');
@@ -6666,8 +6666,29 @@ test.describe('Agent cases of batch 11', () => {
     await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
     await page.keyboard.press('Enter');
     await expect(runAgain).toBeFocused();
-    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Failed: Reading the pricing page']);
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Failed: Reading the pricing page', 'Cancelled: Comparing the prices']);
     await expect(status).toHaveText('Stopped after 2 of 4 steps. The rest of the plan was not done. Nothing was changed.');
+  });
+
+  test('Agent at work keeps the steps not started: waiting after a failure, cancelled after a stop', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-pending-reply-steps&viewMode=story');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    // A stopped run shows every step: the one it stopped on and the ones it never started are cancelled
+    await page.getByRole('button', { name: 'Stop' }).click();
+    const runAgain = page.getByRole('button', { name: 'Run Again' });
+    await expect(runAgain).toBeFocused({ timeout: 3000 });
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Cancelled: Reading the pricing page', 'Cancelled: Comparing the prices']);
+    // A failed run shows every step: the ones not started wait while Stop Here and Try Step Again are offered
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
+    await expect(steps).toHaveCount(4);
+    await expect(steps.nth(2)).toHaveText(/^Failed: Reading the pricing page/);
+    await expect(steps.nth(3)).toHaveText('Waiting: Comparing the prices');
+    // Stop Here ends the run: the failed step stays failed, and the ones not started are cancelled
+    await page.keyboard.press('Enter');
+    await expect(runAgain).toBeFocused();
+    await expect(steps.nth(3)).toHaveText('Cancelled: Comparing the prices');
   });
 
   test('Stop in the composer example keeps the steps, cancels the one not done, and says what was done', async ({ page }) => {
@@ -6691,6 +6712,48 @@ test.describe('Agent cases of batch 11', () => {
     await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused({ timeout: 3000 });
     await expect(page.getByText('Applied', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveCount(0);
+  });
+
+  test('a stopped run of a plan proposal keeps its step list and says how far it got', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-plan-proposal-steps&viewMode=story');
+    await page.getByRole('button', { name: 'Approve' }).click();
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toBeFocused({ timeout: 3000 });
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps.nth(1)).toHaveText('Running: Add the Team plan at $25 per seat', { timeout: 3000 });
+    await page.keyboard.press('Enter');
+    // The steps stay once the run has ended: the done one keeps its check, the one it stopped on is cancelled
+    await expect(page.getByText('Stopped after 1 of 4 steps. The rest of the plan was not done.')).toBeVisible({ timeout: 3000 });
+    await expect(steps).toHaveText(['Done: Change the Pro price from $12 to $15', 'Cancelled: Add the Team plan at $25 per seat']);
+    await expect(stop).toHaveCount(0);
+    // The plan card stays as the record
+    await expect(page.getByRole('list', { name: 'Proposed plan' }).getByRole('listitem')).toHaveCount(4);
+  });
+
+  test('a stopped run of a changes proposal keeps its step list and names the file that may be partly changed', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-plan-proposal-changes&viewMode=story');
+    await page.getByRole('button', { name: 'Apply Changes' }).click();
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toBeFocused({ timeout: 3000 });
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps.nth(1)).toHaveText('Running: Change data/plans.json', { timeout: 3000 });
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Stopped after 1 of 3 files. data/plans.json may be partly changed. Check it.')).toBeVisible({ timeout: 3000 });
+    await expect(steps).toHaveText(['Done: Change pages/pricing.tsx', 'Cancelled: Change data/plans.json']);
+    await expect(stop).toHaveCount(0);
+  });
+
+  test("a member's view of the agent settings names the admin and changes nothing", async ({ page }) => {
+    const line = 'Only admins can change these settings. Your admin is Dana Lee.';
+    await page.goto('/iframe.html?id=agentpermissions--levels-member-probe&viewMode=story');
+    await expect(page.getByText(line, { exact: true })).toBeVisible();
+    await expect(page.getByRole('radio')).toHaveCount(3);
+    for (const radio of await page.getByRole('radio').all()) await expect(radio).toBeDisabled();
+    await page.goto('/iframe.html?id=agentpermissions--per-tool-member-probe&viewMode=story');
+    await expect(page.getByText(line, { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Revoke / })).toHaveCount(0);
   });
 
   test('Take Over goes away, puts the reader in the Tag, says who took over, and moves focus to the SourceCard', async ({ page }) => {

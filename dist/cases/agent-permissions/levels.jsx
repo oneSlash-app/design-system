@@ -6,17 +6,18 @@ import FormField from '../../components/formField';
 import RadioGroup from '../../components/radioGroup';
 import SettingsSection from '../../components/settingsSection';
 import { Center, Stack } from '../../components/layout';
-// A real app reads this from the person's role. Only an admin can change how the agent works.
-var canChange = true;
 // Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 var levels = [
     { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
     { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before every change, even to its own drafts.' },
     { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It drafts and checks alone. Every change to shared work, such as a page edit, a pull request or a deploy, waits for a yes.' },
 ];
-export default function AgentPermissionsLevels() {
-    var _a = useState('ask-every'), level = _a[0], setLevel = _a[1];
-    var _b = useState(false), saving = _b[0], setSaving = _b[1];
+// A real app reads `canChange` from the person's role. Only an admin can change how the agent works.
+// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+export default function AgentPermissionsLevels(_a) {
+    var _b = _a === void 0 ? {} : _a, _c = _b.canChange, canChange = _c === void 0 ? true : _c;
+    var _d = useState('ask-every'), level = _d[0], setLevel = _d[1];
+    var _e = useState(false), saving = _e[0], setSaving = _e[1];
     var timer = useRef();
     // Stops the request if the example goes away before it ends.
     useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
@@ -36,7 +37,7 @@ export default function AgentPermissionsLevels() {
         <Stack gap="small">
           <Heading level={1} size="h5">Agent</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">How Acme Agent works for everyone in this workspace.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
+          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
           <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are any change to shared work, such as a page edit or a pull request, and messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">

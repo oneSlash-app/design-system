@@ -1,1 +1,3 @@
-export default function AgentPermissionsLevels(): import("react").JSX.Element;
+export default function AgentPermissionsLevels({ canChange }?: {
+    canChange?: boolean;
+}): import("react").JSX.Element;

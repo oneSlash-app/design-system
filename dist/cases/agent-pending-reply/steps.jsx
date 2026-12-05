@@ -23,13 +23,16 @@ var plan = [
 var reply = "The pricing page still shows last year's prices. Pro is $12 there, and the new plans set it at $15.";
 // Why the step failed. A real app takes it from the server's answer.
 var failReason = 'Could not open the pricing page. It did not answer in time.';
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-// A failed step says why, as the case 'Run that stopped short' does. Once the run is stopped, the step it
-// stopped on stays failed after 'Stop Here' and is cancelled after 'Stop'.
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// A failed step says why, as the case 'Run that stopped short' does, and the steps after it wait. Once the run is
+// stopped, the step it stopped on stays failed after 'Stop Here' and is cancelled after 'Stop', and the steps after it are cancelled.
 function stepsUpTo(current, phase, endedOnFailure) {
-    return plan.slice(0, current + 1).map(function (s, i) {
+    var shown = phase === 'failed' || phase === 'stopped' ? plan : plan.slice(0, current + 1);
+    return shown.map(function (s, i) {
         if (i < current)
             return { label: s.done, status: 'done' };
+        if (i > current)
+            return { label: s.doing, status: phase === 'stopped' ? 'cancelled' : 'waiting' };
         if (phase === 'failed')
             return { label: s.doing, status: 'failed', detail: failReason };
         if (phase === 'stopped')

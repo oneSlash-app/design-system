@@ -24,8 +24,6 @@ import TableCell from '../../components/tableCell';
 import EmptyBox from '../../components/emptyBox';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-// A real app reads this from the person's role. Only an admin can change the tools.
-var canChange = true;
 var tools = [
     { id: 'read', name: 'Read pages and files', does: 'Reads the workspace to answer and to plan.' },
     { id: 'post', name: 'Post in threads', does: 'Posts replies and updates in Acme threads.' },
@@ -46,12 +44,15 @@ var firstClients = [
     { id: 'slack', name: 'Acme for Slack', connected: 'Connected by Dana Lee on Aug 19, 2026' },
     { id: 'reports', name: 'Reporting script', connected: 'Connected by Omar Reyes on Nov 2, 2026' },
 ];
-export default function AgentPermissionsPerTool() {
-    var _a = useState({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' }), settings = _a[0], setSettings = _a[1];
-    var _b = useState(null), savingTool = _b[0], setSavingTool = _b[1];
-    var _c = useState(firstClients), clients = _c[0], setClients = _c[1];
-    var _d = useState(null), confirming = _d[0], setConfirming = _d[1];
-    var _e = useState(null), revoking = _e[0], setRevoking = _e[1];
+// A real app reads `canChange` from the person's role. Only an admin can change the tools.
+// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+export default function AgentPermissionsPerTool(_a) {
+    var _b = _a === void 0 ? {} : _a, _c = _b.canChange, canChange = _c === void 0 ? true : _c;
+    var _d = useState({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' }), settings = _d[0], setSettings = _d[1];
+    var _e = useState(null), savingTool = _e[0], setSavingTool = _e[1];
+    var _f = useState(firstClients), clients = _f[0], setClients = _f[1];
+    var _g = useState(null), confirming = _g[0], setConfirming = _g[1];
+    var _h = useState(null), revoking = _h[0], setRevoking = _h[1];
     var timers = useRef([]);
     var toastIds = useRef([]);
     var cancelRevoke = useRef(null);
@@ -123,7 +124,7 @@ export default function AgentPermissionsPerTool() {
         <Stack gap="small">
           <Heading level={1} size="h5">Agent tools</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">What Acme Agent may do in this workspace, for everyone.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
+          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">

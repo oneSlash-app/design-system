@@ -44,8 +44,6 @@ import RadioGroup from 'oneslash-design-system/components/radioGroup';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
-// A real app reads this from the person's role. Only an admin can change how the agent works.
-const canChange = true;
 
 // Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
@@ -54,7 +52,9 @@ const levels = [
   { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It drafts and checks alone. Every change to shared work, such as a page edit, a pull request or a deploy, waits for a yes.' },
 ];
 
-export default function AgentPermissionsLevels() {
+// A real app reads `canChange` from the person's role. Only an admin can change how the agent works.
+// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+export default function AgentPermissionsLevels({ canChange = true }: { canChange?: boolean } = {}) {
   const [level, setLevel] = useState('ask-every');
   const [saving, setSaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -79,7 +79,7 @@ export default function AgentPermissionsLevels() {
         <Stack gap="small">
           <Heading level={1} size="h5">Agent</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">How Acme Agent works for everyone in this workspace.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
+          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
           <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are any change to shared work, such as a page edit or a pull request, and messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
@@ -128,8 +128,6 @@ import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 type Setting = 'allow' | 'ask' | 'never';
 
-// A real app reads this from the person's role. Only an admin can change the tools.
-const canChange = true;
 
 type Tool = { id: string; name: string; does: string; risky?: string };
 
@@ -158,7 +156,9 @@ const firstClients: Client[] = [
   { id: 'reports', name: 'Reporting script', connected: 'Connected by Omar Reyes on Nov 2, 2026' },
 ];
 
-export default function AgentPermissionsPerTool() {
+// A real app reads `canChange` from the person's role. Only an admin can change the tools.
+// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+export default function AgentPermissionsPerTool({ canChange = true }: { canChange?: boolean } = {}) {
   const [settings, setSettings] = useState<Record<string, Setting>>({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' });
   const [savingTool, setSavingTool] = useState<string | null>(null);
   const [clients, setClients] = useState(firstClients);
@@ -237,7 +237,7 @@ export default function AgentPermissionsPerTool() {
         <Stack gap="small">
           <Heading level={1} size="h5">Agent tools</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">What Acme Agent may do in this workspace, for everyone.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
+          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
