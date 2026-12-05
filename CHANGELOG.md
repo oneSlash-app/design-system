@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.29.0] - 2026-12-05
+
+Design cases, batch 11: agent runs, app states, and the site beside the app. Web only.
+
+### Added
+
+- `Diff` shows added and removed lines, each marked with a sign, a fill and hidden 'Added: ' or 'Removed: ' text. `diffLines(before, after)` makes its lines from two texts.
+- `Checkbox` `indeterminate` shows a dash for a partly selected list, and `aria-label` names a checkbox with no visible label.
+- `surface` on every case says which surface it is for, such as the app, the agent or the site.
+- Rules `agent-says-where-it-stopped` and `site-matches-app`.
+- Cases `agent-run-failure`, `agent-changes-review`, `agent-handoff`, `agent-permissions`, `agent-memory`, `connection-status`, `bulk-actions`, `message-send-failure`, `no-access`, `session-expired`, `product-demo`, `comparison-page` and `signup-from-site`.
+
+### Changed
+
+- `agent-pending-reply`: a stopped or failed run keeps its steps, marks the ones not done, and says what was done. A run with steps follows 'Run that stopped short'.
+- `agent-plan-proposal`: the changes card applies with 'Apply Changes' and is marked 'Applied'. A stopped run keeps its steps.
+- `agent-asks-before-risky-action`: a decided card is marked with its decision, such as Approved, Applied or Cancelled.
+- `message-composer`: a stopped run keeps its steps, and a message that did not send stays in the thread with its reason.
+- `integrations-list`: a connection whose access ran out shows a dot 'Needs reconnect' `Tag`.
+- `status-label`: the example word is 'Needs reconnect'.
+- `site-header`: a logged-in visitor sees one 'Open App' in place of 'Log In' and 'Sign Up'.
+- `sign-up-page`: points to 'Sign-up from the site' when the visitor chose a plan first.
+- `pricing-section`: uses the app's plan names and prices, and a paid plan's Button signs up with that plan.
+- `plan-picker`: uses the same plan names, prices and limits as the site.
+- `plan-comparison`: names the two new cases that must change with a price or a limit.
+
+### Notes
+
+- Released parts render as on 2.28.1 when the new props are not used.
+- No new dependency and no new colour token.
+- A `Checkbox` that is uncontrolled and `indeterminate` is not checked by a press. The parent owns the mixed state and sets `checked`.
+
 ## [2.28.1] - 2026-12-03
 
 ### Fixed
