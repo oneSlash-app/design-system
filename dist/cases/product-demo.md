@@ -11,9 +11,10 @@ For: a marketing site
 - Use made-up people and made-up work in the demo, never a real customer.
 - Put a picture in a `Figure` with a caption that says what it shows. Give the `Image` an `alt` that says the same for a screen reader.
 - Build a scripted demo from the real parts, such as `Message`, `StepList` and `SourceCard`, in a `Surface`. Then it looks like the app and changes with it.
-- Put a 'Pause' Button first, before the scenes, with `aria-pressed` that says whether the demo is paused.
+- Put one Button first, before the scenes and apart from them. It reads 'Pause' while the demo plays and 'Play' while it does not.
+- Keep it the same Button when its label changes, so focus stays on it.
 - Let the visitor pick a scene with a `SegmentedControl`. Picking a scene pauses the demo.
-- Start a scripted demo paused when the visitor asks for reduced motion. Start it only when they press the Button.
+- Start a scripted demo stopped, with 'Play', when the visitor asks for reduced motion. It plays only when they press 'Play'.
 - Show each scene for at least 6 seconds, so a visitor can read it.
 - Keep the demo out of live regions, so a screen reader is not read each scene as it changes.
 - Stop the timers when the demo leaves the page.
@@ -140,15 +141,15 @@ export default function ProductDemoScripted({ autoPlay = false }: { autoPlay?: b
         {/* No live region: a screen reader is not read each scene as it changes. */}
         <Surface padding="medium">
           <Stack gap="large">
-            {/* Pause comes first, so a keyboard reaches it before anything moves. Picking a scene pauses too. */}
+            {/* Play or Pause comes first, so a keyboard reaches it before anything moves. It is one Button whose label
+                says what pressing it does, so focus stays on it when the label changes. Picking a scene pauses too. */}
             <Cluster justify="between">
-              <Cluster gap="small">
+              <Cluster gap="xlarge">
                 <Button
                   size="small"
                   type="secondary"
-                  state={paused ? 'selected' : 'enabled'}
-                  label="Pause"
-                  aria-pressed={paused}
+                  state="enabled"
+                  label={paused ? 'Play' : 'Pause'}
                   onClickButton={() => setPaused((p) => !p)}
                 />
                 <SegmentedControl

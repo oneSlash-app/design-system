@@ -22,8 +22,9 @@ module.exports = {
     "Put the table in `TableContainer` with an `aria-label` and a `minWidth`, as the case 'Plan comparison' does, so it scrolls in its region on a phone.",
     'Put each feature in `TableCell rowHeader`, so a screen reader says it with each cell.',
     "Write 'Yes' and 'No' in words, with a short note when it helps, such as 'Yes, up to 3 members'.",
-    "Give every claim about the other product a source: a link to its public page in the row's last column.",
-    "Say when the table was checked, under it: 'Checked on Nov 16, 2026, on Northwind's public pages.'",
+    "Give every claim about the other product a source. Name it in the cell by number, such as 'Yes, on Team (Source 5)'.",
+    'List the sources under the table, numbered, as `Link`s with `announceNewTab`. Keep them out of the table, so its region scrolls alone.',
+    "Say when the sources were checked, above the list: 'Checked on Nov 16, 2026, on Northwind's public pages.'",
     "Ask for one main action, as the rule 'A marketing page asks for one main action, in the same words everywhere' says: 'Sign Up'.",
   ],
   dont: [

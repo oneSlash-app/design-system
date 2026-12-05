@@ -6610,6 +6610,40 @@ test.describe('Agent cases of batch 11', () => {
     await expect(status).toHaveText('Stopped at step 3. 2 of 4 steps are done. No files were changed after step 2. Steps 3 to 4 were not done.');
   });
 
+  test('a failed run in Agent at work offers Stop Here and Try Step Again, which resumes at the failed step', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-pending-reply-steps&viewMode=story');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    // Stop the still run, then run it live: the first live run fails at the pricing page
+    await page.getByRole('button', { name: 'Stop' }).click();
+    const runAgain = page.getByRole('button', { name: 'Run Again' });
+    await expect(runAgain).toBeFocused({ timeout: 3000 });
+    await page.keyboard.press('Enter');
+    // Stop had focus and is gone, so focus goes to the row's first Button
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
+    await expect(page.getByRole('button', { name: /^(Stop Here|Try Step Again)$/ })).toHaveText(['Stop Here', 'Try Step Again']);
+    await expect(page.getByRole('status')).toHaveText('2 of 4 steps are done. Nothing was changed.');
+    await expect(steps.nth(2)).toHaveText(/^Failed: Reading the pricing page/);
+
+    // Try Step Again runs the failed step, not step one; Stop takes focus
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Try Step Again' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Running: Reading the pricing page']);
+    await expect(page.getByText("The pricing page still shows last year's prices.", { exact: false })).toBeVisible({ timeout: 6000 });
+
+    // Stop Here ends the run on the failed step and says how far it got; focus goes to Run Again
+    await page.goto('/iframe.html?id=cases--agent-pending-reply-steps&viewMode=story');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(runAgain).toBeFocused({ timeout: 3000 });
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
+    await page.keyboard.press('Enter');
+    await expect(runAgain).toBeFocused();
+    await expect(page.getByText('Stopped after 2 of 4 steps. The rest of the plan was not done. Nothing was changed.')).toBeVisible();
+  });
+
   test('Forget in a memory row moves focus as the row confirm does', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--agent-memory-list&viewMode=story');
     const lead = 'Dana Lee leads the pricing work for the launch.';
@@ -6934,36 +6968,43 @@ test.describe('App cases of batch 11', () => {
 test.describe('Site cases of batch 11', () => {
   test('the scripted demo does not start under reduced motion and Pause is the first control', async ({ page }) => {
     test.setTimeout(45000);
+    const play = page.getByRole('button', { name: 'Play' });
     const pause = page.getByRole('button', { name: 'Pause' });
     const scene = (name: string) => page.getByRole('radio', { name });
     // The probe plays on open as a real site does, unless the visitor asks for reduced motion
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/iframe.html?id=productdemo--scripted-probe&viewMode=story');
-    await expect(pause).toBeVisible();
-    // Pause comes before the scenes, and says it is paused
+    await expect(play).toBeVisible();
+    // The demo's first control comes before the scenes, and reads Play: nothing is running
     const controls = await page.locator('#storybook-root button, #storybook-root [role="radio"]').evaluateAll((els) => els.map((e) => e.textContent?.trim()));
-    expect(controls[0]).toBe('Pause');
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    expect(controls[0]).toBe('Play');
+    await expect(play).not.toHaveAttribute('aria-pressed');
     await expect(scene('Answer')).toBeChecked();
     await page.waitForTimeout(6500);
     await expect(scene('Answer')).toBeChecked();
     // Not a live region: nothing in the demo is announced as it changes
     await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live]')).toHaveCount(0);
+    // Play turns into Pause on the same element, so focus stays on it
+    await play.focus();
+    await page.keyboard.press('Enter');
+    await expect(pause).toBeFocused();
+    // It plays from the scene on screen: after Answer comes Ask
+    await expect(scene('Ask')).toBeChecked({ timeout: 7000 });
 
     // Without reduced motion it plays, and Pause stops it where it is
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.reload();
-    await expect(pause).toHaveAttribute('aria-pressed', 'false');
+    await expect(pause).toBeVisible();
     await expect(scene('Ask')).toBeChecked();
     await expect(scene('Work')).toBeChecked({ timeout: 7000 });
     await pause.click();
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await expect(play).toBeFocused();
     await page.waitForTimeout(6500);
     await expect(scene('Work')).toBeChecked();
-    // Picking a scene shows it and keeps the demo paused
+    // Picking a scene shows it and keeps the demo stopped
     await scene('Answer').click();
     await expect(page.getByText('The new pricing page goes live on Nov 20, 2026.', { exact: false })).toBeVisible();
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await expect(play).toBeVisible();
   });
 
   test('an unknown plan shows the plain sign-up', async ({ page }) => {

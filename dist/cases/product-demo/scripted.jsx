@@ -57,10 +57,11 @@ export default function ProductDemoScripted(_a) {
         {/* No live region: a screen reader is not read each scene as it changes. */}
         <Surface padding="medium">
           <Stack gap="large">
-            {/* Pause comes first, so a keyboard reaches it before anything moves. Picking a scene pauses too. */}
+            {/* Play or Pause comes first, so a keyboard reaches it before anything moves. It is one Button whose label
+            says what pressing it does, so focus stays on it when the label changes. Picking a scene pauses too. */}
             <Cluster justify="between">
-              <Cluster gap="small">
-                <Button size="small" type="secondary" state={paused ? 'selected' : 'enabled'} label="Pause" aria-pressed={paused} onClickButton={function () { return setPaused(function (p) { return !p; }); }}/>
+              <Cluster gap="xlarge">
+                <Button size="small" type="secondary" state="enabled" label={paused ? 'Play' : 'Pause'} onClickButton={function () { return setPaused(function (p) { return !p; }); }}/>
                 <SegmentedControl size="small" width="fit" aria-label="Scene" options={scenes} value={scene} onChange={function (value) {
             setPaused(true);
             setScene(value);

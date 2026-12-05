@@ -11,7 +11,8 @@ For: an agent
 - List every step in a `<StepList numbered>`, in the order the agent will do them, each one waiting.
 - Say what the run will touch before it starts: the files, tools or people.
 - Offer 'View Changes' when the changes are ready, so the person sees them before they approve. It opens a `Modal` that lists them.
-- List each changed file in that Modal with one line on what changes in it. To show the changed lines, use `Diff` as the case 'Review of an agent's changes' does.
+- List each changed file in that Modal with one line on what changes in it.
+- Follow the case 'Review of an agent's changes' when the person needs to read the changed lines.
 - Order the steps card's buttons 'Cancel', 'Edit', then 'Approve' as the primary Button, at the start of the row under the plan.
 - Order the changes card's buttons 'Cancel', 'Request Changes', then 'Approve' as the primary Button.
 - Let the product write the label 'Approve'. The agent never writes the label of an approve or merge button.
@@ -341,7 +342,7 @@ export default function AgentPlanProposalSteps() {
 
 ## Option: Changes
 
-Use when: The agent has changes ready to apply. For more than one file, follow the case 'Review of an agent's changes'.
+Use when: The agent has changes ready to apply, and one line for each file is enough.
 
 Uses: `Button`, `Center`, `Cluster`, `Heading`, `List`, `Message`, `Modal`, `Paragraph`, `Stack`, `StepList`, `Surface`, `Tag`, `Textarea`, `TimeStamp`, `UserImage`
 

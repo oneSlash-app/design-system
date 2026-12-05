@@ -8,7 +8,6 @@ import TimeStamp from '../../components/timeStamp';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
-import Alert from '../../components/alert';
 import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
 var agentName = 'Acme Agent';
@@ -22,10 +21,13 @@ var plan = [
     { doing: 'Comparing the prices', done: 'Compared the prices' },
 ];
 var reply = "The pricing page still shows last year's prices. Pro is $12 there, and the new plans set it at $15.";
+// Why the step failed. A real app takes it from the server's answer.
+var failReason = 'Could not open the pricing page. It did not answer in time.';
 // Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
+// A failed step says why, as the case 'Run that stopped short' does.
 function stepsUpTo(current, failed) {
     return plan.slice(0, current + 1).map(function (s, i) {
-        return i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: failed ? 'failed' : 'running' };
+        return i < current ? { label: s.done, status: 'done' } : failed ? { label: s.doing, status: 'failed', detail: failReason } : { label: s.doing, status: 'running' };
     });
 }
 function secondsLine(seconds) {
@@ -50,9 +52,13 @@ export default function AgentPendingReplySteps() {
     var step = useRef();
     var cancel = useRef();
     var runAgainButton = useRef(null);
+    var stopHereButton = useRef(null);
+    var stopButton = useRef(null);
+    // Set by 'Stop Here': the run ended on the failed step, so the note says how far it got.
+    var _e = useState(null), stoppedAt = _e[0], setStoppedAt = _e[1];
     // Where focus goes after the next render, once the element it goes to is on screen.
     var focusNext = useRef();
-    // The first live run fails at the pricing page, so the example shows the failed row; 'Try Again' then works.
+    // The first live run fails at the pricing page, so the example shows the failed row; 'Try Step Again' then works.
     var triedAgain = useRef(false);
     // On unmount it stops the run, its clock and the cancel request.
     useEffect(function () { return function () {
@@ -75,6 +81,8 @@ export default function AgentPendingReplySteps() {
             if (at === 2 && !triedAgain.current) {
                 stopTimers();
                 setPhase('failed');
+                // 'Stop' had focus and is gone, so focus goes to the row's first Button.
+                focusNext.current = function () { var _a; return (_a = stopHereButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
                 return;
             }
             if (at === plan.length - 1) {
@@ -86,18 +94,35 @@ export default function AgentPendingReplySteps() {
             advance(at + 1);
         }, 1500);
     }
-    function runLive() {
+    // Runs from `from` on. The steps before it are done and stay done.
+    function runFrom(from) {
         stopTimers();
         setPhase('running');
-        setCurrent(0);
+        setStoppedAt(null);
+        setCurrent(from);
         setSeconds(0);
         setStartedAt(new Date());
         tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
-        advance(0);
+        advance(from);
     }
-    function tryAgain() {
+    function runLive() {
+        runFrom(0);
+    }
+    // Only the failed step and the ones after it run again. 'Stop' takes the place of the Buttons, so it gets focus.
+    function tryStepAgain() {
+        if (phase !== 'failed')
+            return;
         triedAgain.current = true;
-        runLive();
+        runFrom(current);
+        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+    }
+    // The run ends on the failed step. 'Run Again' takes the place of the Buttons; in a real app, the message box.
+    function stopHere() {
+        if (phase !== 'failed')
+            return;
+        setStoppedAt(current);
+        setPhase('stopped');
+        focusNext.current = function () { var _a; return (_a = runAgainButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
     }
     // Stop asks the server to end the run. The row says it stopped only once the run has ended.
     function stop() {
@@ -125,22 +150,29 @@ export default function AgentPendingReplySteps() {
           <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
         // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
-                </Cluster>) : phase === 'failed' ? (<Cluster>
-                  <Button size="small" type="secondary" state="enabled" label="Try Again" onClickButton={tryAgain}/>
+                  <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
+                </Cluster>) : phase === 'failed' ? (
+        // As in the case 'Run that stopped short': 'Stop Here', then 'Try Step Again' as the primary Button.
+        <Cluster gap="small">
+                  <Button ref={stopHereButton} size="small" type="tertiary" state="enabled" label="Stop Here" onClickButton={stopHere}/>
+                  <Button size="small" type="primary" state="enabled" label="Try Step Again" onClickButton={tryStepAgain}/>
                 </Cluster>) : phase === 'stopped' ? (<Cluster>
                   <Button ref={runAgainButton} size="small" type="secondary" state="enabled" label="Run Again" onClickButton={runLive}/>
                 </Cluster>) : undefined}>
             {phase === 'done' ? (
         // The run is over: the row is the reply, and Stop is gone. A real app moves focus to the message box.
-        <Paragraph measure="none">{reply}</Paragraph>) : phase === 'stopped' ? (<Paragraph measure="none">Stopped. Nothing was changed.</Paragraph>) : (
+        <Paragraph measure="none">{reply}</Paragraph>) : phase === 'stopped' ? (<Paragraph measure="none">
+                {stoppedAt === null
+                ? 'Stopped. Nothing was changed.'
+                : "Stopped after ".concat(stoppedAt, " of ").concat(plan.length, " steps. The rest of the plan was not done. Nothing was changed.")}
+              </Paragraph>) : (
         // A real app wraps this part in a polite live region, since StepList has none.
         <Stack gap="medium">
                 {working && <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>}
                 <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current, phase === 'failed')}/>
                 {phase === 'failed' && (
-            // It reports where the run stands, so it has no close button and stays.
-            <Alert type="error" variant="inline" autoDismiss={false} message="Acme Agent could not open the pricing page. Nothing was changed."/>)}
+            // What is done, under the list, as the case 'Run that stopped short' says. A polite live region.
+            <Paragraph role="status" measure="none">{"".concat(current, " of ").concat(plan.length, " steps are done. Nothing was changed.")}</Paragraph>)}
               </Stack>)}
           </Message>
         </Stack>
