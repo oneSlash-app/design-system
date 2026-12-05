@@ -80,32 +80,34 @@ The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run bui
 
 ## Use it from an agent (MCP)
 
-The package ships a small MCP server. An agent in a project that installs the package can look up the cases and parts of the version installed there. It only reads the files in `dist/`, changes nothing and needs no network.
+The package ships a small MCP server. An agent in a project that installs the package can look up the cases and parts of the version installed there. It only reads the files in `dist/`, changes nothing and needs no network. It needs Node 18 or newer.
 
 - `list_cases` finds cases by surface (site, app, agent), area, kind or words.
 - `get_case` returns one case as text: the rule, or the options with "Use when", Do and Don't.
 - `get_example` returns the example source of one option.
-- `list_parts` lists the parts you can import, with the import line of each.
-- `get_part` returns one part's props and the cases whose examples use it.
+- `list_parts` lists the parts you can import: components, hooks and helpers such as `toast`, each with its import line.
+- `get_part` returns one part's props or signature and the cases whose examples use it.
 
-Add it to the project's MCP config, such as `.mcp.json`:
+The server must start in the project folder, so it answers for the version installed there. Add it to the project's MCP config, such as `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "oneslash-design-system": {
       "command": "npx",
-      "args": ["oneslash-design-system-mcp"]
+      "args": ["-p", "oneslash-design-system", "oneslash-design-system-mcp"]
     }
   }
 }
 ```
 
-Or add it with Claude Code:
+Or add it with Claude Code, from the project folder:
 
 ```bash
-claude mcp add oneslash-design-system -- npx oneslash-design-system-mcp
+claude mcp add oneslash-design-system -- npx -p oneslash-design-system oneslash-design-system-mcp
 ```
+
+On Windows, a desktop client may need `"command": "cmd"` with `"args": ["/c", "npx", "-p", "oneslash-design-system", "oneslash-design-system-mcp"]`.
 
 ## Releasing
 

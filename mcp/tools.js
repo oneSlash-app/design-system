@@ -11,53 +11,79 @@ const VERSION_LINE = `${PKG} ${pkg.version}.`;
 
 const SURFACES = ['site', 'app', 'agent'];
 const KINDS = ['rule', 'design'];
+const MAX_INPUT = 200;
+const MAX_ECHO = 80;
+
+// A data file that is missing or cannot be read. The tool answers with a plain sentence.
+class DataError extends Error {}
+const MISSING = new Set(['ENOENT', 'ENOTDIR', 'EISDIR', 'EACCES', 'EPERM']);
+function guard(what, fn) {
+  try {
+    return fn();
+  } catch (e) {
+    if (MISSING.has(e.code)) throw new DataError(`The ${what} is missing or cannot be read. Reinstall ${PKG}.`);
+    throw e;
+  }
+}
+const read = (what, ...segments) => guard(what, () => fs.readFileSync(path.join(dist, ...segments), 'utf8'));
+
+// Reads the default export and the named value exports of a .d.ts. React contexts are left out.
+function valueExports(text) {
+  const def = text.match(/^export default (?:function |class )?([A-Za-z_$][\w$]*)/m);
+  const named = [];
+  for (const m of text.matchAll(/^export declare function ([A-Za-z_$][\w$]*)/gm)) named.push({ name: m[1] });
+  for (const m of text.matchAll(/^export declare const ([A-Za-z_$][\w$]*): (.*)$/gm)) {
+    if (!/^React\.Context\b/.test(m[2])) named.push({ name: m[1] });
+  }
+  for (const m of text.matchAll(/^export \{([^}]*)\}(?: from '([^']+)')?;/gm)) {
+    for (const el of m[1].split(',')) {
+      const t = el.trim();
+      if (!t || t.startsWith('type ')) continue;
+      named.push({ name: t.split(/\s+as\s+/).pop().trim(), from: m[2] });
+    }
+  }
+  return { def: def && def[1], named };
+}
 
 // Loads cases.json, the parts and which cases use each part, once and only when a tool needs them.
 let index;
 function load() {
   if (index) return index;
-  const { cases } = JSON.parse(fs.readFileSync(path.join(dist, 'cases.json'), 'utf8'));
+  const { cases } = JSON.parse(read('design case data', 'cases.json'));
   const caseById = new Map(cases.map((c) => [c.id, c]));
 
-  // A part is a value a consumer imports from oneslash-design-system/components/<file>: the default
-  // export of a module, plus its named functions that start with a capital (Stack, LoadingSmall).
-  // A module with no default export counts only when the package root re-exports it (layout).
-  const rootTypes = fs.readFileSync(path.join(dist, 'index.d.ts'), 'utf8');
+  // A part is a value a consumer imports from oneslash-design-system/components/<file>: a
+  // component, a hook or a helper such as toast or formatMoney. A module counts when it has a
+  // default export or the package root re-exports it (layout, formatNumber).
+  const rootTypes = read('part list', 'index.d.ts');
+  const files = guard('part list', () => fs.readdirSync(path.join(dist, 'components'))).filter((f) => f.endsWith('.d.ts')).sort();
   const parts = [];
-  for (const file of fs.readdirSync(path.join(dist, 'components')).filter((f) => f.endsWith('.d.ts')).sort()) {
-    const mod = file.slice(0, -'.d.ts'.length);
-    const text = fs.readFileSync(path.join(dist, 'components', file), 'utf8');
+  const seen = new Set();
+  const add = (name, mod, isDefault, from) => {
+    if (seen.has(name.toLowerCase())) return;
+    seen.add(name.toLowerCase());
     const importPath = `${PKG}/components/${mod}`;
-    const def = text.match(/^export default (?:function |class )?([A-Za-z_$][\w$]*)/m);
+    const line = isDefault ? `import ${name} from '${importPath}';` : `import { ${name} } from '${importPath}';`;
+    // A helper re-exported from ../internal/<file> has its types there.
+    const extra = from && /^\.\.\/internal\/[\w-]+$/.test(from) ? `${from.slice(3)}.d.ts` : null;
+    parts.push({ name, module: mod, importPath, import: line, extra });
+  };
+  for (const file of files) {
+    const mod = file.slice(0, -'.d.ts'.length);
+    const { def, named } = valueExports(read('part list', 'components', file));
     if (!def && !rootTypes.includes(`'./components/${mod}'`)) continue;
-    if (def) parts.push({ name: def[1], module: mod, importPath, import: `import ${def[1]} from '${importPath}';` });
-    for (const m of text.matchAll(/^export declare function ([A-Z][\w$]*)/gm)) {
-      parts.push({ name: m[1], module: mod, importPath, import: `import { ${m[1]} } from '${importPath}';` });
-    }
+    if (def) add(def, mod, true);
+    for (const n of named) add(n.name, mod, false, n.from);
   }
   const partByName = new Map(parts.map((p) => [p.name.toLowerCase(), p]));
 
-  // Which cases' examples import each part: "module:name" -> case ids.
+  // Which cases' examples use each part, from the "uses" list the build writes for each option.
   const usedBy = new Map();
-  const importRe = /import\s+(?!type\s)([^;]*?)\s+from\s+['"]oneslash-design-system\/components\/([\w-]+)['"]/g;
   for (const c of cases) {
     for (const o of c.options || []) {
-      for (const [, clause, mod] of o.source.matchAll(importRe)) {
-        const names = [];
-        const braces = clause.match(/\{([^}]*)\}/);
-        const def = clause.replace(/\{[^}]*\}/, '').replace(/,/g, ' ').trim();
-        if (def) names.push(def);
-        if (braces) {
-          for (const el of braces[1].split(',')) {
-            const t = el.trim();
-            if (t && !t.startsWith('type ')) names.push(t.split(/\s+as\s+/)[0].trim());
-          }
-        }
-        for (const n of names) {
-          const key = `${mod}:${n}`;
-          if (!usedBy.has(key)) usedBy.set(key, new Set());
-          usedBy.get(key).add(c.id);
-        }
+      for (const name of o.uses || []) {
+        if (!usedBy.has(name)) usedBy.set(name, new Set());
+        usedBy.get(name).add(c.id);
       }
     }
   }
@@ -91,36 +117,42 @@ function closest(input, names, n = 3) {
     .map((x) => x.name);
 }
 
+// An input as it may appear in a message: at most 80 characters.
+const quote = (s) => (s.length > MAX_ECHO ? `${s.slice(0, MAX_ECHO)}...` : s);
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const text = (t) => ({ type: 'text', text: t });
-const ok = (body, structured) => {
-  const result = { content: [text(`${VERSION_LINE}\n${body}`)] };
-  if (structured) result.structuredContent = structured;
-  return result;
-};
+const ok = (body) => ({ content: [text(`${VERSION_LINE}\n${body}`)] });
 const fail = (message) => ({ content: [text(`${VERSION_LINE}\n${message}`)], isError: true });
 
-// Checks arguments against a tool's input schema: known string properties, required ones present.
+// Checks arguments against a tool's input schema. Returns a sentence, or null when they are fine.
 function badArgs(tool, args) {
-  if (args === undefined) args = {};
   if (typeof args !== 'object' || args === null || Array.isArray(args)) return 'The arguments must be an object.';
   const { properties, required = [] } = tool.inputSchema;
+  const allowed = Object.keys(properties);
+  for (const key of Object.keys(args)) {
+    if (!allowed.includes(key)) return `Unknown argument "${quote(key)}". Allowed: ${allowed.join(', ')}.`;
+  }
   for (const key of required) {
     if (args[key] === undefined) return `The argument "${key}" is required.`;
   }
   for (const [key, value] of Object.entries(args)) {
-    if (properties[key] && value !== undefined && typeof value !== 'string') return `The argument "${key}" must be a string.`;
+    if (value === undefined) continue;
+    if (typeof value !== 'string') return `The argument "${key}" must be a string.`;
+    if (value.length > MAX_INPUT) return `The argument "${key}" is longer than ${MAX_INPUT} characters.`;
   }
   return null;
 }
 
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const str = (description, extra) => ({ type: 'string', description, ...extra });
+const str = (description, extra) => ({ type: 'string', maxLength: MAX_INPUT, description, ...extra });
+// An empty or blank query counts as not given.
+const queryOf = (args) => (args.query || '').trim();
 
 const tools = [
   {
     name: 'list_cases',
     title: 'List design cases',
-    description: 'Lists the design cases of the oneSlash Design System. A case is either a rule (text to follow) or a design (options with examples). Start here to find the case for a screen or a situation, then read it with get_case. All filters are optional. Returns id, title, kind, area, surface, situation and option ids.',
+    description: 'Lists the design cases of the oneSlash Design System. A case is either a rule (text to follow) or a design (options with examples). Start here to find the case for a screen or a situation, then read it with get_case. All filters are optional. Returns id, title, kind, area, surface and option ids, and the situation when a filter is given.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -133,10 +165,13 @@ const tools = [
     },
     annotations: { title: 'List design cases', ...readOnly },
     run(args) {
-      if (args.surface !== undefined && !SURFACES.includes(args.surface)) return fail(`Unknown surface "${args.surface}". Use one of: ${SURFACES.join(', ')}.`);
-      if (args.kind !== undefined && !KINDS.includes(args.kind)) return fail(`Unknown kind "${args.kind}". Use one of: ${KINDS.join(', ')}.`);
+      if (args.surface !== undefined && !SURFACES.includes(args.surface)) return fail(`Unknown surface "${quote(args.surface)}". Use one of: ${SURFACES.join(', ')}.`);
+      if (args.kind !== undefined && !KINDS.includes(args.kind)) return fail(`Unknown kind "${quote(args.kind)}". Use one of: ${KINDS.join(', ')}.`);
       const { cases } = load();
-      const words = (args.query || '').toLowerCase().split(/\s+/).filter(Boolean);
+      const query = queryOf(args);
+      const given = { surface: args.surface, area: args.area, kind: args.kind, query: query || undefined };
+      const filters = Object.entries(given).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${quote(v)}`);
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const found = cases.filter((c) => {
         if (args.surface && !c.surface.includes(args.surface)) return false;
         if (args.area && c.area !== args.area) return false;
@@ -145,12 +180,12 @@ const tools = [
         return words.every((w) => hay.includes(w));
       }).map((c) => ({
         id: c.id, title: c.title, kind: c.kind, area: c.area, surface: c.surface,
-        situation: c.situation, options: (c.options || []).map((o) => o.id),
+        ...(filters.length ? { situation: c.situation } : {}),
+        options: (c.options || []).map((o) => o.id),
       }));
-      const filters = ['surface', 'area', 'kind', 'query'].filter((k) => args[k] !== undefined).map((k) => `${k}: ${args[k]}`);
-      const used = filters.length ? `Filters: ${filters.join(', ')}.` : 'No filters.';
-      const head = found.length ? `${found.length} cases. ${used}` : `No case matches. ${used}`;
-      return ok(`${head}\n${JSON.stringify({ cases: found })}`, { cases: found });
+      const used = filters.length ? `Filters: ${filters.join(', ')}.` : 'No filters. Add one to see each situation, or read a case with get_case.';
+      const head = found.length ? `${count(found.length, 'case')}. ${used}` : `No case matches. ${used}`;
+      return ok(`${head}\n${JSON.stringify({ cases: found })}`);
     },
   },
   {
@@ -166,8 +201,8 @@ const tools = [
     annotations: { title: 'Read a design case', ...readOnly },
     run(args) {
       const { caseById } = load();
-      if (!caseById.has(args.id)) return fail(`No case has the id "${args.id}". Closest ids: ${closest(args.id, [...caseById.keys()]).join(', ')}.`);
-      return ok(fs.readFileSync(path.join(dist, 'cases', `${args.id}.md`), 'utf8'));
+      if (!caseById.has(args.id)) return fail(`No case has the id "${quote(args.id)}". Closest ids: ${closest(args.id, [...caseById.keys()]).join(', ')}.`);
+      return ok(read(`text of the case ${args.id}`, 'cases', `${args.id}.md`));
     },
   },
   {
@@ -187,18 +222,18 @@ const tools = [
     run(args) {
       const { caseById } = load();
       const c = caseById.get(args.id);
-      if (!c) return fail(`No case has the id "${args.id}". Closest ids: ${closest(args.id, [...caseById.keys()]).join(', ')}.`);
+      if (!c) return fail(`No case has the id "${quote(args.id)}". Closest ids: ${closest(args.id, [...caseById.keys()]).join(', ')}.`);
       if (c.kind === 'rule') return fail(`"${c.id}" is a rule. Rules have no examples. Read it with get_case.`);
       const options = c.options || [];
       const o = options.find((x) => x.id === args.option);
-      if (!o) return fail(`The case "${c.id}" has no option "${args.option}". Its options: ${options.map((x) => x.id).join(', ')}.`);
+      if (!o) return fail(`The case "${c.id}" has no option "${quote(args.option)}". Its options: ${options.map((x) => x.id).join(', ')}.`);
       return ok(`Case ${c.id}, option ${o.id}: ${o.title}. Use when: ${o.useWhen}\n\n${o.source}`);
     },
   },
   {
     name: 'list_parts',
     title: 'List parts',
-    description: 'Lists the parts (components and hooks) a project can import from oneslash-design-system, each with its import line. Build screens from these parts. Read one with get_part.',
+    description: 'Lists the parts a project can import from oneslash-design-system: components, hooks and helpers such as toast and formatMoney. Each comes with its import line. Build screens from these parts. Read one with get_part.',
     inputSchema: {
       type: 'object',
       properties: { query: str('Optional text to look for in the part name. Case is ignored.') },
@@ -206,21 +241,22 @@ const tools = [
     },
     annotations: { title: 'List parts', ...readOnly },
     run(args) {
-      const q = (args.query || '').toLowerCase();
+      const query = queryOf(args);
+      const q = query.toLowerCase();
       const found = load().parts
         .filter((p) => p.name.toLowerCase().includes(q))
         .map(({ name, importPath, import: line }) => ({ name, importPath, import: line }));
-      const head = found.length ? `${found.length} parts.` : `No part name contains "${args.query}".`;
-      return ok(`${head}\n${JSON.stringify({ parts: found })}`, { parts: found });
+      const head = found.length ? `${count(found.length, 'part')}.` : `No part name contains "${quote(query)}".`;
+      return ok(`${head}\n${JSON.stringify({ parts: found })}`);
     },
   },
   {
     name: 'get_part',
     title: 'Read a part',
-    description: 'Returns one part: its import line, its props as TypeScript types with their notes, and the ids of the design cases whose examples use it. The name is matched with case ignored, so diff finds Diff.',
+    description: 'Returns one part. Parts are components, hooks and helpers. It gives the import line, its props or signature as TypeScript types with their notes, and the ids of the design cases whose examples use it. The name is matched with case ignored, so diff finds Diff.',
     inputSchema: {
       type: 'object',
-      properties: { name: str('The part name, such as Button or Diff.') },
+      properties: { name: str('The part name, such as Button, Diff or toast.') },
       required: ['name'],
       additionalProperties: false,
     },
@@ -228,16 +264,14 @@ const tools = [
     run(args) {
       const { parts, partByName, usedBy } = load();
       const p = partByName.get(args.name.toLowerCase());
-      if (!p) return fail(`No part is named "${args.name}". Closest names: ${closest(args.name, parts.map((x) => x.name)).join(', ')}.`);
-      const cases = [...(usedBy.get(`${p.module}:${p.name}`) || [])].sort();
-      const types = fs.readFileSync(path.join(dist, 'components', `${p.module}.d.ts`), 'utf8');
+      if (!p) return fail(`No part is named "${quote(args.name)}". Closest names: ${closest(args.name, parts.map((x) => x.name)).join(', ')}.`);
+      const cases = [...(usedBy.get(p.name) || [])].sort();
+      let types = `${p.module}.d.ts:\n\`\`\`ts\n${read(`types of ${p.name}`, 'components', `${p.module}.d.ts`)}\`\`\``;
+      if (p.extra) types += `\n\n${p.extra}:\n\`\`\`ts\n${read(`types of ${p.name}`, ...p.extra.split('/'))}\`\`\``;
       const used = cases.length ? `Used in the examples of: ${cases.join(', ')}.` : 'No case example uses it.';
-      return ok(
-        `${p.name}\n${p.import}\n${used}\n\nProps (${p.module}.d.ts):\n\`\`\`ts\n${types}\`\`\``,
-        { name: p.name, importPath: p.importPath, import: p.import, cases },
-      );
+      return ok(`${p.name}\n${p.import}\n${used}\n\nTypes from ${types}`);
     },
   },
 ];
 
-module.exports = { tools, badArgs, fail, pkg };
+module.exports = { tools, badArgs, fail, pkg, DataError };

@@ -1,8 +1,10 @@
 // Speaks MCP over stdio to the in-package server (mcp/server.js) and checks its answers
-// against the files the build puts in dist/.
+// against the files the build puts in dist/. Covers the initialize handshake (2025-11-25 and
+// earlier) and the per-request _meta revision (2026-07-28).
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 
@@ -11,12 +13,28 @@ const serverPath = path.join(root, 'mcp', 'server.js');
 const pkg = require(path.join(root, 'package.json'));
 const { cases } = JSON.parse(fs.readFileSync(path.join(root, 'dist', 'cases.json'), 'utf8'));
 
-// Starts a server and returns helpers to send lines and wait for replies by id.
-function start() {
-  const child = spawn(process.execPath, [serverPath], { stdio: ['pipe', 'pipe', 'pipe'] });
+const WAIT_MS = 10000;
+const MODERN = '2026-07-28';
+const meta = (version = MODERN) => ({
+  'io.modelcontextprotocol/protocolVersion': version,
+  'io.modelcontextprotocol/clientInfo': { name: 'test', version: '0.0.0' },
+  'io.modelcontextprotocol/clientCapabilities': {},
+});
+
+// Every server a test starts is killed when the file ends, even if an assert fails first.
+const children = new Set();
+after(() => { for (const c of children) c.kill(); });
+
+// Starts a server and returns helpers to send lines and wait for replies.
+function start(script = serverPath) {
+  const child = spawn(process.execPath, [script], { stdio: ['pipe', 'pipe', 'pipe'] });
+  children.add(child);
   const lines = [];
   const waiters = [];
+  let stderr = '';
   let buf = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (d) => { stderr += d; });
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (chunk) => {
     buf += chunk;
@@ -27,26 +45,39 @@ function start() {
       lines.push(line);
       const msg = JSON.parse(line);
       for (const w of waiters.splice(0)) {
-        if (!w.match(msg)) waiters.push(w);
-        else w.resolve(msg);
+        if (w.match(msg)) w.resolve(msg);
+        else waiters.push(w);
       }
     }
   });
-  const replies = () => lines.map((l) => JSON.parse(l));
-  const waitFor = (match) => {
-    const found = replies().find(match);
+  const waitFor = (match, what = 'a reply') => {
+    const found = lines.map((l) => JSON.parse(l)).find(match);
     if (found) return Promise.resolve(found);
-    return new Promise((resolve) => waiters.push({ match, resolve }));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`No ${what} within ${WAIT_MS} ms. stderr: ${stderr}`)), WAIT_MS);
+      waiters.push({ match, resolve: (m) => { clearTimeout(timer); resolve(m); } });
+    });
   };
   let nextId = 1;
   const write = (text) => child.stdin.write(text);
   const request = (method, params) => {
     const id = nextId++;
     write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
-    return waitFor((m) => m.id === id);
+    return waitFor((m) => m.id === id, `reply to ${method}`);
   };
   const exited = new Promise((resolve) => child.on('exit', (code) => resolve(code)));
-  return { child, lines, write, request, waitFor, exited };
+  const stop = () => { child.kill(); children.delete(child); };
+  return { child, lines, write, request, waitFor, exited, stop, stderr: () => stderr };
+}
+
+// Runs fn with a fresh server and always stops it.
+async function withServer(fn, script) {
+  const s = start(script);
+  try {
+    return await fn(s);
+  } finally {
+    s.stop();
+  }
 }
 
 let server;
@@ -65,7 +96,6 @@ function shared() {
   }
   return ready.then(() => server);
 }
-after(() => { if (server) server.child.kill(); });
 
 const call = async (name, args) => {
   const s = await shared();
@@ -74,6 +104,10 @@ const call = async (name, args) => {
   return reply.result;
 };
 const textOf = (result) => result.content.map((c) => c.text).join('\n');
+// The JSON a list tool writes after its first lines.
+const jsonOf = (result) => JSON.parse(textOf(result).slice(textOf(result).indexOf('\n{') + 1));
+
+// --- Handshake revisions ---
 
 test('initialize returns the package version and a tools capability', async () => {
   await shared();
@@ -82,16 +116,15 @@ test('initialize returns the package version and a tools capability', async () =
   assert.equal(init.result.serverInfo.name, 'oneslash-design-system');
   assert.equal(init.result.serverInfo.version, pkg.version);
   assert.ok(init.result.capabilities.tools);
+  assert.equal('resultType' in init.result, false);
 });
 
-test('initialize answers an unknown protocol version with one it supports', async () => {
-  const s = start();
+test('initialize answers an unknown protocol version with one it supports', () => withServer(async (s) => {
   const r = await s.request('initialize', { protocolVersion: '1900-01-01', capabilities: {}, clientInfo: { name: 't', version: '0' } });
   assert.equal(r.result.protocolVersion, '2025-11-25');
   const older = await s.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } });
   assert.equal(older.result.protocolVersion, '2025-06-18');
-  s.child.kill();
-});
+}));
 
 test('ping answers with an empty result', async () => {
   const s = await shared();
@@ -106,21 +139,77 @@ test('tools/list returns the five read-only tools with input schemas', async () 
   assert.deepEqual(names, ['get_case', 'get_example', 'get_part', 'list_cases', 'list_parts']);
   for (const t of r.result.tools) {
     assert.equal(t.inputSchema.type, 'object', t.name);
+    assert.equal(t.inputSchema.additionalProperties, false, t.name);
     assert.equal(t.annotations.readOnlyHint, true, t.name);
     assert.ok(t.description.length > 20, t.name);
     assert.doesNotMatch(t.description, /—/, t.name);
   }
+  for (const n of ['list_parts', 'get_part']) {
+    assert.match(r.result.tools.find((t) => t.name === n).description, /helpers/, n);
+  }
 });
 
+// --- 2026-07-28: per-request _meta, no initialize ---
+
+test('server/discover returns versions, capabilities and server info', () => withServer(async (s) => {
+  const r = await s.request('server/discover', { _meta: meta() });
+  assert.equal(r.result.resultType, 'complete');
+  assert.deepEqual(r.result.supportedVersions, [MODERN]);
+  assert.ok(r.result.capabilities.tools);
+  assert.deepEqual(r.result._meta['io.modelcontextprotocol/serverInfo'], { name: pkg.name, title: 'oneSlash Design System', version: pkg.version });
+  assert.equal(typeof r.result.ttlMs, 'number');
+  assert.ok(['public', 'private'].includes(r.result.cacheScope));
+}));
+
+test('a modern tools/list and tools/call work without initialize', () => withServer(async (s) => {
+  const list = await s.request('tools/list', { _meta: meta() });
+  assert.equal(list.result.resultType, 'complete');
+  assert.equal(list.result.tools.length, 5);
+  assert.equal(typeof list.result.ttlMs, 'number');
+  assert.ok(list.result.cacheScope);
+  assert.equal(list.result._meta['io.modelcontextprotocol/serverInfo'].version, pkg.version);
+  const got = await s.request('tools/call', { name: 'get_case', arguments: { id: 'agent-run-failure' }, _meta: meta() });
+  assert.equal(got.result.resultType, 'complete');
+  assert.match(textOf(got.result), /# Run that stopped short/);
+  const bad = await s.request('tools/call', { name: 'get_case', arguments: { id: 'nope' }, _meta: meta() });
+  assert.equal(bad.result.resultType, 'complete');
+  assert.equal(bad.result.isError, true);
+}));
+
+test('an unsupported version in _meta gets UnsupportedProtocolVersionError', () => withServer(async (s) => {
+  const r = await s.request('tools/list', { _meta: meta('1900-01-01') });
+  assert.equal(r.error.code, -32022);
+  assert.equal(r.error.data.requested, '1900-01-01');
+  assert.ok(r.error.data.supported.includes(MODERN));
+  assert.ok(r.error.data.supported.includes('2025-11-25'));
+}));
+
+test('a modern request without clientCapabilities is invalid params', () => withServer(async (s) => {
+  const r = await s.request('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': MODERN } });
+  assert.equal(r.error.code, -32602);
+}));
+
+// --- Tools ---
+
 test('every tool result names the installed version once', async () => {
-  const r = await call('list_cases', {});
-  assert.equal(textOf(r).split(pkg.version).length - 1, 1);
+  const calls = [
+    ['list_cases', {}], ['list_cases', { surface: 'agent' }], ['list_cases', { surface: 'watch' }],
+    ['get_case', { id: 'agent-run-failure' }], ['get_case', { id: 'nope' }],
+    ['get_example', { id: 'agent-run-failure', option: 'step-failed' }], ['get_example', { id: 'agent-run-failure', option: 'x' }],
+    ['list_parts', {}], ['get_part', { name: 'Diff' }], ['get_part', { name: 'nope' }],
+    ['get_part', { name: 5 }], ['list_cases', { colour: 'red' }],
+  ];
+  for (const [name, args] of calls) {
+    const r = await call(name, args);
+    assert.equal(textOf(r).split(pkg.version).length - 1, 1, `${name} ${JSON.stringify(args)}`);
+    assert.equal('structuredContent' in r, false, name);
+  }
 });
 
 test('list_cases filters by surface and the count matches cases.json', async () => {
   const r = await call('list_cases', { surface: 'agent' });
   assert.ok(!r.isError);
-  const listed = r.structuredContent.cases;
+  const listed = jsonOf(r).cases;
   const expected = cases.filter((c) => c.surface.includes('agent'));
   assert.equal(listed.length, expected.length);
   assert.ok(listed.every((c) => c.surface.includes('agent')));
@@ -129,9 +218,20 @@ test('list_cases filters by surface and the count matches cases.json', async () 
   for (const k of ['id', 'title', 'kind', 'area', 'surface', 'situation', 'options']) assert.ok(k in one, k);
 });
 
+test('list_cases with no filter leaves out situation and says how to get more', async () => {
+  const r = await call('list_cases', {});
+  const listed = jsonOf(r).cases;
+  assert.equal(listed.length, cases.length);
+  assert.ok(listed.every((c) => !('situation' in c)));
+  assert.match(textOf(r), /get_case/);
+  const blank = await call('list_cases', { query: '   ' });
+  assert.equal(jsonOf(blank).cases.length, cases.length);
+  assert.doesNotMatch(textOf(blank), /query:/);
+});
+
 test('list_cases query words narrow the list, all must match, case ignored', async () => {
-  const all = (await call('list_cases', { surface: 'agent' })).structuredContent.cases;
-  const some = (await call('list_cases', { surface: 'agent', query: 'RUN stopped' })).structuredContent.cases;
+  const all = jsonOf(await call('list_cases', { surface: 'agent' })).cases;
+  const some = jsonOf(await call('list_cases', { surface: 'agent', query: 'RUN stopped' })).cases;
   assert.ok(some.length > 0 && some.length < all.length);
   assert.ok(some.some((c) => c.id === 'agent-run-failure'));
   for (const c of some) {
@@ -140,8 +240,14 @@ test('list_cases query words narrow the list, all must match, case ignored', asy
   }
 });
 
+test('list_cases says 1 case, not 1 cases', async () => {
+  const r = await call('list_cases', { query: 'agent-run-failure' });
+  assert.equal(jsonOf(r).cases.length, 1);
+  assert.match(textOf(r), /\b1 case\./);
+});
+
 test('list_cases filters by kind and area', async () => {
-  const rules = (await call('list_cases', { kind: 'rule', area: 'agent' })).structuredContent.cases;
+  const rules = jsonOf(await call('list_cases', { kind: 'rule', area: 'agent' })).cases;
   assert.equal(rules.length, cases.filter((c) => c.kind === 'rule' && c.area === 'agent').length);
   assert.ok(rules.every((c) => c.options.length === 0));
 });
@@ -149,7 +255,7 @@ test('list_cases filters by kind and area', async () => {
 test('list_cases with no match names the filters used', async () => {
   const r = await call('list_cases', { surface: 'site', query: 'zzzz-nothing' });
   assert.ok(!r.isError);
-  assert.equal(r.structuredContent.cases.length, 0);
+  assert.equal(jsonOf(r).cases.length, 0);
   assert.match(textOf(r), /surface: site/);
   assert.match(textOf(r), /query: zzzz-nothing/);
 });
@@ -160,6 +266,35 @@ test('list_cases refuses an unknown surface or a wrong type', async () => {
   assert.match(textOf(r), /site, app, agent/);
   const t = await call('list_cases', { query: 5 });
   assert.equal(t.isError, true);
+  assert.match(textOf(t), /"query" must be a string/);
+});
+
+test('an unknown argument names the key and the allowed keys', async () => {
+  const r = await call('list_cases', { colour: 'red' });
+  assert.equal(r.isError, true);
+  assert.match(textOf(r), /"colour"/);
+  assert.match(textOf(r), /surface, area, kind, query/);
+  const p = await call('list_parts', { name: 'x' });
+  assert.equal(p.isError, true);
+  assert.match(textOf(p), /query/);
+});
+
+test('inputs over 200 characters are refused without echoing them', async () => {
+  const long = 'a'.repeat(201);
+  for (const [name, args] of [['get_case', { id: long }], ['get_example', { id: 'agent-run-failure', option: long }],
+    ['get_part', { name: long }], ['list_cases', { query: long }], ['list_parts', { query: long }]]) {
+    const r = await call(name, args);
+    assert.equal(r.isError, true, name);
+    assert.ok(!textOf(r).includes('a'.repeat(81)), name);
+    assert.match(textOf(r), /200 characters/, name);
+  }
+});
+
+test('messages echo at most 80 characters of an input', async () => {
+  const r = await call('get_case', { id: 'b'.repeat(150) });
+  assert.equal(r.isError, true);
+  assert.ok(textOf(r).includes('b'.repeat(80)));
+  assert.ok(!textOf(r).includes('b'.repeat(81)));
 });
 
 test('get_case returns the case text with its title and a use when line', async () => {
@@ -206,27 +341,42 @@ test('get_example for a rule says rules have no examples', async () => {
   assert.match(textOf(r), /no examples/);
 });
 
-test('list_parts includes Button and Diff with import paths', async () => {
+test('list_parts includes Button, Diff and helpers with import paths', async () => {
   const r = await call('list_parts', {});
-  const parts = r.structuredContent.parts;
-  const button = parts.find((p) => p.name === 'Button');
+  const parts = jsonOf(r).parts;
   const diff = parts.find((p) => p.name === 'Diff');
-  assert.ok(button && diff);
+  assert.ok(parts.find((p) => p.name === 'Button') && diff);
   assert.equal(diff.importPath, 'oneslash-design-system/components/diff');
   assert.ok(parts.find((p) => p.name === 'Stack' && p.importPath.endsWith('/layout')));
+  const toast = parts.find((p) => p.name === 'toast');
+  assert.equal(toast.import, "import { toast } from 'oneslash-design-system/components/toaster';");
   const names = parts.map((p) => p.name.toLowerCase());
   assert.equal(new Set(names).size, names.length, 'part names are unique, case ignored');
-  const some = (await call('list_parts', { query: 'table' })).structuredContent.parts;
-  assert.ok(some.length > 0 && some.every((p) => /table/i.test(p.name)));
+  const some = await call('list_parts', { query: 'table' });
+  assert.ok(jsonOf(some).parts.length > 1 && jsonOf(some).parts.every((p) => /table/i.test(p.name)));
+  const one = await call('list_parts', { query: 'dismissToast' });
+  assert.match(textOf(one), /\b1 part\./);
+});
+
+test('every name a case example uses resolves with get_part', async () => {
+  const uses = new Set(cases.flatMap((c) => (c.options || []).flatMap((o) => o.uses)));
+  assert.ok(uses.has('formatMoney') && uses.has('diffLines'));
+  for (const name of uses) {
+    const r = await call('get_part', { name });
+    assert.ok(!r.isError, `${name}: ${textOf(r)}`);
+  }
 });
 
 test('get_part, case ignored, returns props and cases that use it', async () => {
   const r = await call('get_part', { name: 'diff' });
   assert.ok(!r.isError);
   assert.match(textOf(r), /interface DiffProps/);
-  assert.ok(r.structuredContent.cases.length > 0);
-  for (const id of r.structuredContent.cases) assert.ok(cases.some((c) => c.id === id), id);
   assert.match(textOf(r), /import Diff from 'oneslash-design-system\/components\/diff'/);
+  const expected = cases.filter((c) => (c.options || []).some((o) => o.uses.includes('Diff'))).map((c) => c.id).sort();
+  assert.ok(expected.length > 0);
+  assert.ok(textOf(r).includes(`Used in the examples of: ${expected.join(', ')}.`));
+  const helper = await call('get_part', { name: 'diffLines' });
+  assert.match(textOf(helper), /interface DiffLine/);
 });
 
 test('get_part for an unknown name suggests matches', async () => {
@@ -236,6 +386,57 @@ test('get_part for an unknown name suggests matches', async () => {
   const trick = await call('get_part', { name: '../index' });
   assert.equal(trick.isError, true);
 });
+
+// --- Missing or broken data ---
+
+// Copies the server and package.json into a temp folder, with a dist/ made by setup.
+function copyServer(setup) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ods-mcp-'));
+  fs.cpSync(path.join(root, 'mcp'), path.join(dir, 'mcp'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'package.json'), path.join(dir, 'package.json'));
+  setup(dir);
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return { dir, script: path.join(dir, 'mcp', 'server.js') };
+}
+const callOn = (s, name, args) => s.request('tools/call', { name, arguments: args });
+
+test('a missing dist/ is a plain tool error without a path', async () => {
+  const { dir, script } = copyServer(() => {});
+  await withServer(async (s) => {
+    const r = await callOn(s, 'list_cases', {});
+    assert.equal(r.result.isError, true, JSON.stringify(r));
+    assert.ok(!textOf(r.result).includes(dir));
+    assert.doesNotMatch(textOf(r.result), /ENOENT|\//);
+  }, script);
+});
+
+test('a missing case file is a plain tool error without a path', async () => {
+  const { dir, script } = copyServer((d) => {
+    fs.mkdirSync(path.join(d, 'dist', 'components'), { recursive: true });
+    fs.copyFileSync(path.join(root, 'dist', 'cases.json'), path.join(d, 'dist', 'cases.json'));
+    fs.copyFileSync(path.join(root, 'dist', 'index.d.ts'), path.join(d, 'dist', 'index.d.ts'));
+  });
+  await withServer(async (s) => {
+    const r = await callOn(s, 'get_case', { id: 'agent-run-failure' });
+    assert.equal(r.result.isError, true, JSON.stringify(r));
+    assert.ok(!textOf(r.result).includes(dir));
+    assert.doesNotMatch(textOf(r.result), /ENOENT/);
+  }, script);
+});
+
+test('broken data is an internal error with an integer code', async () => {
+  const { dir, script } = copyServer((d) => {
+    fs.mkdirSync(path.join(d, 'dist'));
+    fs.writeFileSync(path.join(d, 'dist', 'cases.json'), '{');
+  });
+  await withServer(async (s) => {
+    const r = await callOn(s, 'list_cases', {});
+    assert.equal(r.error.code, -32603, JSON.stringify(r));
+    assert.ok(!r.error.message.includes(dir));
+  }, script);
+});
+
+// --- Framing ---
 
 test('an unknown tool is a JSON-RPC error', async () => {
   const s = await shared();
@@ -249,35 +450,38 @@ test('an unknown method gives -32601', async () => {
   assert.equal(r.error.code, -32601);
 });
 
-test('a malformed line gives -32700 and the server keeps running', async () => {
-  const s = start();
+test('a malformed line gives -32700 and the server keeps running', () => withServer(async (s) => {
   s.write('{not json\n');
-  const err = await s.waitFor((m) => m.error && m.error.code === -32700);
+  const err = await s.waitFor((m) => m.error && m.error.code === -32700, 'parse error');
   assert.equal(err.id, null);
   const r = await s.request('ping');
   assert.deepEqual(r.result, {});
-  s.child.kill();
-});
+}));
 
-test('two requests in one write are both answered, stdout holds only JSON lines', async () => {
-  const s = start();
+test('two requests in one write are both answered, stdout holds only JSON lines', () => withServer(async (s) => {
   s.write('{"jsonrpc":"2.0","id":"a","method":"ping"}\n{"jsonrpc":"2.0","id":"b","method":"tools/list"}\n');
   await s.waitFor((m) => m.id === 'a');
   await s.waitFor((m) => m.id === 'b');
   s.child.stdin.end();
-  const code = await s.exited;
-  assert.equal(code, 0);
+  assert.equal(await s.exited, 0);
   assert.ok(s.lines.length >= 2);
   for (const l of s.lines) assert.equal(JSON.parse(l).jsonrpc, '2.0');
-});
+}));
 
-test('notifications get no reply', async () => {
-  const s = start();
+test('notifications get no reply', () => withServer(async (s) => {
   s.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
   await s.request('ping');
   assert.equal(s.lines.length, 1);
-  s.child.kill();
-});
+}));
+
+test('a closed stdout ends the server quietly', () => withServer(async (s) => {
+  s.child.stdout.destroy();
+  s.write('{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n');
+  assert.equal(await s.exited, 0);
+  assert.equal(s.stderr(), '');
+}));
+
+// --- Packaging and docs ---
 
 test('the package ships the server and its bin', () => {
   assert.equal(pkg.bin['oneslash-design-system-mcp'], './mcp/server.js');
@@ -287,4 +491,11 @@ test('the package ships the server and its bin', () => {
   const files = JSON.parse(out)[0].files.map((f) => f.path);
   assert.ok(files.includes('mcp/server.js'));
   assert.ok(!files.some((f) => f.startsWith('mcp/') && f.endsWith('.test.js')));
+});
+
+test('the README starts the server through the package, never a bare npx name', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.match(readme, /"args": \["-p", "oneslash-design-system", "oneslash-design-system-mcp"\]/);
+  assert.match(readme, /claude mcp add oneslash-design-system -- npx -p oneslash-design-system oneslash-design-system-mcp/);
+  assert.doesNotMatch(readme, /npx oneslash-design-system-mcp/);
 });
