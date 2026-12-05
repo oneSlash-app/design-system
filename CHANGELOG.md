@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- An MCP server ships in the package: `npx oneslash-design-system-mcp`. It is read-only and answers for the installed version. Its tools are `list_cases`, `get_case`, `get_example`, `list_parts` and `get_part`. See "Use it from an agent (MCP)" in the README.
+
 ## [2.30.0] - 2026-12-05
 
 Part gaps found in batch 11. Web only.

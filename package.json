@@ -45,8 +45,12 @@
     "./tailwind-auto": "./dist/tailwind-preset-auto.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "mcp"
   ],
+  "bin": {
+    "oneslash-design-system-mcp": "./mcp/server.js"
+  },
   "scripts": {
     "dev": "next dev",
     "build:tokens": "node scripts/build-tokens.js",

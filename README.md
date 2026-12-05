@@ -78,6 +78,35 @@ A case is one design situation with oneSlash's answer to it. A rule case has one
 
 The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run build` checks each example uses only ODS parts and writes the files above. Which products follow a case (`notBuiltYet`, `seenIn`) stays in the repo and is not published; a published field or example that names a product fails the build.
 
+## Use it from an agent (MCP)
+
+The package ships a small MCP server. An agent in a project that installs the package can look up the cases and parts of the version installed there. It only reads the files in `dist/`, changes nothing and needs no network.
+
+- `list_cases` finds cases by surface (site, app, agent), area, kind or words.
+- `get_case` returns one case as text: the rule, or the options with "Use when", Do and Don't.
+- `get_example` returns the example source of one option.
+- `list_parts` lists the parts you can import, with the import line of each.
+- `get_part` returns one part's props and the cases whose examples use it.
+
+Add it to the project's MCP config, such as `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "oneslash-design-system": {
+      "command": "npx",
+      "args": ["oneslash-design-system-mcp"]
+    }
+  }
+}
+```
+
+Or add it with Claude Code:
+
+```bash
+claude mcp add oneslash-design-system -- npx oneslash-design-system-mcp
+```
+
 ## Releasing
 
 Bump `version` in `package.json`, run `npm run build`, and merge to `main`. The Release workflow runs the tests and `npm run check:contrast`, then publishes to npm, creates the tag and GitHub Release with notes from the merged PR titles, and updates the docs site. The same `v<version>` tag is the Swift package version.
