@@ -90,6 +90,12 @@
       "note": "No system control shows a diff, so it is a monospaced text view with a mark on each row. Added lines use the `success` fill and removed lines the `error` fill, quiet, with primary text. The mark and the spoken word say it too, never color alone. No change shows the empty text."
     },
     {
+      "ods": "mention",
+      "swiftui": "A run in an `AttributedString`: the name with `@` before it, `.backgroundColor` and medium weight; the reader's own mention uses the accent fill and semibold",
+      "compose": "A `SpanStyle` in an `AnnotatedString`: `background` and `FontWeight.Medium`; the reader's own mention uses the accent fill and `FontWeight.SemiBold`. A linked mention is a `LinkAnnotation`",
+      "note": "A mention is styled text inside the message, not a separate control. Add \"(you)\" to the accessibility label of the reader's own mention, so color is not the only sign."
+    },
+    {
       "ods": "drawer",
       "swiftui": "`.sheet` with `.presentationDetents` on iPhone; `.inspector` on iPad and Mac",
       "compose": "`ModalNavigationDrawer` for `side=\"start\"`; `ModalBottomSheet` for `side=\"end\"`",
