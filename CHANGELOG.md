@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+## [2.31.0] - 2026-12-05
+
+Design cases batch 12, the Mention part and the MCP server.
+
+### Added
+
+- `Mention`: a name in running text that points at a person or the agent. `self` marks your own name, and `href` makes it a link.
+- An MCP server ships in the package: `npx -p oneslash-design-system oneslash-design-system-mcp`, run in the project folder. It is read-only and answers for the installed version. It speaks MCP 2026-07-28 and the handshake versions 2025-03-26 to 2025-11-25. Its tools are `list_cases`, `get_case`, `get_example`, `list_parts` and `get_part`. Parts include hooks and helpers such as `toast`. See "Use it from an agent (MCP)" in the README.
+- Ten cases: `message-mention`, `agent-tool-call`, `tool-server-connect`, `tool-server-tools`, `share-dialog`, `undo-action`, `keyboard-shortcuts`, `audit-log`, `two-step-setup` and `customer-quotes`.
+
+### Notes
+
+- The package has 159 cases: sixteen rules and 143 design cases.
+- No released part changed. No new dependency and no new colour token.
+
 ## [2.30.0] - 2026-12-05
 
 Part gaps found in batch 11. Web only.

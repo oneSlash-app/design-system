@@ -70,13 +70,44 @@ import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 
 ## Design cases
 
-A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.30.0 has 149: sixteen rules and 133 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters and plan comparison.
+A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.31.0 has 159: sixteen rules and 143 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs.
 
 - `oneslash-design-system/cases.json` lists every case with its rule text, options, Do and Don't lines, and the source of each example.
 - `oneslash-design-system/cases/<id>.md` is one case as text, and `oneslash-design-system/cases/<id>/<option>.jsx` is the example itself.
 - The Cases section of [DESIGN.md](./dist/DESIGN.md) is the same list for an agent to read.
 
 The source is `cases/<id>/case.js` plus one `.tsx` file per option. `npm run build` checks each example uses only ODS parts and writes the files above. Which products follow a case (`notBuiltYet`, `seenIn`) stays in the repo and is not published; a published field or example that names a product fails the build.
+
+## Use it from an agent (MCP)
+
+The package ships a small MCP server. An agent in a project that installs the package can look up the cases and parts of the version installed there. It only reads the files in `dist/`, changes nothing and needs no network. It needs Node 18 or newer.
+
+- `list_cases` finds cases by surface (site, app, agent), area, kind or words.
+- `get_case` returns one case as text: the rule, or the options with "Use when", Do and Don't.
+- `get_example` returns the example source of one option.
+- `list_parts` lists the parts you can import: components, hooks and helpers such as `toast`, each with its import line.
+- `get_part` returns one part's props or signature and the cases whose examples use it.
+
+The server must start in the project folder, so it answers for the version installed there. Add it to the project's MCP config, such as `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "oneslash-design-system": {
+      "command": "npx",
+      "args": ["-p", "oneslash-design-system", "oneslash-design-system-mcp"]
+    }
+  }
+}
+```
+
+Or add it with Claude Code, from the project folder:
+
+```bash
+claude mcp add oneslash-design-system -- npx -p oneslash-design-system oneslash-design-system-mcp
+```
+
+On Windows, a desktop client may need `"command": "cmd"` with `"args": ["/c", "npx", "-p", "oneslash-design-system", "oneslash-design-system-mcp"]`.
 
 ## Releasing
 

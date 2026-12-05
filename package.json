@@ -1,7 +1,7 @@
 {
   "name": "oneslash-design-system",
   "description": "A design system for the Oneslash projects",
-  "version": "2.30.0",
+  "version": "2.31.0",
   "license": "MIT",
   "private": false,
   "main": "./dist/index.js",
@@ -45,8 +45,12 @@
     "./tailwind-auto": "./dist/tailwind-preset-auto.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "mcp"
   ],
+  "bin": {
+    "oneslash-design-system-mcp": "./mcp/server.js"
+  },
   "scripts": {
     "dev": "next dev",
     "build:tokens": "node scripts/build-tokens.js",

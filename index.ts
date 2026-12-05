@@ -17,6 +17,7 @@ export * from './components/layout';
 export * from './components/lightbox';
 export * from './components/loadingScreen';
 export * from './components/markdown';
+export * from './components/mention';
 export * from './components/menu';
 export * from './components/menuItem';
 export * from './components/modal';
