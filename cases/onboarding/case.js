@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'auth',
+  surface: ['app'],
   situation: 'A person has just signed up, and the app needs a few things from them before it works or before it is fully set up.',
   options: [
     {

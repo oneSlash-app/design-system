@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section.',
   options: [
     {

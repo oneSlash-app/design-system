@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person changes how they appear and how they sign in: their picture, their name and their password.',
   options: [
     {

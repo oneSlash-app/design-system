@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'shell',
+  surface: ['app'],
   situation: 'A person opens an item from a list, such as a message or a report, and reads or acts on it.',
   options: [
     {

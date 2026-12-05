@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app'],
   situation: 'Other people in the thread are writing a message that has not arrived yet.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 An admin compares the plans a workspace can be on and chooses one.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

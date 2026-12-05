@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'marketing',
+  surface: ['site'],
   situation: 'A visitor to the public site compares the plans and signs up for one.',
   options: [
     {

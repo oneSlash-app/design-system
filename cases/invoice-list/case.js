@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A billing page lists what the workspace has paid, so an admin can find an invoice, check an amount and keep a copy.',
   options: [
     {

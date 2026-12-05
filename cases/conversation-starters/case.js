@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app', 'agent'],
   situation: 'A thread has no messages yet, and the person may not know what to write first.',
   options: [
     {

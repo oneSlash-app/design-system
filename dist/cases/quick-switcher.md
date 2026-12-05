@@ -2,6 +2,8 @@
 
 A person jumps to a channel, task or document by typing part of its name, from anywhere in the product.
 
+For: an app
+
 ## Do
 
 - Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go to' Button. A shortcut alone is not found.

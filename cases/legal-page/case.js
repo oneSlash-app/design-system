@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['site'],
   situation: 'A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree.',
   options: [
     {

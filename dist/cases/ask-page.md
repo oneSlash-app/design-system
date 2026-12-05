@@ -2,6 +2,8 @@
 
 A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources.
 
+For: an app, an agent
+
 ## Do
 
 - Follow the cases 'Conversation starters', 'Scope picker', 'Reply sources' and 'Message composer'.

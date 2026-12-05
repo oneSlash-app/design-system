@@ -2,6 +2,8 @@
 
 A page has said what it had to say, and its last block decides what the visitor does next.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.

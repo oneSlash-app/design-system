@@ -2,6 +2,8 @@
 
 A page shows several views of one thing, and a visitor reads one of them at a time.
 
+For: a marketing site
+
 ## Do
 
 - Put the section's name in `SectionIntro`, so the section has a level 2 heading. Give the panel's title a level 3 `Heading`.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person filters a list by a word, and the list should keep its room when they are not typing.',
   options: [
     {

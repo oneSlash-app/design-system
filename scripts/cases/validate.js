@@ -4,7 +4,9 @@ const KINDS = ['rule', 'design'];
 const LEVELS = ['rule', 'organism', 'page'];
 const AREAS = ['agent', 'auth', 'chat', 'confirm', 'state', 'settings', 'menu', 'shell', 'dashboard', 'content', 'marketing'];
 
-const CASE_KEYS = ['id', 'title', 'kind', 'level', 'area', 'situation', 'answer', 'why', 'do', 'dont', 'native', 'notBuiltYet', 'seenIn', 'options'];
+const SURFACES = ['site', 'app', 'agent'];
+
+const CASE_KEYS = ['id', 'title', 'kind', 'level', 'area', 'surface', 'situation', 'answer', 'why', 'do', 'dont', 'native', 'notBuiltYet', 'seenIn', 'options'];
 // source and uses are added by the loader.
 const OPTION_KEYS = ['id', 'title', 'useWhen', 'example', 'do', 'dont', 'source', 'uses'];
 
@@ -51,6 +53,10 @@ function checkCase(problems, c) {
   if (!KINDS.includes(c.kind)) problems.push(`${at}: kind ${JSON.stringify(c.kind)} is not one of ${KINDS.join(', ')}`);
   if (!LEVELS.includes(c.level)) problems.push(`${at}: level ${JSON.stringify(c.level)} is not one of ${LEVELS.join(', ')}`);
   if (!AREAS.includes(c.area)) problems.push(`${at}: area ${JSON.stringify(c.area)} is not one of ${AREAS.join(', ')}`);
+  const surface = c.surface;
+  const inOrder = Array.isArray(surface) && surface.length >= 1 && surface.length <= SURFACES.length
+    && surface.every((v, i) => SURFACES.includes(v) && (i === 0 || SURFACES.indexOf(surface[i - 1]) < SURFACES.indexOf(v)));
+  if (!inOrder) problems.push(`${at}: surface must be one to three of ${SURFACES.join(', ')}, each once, in that order`);
   for (const key of Object.keys(c)) {
     if (!CASE_KEYS.includes(key)) problems.push(`${at}: unknown key ${key}`);
   }
@@ -103,4 +109,4 @@ function validateCases(cases) {
   if (problems.length > 0) throw new Error(`cases are invalid:\n- ${problems.join('\n- ')}`);
 }
 
-module.exports = { validateCases };
+module.exports = { validateCases, SURFACES };

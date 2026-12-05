@@ -2,6 +2,8 @@
 
 A person gives one day, such as when a token expires or their date of birth.
 
+For: an app
+
 ## Do
 
 - Use `DateField`. The person types the date as MM/DD/YYYY, such as '11/16/2026', or picks it from the calendar.

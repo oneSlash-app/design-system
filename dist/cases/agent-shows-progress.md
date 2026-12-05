@@ -2,6 +2,8 @@
 
 The agent is working on a request and its reply is not ready yet.
 
+For: an agent
+
 ## Answer
 
 While it works, the agent shows a live row in the thread, where its reply will appear: its name, the model, the seconds so far, the steps it has finished with a check mark, and the step it is on now in plain words, such as 'Reading file'. A Stop button stays on that row for the whole run. When the run is stopped, the agent posts a short note that it stopped.

@@ -2,6 +2,8 @@
 
 A person chooses where a search or a question looks, such as one workspace or all of them.
 
+For: an app
+
 ## Do
 
 - Use a small tertiary `Button` whose label is the current scope, with `actionIcon="ChevronDown"` so it looks like it opens a menu.

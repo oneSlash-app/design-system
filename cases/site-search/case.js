@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
+  surface: ['site'],
   situation: 'A site has many pages, and a person wants to reach one by its name or by a word in it, from any page.',
   options: [
     {

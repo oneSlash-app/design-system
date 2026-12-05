@@ -2,6 +2,8 @@
 
 A marketing page answers the questions a visitor asks before signing up.
 
+For: a marketing site
+
 ## Do
 
 - Put the section's name in `SectionIntro`, so the section has a level 2 heading. Write each question as the visitor would ask it, in sentence case, ending in a question mark.

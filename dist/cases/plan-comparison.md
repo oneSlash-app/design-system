@@ -2,6 +2,8 @@
 
 A visitor to the public site wants to see every limit of every plan side by side before signing up.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

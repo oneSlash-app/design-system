@@ -2,6 +2,8 @@
 
 A person acts on one message: reacts to it, copies it, edits or deletes it.
 
+For: an app, an agent
+
 ## Do
 
 - Put the actions in the Message's `actions`. They show while the pointer is on the row or focus is in it.

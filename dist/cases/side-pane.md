@@ -2,6 +2,8 @@
 
 A person opens more about the page, such as its members, its history or a document, without leaving the page.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': on a phone a pane takes the whole content area.

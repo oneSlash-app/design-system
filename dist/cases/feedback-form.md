@@ -2,6 +2,8 @@
 
 A person sends feedback about the product from inside it.
 
+For: an app
+
 ## Do
 
 - Title the Modal 'Send Feedback' and label its action 'Send', after 'Cancel'.

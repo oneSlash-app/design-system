@@ -2,6 +2,8 @@
 
 A person adds a file from their device, such as a new profile picture or the receipts for a report.
 
+For: an app
+
 ## Do
 
 - Use `DropZone`. A person can drop a file on it or choose one with its Button, so it works with a keyboard, a screen reader and touch.

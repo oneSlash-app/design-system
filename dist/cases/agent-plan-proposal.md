@@ -2,6 +2,8 @@
 
 The agent is about to change shared work and needs the person to approve it first.
 
+For: an agent
+
 ## Do
 
 - Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve'.

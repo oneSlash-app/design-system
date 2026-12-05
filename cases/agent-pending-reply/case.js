@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'agent',
+  surface: ['agent'],
   situation: 'The agent is working on a request in the thread, and its reply is not ready yet.',
   options: [
     {

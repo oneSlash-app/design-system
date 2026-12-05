@@ -2,6 +2,8 @@
 
 A person closes or leaves something they changed and did not save.
 
+For: an app
+
 ## Do
 
 - Ask only when there are changes. With nothing changed, close at once.

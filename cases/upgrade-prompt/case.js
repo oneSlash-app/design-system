@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'confirm',
+  surface: ['app'],
   situation: 'A person reaches something their plan does not include, or a limit of their plan.',
   options: [
     {

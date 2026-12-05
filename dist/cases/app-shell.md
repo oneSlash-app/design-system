@@ -2,6 +2,8 @@
 
 A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.

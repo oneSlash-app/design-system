@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person narrows a list by one choice, such as a date range, or turns the filter off.',
   options: [
     {

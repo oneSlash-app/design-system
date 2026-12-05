@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'state',
+  surface: ['app'],
   situation: 'A list has loaded, and there is nothing in it yet.',
   options: [
     {

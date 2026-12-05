@@ -2,6 +2,8 @@
 
 The agent is working on a request in the thread, and its reply is not ready yet.
 
+For: an agent
+
 ## Do
 
 - Follow the rule 'An agent shows its progress': one row in the thread, where the reply will appear.

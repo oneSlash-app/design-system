@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'auth',
+  surface: ['app'],
   situation: 'A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app.',
   options: [
     {

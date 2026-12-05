@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['site'],
   situation: 'A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes.',
   options: [
     {

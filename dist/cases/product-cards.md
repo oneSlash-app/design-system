@@ -2,6 +2,8 @@
 
 A maker lists its products on one page, and each product has its own site.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A list of products has no main action of its own: each card is a link, not a Button.

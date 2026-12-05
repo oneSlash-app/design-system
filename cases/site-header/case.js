@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['site', 'app'],
   situation: "A site's pages name the site at the top and show the person where to go and what to do next.",
   options: [
     {

@@ -2,6 +2,8 @@
 
 A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

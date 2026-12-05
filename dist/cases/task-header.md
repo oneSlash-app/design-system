@@ -2,6 +2,8 @@
 
 A task page shows its name, its state, who is on it and when it is due, with the panes and actions for it.
 
+For: an app
+
 ## Do
 
 - Follow the case 'Page header with actions': `TitleBar` with the task's name as the one level 1 heading.

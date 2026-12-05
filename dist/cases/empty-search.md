@@ -2,6 +2,8 @@
 
 A search or a filter finds nothing.
 
+For: a marketing site, an app
+
 ## Do
 
 - Use `icon="Search"`, so it reads as a search and not an empty list.

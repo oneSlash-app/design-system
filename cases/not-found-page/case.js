@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'state',
+  surface: ['site', 'app'],
   situation: 'A person opens a link to a page that does not exist.',
   options: [
     {

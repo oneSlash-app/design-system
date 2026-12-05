@@ -6,6 +6,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A visitor wants to know who is behind the work and whether to get in touch.",
       "do": [
         "Open with a `PageHeader` whose title is the person's name and whose lede says what they do in one sentence.",
@@ -56,6 +59,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens an invite link to join a workspace.",
       "do": [
         "Name the workspace in a `Heading` with `level={1}`: \"You're invited to Acme Design\".",
@@ -120,6 +126,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens a menu for their own account to change settings, get help or log out.",
       "do": [
         "Use a small tertiary `Button` whose label is the person's name, with their `UserImage` as `decoIcon`: `decoIcon={<UserImage userHandle={name} size={20} decorative />}`.",
@@ -168,6 +177,9 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A person reads what happened on a task, or opens an older version of a document and brings it back.",
       "do": [
         "Show the history in a `SidePane` titled 'History' beside the page, as the case 'Side pane' says.",
@@ -248,6 +260,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "app"
+      ],
       "situation": "The owner of a site reads the messages that visitors sent through its contact form.",
       "do": [
         "Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.",
@@ -314,6 +329,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent is about to do something that changes shared work or is hard to undo.",
       "answer": "An action is risky when it changes shared work or is hard to undo. In a product that works with code, that includes opening or merging a pull request, deleting files, closing an issue and rolling back a release. Carrying out a plan of several changes is risky too. Before a risky action the agent stops and posts a card with the exact action: every step it will take, or the changes themselves, which the person can open. The agent does nothing until the person presses the approve button.",
       "why": "A person can only approve what they can see, and an agent's mistake in shared work costs other people.",
@@ -336,6 +354,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent has asked a question or proposed an action, and nobody answers.",
       "answer": "The agent never takes silence as a yes: while a question or proposal waits, it does nothing that depends on the answer. Each product sets the waiting time and shows it on the waiting card. When the time is up, the agent cancels the request, marks the card Cancelled, and posts one line saying what it did not do. The agent may write a plan that lists the unanswered questions as open questions. It may not carry out anything that depends on an answer.",
       "why": "An agent that acts on silence does work nobody approved, and one that waits forever leaves work stuck without saying so.",
@@ -356,6 +377,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'.",
       "do": [
         "Put the card in the agent's `Message`, in a `Surface` with the question as its heading.",
@@ -412,6 +436,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent is working on a request in the thread, and its reply is not ready yet.",
       "do": [
         "Follow the rule 'An agent shows its progress': one row in the thread, where the reply will appear.",
@@ -485,6 +512,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent is about to change shared work and needs the person to approve it first.",
       "do": [
         "Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve'.",
@@ -578,6 +608,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'.",
       "do": [
         "Put the card in the agent's `Message`, in a `Surface` with the question as its heading.",
@@ -656,6 +689,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The product will not let the agent answer a request, for example because the workspace used all its agent replies for the month, reached its spending cap, or sent too many requests at once.",
       "answer": "The refusal says in one plain sentence which limit was reached, and either who can change it or when to try again. A person who can lift the limit gets the one button that does it, such as Upgrade or Change Budget Cap. When an admin can lift the limit, everyone else is told to ask a workspace admin. A limit that passes with time says when to try again instead.",
       "why": "A person who is refused needs to know why and what to do next, or they will just send the request again.",
@@ -677,6 +713,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent posts in a thread where people also write, or replies to a person.",
       "answer": "Every agent message has marks no person's message has. It shows an icon avatar instead of a photo, and the agent's own name. When the product knows which model wrote the reply, it shows the model name in small text next to the time. An agent the workspace connects from outside gets a plain bot icon, not the product's logo.",
       "why": "People must see at a glance whether a person or an agent wrote what they are reading, and whose agent it is.",
@@ -698,6 +737,10 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend.",
       "do": [
         "Follow the rule 'A setting saves in place, or with one Save Button'. Keep the choices and the two groups of fields in their own `SettingsSection`s.",
@@ -748,6 +791,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent is working on a request and its reply is not ready yet.",
       "answer": "While it works, the agent shows a live row in the thread, where its reply will appear: its name, the model, the seconds so far, the steps it has finished with a check mark, and the step it is on now in plain words, such as 'Reading file'. A Stop button stays on that row for the whole run. When the run is stopped, the agent posts a short note that it stopped.",
       "why": "A person waiting on an agent needs to know it is still working, what it is doing, and that they can stop it.",
@@ -770,6 +816,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent answers from things it read: documents, files, chat, tasks, or a connected service such as a code host or a design tool.",
       "answer": "Under the reply, the agent lists what it used. A small tag names the kinds of source, such as 'From Chat · Knowledge base', and one card per source shows its title, its kind and where it lives. Each card opens the source. A reply that used no sources shows no sources section. When the reply read only the messages already on screen above it, the Tag alone is enough.",
       "why": "A person can check an answer only when they can open what it came from.",
@@ -791,6 +840,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use.",
       "do": [
         "List each key with its name, the start of the key in the mono face, when it was created and when it was last used. Say 'Never used' when it was not.",
@@ -850,6 +902,9 @@
       "kind": "design",
       "level": "page",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
@@ -931,6 +986,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent made a document for the person, such as a plan or a report.",
       "do": [
         "Keep the reply to one sentence on what the agent made. Then put the card in the reply's `footer`.",
@@ -978,6 +1036,10 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources.",
       "do": [
         "Follow the cases 'Conversation starters', 'Scope picker', 'Reply sources' and 'Message composer'.",
@@ -1066,6 +1128,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show.",
       "do": [
         "Show the spinner from the first render, before anything else, as `LoadingScreen` in `Center` with `fill`.",
@@ -1110,6 +1175,9 @@
       "kind": "design",
       "level": "page",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -1215,6 +1283,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A visitor opens the blog to see what was written lately and to pick a post to read.",
       "do": [
         "Use `PageHeader` with `level={1}`: the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.",
@@ -1272,6 +1343,9 @@
       "kind": "design",
       "level": "organism",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A page on a site sits under other pages, and the person needs to see where it is and go back up.",
       "do": [
         "Put `Breadcrumb` above the `PageHeader`, from the top level down to this page.",
@@ -1327,6 +1401,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A page shows how a total splits into parts, such as responses by model or comments by project.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -1390,6 +1467,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message.",
       "do": [
         "Use `PageHeader` with `level={1}`: the title 'Changelog' is the one level 1 heading, with a `lede` that says the order.",
@@ -1453,6 +1533,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A dashboard shows how a count moved over its range, day by day or week by week.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'. The axis shows a number from 10,000 up in its short form, and the readout and the table show it exact.",
@@ -1516,6 +1599,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person signed up, and the product sent a link to confirm their email.",
       "do": [
         "Name the page 'Check your email' in a `Heading` with `level={1}`, with a `Mail` icon above it.",
@@ -1572,6 +1658,9 @@
       "kind": "design",
       "level": "organism",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A page shows code that a person reads, or copies to run.",
       "do": [
         "Use `CodeBlock` for `block`, with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.",
@@ -1626,6 +1715,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person filters a list by a word, and the list should keep its room when they are not typing.",
       "do": [
         "Use an `IconButton` with `iconName=\"Search\"` beside the list's heading, and open a `<Popover returnFocus aria-label=\"Search\">` with a search `TextField` from it.",
@@ -1676,6 +1768,9 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app"
+      ],
       "situation": "A person reads comments left on a piece of work, opens one, and reads and answers its thread.",
       "do": [
         "Follow the cases 'Message row' and 'Message composer'.",
@@ -1752,6 +1847,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month.",
       "do": [
         "Follow the rule 'An agent refuses clearly' word for word: \"You've used all 50 AI agent responses this month.\"",
@@ -1824,6 +1923,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person asks to delete or remove something, and it cannot be undone.",
       "do": [
         "Follow the rule 'A confirm says exactly what will happen' for the Modal: `size=\"small\"`, 'Cancel' first, then the action with `color=\"danger\"`.",
@@ -1890,6 +1992,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "An action a person takes themselves needs their yes before it happens. An action the agent wants to take follows the rule 'An agent asks before a risky action', a card in the conversation, not this one.",
       "answer": "A confirm is a Modal with `size=\"small\"`. Its title names the action in Title Case, such as 'Delete Project'. The body says in one or two sentences what will happen and what is kept. Two Buttons sit in the Modal's `actions`. 'Cancel' comes first, a `<Button type=\"tertiary\" size=\"small\">`. Then comes the action, a `<Button type=\"primary\" size=\"small\">` labelled in Title Case with the same verb as the title. When the action destroys or removes something, the action Button also has `color=\"danger\"`. One case differs: 'Unsaved changes'. Its guard may have three Buttons, 'Cancel', \"Don't Save\" and 'Save', in that order. When it has two, its safe Button reads 'Keep Editing'. Escape and a click outside the Modal mean Cancel. While the request runs, the action Button is `loading` and keeps its label, and 'Cancel' is `state=\"disabled\"`. The Modal stays open. It still calls `onClose` on Escape or a click outside, and the page ignores that call until the request ends. If the request fails, the Modal stays open and shows an inline error Alert at the top of its body, as the rule 'A form error shows next to the problem' says. When the action works, the Modal closes. If the thing is still on screen, the change shows where it is. If the thing is gone, a toast names it, as the rule 'Success shows where the person is looking' says.",
       "why": "A confirm is the last chance to stop a mistake. It has to say exactly what will happen, and the safe choice has to be easy to find.",
@@ -1916,6 +2021,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A visitor wants to reach the person behind a site.",
       "do": [
         "Use a `Form` for `form`, with Name, Email and Message, and follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
@@ -1974,6 +2082,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A thread has no messages yet, and the person may not know what to write first.",
       "do": [
         "Show the empty thread as the rule 'An empty list says what will fill it' says. Use `EmptyBox` with `size=\"large\"`, the `text` 'No messages yet', and a `secondText` that says what to do.",
@@ -2036,6 +2148,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A site sets cookies it does not need to run, and asks the visitor whether it may.",
       "do": [
         "Ask only when the site sets a cookie it does not need. A cookie that keeps a person logged in needs no question.",
@@ -2101,6 +2216,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person creates something new, such as a project or a task, and it needs a name before it exists.",
       "do": [
         "Title the Modal 'Create' and the thing, such as 'Create Project', and give its action the same verb: 'Create'.",
@@ -2170,6 +2288,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one.",
       "do": [
         "Put the actions in a `SettingsSection tone=\"danger\"` titled 'Danger zone', or titled with the action, such as 'Delete workspace'. It is the last section on the page.",
@@ -2233,6 +2354,9 @@
       "kind": "design",
       "level": "page",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A page that opens an app and says how things are going and what waits on the person.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -2318,6 +2442,9 @@
       "kind": "design",
       "level": "page",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -2430,6 +2557,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person gives one day, such as when a token expires or their date of birth.",
       "do": [
         "Use `DateField`. The person types the date as MM/DD/YYYY, such as '11/16/2026', or picks it from the calendar.",
@@ -2496,6 +2626,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app.",
       "do": [
         "Say in one line what the login connects: 'This connects Acme CLI on your computer to your account.'",
@@ -2551,6 +2684,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes.",
       "do": [
         "Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with a `lede` of one sentence that says what it is for.",
@@ -2609,6 +2745,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opened the link that confirms their email.",
       "do": [
         "Name the page 'Email confirmed' in a `Heading` with `level={1}`.",
@@ -2661,6 +2800,9 @@
       "kind": "design",
       "level": "organism",
       "area": "state",
+      "surface": [
+        "app"
+      ],
       "situation": "A list has loaded, and there is nothing in it yet.",
       "do": [
         "Use `size=\"large\"` when the list is the whole pane, and `size=\"small\"` inside a section.",
@@ -2708,6 +2850,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "state",
+      "surface": [
+        "app"
+      ],
       "situation": "A list, table or pane has nothing to show.",
       "answer": "Use `EmptyBox`, never a bare line of text. Its `size` is `large` when the list fills the whole region and `small` inside a section. The `text` says what is empty, in the person's words and in sentence case: 'No saved comments'. The `secondText` says what will appear here or what to do. When the person can fix it, pass the Button as `action`. The action Button is primary when it fills the list or tries again, and secondary when it is 'Clear Search'. An empty search shows the words searched for and a 'Clear Search' Button. A failed load is not an empty list: say that loading failed and offer a 'Try Again' Button. `EmptyBox` may hold that message, with 'Try Again' as its `action`, but never the empty text.",
       "why": "An empty space looks like something is broken. Saying what is missing and what will fill it tells the person nothing is wrong and what to do next.",
@@ -2733,6 +2878,9 @@
       "kind": "design",
       "level": "organism",
       "area": "state",
+      "surface": [
+        "app"
+      ],
       "situation": "A pane is empty because something it needs is not set up yet, such as a connected account.",
       "do": [
         "Say what is missing: 'No calendar connected'.",
@@ -2779,6 +2927,10 @@
       "kind": "design",
       "level": "organism",
       "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A search or a filter finds nothing.",
       "do": [
         "Use `icon=\"Search\"`, so it reads as a search and not an empty list.",
@@ -2816,6 +2968,10 @@
       "kind": "design",
       "level": "page",
       "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "Something broke while showing a page, and the app cannot show it.",
       "do": [
         "Name the page in a `Heading` with `level={1}`: 'Something went wrong'.",
@@ -2869,6 +3025,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A marketing page answers the questions a visitor asks before signing up.",
       "do": [
         "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Write each question as the visitor would ask it, in sentence case, ending in a question mark.",
@@ -2923,6 +3082,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A marketing page lists what the product does, so a visitor can see if it fits.",
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A feature section does not add its own action. The page's one Button stays in the header, the hero and the end.",
@@ -2980,6 +3142,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person sends feedback about the product from inside it.",
       "do": [
         "Title the Modal 'Send Feedback' and label its action 'Send', after 'Cancel'.",
@@ -3028,6 +3193,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person adds a file from their device, such as a new profile picture or the receipts for a report.",
       "do": [
         "Use `DropZone`. A person can drop a file on it or choose one with its Button, so it works with a keyboard, a screen reader and touch.",
@@ -3093,6 +3261,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person narrows a list by one choice, such as a date range, or turns the filter off.",
       "do": [
         "Open a navigable menu from an `IconButton`: `<Popover returnFocus>` around `<Menu navigable aria-label=\"Filter by date\">` with `onClick` items.",
@@ -3160,6 +3331,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person cannot remember their password and asks for a link to set a new one.",
       "do": [
         "Name the page 'Reset password' in a `Heading` with `level={1}`, and say in one line what happens next.",
@@ -3226,6 +3400,10 @@
       "kind": "rule",
       "level": "rule",
       "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A form was submitted and something is wrong.",
       "answer": "A problem with one field shows under that field, through the field's `error` and `errorText`. A problem with the whole request shows above the fields in `<Alert type=\"error\" variant=\"inline\" showCloseButton>`, so it stays until the person closes it or submits again. Its `onClose` clears the message; if it does not, the Alert comes back. While the request runs, the submit Button is `loading` and keeps its label. The form keeps what the person typed. The next submit clears the old messages. Messages are in sentence case. It is never a colored caption written by hand, and never the browser's `alert()`.",
       "why": "A message next to the problem tells the person what to fix without searching for it. Keeping what they typed means they fix one thing instead of starting again.",
@@ -3251,6 +3429,9 @@
       "kind": "design",
       "level": "organism",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A page shows images small, and a person wants to see one larger without leaving the page.",
       "do": [
         "Show each image as a `LightboxThumbnail` and keep the open state and the index of the shown image in your page. For `gallery`, put the thumbnails in a `Grid compact`, two across on a phone.",
@@ -3327,6 +3508,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person picks which items to bring in from another place, such as pages from a wiki.",
       "do": [
         "Put a search field at the top, then a count line, then the list of `Checkbox`es.",
@@ -3375,6 +3559,9 @@
       "kind": "design",
       "level": "organism",
       "area": "state",
+      "surface": [
+        "app"
+      ],
       "situation": "A person submits a small form, such as a settings field, and the request ends. The three options are the three outcomes of one save: it worked in place, it failed, or the result is elsewhere.",
       "do": [
         "Show `loading` on the submit Button while the request runs, and keep its label.",
@@ -3450,6 +3637,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person connects the product to other tools, sees which ones are connected and disconnects them.",
       "do": [
         "Show each provider in a row: its logo, its name and one line on what connecting does: 'Link pull requests to tasks and close tasks when they merge.'",
@@ -3521,6 +3711,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person invites someone to join a workspace.",
       "do": [
         "Title the Modal 'Invite Member' and label its action 'Invite', after 'Cancel'.",
@@ -3601,6 +3794,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A billing page lists what the workspace has paid, so an admin can find an invoice, check an amount and keep a copy.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -3677,6 +3873,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A marketing page opens by saying what the product is and asking for one thing.",
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
@@ -3736,6 +3935,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A dashboard shows who did the most of something over its range, such as who left the most comments this week.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -3809,6 +4011,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree.",
       "do": [
         "Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.",
@@ -3853,6 +4058,9 @@
       "kind": "design",
       "level": "organism",
       "area": "state",
+      "surface": [
+        "app"
+      ],
       "situation": "A list or a section could not load.",
       "do": [
         "Say what could not load: 'Could not load projects'.",
@@ -3907,6 +4115,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person chooses Log Out.",
       "do": [
         "Call it 'Log Out' everywhere: the menu item, the Modal title and the action Button. The way back in is 'Log In'.",
@@ -3946,6 +4157,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person who already has an account opens the product and is not logged in.",
       "do": [
         "Show a problem with one field under that field.",
@@ -4045,6 +4259,9 @@
       "kind": "design",
       "level": "page",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A person reads one long piece, such as a post, a case study or a method, from the top down, and may come back to part of it.",
       "do": [
         "Use `PageHeader` with `level={1}`, a `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author. The title is the one level 1 heading.",
@@ -4112,6 +4329,9 @@
       "kind": "design",
       "level": "page",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens an item from a list, such as a message or a report, and reads or acts on it.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
@@ -4175,6 +4395,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "An admin sees who is in the workspace, changes their roles, removes people and invites more.",
       "do": [
         "Show each member in a row: `UserImage` with `decorative`, the name, the email and the role. The avatar sits beside the same name, so it is hidden from a screen reader.",
@@ -4271,6 +4494,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A person types @ in the message box to name someone, or the agent.",
       "do": [
         "Open the list when the person types @ at the start of the text or after a space. A bare @ opens it, and each letter after it narrows it.",
@@ -4322,6 +4549,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A person acts on one message: reacts to it, copies it, edits or deletes it.",
       "do": [
         "Put the actions in the Message's `actions`. They show while the pointer is on the row or focus is in it.",
@@ -4412,6 +4643,9 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app"
+      ],
       "situation": "A person adds files to a message, and people open the files in a message that was sent.",
       "do": [
         "Show each waiting file as a `FileChip` in the Composer's `above` slot, with `onRemove`.",
@@ -4489,6 +4723,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A person writes a message at the bottom of a thread.",
       "do": [
         "Use `Composer` under the thread, with an `aria-label`, since it has no visible label.",
@@ -4563,6 +4801,9 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app"
+      ],
       "situation": "A person changes the text of a message they sent.",
       "do": [
         "Replace the row's body with a `Composer` that holds the text, and focus it with the caret after the text.",
@@ -4612,6 +4853,9 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app"
+      ],
       "situation": "People answer a message with an emoji instead of a reply.",
       "do": [
         "Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.",
@@ -4705,6 +4949,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A thread shows messages from people, and sometimes from an agent.",
       "do": [
         "Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.",
@@ -4768,6 +5016,10 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'. The menu is a `Drawer` from the start side.",
@@ -4830,6 +5082,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A reader of the public site wants to hear about the product by email, without making an account.",
       "do": [
         "Follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.",
@@ -4894,6 +5149,10 @@
       "kind": "design",
       "level": "page",
       "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A person opens a link to a page that does not exist.",
       "do": [
         "Say 'Page not found' in a `Heading` with `level={1}`.",
@@ -4946,6 +5205,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person chooses how much a channel or a thread notifies them.",
       "do": [
         "Use an `IconButton` with `iconName=\"Bell\"`, and `BellOff` when the channel is muted.",
@@ -4996,6 +5258,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A page shows counts, money, sizes, shares or changes.",
       "answer": "Use the helpers in `formatNumber` (`formatCount`, `formatMoney`, `formatPercent`, `formatBytes`, `formatDuration`), `StatTile` and `Progress`. A count is whole and grouped: '1,240'. In a tile, a count or an amount from 10,000 up shows its short form: '12.4K', '$12.4K'. A table shows the exact number, right-aligned. On a chart's axis, a number from 10,000 up shows its short form too: '12.4K'. The chart's readout and its table show the exact number. Money has its symbol and its currency's decimals: '$1,240.00', '¥1,240', 'KWD 1,240.000'. A cost under the smallest unit reads '< $0.01'. A share is a whole percent, and a small one reads '< 1%'. A size is base 1024: '52 MB', '1.2 GB'. A time reads '340 ms', '1.2 s', '2 h 24 min'. The unit is in the label or after the number in words: 'Responses', '7 of 8 seats', '340 responses, no limit'. A bare number is never shown, and a unit is never only in a tooltip. A change says its direction, its size and what it compares with: 'Up 12% from last week'. It reads 'New this week' when there was nothing before. A change in a percent is in points: 'Up 3 pts from last week'. A refund in a list of charges has a minus: '-$12.00'. In a sentence, say the word: 'Refunded $12.00'. A change has no color, because more is not good or bad by itself. Unknown is never 0. `formatNumber` shows '–' for a value it cannot read. `StatTile` shows 'No data yet'. While a number loads, a `Skeleton` holds its place. On a failure, show the case 'Load failure'. A limit is a `Progress`, which says 'Limit reached' in words.",
       "why": "One page that rounds a cost to four decimals and another that rounds it to two make the same bill look like two different amounts. A 0 shown while a number loads reads as a real answer, so the person believes something that is not true.",
@@ -5032,6 +5297,10 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it.",
       "do": [
         "Name the app in a `Heading` with `level={1}`: 'Acme CLI wants to connect to Acme'.",
@@ -5101,6 +5370,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person turns things on and off, such as which notifications they get.",
       "do": [
         "Follow the rule 'A setting saves in place, or with one Save Button'. Every `Switch` saves as soon as it changes, and the page has no Save Button.",
@@ -5143,6 +5415,10 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A person reads a long page and wants to see its sections, jump to one and know which one they are in.",
       "do": [
         "Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.",
@@ -5186,6 +5462,9 @@
       "kind": "design",
       "level": "organism",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person has just signed up, and the app needs a few things from them before it works or before it is fully set up.",
       "do": [
         "Follow the rule 'A form error shows next to the problem'.",
@@ -5262,6 +5541,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A marketing page asks the visitor to do something: sign up, open the app, buy a plan.",
       "answer": "A page has one main action. It is a primary `Button` with the same label in the header, the hero, the pricing section and the end of the page: 'Sign Up', or 'Sign Up for Pro' on a plan. A second action is a secondary `Button`, or a `Link` that teaches, such as 'See How It Works'. It is never a second primary. Write the label as the move, in Title Case, with short prepositions lowercase. Do not write 'Get Started Free' in one place and 'Try It' in another. The main action and the second action open in the same tab, unless one goes to a store or starts a download. A link to another site, in a list or a footer, uses `external`, as the case 'Site footer' says.",
       "why": "A visitor who sees three names for one move wonders if they are three moves. One label everywhere tells them where every button goes, and one primary Button tells them which one matters.",
@@ -5289,6 +5571,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens a menu of less common actions, behind one button, for a thing or for the page.",
       "do": [
         "Use an `IconButton` with `iconName=\"Ellipsis\"` and a `Tooltip` of 'More'.",
@@ -5375,6 +5660,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A page has said what it had to say, and its last block decides what the visitor does next.",
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.",
@@ -5427,6 +5715,9 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A page names itself at the top and offers what the person can do with it.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
@@ -5491,6 +5782,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -5551,6 +5845,9 @@
       "kind": "design",
       "level": "organism",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask.",
       "do": [
         "Put the gate in a `Surface` with a heading that says what is behind it: 'This case study needs a password'. It is the h1 on a whole page and an h2 inside a page.",
@@ -5636,6 +5933,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A workspace pays by card. The admin sees which card, changes it or removes it.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -5701,6 +6001,9 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app"
+      ],
       "situation": "A thread or a task shows who is on it, and the person can find out who they all are.",
       "do": [
         "Use `AvatarStack` for four or more people. Past `max` its last circle counts the rest, such as '+3'.",
@@ -5754,6 +6057,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A layout with a sidebar, a list beside its detail, or a side pane meets a phone screen.",
       "answer": "An app's sidebar opens in a `Drawer` from the start side, from a 'Menu' `IconButton` at the start of a top bar that names the place. `AppShell` does this. The Drawer closes on a choice, on Close, on Escape, on the scrim and when the window widens. A list beside its detail becomes two screens: the list, then the detail with a Back Button named for the list, as `SettingsLayout` does. A settings nav is such a list. A side pane takes the whole content area and has Close. It is never squeezed beside the content. A site's links go into the same kind of menu, and one main action may stay in the bar. Nothing is hidden on a phone without a way to reach it. There is no bottom tab bar on the web.",
       "why": "A drawer opens over the page, so the person still sees where they are, and closing it puts them back on the same page. One drawer, built into `AppShell`, works the same way in every app.",
@@ -5780,6 +6086,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "An admin chose another plan. Before anything changes they need to know what it costs and when it starts.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -5862,6 +6171,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A visitor to the public site wants to see every limit of every plan side by side before signing up.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -5908,6 +6220,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "An admin compares the plans a workspace can be on and chooses one.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -5979,6 +6294,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent wrote a plan for a task, and people approve it before the agent starts the work.",
       "do": [
         "Follow the rule 'An agent asks before a risky action': the agent starts nothing until every required person has said yes.",
@@ -6066,6 +6384,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A visitor to the public site compares the plans and signs up for one.",
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
@@ -6113,6 +6434,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A maker lists its products on one page, and each product has its own site.",
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A list of products has no main action of its own: each card is a link, not a Button.",
@@ -6152,6 +6476,9 @@
       "kind": "design",
       "level": "organism",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person changes how they appear and how they sign in: their picture, their name and their password.",
       "do": [
         "Follow the rule 'A setting saves in place, or with one Save Button'.",
@@ -6206,6 +6533,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person jumps to a channel, task or document by typing part of its name, from anywhere in the product.",
       "do": [
         "Open it with Cmd+K, or Ctrl+K on Windows, and with a visible 'Go to' Button. A shortcut alone is not found.",
@@ -6257,6 +6587,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
@@ -6297,6 +6630,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person renames something, such as a project or a channel.",
       "do": [
         "Title the Modal 'Rename' and the thing, such as 'Rename Project', and give its action the same verb: 'Rename'.",
@@ -6355,6 +6691,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent has replied, and the person can say whether the reply helped.",
       "do": [
         "Put a row of small `IconButton`s with Tooltips in the agent reply's `footer`: thumbs up, thumbs down, Copy, then Regenerate.",
@@ -6434,6 +6773,9 @@
       "kind": "design",
       "level": "organism",
       "area": "agent",
+      "surface": [
+        "agent"
+      ],
       "situation": "The agent answered from things it read, and the person may want to check them.",
       "do": [
         "Follow the rule 'An agent shows its sources': put the sources in the reply's `footer`, directly under the reply.",
@@ -6503,6 +6845,10 @@
       "kind": "design",
       "level": "page",
       "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A page or a pane is loading, and there is nothing to show yet.",
       "do": [
         "Show the shell as soon as it can, and the spinner only where content is loading.",
@@ -6551,6 +6897,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person chooses where a search or a question looks, such as one workspace or all of them.",
       "do": [
         "Use a small tertiary `Button` whose label is the current scope, with `actionIcon=\"ChevronDown\"` so it looks like it opens a menu.",
@@ -6595,6 +6944,9 @@
       "kind": "design",
       "level": "organism",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one.",
       "do": [
         "Use `PageHeader` with `level={1}`: the section's name is the one level 1 heading, with a `lede` of one sentence.",
@@ -6651,6 +7003,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opened the link to reset their password and now chooses a new one.",
       "do": [
         "Name the page 'Set new password' in a `Heading` with `level={1}`, and name the account it is for.",
@@ -6714,6 +7069,9 @@
       "kind": "design",
       "level": "page",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens the settings of the product and looks for one area, such as Profile or Billing.",
       "do": [
         "Title the page 'Settings' with a level 1 `Heading`.",
@@ -6794,6 +7152,9 @@
       "kind": "rule",
       "level": "rule",
       "area": "settings",
+      "surface": [
+        "app"
+      ],
       "situation": "A person changes a setting.",
       "answer": "A control that stands alone saves as soon as it changes: a `Switch`, a choice in a `RadioGroup` or a `Select`, or a picture the person chooses. It shows nothing on success, because the control already shows the new value. While the request runs it is busy: a `Switch` takes `busy`, and a `RadioGroup` or `Select` is disabled. If the save fails, the control goes back to its old value and says why next to itself: in a Switch's `error`, in the error line of its `FormField`, or in an inline error `Alert` under a control with no visible label, such as a role in a row. A group of fields that belong together, such as a name, a profile, instructions or a budget, has one Save Button for the whole group. The Button is `loading` while it saves, keeps its label, then reads 'Saved' for 2 seconds. It is disabled while nothing has changed. A group that fails to save follows the rule 'A form error shows next to the problem'. Leaving with unsaved changes follows the case 'Unsaved changes'. Never mix both in one group: a Switch beside a Save Button leaves the person unsure which one is saved. Never show a toast for a setting saved in place. The one exception is a setting chosen from a menu: the menu closes, so a failed save shows in a toast and the control goes back to its old value. A person who cannot change a setting sees it read-only, with one line that says who can change it.",
       "why": "A control that saves by itself needs no button, and a group needs one place to say it is saved. Mixing the two makes people guess what is saved and what is not.",
@@ -6823,6 +7184,9 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A person opens more about the page, such as its members, its history or a document, without leaving the page.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': on a phone a pane takes the whole content area.",
@@ -6892,6 +7256,9 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A person looks down the sidebar for a place, and for what has something new in it.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.",
@@ -6952,6 +7319,9 @@
       "kind": "design",
       "level": "page",
       "area": "auth",
+      "surface": [
+        "app"
+      ],
       "situation": "A person who has no account yet opens the product and wants one.",
       "do": [
         "Ask only for what the account needs: name, email and password.",
@@ -7048,6 +7418,10 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site.",
       "do": [
         "Use `SiteFooter` at the end of the page, after `PageShell`. It is a `<footer>` with a `<nav aria-label=\"Footer\">`.",
@@ -7101,6 +7475,10 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A site's pages name the site at the top and show the person where to go and what to do next.",
       "do": [
         "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a menu and one main action stays in the bar.",
@@ -7164,6 +7542,9 @@
       "kind": "design",
       "level": "organism",
       "area": "content",
+      "surface": [
+        "site"
+      ],
       "situation": "A site has many pages, and a person wants to reach one by its name or by a word in it, from any page.",
       "do": [
         "Put a 'Search' `Button` with `decoIcon=\"Search\"` in the `SiteHeader`, in `phoneAction`, so it stays in the bar at every width. Give it `aria-haspopup=\"dialog\"` and `aria-keyshortcuts=\"Meta+K Control+K\"`.",
@@ -7211,6 +7592,10 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app",
+        "agent"
+      ],
       "situation": "A person types / at the start of the message box to run a command.",
       "do": [
         "Open the list when the text starts with /. A bare / opens it, each letter after it narrows it, and a space closes it.",
@@ -7261,6 +7646,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A page opens with the few numbers that say how things are going, counted over one range.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'. Use `StatTile`, which does.",
@@ -7320,6 +7708,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A row in a table or a list says what state its thing is in, such as an invoice, a plan or a connection. ODS has no separate Badge part, because `Tag` does a Badge's job.",
       "do": [
         "Use `Tag` for a state in a row, with `size=\"small\"`. ODS has no Badge part: a second part for the same job would mark the same states two ways.",
@@ -7383,6 +7774,10 @@
       "kind": "rule",
       "level": "rule",
       "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "Something the person did has worked.",
       "answer": "The feedback depends on where the result shows. A Button that is `loading` keeps its label, and the spinner shows that it is working. Only success changes a label, and there are three success labels: 'Saved', 'Copied' and 'Sent', each for 2 seconds. When a form saves in place, its Button is `loading`, then reads 'Saved' for 2 seconds, then its own label again. There is no toast. Sometimes the result is somewhere else or gone. Something was deleted, sent, moved or duplicated somewhere else, or a long job has finished. Then call `toast({ type: 'success', message: '…' })` with one short sentence in the past tense, in sentence case. It closes after 5 seconds. When something is copied to the clipboard, a Button reads 'Copied' for 2 seconds, and an IconButton swaps its icon to `Check` for 2 seconds. When Copy is a menu item, the menu closes, so a toast says 'Message copied.' instead. When a Button sends an email again, it reads 'Sent' for 2 seconds. The message names the thing and does not say 'successfully'.",
       "why": "Feedback belongs where the person is looking. A change they can see needs only a word on the Button, and a result they cannot see needs a short message that names it.",
@@ -7408,6 +7803,9 @@
       "kind": "design",
       "level": "organism",
       "area": "marketing",
+      "surface": [
+        "site"
+      ],
       "situation": "A page shows several views of one thing, and a visitor reads one of them at a time.",
       "do": [
         "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Give the panel's title a level 3 `Heading`.",
@@ -7454,6 +7852,9 @@
       "kind": "design",
       "level": "organism",
       "area": "menu",
+      "surface": [
+        "app"
+      ],
       "situation": "A person filters a list by a tag, and adds, renames and deletes the tags themselves.",
       "do": [
         "Use a row of `Tag` with `variant=\"contained\"` and `size=\"medium\"` in a `Cluster`. Put 'All' first, then each tag. The row wraps.",
@@ -7514,6 +7915,9 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "app"
+      ],
       "situation": "A task page shows its name, its state, who is on it and when it is due, with the panes and actions for it.",
       "do": [
         "Follow the case 'Page header with actions': `TitleBar` with the task's name as the one level 1 heading.",
@@ -7606,6 +8010,10 @@
       "kind": "design",
       "level": "organism",
       "area": "shell",
+      "surface": [
+        "site",
+        "app"
+      ],
       "situation": "A person chooses between a light page, a dark page, or the one their device uses.",
       "do": [
         "Offer three choices, in this order: 'Light', 'Dark' and 'System'. 'System' follows the device and is the default.",
@@ -7669,6 +8077,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person asks to delete something large that cannot be brought back, such as a workspace or an account.",
       "do": [
         "Ask for typing only when the loss is permanent and large, such as a workspace with everything in it, or an account.",
@@ -7731,6 +8142,9 @@
       "kind": "design",
       "level": "organism",
       "area": "chat",
+      "surface": [
+        "app"
+      ],
       "situation": "Other people in the thread are writing a message that has not arrived yet.",
       "do": [
         "Show one line just above the Composer, in small secondary text: `<Paragraph size=\"caption\" tone=\"secondary\">`.",
@@ -7772,6 +8186,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person closes or leaves something they changed and did not save.",
       "do": [
         "Ask only when there are changes. With nothing changed, close at once.",
@@ -7830,6 +8247,9 @@
       "kind": "design",
       "level": "organism",
       "area": "confirm",
+      "surface": [
+        "app"
+      ],
       "situation": "A person reaches something their plan does not include, or a limit of their plan.",
       "do": [
         "Say what is locked and which plan unlocks it: 'Exporting to PDF is part of the Pro plan.'",
@@ -7892,6 +8312,9 @@
       "kind": "design",
       "level": "organism",
       "area": "dashboard",
+      "surface": [
+        "app"
+      ],
       "situation": "A plan limits some things, such as AI agent responses, members and storage. The admin checks how close the workspace is.",
       "do": [
         "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",

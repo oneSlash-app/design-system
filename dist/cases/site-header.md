@@ -2,6 +2,8 @@
 
 A site's pages name the site at the top and show the person where to go and what to do next.
 
+For: a marketing site, an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a menu and one main action stays in the bar.

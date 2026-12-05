@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person jumps to a channel, task or document by typing part of its name, from anywhere in the product.',
   options: [
     {

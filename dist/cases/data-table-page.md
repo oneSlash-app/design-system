@@ -2,6 +2,8 @@
 
 A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

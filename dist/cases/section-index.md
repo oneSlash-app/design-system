@@ -2,6 +2,8 @@
 
 A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one.
 
+For: a marketing site
+
 ## Do
 
 - Use `PageHeader` with `level={1}`: the section's name is the one level 1 heading, with a `lede` of one sentence.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A page is one long table of records, such as invoices or customers, that a person searches, sorts and acts on.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid.',
   options: [
     {

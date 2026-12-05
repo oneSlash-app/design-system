@@ -2,6 +2,8 @@
 
 A person opens an item from a list, such as a message or a report, and reads or acts on it.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.

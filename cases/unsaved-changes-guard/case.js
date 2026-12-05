@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'confirm',
+  surface: ['app'],
   situation: 'A person closes or leaves something they changed and did not save.',
   options: [
     {

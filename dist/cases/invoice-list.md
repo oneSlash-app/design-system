@@ -2,6 +2,8 @@
 
 A billing page lists what the workspace has paid, so an admin can find an invoice, check an amount and keep a copy.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

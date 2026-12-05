@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person turns things on and off, such as which notifications they get.',
   options: [
     {

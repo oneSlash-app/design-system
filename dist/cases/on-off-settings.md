@@ -2,6 +2,8 @@
 
 A person turns things on and off, such as which notifications they get.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button'. Every `Switch` saves as soon as it changes, and the page has no Save Button.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['site', 'app'],
   situation: 'A person chooses between a light page, a dark page, or the one their device uses.',
   options: [
     {

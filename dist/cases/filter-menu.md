@@ -2,6 +2,8 @@
 
 A person narrows a list by one choice, such as a date range, or turns the filter off.
 
+For: an app
+
 ## Do
 
 - Open a navigable menu from an `IconButton`: `<Popover returnFocus>` around `<Menu navigable aria-label="Filter by date">` with `onClick` items.

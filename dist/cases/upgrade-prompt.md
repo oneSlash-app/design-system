@@ -2,6 +2,8 @@
 
 A person reaches something their plan does not include, or a limit of their plan.
 
+For: an app
+
 ## Do
 
 - Say what is locked and which plan unlocks it: 'Exporting to PDF is part of the Pro plan.'

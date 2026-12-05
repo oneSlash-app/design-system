@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'confirm',
+  surface: ['app'],
   situation: 'A person asks to delete something large that cannot be brought back, such as a workspace or an account.',
   options: [
     {

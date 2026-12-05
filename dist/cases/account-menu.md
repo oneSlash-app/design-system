@@ -2,6 +2,8 @@
 
 A person opens a menu for their own account to change settings, get help or log out.
 
+For: an app
+
 ## Do
 
 - Use a small tertiary `Button` whose label is the person's name, with their `UserImage` as `decoIcon`: `decoIcon={<UserImage userHandle={name} size={20} decorative />}`.

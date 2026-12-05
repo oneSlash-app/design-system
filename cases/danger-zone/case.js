@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one.',
   options: [
     {

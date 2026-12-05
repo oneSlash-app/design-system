@@ -2,6 +2,8 @@
 
 A person opened the link to reset their password and now chooses a new one.
 
+For: an app
+
 ## Do
 
 - Name the page 'Set new password' in a `Heading` with `level={1}`, and name the account it is for.

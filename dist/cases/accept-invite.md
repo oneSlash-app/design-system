@@ -2,6 +2,8 @@
 
 A person opens an invite link to join a workspace.
 
+For: an app
+
 ## Do
 
 - Name the workspace in a `Heading` with `level={1}`: "You're invited to Acme Design".

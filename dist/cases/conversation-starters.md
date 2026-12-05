@@ -2,6 +2,8 @@
 
 A thread has no messages yet, and the person may not know what to write first.
 
+For: an app, an agent
+
 ## Do
 
 - Show the empty thread as the rule 'An empty list says what will fill it' says. Use `EmptyBox` with `size="large"`, the `text` 'No messages yet', and a `secondText` that says what to do.

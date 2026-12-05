@@ -2,6 +2,8 @@
 
 A page opens with the few numbers that say how things are going, counted over one range.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'. Use `StatTile`, which does.

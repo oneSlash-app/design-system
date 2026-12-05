@@ -2,6 +2,8 @@
 
 The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show.
 
+For: an app
+
 ## Do
 
 - Show the spinner from the first render, before anything else, as `LoadingScreen` in `Center` with `fill`.

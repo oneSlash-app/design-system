@@ -2,6 +2,8 @@
 
 A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree.
 
+For: a marketing site
+
 ## Do
 
 - Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.

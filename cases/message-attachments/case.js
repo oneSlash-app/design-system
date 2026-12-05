@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app'],
   situation: 'A person adds files to a message, and people open the files in a message that was sent.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A person opens a menu of less common actions, behind one button, for a thing or for the page.
 
+For: an app
+
 ## Do
 
 - Use an `IconButton` with `iconName="Ellipsis"` and a `Tooltip` of 'More'.

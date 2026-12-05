@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person connects the product to other tools, sees which ones are connected and disconnects them.',
   options: [
     {

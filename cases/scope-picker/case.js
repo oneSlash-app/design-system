@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person chooses where a search or a question looks, such as one workspace or all of them.',
   options: [
     {

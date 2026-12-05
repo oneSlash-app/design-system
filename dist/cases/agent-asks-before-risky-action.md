@@ -2,6 +2,8 @@
 
 The agent is about to do something that changes shared work or is hard to undo.
 
+For: an agent
+
 ## Answer
 
 An action is risky when it changes shared work or is hard to undo. In a product that works with code, that includes opening or merging a pull request, deleting files, closing an issue and rolling back a release. Carrying out a plan of several changes is risky too. Before a risky action the agent stops and posts a card with the exact action: every step it will take, or the changes themselves, which the person can open. The agent does nothing until the person presses the approve button.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
+  surface: ['site'],
   situation: 'A page shows images small, and a person wants to see one larger without leaving the page.',
   options: [
     {

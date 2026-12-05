@@ -2,6 +2,8 @@
 
 The owner of a site reads the messages that visitors sent through its contact form.
 
+For: an app
+
 ## Do
 
 - Open with a `PageHeader` titled 'Messages' and a lede that counts what is unread: '3 of 12 unread'.

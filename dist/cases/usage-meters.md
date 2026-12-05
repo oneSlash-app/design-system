@@ -2,6 +2,8 @@
 
 A plan limits some things, such as AI agent responses, members and storage. The admin checks how close the workspace is.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

@@ -2,6 +2,8 @@
 
 A person writes a message at the bottom of a thread.
 
+For: an app, an agent
+
 ## Do
 
 - Use `Composer` under the thread, with an `aria-label`, since it has no visible label.

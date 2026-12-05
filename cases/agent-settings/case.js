@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app', 'agent'],
   situation: 'An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend.',
   options: [
     {

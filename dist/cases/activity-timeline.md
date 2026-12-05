@@ -2,6 +2,8 @@
 
 A person reads what happened on a task, or opens an older version of a document and brings it back.
 
+For: an app
+
 ## Do
 
 - Show the history in a `SidePane` titled 'History' beside the page, as the case 'Side pane' says.

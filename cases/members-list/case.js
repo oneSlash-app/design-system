@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'An admin sees who is in the workspace, changes their roles, removes people and invites more.',
   options: [
     {

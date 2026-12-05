@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A plan limits some things, such as AI agent responses, members and storage. The admin checks how close the workspace is.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'marketing',
+  surface: ['site'],
   situation: 'A page shows several views of one thing, and a visitor reads one of them at a time.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'rule',
   level: 'rule',
   area: 'agent',
+  surface: ['agent'],
   situation: 'The agent posts in a thread where people also write, or replies to a person.',
   answer: "Every agent message has marks no person's message has. It shows an icon avatar instead of a photo, and the agent's own name. When the product knows which model wrote the reply, it shows the model name in small text next to the time. An agent the workspace connects from outside gets a plain bot icon, not the product's logo.",
   why: 'People must see at a glance whether a person or an agent wrote what they are reading, and whose agent it is.',

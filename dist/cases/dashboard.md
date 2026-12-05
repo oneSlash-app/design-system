@@ -2,6 +2,8 @@
 
 A page that opens an app and says how things are going and what waits on the person.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

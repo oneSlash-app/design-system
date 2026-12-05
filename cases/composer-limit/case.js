@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app', 'agent'],
   situation: 'The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month.',
   options: [
     {

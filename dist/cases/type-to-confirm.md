@@ -2,6 +2,8 @@
 
 A person asks to delete something large that cannot be brought back, such as a workspace or an account.
 
+For: an app
+
 ## Do
 
 - Ask for typing only when the loss is permanent and large, such as a workspace with everything in it, or an account.

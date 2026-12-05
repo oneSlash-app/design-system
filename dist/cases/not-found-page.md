@@ -2,6 +2,8 @@
 
 A person opens a link to a page that does not exist.
 
+For: a marketing site, an app
+
 ## Do
 
 - Say 'Page not found' in a `Heading` with `level={1}`.

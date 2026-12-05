@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A dashboard shows who did the most of something over its range, such as who left the most comments this week.',
   options: [
     {

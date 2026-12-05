@@ -2,6 +2,8 @@
 
 A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

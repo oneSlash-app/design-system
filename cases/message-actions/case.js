@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app', 'agent'],
   situation: 'A person acts on one message: reacts to it, copies it, edits or deletes it.',
   options: [
     {

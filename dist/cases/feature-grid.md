@@ -2,6 +2,8 @@
 
 A marketing page lists what the product does, so a visitor can see if it fits.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A feature section does not add its own action. The page's one Button stays in the header, the hero and the end.

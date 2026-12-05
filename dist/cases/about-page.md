@@ -2,6 +2,8 @@
 
 A visitor wants to know who is behind the work and whether to get in touch.
 
+For: a marketing site
+
 ## Do
 
 - Open with a `PageHeader` whose title is the person's name and whose lede says what they do in one sentence.

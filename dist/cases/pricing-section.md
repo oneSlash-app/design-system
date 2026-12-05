@@ -2,6 +2,8 @@
 
 A visitor to the public site compares the plans and signs up for one.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.

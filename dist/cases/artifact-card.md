@@ -2,6 +2,8 @@
 
 The agent made a document for the person, such as a plan or a report.
 
+For: an agent
+
 ## Do
 
 - Keep the reply to one sentence on what the agent made. Then put the card in the reply's `footer`.

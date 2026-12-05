@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'marketing',
+  surface: ['site'],
   situation: 'A site sets cookies it does not need to run, and asks the visitor whether it may.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A person connects the product to other tools, sees which ones are connected and disconnects them.
 
+For: an app
+
 ## Do
 
 - Show each provider in a row: its logo, its name and one line on what connecting does: 'Link pull requests to tasks and close tasks when they merge.'

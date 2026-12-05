@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'shell',
+  surface: ['app'],
   situation: 'A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page.',
   options: [
     {

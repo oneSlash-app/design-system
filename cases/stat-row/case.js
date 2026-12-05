@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A page opens with the few numbers that say how things are going, counted over one range.',
   options: [
     {

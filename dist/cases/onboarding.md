@@ -2,6 +2,8 @@
 
 A person has just signed up, and the app needs a few things from them before it works or before it is fully set up.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A form error shows next to the problem'.

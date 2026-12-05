@@ -2,6 +2,8 @@
 
 A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message.
 
+For: a marketing site
+
 ## Do
 
 - Use `PageHeader` with `level={1}`: the title 'Changelog' is the one level 1 heading, with a `lede` that says the order.

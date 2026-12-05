@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'An admin compares the plans a workspace can be on and chooses one.',
   options: [
     {

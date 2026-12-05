@@ -2,6 +2,8 @@
 
 An admin sees who is in the workspace, changes their roles, removes people and invites more.
 
+For: an app
+
 ## Do
 
 - Show each member in a row: `UserImage` with `decorative`, the name, the email and the role. The avatar sits beside the same name, so it is hidden from a screen reader.

@@ -2,6 +2,8 @@
 
 A person reads comments left on a piece of work, opens one, and reads and answers its thread.
 
+For: an app
+
 ## Do
 
 - Follow the cases 'Message row' and 'Message composer'.

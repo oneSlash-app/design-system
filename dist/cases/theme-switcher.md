@@ -2,6 +2,8 @@
 
 A person chooses between a light page, a dark page, or the one their device uses.
 
+For: a marketing site, an app
+
 ## Do
 
 - Offer three choices, in this order: 'Light', 'Dark' and 'System'. 'System' follows the device and is the default.

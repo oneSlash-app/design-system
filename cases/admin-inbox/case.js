@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['app'],
   situation: 'The owner of a site reads the messages that visitors sent through its contact form.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
+  surface: ['site'],
   situation: 'A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one.',
   options: [
     {

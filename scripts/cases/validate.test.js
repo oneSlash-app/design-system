@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validateCases } = require('./validate');
+const { validateCases, SURFACES } = require('./validate');
 
 function withFolder(c, folder = c.id) {
   Object.defineProperty(c, 'folder', { value: folder, enumerable: false, configurable: true });
@@ -8,7 +8,7 @@ function withFolder(c, folder = c.id) {
 }
 
 const rule = (over = {}) => withFolder({
-  id: 'save-rule', title: 'Save rule', kind: 'rule', level: 'rule', area: 'state',
+  id: 'save-rule', title: 'Save rule', kind: 'rule', level: 'rule', area: 'state', surface: ['app'],
   situation: 's', answer: 'a', why: 'w', do: ['d'], dont: ['n'],
   seenIn: [{ product: 'Scindo', path: 'apps/web/x.tsx' }],
   ...over,
@@ -19,7 +19,7 @@ const option = (id, over = {}) => ({
 });
 
 const design = (over = {}) => withFolder({
-  id: 'login-page', title: 'Login page', kind: 'design', level: 'page', area: 'auth',
+  id: 'login-page', title: 'Login page', kind: 'design', level: 'page', area: 'auth', surface: ['app'],
   situation: 's',
   seenIn: [{ product: 'Scindo', path: 'apps/web/y.tsx' }],
   options: [option('centered'), option('split')],
@@ -145,4 +145,18 @@ test('rejects a published field that names a product, and names the case, field 
 test('a product name is allowed in notBuiltYet and seenIn', () => {
   assert.doesNotThrow(() => validateCases([rule({ notBuiltYet: 'Scindo and Commentify admin do not follow it.' })]));
   assert.doesNotThrow(() => validateCases([design({ notBuiltYet: 'Scindo does not ship it.' })]));
+});
+
+test('a case needs a surface', () => {
+  assert.deepEqual(SURFACES, ['site', 'app', 'agent']);
+  assert.doesNotThrow(() => validateCases([design({ surface: ['site', 'app', 'agent'] })]));
+  const bad = [undefined, [], ['web'], ['app', 'app'], ['app', 'site'], 'app', ['site', 'app', 'agent', 'app']];
+  for (const surface of bad) {
+    for (const make of [rule, design]) {
+      assert.throws(() => validateCases([make({ surface })]), (err) => {
+        const problems = err.message.split('\n- ').slice(1);
+        return problems.length === 1 && /case (save-rule|login-page).*surface/.test(problems[0]);
+      }, JSON.stringify(surface));
+    }
+  }
 });

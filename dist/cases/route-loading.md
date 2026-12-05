@@ -2,6 +2,8 @@
 
 A page or a pane is loading, and there is nothing to show yet.
 
+For: a marketing site, an app
+
 ## Do
 
 - Show the shell as soon as it can, and the spinner only where content is loading.

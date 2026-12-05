@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['app'],
   situation: 'A person looks down the sidebar for a place, and for what has something new in it.',
   options: [
     {

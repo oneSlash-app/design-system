@@ -2,6 +2,8 @@
 
 A person who has no account yet opens the product and wants one.
 
+For: an app
+
 ## Do
 
 - Ask only for what the account needs: name, email and password.

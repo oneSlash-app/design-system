@@ -2,6 +2,8 @@
 
 A person invites someone to join a workspace.
 
+For: an app
+
 ## Do
 
 - Title the Modal 'Invite Member' and label its action 'Invite', after 'Cancel'.

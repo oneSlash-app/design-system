@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app'],
   situation: 'A person changes the text of a message they sent.',
   options: [
     {

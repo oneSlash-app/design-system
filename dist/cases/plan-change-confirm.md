@@ -2,6 +2,8 @@
 
 An admin chose another plan. Before anything changes they need to know what it costs and when it starts.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

@@ -2,6 +2,8 @@
 
 A site has many pages, and a person wants to reach one by its name or by a word in it, from any page.
 
+For: a marketing site
+
 ## Do
 
 - Put a 'Search' `Button` with `decoIcon="Search"` in the `SiteHeader`, in `phoneAction`, so it stays in the bar at every width. Give it `aria-haspopup="dialog"` and `aria-keyshortcuts="Meta+K Control+K"`.

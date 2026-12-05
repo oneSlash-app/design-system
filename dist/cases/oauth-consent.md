@@ -2,6 +2,8 @@
 
 Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it.
 
+For: an app, an agent
+
 ## Do
 
 - Name the app in a `Heading` with `level={1}`: 'Acme CLI wants to connect to Acme'.

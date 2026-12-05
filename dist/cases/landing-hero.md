@@ -2,6 +2,8 @@
 
 A marketing page opens by saying what the product is and asking for one thing.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.

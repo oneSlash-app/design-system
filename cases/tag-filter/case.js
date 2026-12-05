@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person filters a list by a tag, and adds, renames and deletes the tags themselves.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A person asks to delete or remove something, and it cannot be undone.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A confirm says exactly what will happen' for the Modal: `size="small"`, 'Cancel' first, then the action with `color="danger"`.

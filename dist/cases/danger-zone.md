@@ -2,6 +2,8 @@
 
 A settings page offers actions that are hard or impossible to undo, such as deleting an account or a workspace, or leaving one.
 
+For: an app
+
 ## Do
 
 - Put the actions in a `SettingsSection tone="danger"` titled 'Danger zone', or titled with the action, such as 'Delete workspace'. It is the last section on the page.

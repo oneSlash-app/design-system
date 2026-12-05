@@ -2,6 +2,8 @@
 
 The agent sees two to four ways forward and needs the person to pick one. These are ways forward for the agent's own work. For a fact or a decision only the person has, see the case 'Agent question'.
 
+For: an agent
+
 ## Do
 
 - Put the card in the agent's `Message`, in a `Surface` with the question as its heading.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['site'],
   situation: 'A visitor opens the blog to see what was written lately and to pick a post to read.',
   options: [
     {

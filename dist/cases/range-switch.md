@@ -2,6 +2,8 @@
 
 A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

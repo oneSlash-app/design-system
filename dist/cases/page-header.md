@@ -2,6 +2,8 @@
 
 A page names itself at the top and offers what the person can do with it.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.

@@ -2,6 +2,8 @@
 
 A dashboard shows how a count moved over its range, day by day or week by week.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'. The axis shows a number from 10,000 up in its short form, and the readout and the table show it exact.
