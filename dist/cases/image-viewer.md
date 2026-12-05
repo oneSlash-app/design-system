@@ -2,6 +2,8 @@
 
 A page shows images small, and a person wants to see one larger without leaving the page.
 
+For: a marketing site, an app
+
 ## Do
 
 - Show each image as a `LightboxThumbnail` and keep the open state and the index of the shown image in your page. For `gallery`, put the thumbnails in a `Grid compact`, two across on a phone.

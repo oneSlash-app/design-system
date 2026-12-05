@@ -2,6 +2,8 @@
 
 A workspace pays by card. The admin sees which card, changes it or removes it.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

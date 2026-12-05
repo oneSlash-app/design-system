@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'agent',
+  surface: ['app', 'agent'],
   situation: 'A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources.',
   options: [
     {

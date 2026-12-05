@@ -2,6 +2,8 @@
 
 A person reads one long piece, such as a post, a case study or a method, from the top down, and may come back to part of it.
 
+For: a marketing site
+
 ## Do
 
 - Use `PageHeader` with `level={1}`, a `title`, a `lede` of one or two sentences and `facts` for the date, the reading time and the author. The title is the one level 1 heading.

@@ -2,6 +2,8 @@
 
 A person changes the text of a message they sent.
 
+For: an app
+
 ## Do
 
 - Replace the row's body with a `Composer` that holds the text, and focus it with the caret after the text.

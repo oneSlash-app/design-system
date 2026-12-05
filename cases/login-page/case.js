@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'auth',
+  surface: ['app'],
   situation: 'A person who already has an account opens the product and is not logged in.',
   options: [
     {

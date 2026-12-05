@@ -2,6 +2,8 @@
 
 The agent needs an answer from the person before it can go on. It needs a fact or a decision only the person has. For ways forward in its own work, see the case 'Agent options'.
 
+For: an agent
+
 ## Do
 
 - Put the card in the agent's `Message`, in a `Surface` with the question as its heading.

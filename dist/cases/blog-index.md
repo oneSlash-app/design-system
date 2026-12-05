@@ -2,6 +2,8 @@
 
 A visitor opens the blog to see what was written lately and to pick a post to read.
 
+For: a marketing site
+
 ## Do
 
 - Use `PageHeader` with `level={1}`: the title 'Blog' is the one level 1 heading, with a `lede` of one sentence about what the blog is for.

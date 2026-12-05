@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A page shows how a total splits into parts, such as responses by model or comments by project.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A dashboard shows who did the most of something over its range, such as who left the most comments this week.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

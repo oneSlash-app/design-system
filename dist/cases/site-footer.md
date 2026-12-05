@@ -2,6 +2,8 @@
 
 A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site.
 
+For: a marketing site, an app
+
 ## Do
 
 - Use `SiteFooter` at the end of the page, after `PageShell`. It is a `<footer>` with a `<nav aria-label="Footer">`.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'state',
+  surface: ['app'],
   situation: 'A pane is empty because something it needs is not set up yet, such as a connected account.',
   options: [
     {

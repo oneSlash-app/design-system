@@ -2,6 +2,8 @@
 
 Other people in the thread are writing a message that has not arrived yet.
 
+For: an app
+
 ## Do
 
 - Show one line just above the Composer, in small secondary text: `<Paragraph size="caption" tone="secondary">`.

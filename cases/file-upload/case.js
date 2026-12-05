@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person adds a file from their device, such as a new profile picture or the receipts for a report.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app'],
   situation: 'A person reads comments left on a piece of work, opens one, and reads and answers its thread.',
   options: [
     {

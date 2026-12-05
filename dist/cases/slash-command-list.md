@@ -2,6 +2,8 @@
 
 A person types / at the start of the message box to run a command.
 
+For: an app, an agent
+
 ## Do
 
 - Open the list when the text starts with /. A bare / opens it, each letter after it narrows it, and a space closes it.

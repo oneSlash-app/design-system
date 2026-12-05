@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app'],
   situation: 'A thread or a task shows who is on it, and the person can find out who they all are.',
   options: [
     {

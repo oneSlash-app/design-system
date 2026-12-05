@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A dashboard shows how a count moved over its range, day by day or week by week.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'state',
+  surface: ['site', 'app'],
   situation: 'A page or a pane is loading, and there is nothing to show yet.',
   options: [
     {

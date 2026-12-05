@@ -2,6 +2,8 @@
 
 A person writes a message at the bottom of a thread.
 
+For: an app, an agent
+
 ## Do
 
 - Use `Composer` under the thread, with an `aria-label`, since it has no visible label.
@@ -14,10 +16,10 @@ A person writes a message at the bottom of a thread.
 - Pass `onStop` in a conversation with the agent only, so Send becomes Stop.
 - Show the agent's name, its 'Agent' `Tag`, the model line, the seconds so far and a `StepList` on the progress row. The case 'Agent at work' has the full pattern.
 - Show 'Working for 12 seconds' in the progress row's body, above the steps.
-- Show 'Stop' as `loading` until the run has ended. Then 'Stopped. Nothing was changed.' replaces the progress row in the same place.
+- Show 'Stop' as `loading` until the run has ended. Then the row keeps its steps and says what was done, as the case 'Agent at work' says.
 - Move focus to the message box when Stop goes away.
 - Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.
-- Show an inline error Alert above the message box when a message fails to send, as the rule 'A form error shows next to the problem' says. Keep the text so it can be sent again.
+- Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. While the app is offline, a warning Alert sits above the message box.
 - Keep the draft when the person leaves the thread, and show it again when they come back.
 
 ## Don't
@@ -143,8 +145,8 @@ const me = 'Dana Lee';
 const agentName = 'Acme Agent';
 
 type Attachment = { name: string; kind: string; size: string };
-// `progress` marks the agent's row while its run is live. The same row later holds the note or the reply.
-type Row = { id: string; from: string; agent?: boolean; at: Date; text: string; file?: Attachment; progress?: boolean };
+// `progress` marks the agent's row while its run is live. The same row later holds the reply, or the steps and a note.
+type Row = { id: string; from: string; agent?: boolean; at: Date; text: string; file?: Attachment; progress?: boolean; stopped?: boolean };
 
 const sampleFile: Attachment = { name: 'Launch email.pdf', kind: 'PDF', size: '240 KB' };
 
@@ -202,12 +204,12 @@ export default function MessageComposerWithTools() {
     clearInterval(tick.current);
   }, []);
 
-  // The run is over: its own row, in the same place and with the same time, now holds the reply or the note.
-  function endRun(rowId: string, text: string) {
+  // The run is over: its own row, in the same place and with the same time, now holds the reply, or the steps and a note.
+  function endRun(rowId: string, text: string, stopped = false) {
     clearTimeout(runTimer.current);
     clearInterval(tick.current);
     setRun(null);
-    setThread((rows) => rows.map((m) => (m.id === rowId ? { ...m, text, progress: false } : m)));
+    setThread((rows) => rows.map((m) => (m.id === rowId ? { ...m, text, progress: false, stopped } : m)));
   }
 
   function addRow(row: Omit<Row, 'id'>) {
@@ -245,15 +247,16 @@ export default function MessageComposerWithTools() {
     }, 3000);
   }
 
-  // Stop asks the server to end the run, and shows loading until it has. Only then does the note that it
-  // stopped replace the progress row, in the same row. Stop is gone, so focus goes to the message box.
+  // Stop asks the server to end the run, and shows loading until it has. Only then does the row say it
+  // stopped: it keeps its steps, the one not done is cancelled, and a line says what was done.
+  // Stop is gone, so focus goes to the message box.
   function stop() {
     if (!run || run.stopping) return;
     clearTimeout(runTimer.current);
     setRun({ ...run, stopping: true });
     // Stands in for the request to the server.
     cancel.current = setTimeout(() => {
-      endRun(run.rowId, 'Stopped. Nothing was changed.');
+      endRun(run.rowId, 'Stopped after 1 of 2 steps. Nothing was changed.', true);
       field.current?.focus();
     }, 1200);
   }
@@ -304,7 +307,21 @@ export default function MessageComposerWithTools() {
                 // A sent file opens when its chip is pressed. A real app links to the stored file.
                 footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} href="/files/launch-email.pdf" openInNewTab /> : undefined}
               >
-                {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
+                {m.stopped ? (
+                  // As in the case 'Agent at work': the steps stay, with the one not done cancelled.
+                  <Stack gap="medium">
+                    <StepList
+                      aria-label="Acme Agent's steps"
+                      steps={[
+                        { label: 'Read the thread', status: 'done' },
+                        { label: 'Checking the links in the email', status: 'cancelled' },
+                      ]}
+                    />
+                    <Paragraph measure="none">{m.text}</Paragraph>
+                  </Stack>
+                ) : (
+                  m.text && <Paragraph measure="none">{m.text}</Paragraph>
+                )}
               </Message>
             ),
           )}

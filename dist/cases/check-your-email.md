@@ -2,6 +2,8 @@
 
 A person signed up, and the product sent a link to confirm their email.
 
+For: an app
+
 ## Do
 
 - Name the page 'Check your email' in a `Heading` with `level={1}`, with a `Mail` icon above it.

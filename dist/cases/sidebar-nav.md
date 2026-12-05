@@ -2,6 +2,8 @@
 
 A person looks down the sidebar for a place, and for what has something new in it.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'.

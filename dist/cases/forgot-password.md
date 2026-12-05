@@ -2,6 +2,8 @@
 
 A person cannot remember their password and asks for a link to set a new one.
 
+For: an app
+
 ## Do
 
 - Name the page 'Reset password' in a `Heading` with `level={1}`, and say in one line what happens next.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['site', 'app'],
   situation: 'A person reads a long page and wants to see its sections, jump to one and know which one they are in.',
   options: [
     {

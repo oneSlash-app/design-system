@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'confirm',
+  surface: ['app'],
   situation: 'A person creates something new, such as a project or a task, and it needs a name before it exists.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A person chooses Log Out.
 
+For: an app
+
 ## Do
 
 - Call it 'Log Out' everywhere: the menu item, the Modal title and the action Button. The way back in is 'Log In'.

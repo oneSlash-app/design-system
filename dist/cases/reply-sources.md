@@ -2,6 +2,8 @@
 
 The agent answered from things it read, and the person may want to check them.
 
+For: an agent
+
 ## Do
 
 - Follow the rule 'An agent shows its sources': put the sources in the reply's `footer`, directly under the reply.

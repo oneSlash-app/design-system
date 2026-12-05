@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['site'],
   situation: 'A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message.',
   options: [
     {

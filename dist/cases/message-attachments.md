@@ -2,6 +2,8 @@
 
 A person adds files to a message, and people open the files in a message that was sent.
 
+For: an app
+
 ## Do
 
 - Show each waiting file as a `FileChip` in the Composer's `above` slot, with `onRemove`.

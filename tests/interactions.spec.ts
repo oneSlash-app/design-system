@@ -453,6 +453,34 @@ test.describe('Message actions', () => {
   });
 });
 
+test.describe('Checkbox', () => {
+  test('an indeterminate checkbox is mixed, and Space checks it and clears the mixed state', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-checkbox--indeterminate&viewMode=story');
+    const box = page.getByRole('checkbox', { name: /Select all members/ });
+    await expect(box).toBeAttached();
+    expect(await box.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
+    await expect(box).toBeChecked({ indeterminate: true });
+    await box.focus();
+    await page.keyboard.press('Space');
+    await expect(box).toBeChecked();
+    expect(await box.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(false);
+    await expect(box).not.toBeChecked({ indeterminate: true });
+  });
+
+  test('a press on a mixed checkbox whose parent keeps it mixed leaves it mixed, not checked', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-checkbox--stays-mixed&viewMode=story');
+    const box = page.getByRole('checkbox', { name: /Select all members/ });
+    await expect(box).toBeChecked({ indeterminate: true });
+    await box.focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByText('Pressed 1 times')).toBeVisible();
+    await expect(box).toBeChecked({ indeterminate: true });
+    expect(await box.evaluate((el: HTMLInputElement) => ({ checked: el.checked, indeterminate: el.indeterminate }))).toEqual({ checked: false, indeterminate: true });
+    // The dash is still drawn, not the tick
+    await expect(page.locator('svg path')).toHaveAttribute('d', 'M2 6h8');
+  });
+});
+
 test.describe('FileChip', () => {
   test('the remove button calls onRemove', async ({ page }) => {
     await page.goto('/iframe.html?id=components-filechip--remove-probe&viewMode=story');
@@ -6075,6 +6103,30 @@ test.describe('CodeBlock maxRows', () => {
   });
 });
 
+test.describe('Diff', () => {
+  test('a Diff scrolls inside itself and the page does not scroll sideways at 375px', async ({ page }) => {
+    await part(page, 'diff--long-line', 375);
+    const region = page.getByRole('region', { name: 'exports.ts' });
+    const m = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+    await noSideScroll(page);
+    await expect(region.getByText('Added: ')).toHaveCount(1);
+    await expect(region.getByText('Removed: ')).toHaveCount(1);
+  });
+
+  test('the Diff region takes focus and scrolls by keyboard', async ({ page }) => {
+    await part(page, 'diff--capped');
+    const region = page.getByRole('region', { name: 'changelog.md' });
+    const m = await region.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight, line: parseFloat(getComputedStyle(el).lineHeight) }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+    expect(Math.abs(m.client - 5 * m.line)).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  });
+});
+
 test.describe('TextField ref, Paragraph status and List', () => {
   test('a button clears the field and puts focus back in it', async ({ page }) => {
     await part(page, 'textfield--ref-focus');
@@ -6434,5 +6486,774 @@ test.describe('Focus after a confirm in the row', () => {
     await ask(page, first, `Cancel removing ${first.slice('Remove '.length)}`);
     await confirm(page, first);
     await expect(button(page, second)).toBeFocused();
+  });
+});
+
+test.describe('Agent cases of batch 11', () => {
+  test('no case of batch 11 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['agent-run-failure-step-failed', 'agent-run-failure-limit-reached', 'agent-changes-review-all-at-once', 'agent-changes-review-per-change', 'agent-handoff-to-person', 'agent-handoff-to-agent', 'agent-permissions-levels', 'agent-permissions-per-tool', 'agent-memory-list', 'connection-status-row', 'connection-status-card', 'bulk-actions-list', 'bulk-actions-paged-table', 'message-send-failure-retrying', 'message-send-failure-needs-a-person', 'no-access-page', 'no-access-read-only', 'session-expired-in-place', 'session-expired-redirect', 'product-demo-still', 'product-demo-scripted', 'comparison-page-table', 'signup-from-site-plain', 'signup-from-site-with-plan']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      // Measure once the fonts are in and nothing is moving, not after a fixed wait
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('Accept moves focus to the next undecided change and the apply label counts accepted changes', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-changes-review-per-change&viewMode=story');
+    const accept = (path: string) => page.getByRole('button', { name: `Accept the change to ${path}` });
+    const reason = page.getByText('Accept at least one change to apply it.');
+    // With none accepted, Apply is disabled and a line says why
+    await expect(page.getByRole('button', { name: 'Apply 0 Changes' })).toBeDisabled();
+    await expect(reason).toBeVisible();
+
+    await accept('pages/pricing.tsx').focus();
+    await page.keyboard.press('Enter');
+    await expect(accept('data/plans.json')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 1 Change' })).toBeEnabled();
+    await expect(reason).toHaveCount(0);
+    // Accepting only marks the change: nothing is applied yet
+    await expect(page.getByText('Accepted', { exact: true })).toHaveCount(1);
+    await expect(page.getByText(/^Applied/)).toHaveCount(0);
+
+    // Reject is the next Button; rejecting moves on too, and the count stays the accepted count
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Reject the change to data/plans.json' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(accept('components/footer.tsx')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 1 Change' })).toBeVisible();
+    await expect(page.getByText('Rejected', { exact: true })).toHaveCount(1);
+
+    // The last undecided change: focus goes to Apply, which counts 2
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeFocused();
+
+    // Undo puts the change back and focus on its Accept; deciding it again goes back to Apply
+    await page.getByRole('button', { name: 'Undo the decision on data/plans.json' }).click();
+    await expect(accept('data/plans.json')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeFocused();
+
+    // The waiting time shows while the card is open, and goes once it is applied
+    const waiting = page.getByText('Waits 10 more minutes, then cancels.');
+    await expect(waiting).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Applied 2 changes. 1 change was not applied.')).toBeVisible({ timeout: 3000 });
+    await expect(waiting).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Accept|Reject|Undo|Apply)/ })).toHaveCount(0);
+
+    // With every change rejected, Apply stays disabled and focus goes to Reject All
+    await page.goto('/iframe.html?id=cases--agent-changes-review-per-change&viewMode=story');
+    for (const path of ['pages/pricing.tsx', 'data/plans.json', 'components/footer.tsx']) {
+      await page.getByRole('button', { name: `Reject the change to ${path}` }).click();
+    }
+    await expect(page.getByRole('button', { name: 'Reject All' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 0 Changes' })).toBeDisabled();
+    await expect(reason).toBeVisible();
+  });
+
+  test('the changes card shows its waiting time, and Cancel marks it cancelled and applies nothing', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-changes-review-all-at-once&viewMode=story');
+    const waiting = page.getByText('Waits 10 more minutes, then cancels.');
+    await expect(waiting).toBeVisible();
+    // Cancel comes first, then Request Changes, then Apply Changes
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveText(['Cancel', 'Request Changes', 'Apply Changes']);
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+    await cancel.click();
+    // The pressed Button is loading with its label; Apply cannot be pressed meanwhile
+    await expect(cancel).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('button', { name: 'Apply Changes' })).toBeDisabled();
+    await expect(page.getByText('Cancelled. Nothing was changed.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+    await expect(page.getByText('Applied', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Applied the changes/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveCount(0);
+    await expect(waiting).toHaveCount(0);
+
+    // Apply marks the card applied, and the waiting time goes
+    await page.goto('/iframe.html?id=cases--agent-changes-review-all-at-once&viewMode=story');
+    await page.getByRole('button', { name: 'Apply Changes' }).click();
+    await expect(page.getByText('Applied the changes to 3 files.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Waits 10 more minutes, then cancels.')).toHaveCount(0);
+  });
+
+  test('Try Step Again reruns only the failed step', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-run-failure-step-failed&viewMode=story');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps).toHaveText([
+      'Done: Read the pricing page',
+      'Done: Add the Business plan to plans.json',
+      /^Failed: Update the plan table.*Another change was saving it/,
+      'Waiting: Open a pull request',
+    ]);
+    await expect(page.getByRole('status')).toHaveText('2 of 4 steps are done. No files were changed after step 2.');
+    // The row says how long it waits for an answer, and the line goes once the run goes on
+    const waiting = page.getByText('Waits 10 more minutes, then stops here.');
+    await expect(waiting).toBeVisible();
+
+    await page.getByRole('button', { name: 'Try Step Again' }).click();
+    await expect(waiting).toHaveCount(0);
+    // The done steps stay done; only the failed step runs again, and Stop takes focus
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
+    await expect(steps).toHaveText([
+      'Done: Read the pricing page',
+      'Done: Add the Business plan to plans.json',
+      'Running: Update the plan table',
+      'Waiting: Open a pull request',
+    ]);
+    await expect(steps.nth(3)).toHaveText('Running: Open a pull request', { timeout: 3000 });
+    await expect(steps.nth(0)).toHaveText('Done: Read the pricing page');
+    await expect(steps.nth(1)).toHaveText('Done: Add the Business plan to plans.json');
+    await expect(steps.nth(2)).toHaveText('Done: Update the plan table');
+    await expect(page.getByText('The Business plan is on the pricing page, and the pull request is open for review.')).toBeVisible({ timeout: 3000 });
+  });
+
+  test('a run that stops moves focus to its first Button and says once what is done', async ({ page }) => {
+    await page.goto('/iframe.html?id=agentrunfailure--step-failed-probe&viewMode=story');
+    const status = page.getByRole('status');
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 6000 });
+    await expect(status).toHaveText('2 of 4 steps are done. No files were changed after step 2.');
+    // Stop Here ends the run where it is: the failed step stays failed and the rest are cancelled
+    await page.keyboard.press('Enter');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps.nth(2)).toHaveText('Failed: Update the plan table');
+    await expect(steps.nth(3)).toHaveText('Cancelled: Open a pull request');
+    await expect(status).toHaveText('Stopped at step 3. 2 of 4 steps are done. No files were changed after step 2. Steps 3 to 4 were not done.');
+  });
+
+  test('a failed run in Agent at work offers Stop Here and Try Step Again, which resumes at the failed step', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-pending-reply-steps&viewMode=story');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    const status = page.getByRole('status');
+    // The status line is on the page, empty, before the run fails or stops, so its text is heard
+    await expect(status).toHaveText('');
+    // Stop the still run: the steps stay, the one it stopped on is cancelled, and a line says what was done
+    await page.getByRole('button', { name: 'Stop' }).click();
+    const runAgain = page.getByRole('button', { name: 'Run Again' });
+    await expect(runAgain).toBeFocused({ timeout: 3000 });
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Cancelled: Reading the pricing page', 'Cancelled: Comparing the prices']);
+    await expect(status).toHaveText('Stopped after 2 of 4 steps. The rest of the plan was not done. Nothing was changed.');
+    // Run it live: the first live run fails at the pricing page
+    await page.keyboard.press('Enter');
+    // Stop had focus and is gone, so focus goes to the row's first Button
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
+    await expect(page.getByRole('button', { name: /^(Stop Here|Try Step Again)$/ })).toHaveText(['Stop Here', 'Try Step Again']);
+    await expect(status).toHaveText('2 of 4 steps are done. Nothing was changed.');
+    await expect(steps.nth(2)).toHaveText(/^Failed: Reading the pricing page/);
+
+    // Try Step Again runs the failed step, not step one; Stop takes focus
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Try Step Again' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Running: Reading the pricing page']);
+    await expect(page.getByText("The pricing page still shows last year's prices.", { exact: false })).toBeVisible({ timeout: 6000 });
+
+    // Stop Here ends the run on the failed step: the steps stay, the failed one stays failed, and a line says how far it got; focus goes to Run Again
+    await page.goto('/iframe.html?id=cases--agent-pending-reply-steps&viewMode=story');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(runAgain).toBeFocused({ timeout: 3000 });
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
+    await page.keyboard.press('Enter');
+    await expect(runAgain).toBeFocused();
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Failed: Reading the pricing page', 'Cancelled: Comparing the prices']);
+    await expect(status).toHaveText('Stopped after 2 of 4 steps. The rest of the plan was not done. Nothing was changed.');
+  });
+
+  test('Agent at work keeps the steps not started: waiting after a failure, cancelled after a stop', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-pending-reply-steps&viewMode=story');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    // A stopped run shows every step: the one it stopped on and the ones it never started are cancelled
+    await page.getByRole('button', { name: 'Stop' }).click();
+    const runAgain = page.getByRole('button', { name: 'Run Again' });
+    await expect(runAgain).toBeFocused({ timeout: 3000 });
+    await expect(steps).toHaveText(['Done: Read the thread', 'Done: Found the new plans', 'Cancelled: Reading the pricing page', 'Cancelled: Comparing the prices']);
+    // A failed run shows every step: the ones not started wait while Stop Here and Try Step Again are offered
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 8000 });
+    await expect(steps).toHaveCount(4);
+    await expect(steps.nth(2)).toHaveText(/^Failed: Reading the pricing page/);
+    await expect(steps.nth(3)).toHaveText('Waiting: Comparing the prices');
+    // Stop Here ends the run: the failed step stays failed, and the ones not started are cancelled
+    await page.keyboard.press('Enter');
+    await expect(runAgain).toBeFocused();
+    await expect(steps.nth(3)).toHaveText('Cancelled: Comparing the prices');
+  });
+
+  test('Stop in the composer example keeps the steps, cancels the one not done, and says what was done', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--message-composer-with-tools&viewMode=story');
+    await page.getByRole('button', { name: 'Mention the agent' }).click();
+    const box = page.getByRole('textbox', { name: 'Message' });
+    await box.fill('Check the email, please.');
+    await box.press('Enter');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(box).toBeFocused({ timeout: 3000 });
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps).toHaveText(['Done: Read the thread', 'Cancelled: Checking the links in the email']);
+    await expect(page.getByText('Stopped after 1 of 2 steps. Nothing was changed.')).toBeVisible();
+  });
+
+  test('the changes card of a plan proposal reads Cancel, Request Changes, Apply Changes, and is marked Applied', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-plan-proposal-changes&viewMode=story');
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveText(['Cancel', 'Request Changes', 'Apply Changes']);
+    await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Apply Changes' }).click();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Applied', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveCount(0);
+  });
+
+  test('a stopped run of a plan proposal keeps its step list and says how far it got', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-plan-proposal-steps&viewMode=story');
+    await page.getByRole('button', { name: 'Approve' }).click();
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toBeFocused({ timeout: 3000 });
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps.nth(1)).toHaveText('Running: Add the Team plan at $25 per seat', { timeout: 3000 });
+    await page.keyboard.press('Enter');
+    // The whole list stays once the run has ended: the done one keeps its check, the one it stopped on and the ones not started are cancelled
+    await expect(page.getByText('Stopped after 1 of 4 steps. The rest of the plan was not done.')).toBeVisible({ timeout: 3000 });
+    await expect(steps).toHaveText([
+      'Done: Change the Pro price from $12 to $15',
+      'Cancelled: Add the Team plan at $25 per seat',
+      'Cancelled: Update the plan table on the pricing page',
+      'Cancelled: Open a pull request for review',
+    ]);
+    await expect(stop).toHaveCount(0);
+    // The plan card stays as the record
+    await expect(page.getByRole('list', { name: 'Proposed plan' }).getByRole('listitem')).toHaveCount(4);
+  });
+
+  test('a stopped run of a changes proposal keeps its step list and names the file that may be partly changed', async ({ page }) => {
+    test.setTimeout(30000);
+    await page.goto('/iframe.html?id=cases--agent-plan-proposal-changes&viewMode=story');
+    await page.getByRole('button', { name: 'Apply Changes' }).click();
+    const stop = page.getByRole('button', { name: 'Stop' });
+    await expect(stop).toBeFocused({ timeout: 3000 });
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps.nth(1)).toHaveText('Running: Change data/plans.json', { timeout: 3000 });
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Stopped after 1 of 3 files. data/plans.json may be partly changed. Check it.')).toBeVisible({ timeout: 3000 });
+    await expect(steps).toHaveText(['Done: Change pages/pricing.tsx', 'Cancelled: Change data/plans.json', 'Cancelled: Change components/planTable.tsx']);
+    await expect(stop).toHaveCount(0);
+  });
+
+  test("a member's view of the agent settings names the admin and changes nothing", async ({ page }) => {
+    const line = 'Only admins can change these settings. Your admin is Dana Lee.';
+    await page.goto('/iframe.html?id=agentpermissions--levels-member-probe&viewMode=story');
+    await expect(page.getByText(line, { exact: true })).toBeVisible();
+    await expect(page.getByRole('radio')).toHaveCount(3);
+    for (const radio of await page.getByRole('radio').all()) await expect(radio).toBeDisabled();
+    await page.goto('/iframe.html?id=agentpermissions--per-tool-member-probe&viewMode=story');
+    await expect(page.getByText(line, { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Revoke / })).toHaveCount(0);
+  });
+
+  test('Take Over goes away, puts the reader in the Tag, says who took over, and moves focus to the SourceCard', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-handoff-to-person&viewMode=story');
+    await expect(page.getByText('Waiting for Ben Carter')).toBeVisible();
+    await page.getByRole('button', { name: 'Take Over' }).click();
+    await expect(page.getByRole('link', { name: /Pricing page deploy/ })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Take Over' })).toHaveCount(0);
+    await expect(page.getByText('Waiting for Dana Lee')).toBeVisible();
+    await expect(page.getByText('Dana Lee took over from Ben Carter.')).toBeVisible();
+  });
+
+  test('Revoke confirms in the row: focus to Cancel, back to Revoke, then to the next row after the app is gone', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-permissions-per-tool&viewMode=story');
+    await expect(page.getByText('Connected apps', { exact: true })).toBeVisible();
+    const revoke = (name: string) => page.getByRole('button', { name: `Revoke ${name}` });
+    const cancel = (name: string) => page.getByRole('button', { name: `Cancel revoking ${name}` });
+    // The confirm opens with focus on Cancel and says what happens
+    await revoke('Acme CLI').click();
+    await expect(cancel('Acme CLI')).toBeFocused();
+    await expect(page.getByText('Revoke Acme CLI? It stops working until someone connects it again.')).toBeVisible();
+    // Cancel gives focus back to the row's Revoke
+    await page.keyboard.press('Enter');
+    await expect(revoke('Acme CLI')).toBeFocused();
+    await expect(cancel('Acme CLI')).toHaveCount(0);
+    // After the app is gone, focus goes to the next row's Revoke
+    await revoke('Acme CLI').click();
+    await page.getByRole('button', { name: 'Revoke Acme CLI', exact: true }).last().click();
+    await expect(revoke('Acme for Slack')).toBeFocused({ timeout: 3000 });
+    await expect(revoke('Acme CLI')).toHaveCount(0);
+  });
+
+  test('Forget in a memory row moves focus as the row confirm does', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-memory-list&viewMode=story');
+    const lead = 'Dana Lee leads the pricing work for the launch.';
+    const short = 'Dana prefers short answers with a link to the task.';
+    const cents = 'Prices are written with cents, such as $8.00.';
+    const hours = 'Dana works from 9:00 AM to 5:00 PM Central time.';
+    const more = (text: string) => page.getByRole('button', { name: `More actions for ${text}` });
+    const askToForget = async (text: string) => {
+      await more(text).focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('menuitem', { name: 'Forget' }).click();
+      await expect(page.getByRole('button', { name: `Cancel forgetting ${text}` })).toBeFocused();
+    };
+    const forget = async (text: string) => {
+      await askToForget(text);
+      await page.getByRole('button', { name: `Forget ${text}` }).click();
+    };
+
+    // The confirm opens with focus on Cancel, and Cancel gives focus back to the row's More button
+    await askToForget(lead);
+    await page.keyboard.press('Enter');
+    await expect(more(lead)).toBeFocused();
+
+    // After forgetting, focus goes to the next row's More button
+    await forget(lead);
+    await expect(more(short)).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText(lead)).toHaveCount(0);
+    // On the last row it goes to the one before
+    await forget(hours);
+    await expect(more(cents)).toBeFocused({ timeout: 3000 });
+    await forget(cents);
+    await expect(more(short)).toBeFocused({ timeout: 3000 });
+    // With no row left it goes to the search field, and the list says it is empty
+    await forget(short);
+    await expect(page.getByRole('searchbox', { name: 'Search memories' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('No memories', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Forget Everything' })).toHaveCount(0);
+  });
+
+  test('Edit in a memory row puts focus in the field, then back on the row, or on search when the row is filtered out', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-memory-list&viewMode=story');
+    const short = 'Dana prefers short answers with a link to the task.';
+    const hours = 'Dana works from 9:00 AM to 5:00 PM Central time.';
+    const more = (text: string) => page.getByRole('button', { name: `More actions for ${text}` });
+    const field = page.getByRole('textbox', { name: 'Memory', exact: true });
+    const edit = async (text: string) => {
+      await more(text).focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('menuitem', { name: 'Edit' }).click();
+      await expect(field).toBeFocused();
+    };
+
+    // Cancel gives focus back to the row's More button
+    await edit(short);
+    await page.getByRole('button', { name: 'Cancel editing the memory' }).click();
+    await expect(more(short)).toBeFocused();
+    // Save does too, once the memory is saved
+    await edit(short);
+    await field.fill('Dana prefers short answers.');
+    await page.getByRole('button', { name: 'Save the memory' }).click();
+    await expect(more('Dana prefers short answers.')).toBeFocused({ timeout: 3000 });
+
+    // A saved memory that no longer matches the search leaves the list, so focus goes to the search field
+    const search = page.getByRole('searchbox', { name: 'Search memories' });
+    await search.fill('Central');
+    await edit(hours);
+    await field.fill('Dana works from 9:00 AM to 5:00 PM.');
+    await page.getByRole('button', { name: 'Save the memory' }).click();
+    await expect(search).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('No memories match "Central"')).toBeVisible();
+  });
+
+  test('Forget Everything confirms in the section with focus on Cancel, then focus goes to the search field', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-memory-list&viewMode=story');
+    const forgetAll = page.getByRole('button', { name: 'Forget Everything' });
+    const cancel = page.getByRole('button', { name: 'Cancel forgetting everything' });
+    await forgetAll.click();
+    await expect(cancel).toBeFocused();
+    // Cancel gives focus back to Forget Everything
+    await page.keyboard.press('Enter');
+    await expect(forgetAll).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.getByRole('button', { name: 'Forget Everything' }).click();
+    await expect(page.getByRole('searchbox', { name: 'Search memories' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('No memories', { exact: true })).toBeVisible();
+    await expect(page.getByText('Acme Agent forgot every memory.')).toBeVisible();
+  });
+});
+
+test.describe('App cases of batch 11', () => {
+  const story = (page: Page, id: string) => page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+  const box = (page: Page, name: string) => page.getByRole('checkbox', { name, exact: true });
+
+  test('the header Checkbox is mixed when some rows are picked', async ({ page }) => {
+    await story(page, 'bulk-actions-list');
+    const header = box(page, 'Select all tasks');
+    const count = page.locator('#bulk-actions-list-count');
+    // Opens with three of eight picked
+    await expect(header).toBeChecked({ indeterminate: true });
+    await expect(count).toHaveText('3 selected');
+    // A press on the mixed box picks every row, the next picks none
+    await header.focus();
+    await page.keyboard.press('Space');
+    await expect(header).toBeChecked();
+    await expect(count).toHaveText('8 selected');
+    await page.keyboard.press('Space');
+    await expect(header).toBeChecked({ checked: false });
+    await expect(count).toHaveText('8 tasks');
+    // One row by keyboard makes the header mixed again, and the bar takes the toolbar's place
+    await expect(page.getByRole('button', { name: 'Add Task' })).toBeVisible();
+    // Checkbox follows `checked` in an effect, so a row shows the cleared state a few ms after the header does
+    await expect(box(page, 'Select Translate the FAQ')).toBeChecked({ checked: false });
+    await box(page, 'Select Translate the FAQ').focus();
+    await page.keyboard.press('Space');
+    await expect(header).toBeChecked({ indeterminate: true });
+    await expect(count).toHaveText('1 selected');
+    await expect(page.getByRole('button', { name: 'Add Task' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'More actions for 1 task' })).toBeVisible();
+
+    // The paged table: the header speaks for the page shown
+    await story(page, 'bulk-actions-paged-table');
+    const pageHeader = box(page, 'Select all invoices on this page');
+    await expect(pageHeader).toBeChecked({ indeterminate: true });
+    await pageHeader.focus();
+    await page.keyboard.press('Space');
+    await expect(pageHeader).toBeChecked();
+    await expect(page.locator('#bulk-actions-paged-table-count')).toHaveText('25 selected');
+  });
+
+  test('the selection bar announces the count once per change', async ({ page }) => {
+    await story(page, 'bulk-actions-paged-table');
+    const count = page.locator('#bulk-actions-paged-table-count');
+    await expect(count).toHaveAttribute('role', 'status');
+    await expect(count).toHaveText('3 selected');
+    // Record the text each time the live region changes, and mark the node to see that it is never replaced
+    await count.evaluate((el) => {
+      const seen: string[] = [];
+      (window as unknown as { seen: string[] }).seen = seen;
+      (el as HTMLElement & { marked?: boolean }).marked = true;
+      new MutationObserver(() => seen.push(el.textContent ?? '')).observe(el, { characterData: true, childList: true, subtree: true });
+    });
+    await box(page, 'Select INV-1286').focus();
+    await page.keyboard.press('Space');
+    await expect(count).toHaveText('4 selected');
+    await box(page, 'Select all invoices on this page').focus();
+    await page.keyboard.press('Space');
+    await expect(count).toHaveText('25 selected');
+    await page.getByRole('button', { name: 'Select All 240' }).click();
+    await expect(count).toHaveText('240 selected');
+    // Opening and closing a menu changes nothing, so nothing is said
+    await page.getByRole('button', { name: 'More actions for 240 invoices' }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['4 selected', '25 selected', '240 selected']);
+    expect(await count.evaluate((el) => (el as HTMLElement & { marked?: boolean }).marked)).toBe(true);
+  });
+
+  test('Select All 240 keeps the selection across pages', async ({ page }) => {
+    await story(page, 'bulk-actions-paged-table');
+    const header = box(page, 'Select all invoices on this page');
+    const count = page.locator('#bulk-actions-paged-table-count');
+    const selectAll = page.getByRole('button', { name: 'Select All 240' });
+    await expect(count).toHaveText('3 selected');
+    await expect(selectAll).toBeVisible();
+
+    // Page 2 has none picked, and the bar still counts the three on page 1
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(box(page, 'Select INV-1265')).toBeVisible();
+    await expect(header).toBeChecked({ checked: false });
+    await expect(count).toHaveText('3 selected');
+    await page.getByRole('button', { name: 'Previous page' }).click();
+    for (const n of ['INV-1290', 'INV-1289', 'INV-1287']) await expect(box(page, `Select ${n}`)).toBeChecked();
+    await expect(box(page, 'Select INV-1288')).toBeChecked({ checked: false });
+    await expect(header).toBeChecked({ indeterminate: true });
+
+    // Select All 240 by keyboard: it goes, and focus goes to Clear Selection
+    await selectAll.focus();
+    await page.keyboard.press('Enter');
+    await expect(count).toHaveText('240 selected');
+    await expect(selectAll).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Clear Selection' })).toBeFocused();
+    await expect(header).toBeChecked();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(box(page, 'Select INV-1265')).toBeChecked();
+    await expect(header).toBeChecked();
+  });
+
+  test('Clear Selection returns focus to the header Checkbox', async ({ page }) => {
+    for (const [id, header, after] of [
+      ['bulk-actions-list', 'Select all tasks', '8 tasks'],
+      ['bulk-actions-paged-table', 'Select all invoices on this page', ''],
+    ]) {
+      await story(page, id);
+      const clear = page.getByRole('button', { name: 'Clear Selection' });
+      await clear.focus();
+      await page.keyboard.press('Enter');
+      await expect(box(page, header)).toBeFocused();
+      await expect(box(page, header)).toBeChecked({ checked: false });
+      await expect(page.locator(`#${id}-count`)).toHaveText(after);
+      await expect(clear).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+    }
+  });
+
+  test('a bulk delete names the count, and focus goes to the header Checkbox', async ({ page }) => {
+    await story(page, 'bulk-actions-paged-table');
+    const deleteButton = page.getByRole('button', { name: 'Delete', exact: true });
+    // Cancel gives focus back to Delete
+    await deleteButton.click();
+    const dialog = page.getByRole('dialog', { name: 'Delete 3 Invoices' });
+    await expect(dialog).toContainText('This deletes INV-1290, INV-1289 and INV-1287.');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(deleteButton).toBeFocused();
+
+    await deleteButton.click();
+    await dialog.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 3000 });
+    await expect(box(page, 'Select all invoices on this page')).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: '3 invoices deleted.' })).toHaveCount(1);
+    await expect(page.getByText('237 invoices', { exact: true })).toBeVisible();
+    await expect(box(page, 'Select INV-1290')).toHaveCount(0);
+  });
+
+  test('a delete on the last page goes to a page with rows, and deleting every invoice shows the empty list', async ({ page }) => {
+    await story(page, 'bulk-actions-paged-table');
+    await page.getByRole('button', { name: 'Clear Selection' }).click();
+    const next = page.getByRole('button', { name: 'Next page' });
+    for (let i = 0; i < 9; i++) await next.click();
+    await expect(page.getByText('Page 10 of 10').first()).toBeVisible();
+    // Page 10 holds 15 invoices: pick them all and delete them
+    await box(page, 'Select all invoices on this page').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#bulk-actions-paged-table-count')).toHaveText('15 selected');
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Delete 15 Invoices' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 3000 });
+    // The pager shows a page that exists, with rows, and focus is on the header Checkbox
+    await expect(page.getByText('Page 9 of 9').first()).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: /^Select INV-/ })).toHaveCount(25);
+    await expect(box(page, 'Select all invoices on this page')).toBeFocused();
+
+    // Every invoice: the empty list takes the table's place, and focus goes to its Button
+    await box(page, 'Select all invoices on this page').focus();
+    await page.keyboard.press('Space');
+    await page.getByRole('button', { name: 'Select All 225' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Delete 225 Invoices' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 3000 });
+    await expect(page.getByText('No invoices yet')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create Invoice' })).toBeFocused();
+    await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Export All' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Invoice pages' })).toHaveCount(0);
+  });
+
+  test('a new message after a discard gets its own row, so a Discard takes out only one', async ({ page }) => {
+    for (const id of ['message-send-failure-retrying', 'message-send-failure-needs-a-person']) {
+      await story(page, id);
+      const composer = page.getByRole('textbox', { name: 'Message' });
+      const discards = page.getByRole('button', { name: /^Discard: / });
+      await composer.fill('First new message.');
+      await composer.press('Enter');
+      await expect(discards).toHaveCount(2);
+      // Discard the message the example opened with, then send another
+      await discards.first().click();
+      await expect(discards).toHaveCount(1);
+      await composer.fill('Second new message.');
+      await composer.press('Enter');
+      await expect(discards).toHaveCount(2);
+      // Discarding one takes out only that one
+      await page.getByRole('button', { name: 'Discard: Second new message.' }).click();
+      await expect(discards).toHaveCount(1);
+      await expect(page.getByText('First new message.')).toBeVisible();
+      await expect(page.getByText('Second new message.')).toHaveCount(0);
+    }
+  });
+
+  test('Send Now and Discard move focus to the message box, which stays usable while a message waits', async ({ page }) => {
+    await story(page, 'message-send-failure-retrying');
+    const composer = page.getByRole('textbox', { name: 'Message' });
+    const offline = page.getByText('You are offline. Messages send when you are back.');
+    const status = page.getByRole('status').filter({ hasText: /^Back online/ });
+    await expect(offline).toBeVisible();
+    await expect(page.getByText('Not sent yet. Trying again.')).toHaveCount(1);
+
+    // The person keeps typing and sending; the new message waits in the thread too
+    await composer.fill('I can also check it on a tablet.');
+    await composer.press('Enter');
+    await expect(composer).toHaveValue('');
+    await expect(page.getByText('I can also check it on a tablet.')).toBeVisible();
+    await expect(page.getByText('Not sent yet. Trying again.')).toHaveCount(2);
+
+    // Discard takes the new one out, and focus goes to the message box
+    await page.getByRole('button', { name: 'Discard: I can also check it on a tablet.' }).click();
+    await expect(page.getByText('I can also check it on a tablet.')).toHaveCount(0);
+    await expect(composer).toBeFocused();
+
+    // Send Now keeps its label while it sends, then the line goes, focus goes to the message box and it is said once
+    const sendNow = page.getByRole('button', { name: /^Send now: Can you check/ });
+    await sendNow.focus();
+    await page.keyboard.press('Enter');
+    await expect(sendNow).toHaveAttribute('aria-busy', 'true');
+    await expect(composer).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('Not sent yet. Trying again.')).toHaveCount(0);
+    await expect(status).toHaveText('Back online. 1 message sent.');
+    await expect(offline).toHaveCount(0);
+    await expect(page.getByText('Can you check the plan table on a phone before 4:00 PM?')).toBeVisible();
+  });
+
+  test('Try Again and Discard on a message that needs a person move focus to the message box', async ({ page }) => {
+    await story(page, 'message-send-failure-needs-a-person');
+    const composer = page.getByRole('textbox', { name: 'Message' });
+    await expect(page.getByRole('link', { name: 'Reconnect Figma' })).toBeVisible();
+
+    // A new reply cannot send either, and says so under itself
+    await composer.fill('Or we keep the dark one for desktop.');
+    await composer.press('Enter');
+    await expect(page.getByRole('link', { name: 'Reconnect Figma' })).toHaveCount(2);
+    await page.getByRole('button', { name: /^Discard: Or we keep the dark one/ }).click();
+    await expect(composer).toBeFocused();
+
+    const tryAgain = page.getByRole('button', { name: /^Try again: Yes, try the lighter one/ });
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    await expect(composer).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('link', { name: 'Reconnect Figma' })).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: 'Message sent.' })).toHaveCount(1);
+    await expect(page.getByText('Yes, try the lighter one and we check it on Monday.')).toBeVisible();
+  });
+
+  test('logging in again returns focus to the field with the kept text', async ({ page }) => {
+    await story(page, 'session-expired-in-place');
+    const dialog = page.getByRole('dialog', { name: 'Log In Again' });
+    const password = dialog.getByLabel('Password', { exact: true });
+    const note = page.getByRole('textbox', { name: 'Note to the customer' });
+    const kept = 'Thanks for the order. The second box ships on Nov 20, 2026, and the invoice covers both.';
+    await expect(password).toBeFocused();
+    // Escape does not close it: the page cannot save until the person logs in
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    // An empty password says so under the field
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByText('Enter your password.')).toBeVisible();
+    await password.fill('test-password');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0, { timeout: 3000 });
+    await expect(note).toBeFocused();
+    await expect(note).toHaveValue(kept);
+  });
+
+  test('Reconnect and Try Again move focus to a control that stays', async ({ page }) => {
+    await story(page, 'connection-status-row');
+    await page.getByRole('button', { name: 'Reconnect Figma' }).click();
+    await expect(page.getByRole('button', { name: 'Disconnect Figma' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Reconnect Figma' })).toHaveCount(0);
+    await expect(page.getByText('Needs reconnect')).toHaveCount(0);
+    // On a row the new status is enough: no toast
+    await expect(page.getByText('Figma is connected and syncing again.')).toHaveCount(0);
+
+    // On the card the fixed source leaves: focus goes to the next one, then to the card's title
+    await story(page, 'connection-status-card');
+    await expect(page.getByRole('heading', { name: '2 sources need you' })).toBeVisible();
+    await page.getByRole('button', { name: 'Reconnect Figma' }).click();
+    const tryAgain = page.getByRole('button', { name: 'Try again to reach Notion' });
+    await expect(tryAgain).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('heading', { name: '1 source needs you' })).toBeVisible();
+    // The fixed source left the card, so a toast names it
+    await expect(page.getByText('Figma is connected and syncing again.')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Sources', exact: true })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('All 5 sources are working.')).toBeVisible();
+  });
+});
+
+test.describe('Site cases of batch 11', () => {
+  test('the scripted demo does not start under reduced motion, is labelled Example, and Play or Pause is the first control', async ({ page }) => {
+    test.setTimeout(45000);
+    const play = page.getByRole('button', { name: 'Play' });
+    const pause = page.getByRole('button', { name: 'Pause' });
+    const scene = (name: string) => page.getByRole('radio', { name });
+    // The probe plays on open as a real site does, unless the visitor asks for reduced motion
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=productdemo--scripted-probe&viewMode=story');
+    await expect(play).toBeVisible();
+    // The frame says it is an example
+    await expect(page.getByText('Example', { exact: true })).toBeVisible();
+    // The demo's first control comes before the scenes, and reads Play: nothing is running
+    const controls = await page.locator('#storybook-root button, #storybook-root [role="radio"]').evaluateAll((els) => els.map((e) => e.textContent?.trim()));
+    expect(controls[0]).toBe('Play');
+    await expect(play).not.toHaveAttribute('aria-pressed');
+    await expect(scene('Answer')).toBeChecked();
+    await page.waitForTimeout(6500);
+    await expect(scene('Answer')).toBeChecked();
+    // Not a live region: nothing in the demo is announced as it changes
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live]')).toHaveCount(0);
+    // Play turns into Pause on the same element, so focus stays on it
+    await play.focus();
+    await page.keyboard.press('Enter');
+    await expect(pause).toBeFocused();
+    // It plays from the scene on screen: after Answer comes Ask
+    await expect(scene('Ask')).toBeChecked({ timeout: 7000 });
+
+    // Without reduced motion it plays, and Pause stops it where it is
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await expect(pause).toBeVisible();
+    await expect(scene('Ask')).toBeChecked();
+    await expect(scene('Work')).toBeChecked({ timeout: 7000 });
+    await pause.click();
+    await expect(play).toBeFocused();
+    await page.waitForTimeout(6500);
+    await expect(scene('Work')).toBeChecked();
+    // Picking a scene shows it and keeps the demo stopped
+    await scene('Answer').click();
+    await expect(page.getByText('The new pricing page goes live on Nov 20, 2026.', { exact: false })).toBeVisible();
+    await expect(play).toBeVisible();
+
+    // The still picture says so in its caption
+    await page.goto('/iframe.html?id=cases--product-demo-still&viewMode=story');
+    await expect(page.getByText(/^Example: /)).toBeVisible();
+  });
+
+  test('a logged-in visitor sees Open App in the site header, not Log In or Sign Up', async ({ page }) => {
+    await page.goto('/iframe.html?id=siteheadercase--logged-in-probe&viewMode=story');
+    await expect(page.getByRole('link', { name: 'Open App' })).toBeVisible();
+    await expect(page.getByText(/^(Log In|Sign Up)$/)).toHaveCount(0);
+  });
+
+  test('an unknown plan shows the plain sign-up', async ({ page }) => {
+    const root = page.locator('#storybook-root');
+    await page.goto('/iframe.html?id=cases--signup-from-site-plain&viewMode=story');
+    await expect(page.getByRole('form', { name: 'Sign up' })).toBeVisible();
+    const plain = await root.innerHTML();
+    await page.goto('/iframe.html?id=signupfromsite--unknown-plan-probe&viewMode=story');
+    await expect(page.getByRole('form', { name: 'Sign up' })).toBeVisible();
+    expect(await root.innerHTML()).toBe(plain);
+    await expect(page.getByRole('link', { name: 'Change Plan' })).toHaveCount(0);
+  });
+
+  test('the picked plan survives a failed submit', async ({ page }) => {
+    await page.goto('/iframe.html?id=signupfromsite--fail-once-probe&viewMode=story');
+    const planLine = page.getByText('You picked Pro, $8.00 per member per month. You pay after a 14-day trial.');
+    await expect(planLine).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Change Plan' })).toBeVisible();
+    const password = page.getByLabel('Password', { exact: true });
+    await password.fill('test-password');
+    await page.getByRole('button', { name: 'Sign Up' }).click();
+    // The request fails: the plan line, the plan and the fields stay as they were
+    await expect(page.getByText('Your account was not created. Try again.')).toBeVisible({ timeout: 3000 });
+    await expect(planLine).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Change Plan' })).toBeVisible();
+    // The Log In tab keeps the plan too: the example's router logs where it goes
+    const went = page.waitForEvent('console', (m) => m.text().startsWith('Go to '));
+    await page.getByRole('tab', { name: 'Log In' }).click();
+    expect((await went).text()).toBe('Go to /login?plan=pro');
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Dana Lee');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('dana@acme.example');
+    await expect(password).toHaveValue('test-password');
+    // The second try works, and the first page after sign-up names the plan again
+    await page.getByRole('button', { name: 'Sign Up' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Your plan is Pro. The 14-day trial starts when you open the link.')).toBeVisible();
   });
 });

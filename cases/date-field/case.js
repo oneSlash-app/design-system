@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person gives one day, such as when a token expires or their date of birth.',
   options: [
     {

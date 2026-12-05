@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app', 'agent'],
   situation: 'A thread shows messages from people, and sometimes from an agent.',
   options: [
     {

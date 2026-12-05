@@ -2,6 +2,8 @@
 
 A person who has no account yet opens the product and wants one.
 
+For: an app
+
 ## Do
 
 - Ask only for what the account needs: name, email and password.
@@ -15,6 +17,7 @@ A person who has no account yet opens the product and wants one.
 - Keep the submit Button loading until the check-your-email view shows.
 - Name the provider on its button: 'Continue with Google'.
 - Link or tab to login for people who already have an account.
+- Follow the case 'Sign-up from the site' when the visitor chose a plan first.
 
 ## Don't
 

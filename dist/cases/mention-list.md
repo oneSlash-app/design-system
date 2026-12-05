@@ -2,6 +2,8 @@
 
 A person types @ in the message box to name someone, or the agent.
 
+For: an app, an agent
+
 ## Do
 
 - Open the list when the person types @ at the start of the text or after a space. A bare @ opens it, and each letter after it narrows it.

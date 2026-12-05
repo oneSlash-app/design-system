@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person opens a menu for their own account to change settings, get help or log out.',
   options: [
     {

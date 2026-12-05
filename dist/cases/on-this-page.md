@@ -2,6 +2,8 @@
 
 A person reads a long page and wants to see its sections, jump to one and know which one they are in.
 
+For: a marketing site, an app
+
 ## Do
 
 - Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.

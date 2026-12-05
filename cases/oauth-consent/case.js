@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'auth',
+  surface: ['app', 'agent'],
   situation: 'Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it.',
   options: [
     {

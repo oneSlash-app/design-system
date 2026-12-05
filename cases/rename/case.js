@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'confirm',
+  surface: ['app'],
   situation: 'A person renames something, such as a project or a channel.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A person opened the link that confirms their email.
 
+For: an app
+
 ## Do
 
 - Name the page 'Email confirmed' in a `Heading` with `level={1}`.

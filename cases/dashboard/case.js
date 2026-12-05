@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A page that opens an app and says how things are going and what waits on the person.',
   options: [
     {

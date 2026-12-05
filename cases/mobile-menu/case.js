@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['site', 'app'],
   situation: "A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one.",
   options: [
     {

@@ -22,14 +22,14 @@ const agentName = 'Acme Agent';
 const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };
 const proposedAt = new Date('2025-01-15T11:44:00Z');
 
-// ODS has no diff part yet, so the changes are a list of the files they touch, each with what changes in it.
+// The changes are a list of the files they touch, each with what changes in it. The case 'Review of an agent's changes' shows the lines with `Diff`.
 const changedFiles = [
   { path: 'pages/pricing.tsx', change: 'Adds the Team plan to the page.' },
   { path: 'data/plans.json', change: 'Sets the Pro price to $15 and adds the Team plan at $25 per seat.' },
   { path: 'components/planTable.tsx', change: 'Adds a column for the Team plan.' },
 ];
 
-// The run after 'Approve': one step per file.
+// The run after 'Apply Changes': one step per file.
 const runSteps = changedFiles.map((f) => `Change ${f.path}`);
 
 const reply = 'The three files are changed. The pricing page shows the new plans.';
@@ -37,9 +37,10 @@ const reply = 'The three files are changed. The pricing page shows the new plans
 type Status = 'open' | 'requesting' | 'redoing' | 'approved' | 'cancelled';
 type Run = 'running' | 'stopping' | 'stopped' | 'done';
 
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(current: number): StepListStep[] {
-  return runSteps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : 'running' }));
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
+function stepsUpTo(current: number, stopped = false): StepListStep[] {
+  return (stopped ? runSteps : runSteps.slice(0, current + 1)).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 
 function secondsLine(seconds: number) {
@@ -62,7 +63,7 @@ export default function AgentPlanProposalChanges() {
   const [pending, setPending] = useState<'approve' | 'cancel' | 'send' | null>(null);
   const [viewing, setViewing] = useState(false);
   const [draft, setDraft] = useState('');
-  // The run after 'Approve', in its own progress row under the card.
+  // The run after 'Apply Changes', in its own progress row under the card.
   const [run, setRun] = useState<Run | null>(null);
   const [current, setCurrent] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -104,7 +105,7 @@ export default function AgentPlanProposalChanges() {
   }
 
   // The card stays as the record, and the run shows in its own progress row below it.
-  // 'Approve' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
+  // 'Apply Changes' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
   function startRun() {
     setRun('running');
     setCurrent(0);
@@ -202,7 +203,7 @@ export default function AgentPlanProposalChanges() {
                 {/* A real app announces the decided Tag in a polite live region. */}
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">Changes ready</Heading>
-                  {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Approved" />}
+                  {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Applied" />}
                   {status === 'cancelled' && <Tag variant="contained" size="small" label="Cancelled" />}
                 </Cluster>
                 <Paragraph measure="none">These changes set the Pro price to $15 and add the Team plan to the pricing page. Three files change.</Paragraph>
@@ -234,7 +235,7 @@ export default function AgentPlanProposalChanges() {
                     <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest} />
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Approve" loading={pending === 'approve'} onClickButton={() => decide('approve')} />
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'approve'} onClickButton={() => decide('approve')} />
                   </Cluster>
                 )}
                 {status === 'requesting' && (
@@ -272,7 +273,11 @@ export default function AgentPlanProposalChanges() {
               {run === 'done' ? (
                 <Paragraph measure="none">{reply}</Paragraph>
               ) : run === 'stopped' ? (
-                <Paragraph measure="none">{stoppedNote}</Paragraph>
+                // The steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
+                <Stack gap="medium">
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current, true)} />
+                  <Paragraph measure="none">{stoppedNote}</Paragraph>
+                </Stack>
               ) : (
                 // A real app wraps this part in a polite live region, since StepList has none.
                 <Stack gap="medium">
@@ -290,7 +295,7 @@ export default function AgentPlanProposalChanges() {
         onClose={() => setViewing(false)}
         actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setViewing(false)} />}
       >
-        <Paragraph measure="none">Approve changes these files.</Paragraph>
+        <Paragraph measure="none">These files change when you apply the changes.</Paragraph>
         <List
           marker="dot"
           size="body1"

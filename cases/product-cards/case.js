@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'marketing',
+  surface: ['site'],
   situation: 'A maker lists its products on one page, and each product has its own site.',
   options: [
     {

@@ -2,6 +2,8 @@
 
 A thread shows messages from people, and sometimes from an agent.
 
+For: an app, an agent
+
 ## Do
 
 - Show each row with `Message`: the sender's `UserImage`, their name and the time. A person's avatar is their picture or their initial.

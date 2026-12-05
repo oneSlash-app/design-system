@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['site'],
   situation: 'A visitor wants to reach the person behind a site.',
   options: [
     {

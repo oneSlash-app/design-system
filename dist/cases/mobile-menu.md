@@ -2,6 +2,8 @@
 
 A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one.
 
+For: a marketing site, an app
+
 ## Do
 
 - Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail'. The menu is a `Drawer` from the start side.

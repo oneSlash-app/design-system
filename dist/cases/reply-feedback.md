@@ -2,6 +2,8 @@
 
 The agent has replied, and the person can say whether the reply helped.
 
+For: an agent
+
 ## Do
 
 - Put a row of small `IconButton`s with Tooltips in the agent reply's `footer`: thumbs up, thumbs down, Copy, then Regenerate.

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['app'],
   situation: 'A person reads what happened on a task, or opens an older version of a document and brings it back.',
   options: [
     {

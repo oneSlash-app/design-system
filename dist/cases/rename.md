@@ -2,6 +2,8 @@
 
 A person renames something, such as a project or a channel.
 
+For: an app
+
 ## Do
 
 - Title the Modal 'Rename' and the thing, such as 'Rename Project', and give its action the same verb: 'Rename'.

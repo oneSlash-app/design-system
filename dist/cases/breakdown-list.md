@@ -2,6 +2,8 @@
 
 A page shows how a total splits into parts, such as responses by model or comments by project.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.

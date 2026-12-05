@@ -4,6 +4,7 @@ module.exports = {
   kind: 'rule',
   level: 'rule',
   area: 'agent',
+  surface: ['agent'],
   situation: 'The agent is working on a request and its reply is not ready yet.',
   answer: "While it works, the agent shows a live row in the thread, where its reply will appear: its name, the model, the seconds so far, the steps it has finished with a check mark, and the step it is on now in plain words, such as 'Reading file'. A Stop button stays on that row for the whole run. When the run is stopped, the agent posts a short note that it stopped.",
   why: 'A person waiting on an agent needs to know it is still working, what it is doing, and that they can stop it.',

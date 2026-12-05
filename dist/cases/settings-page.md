@@ -2,6 +2,8 @@
 
 A person opens the settings of the product and looks for one area, such as Profile or Billing.
 
+For: an app
+
 ## Do
 
 - Title the page 'Settings' with a level 1 `Heading`.

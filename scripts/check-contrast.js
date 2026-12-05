@@ -1,5 +1,5 @@
 const { contrastRatio } = require('./tokens/color.js');
-const { pairsFor, partPairs, materialPairs, isReportOnly } = require('./tokens/contrast-pairs.js');
+const { pairsFor, partPairs, materialPairs, checkOnlyPairs, isReportOnly } = require('./tokens/contrast-pairs.js');
 const material = require('../native/material-roles.js');
 const { parts } = require('../native/parts.js');
 const { increaseContrast, chosenRoles } = require('./tokens/increase-contrast.js');
@@ -22,7 +22,7 @@ function checkContrast(tokens) {
             continue;
           }
         }
-        const rows = [...pairsFor(set, { increased }), ...partPairs(set, parts, { increased })];
+        const rows = [...pairsFor(set, { increased }), ...partPairs(set, parts, { increased }), ...checkOnlyPairs(set, { increased })];
         for (const m of materialPairs(set, material.roles, material.pairs, { increased })) {
           // A pair the list only reports becomes gated when Material draws it.
           const existing = rows.find((r) => r.pair === m.pair);

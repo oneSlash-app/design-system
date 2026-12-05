@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'state',
+  surface: ['app'],
   situation: 'A list or a section could not load.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['site', 'app'],
   situation: "A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site.",
   options: [
     {

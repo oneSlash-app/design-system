@@ -1,0 +1,40 @@
+module.exports = {
+  id: 'agent-memory',
+  title: 'Agent memory',
+  kind: 'design',
+  level: 'organism',
+  area: 'settings',
+  surface: ['app', 'agent'],
+  situation: 'A person wants to see what the agent remembers about them or the workspace, and to correct it or have it forgotten.',
+  options: [
+    {
+      id: 'list',
+      title: 'List of memories',
+      useWhen: 'A person sees what the agent remembers about them or the workspace, and corrects it.',
+      example: 'list.tsx',
+    },
+  ],
+  do: [
+    "Put the memories in a `SettingsSection` titled 'What Acme Agent remembers', with a search field above them.",
+    'Show each memory in its own row: the memory in plain words, where it came from as a `Link`, and who else can see it.',
+    "Link where a memory came from to that place: 'From a chat on Nov 12, 2026'.",
+    "Say who can see each memory: 'Only you can see this.' or 'Everyone in Acme can see this.'",
+    "Give each row a More menu with 'Edit' and 'Forget', as the case 'More menu' does. Name the More button for its memory.",
+    "Turn the row into a field on 'Edit', with 'Cancel' and 'Save'. Focus goes to the field, then back to the row's More button. If the saved row no longer matches the search, focus goes to the search field.",
+    "Confirm 'Forget' in the row, as the case 'More menu' confirms a delete. Focus moves to 'Cancel' when the confirm opens, and back to the row's More button on 'Cancel'.",
+    "Move focus to the next row's More button after a memory is forgotten, or to the one before it on the last row. With no row left, move it to the search field.",
+    "Put 'Forget Everything' in a danger zone, as the case 'Danger zone' says, under the memories. Say what is forgotten and what stays, and confirm it in the section, with 'Cancel' first.",
+    "Show an empty list as the rule 'An empty list says what will fill it' says: 'No memories'. A search that finds nothing offers 'Clear Search'.",
+  ],
+  dont: [
+    'Do not show only a count of memories. Show each one.',
+    'Do not forget a memory on the first press.',
+    'Do not hide who else can see a memory.',
+    "Do not put 'Forget Everything' above the list.",
+  ],
+  notBuiltYet: "Verified at origin/main. No product lets a person see, edit or forget what its agent remembers. Scindo shows only counts, such as 'Agent memories' with a number, in Workspace Intelligence (WorkspaceIntelligence.tsx), and its /context command lists context read-only (slash-commands.ts). Commentify has no agent memory.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/settings/WorkspaceIntelligence.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/lib/slash-commands.ts' },
+  ],
+};

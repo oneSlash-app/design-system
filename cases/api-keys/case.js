@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use.',
   options: [
     {

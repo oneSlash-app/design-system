@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'settings',
+  surface: ['app'],
   situation: 'A person opens the settings of the product and looks for one area, such as Profile or Billing.',
   options: [
     {

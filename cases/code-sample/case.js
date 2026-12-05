@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
+  surface: ['site'],
   situation: 'A page shows code that a person reads, or copies to run.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'auth',
+  surface: ['app'],
   situation: 'A person signed up, and the product sent a link to confirm their email.',
   options: [
     {

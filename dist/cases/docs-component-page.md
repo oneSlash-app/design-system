@@ -2,6 +2,8 @@
 
 A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes.
 
+For: a marketing site
+
 ## Do
 
 - Use `PageHeader` with `level={1}`: the part's name is the one level 1 heading, with a `lede` of one sentence that says what it is for.

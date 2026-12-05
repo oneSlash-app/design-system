@@ -2,6 +2,8 @@
 
 A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use.
 
+For: an app
+
 ## Do
 
 - List each key with its name, the start of the key in the mono face, when it was created and when it was last used. Say 'Never used' when it was not.

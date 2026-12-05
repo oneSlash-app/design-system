@@ -2,6 +2,8 @@
 
 A visitor to the public site compares the plans and signs up for one.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.
@@ -12,13 +14,15 @@ A visitor to the public site compares the plans and signs up for one.
 - Put the section's name in `SectionIntro`, so the section has a level 2 heading and a link of its own.
 - Put one line under the cards that says what the prices are in and who pays: 'Prices in USD. Pro and Business bill each member monthly.'
 - Add a `SegmentedControl` for monthly and yearly as the case 'Range switch' says once a plan bills by the year. Leave it out while every plan bills monthly.
+- Use the same plan names, prices and limits on the site and in the app, as the rule 'A site promises only what the app does, in the app's words' says.
+- Send a paid plan's Button to sign-up with that plan, as the case 'Sign-up from the site' says.
 
 ## Don't
 
 - Do not name a Button 'Get Started', 'Choose' or 'Select'. Name the plan it signs up for.
 - Do not open the sign-up page in a new tab.
 - Do not give two plans a primary Button.
-- Do not change a price or a limit here without changing it in the cases 'Plan picker' and 'Plan comparison' too. A visitor sees one set of plans.
+- Do not change a price or a limit here without changing it in the cases 'Plan picker', 'Plan comparison', 'Comparison with another product' and 'Sign-up from the site' too. A visitor sees one set of plans.
 - Do not make a card clickable as a whole. Its Button is the one control.
 
 ## Example: Plan cards side by side

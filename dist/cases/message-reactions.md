@@ -2,6 +2,8 @@
 
 People answer a message with an emoji instead of a reply.
 
+For: an app
+
 ## Do
 
 - Put the reactions in the Message's `footer`: a `Cluster` of `Tag`s, then a small 'Add reaction' `IconButton`.

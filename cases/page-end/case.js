@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'marketing',
+  surface: ['site'],
   situation: 'A page has said what it had to say, and its last block decides what the visitor does next.',
   options: [
     {

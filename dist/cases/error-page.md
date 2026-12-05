@@ -2,6 +2,8 @@
 
 Something broke while showing a page, and the app cannot show it.
 
+For: a marketing site, an app
+
 ## Do
 
 - Name the page in a `Heading` with `level={1}`: 'Something went wrong'.

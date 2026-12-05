@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'auth',
+  surface: ['app'],
   situation: 'A person cannot remember their password and asks for a link to set a new one.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['app'],
   situation: 'A task page shows its name, its state, who is on it and when it is due, with the panes and actions for it.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'confirm',
+  surface: ['app'],
   situation: 'A person picks which items to bring in from another place, such as pages from a wiki.',
   options: [
     {

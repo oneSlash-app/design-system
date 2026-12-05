@@ -2,6 +2,8 @@
 
 A person picks which items to bring in from another place, such as pages from a wiki.
 
+For: an app
+
 ## Do
 
 - Put a search field at the top, then a count line, then the list of `Checkbox`es.

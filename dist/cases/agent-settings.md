@@ -2,6 +2,8 @@
 
 An admin sets which model the agent uses, how it picks one, what it should know about the team and how much it may spend.
 
+For: an app, an agent
+
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button'. Keep the choices and the two groups of fields in their own `SettingsSection`s.

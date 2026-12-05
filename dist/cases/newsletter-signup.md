@@ -2,6 +2,8 @@
 
 A reader of the public site wants to hear about the product by email, without making an account.
 
+For: a marketing site
+
 ## Do
 
 - Follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.

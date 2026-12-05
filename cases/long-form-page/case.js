@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'content',
+  surface: ['site'],
   situation: 'A person reads one long piece, such as a post, a case study or a method, from the top down, and may come back to part of it.',
   options: [
     {

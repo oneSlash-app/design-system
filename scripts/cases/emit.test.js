@@ -8,13 +8,13 @@ const { emitCasesJson, emitCaseMd, emitCasesSection, emitCaseStories } = require
 const { generateCases } = require('../build-tokens');
 
 const rule = {
-  id: 'confirm-delete', title: 'Confirm delete', kind: 'rule', level: 'rule', area: 'confirm',
+  id: 'confirm-delete', title: 'Confirm delete', kind: 'rule', level: 'rule', area: 'confirm', surface: ['app'],
   situation: 'A user deletes `a | b`.\nIt cannot be undone.',
   answer: 'Ask first.', why: 'It is permanent.', do: ['Name the item'], dont: ['Use a generic title'],
   seenIn: [{ product: 'Scindo', path: 'SECRET/PATH/a.tsx' }, { product: 'Scindo', path: 'SECRET/PATH/b.tsx' }],
 };
 const design = {
-  id: 'login-page', title: 'Login page', kind: 'design', level: 'page', area: 'auth',
+  id: 'login-page', title: 'Login page', kind: 'design', level: 'page', area: 'auth', surface: ['site', 'app'],
   situation: 'People sign in with `a | b`.\nSecond line.', native: 'System sign in sheet',
   options: [
     { id: 'provider-first', title: 'Provider first', useWhen: 'One provider', do: ['Lead with it'], example: 'provider-first.tsx',
@@ -96,6 +96,7 @@ test('a two-option design case file is unchanged (login-page snapshot)', () => {
   assert.equal(emitCaseMd(design), [
     '# Login page',
     'People sign in with `a | b`.\nSecond line.',
+    'For: a marketing site, an app',
     '## Option: Provider first',
     'Use when: One provider',
     'Do:\n- Lead with it',
@@ -147,7 +148,7 @@ test('with no design cases the stories file still exports one story', () => {
 function caseFolder(root, id, source) {
   fs.mkdirSync(path.join(root, id), { recursive: true });
   fs.writeFileSync(path.join(root, id, 'case.js'), `module.exports = ${JSON.stringify({
-    id, title: 'T', kind: 'design', level: 'organism', area: 'auth', situation: 'S',
+    id, title: 'T', kind: 'design', level: 'organism', area: 'auth', surface: ['app'], situation: 'S',
     seenIn: [{ product: 'P', path: 'p' }],
     options: [
       { id: 'one', title: 'One', useWhen: 'u', example: 'one.tsx' },
@@ -178,7 +179,7 @@ test('a build into a temp dir removes stale case files and keeps current ones', 
   caseFolder(casesDir, 'kept-case', "import Button from '../../components/button';\nexport default function A() { return <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Go\" />; }\n");
   fs.mkdirSync(path.join(casesDir, 'a-rule'));
   fs.writeFileSync(path.join(casesDir, 'a-rule/case.js'), `module.exports = ${JSON.stringify({
-    id: 'a-rule', title: 'T', kind: 'rule', level: 'rule', area: 'agent', situation: 's', answer: 'a', why: 'w',
+    id: 'a-rule', title: 'T', kind: 'rule', level: 'rule', area: 'agent', surface: ['agent'], situation: 's', answer: 'a', why: 'w',
     do: ['d'], dont: ['n'], seenIn: [{ product: 'P', path: 'p' }],
   })};\n`);
   const args = ['scripts/build-tokens.js', '--out', tmp,
@@ -219,7 +220,7 @@ test('notBuiltYet and seenIn never reach a rule file, a design file or the DESIG
   const section = emitCasesSection([r]);
   assert.match(section, /Answer: Ask first\.\n\nFile: cases\/confirm-delete\.md$/);
   assert.match(emitCaseMd(r), /## Answer\n\nAsk first\.\n\n## Why/);
-  assert.match(emitCaseMd(d), /Second line\.\n\n## Option: Provider first/);
+  assert.match(emitCaseMd(d), /Second line\.\n\nFor: a marketing site, an app\n\n## Option: Provider first/);
 });
 
 test('a story of a shell case is tagged shell, so it is also shot at 375px, and no other story is', () => {
@@ -271,7 +272,7 @@ test('cases.json emits only the allowed fields and no example file name', () => 
   assert.equal(data.cases[0].options[0].extra, undefined);
   assert.equal(data.cases[0].options[0].example, undefined);
   assert.deepEqual(Object.keys(data.cases[0].options[0]).sort(), ['do', 'id', 'source', 'title', 'useWhen', 'uses']);
-  assert.deepEqual(Object.keys(data.cases[0]).sort(), ['area', 'id', 'kind', 'level', 'native', 'options', 'situation', 'title']);
+  assert.deepEqual(Object.keys(data.cases[0]).sort(), ['area', 'id', 'kind', 'level', 'native', 'options', 'situation', 'surface', 'title']);
 });
 
 test('the stories file says it is generated from cases/', () => {
@@ -327,4 +328,16 @@ test('every import in every published example resolves through package exports',
     }
   }
   assert.deepEqual(bad, []);
+});
+
+test('cases.json carries surface', () => {
+  const data = JSON.parse(emitCasesJson(cases));
+  assert.deepEqual(data.cases.map((c) => c.surface), [['app'], ['site', 'app']]);
+});
+
+test('a case page says who it is for', () => {
+  assert.match(emitCaseMd(design), /^# Login page\n\n[^]*Second line\.\n\nFor: a marketing site, an app\n\n/);
+  assert.match(emitCaseMd(rule), /\n\nFor: an app\n\n## Answer/);
+  assert.match(emitCaseMd({ ...rule, surface: ['site', 'app', 'agent'] }), /\nFor: a marketing site, an app, an agent\n/);
+  assert.match(emitCaseMd({ ...rule, surface: ['agent'] }), /\nFor: an agent\n/);
 });

@@ -2,6 +2,8 @@
 
 A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app.
 
+For: an app
+
 ## Do
 
 - Say in one line what the login connects: 'This connects Acme CLI on your computer to your account.'

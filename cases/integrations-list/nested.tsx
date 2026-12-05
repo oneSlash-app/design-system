@@ -146,7 +146,7 @@ export default function IntegrationsListNested() {
                     <Stack gap="small">
                       <Cluster gap="small">
                         <Heading level={3} size="subtitle1">{a.name}</Heading>
-                        {a.attention && <Tag variant="contained" size="small" color="warning" label="Needs attention" />}
+                        {a.attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                       </Cluster>
                       <Paragraph tone="secondary" size="body2" measure="none">{a.detail}</Paragraph>
                     </Stack>

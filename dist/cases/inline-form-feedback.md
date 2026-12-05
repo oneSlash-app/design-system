@@ -2,6 +2,8 @@
 
 A person submits a small form, such as a settings field, and the request ends. The three options are the three outcomes of one save: it worked in place, it failed, or the result is elsewhere.
 
+For: an app
+
 ## Do
 
 - Show `loading` on the submit Button while the request runs, and keep its label.

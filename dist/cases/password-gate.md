@@ -2,6 +2,8 @@
 
 Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask.
 
+For: a marketing site
+
 ## Do
 
 - Put the gate in a `Surface` with a heading that says what is behind it: 'This case study needs a password'. It is the h1 on a whole page and an h2 inside a page.

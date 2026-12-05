@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'dashboard',
+  surface: ['app'],
   situation: 'A workspace pays by card. The admin sees which card, changes it or removes it.',
   options: [
     {

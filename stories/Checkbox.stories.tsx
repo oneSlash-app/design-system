@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Checkbox from "../components/checkBox";
 
@@ -51,4 +52,41 @@ export const NoLabel: Story = {
     checked: false,
     disabled: false,
   },
+};
+
+// Mixed: the header checkbox of a partly selected list. A press checks it
+function IndeterminateExample() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <Checkbox
+      label="Select all members"
+      secondLabel="2 of 3 selected"
+      checked={checked}
+      indeterminate
+      onChange={setChecked}
+    />
+  );
+}
+
+export const Indeterminate: Story = {
+  render: () => <IndeterminateExample />,
+};
+
+// For tests/interactions.spec.ts only: the parent never sets `checked`, as when rows that cannot be selected keep the list partly selected
+function StaysMixedExample() {
+  const [presses, setPresses] = useState(0);
+  return (
+    <Checkbox
+      label="Select all members"
+      secondLabel={`Pressed ${presses} times`}
+      checked={false}
+      indeterminate
+      onChange={() => setPresses((n) => n + 1)}
+    />
+  );
+}
+
+export const StaysMixed: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <StaysMixedExample />,
 };

@@ -2,6 +2,8 @@
 
 A person filters a list by a word, and the list should keep its room when they are not typing.
 
+For: an app
+
 ## Do
 
 - Use an `IconButton` with `iconName="Search"` beside the list's heading, and open a `<Popover returnFocus aria-label="Search">` with a search `TextField` from it.

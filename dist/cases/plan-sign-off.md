@@ -2,6 +2,8 @@
 
 The agent wrote a plan for a task, and people approve it before the agent starts the work.
 
+For: an agent
+
 ## Do
 
 - Follow the rule 'An agent asks before a risky action': the agent starts nothing until every required person has said yes.

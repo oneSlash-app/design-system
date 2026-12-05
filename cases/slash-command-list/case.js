@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app', 'agent'],
   situation: 'A person types / at the start of the message box to run a command.',
   options: [
     {

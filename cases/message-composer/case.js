@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'chat',
+  surface: ['app', 'agent'],
   situation: 'A person writes a message at the bottom of a thread.',
   options: [
     {
@@ -30,10 +31,10 @@ module.exports = {
     'Pass `onStop` in a conversation with the agent only, so Send becomes Stop.',
     "Show the agent's name, its 'Agent' `Tag`, the model line, the seconds so far and a `StepList` on the progress row. The case 'Agent at work' has the full pattern.",
     "Show 'Working for 12 seconds' in the progress row's body, above the steps.",
-    "Show 'Stop' as `loading` until the run has ended. Then 'Stopped. Nothing was changed.' replaces the progress row in the same place.",
+    "Show 'Stop' as `loading` until the run has ended. Then the row keeps its steps and says what was done, as the case 'Agent at work' says.",
     'Move focus to the message box when Stop goes away.',
     'Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.',
-    "Show an inline error Alert above the message box when a message fails to send, as the rule 'A form error shows next to the problem' says. Keep the text so it can be sent again.",
+    "Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. While the app is offline, a warning Alert sits above the message box.",
     'Keep the draft when the person leaves the thread, and show it again when they come back.',
   ],
   dont: [

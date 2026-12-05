@@ -2,6 +2,8 @@
 
 A person chooses how much a channel or a thread notifies them.
 
+For: an app
+
 ## Do
 
 - Use an `IconButton` with `iconName="Bell"`, and `BellOff` when the channel is muted.

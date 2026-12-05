@@ -2,6 +2,8 @@
 
 A visitor wants to reach the person behind a site.
 
+For: a marketing site
+
 ## Do
 
 - Use a `Form` for `form`, with Name, Email and Message, and follow the rules 'A form error shows next to the problem' and 'Success shows where the person is looking'.

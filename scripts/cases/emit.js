@@ -5,13 +5,14 @@ const { cell } = require('../tokens/emit-design-md');
 
 const oneLine = (v) => String(v).replace(/\s*[\r\n]+\s*/g, ' ');
 const bullets = (items) => items.map((i) => `- ${i}`).join('\n');
+const FOR = { site: 'a marketing site', app: 'an app', agent: 'an agent' };
 const isRule = (c) => c.kind === 'rule';
 
 // Published examples import from the package; the files in cases/ import relative paths.
 const publishedSource = (source) => source.replace(
   /(from\s+)(['"])\.\.\/\.\.\/components\/([^'"]+)\2/g, '$1$2oneslash-design-system/components/$3$2');
 
-const CASE_FIELDS = ['id', 'title', 'kind', 'level', 'area', 'situation', 'answer', 'why', 'do', 'dont', 'native'];
+const CASE_FIELDS = ['id', 'title', 'kind', 'level', 'area', 'surface', 'situation', 'answer', 'why', 'do', 'dont', 'native'];
 const OPTION_FIELDS = ['id', 'title', 'useWhen', 'do', 'dont'];
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
 
@@ -43,7 +44,7 @@ function emitOption(o, label, showUseWhen) {
 }
 
 function emitCaseMd(c) {
-  const parts = [`# ${c.title}`, c.situation];
+  const parts = [`# ${c.title}`, c.situation, `For: ${c.surface.map((v) => FOR[v]).join(', ')}`];
   if (isRule(c)) {
     parts.push(`## Answer\n\n${c.answer}`, `## Why\n\n${c.why}`, `## Do\n\n${bullets(c.do)}`, `## Don't\n\n${bullets(c.dont)}`);
   } else {

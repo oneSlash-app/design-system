@@ -81,12 +81,13 @@ export default function MessageComposerWithTools() {
         clearTimeout(cancel.current);
         clearInterval(tick.current);
     }; }, []);
-    // The run is over: its own row, in the same place and with the same time, now holds the reply or the note.
-    function endRun(rowId, text) {
+    // The run is over: its own row, in the same place and with the same time, now holds the reply, or the steps and a note.
+    function endRun(rowId, text, stopped) {
+        if (stopped === void 0) { stopped = false; }
         clearTimeout(runTimer.current);
         clearInterval(tick.current);
         setRun(null);
-        setThread(function (rows) { return rows.map(function (m) { return (m.id === rowId ? __assign(__assign({}, m), { text: text, progress: false }) : m); }); });
+        setThread(function (rows) { return rows.map(function (m) { return (m.id === rowId ? __assign(__assign({}, m), { text: text, progress: false, stopped: stopped }) : m); }); });
     }
     function addRow(row) {
         setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [__assign(__assign({}, row), { id: "m".concat(rows.length + 1) })], false); });
@@ -121,8 +122,9 @@ export default function MessageComposerWithTools() {
             endRun(rowId, 'The email reads well. The pricing link in the second paragraph points to last year\'s page.');
         }, 3000);
     }
-    // Stop asks the server to end the run, and shows loading until it has. Only then does the note that it
-    // stopped replace the progress row, in the same row. Stop is gone, so focus goes to the message box.
+    // Stop asks the server to end the run, and shows loading until it has. Only then does the row say it
+    // stopped: it keeps its steps, the one not done is cancelled, and a line says what was done.
+    // Stop is gone, so focus goes to the message box.
     function stop() {
         if (!run || run.stopping)
             return;
@@ -131,7 +133,7 @@ export default function MessageComposerWithTools() {
         // Stands in for the request to the server.
         cancel.current = setTimeout(function () {
             var _a;
-            endRun(run.rowId, 'Stopped. Nothing was changed.');
+            endRun(run.rowId, 'Stopped after 1 of 2 steps. Nothing was changed.', true);
             (_a = field.current) === null || _a === void 0 ? void 0 : _a.focus();
         }, 1200);
     }
@@ -160,7 +162,15 @@ export default function MessageComposerWithTools() {
               </Message>) : (<Message key={m.id} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} compact={followsOn(thread, i)} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={m.agent ? agentMeta(m.at) : <TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>} 
             // A sent file opens when its chip is pressed. A real app links to the stored file.
             footer={m.file ? <FileChip name={m.file.name} kind={m.file.kind} meta={m.file.size} href="/files/launch-email.pdf" openInNewTab/> : undefined}>
-                {m.text && <Paragraph measure="none">{m.text}</Paragraph>}
+                {m.stopped ? (
+                // As in the case 'Agent at work': the steps stay, with the one not done cancelled.
+                <Stack gap="medium">
+                    <StepList aria-label="Acme Agent's steps" steps={[
+                        { label: 'Read the thread', status: 'done' },
+                        { label: 'Checking the links in the email', status: 'cancelled' },
+                    ]}/>
+                    <Paragraph measure="none">{m.text}</Paragraph>
+                  </Stack>) : (m.text && <Paragraph measure="none">{m.text}</Paragraph>)}
               </Message>);
         })}
         </Stack>

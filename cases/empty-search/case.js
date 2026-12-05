@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'state',
+  surface: ['site', 'app'],
   situation: 'A search or a filter finds nothing.',
   options: [
     {

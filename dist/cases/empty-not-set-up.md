@@ -2,6 +2,8 @@
 
 A pane is empty because something it needs is not set up yet, such as a connected account.
 
+For: an app
+
 ## Do
 
 - Say what is missing: 'No calendar connected'.

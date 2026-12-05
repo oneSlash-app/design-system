@@ -17,18 +17,20 @@ import { Center, Cluster, Stack } from '../../components/layout';
 var agentName = 'Acme Agent';
 var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };
 var proposedAt = new Date('2025-01-15T11:44:00Z');
-// ODS has no diff part yet, so the changes are a list of the files they touch, each with what changes in it.
+// The changes are a list of the files they touch, each with what changes in it. The case 'Review of an agent's changes' shows the lines with `Diff`.
 var changedFiles = [
     { path: 'pages/pricing.tsx', change: 'Adds the Team plan to the page.' },
     { path: 'data/plans.json', change: 'Sets the Pro price to $15 and adds the Team plan at $25 per seat.' },
     { path: 'components/planTable.tsx', change: 'Adds a column for the Team plan.' },
 ];
-// The run after 'Approve': one step per file.
+// The run after 'Apply Changes': one step per file.
 var runSteps = changedFiles.map(function (f) { return "Change ".concat(f.path); });
 var reply = 'The three files are changed. The pricing page shows the new plans.';
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(current) {
-    return runSteps.slice(0, current + 1).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : 'running' }); });
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
+function stepsUpTo(current, stopped) {
+    if (stopped === void 0) { stopped = false; }
+    return (stopped ? runSteps : runSteps.slice(0, current + 1)).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }); });
 }
 function secondsLine(seconds) {
     return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
@@ -46,7 +48,7 @@ export default function AgentPlanProposalChanges() {
     var _b = useState(null), pending = _b[0], setPending = _b[1];
     var _c = useState(false), viewing = _c[0], setViewing = _c[1];
     var _d = useState(''), draft = _d[0], setDraft = _d[1];
-    // The run after 'Approve', in its own progress row under the card.
+    // The run after 'Apply Changes', in its own progress row under the card.
     var _e = useState(null), run = _e[0], setRun = _e[1];
     var _f = useState(0), current = _f[0], setCurrent = _f[1];
     var _g = useState(0), seconds = _g[0], setSeconds = _g[1];
@@ -84,7 +86,7 @@ export default function AgentPlanProposalChanges() {
         }, 1500);
     }
     // The card stays as the record, and the run shows in its own progress row below it.
-    // 'Approve' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
+    // 'Apply Changes' is gone and 'Stop' is the control that took its place, so focus goes to 'Stop'.
     function startRun() {
         setRun('running');
         setCurrent(0);
@@ -167,7 +169,7 @@ export default function AgentPlanProposalChanges() {
                 {/* A real app announces the decided Tag in a polite live region. */}
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">Changes ready</Heading>
-                  {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Approved"/>}
+                  {status === 'approved' && <Tag variant="contained" size="small" color="success" label="Applied"/>}
                   {status === 'cancelled' && <Tag variant="contained" size="small" label="Cancelled"/>}
                 </Cluster>
                 <Paragraph measure="none">These changes set the Pro price to $15 and add the Team plan to the pricing page. Three files change.</Paragraph>
@@ -182,7 +184,7 @@ export default function AgentPlanProposalChanges() {
                     <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={function () { return decide('cancel'); }}/>
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest}/>
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Approve" loading={pending === 'approve'} onClickButton={function () { return decide('approve'); }}/>
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'approve'} onClickButton={function () { return decide('approve'); }}/>
                   </Cluster>)}
                 {status === 'requesting' && (<Cluster gap="small">
                     <Button size="small" type="tertiary" state={pending === 'send' ? 'disabled' : 'enabled'} label="Discard" onClickButton={discard}/>
@@ -204,7 +206,12 @@ export default function AgentPlanProposalChanges() {
             <Cluster>
                     <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={run === 'stopping'} onClickButton={stop}/>
                   </Cluster>) : undefined}>
-              {run === 'done' ? (<Paragraph measure="none">{reply}</Paragraph>) : run === 'stopped' ? (<Paragraph measure="none">{stoppedNote}</Paragraph>) : (
+              {run === 'done' ? (<Paragraph measure="none">{reply}</Paragraph>) : run === 'stopped' ? (
+            // The steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
+            <Stack gap="medium">
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(current, true)}/>
+                  <Paragraph measure="none">{stoppedNote}</Paragraph>
+                </Stack>) : (
             // A real app wraps this part in a polite live region, since StepList has none.
             <Stack gap="medium">
                   <Paragraph size="caption" tone="secondary" measure="none">{secondsLine(seconds)}</Paragraph>
@@ -214,7 +221,7 @@ export default function AgentPlanProposalChanges() {
         </Stack>
       </Stack>
       <Modal isOpen={viewing} title="Changed Files" onClose={function () { return setViewing(false); }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setViewing(false); }}/>}>
-        <Paragraph measure="none">Approve changes these files.</Paragraph>
+        <Paragraph measure="none">These files change when you apply the changes.</Paragraph>
         <List marker="dot" size="body1" items={changedFiles.map(function (f) { return (<Stack key={f.path} gap="small">
               <Paragraph mono measure="none">{f.path}</Paragraph>
               <Paragraph size="body2" tone="secondary" measure="none">{f.change}</Paragraph>

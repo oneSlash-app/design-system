@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['app'],
   situation: 'A page names itself at the top and offers what the person can do with it.',
   options: [
     {

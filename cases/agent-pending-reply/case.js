@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'agent',
+  surface: ['agent'],
   situation: 'The agent is working on a request in the thread, and its reply is not ready yet.',
   options: [
     {
@@ -26,11 +27,12 @@ module.exports = {
     'Show the steps in a `StepList`: the finished ones with a check, and the current one running, in plain words.',
     'Leave out steps the agent has not started, unless it knows them.',
     "Put the only 'Stop' in the row's `footer`, for the whole run, and under the reply while it is written.",
-    "Make 'Stop' `loading` while the run stops. Once the run has ended, replace the row in place with a note on what was and was not done.",
+    "Make 'Stop' `loading` while the run stops. Once it has ended, keep the steps, mark the ones not done cancelled, and add a line on what was done.",
     "Say 'Stopped. Nothing was changed.' when nothing was. When part was done, say what: 'Stopped after 2 of 4 steps. The rest of the plan was not done.'",
     "Say 'Stopped. Nothing was written.' when a streaming reply is stopped before any text.",
     "Keep the text and say 'Stopped before the reply was finished.' when a streaming reply is stopped after some text.",
-    "Show a failed run in the row: an inline error `Alert` with no close button and `autoDismiss={false}`, the failed step marked, and 'Try Again'.",
+    "Follow the case 'Run that stopped short' when a run with steps fails or stops at a limit.",
+    "Show a reply that failed with no steps to go back to, such as a streaming reply, in the row. Use an inline error `Alert` that says what went wrong, and one 'Try Again'.",
     "Turn the row into the agent's reply when the run is done, and remove 'Stop'.",
     "Move focus to the message box when 'Stop' goes away and no other control takes its place.",
     'Announce the changing part politely, such as the running step: the app wraps it in a polite live region, since `StepList` has none.',

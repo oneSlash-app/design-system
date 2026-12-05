@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'marketing',
+  surface: ['site'],
   situation: 'A reader of the public site wants to hear about the product by email, without making an account.',
   options: [
     {

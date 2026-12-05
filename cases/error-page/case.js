@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'page',
   area: 'state',
+  surface: ['site', 'app'],
   situation: 'Something broke while showing a page, and the app cannot show it.',
   options: [
     {

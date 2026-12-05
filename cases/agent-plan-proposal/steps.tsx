@@ -32,9 +32,10 @@ const reply = 'The pricing page is updated, and the pull request is open for rev
 type Status = 'open' | 'editing' | 'approved' | 'cancelled';
 type Run = 'running' | 'stopping' | 'stopped' | 'done';
 
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-function stepsUpTo(steps: string[], current: number): StepListStep[] {
-  return steps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : 'running' }));
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
+function stepsUpTo(steps: string[], current: number, stopped = false): StepListStep[] {
+  return (stopped ? steps : steps.slice(0, current + 1)).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 
 function secondsLine(seconds: number) {
@@ -267,7 +268,11 @@ export default function AgentPlanProposalSteps() {
               {run === 'done' ? (
                 <Paragraph measure="none">{reply}</Paragraph>
               ) : run === 'stopped' ? (
-                <Paragraph measure="none">{stoppedNote}</Paragraph>
+                // The steps stay, as the rule 'An agent that stops short says what it finished and what is left' says.
+                <Stack gap="medium">
+                  <StepList aria-label="Acme Agent's steps" steps={stepsUpTo(steps, current, true)} />
+                  <Paragraph measure="none">{stoppedNote}</Paragraph>
+                </Stack>
               ) : (
                 // A real app wraps this part in a polite live region, since StepList has none.
                 <Stack gap="medium">

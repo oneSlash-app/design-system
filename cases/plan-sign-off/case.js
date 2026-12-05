@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'agent',
+  surface: ['agent'],
   situation: "The agent wrote a plan for a task, and people approve it before the agent starts the work.",
   options: [
     {

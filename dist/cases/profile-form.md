@@ -2,6 +2,8 @@
 
 A person changes how they appear and how they sign in: their picture, their name and their password.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button'.

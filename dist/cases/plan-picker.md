@@ -2,6 +2,8 @@
 
 An admin compares the plans a workspace can be on and chooses one.
 
+For: an app
+
 ## Do
 
 - Follow the rule 'A number shows its unit and never shows 0 for unknown'.
@@ -12,6 +14,7 @@ An admin compares the plans a workspace can be on and chooses one.
 - Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, 2026, then Free.'
 - Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.
 - Add a `SegmentedControl` as the case 'Range switch' says once the plans bill by the year too. Leave it out while every plan bills monthly.
+- Use the same plan names, prices and limits on the site and in the app, as the rule 'A site promises only what the app does, in the app's words' says.
 
 ## Don't
 
@@ -21,7 +24,7 @@ An admin compares the plans a workspace can be on and chooses one.
 - Do not add a monthly and yearly switch when no plan bills yearly.
 - Do not change a Button label to show it is busy, such as to 'Checking...'.
 - Do not charge or change the plan from this page. The confirm does that.
-- Do not change a price or a limit here without changing it in the cases 'Pricing section' and 'Plan comparison' too.
+- Do not change a price or a limit here without changing it in the cases 'Pricing section', 'Plan comparison', 'Comparison with another product' and 'Sign-up from the site' too.
 
 ## Option: Cards side by side
 

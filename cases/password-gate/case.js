@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'content',
+  surface: ['site'],
   situation: 'Some work is private. A visitor needs the password to read it, and someone who does not have it needs to know how to ask.',
   options: [
     {

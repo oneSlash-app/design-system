@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['site', 'app'],
   situation: 'A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter.',
   options: [
     {

@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'shell',
+  surface: ['app'],
   situation: 'A person opens more about the page, such as its members, its history or a document, without leaving the page.',
   options: [
     {

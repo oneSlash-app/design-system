@@ -2,6 +2,8 @@
 
 A thread or a task shows who is on it, and the person can find out who they all are.
 
+For: an app
+
 ## Do
 
 - Use `AvatarStack` for four or more people. Past `max` its last circle counts the rest, such as '+3'.

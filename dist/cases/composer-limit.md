@@ -2,6 +2,8 @@
 
 The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month.
 
+For: an app, an agent
+
 ## Do
 
 - Follow the rule 'An agent refuses clearly' word for word: "You've used all 50 AI agent responses this month."

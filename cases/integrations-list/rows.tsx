@@ -99,7 +99,7 @@ export default function IntegrationsListRows() {
                   <Stack gap="small">
                     <Cluster gap="small">
                       <Heading level={2} size="subtitle1">{p.name}</Heading>
-                      {attention && <Tag variant="contained" size="small" color="warning" label="Needs attention" />}
+                      {attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                     </Cluster>
                     <Paragraph tone="secondary" size="body2" measure="none">
                       {attention ? 'Access ran out. Reconnect to keep it working.' : p.does}

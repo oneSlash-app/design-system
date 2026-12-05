@@ -2,6 +2,8 @@
 
 A person who already has an account opens the product and is not logged in.
 
+For: an app
+
 ## Do
 
 - Show a problem with one field under that field.

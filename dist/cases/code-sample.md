@@ -2,6 +2,8 @@
 
 A page shows code that a person reads, or copies to run.
 
+For: a marketing site
+
 ## Do
 
 - Use `CodeBlock` for `block`, with a `label` that names what the code is, such as 'ask.ts' or 'Set up the client'. The label names the block, its scroll region and its Copy Button.

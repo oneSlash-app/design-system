@@ -4,6 +4,7 @@ module.exports = {
   kind: 'design',
   level: 'organism',
   area: 'menu',
+  surface: ['app'],
   situation: 'A person opens a menu of less common actions, behind one button, for a thing or for the page.',
   options: [
     {

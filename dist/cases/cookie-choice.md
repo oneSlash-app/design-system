@@ -2,6 +2,8 @@
 
 A site sets cookies it does not need to run, and asks the visitor whether it may.
 
+For: a marketing site
+
 ## Do
 
 - Ask only when the site sets a cookie it does not need. A cookie that keeps a person logged in needs no question.
