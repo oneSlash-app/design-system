@@ -6723,9 +6723,14 @@ test.describe('Agent cases of batch 11', () => {
     const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
     await expect(steps.nth(1)).toHaveText('Running: Add the Team plan at $25 per seat', { timeout: 3000 });
     await page.keyboard.press('Enter');
-    // The steps stay once the run has ended: the done one keeps its check, the one it stopped on is cancelled
+    // The whole list stays once the run has ended: the done one keeps its check, the one it stopped on and the ones not started are cancelled
     await expect(page.getByText('Stopped after 1 of 4 steps. The rest of the plan was not done.')).toBeVisible({ timeout: 3000 });
-    await expect(steps).toHaveText(['Done: Change the Pro price from $12 to $15', 'Cancelled: Add the Team plan at $25 per seat']);
+    await expect(steps).toHaveText([
+      'Done: Change the Pro price from $12 to $15',
+      'Cancelled: Add the Team plan at $25 per seat',
+      'Cancelled: Update the plan table on the pricing page',
+      'Cancelled: Open a pull request for review',
+    ]);
     await expect(stop).toHaveCount(0);
     // The plan card stays as the record
     await expect(page.getByRole('list', { name: 'Proposed plan' }).getByRole('listitem')).toHaveCount(4);
@@ -6741,7 +6746,7 @@ test.describe('Agent cases of batch 11', () => {
     await expect(steps.nth(1)).toHaveText('Running: Change data/plans.json', { timeout: 3000 });
     await page.keyboard.press('Enter');
     await expect(page.getByText('Stopped after 1 of 3 files. data/plans.json may be partly changed. Check it.')).toBeVisible({ timeout: 3000 });
-    await expect(steps).toHaveText(['Done: Change pages/pricing.tsx', 'Cancelled: Change data/plans.json']);
+    await expect(steps).toHaveText(['Done: Change pages/pricing.tsx', 'Cancelled: Change data/plans.json', 'Cancelled: Change components/planTable.tsx']);
     await expect(stop).toHaveCount(0);
   });
 

@@ -45,7 +45,7 @@ var firstClients = [
     { id: 'reports', name: 'Reporting script', connected: 'Connected by Omar Reyes on Nov 2, 2026' },
 ];
 // A real app reads `canChange` from the person's role. Only an admin can change the tools.
-// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+// The example shows an admin's view. A real app passes `canChange` from the person's role.
 export default function AgentPermissionsPerTool(_a) {
     var _b = _a === void 0 ? {} : _a, _c = _b.canChange, canChange = _c === void 0 ? true : _c;
     var _d = useState({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' }), settings = _d[0], setSettings = _d[1];

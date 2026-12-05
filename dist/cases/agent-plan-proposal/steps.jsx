@@ -22,11 +22,11 @@ var firstSteps = [
     'Open a pull request for review',
 ];
 var reply = 'The pricing page is updated, and the pull request is open for review.';
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-// Once the run is stopped, the step it stopped on is cancelled.
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
 function stepsUpTo(steps, current, stopped) {
     if (stopped === void 0) { stopped = false; }
-    return steps.slice(0, current + 1).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }); });
+    return (stopped ? steps : steps.slice(0, current + 1)).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }); });
 }
 function secondsLine(seconds) {
     return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');

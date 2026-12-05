@@ -37,10 +37,10 @@ const reply = 'The three files are changed. The pricing page shows the new plans
 type Status = 'open' | 'requesting' | 'redoing' | 'approved' | 'cancelled';
 type Run = 'running' | 'stopping' | 'stopped' | 'done';
 
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-// Once the run is stopped, the step it stopped on is cancelled.
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
 function stepsUpTo(current: number, stopped = false): StepListStep[] {
-  return runSteps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
+  return (stopped ? runSteps : runSteps.slice(0, current + 1)).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 
 function secondsLine(seconds: number) {

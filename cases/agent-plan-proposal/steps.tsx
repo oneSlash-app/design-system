@@ -32,10 +32,10 @@ const reply = 'The pricing page is updated, and the pull request is open for rev
 type Status = 'open' | 'editing' | 'approved' | 'cancelled';
 type Run = 'running' | 'stopping' | 'stopped' | 'done';
 
-// Finished steps keep a check, the current one runs, and steps the agent has not started are not shown.
-// Once the run is stopped, the step it stopped on is cancelled.
+// Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
+// Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
 function stepsUpTo(steps: string[], current: number, stopped = false): StepListStep[] {
-  return steps.slice(0, current + 1).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
+  return (stopped ? steps : steps.slice(0, current + 1)).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 
 function secondsLine(seconds: number) {

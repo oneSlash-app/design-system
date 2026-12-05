@@ -13,7 +13,7 @@ var levels = [
     { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It drafts and checks alone. Every change to shared work, such as a page edit, a pull request or a deploy, waits for a yes.' },
 ];
 // A real app reads `canChange` from the person's role. Only an admin can change how the agent works.
-// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+// The example shows an admin's view. A real app passes `canChange` from the person's role.
 export default function AgentPermissionsLevels(_a) {
     var _b = _a === void 0 ? {} : _a, _c = _b.canChange, canChange = _c === void 0 ? true : _c;
     var _d = useState('ask-every'), level = _d[0], setLevel = _d[1];

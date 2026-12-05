@@ -22,7 +22,7 @@ Design cases, batch 11: agent runs, app states, and the site beside the app. Web
 ### Changed
 
 - `agent-pending-reply`: a stopped or failed run keeps its steps, marks the ones not done, and says what was done. A run with steps follows 'Run that stopped short'.
-- `agent-plan-proposal`: the changes card applies with 'Apply Changes' and is marked 'Applied'. A stopped run keeps its steps.
+- `agent-plan-proposal`: the changes card applies with 'Apply Changes' and is marked 'Applied'. A stopped run keeps its whole step list, with the steps not done cancelled.
 - `agent-asks-before-risky-action`: a decided card is marked with its decision, such as Approved, Applied or Cancelled.
 - `message-composer`: a stopped run keeps its steps, and a message that did not send stays in the thread with its reason.
 - `integrations-list`: a connection whose access ran out shows a dot 'Needs reconnect' `Tag`.

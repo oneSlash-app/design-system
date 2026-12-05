@@ -44,7 +44,6 @@ import RadioGroup from 'oneslash-design-system/components/radioGroup';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
-
 // Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
   { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
@@ -53,7 +52,7 @@ const levels = [
 ];
 
 // A real app reads `canChange` from the person's role. Only an admin can change how the agent works.
-// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+// The example shows an admin's view. A real app passes `canChange` from the person's role.
 export default function AgentPermissionsLevels({ canChange = true }: { canChange?: boolean } = {}) {
   const [level, setLevel] = useState('ask-every');
   const [saving, setSaving] = useState(false);
@@ -128,7 +127,6 @@ import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 type Setting = 'allow' | 'ask' | 'never';
 
-
 type Tool = { id: string; name: string; does: string; risky?: string };
 
 const tools: Tool[] = [
@@ -157,7 +155,7 @@ const firstClients: Client[] = [
 ];
 
 // A real app reads `canChange` from the person's role. Only an admin can change the tools.
-// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+// The example shows an admin's view. A real app passes `canChange` from the person's role.
 export default function AgentPermissionsPerTool({ canChange = true }: { canChange?: boolean } = {}) {
   const [settings, setSettings] = useState<Record<string, Setting>>({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' });
   const [savingTool, setSavingTool] = useState<string | null>(null);

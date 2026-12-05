@@ -7,7 +7,6 @@ import RadioGroup from '../../components/radioGroup';
 import SettingsSection from '../../components/settingsSection';
 import { Center, Stack } from '../../components/layout';
 
-
 // Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
   { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
@@ -16,7 +15,7 @@ const levels = [
 ];
 
 // A real app reads `canChange` from the person's role. Only an admin can change how the agent works.
-// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+// The example shows an admin's view. A real app passes `canChange` from the person's role.
 export default function AgentPermissionsLevels({ canChange = true }: { canChange?: boolean } = {}) {
   const [level, setLevel] = useState('ask-every');
   const [saving, setSaving] = useState(false);

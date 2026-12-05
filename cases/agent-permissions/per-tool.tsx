@@ -17,7 +17,6 @@ import { Center, Cluster, Stack } from '../../components/layout';
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 type Setting = 'allow' | 'ask' | 'never';
 
-
 type Tool = { id: string; name: string; does: string; risky?: string };
 
 const tools: Tool[] = [
@@ -46,7 +45,7 @@ const firstClients: Client[] = [
 ];
 
 // A real app reads `canChange` from the person's role. Only an admin can change the tools.
-// The example is an admin's view; tests pass `canChange={false}` to show a member's.
+// The example shows an admin's view. A real app passes `canChange` from the person's role.
 export default function AgentPermissionsPerTool({ canChange = true }: { canChange?: boolean } = {}) {
   const [settings, setSettings] = useState<Record<string, Setting>>({ read: 'allow', post: 'allow', edit: 'ask', pull: 'ask', deploy: 'ask', delete: 'never' });
   const [savingTool, setSavingTool] = useState<string | null>(null);
