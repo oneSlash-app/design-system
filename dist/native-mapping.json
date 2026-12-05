@@ -55,8 +55,9 @@
     },
     {
       "ods": "checkBox",
-      "swiftui": "`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS)",
-      "compose": "`Checkbox`"
+      "swiftui": "`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS); `Toggle(sources:isOn:)` over the rows for a mixed header",
+      "compose": "`Checkbox`; `TriStateCheckbox` with `ToggleableState.Indeterminate` for a mixed header",
+      "note": "The mixed state (`indeterminate`) is for a header over a partly selected list. A press selects every row. The iOS switch draws no mixed state, so say the count beside it, such as '2 of 3 selected'."
     },
     {
       "ods": "codeBlock",
@@ -86,7 +87,7 @@
       "ods": "diff",
       "swiftui": "A `ScrollView([.horizontal, .vertical])` of a `LazyVStack` of rows: a `Text(\"+\")` or `Text(\"-\")` mark, then the line `.monospaced()`, with `.accessibilityLabel(\"Added: …\")` or `\"Removed: …\"`",
       "compose": "A `LazyColumn` in a `horizontalScroll` of rows: a mark `Text`, then the line in the code family, with `semantics { contentDescription = \"Added: …\" }` or `\"Removed: …\"`",
-      "note": "Added lines use the `success` fill and removed lines the `error` fill, quiet, with primary text. The mark and the spoken word say it too, never color alone. No change shows the empty text."
+      "note": "No system control shows a diff, so it is a monospaced text view with a mark on each row. Added lines use the `success` fill and removed lines the `error` fill, quiet, with primary text. The mark and the spoken word say it too, never color alone. No change shows the empty text."
     },
     {
       "ods": "drawer",
