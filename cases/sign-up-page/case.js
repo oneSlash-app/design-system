@@ -38,6 +38,7 @@ module.exports = {
     'Keep the submit Button loading until the check-your-email view shows.',
     "Name the provider on its button: 'Continue with Google'.",
     'Link or tab to login for people who already have an account.',
+    "Follow the case 'Sign-up from the site' when the visitor chose a plan first.",
   ],
   dont: [
     'Do not ask for anything the account can do without, such as a username or the password twice.',

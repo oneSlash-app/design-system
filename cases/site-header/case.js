@@ -30,6 +30,7 @@ module.exports = {
     "Pass search and the theme menu as `phoneAction`, so they stay at the end of the bar on a phone. With no `links` and no `actions` there is no menu.",
     "Keep the section tabs in the bar, so no section is hidden. On a phone, put the pages of the open section in a menu, as the case 'Menu on a phone' shows in 'Sections with their pages'.",
     "Open the theme menu as the case 'Theme switcher' says, and open search as the case 'Site search' says.",
+    "Show a logged-in visitor one Button, 'Open App', in place of 'Log In' and 'Sign Up'.",
   ],
   dont: [
     'Do not show more than five links in the bar.',

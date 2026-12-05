@@ -16,7 +16,7 @@ For: an agent
 - Say 'Stopped. Nothing was changed.' when nothing was. When part was done, say what: 'Stopped after 2 of 4 steps. The rest of the plan was not done.'
 - Say 'Stopped. Nothing was written.' when a streaming reply is stopped before any text.
 - Keep the text and say 'Stopped before the reply was finished.' when a streaming reply is stopped after some text.
-- Show a failed run in the row: an inline error `Alert` with no close button and `autoDismiss={false}`, the failed step marked, and 'Try Again'.
+- Follow the case 'Run that stopped short' when a run fails or stops at a limit.
 - Turn the row into the agent's reply when the run is done, and remove 'Stop'.
 - Move focus to the message box when 'Stop' goes away and no other control takes its place.
 - Announce the changing part politely, such as the running step: the app wraps it in a polite live region, since `StepList` has none.

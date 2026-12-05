@@ -17,7 +17,7 @@ import { Center, Cluster, Stack } from '../../components/layout';
 var agentName = 'Acme Agent';
 var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };
 var proposedAt = new Date('2025-01-15T11:44:00Z');
-// ODS has no diff part yet, so the changes are a list of the files they touch, each with what changes in it.
+// The changes are a list of the files they touch, each with what changes in it. The case 'Review of an agent's changes' shows the lines with `Diff`.
 var changedFiles = [
     { path: 'pages/pricing.tsx', change: 'Adds the Team plan to the page.' },
     { path: 'data/plans.json', change: 'Sets the Pro price to $15 and adds the Team plan at $25 per seat.' },

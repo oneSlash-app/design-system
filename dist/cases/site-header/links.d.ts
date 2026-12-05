@@ -1,1 +1,3 @@
-export default function SiteHeaderLinks(): import("react").JSX.Element;
+export default function SiteHeaderLinks({ loggedIn }?: {
+    loggedIn?: boolean;
+}): import("react").JSX.Element;

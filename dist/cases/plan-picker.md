@@ -14,6 +14,7 @@ For: an app
 - Say a change that starts later with a Tag 'Starts Dec 1' on the new plan, and a line under the heading: 'Acme is on Pro until Dec 1, 2026, then Free.'
 - Open the picker from 'Change Plan' on the case 'Billing page'. Show it only to a person who can change the plan.
 - Add a `SegmentedControl` as the case 'Range switch' says once the plans bill by the year too. Leave it out while every plan bills monthly.
+- Use the same plan names, prices and limits on the site and in the app, as the rule 'A site promises only what the app does, in the app's words' says.
 
 ## Don't
 

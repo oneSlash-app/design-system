@@ -23,6 +23,8 @@ module.exports = {
     "Put the section's name in `SectionIntro`, so the section has a level 2 heading and a link of its own.",
     "Put one line under the cards that says what the prices are in and who pays: 'Prices in USD. Pro and Business bill each member monthly.'",
     "Add a `SegmentedControl` for monthly and yearly as the case 'Range switch' says once a plan bills by the year. Leave it out while every plan bills monthly.",
+    "Use the same plan names, prices and limits on the site and in the app, as the rule 'A site promises only what the app does, in the app's words' says.",
+    "Send a paid plan's Button to sign-up with that plan, as the case 'Sign-up from the site' says.",
   ],
   dont: [
     "Do not name a Button 'Get Started', 'Choose' or 'Select'. Name the plan it signs up for.",

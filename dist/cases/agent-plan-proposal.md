@@ -9,8 +9,9 @@ For: an agent
 - Follow the rule 'An agent asks before a risky action': the agent does nothing until the person presses 'Approve'.
 - Put the card in the agent's `Message`, in a `Surface` with a heading, the plan, then the buttons.
 - List every step in a `<StepList numbered>`, in the order the agent will do them, each one waiting.
+- Say what the run will touch before it starts: the files, tools or people.
 - Offer 'View Changes' when the changes are ready, so the person sees them before they approve. It opens a `Modal` that lists them.
-- List each changed file in that Modal with one line on what changes in it. ODS has no diff part yet.
+- List each changed file in that Modal with one line on what changes in it. To show the changed lines, use `Diff` as the case 'Review of an agent's changes' does.
 - Order the steps card's buttons 'Cancel', 'Edit', then 'Approve' as the primary Button, at the start of the row under the plan.
 - Order the changes card's buttons 'Cancel', 'Request Changes', then 'Approve' as the primary Button.
 - Let the product write the label 'Approve'. The agent never writes the label of an approve or merge button.
@@ -340,7 +341,7 @@ export default function AgentPlanProposalSteps() {
 
 ## Option: Changes
 
-Use when: The agent has changes ready to apply.
+Use when: The agent has changes ready to apply. For more than one file, follow the case 'Review of an agent's changes'.
 
 Uses: `Button`, `Center`, `Cluster`, `Heading`, `List`, `Message`, `Modal`, `Paragraph`, `Stack`, `StepList`, `Surface`, `Tag`, `Textarea`, `TimeStamp`, `UserImage`
 
@@ -369,7 +370,7 @@ const agentName = 'Acme Agent';
 const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };
 const proposedAt = new Date('2025-01-15T11:44:00Z');
 
-// ODS has no diff part yet, so the changes are a list of the files they touch, each with what changes in it.
+// The changes are a list of the files they touch, each with what changes in it. The case 'Review of an agent's changes' shows the lines with `Diff`.
 const changedFiles = [
   { path: 'pages/pricing.tsx', change: 'Adds the Team plan to the page.' },
   { path: 'data/plans.json', change: 'Sets the Pro price to $15 and adds the Team plan at $25 per seat.' },
