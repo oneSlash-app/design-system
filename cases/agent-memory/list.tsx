@@ -126,7 +126,8 @@ export default function AgentMemoryList() {
       setPending(null);
       setMemories((list) => list.map((m) => (m.id === id ? { ...m, text } : m)));
       setEditingId(null);
-      focusNext.current = () => moreButtons.current[id]?.focus();
+      // The row's More button, or the search field when the saved memory no longer matches the search.
+      focusNext.current = () => (moreButtons.current[id] ?? searchField.current)?.focus();
     }, 1200);
   }
 
@@ -187,7 +188,7 @@ export default function AgentMemoryList() {
       setEditingId(null);
       setMemories([]);
       setQuery('');
-      toastIds.current.push(toast({ type: 'success', message: 'Acme Agent forgot everything it knew about you.' }));
+      toastIds.current.push(toast({ type: 'success', message: 'Acme Agent forgot every memory.' }));
       focusNext.current = () => searchField.current?.focus();
     }, 1200);
   }
@@ -291,7 +292,7 @@ export default function AgentMemoryList() {
 
         {memories.length > 0 && (
           <SettingsSection tone="danger" title="Forget everything" description="This cannot be undone.">
-            <Paragraph size="body2" measure="none">Acme Agent forgets all {memories.length} memories listed above. Your chats stay as they are, and it can learn again from new ones.</Paragraph>
+            <Paragraph size="body2" measure="none">Acme Agent forgets every memory listed here. Your chats and files stay.</Paragraph>
             {confirmingAll ? (
               <>
                 <Paragraph size="body2" measure="none">Forget all {memories.length} memories?</Paragraph>

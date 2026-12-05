@@ -71,3 +71,22 @@ function IndeterminateExample() {
 export const Indeterminate: Story = {
   render: () => <IndeterminateExample />,
 };
+
+// For tests/interactions.spec.ts only: the parent never sets `checked`, as when rows that cannot be selected keep the list partly selected
+function StaysMixedExample() {
+  const [presses, setPresses] = useState(0);
+  return (
+    <Checkbox
+      label="Select all members"
+      secondLabel={`Pressed ${presses} times`}
+      checked={false}
+      indeterminate
+      onChange={() => setPresses((n) => n + 1)}
+    />
+  );
+}
+
+export const StaysMixed: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <StaysMixedExample />,
+};

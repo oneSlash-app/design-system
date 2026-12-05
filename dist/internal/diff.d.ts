@@ -11,6 +11,7 @@ export interface DiffLine {
 export declare const MAX_DIFF_LINES = 2000;
 /**
  * A line-based diff by longest common subsequence. A removed line comes before the added line that replaces it.
+ * A trailing newline adds no empty line, and `\r\n` and `\n` are the same line end.
  * Past 2,000 lines on either side every old line is removed and every new line is added.
  */
 export declare function diffLines(before: string, after: string): DiffLine[];

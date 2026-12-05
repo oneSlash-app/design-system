@@ -113,4 +113,19 @@ function materialPairs(set, roles, pairs, { increased = false } = {}) {
   return out;
 }
 
-module.exports = { pairsFor, partPairs, materialPairs, isReportOnly, REPORT_ONLY };
+// Pairs a part draws that the gate checks but that never drive the increased-contrast derivation,
+// so adding one never moves a released color. Pairs the core list already has are left out.
+const CHECK_ONLY = [
+  // Diff's empty note: secondary text on the panel fill
+  ['text.secondary', 'background.panel', 4.5],
+];
+
+function checkOnlyPairs(set, { increased = false } = {}) {
+  const color = (role) => { const [g, k] = role.split('.'); return set[g][k]; };
+  const seen = new Set(pairsFor(set, { increased }).map((p) => p.pair));
+  return CHECK_ONLY
+    .map(([fgRole, bgRole, min]) => ({ pair: `${fgRole} on ${bgRole}`, fgRole, bgRole, fg: color(fgRole), bg: color(bgRole), min: increased ? increasedMin(min) : min, gated: true }))
+    .filter((p) => !seen.has(p.pair));
+}
+
+module.exports = { pairsFor, partPairs, materialPairs, checkOnlyPairs, isReportOnly, REPORT_ONLY };

@@ -1,8 +1,10 @@
 /** Past this many lines on either side nothing is matched, so the work stays small */
 export var MAX_DIFF_LINES = 2000;
-var split = function (text) { return (text === '' ? [] : text.split('\n')); };
+// One trailing newline ends the last line and adds none. Windows line ends count as one
+var split = function (text) { return (text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/)); };
 /**
  * A line-based diff by longest common subsequence. A removed line comes before the added line that replaces it.
+ * A trailing newline adds no empty line, and `\r\n` and `\n` are the same line end.
  * Past 2,000 lines on either side every old line is removed and every new line is added.
  */
 export function diffLines(before, after) {

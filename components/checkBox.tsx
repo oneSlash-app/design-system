@@ -14,7 +14,7 @@ interface CheckboxProps {
   'aria-describedby'?: string;
   /** Names a checkbox that has no visible label, e.g. a row checkbox named for its row */
   'aria-label'?: string;
-  /** Mixed state, e.g. the header checkbox of a partly selected list. Shows a dash. A press calls `onChange(true)`. Does nothing while `checked` */
+  /** Mixed state, e.g. the header checkbox of a partly selected list. Shows a dash. A press calls `onChange(true)` and stays mixed until the parent sets `checked`. Does nothing while `checked` */
   indeterminate?: boolean;
 }
 
@@ -46,6 +46,12 @@ export default function Checkbox({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (disabled) return;
+    // While mixed, the parent decides: the box stays mixed until it sets `checked`
+    if (isMixed) {
+      event.target.indeterminate = true;
+      onChange?.(event.target.checked);
+      return;
+    }
     setIsChecked(event.target.checked);
     onChange?.(event.target.checked);
   };

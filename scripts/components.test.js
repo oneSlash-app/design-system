@@ -4527,9 +4527,12 @@ test('Diff scrolls sideways by default, wraps with wrap, and caps its height wit
 
 test('Diff handles 2,000 lines and a very long line without trouble', () => {
   const Diff = load('diff');
-  const lines = Array.from({ length: 2000 }, (_, i) => ({ kind: i % 2 ? 'added' : 'same', text: `line ${i}` }));
+  const long = 'y'.repeat(100000);
+  const lines = Array.from({ length: 2000 }, (_, i) => ({ kind: i % 2 ? 'added' : 'same', text: i === 1 ? long : `line ${i}` }));
   const markup = html(h(Diff, { id: 'd', label: 'x', lines, maxRows: 10 }));
   assert.equal((markup.match(/<tr/g) || []).length, 2000);
+  // The long line is drawn whole, in its row
+  assert.ok(markup.includes(`<span class="sr-only">Added: </span>${long}`));
 });
 
 // Output captured before Checkbox took indeterminate and aria-label (2.29.0). Without them the markup stays byte for byte the same.

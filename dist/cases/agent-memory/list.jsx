@@ -117,7 +117,8 @@ export default function AgentMemoryList() {
             setPending(null);
             setMemories(function (list) { return list.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { text: text }) : m); }); });
             setEditingId(null);
-            focusNext.current = function () { var _a; return (_a = moreButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+            // The row's More button, or the search field when the saved memory no longer matches the search.
+            focusNext.current = function () { var _a, _b; return (_b = ((_a = moreButtons.current[id]) !== null && _a !== void 0 ? _a : searchField.current)) === null || _b === void 0 ? void 0 : _b.focus(); };
         }, 1200);
     }
     // The confirm opens in the row, with focus on 'Cancel'.
@@ -177,7 +178,7 @@ export default function AgentMemoryList() {
             setEditingId(null);
             setMemories([]);
             setQuery('');
-            toastIds.current.push(toast({ type: 'success', message: 'Acme Agent forgot everything it knew about you.' }));
+            toastIds.current.push(toast({ type: 'success', message: 'Acme Agent forgot every memory.' }));
             focusNext.current = function () { var _a; return (_a = searchField.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200);
     }
@@ -231,7 +232,7 @@ export default function AgentMemoryList() {
         </SettingsSection>
 
         {memories.length > 0 && (<SettingsSection tone="danger" title="Forget everything" description="This cannot be undone.">
-            <Paragraph size="body2" measure="none">Acme Agent forgets all {memories.length} memories listed above. Your chats stay as they are, and it can learn again from new ones.</Paragraph>
+            <Paragraph size="body2" measure="none">Acme Agent forgets every memory listed here. Your chats and files stay.</Paragraph>
             {confirmingAll ? (<>
                 <Paragraph size="body2" measure="none">Forget all {memories.length} memories?</Paragraph>
                 <Cluster gap="small">

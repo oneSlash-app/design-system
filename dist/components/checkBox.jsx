@@ -19,6 +19,12 @@ export default function Checkbox(_a) {
     var handleChange = function (event) {
         if (disabled)
             return;
+        // While mixed, the parent decides: the box stays mixed until it sets `checked`
+        if (isMixed) {
+            event.target.indeterminate = true;
+            onChange === null || onChange === void 0 ? void 0 : onChange(event.target.checked);
+            return;
+        }
         setIsChecked(event.target.checked);
         onChange === null || onChange === void 0 ? void 0 : onChange(event.target.checked);
     };

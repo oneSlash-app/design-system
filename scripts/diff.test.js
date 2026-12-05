@@ -30,6 +30,20 @@ test('diffLines matches an inserted and a deleted line in the middle of a file',
   assert.deepEqual(out.map((l) => l.kind + ':' + l.text), ['same:a', 'removed:b', 'same:c', 'same:d', 'added:e']);
 });
 
+test('diffLines drops one trailing newline, so a text ending in a newline adds no empty line', () => {
+  assert.deepEqual(diffLines('a', 'a\n'), [{ kind: 'same', text: 'a', oldNumber: 1, newNumber: 1 }]);
+  assert.deepEqual(diffLines('a\nb\n', 'a\nc\n').map((l) => l.kind + ':' + l.text), ['same:a', 'removed:b', 'added:c']);
+  // Only one: a second newline is an empty last line
+  assert.deepEqual(diffLines('a\n', 'a\n\n').map((l) => l.kind + ':' + l.text), ['same:a', 'added:']);
+  // A lone newline is one empty line
+  assert.deepEqual(diffLines('', '\n'), [{ kind: 'added', text: '', newNumber: 1 }]);
+});
+
+test('diffLines reads \\r\\n and \\n line ends as the same', () => {
+  assert.ok(diffLines('a\r\nb\r\n', 'a\nb\n').every((l) => l.kind === 'same'));
+  assert.deepEqual(diffLines('a\r\nb', 'a\nc').map((l) => l.kind + ':' + l.text), ['same:a', 'removed:b', 'added:c']);
+});
+
 test('diffLines past 2,000 lines on either side matches nothing', () => {
   const big = Array.from({ length: 2001 }, (_, i) => `line ${i}`).join('\n');
   const out = diffLines(big, big);

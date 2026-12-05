@@ -65,7 +65,7 @@ test('the increased sets are checked at their higher minimums', () => {
   assert.deepEqual([row.min, row.gated], [7, true]);
   assert.ok(report.some((r) => r.mode === 'lightIncreased' && r.pair === 'misc.divider on background.default' && r.ratio >= 3));
   assert.ok(!report.some((r) => r.mode === 'light' && r.pair === 'misc.divider on background.default'));
-  assert.equal(report.length, 1040);
+  assert.equal(report.length, 1060);
 });
 
 test('report-only pairs stay report-only in the increased sets', () => {
@@ -100,7 +100,7 @@ test('the printed output names every failure, including those with no pair row',
   const t2 = structuredClone(tokens);
   t2.colors.dark.text.disabled = '#FFFFFF';
   assert.match(lines(checkContrast(t2)).join('\n'), /default +darkIncreased +text levels out of order +FAIL/);
-  assert.match(lines(checkContrast(tokens)).at(-1), /^1040 pairs checked, 0 failed$/);
+  assert.match(lines(checkContrast(tokens)).at(-1), /^1060 pairs checked, 0 failed$/);
 });
 
 test('part pairs are checked but never change the derived sets', () => {
@@ -111,6 +111,17 @@ test('part pairs are checked but never change the derived sets', () => {
   assert.equal(new Set(keys).size, keys.length);
   assert.equal(withIncreased(tokens).forest.darkIncreased.text.secondary, '#B1BE98');
   assert.equal(withIncreased(tokens).forest.lightIncreased.secondary.main, '#525D3F');
+});
+
+test('secondary text on the panel fill is gated in every theme and mode, and never changes the derived sets', () => {
+  const { withIncreased } = require('./tokens/increase-contrast.js');
+  const rows = checkContrast(tokens).report.filter((r) => r.pair === 'text.secondary on background.panel');
+  assert.equal(rows.length, 20);
+  for (const r of rows) {
+    assert.equal(r.gated, true);
+    assert.ok(r.ratio >= r.min, `${r.theme} ${r.mode} ${r.ratio}`);
+  }
+  assert.equal(withIncreased(tokens).forest.darkIncreased.text.secondary, '#B1BE98');
 });
 
 test('the selected row pair is gated and passes in every theme and mode', () => {
