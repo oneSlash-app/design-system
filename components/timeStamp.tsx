@@ -7,6 +7,8 @@ interface TimeStampProps{
     textSize?: 'small' | 'medium' | 'large';
     textColor?: 'secondary' | 'primary';
     data?: 'date-and-time' | 'date' | 'time';
+    /** With `absolute`: `'24'` prints 14:40 and `'12'` prints 2:40 PM. Default `'24'`. */
+    hourCycle?: '24' | '12';
   }
   
 export default function TimeStamp({
@@ -15,6 +17,7 @@ export default function TimeStamp({
     textSize = 'small',
     textColor = 'secondary',
     data = 'date-and-time',
+    hourCycle = '24',
 }: TimeStampProps) {
 
     // absolute timestamp
@@ -31,7 +34,9 @@ export default function TimeStamp({
         const dayOfWeek = daysOfWeek[date.getDay()];
 
         const dateString = `${month}/${day}/${year} ${dayOfWeek}`;
-        const timeString = `${formattedHours}:${formattedMinutes}`;
+        const timeString = hourCycle === '12'
+            ? `${hours % 12 || 12}:${formattedMinutes} ${hours < 12 ? 'AM' : 'PM'}`
+            : `${formattedHours}:${formattedMinutes}`;
 
         if (data === 'date') {
             return dateString;

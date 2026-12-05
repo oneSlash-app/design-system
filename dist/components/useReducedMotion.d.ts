@@ -1,0 +1,6 @@
+/**
+ * True when the visitor asks for reduced motion, and it follows the setting as it changes.
+ * True on the server and while hydrating, so motion that starts by itself waits for the browser's answer.
+ * CSS motion already stops with `motion-reduce:`; use this for motion a script starts, such as a demo that plays on open.
+ */
+export default function useReducedMotion(): boolean;

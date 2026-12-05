@@ -32,12 +32,13 @@ For: an app, an agent
 
 Use when: One setting for how much the agent does without asking is enough.
 
-Uses: `Center`, `FormField`, `Heading`, `Paragraph`, `RadioGroup`, `SettingsSection`, `Stack`
+Uses: `Alert`, `Center`, `FormField`, `Heading`, `Paragraph`, `RadioGroup`, `SettingsSection`, `Stack`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Heading from 'oneslash-design-system/components/heading';
+import Alert from 'oneslash-design-system/components/alert';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import FormField from 'oneslash-design-system/components/formField';
 import RadioGroup from 'oneslash-design-system/components/radioGroup';
@@ -78,8 +79,9 @@ export default function AgentPermissionsLevels({ canChange = true }: { canChange
         <Stack gap="small">
           <Heading level={1} size="h5">Agent</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">How Acme Agent works for everyone in this workspace.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
+        {/* One line at the top says why nothing can be changed, and who can. */}
+        {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
           <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are any change to shared work, such as a page edit or a pull request, and messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
             {(f) => (
@@ -105,13 +107,14 @@ export default function AgentPermissionsLevels({ canChange = true }: { canChange
 
 Use when: An admin sets each tool or action on its own.
 
-Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Paragraph`, `SegmentedControl`, `SettingsSection`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Toaster`, `dismissToast`, `toast`
+Uses: `Alert`, `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Paragraph`, `SegmentedControl`, `SettingsSection`, `Stack`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `Toaster`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
+import Alert from 'oneslash-design-system/components/alert';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import SegmentedControl from 'oneslash-design-system/components/segmentedControl';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
@@ -190,7 +193,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
   }
 
   // Each row's choice stands alone, so it saves as soon as it is made, and shows nothing when it works.
-  // SegmentedControl cannot be disabled, so a press on a row that is still saving does nothing.
+  // A press on a row that is still saving does nothing. The row stays enabled, so focus stays on it.
   function choose(tool: Tool, next: string) {
     if (!canChange || savingTool === tool.id || next === settings[tool.id]) return;
     setSettings((current) => ({ ...current, [tool.id]: next as Setting }));
@@ -235,8 +238,9 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
         <Stack gap="small">
           <Heading level={1} size="h5">Agent tools</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">What Acme Agent may do in this workspace, for everyone.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
+        {/* One line at the top says why nothing can be changed, and who can. */}
+        {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
           <TableContainer>
@@ -260,6 +264,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
                     aria-label={t.name}
                     options={t.risky ? riskyOptions : allOptions}
                     value={settings[t.id]}
+                    disabled={!canChange}
                     onChange={(next) => choose(t, next)}
                   />
                 </TableCell>

@@ -18,12 +18,15 @@ interface DiffProps {
     emptyText?: string;
     /** Wrap long lines instead of scrolling them sideways. Default false. */
     wrap?: boolean;
+    /** Draw each line's number in the old text and in the new text, before its mark. Default false. */
+    lineNumbers?: boolean;
 }
 /**
  * The lines a change adds and removes, in a figure: a visible label, then a table in a named region. An added
  * line has a quiet success fill and a removed line a quiet error fill, and each also has a `+` or `-` mark and
  * hidden text 'Added: ' or 'Removed: ', so color is never the only sign. A long line scrolls inside the region,
  * a Tab stop a keyboard can scroll; the page never does. When nothing changed it shows `emptyText` instead.
+ * `lineNumbers` adds the old and the new line number to each row, for eyes only.
  */
-export default function Diff({ id, label, lines, maxRows, emptyText, wrap }: DiffProps): React.JSX.Element;
+export default function Diff({ id, label, lines, maxRows, emptyText, wrap, lineNumbers }: DiffProps): React.JSX.Element;
 export { Diff };

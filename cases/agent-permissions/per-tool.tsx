@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
+import Alert from '../../components/alert';
 import Paragraph from '../../components/paragraph';
 import SegmentedControl from '../../components/segmentedControl';
 import SettingsSection from '../../components/settingsSection';
@@ -80,7 +81,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
   }
 
   // Each row's choice stands alone, so it saves as soon as it is made, and shows nothing when it works.
-  // SegmentedControl cannot be disabled, so a press on a row that is still saving does nothing.
+  // A press on a row that is still saving does nothing. The row stays enabled, so focus stays on it.
   function choose(tool: Tool, next: string) {
     if (!canChange || savingTool === tool.id || next === settings[tool.id]) return;
     setSettings((current) => ({ ...current, [tool.id]: next as Setting }));
@@ -125,8 +126,9 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
         <Stack gap="small">
           <Heading level={1} size="h5">Agent tools</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">What Acme Agent may do in this workspace, for everyone.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
+        {/* One line at the top says why nothing can be changed, and who can. */}
+        {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
           <TableContainer>
@@ -150,6 +152,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
                     aria-label={t.name}
                     options={t.risky ? riskyOptions : allOptions}
                     value={settings[t.id]}
+                    disabled={!canChange}
                     onChange={(next) => choose(t, next)}
                   />
                 </TableCell>

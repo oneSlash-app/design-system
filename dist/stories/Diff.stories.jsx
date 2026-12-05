@@ -7,6 +7,7 @@ var meta = {
         maxRows: { control: "number" },
         emptyText: { control: "text" },
         wrap: { control: "boolean" },
+        lineNumbers: { control: "boolean" },
     },
     decorators: [function (Story) { return <div style={{ width: 520, maxWidth: "100%" }}><Story /></div>; }],
 };
@@ -37,4 +38,8 @@ export var Capped = {
 };
 export var Empty = {
     args: { id: "diff-empty", label: "limits.ts", lines: diffLines(before, before) },
+};
+// The old and the new line number before each mark
+export var LineNumbers = {
+    args: { id: "diff-line-numbers", label: "limits.ts", lines: diffLines(before, after), lineNumbers: true },
 };

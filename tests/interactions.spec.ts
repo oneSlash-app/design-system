@@ -6758,6 +6758,14 @@ test.describe('Agent cases of batch 11', () => {
     for (const radio of await page.getByRole('radio').all()) await expect(radio).toBeDisabled();
     await page.goto('/iframe.html?id=agentpermissions--per-tool-member-probe&viewMode=story');
     await expect(page.getByText(line, { exact: true })).toBeVisible();
+    // Each tool shows its setting and cannot be pressed or reached by Tab
+    const tools = page.getByRole('radiogroup');
+    await expect(tools).toHaveCount(6);
+    for (const radio of await page.getByRole('radio').all()) await expect(radio).toBeDisabled();
+    const first = tools.first();
+    const picked = await first.getByRole('radio', { checked: true }).textContent();
+    await first.getByRole('radio', { checked: false }).first().click({ force: true });
+    await expect(first.getByRole('radio', { checked: true })).toHaveText(picked!);
     await expect(page.getByRole('button', { name: /^Revoke / })).toHaveCount(0);
   });
 
@@ -6902,8 +6910,6 @@ test.describe('App cases of batch 11', () => {
     await expect(count).toHaveText('8 tasks');
     // One row by keyboard makes the header mixed again, and the bar takes the toolbar's place
     await expect(page.getByRole('button', { name: 'Add Task' })).toBeVisible();
-    // Checkbox follows `checked` in an effect, so a row shows the cleared state a few ms after the header does
-    await expect(box(page, 'Select Translate the FAQ')).toBeChecked({ checked: false });
     await box(page, 'Select Translate the FAQ').focus();
     await page.keyboard.press('Space');
     await expect(header).toBeChecked({ indeterminate: true });
@@ -7173,9 +7179,9 @@ test.describe('Site cases of batch 11', () => {
     const play = page.getByRole('button', { name: 'Play' });
     const pause = page.getByRole('button', { name: 'Pause' });
     const scene = (name: string) => page.getByRole('radio', { name });
-    // The probe plays on open as a real site does, unless the visitor asks for reduced motion
+    // The example plays on open as a real site does, unless the visitor asks for reduced motion (useReducedMotion)
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/iframe.html?id=productdemo--scripted-probe&viewMode=story');
+    await page.goto('/iframe.html?id=cases--product-demo-scripted&viewMode=story');
     await expect(play).toBeVisible();
     // The frame says it is an example
     await expect(page.getByText('Example', { exact: true })).toBeVisible();
@@ -7255,5 +7261,74 @@ test.describe('Site cases of batch 11', () => {
     await page.getByRole('button', { name: 'Sign Up' }).click();
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible({ timeout: 3000 });
     await expect(page.getByText('Your plan is Pro. The 14-day trial starts when you open the link.')).toBeVisible();
+  });
+});
+
+test.describe('Part gaps of batch 11', () => {
+  test('a Checkbox takes a ref and shows a new `checked` in the same render', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-checkbox--follows-parent&viewMode=story');
+    const box = page.getByRole('checkbox', { name: 'Email me' });
+    const flip = page.getByRole('button', { name: 'Flip' });
+    for (const checked of [true, false, true]) {
+      await flip.click();
+      await expect(box).toBeChecked({ checked });
+    }
+    // The parent read the box right after each render and it was never one render behind
+    await expect(page.getByText('Behind 0 times')).toBeVisible();
+    // The ref reaches the input
+    await page.getByRole('button', { name: 'Focus the box' }).click();
+    await expect(box).toBeFocused();
+    // A press still checks it and tells the parent
+    await page.keyboard.press('Space');
+    await expect(box).toBeChecked({ checked: false });
+    await expect(page.getByText('Behind 0 times')).toBeVisible();
+  });
+
+  test('a disabled SegmentedControl keeps its value and takes no press, focus or arrow key', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-segmentedcontrol--disabled&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Range' });
+    await expect(group).toHaveAttribute('aria-disabled', 'true');
+    await expect(group.getByRole('radio', { name: 'Month' })).toBeChecked();
+    for (const radio of await group.getByRole('radio').all()) await expect(radio).toBeDisabled();
+    await group.getByRole('radio', { name: 'Week' }).click({ force: true });
+    await expect(group.getByRole('radio', { name: 'Month' })).toBeChecked();
+    await page.keyboard.press('Tab');
+    expect(await group.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+  });
+
+  test('a Link that says it opens a new tab, inside a named table, does not make a phone page scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-table--scrolls-with-links&viewMode=story');
+    const region = page.getByRole('region', { name: 'Sources' });
+    await expect(region.getByRole('link', { name: 'Pricing (opens in a new tab)' })).toHaveCount(1);
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    // The table itself still scrolls inside its region
+    const m = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+  });
+
+  test('the scripted demo follows the reduced motion setting until the visitor chooses', async ({ page }) => {
+    const play = page.getByRole('button', { name: 'Play' });
+    const pause = page.getByRole('button', { name: 'Pause' });
+    await page.goto('/iframe.html?id=cases--product-demo-scripted&viewMode=story');
+    await expect(pause).toBeVisible();
+    // Asking for reduced motion while it plays stops it
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(play).toBeVisible();
+    // The visitor's own Play stands, whatever the setting says after that
+    await play.click();
+    await expect(pause).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(pause).toBeVisible();
+  });
+
+  test("TimeStamp hourCycle '12' and Diff lineNumbers show in their stories", async ({ page }) => {
+    await page.goto('/iframe.html?id=components-timestamp--twelve-hour&viewMode=story');
+    await expect(page.locator('time')).toHaveText(['2:40 PM', '12:05 AM', '11/16/2026 Mon 2:40 PM', '14:40']);
+    await page.goto('/iframe.html?id=components-diff--line-numbers&viewMode=story');
+    const firstRow = page.getByRole('region', { name: 'limits.ts' }).locator('tr').first();
+    await expect(firstRow.locator('td')).toHaveText(['1', '1', '', 'export const limits = {']);
   });
 });
