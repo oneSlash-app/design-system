@@ -6475,3 +6475,148 @@ test.describe('Focus after a confirm in the row', () => {
     await expect(button(page, second)).toBeFocused();
   });
 });
+
+test.describe('Agent cases of batch 11', () => {
+  test('no case of batch 11 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['agent-run-failure-step-failed', 'agent-run-failure-limit-reached', 'agent-changes-review-all-at-once', 'agent-changes-review-per-change', 'agent-handoff-to-person', 'agent-handoff-to-agent', 'agent-permissions-levels', 'agent-permissions-per-tool', 'agent-memory-list']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('Accept moves focus to the next undecided change and the apply label counts accepted changes', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-changes-review-per-change&viewMode=story');
+    const accept = (path: string) => page.getByRole('button', { name: `Accept the change to ${path}` });
+    const reason = page.getByText('Accept at least one change to apply it.');
+    // With none accepted, Apply is disabled and a line says why
+    await expect(page.getByRole('button', { name: 'Apply 0 Changes' })).toBeDisabled();
+    await expect(reason).toBeVisible();
+
+    await accept('pages/pricing.tsx').focus();
+    await page.keyboard.press('Enter');
+    await expect(accept('data/plans.json')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 1 Change' })).toBeEnabled();
+    await expect(reason).toHaveCount(0);
+    // Accepting only marks the change: nothing is applied yet
+    await expect(page.getByText('Accepted', { exact: true })).toHaveCount(1);
+    await expect(page.getByText(/^Applied/)).toHaveCount(0);
+
+    // Reject is the next Button; rejecting moves on too, and the count stays the accepted count
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Reject the change to data/plans.json' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(accept('components/footer.tsx')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 1 Change' })).toBeVisible();
+    await expect(page.getByText('Rejected', { exact: true })).toHaveCount(1);
+
+    // The last undecided change: focus goes to Apply, which counts 2
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeFocused();
+
+    // Undo puts the change back and focus on its Accept; deciding it again goes back to Apply
+    await page.getByRole('button', { name: 'Undo the decision on data/plans.json' }).click();
+    await expect(accept('data/plans.json')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Applied 2 changes. 1 change was not applied.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: /^(Accept|Reject|Undo|Apply)/ })).toHaveCount(0);
+
+    // With every change rejected, Apply stays disabled and focus goes to Reject All
+    await page.goto('/iframe.html?id=cases--agent-changes-review-per-change&viewMode=story');
+    for (const path of ['pages/pricing.tsx', 'data/plans.json', 'components/footer.tsx']) {
+      await page.getByRole('button', { name: `Reject the change to ${path}` }).click();
+    }
+    await expect(page.getByRole('button', { name: 'Reject All' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply 0 Changes' })).toBeDisabled();
+    await expect(reason).toBeVisible();
+  });
+
+  test('Try Step Again reruns only the failed step', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-run-failure-step-failed&viewMode=story');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps).toHaveText([
+      'Done: Read the pricing page',
+      'Done: Add the Business plan to plans.json',
+      /^Failed: Update the plan table.*Another change was saving it/,
+      'Waiting: Open a pull request',
+    ]);
+    await expect(page.getByRole('status')).toHaveText('2 of 4 steps are done. No files were changed after step 2.');
+
+    await page.getByRole('button', { name: 'Try Step Again' }).click();
+    // The done steps stay done; only the failed step runs again, and Stop takes focus
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
+    await expect(steps).toHaveText([
+      'Done: Read the pricing page',
+      'Done: Add the Business plan to plans.json',
+      'Running: Update the plan table',
+      'Waiting: Open a pull request',
+    ]);
+    await expect(steps.nth(3)).toHaveText('Running: Open a pull request', { timeout: 3000 });
+    await expect(steps.nth(0)).toHaveText('Done: Read the pricing page');
+    await expect(steps.nth(1)).toHaveText('Done: Add the Business plan to plans.json');
+    await expect(steps.nth(2)).toHaveText('Done: Update the plan table');
+    await expect(page.getByText('The Business plan is on the pricing page, and the pull request is open for review.')).toBeVisible({ timeout: 3000 });
+  });
+
+  test('a run that stops moves focus to its first Button and says once what is done', async ({ page }) => {
+    await page.goto('/iframe.html?id=agentrunfailure--step-failed-probe&viewMode=story');
+    const status = page.getByRole('status');
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stop Here' })).toBeFocused({ timeout: 6000 });
+    await expect(status).toHaveText('2 of 4 steps are done. No files were changed after step 2.');
+    // Stop Here ends the run where it is: the failed step stays failed and the rest are cancelled
+    await page.keyboard.press('Enter');
+    const steps = page.getByRole('list', { name: "Acme Agent's steps" }).getByRole('listitem');
+    await expect(steps.nth(2)).toHaveText('Failed: Update the plan table');
+    await expect(steps.nth(3)).toHaveText('Cancelled: Open a pull request');
+    await expect(status).toHaveText('Stopped at step 3. 2 of 4 steps are done. No files were changed after step 2. Steps 3 to 4 were not done.');
+  });
+
+  test('Forget in a memory row moves focus as the row confirm does', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-memory-list&viewMode=story');
+    const lead = 'Dana Lee leads the pricing work for the launch.';
+    const short = 'Dana prefers short answers with a link to the task.';
+    const cents = 'Prices are written with cents, such as $8.00.';
+    const hours = 'Dana works from 9:00 AM to 5:00 PM Central time.';
+    const more = (text: string) => page.getByRole('button', { name: `More actions for ${text}` });
+    const askToForget = async (text: string) => {
+      await more(text).focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('menuitem', { name: 'Forget' }).click();
+      await expect(page.getByRole('button', { name: `Cancel forgetting ${text}` })).toBeFocused();
+    };
+    const forget = async (text: string) => {
+      await askToForget(text);
+      await page.getByRole('button', { name: `Forget ${text}` }).click();
+    };
+
+    // The confirm opens with focus on Cancel, and Cancel gives focus back to the row's More button
+    await askToForget(lead);
+    await page.keyboard.press('Enter');
+    await expect(more(lead)).toBeFocused();
+
+    // After forgetting, focus goes to the next row's More button
+    await forget(lead);
+    await expect(more(short)).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText(lead)).toHaveCount(0);
+    // On the last row it goes to the one before
+    await forget(hours);
+    await expect(more(cents)).toBeFocused({ timeout: 3000 });
+    await forget(cents);
+    await expect(more(short)).toBeFocused({ timeout: 3000 });
+    // With no row left it goes to the search field, and the list says it is empty
+    await forget(short);
+    await expect(page.getByRole('searchbox', { name: 'Search memories' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('No memories', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Forget Everything' })).toHaveCount(0);
+  });
+});
