@@ -6783,6 +6783,60 @@ test.describe('App cases of batch 11', () => {
     await expect(box(page, 'Select INV-1290')).toHaveCount(0);
   });
 
+  test('a delete on the last page goes to a page with rows, and deleting every invoice shows the empty list', async ({ page }) => {
+    await story(page, 'bulk-actions-paged-table');
+    await page.getByRole('button', { name: 'Clear Selection' }).click();
+    const next = page.getByRole('button', { name: 'Next page' });
+    for (let i = 0; i < 9; i++) await next.click();
+    await expect(page.getByText('Page 10 of 10').first()).toBeVisible();
+    // Page 10 holds 15 invoices: pick them all and delete them
+    await box(page, 'Select all invoices on this page').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#bulk-actions-paged-table-count')).toHaveText('15 selected');
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Delete 15 Invoices' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 3000 });
+    // The pager shows a page that exists, with rows, and focus is on the header Checkbox
+    await expect(page.getByText('Page 9 of 9').first()).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: /^Select INV-/ })).toHaveCount(25);
+    await expect(box(page, 'Select all invoices on this page')).toBeFocused();
+
+    // Every invoice: the empty list takes the table's place, and focus goes to its Button
+    await box(page, 'Select all invoices on this page').focus();
+    await page.keyboard.press('Space');
+    await page.getByRole('button', { name: 'Select All 225' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Delete 225 Invoices' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 3000 });
+    await expect(page.getByText('No invoices yet')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create Invoice' })).toBeFocused();
+    await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Export All' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Invoice pages' })).toHaveCount(0);
+  });
+
+  test('a new message after a discard gets its own row, so a Discard takes out only one', async ({ page }) => {
+    for (const id of ['message-send-failure-retrying', 'message-send-failure-needs-a-person']) {
+      await story(page, id);
+      const composer = page.getByRole('textbox', { name: 'Message' });
+      const discards = page.getByRole('button', { name: /^Discard: / });
+      await composer.fill('First new message.');
+      await composer.press('Enter');
+      await expect(discards).toHaveCount(2);
+      // Discard the message the example opened with, then send another
+      await discards.first().click();
+      await expect(discards).toHaveCount(1);
+      await composer.fill('Second new message.');
+      await composer.press('Enter');
+      await expect(discards).toHaveCount(2);
+      // Discarding one takes out only that one
+      await page.getByRole('button', { name: 'Discard: Second new message.' }).click();
+      await expect(discards).toHaveCount(1);
+      await expect(page.getByText('First new message.')).toBeVisible();
+      await expect(page.getByText('Second new message.')).toHaveCount(0);
+    }
+  });
+
   test('Send Now and Discard move focus to the message box, which stays usable while a message waits', async ({ page }) => {
     await story(page, 'message-send-failure-retrying');
     const composer = page.getByRole('textbox', { name: 'Message' });

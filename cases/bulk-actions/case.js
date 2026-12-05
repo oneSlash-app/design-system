@@ -32,6 +32,8 @@ module.exports = {
     'Keep the picked rows when the person changes page, sorts or comes back.',
     "Confirm a delete as the case 'Delete confirm' does for many things at once: a small Modal titled with the count, 'Delete 3 Invoices', that names what goes.",
     "Move focus to the header Checkbox after 'Clear Selection' and after a delete, because the bar and its Buttons are gone.",
+    'Stay on the same page after a delete if it still has rows, or go to the last page that does.',
+    "Show the case 'Empty list' in the table's place when a delete leaves no rows. Focus goes to its Button.",
     "Say what happened in a toast that counts: '3 invoices deleted.'",
   ],
   dont: [

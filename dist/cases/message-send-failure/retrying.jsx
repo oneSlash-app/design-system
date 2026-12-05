@@ -47,6 +47,8 @@ export default function MessageSendFailureRetrying() {
     var _d = useState(''), status = _d[0], setStatus = _d[1];
     var timer = useRef();
     var composer = useRef(null);
+    // Each new message gets its own id, so no two rows share one after a discard.
+    var nextId = useRef(firstThread.length + 1);
     // The thread as last drawn, for the request that ends later.
     var latest = useRef(thread);
     latest.current = thread;
@@ -61,7 +63,8 @@ export default function MessageSendFailureRetrying() {
     });
     // The Composer keeps working while a message waits. Offline, a new message waits in the thread too.
     function send() {
-        setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: "m".concat(rows.length + 1), from: me, at: new Date(), text: text.trim(), state: online ? 'sent' : 'waiting' }], false); });
+        var id = "m".concat(nextId.current++);
+        setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: id, from: me, at: new Date(), text: text.trim(), state: online ? 'sent' : 'waiting' }], false); });
         setText('');
     }
     // Sends at once. Here the connection is back, so every waiting message goes with it.

@@ -26,7 +26,7 @@ module.exports = {
     "Use `variant=\"dot\"` for a state that changes and may need the person: 'Past due', 'Canceling', 'Connected'.",
     "Give the dot a color only when the state needs action: `color=\"error\"` for 'Past due', `color=\"warning\"` for 'Canceling'. One exception: `color=\"info\"` for a charge that has not happened yet, 'Upcoming', so it does not read as paid. A usual state, such as 'Connected', keeps the grey dot.",
     "Use `variant=\"textOnly\"` with no color for a settled record: 'Paid', 'Refunded'.",
-    "Write one word or two, in sentence case: 'Past due', 'Needs reconnecting'.",
+    "Write one word or two, in sentence case: 'Past due', 'Needs reconnect'.",
     "Put the Tag in a 'Status' column, or at the end of the row's text. It is not clickable.",
   ],
   dont: [

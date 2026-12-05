@@ -32,6 +32,8 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import Modal from '../../components/modal';
 import Tag from '../../components/tag';
+import Surface from '../../components/surface';
+import EmptyBox from '../../components/emptyBox';
 import Pagination from '../../components/pagination';
 import TableContainer from '../../components/tableContainer';
 import TableHeader from '../../components/tableHeader';
@@ -81,6 +83,8 @@ export default function BulkActionsPagedTable() {
     var timer = useRef();
     var toastIds = useRef([]);
     var clearButton = useRef(null);
+    // With no invoice left there is no header Checkbox, so focus goes to the empty state's Button.
+    var createButton = useRef(null);
     // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.
     var headerBox = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
@@ -96,7 +100,7 @@ export default function BulkActionsPagedTable() {
         focusNext.current = undefined;
         move === null || move === void 0 ? void 0 : move();
     });
-    var headerCheckbox = function () { var _a; return (_a = headerBox.current) === null || _a === void 0 ? void 0 : _a.querySelector('input'); };
+    var headerCheckbox = function () { var _a, _b; return (_b = (_a = headerBox.current) === null || _a === void 0 ? void 0 : _a.querySelector('input')) !== null && _b !== void 0 ? _b : createButton.current; };
     var pageCount = Math.ceil(invoices.length / PAGE_SIZE);
     var rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     var pickedInvoices = invoices.filter(function (inv) { return picked.includes(inv.id); });
@@ -145,7 +149,10 @@ export default function BulkActionsPagedTable() {
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
             setDeleting(false);
-            setInvoices(function (list) { return list.filter(function (inv) { return !ids.includes(inv.id); }); });
+            var left = invoices.filter(function (inv) { return !ids.includes(inv.id); });
+            setInvoices(left);
+            // Fewer pages may be left: stay on this page if it still exists, or go to the last one.
+            setPage(function (p) { return Math.min(p, Math.max(1, Math.ceil(left.length / PAGE_SIZE))); });
             setPicked([]);
             setConfirming(false);
             toastIds.current.push(toast({ type: 'success', message: "".concat(plural(ids.length), " deleted.") }));
@@ -180,37 +187,41 @@ export default function BulkActionsPagedTable() {
             }}/>
               </Tooltip>
               <Button ref={clearButton} size="small" type="tertiary" state="enabled" label="Clear Selection" onClickButton={clearSelection}/>
-            </Cluster>) : (<Button size="small" type="secondary" state="enabled" label="Export All" onClickButton={function () { return toastIds.current.push(toast({ type: 'success', message: "Export of ".concat(plural(invoices.length), " sent to dana@acme.example.") })); }}/>)}
+            </Cluster>) : invoices.length === 0 ? null : (<Button size="small" type="secondary" state="enabled" label="Export All" onClickButton={function () { return toastIds.current.push(toast({ type: 'success', message: "Export of ".concat(plural(invoices.length), " sent to dana@acme.example.") })); }}/>)}
         </Cluster>
 
-        <TableContainer aria-label="Invoices" minWidth="640px">
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell width="48px">
-                <Paragraph ref={headerBox} measure="none">
-                  <Checkbox aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage}/>
-                </Paragraph>
-              </TableHeaderCell>
-              <TableHeaderCell width="110px">Invoice</TableHeaderCell>
-              <TableHeaderCell>Customer</TableHeaderCell>
-              <TableHeaderCell width="130px">Date</TableHeaderCell>
-              <TableHeaderCell width="120px" align="right">Amount</TableHeaderCell>
-              <TableHeaderCell width="100px">Status</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          {rows.map(function (inv) { return (<TableRow key={inv.id}>
-              <TableCell width="48px">
-                <Checkbox aria-label={"Select ".concat(inv.number)} checked={picked.includes(inv.id)} onChange={function (on) { return toggle(inv.id, on); }}/>
-              </TableCell>
-              <TableCell width="110px">{inv.number}</TableCell>
-              <TableCell>{inv.customer}</TableCell>
-              <TableCell width="130px">{inv.date}</TableCell>
-              <TableCell width="120px" align="right">{formatMoney(inv.cents / 100)}</TableCell>
-              <TableCell width="100px">
-                {inv.status === 'Past due' ? <Tag variant="dot" size="small" color="error" label={inv.status}/> : <Tag variant="textOnly" size="small" label={inv.status}/>}
-              </TableCell>
-            </TableRow>); })}
-        </TableContainer>
+        {invoices.length === 0 ? (
+        // The case 'Empty list' takes the table's place.
+        <Surface minHeight="tall" align="center">
+            <EmptyBox size="large" text="No invoices yet" secondText="Your next invoice appears here after the next payment." action={<Button ref={createButton} size="medium" type="secondary" state="enabled" label="Create Invoice" onClickButton={function () { return console.info('Open the new invoice form'); }}/>}/>
+          </Surface>) : (<TableContainer aria-label="Invoices" minWidth="640px">
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell width="48px">
+                  <Paragraph ref={headerBox} measure="none">
+                    <Checkbox aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage}/>
+                  </Paragraph>
+                </TableHeaderCell>
+                <TableHeaderCell width="110px">Invoice</TableHeaderCell>
+                <TableHeaderCell>Customer</TableHeaderCell>
+                <TableHeaderCell width="130px">Date</TableHeaderCell>
+                <TableHeaderCell width="120px" align="right">Amount</TableHeaderCell>
+                <TableHeaderCell width="100px">Status</TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            {rows.map(function (inv) { return (<TableRow key={inv.id}>
+                <TableCell width="48px">
+                  <Checkbox aria-label={"Select ".concat(inv.number)} checked={picked.includes(inv.id)} onChange={function (on) { return toggle(inv.id, on); }}/>
+                </TableCell>
+                <TableCell width="110px">{inv.number}</TableCell>
+                <TableCell>{inv.customer}</TableCell>
+                <TableCell width="130px">{inv.date}</TableCell>
+                <TableCell width="120px" align="right">{formatMoney(inv.cents / 100)}</TableCell>
+                <TableCell width="100px">
+                  {inv.status === 'Past due' ? <Tag variant="dot" size="small" color="error" label={inv.status}/> : <Tag variant="textOnly" size="small" label={inv.status}/>}
+                </TableCell>
+              </TableRow>); })}
+          </TableContainer>)}
 
         {/* Changing page keeps the picked invoices. A real app also passes `getHref`, so each page has an address. */}
         <Pagination aria-label="Invoice pages" page={page} pageCount={pageCount} onPageChange={setPage} scrollTargetId="bulk-actions-paged-table-top"/>

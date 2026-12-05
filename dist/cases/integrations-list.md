@@ -9,7 +9,7 @@ For: an app
 - Show each provider in a row: its logo, its name and one line on what connecting does: 'Link pull requests to tasks and close tasks when they merge.'
 - Use `BrandIcon` for a logo it has, and a Lucide icon in `Icon` for the others. Both are decorative, because the name sits beside them.
 - Show 'Connect' on a provider that is not connected, and its account beside 'Disconnect' once it is. Name the provider in each `aria-label`: 'Connect Slack'.
-- Show a `Tag` with `color="warning"` that reads 'Needs attention', and a primary 'Reconnect', on a connection whose access ran out. Say in the line what is wrong.
+- Show a dot `Tag` with `color="warning"` that reads 'Needs reconnect', and a primary 'Reconnect', on a connection whose access ran out. Draw it as the case 'Status in a row' says. Say in the line what is wrong.
 - Confirm 'Disconnect' in a small Modal, as the rule 'A confirm says exactly what will happen' says, because what it stops does not come back by itself. Title it with the verb and the thing: 'Disconnect Slack', or 'Disconnect acme-labs' for one account. Say what stops and that the person can connect again.
 - Show `loading` on 'Connect' and 'Reconnect' while the sign-in runs, and keep the label. Disable the other Buttons until it ends.
 - Group the accounts under their provider, with 'Add Account' on the provider's row, for a provider that holds several. Each account has its own 'Reconnect' and 'Disconnect'.
@@ -21,7 +21,7 @@ For: an app
 - Do not use an icon-only Button for Disconnect. It names no provider.
 - Do not label a running Button 'Connecting…'. It keeps its label and shows `loading`.
 - Do not disconnect on the first click.
-- Do not show red text as the only sign that access ran out. Add the 'Needs attention' Tag and a 'Reconnect' Button.
+- Do not show red text as the only sign that access ran out. Add the 'Needs reconnect' Tag and a 'Reconnect' Button.
 - Do not give each provider its own page section with a heading and no logo. Put them in one list.
 
 ## Option: One row per provider
@@ -132,7 +132,7 @@ export default function IntegrationsListRows() {
                   <Stack gap="small">
                     <Cluster gap="small">
                       <Heading level={2} size="subtitle1">{p.name}</Heading>
-                      {attention && <Tag variant="contained" size="small" color="warning" label="Needs attention" />}
+                      {attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                     </Cluster>
                     <Paragraph tone="secondary" size="body2" measure="none">
                       {attention ? 'Access ran out. Reconnect to keep it working.' : p.does}
@@ -334,7 +334,7 @@ export default function IntegrationsListNested() {
                     <Stack gap="small">
                       <Cluster gap="small">
                         <Heading level={3} size="subtitle1">{a.name}</Heading>
-                        {a.attention && <Tag variant="contained" size="small" color="warning" label="Needs attention" />}
+                        {a.attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                       </Cluster>
                       <Paragraph tone="secondary" size="body2" measure="none">{a.detail}</Paragraph>
                     </Stack>

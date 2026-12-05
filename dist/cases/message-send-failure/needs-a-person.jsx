@@ -47,6 +47,8 @@ export default function MessageSendFailureNeedsAPerson() {
     var _d = useState(''), status = _d[0], setStatus = _d[1];
     var timer = useRef();
     var composer = useRef(null);
+    // Each new message gets its own id, so no two rows share one after a discard.
+    var nextId = useRef(firstThread.length + 1);
     // Where focus goes after the next render, once the element it goes to is on screen.
     var focusNext = useRef();
     // Stops the request if the example goes away before it ends.
@@ -58,7 +60,8 @@ export default function MessageSendFailureNeedsAPerson() {
     });
     // The Composer keeps working. Until Figma is reconnected, a new reply cannot send either, and says so.
     function send() {
-        setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: "m".concat(rows.length + 1), from: me, at: new Date(), text: text.trim(), state: connected ? 'sent' : 'failed' }], false); });
+        var id = "m".concat(nextId.current++);
+        setThread(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: id, from: me, at: new Date(), text: text.trim(), state: connected ? 'sent' : 'failed' }], false); });
         setText('');
     }
     // Stands in for a person who reconnected Figma first, so it sends.

@@ -33,6 +33,8 @@ export default function MessageSendFailureNeedsAPerson() {
   const [status, setStatus] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const composer = useRef<HTMLTextAreaElement>(null);
+  // Each new message gets its own id, so no two rows share one after a discard.
+  const nextId = useRef(firstThread.length + 1);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
@@ -47,7 +49,8 @@ export default function MessageSendFailureNeedsAPerson() {
 
   // The Composer keeps working. Until Figma is reconnected, a new reply cannot send either, and says so.
   function send() {
-    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim(), state: connected ? 'sent' : 'failed' }]);
+    const id = `m${nextId.current++}`;
+    setThread((rows) => [...rows, { id, from: me, at: new Date(), text: text.trim(), state: connected ? 'sent' : 'failed' }]);
     setText('');
   }
 

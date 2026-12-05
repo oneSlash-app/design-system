@@ -34,7 +34,7 @@ module.exports = {
     "Show 'Stop' as `loading` until the run has ended. Then 'Stopped. Nothing was changed.' replaces the progress row in the same place.",
     'Move focus to the message box when Stop goes away.',
     'Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.',
-    "Show an inline error Alert above the message box when a message fails to send, as the rule 'A form error shows next to the problem' says. Keep the text so it can be sent again.",
+    "Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. Keep an inline error Alert above the message box for when nothing can be sent, such as when the app is offline.",
     'Keep the draft when the person leaves the thread, and show it again when they come back.',
   ],
   dont: [
