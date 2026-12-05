@@ -71,8 +71,7 @@ export default function BulkActionsPagedTable() {
   const clearButton = useRef<Focusable>(null);
   // With no invoice left there is no header Checkbox, so focus goes to the empty state's Button.
   const createButton = useRef<Focusable>(null);
-  // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.
-  const headerBox = useRef<HTMLParagraphElement>(null);
+  const headerBox = useRef<HTMLInputElement>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
@@ -89,7 +88,7 @@ export default function BulkActionsPagedTable() {
     move?.();
   });
 
-  const headerCheckbox = () => headerBox.current?.querySelector('input') ?? createButton.current;
+  const headerCheckbox = () => headerBox.current ?? createButton.current;
   const pageCount = Math.ceil(invoices.length / PAGE_SIZE);
   const rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const pickedInvoices = invoices.filter((inv) => picked.includes(inv.id));
@@ -173,7 +172,7 @@ export default function BulkActionsPagedTable() {
               {count > 0 ? `${formatCount(count)} selected` : ''}
             </Paragraph>
             {count > 0 && !everyRow && (
-              <Button size="small" type="textOnly" state="enabled" label={`Select All ${formatCount(invoices.length)}`} onClickButton={pickEveryRow} />
+              <Button size="small" type="tertiary" state="enabled" label={`Select All ${formatCount(invoices.length)}`} onClickButton={pickEveryRow} />
             )}
           </Cluster>
           {count > 0 ? (
@@ -217,9 +216,7 @@ export default function BulkActionsPagedTable() {
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="48px">
-                  <Paragraph ref={headerBox} measure="none">
-                    <Checkbox aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage} />
-                  </Paragraph>
+                  <Checkbox ref={headerBox} aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage} />
                 </TableHeaderCell>
                 <TableHeaderCell width="110px">Invoice</TableHeaderCell>
                 <TableHeaderCell>Customer</TableHeaderCell>

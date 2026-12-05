@@ -2,6 +2,8 @@
 import React, { useRef } from 'react';
 import {
   SlidingPill,
+  segmentDisabledIdleClasses,
+  segmentDisabledSelectedClasses,
   segmentIdleClasses,
   segmentItemClasses,
   segmentSelectedClasses,
@@ -21,6 +23,8 @@ interface SegmentedControlProps {
   size?: 'medium' | 'small' | 'tiny';
   /** `fill` takes the width of its container. `fit` is as wide as its options, for a control that sits beside a heading. */
   width?: 'fill' | 'fit';
+  /** Shows the value and takes no press and no focus, e.g. a setting only an admin can change. Say why beside it. */
+  disabled?: boolean;
 }
 
 /**
@@ -35,6 +39,7 @@ export default function SegmentedControl({
   'aria-label': ariaLabel,
   size = 'medium',
   width = 'fill',
+  disabled = false,
 }: SegmentedControlProps) {
   const { containerRef, indicator } = useSlidingIndicator(options);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -70,11 +75,12 @@ export default function SegmentedControl({
       ref={containerRef}
       role="radiogroup"
       aria-label={ariaLabel}
+      aria-disabled={disabled || undefined}
       onKeyDown={handleKeyDown}
       className={segmentTrackClasses(width === 'fill', options.length > 0)}
       style={segmentTrackStyle}
     >
-      <SlidingPill indicator={indicator} />
+      <SlidingPill indicator={indicator} disabled={disabled} />
       {options.map((option, i) => {
         const selected = i === selectedIndex;
         return (
@@ -87,9 +93,17 @@ export default function SegmentedControl({
             role="radio"
             aria-checked={selected}
             tabIndex={i === tabStop ? 0 : -1}
+            disabled={disabled || undefined}
             data-tab-selected={selected}
             onClick={() => onChange(option.value)}
-            className={segmentItemClasses(width === 'fill', sizeClasses.tab, selected ? segmentSelectedClasses : segmentIdleClasses)}
+            className={segmentItemClasses(
+              width === 'fill',
+              sizeClasses.tab,
+              disabled
+                ? (selected ? segmentDisabledSelectedClasses : segmentDisabledIdleClasses)
+                : (selected ? segmentSelectedClasses : segmentIdleClasses),
+              disabled,
+            )}
           >
             <div className={`flex flex-col text-center ${sizeClasses.label}`}>
               <span className="whitespace-nowrap">{option.label}</span>

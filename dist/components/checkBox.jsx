@@ -1,16 +1,20 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { popTransition, stateTransition } from './sharedStyles';
-export default function Checkbox(_a) {
+/** The ref reaches the `<input>`, so a page can move focus to it */
+var Checkbox = forwardRef(function Checkbox(_a, ref) {
     var label = _a.label, secondLabel = _a.secondLabel, _b = _a.checked, checked = _b === void 0 ? false : _b, onChange = _a.onChange, _c = _a.disabled, disabled = _c === void 0 ? false : _c, id = _a.id, ariaDescribedBy = _a["aria-describedby"], ariaLabel = _a["aria-label"], _d = _a.indeterminate, indeterminate = _d === void 0 ? false : _d;
     var _e = useState(checked), isChecked = _e[0], setIsChecked = _e[1];
     var inputRef = useRef(null);
     var isMixed = indeterminate && !isChecked;
     var filled = isChecked || isMixed;
-    // Follow the parent when it changes `checked` (e.g. resetting a form)
-    useEffect(function () {
+    // Follow the parent when it changes `checked` (e.g. resetting a form). Done while rendering, not in an
+    // effect, so the box never paints the old value first
+    var _f = useState(checked), lastChecked = _f[0], setLastChecked = _f[1];
+    if (checked !== lastChecked) {
+        setLastChecked(checked);
         setIsChecked(checked);
-    }, [checked]);
+    }
     // The DOM property is what browsers expose to assistive tech as mixed
     useEffect(function () {
         if (inputRef.current)
@@ -30,7 +34,13 @@ export default function Checkbox(_a) {
     };
     return (<label className={"group relative flex items-start ".concat(disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
       {/* Native input keeps keyboard focus, Space to toggle and screen-reader semantics */}
-      <input type="checkbox" ref={inputRef} id={id} aria-describedby={ariaDescribedBy} aria-label={ariaLabel} data-indeterminate={isMixed ? 'true' : undefined} className="peer sr-only" checked={isChecked} disabled={disabled} onChange={handleChange}/>
+      <input type="checkbox" ref={function (el) {
+            inputRef.current = el;
+            if (typeof ref === 'function')
+                ref(el);
+            else if (ref)
+                ref.current = el;
+        }} id={id} aria-describedby={ariaDescribedBy} aria-label={ariaLabel} data-indeterminate={isMixed ? 'true' : undefined} className="peer sr-only" checked={isChecked} disabled={disabled} onChange={handleChange}/>
       <span className={"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full ".concat(stateTransition, "\n          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary\n          ").concat(disabled ? '' : 'group-hover:bg-action-selected')}>
         {/* Checkbox */}
         <span className={"relative w-4 h-4 border-2 rounded ".concat(stateTransition, " ").concat(disabled
@@ -59,4 +69,5 @@ export default function Checkbox(_a) {
             </span>)}
         </span>)}
     </label>);
-}
+});
+export default Checkbox;

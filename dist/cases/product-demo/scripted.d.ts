@@ -1,3 +1,1 @@
-export default function ProductDemoScripted({ autoPlay }?: {
-    autoPlay?: boolean;
-}): import("react").JSX.Element;
+export default function ProductDemoScripted(): import("react").JSX.Element;

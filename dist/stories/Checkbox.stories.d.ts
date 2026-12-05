@@ -10,3 +10,4 @@ export declare const DisabledChecked: Story;
 export declare const NoLabel: Story;
 export declare const Indeterminate: Story;
 export declare const StaysMixed: Story;
+export declare const FollowsParent: Story;

@@ -21,10 +21,14 @@ interface DiffProps {
   emptyText?: string;
   /** Wrap long lines instead of scrolling them sideways. Default false. */
   wrap?: boolean;
+  /** Draw each line's number in the old text and in the new text, before its mark. Default false. */
+  lineNumbers?: boolean;
 }
 
 const rowFill = { added: 'bg-success-alertBg', removed: 'bg-error-alertBg', same: '' } as const;
 const mark = { added: '+', removed: '-', same: '' } as const;
+// As wide as four digits, so the columns line up down the diff
+const numberCell = 'w-[5ch] min-w-[5ch] select-none pl-2 text-right align-top tabular-nums text-fg-secondary';
 const hidden = { added: 'Added: ', removed: 'Removed: ', same: '' } as const;
 
 /**
@@ -32,8 +36,9 @@ const hidden = { added: 'Added: ', removed: 'Removed: ', same: '' } as const;
  * line has a quiet success fill and a removed line a quiet error fill, and each also has a `+` or `-` mark and
  * hidden text 'Added: ' or 'Removed: ', so color is never the only sign. A long line scrolls inside the region,
  * a Tab stop a keyboard can scroll; the page never does. When nothing changed it shows `emptyText` instead.
+ * `lineNumbers` adds the old and the new line number to each row, for eyes only.
  */
-export default function Diff({ id, label, lines, maxRows, emptyText = 'No changes', wrap = false }: DiffProps) {
+export default function Diff({ id, label, lines, maxRows, emptyText = 'No changes', wrap = false, lineNumbers = false }: DiffProps) {
   const changed = lines.some((line) => line.kind !== 'same');
   return (
     <figure className="m-0 grid w-full min-w-0 max-w-full gap-y-1">
@@ -52,6 +57,12 @@ export default function Diff({ id, label, lines, maxRows, emptyText = 'No change
             <tbody>
               {lines.map((line, i) => (
                 <tr key={i} className={rowFill[line.kind]}>
+                  {lineNumbers && (
+                    <>
+                      <td aria-hidden="true" className={numberCell}>{line.oldNumber}</td>
+                      <td aria-hidden="true" className={numberCell}>{line.newNumber}</td>
+                    </>
+                  )}
                   <td aria-hidden="true" className="w-6 select-none px-2 text-center align-top">{mark[line.kind]}</td>
                   <td className={`pr-medium align-top ${wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}>
                     {line.kind !== 'same' && <span className="sr-only">{hidden[line.kind]}</span>}

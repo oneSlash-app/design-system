@@ -8,6 +8,7 @@ const meta: Meta<typeof SegmentedControl> = {
   argTypes: {
     size: { control: "select", options: ["medium", "small", "tiny"] },
     "aria-label": { control: "text" },
+    disabled: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ width: 360 }}><Story /></div>],
 };
@@ -39,4 +40,10 @@ export const Small: Story = {
 export const Fit: Story = {
   render: (args) => <Wrapper {...args} />,
   args: { options, value: "week", "aria-label": "Range", size: "small", width: "fit" },
+};
+
+// Shows its value and takes no press, e.g. a setting only an admin can change
+export const Disabled: Story = {
+  render: (args) => <Wrapper {...args} />,
+  args: { options, value: "month", "aria-label": "Range", size: "small", disabled: true },
 };

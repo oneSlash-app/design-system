@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Heading from '../../components/heading';
+import Alert from '../../components/alert';
 import Paragraph from '../../components/paragraph';
 import FormField from '../../components/formField';
 import RadioGroup from '../../components/radioGroup';
@@ -41,8 +42,9 @@ export default function AgentPermissionsLevels({ canChange = true }: { canChange
         <Stack gap="small">
           <Heading level={1} size="h5">Agent</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">How Acme Agent works for everyone in this workspace.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
+        {/* One line at the top says why nothing can be changed, and who can. */}
+        {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
           <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are any change to shared work, such as a page edit or a pull request, and messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
             {(f) => (

@@ -76,7 +76,6 @@ export default function BulkActionsList() {
     var _g = useState(false), deleting = _g[0], setDeleting = _g[1];
     var timer = useRef();
     var toastIds = useRef([]);
-    // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.
     var headerBox = useRef(null);
     // With no task left there is no header Checkbox, so focus goes to Add Task.
     var addTask = useRef(null);
@@ -93,7 +92,7 @@ export default function BulkActionsList() {
         focusNext.current = undefined;
         move === null || move === void 0 ? void 0 : move();
     });
-    var headerCheckbox = function () { var _a, _b; return (_b = (_a = headerBox.current) === null || _a === void 0 ? void 0 : _a.querySelector('input')) !== null && _b !== void 0 ? _b : addTask.current; };
+    var headerCheckbox = function () { var _a; return (_a = headerBox.current) !== null && _a !== void 0 ? _a : addTask.current; };
     var pickedTasks = tasks.filter(function (t) { return picked.includes(t.id); });
     var count = pickedTasks.length;
     var all = tasks.length > 0 && count === tasks.length;
@@ -165,9 +164,7 @@ export default function BulkActionsList() {
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="48px">
-                  <Paragraph ref={headerBox} measure="none">
-                    <Checkbox aria-label="Select all tasks" checked={all} indeterminate={count > 0 && !all} onChange={toggleAll}/>
-                  </Paragraph>
+                  <Checkbox ref={headerBox} aria-label="Select all tasks" checked={all} indeterminate={count > 0 && !all} onChange={toggleAll}/>
                 </TableHeaderCell>
                 <TableHeaderCell>Task</TableHeaderCell>
                 <TableHeaderCell width="140px">Assignee</TableHeaderCell>

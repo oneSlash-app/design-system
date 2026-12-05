@@ -85,7 +85,6 @@ export default function BulkActionsPagedTable() {
     var clearButton = useRef(null);
     // With no invoice left there is no header Checkbox, so focus goes to the empty state's Button.
     var createButton = useRef(null);
-    // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.
     var headerBox = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
     var focusNext = useRef();
@@ -100,7 +99,7 @@ export default function BulkActionsPagedTable() {
         focusNext.current = undefined;
         move === null || move === void 0 ? void 0 : move();
     });
-    var headerCheckbox = function () { var _a, _b; return (_b = (_a = headerBox.current) === null || _a === void 0 ? void 0 : _a.querySelector('input')) !== null && _b !== void 0 ? _b : createButton.current; };
+    var headerCheckbox = function () { var _a; return (_a = headerBox.current) !== null && _a !== void 0 ? _a : createButton.current; };
     var pageCount = Math.ceil(invoices.length / PAGE_SIZE);
     var rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     var pickedInvoices = invoices.filter(function (inv) { return picked.includes(inv.id); });
@@ -175,7 +174,7 @@ export default function BulkActionsPagedTable() {
             <Paragraph id="bulk-actions-paged-table-count" role="status" size="body2" measure="none">
               {count > 0 ? "".concat(formatCount(count), " selected") : ''}
             </Paragraph>
-            {count > 0 && !everyRow && (<Button size="small" type="textOnly" state="enabled" label={"Select All ".concat(formatCount(invoices.length))} onClickButton={pickEveryRow}/>)}
+            {count > 0 && !everyRow && (<Button size="small" type="tertiary" state="enabled" label={"Select All ".concat(formatCount(invoices.length))} onClickButton={pickEveryRow}/>)}
           </Cluster>
           {count > 0 ? (<Cluster gap="small">
               <Button size="small" type="secondary" state="enabled" label="Export" onClickButton={function () { return toastIds.current.push(toast({ type: 'success', message: "Export of ".concat(plural(count), " sent to dana@acme.example.") })); }}/>
@@ -198,9 +197,7 @@ export default function BulkActionsPagedTable() {
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="48px">
-                  <Paragraph ref={headerBox} measure="none">
-                    <Checkbox aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage}/>
-                  </Paragraph>
+                  <Checkbox ref={headerBox} aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage}/>
                 </TableHeaderCell>
                 <TableHeaderCell width="110px">Invoice</TableHeaderCell>
                 <TableHeaderCell>Customer</TableHeaderCell>

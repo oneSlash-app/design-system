@@ -69,7 +69,7 @@ export default function ProductDemoStill() {
 
 Use when: The product is about a flow, such as asking an agent and getting an answer.
 
-Uses: `Button`, `Cluster`, `Grid`, `Message`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `SegmentedControl`, `SourceCard`, `Stack`, `StepList`, `Surface`, `Tag`, `TimeStamp`, `UserImage`
+Uses: `Button`, `Cluster`, `Grid`, `Message`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `SegmentedControl`, `SourceCard`, `Stack`, `StepList`, `Surface`, `Tag`, `TimeStamp`, `UserImage`, `useReducedMotion`
 
 ```tsx
 'use client';
@@ -87,6 +87,7 @@ import Button from 'oneslash-design-system/components/button';
 import SegmentedControl from 'oneslash-design-system/components/segmentedControl';
 import StepList from 'oneslash-design-system/components/stepList';
 import SourceCard from 'oneslash-design-system/components/sourceCard';
+import useReducedMotion from 'oneslash-design-system/components/useReducedMotion';
 import { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';
 
 const agentName = 'Acme Agent';
@@ -116,21 +117,25 @@ function agentMeta(at: Date) {
   );
 }
 
-// `autoPlay` starts the scenes when the page opens. A real site passes it only when the visitor has not asked for
-// reduced motion, from `matchMedia('(prefers-reduced-motion: reduce)')`. Left out, the demo waits for the visitor.
-export default function ProductDemoScripted({ autoPlay = false }: { autoPlay?: boolean } = {}) {
-  const [scene, setScene] = useState(autoPlay ? 'ask' : 'answer');
-  const [paused, setPaused] = useState(!autoPlay);
+export default function ProductDemoScripted() {
+  // The scenes start when the page opens, unless the visitor asks for reduced motion. Then the demo waits for
+  // 'Play' and shows the answer. Once the visitor plays, pauses or picks a scene, their choice stands.
+  const reducedMotion = useReducedMotion();
+  const [chosenPaused, setChosenPaused] = useState<boolean | null>(null);
+  const [chosenScene, setChosenScene] = useState<string | null>(null);
+  const paused = chosenPaused ?? reducedMotion;
+  const scene = chosenScene ?? (paused ? 'answer' : 'ask');
+  const setPaused = setChosenPaused;
   const timer = useRef<ReturnType<typeof setInterval>>();
 
   // Moves to the next scene while the demo plays, and stops when it is paused or leaves the page.
   useEffect(() => {
     if (paused) return undefined;
     timer.current = setInterval(() => {
-      setScene((s) => scenes[(scenes.findIndex((x) => x.value === s) + 1) % scenes.length].value);
+      setChosenScene(scenes[(scenes.findIndex((x) => x.value === scene) + 1) % scenes.length].value);
     }, sceneTime);
     return () => clearInterval(timer.current);
-  }, [paused]);
+  }, [paused, scene]);
 
   const at = scenes.findIndex((x) => x.value === scene);
 
@@ -150,7 +155,7 @@ export default function ProductDemoScripted({ autoPlay = false }: { autoPlay?: b
                   type="secondary"
                   state="enabled"
                   label={paused ? 'Play' : 'Pause'}
-                  onClickButton={() => setPaused((p) => !p)}
+                  onClickButton={() => setPaused(!paused)}
                 />
                 <SegmentedControl
                   size="small"
@@ -160,7 +165,7 @@ export default function ProductDemoScripted({ autoPlay = false }: { autoPlay?: b
                   value={scene}
                   onChange={(value) => {
                     setPaused(true);
-                    setScene(value);
+                    setChosenScene(value);
                   }}
                 />
               </Cluster>

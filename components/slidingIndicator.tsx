@@ -25,7 +25,14 @@ export const segmentTrackStyle = {
 } as React.CSSProperties;
 
 /** The classes every item has, selected or not */
-export function segmentItemClasses(fill: boolean, sizeClass: string, selectedClasses: string): string {
+export function segmentItemClasses(fill: boolean, sizeClass: string, selectedClasses: string, disabled = false): string {
+  if (disabled) {
+    return `
+        relative flex items-center space-x-1 rounded-control cursor-not-allowed ${fill ? 'flex-1 justify-center' : 'justify-start'}
+        ${sizeClass}
+        ${selectedClasses}
+      `;
+  }
   return `
         relative flex items-center space-x-1 rounded-control cursor-pointer ${fill ? 'flex-1 justify-center' : 'justify-start'} ${stateTransition} ${pressFeedbackAny} ${focusRing}
         ${sizeClass}
@@ -42,6 +49,8 @@ export const segmentSizes = {
 
 export const segmentSelectedClasses = 'text-primary-contrast';
 export const segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200';
+export const segmentDisabledSelectedClasses = 'text-fg-contrast';
+export const segmentDisabledIdleClasses = 'text-fg-disabled';
 
 /**
  * Places a pill behind the item marked `data-tab-selected="true"` inside the container, keeps it
@@ -107,12 +116,12 @@ export function useSlidingIndicator(children: unknown) {
 }
 
 /** The pill itself. Render it first inside the track. */
-export function SlidingPill({ indicator }: { indicator: IndicatorRect | null }) {
+export function SlidingPill({ indicator, disabled = false }: { indicator: IndicatorRect | null; disabled?: boolean }) {
   if (!indicator) return null;
   return (
     <span
       aria-hidden
-      className={`absolute rounded-control pointer-events-none bg-primary-dark
+      className={`absolute rounded-control pointer-events-none ${disabled ? 'bg-fg-disabled' : 'bg-primary-dark'}
               ${indicator.animate ? 'transition-[transform,width,height] duration-[var(--os-duration-slide)] ease-emphasized motion-reduce:transition-none' : ''}`}
       style={{
         top: 0,

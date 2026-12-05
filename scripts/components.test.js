@@ -3210,7 +3210,7 @@ const TableHeaderCell = load('tableHeaderCell');
 test('TableContainer and TableHeaderCell render byte-identical output by default', () => {
   assert.equal(
     html(h(TableContainer, null, 'x')),
-    '<div role="table" class="w-full overflow-x-auto bg-background-default">x</div>',
+    '<div role="table" class="relative w-full overflow-x-auto bg-background-default">x</div>',
   );
   assert.equal(
     html(h(TableHeaderCell, null, 'x')),

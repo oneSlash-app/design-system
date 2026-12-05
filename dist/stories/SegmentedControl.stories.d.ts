@@ -6,3 +6,4 @@ type Story = StoryObj<typeof SegmentedControl>;
 export declare const Default: Story;
 export declare const Small: Story;
 export declare const Fit: Story;
+export declare const Disabled: Story;

@@ -7,3 +7,4 @@ export declare const Short: Story;
 export declare const LongLine: Story;
 export declare const Capped: Story;
 export declare const Empty: Story;
+export declare const LineNumbers: Story;

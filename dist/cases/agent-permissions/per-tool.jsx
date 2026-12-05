@@ -13,6 +13,7 @@ var __assign = (this && this.__assign) || function () {
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
+import Alert from '../../components/alert';
 import Paragraph from '../../components/paragraph';
 import SegmentedControl from '../../components/segmentedControl';
 import SettingsSection from '../../components/settingsSection';
@@ -77,7 +78,7 @@ export default function AgentPermissionsPerTool(_a) {
         timers.current.push(setTimeout(callback, ms));
     }
     // Each row's choice stands alone, so it saves as soon as it is made, and shows nothing when it works.
-    // SegmentedControl cannot be disabled, so a press on a row that is still saving does nothing.
+    // A press on a row that is still saving does nothing. The row stays enabled, so focus stays on it.
     function choose(tool, next) {
         if (!canChange || savingTool === tool.id || next === settings[tool.id])
             return;
@@ -124,8 +125,9 @@ export default function AgentPermissionsPerTool(_a) {
         <Stack gap="small">
           <Heading level={1} size="h5">Agent tools</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">What Acme Agent may do in this workspace, for everyone.</Paragraph>
-          {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change these settings. Your admin is Dana Lee.</Paragraph>}
         </Stack>
+        {/* One line at the top says why nothing can be changed, and who can. */}
+        {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false}/>}
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
           <TableContainer>
@@ -145,7 +147,7 @@ export default function AgentPermissionsPerTool(_a) {
                   </Stack>
                 </TableCell>
                 <TableCell width="184px">
-                  <SegmentedControl size="small" aria-label={t.name} options={t.risky ? riskyOptions : allOptions} value={settings[t.id]} onChange={function (next) { return choose(t, next); }}/>
+                  <SegmentedControl size="small" aria-label={t.name} options={t.risky ? riskyOptions : allOptions} value={settings[t.id]} disabled={!canChange} onChange={function (next) { return choose(t, next); }}/>
                 </TableCell>
               </TableRow>);
         })}

@@ -9,6 +9,7 @@ const meta: Meta<typeof Diff> = {
     maxRows: { control: "number" },
     emptyText: { control: "text" },
     wrap: { control: "boolean" },
+    lineNumbers: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ width: 520, maxWidth: "100%" }}><Story /></div>],
 };
@@ -59,4 +60,9 @@ export const Capped: Story = {
 
 export const Empty: Story = {
   args: { id: "diff-empty", label: "limits.ts", lines: diffLines(before, before) },
+};
+
+// The old and the new line number before each mark
+export const LineNumbers: Story = {
+  args: { id: "diff-line-numbers", label: "limits.ts", lines: diffLines(before, after), lineNumbers: true },
 };

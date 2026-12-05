@@ -28,7 +28,7 @@ module.exports = {
     'Give the count `role="status"` and keep it on the page, so a screen reader hears each new count once.',
     "Name the More menu for the rows it acts on: 'More actions for 3 tasks'. Follow the case 'More menu'.",
     "Follow the case 'Data table page' for a table over many pages. The header Checkbox picks the rows of the page shown.",
-    "Offer 'Select All 240' as a text Button in the bar of a paged table, until every row is picked. Focus then goes to 'Clear Selection'.",
+    "Offer 'Select All 240' as a tertiary Button in the bar of a paged table, until every row is picked. Focus then goes to 'Clear Selection'.",
     'Keep the picked rows when the person changes page, sorts or comes back.',
     "Confirm a delete in a small Modal, as the case 'Delete confirm' does, titled with the count: 'Delete 3 Invoices'.",
     "Move focus to the header Checkbox after 'Clear Selection' and after a delete, because the bar and its Buttons are gone.",

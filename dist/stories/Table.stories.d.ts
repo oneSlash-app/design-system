@@ -7,3 +7,4 @@ export declare const Default: Story;
 export declare const FlexibleWidth: Story;
 export declare const CenteredContent: Story;
 export declare const Scrolls: Story;
+export declare const ScrollsWithLinks: Story;

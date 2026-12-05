@@ -22,6 +22,10 @@ const meta: Meta<typeof TimeStamp> = {
       control: "select",
       options: ["date-and-time", "date", "time"],
     },
+    hourCycle: {
+      control: "select",
+      options: ["24", "12"],
+    },
   },
 };
 
@@ -132,6 +136,18 @@ export const LargeSize: Story = {
     textColor: "primary",
     data: "date-and-time",
   },
+};
+
+// 2:40 PM in place of 14:40, for an app whose readers use a 12-hour clock
+export const TwelveHour: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="absolute" data="time" hourCycle="12" />
+      <TimeStamp createdAt="2026-11-16T00:05:00" dateFormat="absolute" data="time" hourCycle="12" />
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="absolute" data="date-and-time" hourCycle="12" />
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="absolute" data="time" />
+    </div>
+  ),
 };
 
 export const AllFormats: Story = {
