@@ -15,7 +15,11 @@ export var segmentTrackStyle = {
     msOverflowStyle: 'none',
 };
 /** The classes every item has, selected or not */
-export function segmentItemClasses(fill, sizeClass, selectedClasses) {
+export function segmentItemClasses(fill, sizeClass, selectedClasses, disabled) {
+    if (disabled === void 0) { disabled = false; }
+    if (disabled) {
+        return "\n        relative flex items-center space-x-1 rounded-control cursor-not-allowed ".concat(fill ? 'flex-1 justify-center' : 'justify-start', "\n        ").concat(sizeClass, "\n        ").concat(selectedClasses, "\n      ");
+    }
     return "\n        relative flex items-center space-x-1 rounded-control cursor-pointer ".concat(fill ? 'flex-1 justify-center' : 'justify-start', " ").concat(stateTransition, " ").concat(pressFeedbackAny, " ").concat(focusRing, "\n        ").concat(sizeClass, "\n        ").concat(selectedClasses, "\n      ");
 }
 /** Item text and icon sizes. Items use `data-tab-selected="true"` on the selected one. */
@@ -26,6 +30,8 @@ export var segmentSizes = {
 };
 export var segmentSelectedClasses = 'text-primary-contrast';
 export var segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200';
+export var segmentDisabledSelectedClasses = 'text-fg-contrast';
+export var segmentDisabledIdleClasses = 'text-fg-disabled';
 /**
  * Places a pill behind the item marked `data-tab-selected="true"` inside the container, keeps it
  * there as items resize, and scrolls a newly selected item into view. Pass the container's `ref`
@@ -89,10 +95,10 @@ export function useSlidingIndicator(children) {
 }
 /** The pill itself. Render it first inside the track. */
 export function SlidingPill(_a) {
-    var indicator = _a.indicator;
+    var indicator = _a.indicator, _b = _a.disabled, disabled = _b === void 0 ? false : _b;
     if (!indicator)
         return null;
-    return (<span aria-hidden className={"absolute rounded-control pointer-events-none bg-primary-dark\n              ".concat(indicator.animate ? 'transition-[transform,width,height] duration-[var(--os-duration-slide)] ease-emphasized motion-reduce:transition-none' : '')} style={{
+    return (<span aria-hidden className={"absolute rounded-control pointer-events-none ".concat(disabled ? 'bg-fg-disabled' : 'bg-primary-dark', "\n              ").concat(indicator.animate ? 'transition-[transform,width,height] duration-[var(--os-duration-slide)] ease-emphasized motion-reduce:transition-none' : '')} style={{
             top: 0,
             left: 0,
             transform: "translate(".concat(indicator.x, "px, ").concat(indicator.y, "px)"),

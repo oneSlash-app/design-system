@@ -14,5 +14,6 @@ interface CheckboxProps {
     /** Mixed state, e.g. the header checkbox of a partly selected list. Shows a dash. A press calls `onChange(true)` and stays mixed until the parent sets `checked`. Does nothing while `checked` */
     indeterminate?: boolean;
 }
-export default function Checkbox({ label, secondLabel, checked, onChange, disabled, id, 'aria-describedby': ariaDescribedBy, 'aria-label': ariaLabel, indeterminate, }: CheckboxProps): React.JSX.Element;
-export {};
+/** The ref reaches the `<input>`, so a page can move focus to it */
+declare const Checkbox: React.ForwardRefExoticComponent<CheckboxProps & React.RefAttributes<HTMLInputElement>>;
+export default Checkbox;

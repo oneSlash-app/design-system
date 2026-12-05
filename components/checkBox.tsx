@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { popTransition, stateTransition } from './sharedStyles';
 
 interface CheckboxProps {
@@ -18,7 +18,8 @@ interface CheckboxProps {
   indeterminate?: boolean;
 }
 
-export default function Checkbox({
+/** The ref reaches the `<input>`, so a page can move focus to it */
+const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox({
   label,
   secondLabel,
   checked = false,
@@ -28,16 +29,19 @@ export default function Checkbox({
   'aria-describedby': ariaDescribedBy,
   'aria-label': ariaLabel,
   indeterminate = false,
-}: CheckboxProps) {
+}, ref) {
   const [isChecked, setIsChecked] = useState(checked);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const isMixed = indeterminate && !isChecked;
   const filled = isChecked || isMixed;
 
-  // Follow the parent when it changes `checked` (e.g. resetting a form)
-  useEffect(() => {
+  // Follow the parent when it changes `checked` (e.g. resetting a form). Done while rendering, not in an
+  // effect, so the box never paints the old value first
+  const [lastChecked, setLastChecked] = useState(checked);
+  if (checked !== lastChecked) {
+    setLastChecked(checked);
     setIsChecked(checked);
-  }, [checked]);
+  }
 
   // The DOM property is what browsers expose to assistive tech as mixed
   useEffect(() => {
@@ -61,7 +65,11 @@ export default function Checkbox({
       {/* Native input keeps keyboard focus, Space to toggle and screen-reader semantics */}
       <input
         type="checkbox"
-        ref={inputRef}
+        ref={(el) => {
+          inputRef.current = el;
+          if (typeof ref === 'function') ref(el);
+          else if (ref) ref.current = el;
+        }}
         id={id}
         aria-describedby={ariaDescribedBy}
         aria-label={ariaLabel}
@@ -129,4 +137,6 @@ export default function Checkbox({
       )}
     </label>
   );
-}
+});
+
+export default Checkbox;

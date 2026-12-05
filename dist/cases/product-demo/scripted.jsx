@@ -13,6 +13,7 @@ import Button from '../../components/button';
 import SegmentedControl from '../../components/segmentedControl';
 import StepList from '../../components/stepList';
 import SourceCard from '../../components/sourceCard';
+import useReducedMotion from '../../components/useReducedMotion';
 import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
 var agentName = 'Acme Agent';
 // A made-up thread. Every label in it is one the app has: the agent's marks, its steps and its source cards.
@@ -34,22 +35,25 @@ function agentMeta(at) {
       <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
     </>);
 }
-// `autoPlay` starts the scenes when the page opens. A real site passes it only when the visitor has not asked for
-// reduced motion, from `matchMedia('(prefers-reduced-motion: reduce)')`. Left out, the demo waits for the visitor.
-export default function ProductDemoScripted(_a) {
-    var _b = _a === void 0 ? {} : _a, _c = _b.autoPlay, autoPlay = _c === void 0 ? false : _c;
-    var _d = useState(autoPlay ? 'ask' : 'answer'), scene = _d[0], setScene = _d[1];
-    var _e = useState(!autoPlay), paused = _e[0], setPaused = _e[1];
+export default function ProductDemoScripted() {
+    // The scenes start when the page opens, unless the visitor asks for reduced motion. Then the demo waits for
+    // 'Play' and shows the answer. Once the visitor plays, pauses or picks a scene, their choice stands.
+    var reducedMotion = useReducedMotion();
+    var _a = useState(null), chosenPaused = _a[0], setChosenPaused = _a[1];
+    var _b = useState(null), chosenScene = _b[0], setChosenScene = _b[1];
+    var paused = chosenPaused !== null && chosenPaused !== void 0 ? chosenPaused : reducedMotion;
+    var scene = chosenScene !== null && chosenScene !== void 0 ? chosenScene : (paused ? 'answer' : 'ask');
+    var setPaused = setChosenPaused;
     var timer = useRef();
     // Moves to the next scene while the demo plays, and stops when it is paused or leaves the page.
     useEffect(function () {
         if (paused)
             return undefined;
         timer.current = setInterval(function () {
-            setScene(function (s) { return scenes[(scenes.findIndex(function (x) { return x.value === s; }) + 1) % scenes.length].value; });
+            setChosenScene(scenes[(scenes.findIndex(function (x) { return x.value === scene; }) + 1) % scenes.length].value);
         }, sceneTime);
         return function () { return clearInterval(timer.current); };
-    }, [paused]);
+    }, [paused, scene]);
     var at = scenes.findIndex(function (x) { return x.value === scene; });
     return (<PageShell>
       <PageSection gap="xxlarge">
@@ -61,10 +65,10 @@ export default function ProductDemoScripted(_a) {
             says what pressing it does, so focus stays on it when the label changes. Picking a scene pauses too. */}
             <Cluster justify="between">
               <Cluster gap="xlarge">
-                <Button size="small" type="secondary" state="enabled" label={paused ? 'Play' : 'Pause'} onClickButton={function () { return setPaused(function (p) { return !p; }); }}/>
+                <Button size="small" type="secondary" state="enabled" label={paused ? 'Play' : 'Pause'} onClickButton={function () { return setPaused(!paused); }}/>
                 <SegmentedControl size="small" width="fit" aria-label="Scene" options={scenes} value={scene} onChange={function (value) {
             setPaused(true);
-            setScene(value);
+            setChosenScene(value);
         }}/>
               </Cluster>
               <Tag variant="textOnly" size="small" label="Example"/>

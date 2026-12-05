@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Checkbox from "../components/checkBox";
 
@@ -89,4 +89,27 @@ function StaysMixedExample() {
 export const StaysMixed: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <StaysMixedExample />,
+};
+
+// For tests/interactions.spec.ts only: the parent owns `checked` and reads the box through a ref right after
+// each render. 'Behind' counts the renders where the box still showed the old value.
+function FollowsParentExample() {
+  const [checked, setChecked] = useState(false);
+  const [behind, setBehind] = useState(0);
+  const box = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    if (box.current && box.current.checked !== checked) setBehind((n) => n + 1);
+  }, [checked]);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <Checkbox ref={box} label="Email me" secondLabel={`Behind ${behind} times`} checked={checked} onChange={setChecked} />
+      <button type="button" onClick={() => setChecked((c) => !c)}>Flip</button>
+      <button type="button" onClick={() => box.current?.focus()}>Focus the box</button>
+    </div>
+  );
+}
+
+export const FollowsParent: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <FollowsParentExample />,
 };

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.30.0] - 2026-12-05
+
+Part gaps found in batch 11. Web only.
+
+### Added
+
+- `Checkbox` takes a ref, which reaches its input.
+- `SegmentedControl` `disabled` shows the value and takes no press.
+- `TimeStamp` `hourCycle="12"` prints 2:40 PM.
+- `Diff` `lineNumbers` draws the old and the new line number.
+- `useReducedMotion()` is true when the visitor asks for reduced motion.
+
+### Changed
+
+- `Checkbox` shows a new `checked` in the same render, not one frame later.
+- `TableContainer` is `relative`, so a `Link` with `announceNewTab` inside it no longer makes a phone page scroll sideways.
+- `bulk-actions`: the header Checkbox takes the ref, and 'Select All 240' is a tertiary Button.
+- `agent-permissions`: a member sees an info `Alert` and disabled tool controls.
+- `product-demo`: the scripted demo reads `useReducedMotion()`.
+
+### Notes
+
+- Released parts render as on 2.29.0 when the new props are not used.
+- No new dependency and no new colour token.
+
 ## [2.29.0] - 2026-12-05
 
 Design cases, batch 11: agent runs, app states, and the site beside the app. Web only.

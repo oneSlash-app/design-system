@@ -6,6 +6,7 @@ import TableHeaderCell from "../components/tableHeaderCell";
 import TableRow from "../components/tableRow";
 import TableCell from "../components/tableCell";
 import Button from "../components/button";
+import Link from "../components/link";
 
 const meta: Meta<typeof TableContainer> = {
   title: "Components/Table",
@@ -147,4 +148,33 @@ function ScrollsDemo() {
 export const Scrolls: Story = {
   tags: ["phone"],
   render: () => <ScrollsDemo />,
+};
+
+// Shot at 375px (the "phone" tag): a Link that says it opens a new tab sits in the last column,
+// and its hidden words scroll with the table, so the page still does not scroll sideways
+export const ScrollsWithLinks: Story = {
+  tags: ["phone"],
+  render: () => (
+    <TableContainer aria-label="Sources" minWidth="640px">
+      <TableHeader>
+        <TableRow>
+          <TableHeaderCell>Claim</TableHeaderCell>
+          <TableHeaderCell>Value</TableHeaderCell>
+          <TableHeaderCell>Source</TableHeaderCell>
+        </TableRow>
+      </TableHeader>
+      {[
+        { claim: "Seats on the free plan", value: "5", label: "Pricing", href: "https://northwind.example/pricing" },
+        { claim: "Single sign-on", value: "Yes, on Team", label: "Security", href: "https://northwind.example/security" },
+      ].map((row) => (
+        <TableRow key={row.claim}>
+          <TableCell rowHeader>{row.claim}</TableCell>
+          <TableCell>{row.value}</TableCell>
+          <TableCell>
+            <Link href={row.href} size="body2" openInNewTab announceNewTab>{row.label}</Link>
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableContainer>
+  ),
 };

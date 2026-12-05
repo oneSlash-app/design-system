@@ -13,7 +13,7 @@ For: an app
 - Give the count `role="status"` and keep it on the page, so a screen reader hears each new count once.
 - Name the More menu for the rows it acts on: 'More actions for 3 tasks'. Follow the case 'More menu'.
 - Follow the case 'Data table page' for a table over many pages. The header Checkbox picks the rows of the page shown.
-- Offer 'Select All 240' as a text Button in the bar of a paged table, until every row is picked. Focus then goes to 'Clear Selection'.
+- Offer 'Select All 240' as a tertiary Button in the bar of a paged table, until every row is picked. Focus then goes to 'Clear Selection'.
 - Keep the picked rows when the person changes page, sorts or comes back.
 - Confirm a delete in a small Modal, as the case 'Delete confirm' does, titled with the count: 'Delete 3 Invoices'.
 - Move focus to the header Checkbox after 'Clear Selection' and after a delete, because the bar and its Buttons are gone.
@@ -98,8 +98,7 @@ export default function BulkActionsList() {
   const [deleting, setDeleting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const toastIds = useRef<string[]>([]);
-  // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.
-  const headerBox = useRef<HTMLParagraphElement>(null);
+  const headerBox = useRef<HTMLInputElement>(null);
   // With no task left there is no header Checkbox, so focus goes to Add Task.
   const addTask = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
@@ -118,7 +117,7 @@ export default function BulkActionsList() {
     move?.();
   });
 
-  const headerCheckbox = () => headerBox.current?.querySelector('input') ?? addTask.current;
+  const headerCheckbox = () => headerBox.current ?? addTask.current;
   const pickedTasks = tasks.filter((t) => picked.includes(t.id));
   const count = pickedTasks.length;
   const all = tasks.length > 0 && count === tasks.length;
@@ -213,9 +212,7 @@ export default function BulkActionsList() {
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="48px">
-                  <Paragraph ref={headerBox} measure="none">
-                    <Checkbox aria-label="Select all tasks" checked={all} indeterminate={count > 0 && !all} onChange={toggleAll} />
-                  </Paragraph>
+                  <Checkbox ref={headerBox} aria-label="Select all tasks" checked={all} indeterminate={count > 0 && !all} onChange={toggleAll} />
                 </TableHeaderCell>
                 <TableHeaderCell>Task</TableHeaderCell>
                 <TableHeaderCell width="140px">Assignee</TableHeaderCell>
@@ -347,8 +344,7 @@ export default function BulkActionsPagedTable() {
   const clearButton = useRef<Focusable>(null);
   // With no invoice left there is no header Checkbox, so focus goes to the empty state's Button.
   const createButton = useRef<Focusable>(null);
-  // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.
-  const headerBox = useRef<HTMLParagraphElement>(null);
+  const headerBox = useRef<HTMLInputElement>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
   const focusNext = useRef<() => void>();
 
@@ -365,7 +361,7 @@ export default function BulkActionsPagedTable() {
     move?.();
   });
 
-  const headerCheckbox = () => headerBox.current?.querySelector('input') ?? createButton.current;
+  const headerCheckbox = () => headerBox.current ?? createButton.current;
   const pageCount = Math.ceil(invoices.length / PAGE_SIZE);
   const rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const pickedInvoices = invoices.filter((inv) => picked.includes(inv.id));
@@ -449,7 +445,7 @@ export default function BulkActionsPagedTable() {
               {count > 0 ? `${formatCount(count)} selected` : ''}
             </Paragraph>
             {count > 0 && !everyRow && (
-              <Button size="small" type="textOnly" state="enabled" label={`Select All ${formatCount(invoices.length)}`} onClickButton={pickEveryRow} />
+              <Button size="small" type="tertiary" state="enabled" label={`Select All ${formatCount(invoices.length)}`} onClickButton={pickEveryRow} />
             )}
           </Cluster>
           {count > 0 ? (
@@ -493,9 +489,7 @@ export default function BulkActionsPagedTable() {
             <TableHeader>
               <TableRow>
                 <TableHeaderCell width="48px">
-                  <Paragraph ref={headerBox} measure="none">
-                    <Checkbox aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage} />
-                  </Paragraph>
+                  <Checkbox ref={headerBox} aria-label="Select all invoices on this page" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage} />
                 </TableHeaderCell>
                 <TableHeaderCell width="110px">Invoice</TableHeaderCell>
                 <TableHeaderCell>Customer</TableHeaderCell>
