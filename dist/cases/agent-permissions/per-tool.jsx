@@ -30,7 +30,7 @@ var tools = [
     { id: 'read', name: 'Read pages and files', does: 'Reads the workspace to answer and to plan.' },
     { id: 'post', name: 'Post in threads', does: 'Posts replies and updates in Acme threads.' },
     { id: 'edit', name: 'Edit pages', does: 'Changes the text of a page.' },
-    { id: 'pull', name: 'Open pull requests', does: 'Proposes code changes for review.' },
+    { id: 'pull', name: 'Open pull requests', does: 'Proposes code changes for review.', risky: 'Risky: it changes shared work, so it cannot be set to Allow.' },
     { id: 'deploy', name: 'Deploy to production', does: 'Puts a change live.', risky: 'Risky: it changes what customers see, so it cannot be set to Allow.' },
     { id: 'delete', name: 'Delete files', does: 'Removes files from the workspace.', risky: 'Risky: a deleted file cannot be brought back, so it cannot be set to Allow.' },
 ];

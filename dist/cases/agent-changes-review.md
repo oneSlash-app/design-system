@@ -10,7 +10,9 @@ For: an agent
 - Show the changes themselves, each file in a `Diff`, not a summary of them. `Diff` marks each line with a `+` or `-` and hidden text, so color is never the only sign.
 - Put each file in an `Accordion` item titled with its path, with the first one open, when the changes belong together. Say the count in `secondTitle`: '13 added, 3 removed'.
 - Say the size of the whole change above the files: '3 files, 24 lines added, 6 removed'. Count it from the lines, not by hand.
-- Order the Buttons 'Request Changes', then 'Apply Changes' as the primary Button, under the files.
+- Order the Buttons 'Cancel', 'Request Changes', then 'Apply Changes' as the primary Button, under the files.
+- Mark the card 'Cancelled' on 'Cancel', and add one line under it: 'Cancelled. Nothing was changed.'
+- Show the waiting time above the Buttons while the card is open: 'Waits 10 more minutes, then cancels.'
 - Open a `Textarea` labelled 'What should change?' on 'Request Changes', with 'Discard' and 'Send', as the case 'Plan proposal' does.
 - Give each change its own `SettingsSection`, titled with the file or the thing it changes, when each change stands alone. Put its `Diff` and its Buttons in it.
 - Give each change 'Accept' as a small secondary Button and 'Reject' as a small tertiary one. Name the change in each `aria-label`: 'Accept the change to data/plans.json'.
@@ -20,7 +22,7 @@ For: an agent
 - Count the accepted changes in the apply Button's label: 'Apply 2 Changes'. With none accepted it is disabled, and a line under the changes says why: 'Accept at least one change to apply it.'
 - Say how many changes are not decided yet, and that applying leaves them out.
 - Make the pressed Button `loading` and keep its label. Disable the others while the request runs.
-- Mark the card with an 'Applied' or 'Rejected' `Tag` once it is done, remove its Buttons and say in one line what was applied.
+- Mark the card with an 'Applied', 'Rejected' or 'Cancelled' `Tag` once it is done, remove its Buttons and say in one line what was applied.
 
 ## Don't
 
@@ -166,7 +168,7 @@ const added = files.reduce((n, f) => n + f.added, 0);
 const removed = files.reduce((n, f) => n + f.removed, 0);
 const summary = `${files.length} files, ${added} lines added, ${removed} removed`;
 
-type Status = 'open' | 'requesting' | 'redoing' | 'applied';
+type Status = 'open' | 'requesting' | 'redoing' | 'applied' | 'cancelled';
 
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at: Date) {
@@ -181,7 +183,7 @@ function agentMeta(at: Date) {
 
 export default function AgentChangesReviewAllAtOnce() {
   const [status, setStatus] = useState<Status>('open');
-  const [pending, setPending] = useState<'apply' | 'send' | null>(null);
+  const [pending, setPending] = useState<'apply' | 'cancel' | 'send' | null>(null);
   const [draft, setDraft] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const requestButton = useRef<Focusable>(null);
@@ -197,15 +199,15 @@ export default function AgentChangesReviewAllAtOnce() {
     move?.();
   });
 
-  // Applied once: the Buttons go away, so a second press cannot apply it again.
+  // Decided once: the Buttons go away, so a second press cannot apply or cancel it again.
   // Nothing takes their place: a real app moves focus to the message box.
-  function apply() {
+  function decide(action: 'apply' | 'cancel') {
     if (pending || status !== 'open') return;
-    setPending('apply');
+    setPending(action);
     // Stands in for the request to the server.
     timer.current = setTimeout(() => {
       setPending(null);
-      setStatus('applied');
+      setStatus(action === 'apply' ? 'applied' : 'cancelled');
     }, 1200);
   }
 
@@ -261,6 +263,7 @@ export default function AgentChangesReviewAllAtOnce() {
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">Changes ready</Heading>
                   {status === 'applied' && <Tag variant="contained" size="small" color="success" label="Applied" />}
+                  {status === 'cancelled' && <Tag variant="contained" size="small" label="Cancelled" />}
                 </Cluster>
                 <Paragraph measure="none">These changes add the Business plan at $16.00 per member per month to the pricing page. They belong together, so they apply together.</Paragraph>
                 <Paragraph size="body2" tone="secondary" measure="none">{summary}</Paragraph>
@@ -296,9 +299,10 @@ export default function AgentChangesReviewAllAtOnce() {
                 )}
                 {status === 'open' && (
                   <Cluster gap="small">
+                    <Button size="small" type="tertiary" state={pending === 'apply' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')} />
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest} />
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state="enabled" label="Apply Changes" loading={pending === 'apply'} onClickButton={apply} />
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'apply'} onClickButton={() => decide('apply')} />
                   </Cluster>
                 )}
                 {status === 'requesting' && (
@@ -314,6 +318,12 @@ export default function AgentChangesReviewAllAtOnce() {
             // One line in the thread on what was applied, under the card.
             <Message compact aria-label={`${agentName}, agent`}>
               <Paragraph measure="none">Applied the changes to {files.length} files.</Paragraph>
+            </Message>
+          )}
+          {status === 'cancelled' && (
+            // One line in the thread on what was not done, under the card.
+            <Message compact aria-label={`${agentName}, agent`}>
+              <Paragraph measure="none">Cancelled. Nothing was changed.</Paragraph>
             </Message>
           )}
         </Stack>
@@ -539,6 +549,8 @@ export default function AgentChangesReviewPerChange() {
                 })}
                 {status === 'open' && (
                   <Stack gap="small">
+                    {/* The product sets the waiting time and counts it down. When it is up, nothing is applied. */}
+                    <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>
                     <Paragraph id="agent-changes-review-per-change-reason" size="body2" tone="secondary" measure="none">{reason}</Paragraph>
                     <Cluster gap="small">
                       <Button ref={rejectAllButton} size="small" type="tertiary" state={pending === 'apply' ? 'disabled' : 'enabled'} label="Reject All" loading={pending === 'reject'} onClickButton={() => finish('reject')} />

@@ -6526,8 +6526,12 @@ test.describe('Agent cases of batch 11', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Apply 2 Changes' })).toBeFocused();
 
+    // The waiting time shows while the card is open, and goes once it is applied
+    const waiting = page.getByText('Waits 10 more minutes, then cancels.');
+    await expect(waiting).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.getByText('Applied 2 changes. 1 change was not applied.')).toBeVisible({ timeout: 3000 });
+    await expect(waiting).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^(Accept|Reject|Undo|Apply)/ })).toHaveCount(0);
 
     // With every change rejected, Apply stays disabled and focus goes to Reject All
@@ -6538,6 +6542,31 @@ test.describe('Agent cases of batch 11', () => {
     await expect(page.getByRole('button', { name: 'Reject All' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Apply 0 Changes' })).toBeDisabled();
     await expect(reason).toBeVisible();
+  });
+
+  test('the changes card shows its waiting time, and Cancel marks it cancelled and applies nothing', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--agent-changes-review-all-at-once&viewMode=story');
+    const waiting = page.getByText('Waits 10 more minutes, then cancels.');
+    await expect(waiting).toBeVisible();
+    // Cancel comes first, then Request Changes, then Apply Changes
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveText(['Cancel', 'Request Changes', 'Apply Changes']);
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+    await cancel.click();
+    // The pressed Button is loading with its label; Apply cannot be pressed meanwhile
+    await expect(cancel).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('button', { name: 'Apply Changes' })).toBeDisabled();
+    await expect(page.getByText('Cancelled. Nothing was changed.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+    await expect(page.getByText('Applied', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Applied the changes/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Cancel|Request Changes|Apply Changes)$/ })).toHaveCount(0);
+    await expect(waiting).toHaveCount(0);
+
+    // Apply marks the card applied, and the waiting time goes
+    await page.goto('/iframe.html?id=cases--agent-changes-review-all-at-once&viewMode=story');
+    await page.getByRole('button', { name: 'Apply Changes' }).click();
+    await expect(page.getByText('Applied the changes to 3 files.')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Waits 10 more minutes, then cancels.')).toHaveCount(0);
   });
 
   test('Try Step Again reruns only the failed step', async ({ page }) => {

@@ -180,6 +180,8 @@ export default function AgentChangesReviewPerChange() {
                     </SettingsSection>);
         })}
                 {status === 'open' && (<Stack gap="small">
+                    {/* The product sets the waiting time and counts it down. When it is up, nothing is applied. */}
+                    <Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>
                     <Paragraph id="agent-changes-review-per-change-reason" size="body2" tone="secondary" measure="none">{reason}</Paragraph>
                     <Cluster gap="small">
                       <Button ref={rejectAllButton} size="small" type="tertiary" state={pending === 'apply' ? 'disabled' : 'enabled'} label="Reject All" loading={pending === 'reject'} onClickButton={function () { return finish('reject'); }}/>

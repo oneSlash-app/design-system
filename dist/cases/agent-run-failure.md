@@ -7,6 +7,7 @@ For: an agent
 ## Do
 
 - Follow the rule 'An agent that stops short says what it finished and what is left'.
+- Use this case when a run has steps that can be tried again. It takes the place of the single 'Try Again' in the case 'Agent at work'.
 - Keep the run's progress row from the case 'Agent at work', with its `StepList` still on screen when the run stops.
 - Mark each step done, failed or cancelled, and the steps not started as waiting. `StepList` draws a mark and a word for each, so color is never the only sign.
 - Say why in the `detail` of the step that stopped: 'Could not save planTable.tsx. Another change was saving it at the same time.'

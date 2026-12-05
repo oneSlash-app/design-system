@@ -10,15 +10,15 @@ import { Center, Stack } from '../../components/layout';
 // A real app reads this from the person's role. Only an admin can change how the agent works.
 const canChange = true;
 
-// Three levels, each named for what the agent does at it, with an example.
+// Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
-  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before it edits a page, sends a message or opens a pull request.' },
-  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It fixes a typo alone, and asks before it opens a pull request, deploys or deletes.' },
-  { value: 'alone', label: 'Work alone and report', secondLabel: 'It makes the change, then posts what it did in the thread. Deploys and deletes still wait for a yes.' },
+  { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
+  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before it edits a page, posts a message or opens a pull request.' },
+  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.' },
 ];
 
 export default function AgentPermissionsLevels() {
-  const [level, setLevel] = useState('ask-risky');
+  const [level, setLevel] = useState('ask-every');
   const [saving, setSaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -45,7 +45,7 @@ export default function AgentPermissionsLevels() {
           {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
-          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are pull requests, messages to people outside Acme, deploys and deletes. Deploys and deletes always ask.">
+          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are pull requests, messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
             {(f) => (
               <RadioGroup
                 id={f.id}

@@ -143,16 +143,16 @@ export default function AgentChangesReviewAllAtOnce() {
         focusNext.current = undefined;
         move === null || move === void 0 ? void 0 : move();
     });
-    // Applied once: the Buttons go away, so a second press cannot apply it again.
+    // Decided once: the Buttons go away, so a second press cannot apply or cancel it again.
     // Nothing takes their place: a real app moves focus to the message box.
-    function apply() {
+    function decide(action) {
         if (pending || status !== 'open')
             return;
-        setPending('apply');
+        setPending(action);
         // Stands in for the request to the server.
         timer.current = setTimeout(function () {
             setPending(null);
-            setStatus('applied');
+            setStatus(action === 'apply' ? 'applied' : 'cancelled');
         }, 1200);
     }
     function startRequest() {
@@ -194,6 +194,7 @@ export default function AgentChangesReviewAllAtOnce() {
                 <Cluster gap="small">
                   <Heading level={2} size="subtitle1">Changes ready</Heading>
                   {status === 'applied' && <Tag variant="contained" size="small" color="success" label="Applied"/>}
+                  {status === 'cancelled' && <Tag variant="contained" size="small" label="Cancelled"/>}
                 </Cluster>
                 <Paragraph measure="none">These changes add the Business plan at $16.00 per member per month to the pricing page. They belong together, so they apply together.</Paragraph>
                 <Paragraph size="body2" tone="secondary" measure="none">{summary}</Paragraph>
@@ -209,9 +210,10 @@ export default function AgentChangesReviewAllAtOnce() {
                 {/* The product sets the waiting time and counts it down. When it is up, nothing is applied. */}
                 {(status === 'open' || status === 'requesting') && (<Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>)}
                 {status === 'open' && (<Cluster gap="small">
+                    <Button size="small" type="tertiary" state={pending === 'apply' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={function () { return decide('cancel'); }}/>
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest}/>
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state="enabled" label="Apply Changes" loading={pending === 'apply'} onClickButton={apply}/>
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'apply'} onClickButton={function () { return decide('apply'); }}/>
                   </Cluster>)}
                 {status === 'requesting' && (<Cluster gap="small">
                     <Button size="small" type="tertiary" state={pending === 'send' ? 'disabled' : 'enabled'} label="Discard" onClickButton={discard}/>
@@ -224,6 +226,11 @@ export default function AgentChangesReviewAllAtOnce() {
         // One line in the thread on what was applied, under the card.
         <Message compact aria-label={"".concat(agentName, ", agent")}>
               <Paragraph measure="none">Applied the changes to {files.length} files.</Paragraph>
+            </Message>)}
+          {status === 'cancelled' && (
+        // One line in the thread on what was not done, under the card.
+        <Message compact aria-label={"".concat(agentName, ", agent")}>
+              <Paragraph measure="none">Cancelled. Nothing was changed.</Paragraph>
             </Message>)}
         </Stack>
       </Stack>

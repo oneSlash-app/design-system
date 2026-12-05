@@ -7,10 +7,10 @@ For: an app, an agent
 ## Do
 
 - Follow the rule 'A setting saves in place, or with one Save Button': each choice saves as soon as it is made, and shows nothing when it works.
-- Offer three levels in a `RadioGroup`, named in plain words for what changes: 'Ask before every change', 'Ask before risky changes', 'Work alone and report'.
-- Give each level a `secondLabel` with an example: 'It fixes a typo alone, and asks before it opens a pull request, deploys or deletes.'
+- Offer three levels in a `RadioGroup`, named in plain words for what changes: 'Only suggest changes', 'Ask before every change', 'Ask before risky changes'.
+- Give each level a `secondLabel` with an example: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.'
 - Say what counts as risky, under the levels.
-- Keep asking before a deploy or a delete at every level, as the rule 'An agent asks before a risky action' says.
+- Keep every risky action behind a yes at every level, as the rule 'An agent asks before a risky action' says.
 - Disable the group while it saves. When the save fails, put the old level back and say why under it: 'Could not save. Try again.'
 - List the tools in a `TableContainer`, one row per tool, each with a line on what it does and a `SegmentedControl` of 'Allow', 'Ask' and 'Never'.
 - Name each `SegmentedControl` for its row: 'Edit pages'.
@@ -24,11 +24,12 @@ For: an app, an agent
 - Do not ask for blocked tools in a free-text list. List every tool with its own control.
 - Do not offer four or more levels whose names do not say what the agent does at each one.
 - Do not let a risky tool be set to 'Allow'.
+- Do not offer a level that lets the agent do a risky action alone.
 - Do not revoke a client on the first press.
 
 ## Option: One level
 
-Use when: One setting for how much the agent does alone is enough.
+Use when: One setting for how much the agent does without asking is enough.
 
 Uses: `Center`, `FormField`, `Heading`, `Paragraph`, `RadioGroup`, `SettingsSection`, `Stack`
 
@@ -45,15 +46,15 @@ import { Center, Stack } from 'oneslash-design-system/components/layout';
 // A real app reads this from the person's role. Only an admin can change how the agent works.
 const canChange = true;
 
-// Three levels, each named for what the agent does at it, with an example.
+// Three levels, each named for what the agent does at it, with an example. No level lets it do a risky action alone.
 const levels = [
-  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before it edits a page, sends a message or opens a pull request.' },
-  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It fixes a typo alone, and asks before it opens a pull request, deploys or deletes.' },
-  { value: 'alone', label: 'Work alone and report', secondLabel: 'It makes the change, then posts what it did in the thread. Deploys and deletes still wait for a yes.' },
+  { value: 'suggest', label: 'Only suggest changes', secondLabel: 'It drafts a fix and proposes it in the thread. It changes nothing itself.' },
+  { value: 'ask-every', label: 'Ask before every change', secondLabel: 'It asks before it edits a page, posts a message or opens a pull request.' },
+  { value: 'ask-risky', label: 'Ask before risky changes', secondLabel: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.' },
 ];
 
 export default function AgentPermissionsLevels() {
-  const [level, setLevel] = useState('ask-risky');
+  const [level, setLevel] = useState('ask-every');
   const [saving, setSaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -80,7 +81,7 @@ export default function AgentPermissionsLevels() {
           {!canChange && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
         <SettingsSection title="What Acme Agent does alone" description="Your choice saves as soon as you make it.">
-          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are pull requests, messages to people outside Acme, deploys and deletes. Deploys and deletes always ask.">
+          <FormField id="agent-permissions-levels-level" label="Level" help="Risky changes are pull requests, messages to people outside Acme, deploys and deletes. They wait for a yes at every level.">
             {(f) => (
               <RadioGroup
                 id={f.id}
@@ -135,7 +136,7 @@ const tools: Tool[] = [
   { id: 'read', name: 'Read pages and files', does: 'Reads the workspace to answer and to plan.' },
   { id: 'post', name: 'Post in threads', does: 'Posts replies and updates in Acme threads.' },
   { id: 'edit', name: 'Edit pages', does: 'Changes the text of a page.' },
-  { id: 'pull', name: 'Open pull requests', does: 'Proposes code changes for review.' },
+  { id: 'pull', name: 'Open pull requests', does: 'Proposes code changes for review.', risky: 'Risky: it changes shared work, so it cannot be set to Allow.' },
   { id: 'deploy', name: 'Deploy to production', does: 'Puts a change live.', risky: 'Risky: it changes what customers see, so it cannot be set to Allow.' },
   { id: 'delete', name: 'Delete files', does: 'Removes files from the workspace.', risky: 'Risky: a deleted file cannot be brought back, so it cannot be set to Allow.' },
 ];

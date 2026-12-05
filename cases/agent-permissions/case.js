@@ -10,7 +10,7 @@ module.exports = {
     {
       id: 'levels',
       title: 'One level',
-      useWhen: 'One setting for how much the agent does alone is enough.',
+      useWhen: 'One setting for how much the agent does without asking is enough.',
       example: 'levels.tsx',
     },
     {
@@ -22,10 +22,10 @@ module.exports = {
   ],
   do: [
     "Follow the rule 'A setting saves in place, or with one Save Button': each choice saves as soon as it is made, and shows nothing when it works.",
-    "Offer three levels in a `RadioGroup`, named in plain words for what changes: 'Ask before every change', 'Ask before risky changes', 'Work alone and report'.",
-    "Give each level a `secondLabel` with an example: 'It fixes a typo alone, and asks before it opens a pull request, deploys or deletes.'",
+    "Offer three levels in a `RadioGroup`, named in plain words for what changes: 'Only suggest changes', 'Ask before every change', 'Ask before risky changes'.",
+    "Give each level a `secondLabel` with an example: 'It fixes a typo alone and says so. A pull request or a deploy still waits for a yes.'",
     'Say what counts as risky, under the levels.',
-    "Keep asking before a deploy or a delete at every level, as the rule 'An agent asks before a risky action' says.",
+    "Keep every risky action behind a yes at every level, as the rule 'An agent asks before a risky action' says.",
     "Disable the group while it saves. When the save fails, put the old level back and say why under it: 'Could not save. Try again.'",
     "List the tools in a `TableContainer`, one row per tool, each with a line on what it does and a `SegmentedControl` of 'Allow', 'Ask' and 'Never'.",
     "Name each `SegmentedControl` for its row: 'Edit pages'.",
@@ -38,6 +38,7 @@ module.exports = {
     'Do not ask for blocked tools in a free-text list. List every tool with its own control.',
     'Do not offer four or more levels whose names do not say what the agent does at each one.',
     "Do not let a risky tool be set to 'Allow'.",
+    'Do not offer a level that lets the agent do a risky action alone.',
     'Do not revoke a client on the first press.',
   ],
   notBuiltYet: "Verified at origin/main. Scindo sets an 'Autonomy Level' of four, 'Silent', 'Suggest', 'Active' and 'Autonomous', with four permission Checkboxes per channel (AgentChannelSettingsModal.tsx). Blocked tools are one comma-separated text field (AgentModelSettings.tsx). Commentify lists 'Authorized clients' with 'Authorized' and a date, and its red 'Revoke' acts on the first press (Agents.tsx).",
