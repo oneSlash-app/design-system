@@ -1,0 +1,31 @@
+module.exports = {
+  id: 'agent-says-where-it-stopped',
+  title: 'An agent that stops short says what it finished and what is left',
+  kind: 'rule',
+  level: 'rule',
+  area: 'agent',
+  surface: ['agent'],
+  situation: 'An agent is partway through a run of several steps when the run fails, is stopped, or hits a limit.',
+  answer: 'The agent says which steps are done, which one stopped and why, and which were not started. It offers the next move: try the step again, continue, or leave it. Work that was done stays done, and the agent says so. It also says whether anything was changed.',
+  why: "A person who reads only 'Something went wrong' cannot tell what changed, so they redo work or undo work that was fine. Starting again from step one repeats changes that were already made.",
+  do: [
+    'Keep the step list on screen, with each step marked done, stopped or not started.',
+    "Say the reason in plain words: 'Stopped at step 3. The workspace reached its spending cap.'",
+    'Say whether anything was changed, and what.',
+    'Offer the next move: try the stopped step again, continue, or leave it.',
+    'Retry from the step that stopped, and keep the steps that are done.',
+  ],
+  dont: [
+    "Do not end with only 'Something went wrong'.",
+    'Do not start again from step one when a person asks to retry.',
+    'Do not hide finished steps.',
+  ],
+  notBuiltYet: "Verified at origin/main. Scindo's progress StepList shows only done and running steps (PendingAgentMessage.tsx). A failed run is one error Alert above the composer, with no Retry (MessageInput.tsx). A run that hits its step limit ends in a text reply, and the fallback only says it ran out of steps (agent-loop.ts). 'Regenerate' runs the whole reply again (MessageActions.tsx). Commentify's failed thread summary has one line and 'Try Again', with no steps (ThreadPanel.tsx).",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/chat/PendingAgentMessage.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/MessageInput.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/chat/MessageActions.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/lib/agent-loop.ts' },
+    { product: 'Commentify', path: 'src/components/layout/ThreadPanel.tsx' },
+  ],
+};

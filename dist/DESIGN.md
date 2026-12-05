@@ -448,6 +448,14 @@ Answer: Every agent message has marks no person's message has. It shows an icon 
 
 File: cases/agent-says-what-it-is.md
 
+### An agent that stops short says what it finished and what is left
+
+An agent is partway through a run of several steps when the run fails, is stopped, or hits a limit.
+
+Answer: The agent says which steps are done, which one stopped and why, and which were not started. It offers the next move: try the step again, continue, or leave it. Work that was done stays done, and the agent says so. It also says whether anything was changed.
+
+File: cases/agent-says-where-it-stopped.md
+
 ### An agent shows its progress
 
 The agent is working on a request and its reply is not ready yet.
@@ -519,6 +527,14 @@ A person changes a setting.
 Answer: A control that stands alone saves as soon as it changes: a `Switch`, a choice in a `RadioGroup` or a `Select`, or a picture the person chooses. It shows nothing on success, because the control already shows the new value. While the request runs it is busy: a `Switch` takes `busy`, and a `RadioGroup` or `Select` is disabled. If the save fails, the control goes back to its old value and says why next to itself: in a Switch's `error`, in the error line of its `FormField`, or in an inline error `Alert` under a control with no visible label, such as a role in a row. A group of fields that belong together, such as a name, a profile, instructions or a budget, has one Save Button for the whole group. The Button is `loading` while it saves, keeps its label, then reads 'Saved' for 2 seconds. It is disabled while nothing has changed. A group that fails to save follows the rule 'A form error shows next to the problem'. Leaving with unsaved changes follows the case 'Unsaved changes'. Never mix both in one group: a Switch beside a Save Button leaves the person unsure which one is saved. Never show a toast for a setting saved in place. The one exception is a setting chosen from a menu: the menu closes, so a failed save shows in a toast and the control goes back to its old value. A person who cannot change a setting sees it read-only, with one line that says who can change it.
 
 File: cases/settings-save.md
+
+### A site promises only what the app does, in the app's words
+
+A product has a public site and an app. The site names the plans, shows the app and sends visitors into it.
+
+Answer: The site and the app use the same plan names, prices, limits and feature names. A button on the site lands on the page it names and carries the choice: 'Sign Up for Pro' opens the sign-up page with Pro chosen. A visitor who is logged in sees 'Open App' instead of 'Sign Up'. Anything on the site that looks like the app is marked as an example and shows only what the app has.
+
+File: cases/site-matches-app.md
 
 ### Success shows where the person is looking
 
