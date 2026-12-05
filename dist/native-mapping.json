@@ -83,6 +83,12 @@
       "note": "The system picker cannot hold a day outside the range, so there is no out-of-range message. Store the day as `YYYY-MM-DD`, not a time."
     },
     {
+      "ods": "diff",
+      "swiftui": "A `ScrollView([.horizontal, .vertical])` of a `LazyVStack` of rows: a `Text(\"+\")` or `Text(\"-\")` mark, then the line `.monospaced()`, with `.accessibilityLabel(\"Added: …\")` or `\"Removed: …\"`",
+      "compose": "A `LazyColumn` in a `horizontalScroll` of rows: a mark `Text`, then the line in the code family, with `semantics { contentDescription = \"Added: …\" }` or `\"Removed: …\"`",
+      "note": "Added lines use the `success` fill and removed lines the `error` fill, quiet, with primary text. The mark and the spoken word say it too, never color alone. No change shows the empty text."
+    },
+    {
       "ods": "drawer",
       "swiftui": "`.sheet` with `.presentationDetents` on iPhone; `.inspector` on iPad and Mac",
       "compose": "`ModalNavigationDrawer` for `side=\"start\"`; `ModalBottomSheet` for `side=\"end\"`",

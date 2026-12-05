@@ -6075,6 +6075,30 @@ test.describe('CodeBlock maxRows', () => {
   });
 });
 
+test.describe('Diff', () => {
+  test('a Diff scrolls inside itself and the page does not scroll sideways at 375px', async ({ page }) => {
+    await part(page, 'diff--long-line', 375);
+    const region = page.getByRole('region', { name: 'exports.ts' });
+    const m = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+    await noSideScroll(page);
+    await expect(region.getByText('Added: ')).toHaveCount(1);
+    await expect(region.getByText('Removed: ')).toHaveCount(1);
+  });
+
+  test('the Diff region takes focus and scrolls by keyboard', async ({ page }) => {
+    await part(page, 'diff--capped');
+    const region = page.getByRole('region', { name: 'changelog.md' });
+    const m = await region.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight, line: parseFloat(getComputedStyle(el).lineHeight) }));
+    expect(m.scroll).toBeGreaterThan(m.client);
+    expect(Math.abs(m.client - 5 * m.line)).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Tab');
+    await expect(region).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  });
+});
+
 test.describe('TextField ref, Paragraph status and List', () => {
   test('a button clears the field and puts focus back in it', async ({ page }) => {
     await part(page, 'textfield--ref-focus');

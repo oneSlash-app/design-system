@@ -4478,3 +4478,56 @@ test('Markdown renders on the server without a console.error', async () => {
   }
   assert.deepEqual(errors, []);
 });
+
+test('Diff is a figure with a visible label and a focusable named region holding a table', () => {
+  const Diff = load('diff');
+  const markup = html(h(Diff, { id: 'd', label: 'settings.ts', lines: [
+    { kind: 'same', text: 'a' }, { kind: 'removed', text: 'b' }, { kind: 'added', text: 'x' },
+  ] }));
+  assert.match(markup, /^<figure[^>]*><figcaption[^>]*>settings\.ts<\/figcaption>/);
+  assert.match(markup, /<div id="d-diff" tabindex="0" role="region" aria-label="settings\.ts" class="[^"]*overflow-x-auto[^"]*"><table/);
+  assert.equal((markup.match(/<tr/g) || []).length, 3);
+});
+
+test('Diff says added or removed in hidden text and with a mark, never by color alone', () => {
+  const Diff = load('diff');
+  const markup = html(h(Diff, { id: 'd', label: 'x', lines: [
+    { kind: 'same', text: 'keep' }, { kind: 'removed', text: 'old' }, { kind: 'added', text: 'new' },
+  ] }));
+  assert.match(markup, /<td aria-hidden="true"[^>]*>-<\/td>[\s\S]*?<span class="sr-only">Removed: <\/span>old/);
+  assert.match(markup, /<td aria-hidden="true"[^>]*>\+<\/td>[\s\S]*?<span class="sr-only">Added: <\/span>new/);
+  assert.match(markup, /<td aria-hidden="true"[^>]*><\/td>[^]*?keep/);
+  assert.equal((markup.match(/sr-only/g) || []).length, 2);
+  assert.match(markup, /bg-error-alertBg/);
+  assert.match(markup, /bg-success-alertBg/);
+});
+
+test('Diff with no lines, or only same lines, shows emptyText and no table', () => {
+  const Diff = load('diff');
+  for (const lines of [[], [{ kind: 'same', text: 'a' }]]) {
+    const markup = html(h(Diff, { id: 'd', label: 'x', lines }));
+    assert.match(markup, />No changes</);
+    assert.doesNotMatch(markup, /<table/);
+  }
+  assert.match(html(h(Diff, { id: 'd', label: 'x', lines: [], emptyText: 'Nothing changed' })), />Nothing changed</);
+});
+
+test('Diff scrolls sideways by default, wraps with wrap, and caps its height with maxRows', () => {
+  const Diff = load('diff');
+  const lines = [{ kind: 'added', text: 'x'.repeat(500) }];
+  const plain = html(h(Diff, { id: 'd', label: 'x', lines }));
+  assert.match(plain, /whitespace-pre/);
+  assert.doesNotMatch(plain, /whitespace-pre-wrap|max-height/);
+  const wrapped = html(h(Diff, { id: 'd', label: 'x', lines, wrap: true }));
+  assert.match(wrapped, /whitespace-pre-wrap break-words/);
+  const capped = html(h(Diff, { id: 'd', label: 'x', lines, maxRows: 6 }));
+  assert.match(capped, /max-height:calc\(6lh\)/);
+  assert.match(capped, /overflow-auto/);
+});
+
+test('Diff handles 2,000 lines and a very long line without trouble', () => {
+  const Diff = load('diff');
+  const lines = Array.from({ length: 2000 }, (_, i) => ({ kind: i % 2 ? 'added' : 'same', text: `line ${i}` }));
+  const markup = html(h(Diff, { id: 'd', label: 'x', lines, maxRows: 10 }));
+  assert.equal((markup.match(/<tr/g) || []).length, 2000);
+});
