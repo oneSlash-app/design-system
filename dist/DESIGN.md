@@ -570,6 +570,7 @@ File: cases/success-feedback.md
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
 | Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
+| Bulk actions | A person picks several rows of a list or a table and does one thing to all of them at once. | cases/bulk-actions.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
 | Chart | A dashboard shows how a count moved over its range, day by day or week by week. | cases/chart.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -578,6 +579,7 @@ File: cases/success-feedback.md
 | Comment and thread | A person reads comments left on a piece of work, opens one, and reads and answers its thread. | cases/comment-thread.md |
 | Composer at a limit | The agent cannot be called from the composer because the workspace reached a limit, such as its AI agent responses for the month. | cases/composer-limit.md |
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
+| Status of a connected source | A person connected other tools to the product, and wants to know if each one still works, is busy, or needs them. | cases/connection-status.md |
 | Contact page | A visitor wants to reach the person behind a site. | cases/contact-page.md |
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Cookie choice | A site sets cookies it does not need to run, and asks the visitor whether it may. | cases/cookie-choice.md |
@@ -621,8 +623,10 @@ File: cases/success-feedback.md
 | Message edit | A person changes the text of a message they sent. | cases/message-edit.md |
 | Reactions | People answer a message with an emoji instead of a reply. | cases/message-reactions.md |
 | Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
+| Message that did not send | A person sent a message and it did not reach the people it was for, because the app is offline or because something needs fixing first. | cases/message-send-failure.md |
 | Menu on a phone | A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one. | cases/mobile-menu.md |
 | Newsletter sign-up | A reader of the public site wants to hear about the product by email, without making an account. | cases/newsletter-signup.md |
+| No access | A person reaches a page or a setting that their role does not let them see or change, often by a link someone sent. | cases/no-access.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
 | Notification setting | A person chooses how much a channel or a thread notifies them. | cases/notification-menu.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
@@ -651,6 +655,7 @@ File: cases/success-feedback.md
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Scope picker | A person chooses where a search or a question looks, such as one workspace or all of them. | cases/scope-picker.md |
 | Section index | A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one. | cases/section-index.md |
+| Session that ended | A person is using the app when their login ends, such as after a long break or a password change somewhere else. | cases/session-expired.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
 | Side pane | A person opens more about the page, such as its members, its history or a document, without leaving the page. | cases/side-pane.md |

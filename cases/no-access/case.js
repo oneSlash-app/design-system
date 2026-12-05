@@ -1,0 +1,46 @@
+module.exports = {
+  id: 'no-access',
+  title: 'No access',
+  kind: 'design',
+  level: 'organism',
+  area: 'state',
+  surface: ['app'],
+  situation: "A person reaches a page or a setting that their role does not let them see or change, often by a link someone sent.",
+  options: [
+    {
+      id: 'page',
+      title: 'Page they cannot see',
+      useWhen: 'The person opened a page their role cannot see.',
+      example: 'page.tsx',
+    },
+    {
+      id: 'read-only',
+      title: 'Settings they cannot change',
+      useWhen: 'The person can see a settings page but cannot change it.',
+      example: 'read-only.tsx',
+    },
+  ],
+  do: [
+    "Keep the shell and the navigation, as the case 'Error page' does inside the shell. Name the page in the `TitleBar`, so the person knows the link was right.",
+    "Show an `EmptyBox` in the page's place that names what they cannot see: 'You do not have access to Billing'.",
+    "Say who can give access, by name: 'Ask an admin: Dana Lee'.",
+    "Offer one way out, 'Back to Home', as the `EmptyBox` action.",
+    "Show one info `Alert` at the top of a settings page the person can only read: 'Only admins can change these settings. Your admin is Dana Lee.' Give it no close button and `autoDismiss={false}`.",
+    'Show the fields with `readOnly`, so the person can still read, select and copy the values.',
+    'Leave out the Save Button and every Button that would change a setting.',
+  ],
+  dont: [
+    'Do not show a 404 for a page that exists. Say it is there and who can open it.',
+    'Do not hide a navigation item and leave the page blank when a person followed a link to it. Say why they cannot see it.',
+    'Do not show disabled Buttons with no reason. Leave them out, and say once at the top who can change things.',
+    'Do not use `disabled` fields for a page the person can read. Disabled text is faint and cannot be focused.',
+    "Do not say 'Contact your admin' without saying who that is.",
+  ],
+  native: "On Apple use `ContentUnavailableView` with a lock image, the line on who can give access, and 'Back to Home' in its `actions`. For a read-only settings screen, show `LabeledContent` rows in place of controls, with one footer line on who can change them.",
+  notBuiltYet: "Verified at origin/main. Scindo has no page for a person without access; its only error page is apps/web/src/app/not-found.tsx. Its settings tabs for a member fade the whole group with `opacity-55`, say 'View only' and to contact the workspace admin without naming them (apps/web/src/components/settings/WorkspaceSettingsGroup.tsx), and disable every control with no reason beside it (apps/web/src/components/settings/AgentModelSettings.tsx). Commentify has no page or setting for a person without access.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/settings/WorkspaceSettingsGroup.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/components/settings/AgentModelSettings.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/app/not-found.tsx' },
+  ],
+};

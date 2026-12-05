@@ -1849,6 +1849,105 @@
       ]
     },
     {
+      "id": "bulk-actions",
+      "title": "Bulk actions",
+      "kind": "design",
+      "level": "organism",
+      "area": "dashboard",
+      "surface": [
+        "app"
+      ],
+      "situation": "A person picks several rows of a list or a table and does one thing to all of them at once.",
+      "do": [
+        "Give each row a `Checkbox` named for its row: 'Select Write the launch email'.",
+        "Put a header `Checkbox` above the rows, named for what it picks: 'Select all tasks'. Set `indeterminate` when some rows are picked, and `checked` when all are.",
+        "Pick every row with the header Checkbox when some are picked, and none when all are.",
+        "Replace the toolbar with a bar while any row is picked. It says the count, '3 selected', then up to two Buttons, a More menu and a tertiary 'Clear Selection'.",
+        "Give the count `role=\"status\"` and keep it on the page, so a screen reader hears each new count once.",
+        "Name the More menu for the rows it acts on: 'More actions for 3 tasks'. Follow the case 'More menu'.",
+        "Follow the case 'Data table page' for a table over many pages. The header Checkbox picks the rows of the page shown.",
+        "Offer 'Select All 240' as a text Button in the bar of a paged table, until every row is picked. Focus then goes to 'Clear Selection'.",
+        "Keep the picked rows when the person changes page, sorts or comes back.",
+        "Confirm a delete as the case 'Delete confirm' does for many things at once: a small Modal titled with the count, 'Delete 3 Invoices', that names what goes.",
+        "Move focus to the header Checkbox after 'Clear Selection' and after a delete, because the bar and its Buttons are gone.",
+        "Say what happened in a toast that counts: '3 invoices deleted.'"
+      ],
+      "dont": [
+        "Do not make Cmd-click or Shift-click the only way to pick rows. A Checkbox works for a keyboard, a screen reader and touch.",
+        "Do not make dragging the only way to act on picked rows. Give each action a Button or a menu item.",
+        "Do not drop the picked rows when the page changes.",
+        "Do not say 'Select All' with no count on a paged table. Say how many it picks.",
+        "Do not show the bar and the toolbar at once."
+      ],
+      "native": "On Apple put the list in edit mode with `EditButton`, bind a `Set` of ids to the `List` selection, and show the actions in a bottom toolbar. On Android show a contextual top bar with the count and the actions while any row is picked.",
+      "options": [
+        {
+          "id": "list",
+          "title": "Ticks on one page",
+          "useWhen": "A list whose rows all fit on one page, such as the tasks of a project.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Checkbox from 'oneslash-design-system/components/checkBox';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Tag from 'oneslash-design-system/components/tag';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Task = { id: string; title: string; assignee: string | null; done: boolean };\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\n// A real app reads these from the server. They all fit on one page.\nconst firstTasks: Task[] = [\n  { id: 't1', title: 'Write the launch email', assignee: 'Ben Carter', done: false },\n  { id: 't2', title: 'Update the pricing page', assignee: 'Dana Lee', done: false },\n  { id: 't3', title: 'Check the plan table on a phone', assignee: 'Omar Reyes', done: false },\n  { id: 't4', title: 'Send the press kit', assignee: 'Mia Park', done: true },\n  { id: 't5', title: 'Book the launch call', assignee: null, done: false },\n  { id: 't6', title: 'Review the help article', assignee: 'Ben Carter', done: false },\n  { id: 't7', title: 'Record the demo video', assignee: 'Omar Reyes', done: false },\n  { id: 't8', title: 'Translate the FAQ', assignee: null, done: false },\n];\n\nconst plural = (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'}`;\n\n// Names up to three tasks, then counts the rest: 'A', 'B' and 2 more tasks.\nfunction nameTasks(list: Task[]) {\n  const names = list.slice(0, 3).map((t) => `'${t.title}'`);\n  const rest = list.length - names.length;\n  if (rest > 0) return `${names.join(', ')} and ${rest} more ${rest === 1 ? 'task' : 'tasks'}`;\n  if (names.length <= 1) return names[0] ?? '';\n  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;\n}\n\nexport default function BulkActionsList() {\n  const [tasks, setTasks] = useState(firstTasks);\n  // Opens with three tasks picked, so the bar shows.\n  const [picked, setPicked] = useState<string[]>(['t1', 't3', 't5']);\n  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);\n  const [menuOpen, setMenuOpen] = useState(false);\n  // The tasks the confirm names. They stay set while the Modal fades out.\n  const [toDelete, setToDelete] = useState<Task[]>([]);\n  const [confirming, setConfirming] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.\n  const headerBox = useRef<HTMLParagraphElement>(null);\n  // With no task left there is no header Checkbox, so focus goes to Add Task.\n  const addTask = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  const headerCheckbox = () => headerBox.current?.querySelector('input') ?? addTask.current;\n  const pickedTasks = tasks.filter((t) => picked.includes(t.id));\n  const count = pickedTasks.length;\n  const all = tasks.length > 0 && count === tasks.length;\n\n  function toggle(id: string, on: boolean) {\n    setPicked((list) => (on ? [...list, id] : list.filter((x) => x !== id)));\n  }\n\n  // Mixed or empty: pick every task. All picked: pick none.\n  function toggleAll(on: boolean) {\n    setPicked(on ? tasks.map((t) => t.id) : []);\n  }\n\n  // The bar and its Buttons go, so focus goes to the header Checkbox.\n  function clearSelection() {\n    setPicked([]);\n    focusNext.current = () => headerCheckbox()?.focus();\n  }\n\n  function update(change: (t: Task) => Task, message: string) {\n    setTasks((list) => list.map((t) => (picked.includes(t.id) ? change(t) : t)));\n    toastIds.current.push(toast({ type: 'success', message }));\n  }\n\n  function choose(action: () => void) {\n    setMenuOpen(false);\n    action();\n  }\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function closeConfirm() {\n    if (deleting) return;\n    setConfirming(false);\n  }\n\n  function deletePicked() {\n    if (deleting) return;\n    const ids = toDelete.map((t) => t.id);\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setTasks((list) => list.filter((t) => !ids.includes(t.id)));\n      setPicked([]);\n      setConfirming(false);\n      toastIds.current.push(toast({ type: 'success', message: `${plural(ids.length)} deleted.` }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch tasks</Heading>\n        {/* The toolbar. While any task is picked, the bar takes its place. */}\n        <Cluster justify=\"between\">\n          {/* On the page from the start, so each new count is heard once. */}\n          <Paragraph id=\"bulk-actions-list-count\" role=\"status\" size=\"body2\" measure=\"none\">\n            {count > 0 ? `${count} selected` : plural(tasks.length)}\n          </Paragraph>\n          {count > 0 ? (\n            <Cluster gap=\"small\">\n              <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Mark Done\" onClickButton={() => update((t) => ({ ...t, done: true }), `${plural(count)} marked done.`)} />\n              <Button size=\"small\" type=\"secondary\" color=\"danger\" state=\"enabled\" label=\"Delete\" onClickButton={() => { setToDelete(pickedTasks); setConfirming(true); }} />\n              <Tooltip title=\"More\">\n                <IconButton\n                  color=\"iconOnly\"\n                  state={menuOpen ? 'selected' : 'enabled'}\n                  size=\"small\"\n                  iconName=\"Ellipsis\"\n                  ariaLabel={`More actions for ${plural(count)}`}\n                  aria-haspopup=\"menu\"\n                  aria-expanded={menuOpen}\n                  onClick={(e: { currentTarget: HTMLElement }) => {\n                    setMenuAnchor(e.currentTarget);\n                    setMenuOpen((o) => !o);\n                  }}\n                />\n              </Tooltip>\n              <Button size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Clear Selection\" onClickButton={clearSelection} />\n            </Cluster>\n          ) : (\n            <Button ref={addTask} size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Add Task\" decoIcon=\"Plus\" onClickButton={() => console.info('Open the new task form')} />\n          )}\n        </Cluster>\n\n        {tasks.length === 0 ? (\n          <EmptyBox size=\"large\" text=\"No tasks\" secondText=\"Tasks you add to this project appear here.\" />\n        ) : (\n          <TableContainer aria-label=\"Launch tasks\" minWidth=\"520px\">\n            <TableHeader>\n              <TableRow>\n                <TableHeaderCell width=\"48px\">\n                  <Paragraph ref={headerBox} measure=\"none\">\n                    <Checkbox aria-label=\"Select all tasks\" checked={all} indeterminate={count > 0 && !all} onChange={toggleAll} />\n                  </Paragraph>\n                </TableHeaderCell>\n                <TableHeaderCell>Task</TableHeaderCell>\n                <TableHeaderCell width=\"140px\">Assignee</TableHeaderCell>\n                <TableHeaderCell width=\"80px\">Status</TableHeaderCell>\n              </TableRow>\n            </TableHeader>\n            {tasks.map((t) => (\n              <TableRow key={t.id}>\n                <TableCell width=\"48px\">\n                  <Checkbox aria-label={`Select ${t.title}`} checked={picked.includes(t.id)} onChange={(on) => toggle(t.id, on)} />\n                </TableCell>\n                <TableCell>{t.title}</TableCell>\n                <TableCell width=\"140px\">{t.assignee ?? 'No one'}</TableCell>\n                <TableCell width=\"80px\">\n                  <Tag variant=\"textOnly\" size=\"small\" label={t.done ? 'Done' : 'Open'} />\n                </TableCell>\n              </TableRow>\n            ))}\n          </TableContainer>\n        )}\n      </Stack>\n\n      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>\n        <Menu navigable aria-label={`Actions for ${plural(count)}`} width={200}>\n          <MenuItem size=\"small\" iconName=\"UserCheck\" label=\"Assign to Me\" onClick={() => choose(() => update((t) => ({ ...t, assignee: me }), `${plural(count)} assigned to you.`))} />\n          <MenuItem size=\"small\" iconName=\"UserX\" label=\"Unassign\" onClick={() => choose(() => update((t) => ({ ...t, assignee: null }), `${plural(count)} unassigned.`))} />\n        </Menu>\n      </Popover>\n\n      {/* After a delete the bar is gone, so the Modal gives focus to the header Checkbox. Cancel gives it back to Delete. */}\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title={`Delete ${toDelete.length} ${toDelete.length === 1 ? 'Task' : 'Tasks'}`}\n        onClose={closeConfirm}\n        returnFocus={headerCheckbox}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={closeConfirm} />\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" loading={deleting} onClickButton={deletePicked} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">{`This deletes ${nameTasks(toDelete)}.`}</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Their comments and files go too.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Checkbox",
+            "Cluster",
+            "EmptyBox",
+            "Heading",
+            "IconButton",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "Tag",
+            "Toaster",
+            "Tooltip",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "paged-table",
+          "title": "Ticks across pages",
+          "useWhen": "A table over many pages, where the person may want every row, not only the ones they see.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Checkbox from 'oneslash-design-system/components/checkBox';\nimport Button from 'oneslash-design-system/components/button';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport Modal from 'oneslash-design-system/components/modal';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatCount, formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\ntype Status = 'Paid' | 'Past due';\ntype Invoice = { id: string; number: string; customer: string; date: string; cents: number; status: Status };\n\nconst customers = ['Northwind', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];\nconst monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n// A real app asks the server for one page. This makes the 240 invoices the server would hold, newest first.\nconst firstInvoices: Invoice[] = Array.from({ length: 240 }, (_, i) => {\n  const day = new Date(Date.UTC(2026, 10, 16 - i));\n  return {\n    id: `inv-${i}`,\n    number: `INV-${1290 - i}`,\n    customer: customers[(i * 5 + 1) % customers.length],\n    date: `${monthNames[day.getUTCMonth()]} ${day.getUTCDate()}, ${day.getUTCFullYear()}`,\n    cents: 2400 + ((i * 5303) % 40000),\n    status: i % 11 === 4 ? 'Past due' : 'Paid',\n  };\n});\n\nconst PAGE_SIZE = 25;\nconst plural = (n: number) => `${formatCount(n)} ${n === 1 ? 'invoice' : 'invoices'}`;\n\n// Names up to three invoices, then counts the rest: INV-1290, INV-1289 and 23 more.\nfunction nameInvoices(list: Invoice[]) {\n  const names = list.slice(0, 3).map((inv) => inv.number);\n  const rest = list.length - names.length;\n  if (rest > 0) return `${plural(list.length)}: ${names.join(', ')} and ${formatCount(rest)} more`;\n  if (names.length <= 1) return names[0] ?? '';\n  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;\n}\n\nexport default function BulkActionsPagedTable() {\n  const [invoices, setInvoices] = useState(firstInvoices);\n  const [page, setPage] = useState(1);\n  // The picked invoices by id, on any page. Opens with three picked, so the bar shows.\n  const [picked, setPicked] = useState<string[]>(['inv-0', 'inv-1', 'inv-3']);\n  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);\n  const [menuOpen, setMenuOpen] = useState(false);\n  // The invoices the confirm names. They stay set while the Modal fades out.\n  const [toDelete, setToDelete] = useState<Invoice[]>([]);\n  const [confirming, setConfirming] = useState(false);\n  const [deleting, setDeleting] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  const clearButton = useRef<Focusable>(null);\n  // Holds the header Checkbox. Checkbox takes no ref, so focus goes to the box inside this line.\n  const headerBox = useRef<HTMLParagraphElement>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  const headerCheckbox = () => headerBox.current?.querySelector('input');\n  const pageCount = Math.ceil(invoices.length / PAGE_SIZE);\n  const rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);\n  const pickedInvoices = invoices.filter((inv) => picked.includes(inv.id));\n  const count = pickedInvoices.length;\n  const everyRow = count > 0 && count === invoices.length;\n  // The header Checkbox speaks for the page shown.\n  const onPage = rows.filter((inv) => picked.includes(inv.id)).length;\n  const wholePage = rows.length > 0 && onPage === rows.length;\n\n  function toggle(id: string, on: boolean) {\n    setPicked((list) => (on ? [...list, id] : list.filter((x) => x !== id)));\n  }\n\n  // Mixed or empty: pick every row on this page. All picked: unpick them. Rows on other pages stay as they are.\n  function togglePage(on: boolean) {\n    const ids = rows.map((inv) => inv.id);\n    setPicked((list) => (on ? [...list.filter((x) => !ids.includes(x)), ...ids] : list.filter((x) => !ids.includes(x))));\n  }\n\n  // 'Select All 240' goes away once every row is picked, so focus goes to 'Clear Selection'.\n  function pickEveryRow() {\n    setPicked(invoices.map((inv) => inv.id));\n    focusNext.current = () => clearButton.current?.focus();\n  }\n\n  // The bar and its Buttons go, so focus goes to the header Checkbox.\n  function clearSelection() {\n    setPicked([]);\n    focusNext.current = () => headerCheckbox()?.focus();\n  }\n\n  function choose(action: () => void) {\n    setMenuOpen(false);\n    action();\n  }\n\n  function markPaid() {\n    setInvoices((list) => list.map((inv) => (picked.includes(inv.id) ? { ...inv, status: 'Paid' } : inv)));\n    toastIds.current.push(toast({ type: 'success', message: `${plural(count)} marked as paid.` }));\n  }\n\n  // Escape, a click outside and Cancel all close it, except while the request runs.\n  function closeConfirm() {\n    if (deleting) return;\n    setConfirming(false);\n  }\n\n  function deletePicked() {\n    if (deleting) return;\n    const ids = toDelete.map((inv) => inv.id);\n    setDeleting(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setDeleting(false);\n      setInvoices((list) => list.filter((inv) => !ids.includes(inv.id)));\n      setPicked([]);\n      setConfirming(false);\n      toastIds.current.push(toast({ type: 'success', message: `${plural(ids.length)} deleted.` }));\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        {/* The case 'Data table page' adds search, a filter and sorting here. */}\n        <Stack gap=\"small\">\n          <TitleBar title=\"Invoices\" id=\"bulk-actions-paged-table-top\" />\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{plural(invoices.length)}</Paragraph>\n        </Stack>\n\n        {/* The toolbar. While any invoice is picked, the bar takes its place. */}\n        <Cluster justify=\"between\">\n          <Cluster gap=\"small\">\n            {/* On the page from the start, so each new count is heard once. */}\n            <Paragraph id=\"bulk-actions-paged-table-count\" role=\"status\" size=\"body2\" measure=\"none\">\n              {count > 0 ? `${formatCount(count)} selected` : ''}\n            </Paragraph>\n            {count > 0 && !everyRow && (\n              <Button size=\"small\" type=\"textOnly\" state=\"enabled\" label={`Select All ${formatCount(invoices.length)}`} onClickButton={pickEveryRow} />\n            )}\n          </Cluster>\n          {count > 0 ? (\n            <Cluster gap=\"small\">\n              <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Export\" onClickButton={() => toastIds.current.push(toast({ type: 'success', message: `Export of ${plural(count)} sent to dana@acme.example.` }))} />\n              <Button size=\"small\" type=\"secondary\" color=\"danger\" state=\"enabled\" label=\"Delete\" onClickButton={() => { setToDelete(pickedInvoices); setConfirming(true); }} />\n              <Tooltip title=\"More\">\n                <IconButton\n                  color=\"iconOnly\"\n                  state={menuOpen ? 'selected' : 'enabled'}\n                  size=\"small\"\n                  iconName=\"Ellipsis\"\n                  ariaLabel={`More actions for ${plural(count)}`}\n                  aria-haspopup=\"menu\"\n                  aria-expanded={menuOpen}\n                  onClick={(e: { currentTarget: HTMLElement }) => {\n                    setMenuAnchor(e.currentTarget);\n                    setMenuOpen((o) => !o);\n                  }}\n                />\n              </Tooltip>\n              <Button ref={clearButton} size=\"small\" type=\"tertiary\" state=\"enabled\" label=\"Clear Selection\" onClickButton={clearSelection} />\n            </Cluster>\n          ) : (\n            <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Export All\" onClickButton={() => toastIds.current.push(toast({ type: 'success', message: `Export of ${plural(invoices.length)} sent to dana@acme.example.` }))} />\n          )}\n        </Cluster>\n\n        <TableContainer aria-label=\"Invoices\" minWidth=\"640px\">\n          <TableHeader>\n            <TableRow>\n              <TableHeaderCell width=\"48px\">\n                <Paragraph ref={headerBox} measure=\"none\">\n                  <Checkbox aria-label=\"Select all invoices on this page\" checked={wholePage} indeterminate={onPage > 0 && !wholePage} onChange={togglePage} />\n                </Paragraph>\n              </TableHeaderCell>\n              <TableHeaderCell width=\"110px\">Invoice</TableHeaderCell>\n              <TableHeaderCell>Customer</TableHeaderCell>\n              <TableHeaderCell width=\"130px\">Date</TableHeaderCell>\n              <TableHeaderCell width=\"120px\" align=\"right\">Amount</TableHeaderCell>\n              <TableHeaderCell width=\"100px\">Status</TableHeaderCell>\n            </TableRow>\n          </TableHeader>\n          {rows.map((inv) => (\n            <TableRow key={inv.id}>\n              <TableCell width=\"48px\">\n                <Checkbox aria-label={`Select ${inv.number}`} checked={picked.includes(inv.id)} onChange={(on) => toggle(inv.id, on)} />\n              </TableCell>\n              <TableCell width=\"110px\">{inv.number}</TableCell>\n              <TableCell>{inv.customer}</TableCell>\n              <TableCell width=\"130px\">{inv.date}</TableCell>\n              <TableCell width=\"120px\" align=\"right\">{formatMoney(inv.cents / 100)}</TableCell>\n              <TableCell width=\"100px\">\n                {inv.status === 'Past due' ? <Tag variant=\"dot\" size=\"small\" color=\"error\" label={inv.status} /> : <Tag variant=\"textOnly\" size=\"small\" label={inv.status} />}\n              </TableCell>\n            </TableRow>\n          ))}\n        </TableContainer>\n\n        {/* Changing page keeps the picked invoices. A real app also passes `getHref`, so each page has an address. */}\n        <Pagination aria-label=\"Invoice pages\" page={page} pageCount={pageCount} onPageChange={setPage} scrollTargetId=\"bulk-actions-paged-table-top\" />\n      </Stack>\n\n      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>\n        <Menu navigable aria-label={`Actions for ${plural(count)}`} width={200}>\n          <MenuItem size=\"small\" iconName=\"Mail\" label=\"Send Receipts\" onClick={() => choose(() => toastIds.current.push(toast({ type: 'success', message: `Receipts for ${plural(count)} sent.` })))} />\n          <MenuItem size=\"small\" iconName=\"Check\" label=\"Mark as Paid\" onClick={() => choose(markPaid)} />\n        </Menu>\n      </Popover>\n\n      {/* After a delete the bar is gone, so the Modal gives focus to the header Checkbox. Cancel gives it back to Delete. */}\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title={`Delete ${formatCount(toDelete.length)} ${toDelete.length === 1 ? 'Invoice' : 'Invoices'}`}\n        onClose={closeConfirm}\n        returnFocus={headerCheckbox}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={deleting ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={closeConfirm} />\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Delete\" loading={deleting} onClickButton={deletePicked} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">{`This deletes ${nameInvoices(toDelete)}.`}</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Payments made on them stay in Payments.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Checkbox",
+            "Cluster",
+            "IconButton",
+            "Menu",
+            "MenuItem",
+            "Modal",
+            "Pagination",
+            "Paragraph",
+            "Popover",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "Tag",
+            "TitleBar",
+            "Toaster",
+            "Tooltip",
+            "dismissToast",
+            "formatCount",
+            "formatMoney",
+            "toast"
+          ]
+        }
+      ]
+    },
+    {
       "id": "changelog",
       "title": "Changelog",
       "kind": "design",
@@ -2401,6 +2500,88 @@
         "Do not ask for a confirm when the action is easy to undo."
       ],
       "native": "On Apple use a system `confirmationDialog` or `.alert`, with the action in the `.destructive` role when it destroys or removes something. Never build a sheet by hand for a confirm."
+    },
+    {
+      "id": "connection-status",
+      "title": "Status of a connected source",
+      "kind": "design",
+      "level": "organism",
+      "area": "settings",
+      "surface": [
+        "app"
+      ],
+      "situation": "A person connected other tools to the product, and wants to know if each one still works, is busy, or needs them.",
+      "do": [
+        "Build on the case 'Integrations': the same rows, logos and names, with the status under the name.",
+        "Show the status as the case 'Status in a row' says: a `Tag` with `variant=\"dot\"` and a word. Use 'Connected', 'Syncing', 'Needs reconnect' or 'Not responding'.",
+        "Keep the grey dot for 'Connected' and 'Syncing'. Color the dot only when a person must act: `warning` for 'Needs reconnect', `error` for 'Not responding'.",
+        "Put a `TimeStamp` beside the status that says when the source last synced: 'Synced 2 minutes ago'.",
+        "Say in the line what is wrong and what fixes it: 'Access ran out on Nov 14, 2026. Reconnect to keep files in sync.'",
+        "Give a source that needs reconnecting a primary 'Reconnect' on its row, named for it: 'Reconnect Figma'. It is `loading` while it runs and keeps its label.",
+        "Show a first import as 'Syncing' with a `Progress` that counts: '12 of 40 files'.",
+        "Show a rate limit as 'Syncing', with a line that says when it goes on: 'GitHub asked Acme to slow down. Syncing again at 2:45 PM.'",
+        "List only the sources that need a person on a dashboard card, with the same words. Say how many there are in the title.",
+        "Say so in one line when every source works: 'All 5 sources are working.'",
+        "Move focus to the row's 'Disconnect' after 'Reconnect' or 'Try Again' works. On the card, the fixed source leaves the list, so focus goes to the next source's Button, or to the card's title when none is left.",
+        "Say once that a source works again, in a toast that names it."
+      ],
+      "dont": [
+        "Do not blink or pulse the dot. Motion does not say what is wrong.",
+        "Do not show a dot with no word, even on a small card.",
+        "Do not show a rate limit as an error. Nothing is broken and the person cannot fix it.",
+        "Do not hide the time of the last sync. It tells the person how old the data is.",
+        "Do not list every source on a dashboard card. Show only the ones that need a person."
+      ],
+      "native": "On Apple show the status as a `Label` with a small circle and the word under the account's name, with 'Reconnect' as a Button in the row. On Android use a leading dot and the word in a `Text`, and a `LinearProgressIndicator` with the count for a first import.",
+      "options": [
+        {
+          "id": "row",
+          "title": "Status on each account",
+          "useWhen": "On the integrations page, where each connected account has its own row.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Figma, FileText, Slack } from 'lucide-react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport BrandIcon from 'oneslash-design-system/components/brandIcon';\nimport Icon from 'oneslash-design-system/components/icon';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Progress from 'oneslash-design-system/components/progress';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\ntype Status = 'Connected' | 'Syncing' | 'Needs reconnect' | 'Not responding';\n\ntype Source = {\n  id: string;\n  name: string;\n  status: Status;\n  /** Minutes since the last sync. Unset before the first import ends. */\n  syncedMinutesAgo?: number;\n  /** What is wrong or what is going on, and what fixes it. */\n  line?: string;\n  /** A first import: how many files have arrived, of how many. */\n  imported?: { done: number; total: number };\n  brand?: 'google' | 'github';\n};\n\n// A real app reads these from the server.\nconst firstSources: Source[] = [\n  { id: 'slack', name: 'Slack', status: 'Connected', syncedMinutesAgo: 2 },\n  { id: 'github', name: 'GitHub', status: 'Syncing', syncedMinutesAgo: 12, line: 'GitHub asked Acme to slow down. Syncing again at 2:45 PM.', brand: 'github' },\n  { id: 'drive', name: 'Google Drive', status: 'Syncing', line: 'First import. Files show up as they arrive.', imported: { done: 12, total: 40 }, brand: 'google' },\n  { id: 'figma', name: 'Figma', status: 'Needs reconnect', syncedMinutesAgo: 2 * 24 * 60, line: 'Access ran out on Nov 14, 2026. Reconnect to keep files in sync.' },\n  { id: 'notion', name: 'Notion', status: 'Not responding', syncedMinutesAgo: 35, line: 'Notion has not answered since 2:10 PM. Acme tries again every 10 minutes.' },\n];\n\n// The case 'Status in a row': a grey dot for a usual state, a color only when a person must act.\nconst dotColor: Record<Status, 'default' | 'warning' | 'error'> = {\n  Connected: 'default',\n  Syncing: 'default',\n  'Needs reconnect': 'warning',\n  'Not responding': 'error',\n};\n\nfunction renderLogo(s: Source) {\n  if (s.brand) return <BrandIcon name={s.brand} size={24} />;\n  return <Icon icon={s.id === 'slack' ? Slack : s.id === 'figma' ? Figma : FileText} size=\"medium\" color=\"secondary\" />;\n}\n\nexport default function ConnectionStatusRow() {\n  const [sources, setSources] = useState(firstSources);\n  const [working, setWorking] = useState<string | null>(null);\n  // The minutes above count back from when the page opened.\n  const [openedAt] = useState(() => Date.now());\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n  const toastIds = useRef<string[]>([]);\n  // Each row's Disconnect by source id, so focus can move there when Reconnect or Try Again goes away.\n  const disconnectButtons = useRef<Record<string, Focusable>>({});\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it stops every request and closes every toast it opened.\n  useEffect(() => () => {\n    timers.current.forEach(clearTimeout);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // 'Reconnect' stands in for the provider's sign-in; 'Try Again' asks the source at once. Both work here.\n  function fix(s: Source) {\n    if (working) return;\n    setWorking(s.id);\n    timers.current.push(setTimeout(() => {\n      setWorking(null);\n      setSources((list) => list.map((x) => (x.id === s.id ? { ...x, status: 'Connected', syncedMinutesAgo: 0, line: undefined } : x)));\n      toastIds.current.push(toast({ type: 'success', message: `${s.name} is connected and syncing again.` }));\n      // The Button that had focus is gone, so focus goes to the row's Disconnect.\n      focusNext.current = () => disconnectButtons.current[s.id]?.focus();\n    }, 1200));\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Integrations</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Connect the tools your team already uses.</Paragraph>\n        </Stack>\n        {/* A named table scrolls inside its own region on a phone, never the page. */}\n        <TableContainer aria-label=\"Connected sources\" minWidth=\"640px\">\n          {sources.map((s) => {\n            const busy = working === s.id;\n            const minutes = s.syncedMinutesAgo;\n            return (\n              <TableRow key={s.id}>\n                <TableCell width=\"56px\">{renderLogo(s)}</TableCell>\n                <TableCell>\n                  <Stack gap=\"small\">\n                    <Heading level={2} size=\"subtitle1\">{s.name}</Heading>\n                    <Cluster gap=\"small\">\n                      <Tag variant=\"dot\" size=\"small\" color={dotColor[s.status]} label={s.status} />\n                      {minutes !== undefined && (\n                        <Cluster gap=\"small\">\n                          <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Synced</Paragraph>\n                          <TimeStamp createdAt={openedAt - minutes * 60 * 1000} dateFormat=\"relative\" data={minutes < 24 * 60 ? 'time' : 'date'} />\n                        </Cluster>\n                      )}\n                    </Cluster>\n                    {s.line && <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{s.line}</Paragraph>}\n                    {s.imported && (\n                      <Progress label=\"Importing files\" kind=\"share\" size=\"small\" value={s.imported.done} max={s.imported.total} valueText={`${s.imported.done} of ${s.imported.total} files`} />\n                    )}\n                  </Stack>\n                </TableCell>\n                {/* A fixed last column keeps every row's Buttons in one place. */}\n                <TableCell width=\"220px\">\n                  <Cluster gap=\"small\" justify=\"end\">\n                    {s.status === 'Needs reconnect' && (\n                      <Button size=\"small\" type=\"primary\" state={working && !busy ? 'disabled' : 'enabled'} label=\"Reconnect\" aria-label={`Reconnect ${s.name}`} loading={busy} onClickButton={() => fix(s)} />\n                    )}\n                    {s.status === 'Not responding' && (\n                      <Button size=\"small\" type=\"secondary\" state={working && !busy ? 'disabled' : 'enabled'} label=\"Try Again\" aria-label={`Try again to reach ${s.name}`} loading={busy} onClickButton={() => fix(s)} />\n                    )}\n                    {/* The case 'Integrations' confirms Disconnect in a small Modal. */}\n                    <Button\n                      ref={(el: Focusable) => { disconnectButtons.current[s.id] = el; }}\n                      size=\"small\"\n                      type=\"tertiary\"\n                      state={working ? 'disabled' : 'enabled'}\n                      label=\"Disconnect\"\n                      aria-label={`Disconnect ${s.name}`}\n                      onClickButton={() => console.info(`Ask to disconnect ${s.name}`)}\n                    />\n                  </Cluster>\n                </TableCell>\n              </TableRow>\n            );\n          })}\n        </TableContainer>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "BrandIcon",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Icon",
+            "Paragraph",
+            "Progress",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableRow",
+            "Tag",
+            "TimeStamp",
+            "Toaster",
+            "dismissToast",
+            "toast"
+          ]
+        },
+        {
+          "id": "card",
+          "title": "Sources that need a person",
+          "useWhen": "On a dashboard, when a broken source explains why some data is missing.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Figma, FileText } from 'lucide-react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport Line from 'oneslash-design-system/components/line';\nimport Icon from 'oneslash-design-system/components/icon';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\n\ntype Source = {\n  id: string;\n  name: string;\n  status: 'Needs reconnect' | 'Not responding';\n  syncedMinutesAgo: number;\n  line: string;\n};\n\n// A real app reads these from the server: only the sources that need a person. The other 3 work.\nconst total = 5;\nconst firstSources: Source[] = [\n  { id: 'figma', name: 'Figma', status: 'Needs reconnect', syncedMinutesAgo: 2 * 24 * 60, line: 'Access ran out. Design comments since Nov 14, 2026 are missing.' },\n  { id: 'notion', name: 'Notion', status: 'Not responding', syncedMinutesAgo: 35, line: 'Notion has not answered since 2:10 PM. Docs may be out of date.' },\n];\n\nexport default function ConnectionStatusCard() {\n  const [sources, setSources] = useState(firstSources);\n  const [working, setWorking] = useState<string | null>(null);\n  // The minutes above count back from when the page opened.\n  const [openedAt] = useState(() => Date.now());\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n  const toastIds = useRef<string[]>([]);\n  const title = useRef<HTMLHeadingElement>(null);\n  // Each source's Button by id, so focus can move to the next one when a fixed source leaves the card.\n  const buttons = useRef<Record<string, Focusable>>({});\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it stops every request and closes every toast it opened.\n  useEffect(() => () => {\n    timers.current.forEach(clearTimeout);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // 'Reconnect' stands in for the provider's sign-in; 'Try Again' asks the source at once. Both work here.\n  function fix(s: Source) {\n    if (working) return;\n    setWorking(s.id);\n    timers.current.push(setTimeout(() => {\n      setWorking(null);\n      const at = sources.findIndex((x) => x.id === s.id);\n      const rest = sources.filter((x) => x.id !== s.id);\n      setSources(rest);\n      toastIds.current.push(toast({ type: 'success', message: `${s.name} is connected and syncing again.` }));\n      // The fixed source leaves the card: focus goes to the next source, the one before on the last row, or the title.\n      const neighbor = rest[at] ?? rest[at - 1];\n      focusNext.current = () => (neighbor ? buttons.current[neighbor.id] : title.current)?.focus();\n    }, 1200));\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"medium\">\n        <Line />\n        <Heading ref={title} tabIndex={-1} level={2} size=\"h6\">\n          {sources.length === 0 ? 'Sources' : `${sources.length} ${sources.length === 1 ? 'source needs' : 'sources need'} you`}\n        </Heading>\n        {sources.length === 0 ? (\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{`All ${total} sources are working.`}</Paragraph>\n        ) : (\n          <Stack gap=\"large\">\n            {sources.map((s) => {\n              const busy = working === s.id;\n              const reconnect = s.status === 'Needs reconnect';\n              return (\n                <Cluster key={s.id} justify=\"between\" align=\"start\">\n                  <Stack gap=\"small\">\n                    <Cluster gap=\"small\">\n                      <Icon icon={s.id === 'figma' ? Figma : FileText} size=\"small\" color=\"secondary\" />\n                      <Heading level={3} size=\"subtitle2\">{s.name}</Heading>\n                    </Cluster>\n                    <Cluster gap=\"small\">\n                      <Tag variant=\"dot\" size=\"small\" color={reconnect ? 'warning' : 'error'} label={s.status} />\n                      <Cluster gap=\"small\">\n                        <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Synced</Paragraph>\n                        <TimeStamp createdAt={openedAt - s.syncedMinutesAgo * 60 * 1000} dateFormat=\"relative\" data={s.syncedMinutesAgo < 24 * 60 ? 'time' : 'date'} />\n                      </Cluster>\n                    </Cluster>\n                    <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{s.line}</Paragraph>\n                  </Stack>\n                  <Button\n                    ref={(el: Focusable) => { buttons.current[s.id] = el; }}\n                    size=\"small\"\n                    type={reconnect ? 'primary' : 'secondary'}\n                    state={working && !busy ? 'disabled' : 'enabled'}\n                    label={reconnect ? 'Reconnect' : 'Try Again'}\n                    aria-label={reconnect ? `Reconnect ${s.name}` : `Try again to reach ${s.name}`}\n                    loading={busy}\n                    onClickButton={() => fix(s)}\n                  />\n                </Cluster>\n              );\n            })}\n          </Stack>\n        )}\n        {/* A real app links to its integrations page. Link has no click handler to keep the example here, so it uses '#'. */}\n        <Cluster>\n          <Link href=\"#\" size=\"body2\">See All Sources</Link>\n        </Cluster>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Icon",
+            "Line",
+            "Link",
+            "Paragraph",
+            "Stack",
+            "Tag",
+            "TimeStamp",
+            "Toaster",
+            "dismissToast",
+            "toast"
+          ]
+        }
+      ]
     },
     {
       "id": "contact-page",
@@ -5398,6 +5579,76 @@
       ]
     },
     {
+      "id": "message-send-failure",
+      "title": "Message that did not send",
+      "kind": "design",
+      "level": "organism",
+      "area": "chat",
+      "surface": [
+        "app"
+      ],
+      "situation": "A person sent a message and it did not reach the people it was for, because the app is offline or because something needs fixing first.",
+      "do": [
+        "Keep the message in the thread as a `Message`, where the person wrote it, with a line in its `footer` that says it did not send.",
+        "Write 'Not sent yet. Trying again.' when the app will send it by itself, with 'Send Now' and 'Discard'.",
+        "Say why it did not send and what fixes it when it needs the person: 'Not sent. Reconnect Figma, then send again.' Link the fix to the place that does it, with 'Try Again' and 'Discard'.",
+        "Make the line's Buttons `size=\"small\"`, with an `aria-label` that names the message: 'Send now: Can you check the plan table on…'.",
+        "Show a warning `Alert` above the `Composer` while the app is offline: 'You are offline. Messages send when you are back.' Give it no close button and `autoDismiss={false}`.",
+        "Keep the `Composer` working. The person can type and send more, and each new message waits in the thread too.",
+        "Show 'Send Now' and 'Try Again' as `loading` while they send, and keep their labels.",
+        "Move focus to the `Composer` when the message sends or is discarded, because the line and its Buttons are gone.",
+        "Say in a polite status line, once, when waiting messages have sent: 'Back online. 2 messages sent.'"
+      ],
+      "dont": [
+        "Do not fade the text as the only sign that it did not send. Say it in words under the message.",
+        "Do not show a toast for a failure that stays. The line stays with the message until it sends or is discarded.",
+        "Do not lose the text. It stays in the thread until it sends or the person discards it.",
+        "Do not show the error's own message, such as 'Request failed with status 401'.",
+        "Do not block the Composer while one message waits."
+      ],
+      "native": "On Apple show the line under the message in a footnote style, with 'Send Now' and 'Discard' as Buttons and a banner above the text field while offline. On Android use the same line under the message, and a `Snackbar` only for a failure that clears itself.",
+      "options": [
+        {
+          "id": "retrying",
+          "title": "Sends again by itself",
+          "useWhen": "The app can send it again without help, such as when it is offline.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport Composer from 'oneslash-design-system/components/composer';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; at: Date; text: string; state: 'sent' | 'waiting' | 'sending' };\n\n// Opens offline, with Dana's last message waiting to go.\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T14:31:00'), text: 'The pricing page is ready for a last look.', state: 'sent' },\n  { id: 'm2', from: 'Omar Reyes', at: new Date('2026-11-16T14:35:00'), text: 'I fixed the plan table on phones.', state: 'sent' },\n  { id: 'm3', from: me, at: new Date('2026-11-16T14:40:00'), text: 'Can you check the plan table on a phone before 4:00 PM?', state: 'waiting' },\n];\n\n// Names a message by its first words, for the Buttons under it.\nconst firstWords = (text: string) => (text.length > 32 ? `${text.slice(0, 32).trimEnd()}…` : text);\n\nexport default function MessageSendFailureRetrying() {\n  const [thread, setThread] = useState(firstThread);\n  const [online, setOnline] = useState(false);\n  const [text, setText] = useState('');\n  // Said once, in the polite status line, when the waiting messages have gone.\n  const [status, setStatus] = useState('');\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const composer = useRef<HTMLTextAreaElement>(null);\n  // The thread as last drawn, for the request that ends later.\n  const latest = useRef(thread);\n  latest.current = thread;\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // The Composer keeps working while a message waits. Offline, a new message waits in the thread too.\n  function send() {\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim(), state: online ? 'sent' : 'waiting' }]);\n    setText('');\n  }\n\n  // Sends at once. Here the connection is back, so every waiting message goes with it.\n  function sendNow(id: string) {\n    if (thread.some((m) => m.state === 'sending')) return;\n    setThread((rows) => rows.map((m) => (m.id === id ? { ...m, state: 'sending' } : m)));\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      const waiting = latest.current.filter((m) => m.state !== 'sent').length;\n      setThread((rows) => rows.map((m) => ({ ...m, state: 'sent' })));\n      setOnline(true);\n      setStatus(`Back online. ${waiting} ${waiting === 1 ? 'message' : 'messages'} sent.`);\n      // The line and its Buttons are gone, so focus goes to the message box.\n      focusNext.current = () => composer.current?.focus();\n    }, 1200);\n  }\n\n  // Takes the message out of the thread. It was never sent, so no one else saw it.\n  function discard(id: string) {\n    setThread((rows) => rows.filter((m) => m.id !== id));\n    focusNext.current = () => composer.current?.focus();\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Launch plan</Heading>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => {\n            const notSent = m.state !== 'sent';\n            return (\n              <Message\n                key={m.id}\n                aria-label={notSent ? `${m.from}, not sent yet` : m.from}\n                avatar={<UserImage userHandle={m.from} decorative />}\n                name={m.from}\n                meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n                footer={\n                  notSent ? (\n                    <Stack gap=\"small\">\n                      <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">Not sent yet. Trying again.</Paragraph>\n                      <Cluster gap=\"small\">\n                        <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Send Now\" aria-label={`Send now: ${firstWords(m.text)}`} loading={m.state === 'sending'} onClickButton={() => sendNow(m.id)} />\n                        <Button size=\"small\" type=\"tertiary\" state={m.state === 'sending' ? 'disabled' : 'enabled'} label=\"Discard\" aria-label={`Discard: ${firstWords(m.text)}`} onClickButton={() => discard(m.id)} />\n                      </Cluster>\n                    </Stack>\n                  ) : undefined\n                }\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            );\n          })}\n        </Stack>\n        <Stack gap=\"small\">\n          {!online && <Alert type=\"warning\" variant=\"inline\" message=\"You are offline. Messages send when you are back.\" autoDismiss={false} />}\n          {/* On the page from the start, so it is heard once when the messages go. */}\n          <Paragraph role=\"status\" size=\"body2\" tone=\"secondary\" measure=\"none\">{status}</Paragraph>\n          <Composer\n            ref={composer}\n            id=\"message-send-failure-retrying-message\"\n            aria-label=\"Message\"\n            placeholder=\"Message the team\"\n            value={text}\n            onChange={setText}\n            onSubmit={send}\n          />\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Composer",
+            "Heading",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
+          ]
+        },
+        {
+          "id": "needs-a-person",
+          "title": "Waits for a fix",
+          "useWhen": "Sending cannot work until the person does something, such as reconnect an account.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport Button from 'oneslash-design-system/components/button';\nimport Composer from 'oneslash-design-system/components/composer';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session.\nconst me = 'Dana Lee';\n\ntype Row = { id: string; from: string; at: Date; text: string; state: 'sent' | 'failed' | 'sending' };\n\n// This thread is shared with a Figma file. Dana's access to Figma ran out, so her last reply did not send.\nconst firstThread: Row[] = [\n  { id: 'm1', from: 'Ben Carter', at: new Date('2026-11-16T14:31:00'), text: 'The hero image is too dark on phones.', state: 'sent' },\n  { id: 'm2', from: 'Omar Reyes', at: new Date('2026-11-16T14:35:00'), text: 'I can try a lighter one this afternoon.', state: 'sent' },\n  { id: 'm3', from: me, at: new Date('2026-11-16T14:40:00'), text: 'Yes, try the lighter one and we check it on Monday.', state: 'failed' },\n];\n\n// Names a message by its first words, for the Buttons under it.\nconst firstWords = (text: string) => (text.length > 32 ? `${text.slice(0, 32).trimEnd()}…` : text);\n\nexport default function MessageSendFailureNeedsAPerson() {\n  const [thread, setThread] = useState(firstThread);\n  const [connected, setConnected] = useState(false);\n  const [text, setText] = useState('');\n  // Said once, in the polite status line, when a message has gone.\n  const [status, setStatus] = useState('');\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const composer = useRef<HTMLTextAreaElement>(null);\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // The Composer keeps working. Until Figma is reconnected, a new reply cannot send either, and says so.\n  function send() {\n    setThread((rows) => [...rows, { id: `m${rows.length + 1}`, from: me, at: new Date(), text: text.trim(), state: connected ? 'sent' : 'failed' }]);\n    setText('');\n  }\n\n  // Stands in for a person who reconnected Figma first, so it sends.\n  function tryAgain(id: string) {\n    if (thread.some((m) => m.state === 'sending')) return;\n    setThread((rows) => rows.map((m) => (m.id === id ? { ...m, state: 'sending' } : m)));\n    timer.current = setTimeout(() => {\n      setThread((rows) => rows.map((m) => (m.id === id ? { ...m, state: 'sent' } : m)));\n      setConnected(true);\n      setStatus('Message sent.');\n      // The line and its Buttons are gone, so focus goes to the message box.\n      focusNext.current = () => composer.current?.focus();\n    }, 1200);\n  }\n\n  // Takes the message out of the thread. It was never sent, so no one else saw it.\n  function discard(id: string) {\n    setThread((rows) => rows.filter((m) => m.id !== id));\n    focusNext.current = () => composer.current?.focus();\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Homepage hero</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Replies here also go to the comments on the Figma file.</Paragraph>\n        </Stack>\n        {/* A real app gives the list that holds the rows role=\"log\". */}\n        <Stack gap=\"small\">\n          {thread.map((m) => {\n            const notSent = m.state !== 'sent';\n            return (\n              <Message\n                key={m.id}\n                aria-label={notSent ? `${m.from}, not sent` : m.from}\n                avatar={<UserImage userHandle={m.from} decorative />}\n                name={m.from}\n                meta={<TimeStamp createdAt={m.at} dateFormat=\"absolute\" data=\"time\" />}\n                footer={\n                  notSent ? (\n                    <Stack gap=\"small\">\n                      {/* The reason and its fix. The link goes where the fix is done. */}\n                      <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">\n                        Not sent. <Link href=\"/settings/integrations\" size=\"body2\">Reconnect Figma</Link>, then send again.\n                      </Paragraph>\n                      <Cluster gap=\"small\">\n                        <Button size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Try Again\" aria-label={`Try again: ${firstWords(m.text)}`} loading={m.state === 'sending'} onClickButton={() => tryAgain(m.id)} />\n                        <Button size=\"small\" type=\"tertiary\" state={m.state === 'sending' ? 'disabled' : 'enabled'} label=\"Discard\" aria-label={`Discard: ${firstWords(m.text)}`} onClickButton={() => discard(m.id)} />\n                      </Cluster>\n                    </Stack>\n                  ) : undefined\n                }\n              >\n                <Paragraph measure=\"none\">{m.text}</Paragraph>\n              </Message>\n            );\n          })}\n        </Stack>\n        <Stack gap=\"small\">\n          {/* On the page from the start, so it is heard once when the message goes. */}\n          <Paragraph role=\"status\" size=\"body2\" tone=\"secondary\" measure=\"none\">{status}</Paragraph>\n          <Composer\n            ref={composer}\n            id=\"message-send-failure-needs-a-person-message\"\n            aria-label=\"Message\"\n            placeholder=\"Message the team\"\n            value={text}\n            onChange={setText}\n            onSubmit={send}\n          />\n        </Stack>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Composer",
+            "Heading",
+            "Link",
+            "Message",
+            "Paragraph",
+            "Stack",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
       "id": "mobile-menu",
       "title": "Menu on a phone",
       "kind": "design",
@@ -5525,6 +5776,67 @@
             "Paragraph",
             "Stack",
             "Surface",
+            "TextField"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-access",
+      "title": "No access",
+      "kind": "design",
+      "level": "organism",
+      "area": "state",
+      "surface": [
+        "app"
+      ],
+      "situation": "A person reaches a page or a setting that their role does not let them see or change, often by a link someone sent.",
+      "do": [
+        "Keep the shell and the navigation, as the case 'Error page' does inside the shell. Name the page in the `TitleBar`, so the person knows the link was right.",
+        "Show an `EmptyBox` in the page's place that names what they cannot see: 'You do not have access to Billing'.",
+        "Say who can give access, by name: 'Ask an admin: Dana Lee'.",
+        "Offer one way out, 'Back to Home', as the `EmptyBox` action.",
+        "Show one info `Alert` at the top of a settings page the person can only read: 'Only admins can change these settings. Your admin is Dana Lee.' Give it no close button and `autoDismiss={false}`.",
+        "Show the fields with `readOnly`, so the person can still read, select and copy the values.",
+        "Leave out the Save Button and every Button that would change a setting."
+      ],
+      "dont": [
+        "Do not show a 404 for a page that exists. Say it is there and who can open it.",
+        "Do not hide a navigation item and leave the page blank when a person followed a link to it. Say why they cannot see it.",
+        "Do not show disabled Buttons with no reason. Leave them out, and say once at the top who can change things.",
+        "Do not use `disabled` fields for a page the person can read. Disabled text is faint and cannot be focused.",
+        "Do not say 'Contact your admin' without saying who that is."
+      ],
+      "native": "On Apple use `ContentUnavailableView` with a lock image, the line on who can give access, and 'Back to Home' in its `actions`. For a read-only settings screen, show `LabeledContent` rows in place of controls, with one footer line on who can change them.",
+      "options": [
+        {
+          "id": "page",
+          "title": "Page they cannot see",
+          "useWhen": "The person opened a page their role cannot see.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport AppShell from 'oneslash-design-system/components/appShell';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Surface from 'oneslash-design-system/components/surface';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// The places a member can open. Billing is for admins, so it is not in the list:\n// the person reached it by a link, and the page says why they cannot see it.\nconst places = [\n  { label: 'Home', icon: 'House', href: '/' },\n  { label: 'Invoices', icon: 'FileText', href: '/invoices' },\n  { label: 'Settings', icon: 'Settings', href: '/settings' },\n];\n\nconst sidebar = (\n  <Navigation aria-label=\"Main\">\n    <Paragraph size=\"body1\" measure=\"none\">Acme</Paragraph>\n    {places.map((p) => (\n      <MenuItem\n        key={p.href}\n        size=\"small\"\n        label={p.label}\n        iconName={p.icon}\n        href={p.href}\n        isSelected={false}\n        // A real app lets the link go to its page.\n        onClick={(event: { preventDefault: () => void }) => event.preventDefault()}\n      />\n    ))}\n  </Navigation>\n);\n\nexport default function NoAccessPage() {\n  // Below md the sidebar is a Drawer; this says whether it is open.\n  const [navOpen, setNavOpen] = useState(false);\n  return (\n    <AppShell title=\"Billing\" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>\n      <Stack gap=\"large\">\n        {/* The page exists, so it keeps its name. It is not a 404. */}\n        <TitleBar title=\"Billing\" />\n        <Surface minHeight=\"tall\" align=\"center\">\n          <EmptyBox\n            size=\"large\"\n            icon=\"Lock\"\n            text=\"You do not have access to Billing\"\n            secondText=\"Ask an admin: Dana Lee\"\n            action={<Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Back to Home\" href=\"/\" />}\n          />\n        </Surface>\n      </Stack>\n    </AppShell>\n  );\n}\n",
+          "uses": [
+            "AppShell",
+            "Button",
+            "EmptyBox",
+            "MenuItem",
+            "Navigation",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "TitleBar"
+          ]
+        },
+        {
+          "id": "read-only",
+          "title": "Settings they cannot change",
+          "useWhen": "The person can see a settings page but cannot change it.",
+          "source": "'use client';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Alert from 'oneslash-design-system/components/alert';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport TextField from 'oneslash-design-system/components/textField';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads these from the server. Ben Carter is a member, so he can read them and not change them.\nconst general = [\n  { id: 'no-access-name', label: 'Workspace name', value: 'Acme' },\n  { id: 'no-access-email', label: 'Billing email', value: 'billing@acme.example' },\n  { id: 'no-access-time-zone', label: 'Time zone', value: 'Central Time (US and Canada)' },\n];\nconst members = [\n  { id: 'no-access-invite', label: 'Who can invite members', value: 'Admins only' },\n  { id: 'no-access-domain', label: 'Email domain for new members', value: 'acme.example' },\n];\n\n// A read-only field changes nothing.\nconst unchanged = () => {};\n\nexport default function NoAccessReadOnly() {\n  return (\n    <Center>\n      <Stack gap=\"xlarge\">\n        <Heading level={1} size=\"h5\">Workspace settings</Heading>\n        {/* One line at the top says why nothing can be changed, and who can. No Save Button, no disabled Buttons. */}\n        <Alert type=\"info\" variant=\"inline\" message=\"Only admins can change these settings. Your admin is Dana Lee.\" autoDismiss={false} />\n        <SettingsSection title=\"General\">\n          {general.map((f) => (\n            <TextField key={f.id} id={f.id} label={f.label} value={f.value} readOnly onChange={unchanged} />\n          ))}\n        </SettingsSection>\n        <SettingsSection title=\"Members\">\n          {members.map((f) => (\n            <TextField key={f.id} id={f.id} label={f.label} value={f.value} readOnly onChange={unchanged} />\n          ))}\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Center",
+            "Heading",
+            "SettingsSection",
+            "Stack",
             "TextField"
           ]
         }
@@ -7380,6 +7692,70 @@
             "Paragraph",
             "SectionIntro",
             "Stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "session-expired",
+      "title": "Session that ended",
+      "kind": "design",
+      "level": "organism",
+      "area": "state",
+      "surface": [
+        "app"
+      ],
+      "situation": "A person is using the app when their login ends, such as after a long break or a password change somewhere else.",
+      "do": [
+        "Follow the case 'Login page' for the fields, the errors and the loading Button.",
+        "Open a small `Modal` titled 'Log In Again' over the page when the person has unsaved work, so the work stays where it is.",
+        "Say whose login ended and that the work is safe: 'Log in as dana@acme.example to keep working. Your note stays on this page.'",
+        "Ask only for the password in the Modal, or show the provider's Button, such as 'Continue with Google', for a person who logs in that way.",
+        "Show 'Log In' as `loading` while it runs, and keep its label.",
+        "Return focus to where it was when the Modal closes, such as the field with the typed text.",
+        "Open the login page with an info `Alert` when nothing would be lost: 'You were logged out. Log in to go back to Invoices.'",
+        "Keep the page the person was on in the address, and go back to it after they log in.",
+        "Fill in the email the person used, so they only type the password."
+      ],
+      "dont": [
+        "Do not send the person to the login page without a word, and drop what they typed.",
+        "Do not close the Modal on Escape or a click outside. The page cannot save until the person logs in.",
+        "Do not land on the home page after the login when the person came from another page.",
+        "Do not say 'Session expired' or 'Token invalid'. Say they were logged out and what to do."
+      ],
+      "native": "On Apple show the login as a sheet over the screen with the password field, so the screen behind keeps its state; use `ASWebAuthenticationSession` for a provider. On Android show a dialog with the password field, and keep the screen's state in its `ViewModel`.",
+      "options": [
+        {
+          "id": "in-place",
+          "title": "Log in over the page",
+          "useWhen": "The person has unsaved work on the page, such as text they typed.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport Modal from 'oneslash-design-system/components/modal';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// A real app reads this from the session that ended.\nconst email = 'dana@acme.example';\n\nexport default function SessionExpiredInPlace() {\n  // Dana was typing a note when her login ended. The note stays on the page behind the Modal.\n  const [note, setNote] = useState('Thanks for the order. The second box ships on Nov 20, 2026, and the invoice covers both.');\n  // Opens on the Modal, as if the login just ended.\n  const [loggedOut, setLoggedOut] = useState(true);\n  const [password, setPassword] = useState('');\n  const [passwordError, setPasswordError] = useState('');\n  const [loading, setLoading] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function logIn() {\n    if (loading) return;\n    if (!password) {\n      setPasswordError('Enter your password.');\n      return;\n    }\n    setPasswordError('');\n    setLoading(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => {\n      setLoading(false);\n      setPassword('');\n      // The Modal gives focus back to the field the person was typing in.\n      setLoggedOut(false);\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <TitleBar title=\"INV-1291\" />\n        <Stack gap=\"medium\">\n          {/* The field had focus when the login ended. A real app does not move it. */}\n          <TextField id=\"session-expired-note\" label=\"Note to the customer\" multiline maxRows={6} autoFocus value={note} onChange={(e) => setNote(e.target.value)} />\n          <Cluster>\n            <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Save Note\" onClickButton={() => console.info('Save the note')} />\n          </Cluster>\n        </Stack>\n      </Stack>\n      {/* The page cannot save until the person logs in, so Escape and a click outside do not close it. */}\n      <Modal\n        isOpen={loggedOut}\n        size=\"small\"\n        title=\"Log In Again\"\n        initialFocus=\"body\"\n        onClose={() => {}}\n        actions={<Button size=\"small\" type=\"primary\" state=\"enabled\" label=\"Log In\" loading={loading} onClickButton={logIn} />}\n      >\n        <Paragraph measure=\"none\">{`Log in as ${email} to keep working. Your note stays on this page.`}</Paragraph>\n        <TextField\n          id=\"session-expired-password\"\n          label=\"Password\"\n          type=\"password\"\n          autoComplete=\"current-password\"\n          value={password}\n          disabled={loading}\n          error={Boolean(passwordError)}\n          errorText={passwordError}\n          onChange={(e) => { setPassword(e.target.value); setPasswordError(''); }}\n          onKeyDown={(e) => {\n            if (e.key === 'Enter') {\n              e.preventDefault();\n              logIn();\n            }\n          }}\n        />\n        {/* A new tab, so the note stays on this page. */}\n        <Button size=\"small\" type=\"textOnly\" state={loading ? 'disabled' : 'enabled'} label=\"Forgot Password?\" href=\"/forgot-password\" openInNewTab />\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Modal",
+            "Paragraph",
+            "Stack",
+            "TextField",
+            "TitleBar"
+          ]
+        },
+        {
+          "id": "redirect",
+          "title": "Log in, then go back",
+          "useWhen": "Nothing on the page would be lost, so the login page can take its place.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Image from 'oneslash-design-system/components/image';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Form from 'oneslash-design-system/components/form';\nimport Alert from 'oneslash-design-system/components/alert';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Button from 'oneslash-design-system/components/button';\nimport Line from 'oneslash-design-system/components/line';\nimport BrandIcon from 'oneslash-design-system/components/brandIcon';\nimport { Center } from 'oneslash-design-system/components/layout';\n\n// The product's mark. A real app passes its own file.\nconst productMark =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E\";\n\n// A real app passes the router from its framework, such as Next's useRouter().\nconst router = { push: (url: string) => console.info(`Go to ${url}`) };\n\n// The app sent the person here from '/invoices' with '/login?next=%2Finvoices'. A real app reads it from the address,\n// and goes back only to a page of its own.\nconst next = { path: '/invoices', name: 'Invoices' };\n\nexport default function SessionExpiredRedirect() {\n  // The email the person used last, so they only type the password.\n  const [email, setEmail] = useState('dana@acme.example');\n  const [password, setPassword] = useState('');\n  const [emailError, setEmailError] = useState('');\n  const [passwordError, setPasswordError] = useState('');\n  const [loading, setLoading] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function handleSubmit() {\n    if (loading) return;\n    setEmailError('');\n    setPasswordError('');\n    if (!email.trim()) {\n      setEmailError('Enter your email.');\n      return;\n    }\n    if (!password) {\n      setPasswordError('Enter your password.');\n      return;\n    }\n    setLoading(true);\n    // Stands in for the request to the server. After it, the person goes back to the page they were on.\n    timer.current = setTimeout(() => {\n      setLoading(false);\n      router.push(next.path);\n    }, 1200);\n  }\n\n  return (\n    <Center fill>\n      <Image src={productMark} alt=\"Acme\" width={40} height={40} />\n      <Heading level={1} size=\"h5\">Log in to Acme</Heading>\n      <Form aria-label=\"Log in\" onSubmit={handleSubmit}>\n        <Alert type=\"info\" variant=\"inline\" message={`You were logged out. Log in to go back to ${next.name}.`} autoDismiss={false} />\n        <TextField id=\"session-expired-email\" label=\"Email\" type=\"email\" autoComplete=\"username\" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }} />\n        <TextField id=\"session-expired-login-password\" label=\"Password\" type=\"password\" autoComplete=\"current-password\" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} onChange={(e) => { setPassword(e.target.value); setPasswordError(''); }} />\n        <Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Log In\" htmlType=\"submit\" loading={loading} />\n        <Button size=\"medium\" type=\"textOnly\" state={loading ? 'disabled' : 'enabled'} label=\"Forgot Password?\" />\n      </Form>\n      <Line label=\"or\" />\n      <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Continue with Google\" decoIcon={<BrandIcon name=\"google\" />} />\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "BrandIcon",
+            "Button",
+            "Center",
+            "Form",
+            "Heading",
+            "Image",
+            "Line",
+            "TextField"
           ]
         }
       ]

@@ -1,0 +1,47 @@
+module.exports = {
+  id: 'session-expired',
+  title: 'Session that ended',
+  kind: 'design',
+  level: 'organism',
+  area: 'state',
+  surface: ['app'],
+  situation: 'A person is using the app when their login ends, such as after a long break or a password change somewhere else.',
+  options: [
+    {
+      id: 'in-place',
+      title: 'Log in over the page',
+      useWhen: 'The person has unsaved work on the page, such as text they typed.',
+      example: 'in-place.tsx',
+    },
+    {
+      id: 'redirect',
+      title: 'Log in, then go back',
+      useWhen: 'Nothing on the page would be lost, so the login page can take its place.',
+      example: 'redirect.tsx',
+    },
+  ],
+  do: [
+    "Follow the case 'Login page' for the fields, the errors and the loading Button.",
+    "Open a small `Modal` titled 'Log In Again' over the page when the person has unsaved work, so the work stays where it is.",
+    "Say whose login ended and that the work is safe: 'Log in as dana@acme.example to keep working. Your note stays on this page.'",
+    "Ask only for the password in the Modal, or show the provider's Button, such as 'Continue with Google', for a person who logs in that way.",
+    "Show 'Log In' as `loading` while it runs, and keep its label.",
+    'Return focus to where it was when the Modal closes, such as the field with the typed text.',
+    "Open the login page with an info `Alert` when nothing would be lost: 'You were logged out. Log in to go back to Invoices.'",
+    'Keep the page the person was on in the address, and go back to it after they log in.',
+    "Fill in the email the person used, so they only type the password.",
+  ],
+  dont: [
+    'Do not send the person to the login page without a word, and drop what they typed.',
+    'Do not close the Modal on Escape or a click outside. The page cannot save until the person logs in.',
+    'Do not land on the home page after the login when the person came from another page.',
+    "Do not say 'Session expired' or 'Token invalid'. Say they were logged out and what to do.",
+  ],
+  native: "On Apple show the login as a sheet over the screen with the password field, so the screen behind keeps its state; use `ASWebAuthenticationSession` for a provider. On Android show a dialog with the password field, and keep the screen's state in its `ViewModel`.",
+  notBuiltYet: "Verified at origin/main. Both apps send a person whose login ended to the login page without a word. Scindo pushes '/login' on sign-out from any tab (apps/web/src/components/AuthSync.tsx) and its pages redirect to '/login' (apps/web/src/app/w/[workspaceSlug]/d/[docId]/page.tsx), so a note being typed is lost. Commentify's middleware (src/lib/supabase/middleware.ts) clears the address to '/login' and keeps the page only for the OAuth consent page, so after the login the person does not go back.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/web/src/components/AuthSync.tsx' },
+    { product: 'Scindo', path: 'apps/web/src/app/w/[workspaceSlug]/d/[docId]/page.tsx' },
+    { product: 'Commentify', path: 'src/lib/supabase/middleware.ts' },
+  ],
+};

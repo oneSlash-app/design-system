@@ -6479,7 +6479,7 @@ test.describe('Focus after a confirm in the row', () => {
 test.describe('Agent cases of batch 11', () => {
   test('no case of batch 11 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['agent-run-failure-step-failed', 'agent-run-failure-limit-reached', 'agent-changes-review-all-at-once', 'agent-changes-review-per-change', 'agent-handoff-to-person', 'agent-handoff-to-agent', 'agent-permissions-levels', 'agent-permissions-per-tool', 'agent-memory-list']) {
+    for (const id of ['agent-run-failure-step-failed', 'agent-run-failure-limit-reached', 'agent-changes-review-all-at-once', 'agent-changes-review-per-change', 'agent-handoff-to-person', 'agent-handoff-to-agent', 'agent-permissions-levels', 'agent-permissions-per-tool', 'agent-memory-list', 'connection-status-row', 'connection-status-card', 'bulk-actions-list', 'bulk-actions-paged-table', 'message-send-failure-retrying', 'message-send-failure-needs-a-person', 'no-access-page', 'no-access-read-only', 'session-expired-in-place', 'session-expired-redirect']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
