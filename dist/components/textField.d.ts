@@ -28,7 +28,7 @@ interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria
      * The phone keyboard to show, such as `numeric` for a one-time code that is digits only. Wins over the keyboard
      * `type` picks. Leave `type` as `text` for a code: `number` drops leading zeros and adds a spinner.
      */
-    inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+    inputMode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search';
     /** Browser autofill hint, e.g. "username" or "current-password". Defaults to "off". */
     autoComplete?: string;
     tabIndex?: number;
@@ -53,5 +53,5 @@ interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria
  * A ref lands on the `<input>`, or on the `<textarea>` when `multiline`, so a screen can move focus to the field,
  * for example after a button clears it. Focus moved this way is announced with the field's own name and description.
  */
-declare const TextField: React.ForwardRefExoticComponent<TextFieldProps & React.RefAttributes<HTMLTextAreaElement | HTMLInputElement>>;
+declare const TextField: React.ForwardRefExoticComponent<TextFieldProps & React.RefAttributes<HTMLInputElement | HTMLTextAreaElement>>;
 export default TextField;
