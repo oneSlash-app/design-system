@@ -8,7 +8,7 @@ interface HotkeyEvent {
     isComposing: boolean;
     repeat: boolean;
 }
-export declare function isHotkey(e: HotkeyEvent, key: string): boolean;
+export declare function isHotkey(e: HotkeyEvent, key: string, shift?: boolean): boolean;
 export declare function isTypingTarget(target: {
     tagName: string;
     isContentEditable: boolean;

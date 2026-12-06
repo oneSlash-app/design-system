@@ -15,3 +15,4 @@ export declare const PrimaryColor: Story;
 export declare const LargeSize: Story;
 export declare const TwelveHour: Story;
 export declare const AllFormats: Story;
+export declare const Written: Story;

@@ -9,9 +9,9 @@ For: an app
 - Put it in a `SettingsSection` titled 'Two-step login'. Say in one line if it is on or off and what that means: 'Off. You log in with your password only.'
 - Ask for the password before every change: setting it up, getting new backup codes and turning it off. Use `<TextField type="password">` with `autoComplete="current-password"`.
 - Number the steps of the setup in each step's heading: 'Step 2 of 3: Add Acme to your authenticator app'.
-- Show the setup key as text in a `CodeBlock` with `wrap`, in groups of four characters. The whole key shows on a phone, and Copy takes all of it.
+- Show the setup key as text in a `CodeBlock` with `wrap`, in groups of four characters. The whole key shows on a phone, and Copy takes all of it. In a Modal, pass `framed` to each `CodeBlock`, so the code keeps its edge on the Modal.
 - Show the code picture to scan beside the key in a real app. Keep the key: a person on their phone cannot scan their own screen.
-- Label the code field '6-digit code' and give it `autoComplete="one-time-code"`. Keep `type="text"`: a number field drops a zero at the start.
+- Label the code field '6-digit code' and give it `autoComplete="one-time-code"` and `inputMode="numeric"`, so a phone shows a number pad. Keep `type="text"`: a number field drops a zero at the start.
 - Take a code that is pasted with a space in it, such as '123 456'.
 - Show a problem with the password or the code under its field, as the rule 'A form error shows next to the problem' says: 'That code is not right. Enter the newest code from your app.'
 - Turn it on only when a code from the app was right. Then the person knows the app works before they depend on it.
@@ -261,7 +261,7 @@ export default function TwoStepSetupOnPage() {
               {/* A block, not a one-line field: the whole key shows on a phone, where a field would cut it off. Copy takes all of it. */}
               <CodeBlock id="two-step-setup-on-page-key" label="Setup key" code={setupKey} wrap />
               <Form aria-label="Enter the code from your app" gap="medium" onSubmit={handleCode}>
-                <TextField ref={codeField} id="two-step-setup-on-page-code" label="6-digit code" autoComplete="one-time-code" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
+                <TextField ref={codeField} id="two-step-setup-on-page-code" label="6-digit code" autoComplete="one-time-code" inputMode="numeric" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
                 <Cluster gap="small">
                   <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleCancel} />
                   <Button size="small" type="primary" state="enabled" label="Turn On" htmlType="submit" loading={busy} />
@@ -539,9 +539,9 @@ export default function TwoStepSetupModal() {
               <Paragraph tone="secondary" size="body2" measure="none">Open the app, add an account and type this key. Then enter the code the app shows.</Paragraph>
             </Stack>
             {/* A block, not a one-line field: the whole key shows on a phone, where a field would cut it off. Copy takes all of it. */}
-            <CodeBlock id="two-step-setup-modal-key" label="Setup key" code={setupKey} wrap />
+            <CodeBlock id="two-step-setup-modal-key" label="Setup key" code={setupKey} wrap framed />
             <Form aria-label="Enter the code from your app" onSubmit={handleCode}>
-              <TextField ref={codeField} id="two-step-setup-modal-code" label="6-digit code" autoComplete="one-time-code" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
+              <TextField ref={codeField} id="two-step-setup-modal-code" label="6-digit code" autoComplete="one-time-code" inputMode="numeric" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
             </Form>
           </Stack>
         )}
@@ -552,7 +552,7 @@ export default function TwoStepSetupModal() {
               <Heading ref={stepHeading} tabIndex={-1} level={3} size="subtitle1">{goal === 'setup' ? 'Step 3 of 3: Save your backup codes' : 'Save your new backup codes'}</Heading>
               <Paragraph tone="secondary" size="body2" measure="none">Each code logs you in once when you do not have your phone. Keep them somewhere safe, such as a password manager.</Paragraph>
             </Stack>
-            <CodeBlock id="two-step-setup-modal-codes" label="Backup codes" code={codeSets[codeSet].join('\n')} />
+            <CodeBlock id="two-step-setup-modal-codes" label="Backup codes" code={codeSets[codeSet].join('\n')} framed />
             <Paragraph size="body2" measure="none">Copy them now. You will not see them again.</Paragraph>
           </Stack>
         )}

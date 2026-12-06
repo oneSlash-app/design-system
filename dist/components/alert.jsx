@@ -18,7 +18,8 @@ var motionClasses = {
 };
 export default function Alert(_a) {
     var _b;
-    var id = _a.id, _c = _a.open, open = _c === void 0 ? true : _c, type = _a.type, message = _a.message, secondMessage = _a.secondMessage, onClose = _a.onClose, _d = _a.showCloseButton, showCloseButton = _d === void 0 ? false : _d, _e = _a.closeLabel, closeLabel = _e === void 0 ? 'Dismiss' : _e, _f = _a.variant, variant = _f === void 0 ? 'toast' : _f, autoDismiss = _a.autoDismiss, _g = _a.announce, announce = _g === void 0 ? true : _g;
+    var id = _a.id, _c = _a.open, open = _c === void 0 ? true : _c, type = _a.type, message = _a.message, secondMessage = _a.secondMessage, onClose = _a.onClose, _d = _a.showCloseButton, showCloseButton = _d === void 0 ? false : _d, _e = _a.closeLabel, closeLabel = _e === void 0 ? 'Dismiss' : _e, _f = _a.variant, variant = _f === void 0 ? 'toast' : _f, autoDismiss = _a.autoDismiss, _g = _a.announce, announce = _g === void 0 ? true : _g, action = _a.action;
+    var showAction = action && variant === 'inline';
     var _h = useState(false), isVisible = _h[0], setIsVisible = _h[1];
     var _j = useState(false), shouldRender = _j[0], setShouldRender = _j[1];
     // Auto-dismiss pauses while the toast is hovered or focused
@@ -71,13 +72,14 @@ export default function Alert(_a) {
     role={announce ? (type === 'error' ? 'alert' : 'status') : undefined} onMouseEnter={function () { return setIsPaused(true); }} onMouseLeave={function () { return setIsPaused(false); }} onFocus={function () { return setIsPaused(true); }} onBlur={function () { return setIsPaused(false); }} className={"flex ".concat(secondMessage ? 'items-start' : 'items-center', " justify-between w-full p-2 rounded-control transition-[opacity,transform] ").concat(isVisible ? motionClasses.enter : motionClasses.exit, " motion-reduce:transition-none ").concat(bgClasses, " ").concat(isVisible ? 'opacity-100 translate-y-0' : variant === 'toast' ? 'opacity-0 -translate-y-[calc(100%+1rem)]' : 'opacity-0', " ").concat(variant === 'toast' ? 'max-w-md pointer-events-auto' : '')}>
       <div className={"flex items-start gap-2 ".concat(textClasses)}>
         {/* With two lines, nudge the text so its first line centers on the close button */}
-        <div className={"flex flex-col text-left ".concat(secondMessage && showCloseButton ? 'pt-[3px]' : '')}>
+        <div className={"flex flex-col text-left ".concat(secondMessage && (showCloseButton || showAction) ? 'pt-[3px]' : '')}>
           <span className="text-body2">{message}</span>
           {secondMessage && (<span className="text-body2 opacity-70">{secondMessage}</span>)}
         </div>
       </div>
-      {showCloseButton && (<div className="ml-4">
-          <IconButton color="iconOnly" state="enabled" size="small" iconName="X" ariaLabel={closeLabel} onClick={handleClose}/>
+      {(showAction || showCloseButton) && (<div className={showAction ? 'ml-4 flex flex-shrink-0 items-center gap-2' : 'ml-4'}>
+          {showAction && action}
+          {showCloseButton && (<IconButton color="iconOnly" state="enabled" size="small" iconName="X" ariaLabel={closeLabel} onClick={handleClose}/>)}
         </div>)}
     </div>);
     if (variant === 'inline') {

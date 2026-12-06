@@ -10,7 +10,9 @@ For: an app
 - Use `BrandIcon` for a logo it has, and a Lucide icon in `Icon` for the others. Both are decorative, because the name sits beside them.
 - Show 'Connect' on a provider that is not connected, and its account beside 'Disconnect' once it is. Name the provider in each `aria-label`: 'Connect Slack'.
 - Show a dot `Tag` with `color="warning"` that reads 'Needs reconnect', and a primary 'Reconnect', on a connection whose access ran out. Draw it as the case 'Status in a row' says. Say in the line what is wrong.
-- Confirm 'Disconnect' in a small Modal, as the rule 'A confirm says exactly what will happen' says, because what it stops does not come back by itself. Title it with the verb and the thing: 'Disconnect Slack', or 'Disconnect acme-labs' for one account. Say what stops and that the person can connect again.
+- Confirm 'Disconnect' in the row, as the case 'Tools of a connected server' confirms disconnecting a server. The row's line asks 'Disconnect Slack?', or 'Disconnect acme-labs?' for one account, says what stops and that the person can connect again. Its Buttons become 'Cancel' and a danger 'Disconnect'.
+- Name the provider or account in the confirm's `aria-label`s: 'Cancel disconnecting Slack' and 'Disconnect Slack'.
+- Move focus with the confirm: to 'Cancel' when it opens, back to 'Disconnect' on 'Cancel', and to the row's 'Connect' once it is done. When an account's row goes away, focus goes to its provider's Button and a toast names the account: 'acme-labs disconnected.'
 - Show `loading` on 'Connect' and 'Reconnect' while the sign-in runs, and keep the label. Disable the other Buttons until it ends.
 - Group the accounts under their provider, with 'Add Account' on the provider's row, for a provider that holds several. Each account has its own 'Reconnect' and 'Disconnect'.
 - Name the account in each account's `aria-label`: 'Disconnect acme-labs'. Disconnecting one account leaves the others connected.
@@ -28,13 +30,12 @@ For: an app
 
 Use when: A few providers, and each one holds a single account.
 
-Uses: `BrandIcon`, `Button`, `Center`, `Cluster`, `Heading`, `Icon`, `Modal`, `Paragraph`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`
+Uses: `BrandIcon`, `Button`, `Center`, `Cluster`, `Heading`, `Icon`, `Paragraph`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Figma, Slack } from 'lucide-react';
-import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import TableContainer from 'oneslash-design-system/components/tableContainer';
@@ -75,11 +76,28 @@ export default function IntegrationsListRows() {
   const [connected, setConnected] = useState<Record<string, boolean>>({ github: true, google: true });
   const [needsAttention, setNeedsAttention] = useState<Record<string, boolean>>({ github: true });
   const [working, setWorking] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<Provider | null>(null);
+  // The provider whose row asks to confirm 'Disconnect'.
+  const [confirming, setConfirming] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Each row's Buttons by name, such as 'disconnect-slack', so focus can move when a Button goes away.
+  const buttons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  // Where focus goes after the next render, once the Button it goes to is on screen.
+  const focusNext = useRef<string | null>(null);
 
   // Stops every request if the example goes away before they end.
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  useEffect(() => {
+    const key = focusNext.current;
+    focusNext.current = null;
+    if (key) buttons.current[key]?.focus();
+  });
+
+  function keep(key: string) {
+    return (el: HTMLButtonElement | HTMLAnchorElement | null) => {
+      buttons.current[key] = el;
+    };
+  }
 
   // Stands in for the sign-in a provider asks for, and the request that follows.
   function later(callback: () => void, ms: number) {
@@ -96,12 +114,21 @@ export default function IntegrationsListRows() {
     }, 1200);
   }
 
-  // Escape, a click outside and Cancel all close it, except while the request runs.
-  function handleClose() {
+  // The confirm opens in the provider's row, with focus on 'Cancel'.
+  function askToDisconnect(p: Provider) {
     if (working) return;
-    setConfirming(null);
+    setConfirming(p.id);
+    focusNext.current = `cancel-${p.id}`;
   }
 
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.
+  function handleCancel(p: Provider) {
+    if (working) return;
+    setConfirming(null);
+    focusNext.current = `disconnect-${p.id}`;
+  }
+
+  // The row stays and now shows 'Connect', so focus goes there. The row itself says it worked.
   function handleDisconnect(p: Provider) {
     if (working) return;
     setWorking(p.id);
@@ -110,6 +137,7 @@ export default function IntegrationsListRows() {
       setConfirming(null);
       setConnected((current) => ({ ...current, [p.id]: false }));
       setNeedsAttention((current) => ({ ...current, [p.id]: false }));
+      focusNext.current = `connect-${p.id}`;
     }, 1200);
   }
 
@@ -125,6 +153,10 @@ export default function IntegrationsListRows() {
             const isConnected = Boolean(connected[p.id]);
             const attention = isConnected && Boolean(needsAttention[p.id]);
             const busy = working === p.id;
+            const asking = confirming === p.id;
+            const line = asking
+              ? `Disconnect ${p.name}? ${p.stops} You can connect it again any time.`
+              : attention ? 'Access ran out. Reconnect to keep it working.' : p.does;
             return (
               <TableRow key={p.id}>
                 <TableCell width="56px">{renderLogo(p)}</TableCell>
@@ -134,22 +166,25 @@ export default function IntegrationsListRows() {
                       <Heading level={2} size="subtitle1">{p.name}</Heading>
                       {attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                     </Cluster>
-                    <Paragraph tone="secondary" size="body2" measure="none">
-                      {attention ? 'Access ran out. Reconnect to keep it working.' : p.does}
-                    </Paragraph>
+                    <Paragraph tone={asking ? 'primary' : 'secondary'} size="body2" measure="none">{line}</Paragraph>
                   </Stack>
                 </TableCell>
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="340px">
-                  {isConnected ? (
+                  {isConnected && asking ? (
+                    <Cluster gap="small" justify="end">
+                      <Button ref={keep(`cancel-${p.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel disconnecting ${p.name}`} onClickButton={() => handleCancel(p)} />
+                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={`Disconnect ${p.name}`} loading={busy} onClickButton={() => handleDisconnect(p)} />
+                    </Cluster>
+                  ) : isConnected ? (
                     <Cluster gap="small" justify="end">
                       <Paragraph size="body2" measure="none">{p.account}</Paragraph>
                       {attention && <Button size="small" type="primary" state={working && !busy ? 'disabled' : 'enabled'} label="Reconnect" aria-label={`Reconnect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />}
-                      <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${p.name}`} onClickButton={() => setConfirming(p)} />
+                      <Button ref={keep(`disconnect-${p.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${p.name}`} onClickButton={() => askToDisconnect(p)} />
                     </Cluster>
                   ) : (
                     <Cluster gap="small" justify="end">
-                      <Button size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />
+                      <Button ref={keep(`connect-${p.id}`)} size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />
                     </Cluster>
                   )}
                 </TableCell>
@@ -158,22 +193,6 @@ export default function IntegrationsListRows() {
           })}
         </TableContainer>
       </Stack>
-      <Modal
-        isOpen={confirming !== null}
-        size="small"
-        title={confirming ? `Disconnect ${confirming.name}` : 'Disconnect'}
-        onClose={handleClose}
-        actions={
-          <>
-            <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" loading={Boolean(working)} onClickButton={() => confirming && handleDisconnect(confirming)} />
-          </>
-        }
-      >
-        {confirming && (
-          <Paragraph measure="none">{confirming.stops} You can connect {confirming.name} again any time.</Paragraph>
-        )}
-      </Modal>
     </Center>
   );
 }
@@ -183,13 +202,13 @@ export default function IntegrationsListRows() {
 
 Use when: A provider can hold several accounts or teams, such as the organizations of one GitHub login.
 
-Uses: `BrandIcon`, `Button`, `Center`, `Cluster`, `Heading`, `Icon`, `Modal`, `Paragraph`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`
+Uses: `BrandIcon`, `Button`, `Center`, `Cluster`, `Heading`, `Icon`, `Paragraph`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Tag`, `Toaster`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Slack } from 'lucide-react';
-import Modal from 'oneslash-design-system/components/modal';
+import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import TableContainer from 'oneslash-design-system/components/tableContainer';
@@ -238,11 +257,33 @@ export default function IntegrationsListNested() {
   const [providers, setProviders] = useState(firstProviders);
   // Which Button is working: it shows `loading`, and every other Button waits.
   const [working, setWorking] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<{ provider: Provider; account: Account } | null>(null);
+  // The account whose row asks to confirm 'Disconnect'.
+  const [confirming, setConfirming] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const toastIds = useRef<string[]>([]);
+  // Each Button that focus can move to, by name, such as 'disconnect-acme'.
+  const buttons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  // Where focus goes after the next render, once the Button it goes to is on screen.
+  const focusNext = useRef<string | null>(null);
 
-  // Stops every request if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // On unmount it stops every request and closes every toast it opened.
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    toastIds.current.forEach((id) => dismissToast(id));
+    toastIds.current = [];
+  }, []);
+
+  useEffect(() => {
+    const key = focusNext.current;
+    focusNext.current = null;
+    if (key) buttons.current[key]?.focus();
+  });
+
+  function keep(key: string) {
+    return (el: HTMLButtonElement | HTMLAnchorElement | null) => {
+      buttons.current[key] = el;
+    };
+  }
 
   // Stands in for the sign-in a provider asks for, and the request that follows.
   function later(callback: () => void, ms: number) {
@@ -275,12 +316,21 @@ export default function IntegrationsListNested() {
     }, 1200);
   }
 
-  // Escape, a click outside and Cancel all close it, except while the request runs.
-  function handleClose() {
+  // The confirm opens in the account's row, with focus on 'Cancel'.
+  function askToDisconnect(a: Account) {
     if (working) return;
-    setConfirming(null);
+    setConfirming(a.id);
+    focusNext.current = `cancel-${a.id}`;
   }
 
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.
+  function handleCancel(a: Account) {
+    if (working) return;
+    setConfirming(null);
+    focusNext.current = `disconnect-${a.id}`;
+  }
+
+  // The account's row goes away, so focus goes to its provider's Button and a toast names the account.
   function handleDisconnect(p: Provider, a: Account) {
     if (working) return;
     setWorking(`remove-${a.id}`);
@@ -288,11 +338,15 @@ export default function IntegrationsListNested() {
       setWorking(null);
       setConfirming(null);
       update(p.id, (accounts) => accounts.filter((x) => x.id !== a.id));
+      focusNext.current = `add-${p.id}`;
+      toastIds.current.push(toast({ type: 'success', message: `${a.name} disconnected.` }));
     }, 1200);
   }
 
   return (
     <Center width="page">
+      {/* A real app mounts one Toaster near its root. */}
+      <Toaster />
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={1} size="h5">Integrations</Heading>
@@ -315,6 +369,7 @@ export default function IntegrationsListNested() {
                 <TableCell width="240px">
                   <Cluster justify="end">
                     <Button
+                      ref={keep(`add-${p.id}`)}
                       size="small"
                       type="secondary"
                       state={working && working !== `add-${p.id}` ? 'disabled' : 'enabled'}
@@ -327,7 +382,10 @@ export default function IntegrationsListNested() {
                 </TableCell>
               </TableRow>
               {/* The accounts sit under their provider, indented by an empty first cell. */}
-              {p.accounts.map((a) => (
+              {p.accounts.map((a) => {
+                const asking = confirming === a.id;
+                const removing = working === `remove-${a.id}`;
+                return (
                 <TableRow key={a.id}>
                   <TableCell width="56px">{''}</TableCell>
                   <TableCell>
@@ -336,41 +394,33 @@ export default function IntegrationsListNested() {
                         <Heading level={3} size="subtitle1">{a.name}</Heading>
                         {a.attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                       </Cluster>
-                      <Paragraph tone="secondary" size="body2" measure="none">{a.detail}</Paragraph>
+                      <Paragraph tone={asking ? 'primary' : 'secondary'} size="body2" measure="none">
+                        {asking ? `Disconnect ${a.name}? ${p.stops} You can connect it again any time.` : a.detail}
+                      </Paragraph>
                     </Stack>
                   </TableCell>
                   <TableCell width="240px">
+                    {asking ? (
+                    <Cluster gap="small" justify="end">
+                      <Button ref={keep(`cancel-${a.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel disconnecting ${a.name}`} onClickButton={() => handleCancel(a)} />
+                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={`Disconnect ${a.name}`} loading={removing} onClickButton={() => handleDisconnect(p, a)} />
+                    </Cluster>
+                    ) : (
                     <Cluster gap="small" justify="end">
                       {a.attention && (
                         <Button size="small" type="primary" state={working && working !== `reconnect-${a.id}` ? 'disabled' : 'enabled'} label="Reconnect" aria-label={`Reconnect ${a.name}`} loading={working === `reconnect-${a.id}`} onClickButton={() => handleReconnect(p, a)} />
                       )}
-                      <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${a.name}`} onClickButton={() => setConfirming({ provider: p, account: a })} />
+                      <Button ref={keep(`disconnect-${a.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${a.name}`} onClickButton={() => askToDisconnect(a)} />
                     </Cluster>
+                    )}
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </Fragment>
           ))}
         </TableContainer>
       </Stack>
-      <Modal
-        isOpen={confirming !== null}
-        size="small"
-        title={confirming ? `Disconnect ${confirming.account.name}` : 'Disconnect'}
-        onClose={handleClose}
-        actions={
-          <>
-            <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" loading={Boolean(working)} onClickButton={() => confirming && handleDisconnect(confirming.provider, confirming.account)} />
-          </>
-        }
-      >
-        {confirming && (
-          <Paragraph measure="none">
-            {confirming.provider.stops} You can connect {confirming.account.name} again any time.
-          </Paragraph>
-        )}
-      </Modal>
     </Center>
   );
 }

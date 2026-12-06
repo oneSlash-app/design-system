@@ -1,13 +1,23 @@
 'use client';
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 import React, { useEffect, useId, useRef } from 'react';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import { initialFocusCandidates } from '../internal/modal';
 import { PICKABLE, claimEvent, isTopOverlay, lockScroll, popOverlay, pushOverlay, trapTab, unlockScroll } from '../internal/overlayStack';
 export default function Modal(_a) {
-    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c, ariaLabel = _a["aria-label"], _d = _a.placement, placement = _d === void 0 ? 'center' : _d, returnFocus = _a.returnFocus;
+    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, top = _a.top, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c, ariaLabel = _a["aria-label"], _d = _a.placement, placement = _d === void 0 ? 'center' : _d, returnFocus = _a.returnFocus;
     var panelRef = useRef(null);
     var bodyRef = useRef(null);
+    var topRef = useRef(null);
     var titleId = useId();
     var _e = useOverlayTransition(isOpen), mounted = _e.mounted, visible = _e.visible;
     // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
@@ -19,13 +29,13 @@ export default function Modal(_a) {
     // lock page scroll, and give focus back to the trigger on close.
     // Escape and Tab act only while this Modal is the top overlay (see internal/overlayStack).
     useEffect(function () {
-        var _a, _b, _c;
+        var _a, _b, _c, _d, _e;
         // Wait for the panel to mount before moving focus into it
         if (!isOpen || !mounted)
             return;
         var previouslyFocused = document.activeElement;
         var panel = panelRef.current;
-        var candidates = initialFocusCandidates(Array.from((_a = panel === null || panel === void 0 ? void 0 : panel.querySelectorAll(PICKABLE)) !== null && _a !== void 0 ? _a : []), Array.from((_c = (_b = bodyRef.current) === null || _b === void 0 ? void 0 : _b.querySelectorAll(PICKABLE)) !== null && _c !== void 0 ? _c : []), initialFocus);
+        var candidates = initialFocusCandidates(Array.from((_a = panel === null || panel === void 0 ? void 0 : panel.querySelectorAll(PICKABLE)) !== null && _a !== void 0 ? _a : []), __spreadArray(__spreadArray([], Array.from((_c = (_b = topRef.current) === null || _b === void 0 ? void 0 : _b.querySelectorAll(PICKABLE)) !== null && _c !== void 0 ? _c : []), true), Array.from((_e = (_d = bodyRef.current) === null || _d === void 0 ? void 0 : _d.querySelectorAll(PICKABLE)) !== null && _e !== void 0 ? _e : []), true), initialFocus);
         // An element that is hidden or display:none ignores focus(); try the next one
         for (var _i = 0, candidates_1 = candidates; _i < candidates_1.length; _i++) {
             var candidate = candidates_1[_i];
@@ -103,7 +113,11 @@ export default function Modal(_a) {
               </div>)}
           </div>)}
 
-        <div ref={bodyRef} className="text-body1 space-y-4 text-fg-primary p-6" style={{
+        {top && (<div ref={topRef} className="text-body1 space-y-2 text-fg-primary px-6 pt-6" style={{ flexShrink: 0 }}>
+            {top}
+          </div>)}
+
+        <div ref={bodyRef} className={"text-body1 space-y-4 text-fg-primary p-6".concat(top ? ' pt-4' : '')} style={{
             overflowY: 'auto',
             flexGrow: 1,
             minHeight: 0,

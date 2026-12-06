@@ -20,7 +20,7 @@ import Alert from '../../components/alert';
 import Button from '../../components/button';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
-import { Center, Cluster, Stack } from '../../components/layout';
+import { Center, Stack } from '../../components/layout';
 // A real app reads this from the session.
 var me = 'Dana Lee';
 var firstThread = [
@@ -67,13 +67,8 @@ export default function ComposerLimitNotice() {
     // After 'Not Now' the placeholder says when AI agent responses start again.
     placeholder={showNotice ? 'Message the team' : 'Message the team. AI agent responses start again on Dec 1.'} value={text} onChange={setText} onSubmit={send} 
     // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
-    // This person cannot change the plan, so it says who can. Everyone can close a refusal. Alert has no action slot.
-    above={showNotice ? (<Stack gap="small">
-                <Alert type="warning" variant="inline" autoDismiss={false} message="You've used all 50 AI agent responses this month." secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."/>
-                <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow}/>
-                </Cluster>
-              </Stack>) : undefined} tools={
+    // This person cannot change the plan, so it says who can. Everyone can close a refusal: 'Not Now' is the Alert's action.
+    above={showNotice ? (<Alert type="warning" variant="inline" autoDismiss={false} message="You've used all 50 AI agent responses this month." secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies." action={<Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow}/>}/>) : undefined} tools={
         // It stays pressable while the limit stands, as the case 'Upgrade prompt' says: pressing it shows the notice
         // again. It does not turn on until the limit is lifted.
         <Tooltip title="Mention the agent">

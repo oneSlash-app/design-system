@@ -12,7 +12,7 @@ import MenuItem from '../../components/menuItem';
 import TextField from '../../components/textField';
 import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
-import Tag from '../../components/tag';
+import KeyCap from '../../components/keyCap';
 import useHotkey from '../../components/useHotkey';
 import { Center, Cluster, Stack } from '../../components/layout';
 
@@ -73,12 +73,12 @@ const groups: Group[] = [
 // The names printed on the person's own keyboard.
 const keyName = (key: string, mac: boolean) => (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key);
 
-// ODS has no key cap part, so each key is a small Tag. Its label is the key's name as a word, which a screen reader reads.
+// Each combination is one KeyCap: a cap per key, each the key's name as a word, which a screen reader reads.
 function keyCaps(s: Shortcut, mac: boolean) {
   const caps: ReactNode[] = [];
   s.keys.forEach((combination, i) => {
     if (i > 0) caps.push(<Paragraph key={`or-${i}`} size="caption" tone="secondary" measure="none">or</Paragraph>);
-    combination.forEach((key) => caps.push(<Tag key={`${i}-${key}`} variant="contained" size="small" label={keyName(key, mac)} />));
+    caps.push(<KeyCap key={i} keys={combination.map((key) => keyName(key, mac))} />);
   });
   return <Cluster gap="small">{caps}</Cluster>;
 }
@@ -171,6 +171,8 @@ export default function KeyboardShortcutsSearchable() {
             iconName="Keyboard"
             label="Keyboard Shortcuts"
             tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }}
+            // A screen reader hears the keys with the item. useHotkey takes either one on any system.
+            aria-keyshortcuts="Meta+/ Control+/"
             onClick={openFromMenu}
           />
         </Menu>
@@ -184,8 +186,8 @@ export default function KeyboardShortcutsSearchable() {
         onClose={() => setOpen(false)}
         returnFocus={() => helpButton.current}
         actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setOpen(false)} />}
-      >
-        <Stack gap="large">
+        // The field and the count stay at the top while the list scrolls under them.
+        top={
           <Stack gap="small">
             <TextField
               ref={field}
@@ -202,6 +204,9 @@ export default function KeyboardShortcutsSearchable() {
               {words === '' ? `${count} shortcuts` : `${count} ${count === 1 ? 'shortcut matches' : 'shortcuts match'} "${query.trim()}"`}
             </Paragraph>
           </Stack>
+        }
+      >
+        <Stack gap="large">
           {count === 0 ? (
             // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
             <EmptyBox

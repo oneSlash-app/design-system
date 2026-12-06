@@ -4,4 +4,12 @@
  * browsers) is stopped. It does nothing while the person is typing in a field, so a shortcut never
  * steals a key from text editing; a field that wants it says so by handling the key itself.
  */
-export default function useHotkey(key: string, onPress: () => void): void;
+export interface HotkeyOptions {
+    /**
+     * The shortcut also needs Shift: Cmd+Shift+`key` or Ctrl+Shift+`key`, such as Cmd+Shift+Z for Redo. Default false,
+     * and then a press with Shift does not count. Give a letter: with Shift the letter matches in either case. A
+     * symbol changes with Shift and with the keyboard layout, so it is not a safe key here.
+     */
+    shift?: boolean;
+}
+export default function useHotkey(key: string, onPress: () => void, options?: HotkeyOptions): void;

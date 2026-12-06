@@ -95,9 +95,9 @@ test('Diff lineNumbers draws the old and the new number before the mark, hidden 
   rows.forEach((row, i) => assert.ok(row.endsWith(plain[i].slice(plain[i].indexOf('<td'))), `row ${i + 1}`));
 });
 
-test('TableContainer is relative, named or not, and is otherwise as on 2.29.0', () => {
+test('TableContainer is relative, named or not, and is otherwise as on 2.29.0 but for the background 2.33.0 dropped', () => {
   const named = html(h(TableContainer, { 'aria-label': 'Team', minWidth: '640px' }, 'x'));
-  assert.equal(named, base229.named.replace('class="w-full overflow-x-auto', 'class="relative w-full overflow-x-auto'));
+  assert.equal(named, base229.named.replace('class="w-full overflow-x-auto', 'class="relative w-full overflow-x-auto').split(' bg-background-default').join(''));
   assert.notEqual(named, base229.named);
   assert.match(html(h(TableContainer, null, 'x')), /^<div role="table" class="relative /);
 });

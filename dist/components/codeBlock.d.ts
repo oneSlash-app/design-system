@@ -17,6 +17,11 @@ interface CodeBlockProps {
     copyLabel?: string;
     /** The button's words for 2 seconds after the text is on the clipboard. Defaults to "Copied". */
     copiedLabel?: string;
+    /**
+     * Draws a 1px divider line around the code. Default false. Use it where the code sits on a surface close to its
+     * own, such as a panel or a Modal, so the code still reads as its own box.
+     */
+    framed?: boolean;
     /** Prefixes the ids of the code and the line shown when copying is blocked */
     id: string;
 }
@@ -27,5 +32,5 @@ interface CodeBlockProps {
  * With `wrap` the block is still a Tab stop, so use `wrap` only for short blocks, or give a long one `maxRows`.
  * No highlighting and no line numbers. One line to paste is a `CopyField`.
  */
-export default function CodeBlock({ code, label, language, wrap, maxRows, copyLabel, copiedLabel, id, }: CodeBlockProps): React.JSX.Element;
+export default function CodeBlock({ code, label, language, wrap, maxRows, copyLabel, copiedLabel, framed, id, }: CodeBlockProps): React.JSX.Element;
 export { CodeBlock };

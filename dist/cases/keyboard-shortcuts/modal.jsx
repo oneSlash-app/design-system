@@ -10,7 +10,7 @@ import Popover from '../../components/popover';
 import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import List from '../../components/list';
-import Tag from '../../components/tag';
+import KeyCap from '../../components/keyCap';
 import useHotkey from '../../components/useHotkey';
 import { Center, Cluster, Stack } from '../../components/layout';
 // Grouped by where the keys work. A real app lists every shortcut it has, and only those.
@@ -47,13 +47,13 @@ var groups = [
 ];
 // The names printed on the person's own keyboard.
 var keyName = function (key, mac) { return (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key); };
-// ODS has no key cap part, so each key is a small Tag. Its label is the key's name as a word, which a screen reader reads.
+// Each combination is one KeyCap: a cap per key, each the key's name as a word, which a screen reader reads.
 function keyCaps(s, mac) {
     var caps = [];
     s.keys.forEach(function (combination, i) {
         if (i > 0)
             caps.push(<Paragraph key={"or-".concat(i)} size="caption" tone="secondary" measure="none">or</Paragraph>);
-        combination.forEach(function (key) { return caps.push(<Tag key={"".concat(i, "-").concat(key)} variant="contained" size="small" label={keyName(key, mac)}/>); });
+        caps.push(<KeyCap key={i} keys={combination.map(function (key) { return keyName(key, mac); })}/>);
     });
     return <Cluster gap="small">{caps}</Cluster>;
 }
@@ -100,7 +100,9 @@ export default function KeyboardShortcutsModal() {
           {/* A real app opens its help pages here. */}
           <MenuItem size="small" iconName="BookOpen" label="Help Center" onClick={function () { return setMenuOpen(false); }}/>
           {/* The item shows the keys, so a person learns them from the menu. */}
-          <MenuItem size="small" iconName="Keyboard" label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} onClick={openFromMenu}/>
+          <MenuItem size="small" iconName="Keyboard" label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} 
+    // A screen reader hears the keys with the item. useHotkey takes either one on any system.
+    aria-keyshortcuts="Meta+/ Control+/" onClick={openFromMenu}/>
         </Menu>
       </Popover>
       <Modal isOpen={open} size="small" title="Keyboard Shortcuts" onClose={function () { return setOpen(false); }} returnFocus={function () { return helpButton.current; }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setOpen(false); }}/>}>

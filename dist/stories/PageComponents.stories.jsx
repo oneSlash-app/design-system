@@ -9,6 +9,8 @@ import FactsRow from "../components/factsRow";
 import LinkCard from "../components/linkCard";
 import Figure from "../components/figure";
 import Tag from "../components/tag";
+import TextField from "../components/textField";
+import Button from "../components/button";
 import { Center, Cluster, Grid, PageSection, Split, Stack } from "../components/layout";
 var meta = {
     title: "Pages/Page components",
@@ -109,3 +111,16 @@ export var ClusterJustify = {
       </Cluster>
     </Stack>); },
 };
+// `align="end"` lines the row up along the bottom, so a Button sits level with a field that has a label above it.
+export var ClusterAlignEnd = {
+    render: function () { return <ClusterAlignEndExample />; },
+};
+function ClusterAlignEndExample() {
+    var _a = React.useState(""), email = _a[0], setEmail = _a[1];
+    return (<Cluster align="end">
+      <div style={{ width: 280 }}>
+        <TextField id="cluster-align-end-email" label="Email" value={email} onChange={function (e) { return setEmail(e.target.value); }}/>
+      </div>
+      <Button size="large" type="primary" state="enabled" label="Invite"/>
+    </Cluster>);
+}

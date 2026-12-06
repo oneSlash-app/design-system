@@ -7,6 +7,7 @@ import TableRow from "../components/tableRow";
 import TableCell from "../components/tableCell";
 import Button from "../components/button";
 import Link from "../components/link";
+import Surface from "../components/surface";
 
 const meta: Meta<typeof TableContainer> = {
   title: "Components/Table",
@@ -176,5 +177,29 @@ export const ScrollsWithLinks: Story = {
         </TableRow>
       ))}
     </TableContainer>
+  ),
+};
+
+// The table paints no background, so on a panel it takes the panel's colour.
+export const OnPanel: Story = {
+  render: () => (
+    <Surface tone="panel">
+      <TableContainer aria-label="Invoices">
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell width="200px">Name</TableHeaderCell>
+            <TableHeaderCell width="150px" align="right">Amount</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableRow>
+          <TableCell width="200px">John Doe</TableCell>
+          <TableCell width="150px" align="right">$1,234.00</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell width="200px">Jane Smith</TableCell>
+          <TableCell width="150px" align="right">$567.89</TableCell>
+        </TableRow>
+      </TableContainer>
+    </Surface>
   ),
 };

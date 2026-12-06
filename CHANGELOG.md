@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.33.0] - 2026-12-06
+
+Part gaps found in batch 12. Web only.
+
+### Added
+
+- `KeyCap`: keys drawn as caps, one per key, read as words: `keys={['Cmd', 'Shift', 'Z']}`. Size small or medium.
+- `Quote`: a customer's words in a `<blockquote>`, with who said them in the caption. It adds the quotation marks. Size large or medium.
+- `VisuallyHidden`: text a screen reader reads and the screen does not show, with an optional `role="status"`.
+- `Alert` `action`: a Button at the end of an inline Alert, before the close button. A toast ignores it.
+- `useHotkey(key, onPress, { shift: true })` takes Cmd+Shift+key or Ctrl+Shift+key. Without it, Shift still stops a shortcut.
+- `TimeStamp` `dateFormat="written"` prints Nov 16, 2026, 2:40 PM. 12-hour unless `hourCycle="24"`.
+- `CodeBlock` `framed` draws a divider line around the code, for a block on a panel or in a Modal.
+- `Modal` `top`: a row under the title that stays put while the body scrolls, such as a search field.
+- `MenuItem` takes `aria-keyshortcuts`.
+- `TextField` takes `inputMode`, such as `numeric` for a one-time code.
+- `Button` `focusableWhenDisabled`: with `state="disabled"` the Button stays a Tab stop with `aria-disabled`, so it keeps focus.
+- `Cluster` `align="end"` lines the row up on its bottom edge.
+
+### Changed
+
+- `TableContainer` and `TableHeader` no longer paint their own background. On a page they look the same. On a panel or in a Modal the table takes the colour it sits on.
+- `composer-limit`: 'Not Now' is the Alert's `action` in 'Notice'.
+- `keyboard-shortcuts`: keys use `KeyCap`, the menu item passes `aria-keyshortcuts`, and the search field stays at the top of the Modal.
+- `customer-quotes`: both options use `Quote`.
+- `audit-log`: times use `TimeStamp dateFormat="written"`.
+- `two-step-setup`: the code field passes `inputMode="numeric"`, so a phone shows a number pad, and the codes in the Modal are `framed`.
+- `invite-member` (dark): the table of links in the Modal takes the Modal's colour, so its tertiary 'Revoke' looks like any tertiary Button in a dark Modal.
+- `integrations-list`: 'Disconnect' now confirms in the row, as 'Tools of a connected server' does, not in a Modal. The row asks 'Disconnect Slack?' and shows 'Cancel' and a danger 'Disconnect'. Focus moves with the confirm, and a removed account is named in a toast.
+
 ## [2.32.0] - 2026-12-05
 
 The package as plain files for a page with no bundler. Web only.

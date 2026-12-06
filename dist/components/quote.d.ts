@@ -1,0 +1,24 @@
+import React from 'react';
+interface QuoteProps {
+    /** The person's words, without quotation marks: the part adds them. */
+    words: string;
+    /** Who said it. */
+    name: string;
+    /** Their role and company. Each item takes its own line, so a long one wraps on its own. */
+    detail?: string | string[];
+    /** The person's picture. Without it the avatar shows their initials. The name is beside it in text, so the avatar is hidden from a screen reader. */
+    picture?: string;
+    /**
+     * `large`: one quote that makes a section's point, with the words set large and the person under them.
+     * `medium`: a quote among others in a grid, with the person first, so the names line up when the quotes
+     * differ in length. Default 'medium'.
+     */
+    size?: 'large' | 'medium';
+}
+/**
+ * A customer's words, with who said them: a `<figure>` with the words in a `<blockquote>` and the person in a
+ * `<figcaption>`, so a screen reader knows it is a quote and whose. Show real words, with the person's yes. Do
+ * not make quotes slide or rotate.
+ */
+export default function Quote({ words, name, detail, picture, size }: QuoteProps): React.JSX.Element;
+export { Quote };
