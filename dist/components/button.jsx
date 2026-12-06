@@ -28,8 +28,12 @@ import { LoadingSmall } from './loadingScreen';
 import { focusRing, focusRingDanger, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
 /** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
 var Button = forwardRef(function Button(_a, ref) {
-    var size = _a.size, type = _a.type, _b = _a.color, color = _b === void 0 ? 'default' : _b, state = _a.state, label = _a.label, secondLabel = _a.secondLabel, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, onClickButton = _a.onClickButton, onClickActionIcon = _a.onClickActionIcon, _c = _a.className, className = _c === void 0 ? '' : _c, _d = _a.fullWidth, fullWidth = _d === void 0 ? false : _d, _e = _a.loading, loading = _e === void 0 ? false : _e, href = _a.href, _f = _a.openInNewTab, openInNewTab = _f === void 0 ? false : _f, replace = _a.replace, _g = _a.htmlType, htmlType = _g === void 0 ? 'button' : _g, rest = __rest(_a, ["size", "type", "color", "state", "label", "secondLabel", "decoIcon", "actionIcon", "onClickButton", "onClickActionIcon", "className", "fullWidth", "loading", "href", "openInNewTab", "replace", "htmlType"]);
+    var size = _a.size, type = _a.type, _b = _a.color, color = _b === void 0 ? 'default' : _b, state = _a.state, label = _a.label, secondLabel = _a.secondLabel, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, onClickButton = _a.onClickButton, onClickActionIcon = _a.onClickActionIcon, _c = _a.className, className = _c === void 0 ? '' : _c, _d = _a.fullWidth, fullWidth = _d === void 0 ? false : _d, _e = _a.loading, loading = _e === void 0 ? false : _e, _f = _a.focusableWhenDisabled, focusableWhenDisabled = _f === void 0 ? false : _f, href = _a.href, _g = _a.openInNewTab, openInNewTab = _g === void 0 ? false : _g, replace = _a.replace, _h = _a.htmlType, htmlType = _h === void 0 ? 'button' : _h, rest = __rest(_a, ["size", "type", "color", "state", "label", "secondLabel", "decoIcon", "actionIcon", "onClickButton", "onClickActionIcon", "className", "fullWidth", "loading", "focusableWhenDisabled", "href", "openInNewTab", "replace", "htmlType"]);
     var isLink = href !== undefined;
+    // Disabled but still focusable: aria-disabled in place of the disabled attribute
+    var softDisabled = state === 'disabled' && focusableWhenDisabled && !isLink;
+    // Loading or soft disabled: the button stays focusable and ignores presses
+    var ignoresPress = loading || softDisabled;
     // Horizontal padding sits on the button so an icon and the label are inset equally
     var sizeClasses = {
         large: 'text-body1 py-2 px-3 gap-1',
@@ -108,7 +112,7 @@ var Button = forwardRef(function Button(_a, ref) {
       </div>
       {actionIcon && (<span onClick={function (e) {
                 // With no handler of its own, the icon is part of the button and the click goes through
-                if (!onClickActionIcon || loading)
+                if (!onClickActionIcon || ignoresPress)
                     return;
                 // Don't also trigger the button's own click, or follow the link
                 e.stopPropagation();
@@ -133,11 +137,11 @@ var Button = forwardRef(function Button(_a, ref) {
         }
         return <NextLink href={href} replace={replace} {...linkProps} ref={ref}>{content}</NextLink>;
     }
-    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled'} 
+    return (<button {...rest} ref={ref} type={htmlType} className={buttonClasses} disabled={state === 'disabled' && !softDisabled} 
     // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
-    {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})} 
-    // While loading the button stays focusable but ignores presses; preventDefault also stops a form submit
-    onClick={loading ? function (e) { return e.preventDefault(); } : onClickButton}>
+    {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : softDisabled ? { 'aria-disabled': true } : {})} 
+    // While loading or soft disabled the button stays focusable but ignores presses; preventDefault also stops a form submit
+    onClick={ignoresPress ? function (e) { return e.preventDefault(); } : onClickButton}>
       {content}
     </button>);
 });

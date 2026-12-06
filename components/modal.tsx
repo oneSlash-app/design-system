@@ -12,6 +12,11 @@ interface ModalProps {
   children: React.ReactNode;
   onClose: () => void;
   actions?: React.ReactNode;
+  /**
+   * A row under the title that stays put while the body scrolls, such as a search field and its result count.
+   * It counts as the start of the body for `initialFocus="body"`. Default none.
+   */
+  top?: React.ReactNode;
   /** `fill` is the viewport less 16px on a phone and 32px from md, for a Lightbox. */
   size?: 'small' | 'medium' | 'large' | 'fill';
   // 'first' focuses the first focusable element in the panel (the header actions come first);
@@ -39,6 +44,7 @@ export default function Modal({
   children,
   onClose,
   actions,
+  top,
   size = 'medium',
   initialFocus = 'first',
   'aria-label': ariaLabel,
@@ -47,6 +53,7 @@ export default function Modal({
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const { mounted, visible } = useOverlayTransition(isOpen);
 
@@ -66,7 +73,11 @@ export default function Modal({
     const panel = panelRef.current;
     const candidates = initialFocusCandidates(
       Array.from(panel?.querySelectorAll<HTMLElement>(PICKABLE) ?? []),
-      Array.from(bodyRef.current?.querySelectorAll<HTMLElement>(PICKABLE) ?? []),
+      // The top row comes before the body, so a search field there is the first body candidate
+      [
+        ...Array.from(topRef.current?.querySelectorAll<HTMLElement>(PICKABLE) ?? []),
+        ...Array.from(bodyRef.current?.querySelectorAll<HTMLElement>(PICKABLE) ?? []),
+      ],
       initialFocus,
     );
     // An element that is hidden or display:none ignores focus(); try the next one
@@ -165,9 +176,15 @@ export default function Modal({
           </div>
         )}
 
+        {top && (
+          <div ref={topRef} className="text-body1 space-y-2 text-fg-primary px-6 pt-6" style={{ flexShrink: 0 }}>
+            {top}
+          </div>
+        )}
+
         <div
           ref={bodyRef}
-          className="text-body1 space-y-4 text-fg-primary p-6"
+          className={`text-body1 space-y-4 text-fg-primary p-6${top ? ' pt-4' : ''}`}
           style={{
             overflowY: 'auto',
             flexGrow: 1,

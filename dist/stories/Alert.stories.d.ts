@@ -15,3 +15,4 @@ export declare const InlineError: Story;
 export declare const InlineInfo: Story;
 export declare const InlineAllTypes: Story;
 export declare const CloseLabel: Story;
+export declare const InlineAction: Story;

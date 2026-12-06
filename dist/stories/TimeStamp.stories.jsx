@@ -6,7 +6,7 @@ var meta = {
     argTypes: {
         dateFormat: {
             control: "select",
-            options: ["absolute", "relative"],
+            options: ["absolute", "written", "relative"],
         },
         textSize: {
             control: "select",
@@ -149,5 +149,14 @@ export var AllFormats = {
         <strong>Relative:</strong>
         <TimeStamp createdAt={oneDayAgo} dateFormat="relative" data="date-and-time"/>
       </div>
+    </div>); },
+};
+// The date a reader sees in running text and in a log: Nov 16, 2026, 2:40 PM. 12-hour unless hourCycle says 24.
+export var Written = {
+    render: function () { return (<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="written"/>
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="written" data="date"/>
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="written" data="time"/>
+      <TimeStamp createdAt="2026-11-16T14:40:00" dateFormat="written" hourCycle="24"/>
     </div>); },
 };

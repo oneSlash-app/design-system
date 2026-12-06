@@ -1,7 +1,8 @@
 'use client';
 import React from 'react';
 export default function TimeStamp(_a) {
-    var createdAt = _a.createdAt, dateFormat = _a.dateFormat, _b = _a.textSize, textSize = _b === void 0 ? 'small' : _b, _c = _a.textColor, textColor = _c === void 0 ? 'secondary' : _c, _d = _a.data, data = _d === void 0 ? 'date-and-time' : _d, _e = _a.hourCycle, hourCycle = _e === void 0 ? '24' : _e;
+    var createdAt = _a.createdAt, dateFormat = _a.dateFormat, _b = _a.textSize, textSize = _b === void 0 ? 'small' : _b, _c = _a.textColor, textColor = _c === void 0 ? 'secondary' : _c, _d = _a.data, data = _d === void 0 ? 'date-and-time' : _d, hourCycle = _a.hourCycle;
+    var cycle = hourCycle !== null && hourCycle !== void 0 ? hourCycle : (dateFormat === 'written' ? '12' : '24');
     // absolute timestamp
     var absoluteTimeStamp = function (createdAt) {
         var date = new Date(createdAt);
@@ -15,7 +16,7 @@ export default function TimeStamp(_a) {
         var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         var dayOfWeek = daysOfWeek[date.getDay()];
         var dateString = "".concat(month, "/").concat(day, "/").concat(year, " ").concat(dayOfWeek);
-        var timeString = hourCycle === '12'
+        var timeString = cycle === '12'
             ? "".concat(hours % 12 || 12, ":").concat(formattedMinutes, " ").concat(hours < 12 ? 'AM' : 'PM')
             : "".concat(formattedHours, ":").concat(formattedMinutes);
         if (data === 'date') {
@@ -27,6 +28,22 @@ export default function TimeStamp(_a) {
         else {
             return "".concat(dateString, " ").concat(timeString);
         }
+    };
+    // written timestamp: Nov 16, 2026, 2:40 PM
+    var writtenTimeStamp = function (createdAt) {
+        var date = new Date(createdAt);
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var hours = date.getHours();
+        var minutes = date.getMinutes().toString().padStart(2, '0');
+        var dateString = "".concat(months[date.getMonth()], " ").concat(date.getDate(), ", ").concat(date.getFullYear());
+        var timeString = cycle === '12'
+            ? "".concat(hours % 12 || 12, ":").concat(minutes, " ").concat(hours < 12 ? 'AM' : 'PM')
+            : "".concat(hours.toString().padStart(2, '0'), ":").concat(minutes);
+        if (data === 'date')
+            return dateString;
+        if (data === 'time')
+            return timeString;
+        return "".concat(dateString, ", ").concat(timeString);
     };
     // relative timestamp
     var relativeTimeStamp = function (createdAt) {
@@ -93,7 +110,9 @@ export default function TimeStamp(_a) {
             return 'just now';
         }
     };
-    var timeStamp = dateFormat === 'absolute' ? absoluteTimeStamp(createdAt) : relativeTimeStamp(createdAt);
+    var timeStamp = dateFormat === 'absolute'
+        ? absoluteTimeStamp(createdAt)
+        : dateFormat === 'written' ? writtenTimeStamp(createdAt) : relativeTimeStamp(createdAt);
     // Determine text size class
     var sizeClass = textSize === 'medium' ? 'text-body2' : textSize === 'large' ? 'text-body1' : 'text-caption';
     // Determine text color classes

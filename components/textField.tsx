@@ -27,6 +27,11 @@ interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria
   size?: 'large' | 'medium' | 'small' | 'tiny';
   placeholder?: string;
   name?: string;
+  /**
+   * The phone keyboard to show, such as `numeric` for a one-time code that is digits only. Wins over the keyboard
+   * `type` picks. Leave `type` as `text` for a code: `number` drops leading zeros and adds a spinner.
+   */
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
   /** Browser autofill hint, e.g. "username" or "current-password". Defaults to "off". */
   autoComplete?: string;
   tabIndex?: number;
@@ -75,6 +80,7 @@ const TextField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, TextF
   placeholder,
   name,
   autoComplete = 'off',
+  inputMode,
   tabIndex,
   maxLength,
   minLength,
@@ -192,6 +198,7 @@ const TextField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, TextF
             required={required}
             name={name}
             autoComplete={autoComplete}
+            inputMode={inputMode}
             tabIndex={tabIndex}
             maxLength={maxLength}
             minLength={minLength}
@@ -203,7 +210,7 @@ const TextField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, TextF
             ref={ref as React.Ref<HTMLInputElement>}
             id={id}
             type={type}
-            inputMode={getInputMode()}
+            inputMode={inputMode ?? getInputMode()}
             className={containerClasses}
             value={value}
             onChange={onChange}

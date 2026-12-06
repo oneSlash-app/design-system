@@ -3208,9 +3208,10 @@ const TableContainer = load('tableContainer');
 const TableHeaderCell = load('tableHeaderCell');
 
 test('TableContainer and TableHeaderCell render byte-identical output by default', () => {
+  // From 2.33.0 the table paints no background, so on a panel it takes the panel's colour
   assert.equal(
     html(h(TableContainer, null, 'x')),
-    '<div role="table" class="relative w-full overflow-x-auto bg-background-default">x</div>',
+    '<div role="table" class="relative w-full overflow-x-auto">x</div>',
   );
   assert.equal(
     html(h(TableHeaderCell, null, 'x')),
@@ -3227,7 +3228,7 @@ test('TableContainer and TableHeaderCell render byte-identical output by default
 test('a named TableContainer is a focusable region around the same named table, with the min width', () => {
   const out = html(h(TableContainer, { 'aria-label': 'Team members', minWidth: '640px' }, 'x'));
   assert.match(out, /^<div role="region" aria-label="Team members" tabindex="0" class="[^"]*overflow-x-auto[^"]*focus-visible:outline/);
-  assert.match(out, /<div role="table" aria-label="Team members" class="w-full bg-background-default" style="min-width:640px">x<\/div><\/div>$/);
+  assert.match(out, /<div role="table" aria-label="Team members" class="w-full" style="min-width:640px">x<\/div><\/div>$/);
   assert.doesNotMatch(html(h(TableContainer, { 'aria-label': 'T' }, 'x')), /style=/);
 });
 

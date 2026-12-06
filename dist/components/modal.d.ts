@@ -6,6 +6,11 @@ interface ModalProps {
     children: React.ReactNode;
     onClose: () => void;
     actions?: React.ReactNode;
+    /**
+     * A row under the title that stays put while the body scrolls, such as a search field and its result count.
+     * It counts as the start of the body for `initialFocus="body"`. Default none.
+     */
+    top?: React.ReactNode;
     /** `fill` is the viewport less 16px on a phone and 32px from md, for a Lightbox. */
     size?: 'small' | 'medium' | 'large' | 'fill';
     initialFocus?: 'first' | 'body';
@@ -22,5 +27,5 @@ interface ModalProps {
      */
     returnFocus?: () => HTMLElement | null | undefined;
 }
-export default function Modal({ isOpen, title, secondTitle, children, onClose, actions, size, initialFocus, 'aria-label': ariaLabel, placement, returnFocus, }: ModalProps): React.JSX.Element | null;
+export default function Modal({ isOpen, title, secondTitle, children, onClose, actions, top, size, initialFocus, 'aria-label': ariaLabel, placement, returnFocus, }: ModalProps): React.JSX.Element | null;
 export {};

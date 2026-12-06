@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import CodeBlock from "../components/codeBlock";
+import Surface from "../components/surface";
 
 const meta: Meta<typeof CodeBlock> = {
   title: "Components/CodeBlock",
@@ -12,6 +13,7 @@ const meta: Meta<typeof CodeBlock> = {
     maxRows: { control: "number" },
     copyLabel: { control: "text" },
     copiedLabel: { control: "text" },
+    framed: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ width: 520, maxWidth: "100%" }}><Story /></div>],
 };
@@ -92,4 +94,13 @@ export const Probe: StoryObj<ProbeArgs> = {
   tags: ["!dev", "!autodocs", "test-only"],
   args: { clipboard: "accept", wrap: false },
   render: (args) => <ProbeBox {...args} />,
+};
+
+// On a panel the code's own colour is close to the one around it: `framed` draws its edge.
+export const Framed: Story = {
+  render: () => (
+    <Surface tone="panel">
+      <CodeBlock id="codeblock-framed" label="Backup codes" framed code={["4821-7730", "1193-0456", "6620-9184"].join("\n")} />
+    </Surface>
+  ),
 };

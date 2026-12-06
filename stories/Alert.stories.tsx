@@ -189,3 +189,26 @@ export const CloseLabel: Story = {
     autoDismiss: false,
   },
 };
+
+// A Button at the end of an inline alert, before the close button. A toast ignores `action`.
+export const InlineAction: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "560px" }}>
+      <Alert
+        type="warning"
+        variant="inline"
+        autoDismiss={false}
+        message="You've used all 50 AI agent responses this month."
+        secondMessage="They start again on Dec 1."
+        action={<Button size="small" type="tertiary" state="enabled" label="Not Now" />}
+      />
+      <Alert
+        type="info"
+        variant="inline"
+        showCloseButton
+        message="A new version is ready."
+        action={<Button size="small" type="tertiary" state="enabled" label="Reload" />}
+      />
+    </div>
+  ),
+};

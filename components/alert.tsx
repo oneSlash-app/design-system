@@ -17,6 +17,12 @@ interface AlertProps {
   variant?: 'toast' | 'inline';
   /** Not set: the alert dismisses itself after 5 seconds unless it has a close button. `false` keeps it open; `true` dismisses it even with a close button. */
   autoDismiss?: boolean;
+  /**
+   * A Button at the end of the alert, after the words and before the close button, such as 'Not Now' or 'Upgrade'.
+   * Only with `variant="inline"`: a toast closes on its own before a keyboard or a screen reader reaches it, so a
+   * toast ignores it. Pass a small `Button`.
+   */
+  action?: React.ReactNode;
   /** Default `true`: the alert is a live region (`role="alert"` for errors, `role="status"` otherwise). `false` drops the role, for an alert whose text is announced elsewhere, as Toaster does. */
   announce?: boolean;
 }
@@ -50,7 +56,9 @@ export default function Alert({
   variant = 'toast',
   autoDismiss,
   announce = true,
+  action,
 }: AlertProps) {
+  const showAction = action && variant === 'inline';
   const [isVisible, setIsVisible] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   // Auto-dismiss pauses while the toast is hovered or focused
@@ -116,15 +124,17 @@ export default function Alert({
     >
       <div className={`flex items-start gap-2 ${textClasses}`}>
         {/* With two lines, nudge the text so its first line centers on the close button */}
-        <div className={`flex flex-col text-left ${secondMessage && showCloseButton ? 'pt-[3px]' : ''}`}>
+        <div className={`flex flex-col text-left ${secondMessage && (showCloseButton || showAction) ? 'pt-[3px]' : ''}`}>
           <span className="text-body2">{message}</span>
           {secondMessage && (
             <span className="text-body2 opacity-70">{secondMessage}</span>
           )}
         </div>
       </div>
-      {showCloseButton && (
-        <div className="ml-4">
+      {(showAction || showCloseButton) && (
+        <div className={showAction ? 'ml-4 flex flex-shrink-0 items-center gap-2' : 'ml-4'}>
+          {showAction && action}
+          {showCloseButton && (
           <IconButton
             color="iconOnly"
             state="enabled"
@@ -133,6 +143,7 @@ export default function Alert({
             ariaLabel={closeLabel}
             onClick={handleClose}
           />
+          )}
         </div>
       )}
     </div>

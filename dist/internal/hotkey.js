@@ -1,10 +1,11 @@
 // useHotkey's pure helpers, kept out of the public API (index.ts and the package exports do not reach internal/)
-// True for Cmd+key or Ctrl+key and nothing more: not with Shift or Alt, not while an input method
+// True for Cmd+key or Ctrl+key and nothing more (Cmd+Shift+key or Ctrl+Shift+key when `shift`): not with Alt, not with Shift unless asked, not while an input method
 // composes, and not for a key held down. When e.key is not a Latin letter (a non-Latin layout, where it is
 // 'л' or 'ㅏ'), a single letter also matches its physical key (e.code 'KeyK'). A Latin e.key always wins, so
 // Dvorak's Cmd+T (physical KeyK) and AZERTY's Cmd+A (physical KeyQ) do not fire the K or Q shortcut.
-export function isHotkey(e, key) {
-    if (e.altKey || e.shiftKey || e.isComposing || e.repeat)
+export function isHotkey(e, key, shift) {
+    if (shift === void 0) { shift = false; }
+    if (e.altKey || e.shiftKey !== shift || e.isComposing || e.repeat)
         return false;
     if (!(e.metaKey || e.ctrlKey))
         return false;

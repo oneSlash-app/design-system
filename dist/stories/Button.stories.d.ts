@@ -24,3 +24,5 @@ export declare const Submit: Story;
 export declare const FullWidth: Story;
 export declare const FocusFromOutside: Story;
 export declare const SubmitWhileLoading: Story;
+export declare const FocusableWhenDisabled: Story;
+export declare const DisableOnPress: Story;

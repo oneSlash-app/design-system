@@ -31,16 +31,17 @@ export function Stack({ children, gap = 'large', align = 'stretch', className = 
 interface ClusterProps extends LayoutProps {
   /** `between` pushes the first and last child to the ends; `end` packs the row to the right. */
   justify?: 'start' | 'between' | 'end';
-  /** `start` lines the children up along the top edge; `center` along the middle. */
-  align?: 'center' | 'start';
+  /** `start` lines the children up along the top edge; `center` along the middle; `end` along the bottom edge, so a Button sits level with the bottom of a field beside it. */
+  align?: 'center' | 'start' | 'end';
 }
 
 const clusterJustify = { start: '', between: ' justify-between', end: ' justify-end' };
+const clusterAlign = { center: 'items-center', start: 'items-start', end: 'items-end' };
 
 // Things that sit in a row and wrap, a spacing token apart.
 export function Cluster({ children, gap = 'medium', justify = 'start', align = 'center', className = '' }: ClusterProps) {
   return (
-    <div className={`flex flex-wrap ${align === 'start' ? 'items-start' : 'items-center'} ${gaps[gap]}${clusterJustify[justify]} ${className}`}>
+    <div className={`flex flex-wrap ${clusterAlign[align]} ${gaps[gap]}${clusterJustify[justify]} ${className}`}>
       {children}
     </div>
   );

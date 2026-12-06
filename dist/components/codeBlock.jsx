@@ -48,9 +48,9 @@ import { focusRing } from './sharedStyles';
  */
 export default function CodeBlock(_a) {
     var _this = this;
-    var code = _a.code, label = _a.label, language = _a.language, _b = _a.wrap, wrap = _b === void 0 ? false : _b, maxRows = _a.maxRows, _c = _a.copyLabel, copyLabel = _c === void 0 ? 'Copy' : _c, _d = _a.copiedLabel, copiedLabel = _d === void 0 ? 'Copied' : _d, id = _a.id;
-    var _e = useState(false), copied = _e[0], setCopied = _e[1];
-    var _f = useState(false), blocked = _f[0], setBlocked = _f[1];
+    var code = _a.code, label = _a.label, language = _a.language, _b = _a.wrap, wrap = _b === void 0 ? false : _b, maxRows = _a.maxRows, _c = _a.copyLabel, copyLabel = _c === void 0 ? 'Copy' : _c, _d = _a.copiedLabel, copiedLabel = _d === void 0 ? 'Copied' : _d, _e = _a.framed, framed = _e === void 0 ? false : _e, id = _a.id;
+    var _f = useState(false), copied = _f[0], setCopied = _f[1];
+    var _g = useState(false), blocked = _g[0], setBlocked = _g[1];
     var timer = useRef(undefined);
     var mounted = useRef(false);
     useEffect(function () {
@@ -89,7 +89,7 @@ export default function CodeBlock(_a) {
       </div>
       <pre id={"".concat(id, "-code")} tabIndex={0} role="region" aria-label={label} 
     // The height of that many lines plus the p-medium above and below them
-    style={maxRows ? { maxHeight: "calc(".concat(maxRows, "lh + 2 * var(--os-spacing-medium))") } : undefined} className={"col-span-2 m-0 max-w-full ".concat(maxRows ? 'overflow-auto' : 'overflow-x-auto', " rounded-control bg-background-panel p-medium font-mono text-body2 text-fg-primary ").concat(wrap ? 'whitespace-pre-wrap break-words' : '', " ").concat(focusRing)}>
+    style={maxRows ? { maxHeight: "calc(".concat(maxRows, "lh + 2 * var(--os-spacing-medium))") } : undefined} className={"col-span-2 m-0 max-w-full ".concat(maxRows ? 'overflow-auto' : 'overflow-x-auto', " rounded-control bg-background-panel ").concat(framed ? 'border border-misc-divider ' : '', "p-medium font-mono text-body2 text-fg-primary ").concat(wrap ? 'whitespace-pre-wrap break-words' : '', " ").concat(focusRing)}>
         <code>{code}</code>
       </pre>
       {blocked && (<p id={blockedId} role="alert" className="col-span-2 text-error-text text-body2">

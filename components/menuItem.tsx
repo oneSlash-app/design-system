@@ -51,6 +51,13 @@ interface MenuItemProps {
   'aria-current'?: 'page' | boolean;
   /** The row's name when the label and tag alone do not say it, e.g. a count: 'Inbox, 3 unread'. On a link it goes on the `<a>`. */
   'aria-label'?: string;
+  /**
+   * The keys that run this row's action from anywhere on the page, such as 'Meta+/ Control+/'. A screen reader
+   * reads it with the row. Use the names the ARIA spec uses (Meta, Control, Shift, Alt, then the key), with a
+   * space between the Mac and the other form. It only tells; the page still needs its own `useHotkey`. Show the
+   * keys to sighted people in `tag`. On a link it goes on the `<a>`.
+   */
+  'aria-keyshortcuts'?: string;
   /** For a row that shows or hides others (a group of places): whether they are shown. Use with `role="button"`. On a link it goes on the `<a>`. */
   'aria-expanded'?: boolean;
   /**
@@ -94,6 +101,7 @@ export default function MenuItem({
   'aria-current': ariaCurrent,
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
+  'aria-keyshortcuts': ariaKeyShortcuts,
   level = 1,
   disabled = false,
 }: MenuItemProps) {
@@ -120,6 +128,7 @@ export default function MenuItem({
       aria-current={link ? undefined : ariaCurrent}
       aria-label={link ? undefined : ariaLabel}
       aria-expanded={link ? undefined : ariaExpanded}
+      aria-keyshortcuts={link ? undefined : ariaKeyShortcuts}
       className={`
         flex items-center ${paddingClass} rounded-control ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} justify-between text-left ${stateTransition} ${disabled ? '' : pressFeedbackAny} ${focusRing}
         ${isSelected
@@ -188,7 +197,7 @@ export default function MenuItem({
     </div>
   );
 
-  const row = link ? <NextLink href={link} onClick={onClick} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} tabIndex={tabIndex} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
+  const row = link ? <NextLink href={link} onClick={onClick} aria-label={ariaLabel} aria-current={ariaCurrent} aria-expanded={ariaExpanded} aria-keyshortcuts={ariaKeyShortcuts} tabIndex={tabIndex} className={`block rounded-control ${focusRing}`}>{content}</NextLink> : content;
   if (level === 1) return row;
   return <div className={level === 3 ? 'pl-12' : 'pl-6'}>{row}</div>;
 }

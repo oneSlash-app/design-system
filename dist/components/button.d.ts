@@ -22,6 +22,13 @@ interface ButtonProps extends React.AriaAttributes {
     fullWidth?: boolean;
     /** Shows a spinner in the icon slot and keeps the label. The button stays focusable (`aria-disabled`) and ignores presses, so a form cannot submit twice. */
     loading?: boolean;
+    /**
+     * With `state="disabled"`: the button keeps its place in the Tab order and keeps focus, so a person who just
+     * pressed it does not lose their place, and a screen reader still finds it and hears it is dimmed. It gets
+     * `aria-disabled` in place of `disabled` and ignores presses, as `loading` does. Default false. Say why it is
+     * disabled in text the person can see.
+     */
+    focusableWhenDisabled?: boolean;
     /** Renders a link that looks like the button. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
     href?: string;
     /** With `href`: open the link in a new tab */

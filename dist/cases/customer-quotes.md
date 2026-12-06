@@ -11,9 +11,10 @@ For: a marketing site
 - Use the customer's own words, and ask them before the page shows them. Cut a quote to one or two sentences without changing what it says.
 - Set the words as text, in quotation marks. A screen reader, a search and a translation can all read text.
 - Open the section with `SectionIntro`, such as 'What customers say'. Its name is the h2.
-- Set one featured quote large, as the `statement` of the `SectionIntro`, with the person under it.
-- Set three quotes in `Grid columns={3}` with `align="start"`, each under a `Line`. Put the person above the words, so the three names line up when the quotes differ in length.
-- Show the person's picture or initial in a `UserImage` with `decorative`. The name is beside it in text, so a screen reader does not say it twice.
+- Show each quote in a `Quote`: the words, the `name` and the `detail`. It is a `<blockquote>` with the person in its caption, so a screen reader knows it is a quote and whose. It adds the quotation marks.
+- Set one featured quote with `size="large"`, in the `SectionIntro` under its name. The person goes under the words.
+- Set three quotes in `Grid columns={3}` with `align="start"`, each under a `Line`. A medium `Quote` puts the person above the words, so the three names line up when the quotes differ in length. Pass the role and the company as two lines of `detail`.
+- Pass the person's picture as `picture`. Without it `Quote` shows their initial. The avatar is hidden from a screen reader, since the name is beside it in text.
 - Pick a quote about something the app does, as the rule 'A site promises only what the app does, in the app's words' says.
 - Show a rating only with its source and its date, as text: '4.8 of 5 from 212 reviews on Harbor Reviews, Nov 2026'.
 - Link to the longer story when there is one, with a `Link` that names it: 'Read the Harbor Studio story'.
@@ -35,41 +36,33 @@ For: a marketing site
 
 Use when: One customer says, in a sentence or two, the thing the page is about.
 
-Uses: `Cluster`, `Link`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`, `UserImage`
+Uses: `Link`, `PageSection`, `PageShell`, `Paragraph`, `Quote`, `SectionIntro`
 
 ```tsx
 'use client';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
-import UserImage from 'oneslash-design-system/components/userImage';
+import Quote from 'oneslash-design-system/components/quote';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Link from 'oneslash-design-system/components/link';
-import { Cluster, PageSection, Stack } from 'oneslash-design-system/components/layout';
+import { PageSection } from 'oneslash-design-system/components/layout';
 
 export default function CustomerQuotesFeatured() {
   return (
     <PageShell>
       <PageSection gap="xxlarge">
-        {/* The quote is the section's statement: text set large, in quotation marks. It is not a picture and it does not move. */}
-        <SectionIntro
-          id="customers"
-          name="What customers say"
-          statement="“We stopped holding a status meeting. Everyone reads the channel on Monday and knows where each task stands.”"
-        >
-          <Stack gap="large">
-            {/* The name is beside the avatar in text, so the avatar is decorative. A real page passes the person's picture as `userImgUrl`. */}
-            <Cluster gap="medium">
-              <UserImage decorative userHandle="Mia Park" size={40} />
-              <Stack gap="small">
-                <Paragraph measure="none">Mia Park</Paragraph>
-                <Paragraph tone="secondary" size="body2" measure="none">Head of Support, Harbor Studio</Paragraph>
-              </Stack>
-            </Cluster>
-            {/* A link that teaches, not a Button: the page keeps its one main action. */}
-            <Paragraph size="body2" measure="none">
-              <Link href="#harbor-studio" size="body2">Read the Harbor Studio story</Link>
-            </Paragraph>
-          </Stack>
+        <SectionIntro id="customers" name="What customers say">
+          {/* One large quote, with the person under it. It is not a picture and it does not move. A real page passes the person's picture as `picture`. */}
+          <Quote
+            size="large"
+            words="We stopped holding a status meeting. Everyone reads the channel on Monday and knows where each task stands."
+            name="Mia Park"
+            detail="Head of Support, Harbor Studio"
+          />
+          {/* A link that teaches, not a Button: the page keeps its one main action. */}
+          <Paragraph size="body2" measure="none">
+            <Link href="#harbor-studio" size="body2">Read the Harbor Studio story</Link>
+          </Paragraph>
         </SectionIntro>
       </PageSection>
     </PageShell>
@@ -81,14 +74,13 @@ export default function CustomerQuotesFeatured() {
 
 Use when: Three customers of different kinds each say a different thing, and none of them leads.
 
-Uses: `Grid`, `Line`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`, `UserImage`
+Uses: `Grid`, `Line`, `PageSection`, `PageShell`, `Quote`, `SectionIntro`, `Stack`
 
 ```tsx
 'use client';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
-import UserImage from 'oneslash-design-system/components/userImage';
-import Paragraph from 'oneslash-design-system/components/paragraph';
+import Quote from 'oneslash-design-system/components/quote';
 import Line from 'oneslash-design-system/components/line';
 import { Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';
 
@@ -124,18 +116,9 @@ export default function CustomerQuotesGrid() {
           {quotes.map((q) => (
             <Stack key={q.name} gap="large">
               <Line />
-              {/* The person comes first, so the three names line up when the quotes differ in length. */}
-              {/* The avatar sits above the name, not beside it: a long role cannot push the name to a new line in one column only. */}
-              <Stack gap="medium">
-                <UserImage decorative userHandle={q.name} size={40} />
-                <Stack gap="small">
-                  <Paragraph measure="none">{q.name}</Paragraph>
-                  {/* The role and the company each take a line, so a long one wraps in no column. */}
-                  <Paragraph tone="secondary" size="body2" measure="none">{q.role}</Paragraph>
-                  <Paragraph tone="secondary" size="body2" measure="none">{q.company}</Paragraph>
-                </Stack>
-              </Stack>
-              <Paragraph measure="none">“{q.words}”</Paragraph>
+              {/* A medium Quote puts the person first, so the three names line up when the quotes differ in length. */}
+              {/* The role and the company each take a line, so a long one wraps in no column. */}
+              <Quote words={q.words} name={q.name} detail={[q.role, q.company]} />
             </Stack>
           ))}
         </Grid>

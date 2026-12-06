@@ -215,7 +215,7 @@ export default function TwoStepSetupOnPage() {
               {/* A block, not a one-line field: the whole key shows on a phone, where a field would cut it off. Copy takes all of it. */}
               <CodeBlock id="two-step-setup-on-page-key" label="Setup key" code={setupKey} wrap />
               <Form aria-label="Enter the code from your app" gap="medium" onSubmit={handleCode}>
-                <TextField ref={codeField} id="two-step-setup-on-page-code" label="6-digit code" autoComplete="one-time-code" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
+                <TextField ref={codeField} id="two-step-setup-on-page-code" label="6-digit code" autoComplete="one-time-code" inputMode="numeric" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
                 <Cluster gap="small">
                   <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleCancel} />
                   <Button size="small" type="primary" state="enabled" label="Turn On" htmlType="submit" loading={busy} />

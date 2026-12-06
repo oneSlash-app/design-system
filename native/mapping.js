@@ -97,6 +97,9 @@ const components = [
   { ods: 'itemList', swiftui: '`List(selection:)` inside a `NavigationSplitView`',
     compose: 'A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows',
     note: 'The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail.' },
+  { ods: 'keyCap', swiftui: '`.keyboardShortcut` on the `Button` or menu `Button`; the system draws the keys in menus',
+    compose: 'A `Text` in the mono style per key, inside a `Surface` with a border',
+    note: 'An app screen shows a shortcut in its menu, where the system draws it. Draw caps only on a help screen.' },
   { ods: 'layout', swiftui: NA, compose: NA,
     note: 'In an app screen: `VStack` / `HStack` / `Grid`; Compose `Column` / `Row` / `LazyVerticalGrid`. `Center` and `Split` are for web pages; a native screen is already one column.' },
   { ods: 'lightbox', swiftui: '`.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image; a `VideoPlayer` (AVKit) on a video page',
@@ -141,6 +144,8 @@ const components = [
   { ods: 'progress', swiftui: '`Gauge(value:in:)` with `.gaugeStyle(.accessoryLinearCapacity)`, or `ProgressView(value:)` with a `currentValueLabel`',
     compose: '`LinearProgressIndicator(progress = { … })` with `semantics { progressBarRangeInfo; stateDescription }`',
     note: 'A meter of use against a limit, not a task progress bar. Say "Almost at the limit" and "Limit reached" in words, not by color alone. With no limit show the text only. Numbers: `.number.notation(.compactName)` / `.currency(code:)` / `ByteCountFormatStyle(style: .memory)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` / `Formatter.formatShortFileSize` on Android.' },
+  { ods: 'quote', swiftui: NA, compose: NA,
+    note: 'In an app screen: the words in a `Text` with quotation marks, and the person in a caption `Text` under it.' },
   { ods: 'radioGroup', swiftui: '`Picker` (`.inline` on iOS, `.radioGroup` on macOS)',
     compose: '`RadioButton`s in a `Column` with `Modifier.selectableGroup()`',
     note: '`variant="card"`: each option is a bordered card with the radio in it, a `Picker` with custom rows on iOS / selectable `Card`s with a `RadioButton` in a `selectableGroup` on Android.' },
@@ -211,6 +216,9 @@ const components = [
     note: '`.help` shows on pointer hover only. `TooltipBox` needs `@OptIn(ExperimentalMaterial3Api::class)`.' },
   { ods: 'userImage', swiftui: '`ODSAvatar`', compose: '`OdsAvatar`',
     note: 'Load the picture yourself and pass it as an `Image` / a `Painter`.' },
+  { ods: 'visuallyHidden', swiftui: '`.accessibilityLabel` or `.accessibilityValue` on the view it describes; `AccessibilityNotification.Announcement` for a change',
+    compose: '`Modifier.semantics { contentDescription }` on the view it describes; `liveRegion = LiveRegionMode.Polite` for a change',
+    note: 'An app has no hidden text: it puts the words on the view they describe.' },
 ];
 
 module.exports = { components, typeRoles };
