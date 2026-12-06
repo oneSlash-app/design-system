@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `integrations-list`: 'Disconnect' now confirms in the row, as 'Tools of a connected server' does, not in a Modal. The row asks 'Disconnect Slack?' and shows 'Cancel' and a danger 'Disconnect'. Focus moves with the confirm, and a removed account is named in a toast.
+
 ## [2.32.0] - 2026-12-05
 
 The package as plain files for a page with no bundler. Web only.

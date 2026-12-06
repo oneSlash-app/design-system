@@ -8324,3 +8324,44 @@ test.describe('Customer quotes (batch 12)', () => {
     expect(names[1]!.x).toBeLessThan(names[2]!.x);
   });
 });
+
+test.describe('Integrations', () => {
+  const named = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  test('Disconnect confirms in the row, and focus moves to Connect', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--integrations-list-rows&viewMode=story');
+    const disconnect = named(page, 'Disconnect Google Calendar');
+    const cancel = named(page, 'Cancel disconnecting Google Calendar');
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    // The row asks, with focus on Cancel, and no Modal opens
+    await expect(cancel).toBeFocused();
+    await expect(page.getByText('Disconnect Google Calendar? Calendar events stop showing beside tasks. You can connect it again any time.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Cancel gives focus back to Disconnect
+    await page.keyboard.press('Enter');
+    await expect(disconnect).toBeFocused();
+    await expect(cancel).toHaveCount(0);
+    // After it is done, the row shows Connect with focus on it
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Connect Google Calendar')).toBeFocused({ timeout: 3000 });
+  });
+
+  test('Disconnecting one account confirms in its row, keeps the others, and names it in a toast', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--integrations-list-nested&viewMode=story');
+    const disconnect = named(page, 'Disconnect acme-labs');
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Cancel disconnecting acme-labs')).toBeFocused();
+    await expect(page.getByText('Disconnect acme-labs? Pull requests from it stop linking to tasks. You can connect it again any time.')).toBeVisible();
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Add Account to GitHub')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('acme-labs disconnected.')).toBeVisible();
+    await expect(disconnect).toHaveCount(0);
+    await expect(named(page, 'Disconnect acme')).toBeVisible();
+  });
+});

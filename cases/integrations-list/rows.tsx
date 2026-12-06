@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Figma, Slack } from 'lucide-react';
-import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TableContainer from '../../components/tableContainer';
@@ -42,11 +41,28 @@ export default function IntegrationsListRows() {
   const [connected, setConnected] = useState<Record<string, boolean>>({ github: true, google: true });
   const [needsAttention, setNeedsAttention] = useState<Record<string, boolean>>({ github: true });
   const [working, setWorking] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<Provider | null>(null);
+  // The provider whose row asks to confirm 'Disconnect'.
+  const [confirming, setConfirming] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Each row's Buttons by name, such as 'disconnect-slack', so focus can move when a Button goes away.
+  const buttons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  // Where focus goes after the next render, once the Button it goes to is on screen.
+  const focusNext = useRef<string | null>(null);
 
   // Stops every request if the example goes away before they end.
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  useEffect(() => {
+    const key = focusNext.current;
+    focusNext.current = null;
+    if (key) buttons.current[key]?.focus();
+  });
+
+  function keep(key: string) {
+    return (el: HTMLButtonElement | HTMLAnchorElement | null) => {
+      buttons.current[key] = el;
+    };
+  }
 
   // Stands in for the sign-in a provider asks for, and the request that follows.
   function later(callback: () => void, ms: number) {
@@ -63,12 +79,21 @@ export default function IntegrationsListRows() {
     }, 1200);
   }
 
-  // Escape, a click outside and Cancel all close it, except while the request runs.
-  function handleClose() {
+  // The confirm opens in the provider's row, with focus on 'Cancel'.
+  function askToDisconnect(p: Provider) {
     if (working) return;
-    setConfirming(null);
+    setConfirming(p.id);
+    focusNext.current = `cancel-${p.id}`;
   }
 
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.
+  function handleCancel(p: Provider) {
+    if (working) return;
+    setConfirming(null);
+    focusNext.current = `disconnect-${p.id}`;
+  }
+
+  // The row stays and now shows 'Connect', so focus goes there. The row itself says it worked.
   function handleDisconnect(p: Provider) {
     if (working) return;
     setWorking(p.id);
@@ -77,6 +102,7 @@ export default function IntegrationsListRows() {
       setConfirming(null);
       setConnected((current) => ({ ...current, [p.id]: false }));
       setNeedsAttention((current) => ({ ...current, [p.id]: false }));
+      focusNext.current = `connect-${p.id}`;
     }, 1200);
   }
 
@@ -92,6 +118,10 @@ export default function IntegrationsListRows() {
             const isConnected = Boolean(connected[p.id]);
             const attention = isConnected && Boolean(needsAttention[p.id]);
             const busy = working === p.id;
+            const asking = confirming === p.id;
+            const line = asking
+              ? `Disconnect ${p.name}? ${p.stops} You can connect it again any time.`
+              : attention ? 'Access ran out. Reconnect to keep it working.' : p.does;
             return (
               <TableRow key={p.id}>
                 <TableCell width="56px">{renderLogo(p)}</TableCell>
@@ -101,22 +131,25 @@ export default function IntegrationsListRows() {
                       <Heading level={2} size="subtitle1">{p.name}</Heading>
                       {attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                     </Cluster>
-                    <Paragraph tone="secondary" size="body2" measure="none">
-                      {attention ? 'Access ran out. Reconnect to keep it working.' : p.does}
-                    </Paragraph>
+                    <Paragraph tone={asking ? 'primary' : 'secondary'} size="body2" measure="none">{line}</Paragraph>
                   </Stack>
                 </TableCell>
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="340px">
-                  {isConnected ? (
+                  {isConnected && asking ? (
+                    <Cluster gap="small" justify="end">
+                      <Button ref={keep(`cancel-${p.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel disconnecting ${p.name}`} onClickButton={() => handleCancel(p)} />
+                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={`Disconnect ${p.name}`} loading={busy} onClickButton={() => handleDisconnect(p)} />
+                    </Cluster>
+                  ) : isConnected ? (
                     <Cluster gap="small" justify="end">
                       <Paragraph size="body2" measure="none">{p.account}</Paragraph>
                       {attention && <Button size="small" type="primary" state={working && !busy ? 'disabled' : 'enabled'} label="Reconnect" aria-label={`Reconnect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />}
-                      <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${p.name}`} onClickButton={() => setConfirming(p)} />
+                      <Button ref={keep(`disconnect-${p.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${p.name}`} onClickButton={() => askToDisconnect(p)} />
                     </Cluster>
                   ) : (
                     <Cluster gap="small" justify="end">
-                      <Button size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />
+                      <Button ref={keep(`connect-${p.id}`)} size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />
                     </Cluster>
                   )}
                 </TableCell>
@@ -125,22 +158,6 @@ export default function IntegrationsListRows() {
           })}
         </TableContainer>
       </Stack>
-      <Modal
-        isOpen={confirming !== null}
-        size="small"
-        title={confirming ? `Disconnect ${confirming.name}` : 'Disconnect'}
-        onClose={handleClose}
-        actions={
-          <>
-            <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" loading={Boolean(working)} onClickButton={() => confirming && handleDisconnect(confirming)} />
-          </>
-        }
-      >
-        {confirming && (
-          <Paragraph measure="none">{confirming.stops} You can connect {confirming.name} again any time.</Paragraph>
-        )}
-      </Modal>
     </Center>
   );
 }
