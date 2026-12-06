@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `dist/browser/`: the package as files for a page with no bundler, such as a claude.ai artifact. `ods.js` puts every part on `window.OneSlash` with React 18 inside, `ods-<theme>.css` is one stylesheet per theme, and `ods-cases.js` holds every case example. See "Use it in a page with no bundler" in the README.
+- `OneSlash.html` in the browser file writes markup without JSX.
+- The MCP server has a sixth tool, `get_browser_setup`. It returns the tags and a starter page for the installed version.
+
 ## [2.31.0] - 2026-12-05
 
 Design cases batch 12, the Mention part and the MCP server.

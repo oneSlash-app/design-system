@@ -132,11 +132,11 @@ test('ping answers with an empty result', async () => {
   assert.deepEqual(r.result, {});
 });
 
-test('tools/list returns the five read-only tools with input schemas', async () => {
+test('tools/list returns the six read-only tools with input schemas', async () => {
   const s = await shared();
   const r = await s.request('tools/list', {});
   const names = r.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['get_case', 'get_example', 'get_part', 'list_cases', 'list_parts']);
+  assert.deepEqual(names, ['get_browser_setup', 'get_case', 'get_example', 'get_part', 'list_cases', 'list_parts']);
   for (const t of r.result.tools) {
     assert.equal(t.inputSchema.type, 'object', t.name);
     assert.equal(t.inputSchema.additionalProperties, false, t.name);
@@ -164,7 +164,7 @@ test('server/discover returns versions, capabilities and server info', () => wit
 test('a modern tools/list and tools/call work without initialize', () => withServer(async (s) => {
   const list = await s.request('tools/list', { _meta: meta() });
   assert.equal(list.result.resultType, 'complete');
-  assert.equal(list.result.tools.length, 5);
+  assert.equal(list.result.tools.length, 6);
   assert.equal(typeof list.result.ttlMs, 'number');
   assert.ok(list.result.cacheScope);
   assert.equal(list.result._meta['io.modelcontextprotocol/serverInfo'].version, pkg.version);

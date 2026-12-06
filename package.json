@@ -54,7 +54,7 @@
   "scripts": {
     "dev": "next dev",
     "build:tokens": "node scripts/build-tokens.js",
-    "build": "npm run build:tokens && tsc",
+    "build": "npm run build:tokens && tsc && node scripts/build-browser.js",
     "watch": "tsc --watch",
     "start": "next start",
     "lint": "next lint",
@@ -66,7 +66,8 @@
     "check:contrast": "node scripts/check-contrast.js",
     "test:visual": "playwright test tests/stories.spec.ts",
     "test:visual:update": "playwright test tests/stories.spec.ts --update-snapshots",
-    "test:interactions": "playwright test tests/interactions.spec.ts"
+    "test:interactions": "playwright test tests/interactions.spec.ts",
+    "test:browser-bundle": "playwright test tests/browser-bundle.spec.ts"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
@@ -88,8 +89,10 @@
     "@types/react-dom": "^18",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",
+    "esbuild": "0.25.12",
     "eslint": "^8",
     "eslint-config-next": "14.2.13",
+    "htm": "3.1.1",
     "http-server": "14.1.1",
     "next": "14.2.13",
     "postcss": "^8",
