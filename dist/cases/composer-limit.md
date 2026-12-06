@@ -9,7 +9,7 @@ For: an app, an agent
 - Follow the rule 'An agent refuses clearly' word for word: "You've used all 50 AI agent responses this month."
 - Put the notice in the Composer's `above` slot: `<Alert variant="inline" autoDismiss={false}>`, with no close button on the Alert itself.
 - Say when it resets and who can change it: 'Ask a workspace admin to upgrade Acme Design to Pro for more replies.'
-- Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. Put the Buttons in a `Cluster` under the Alert.
+- Give everyone 'Not Now', a tertiary Button, so the refusal can be closed. With only 'Not Now', put it in the Alert's `action`. With a second Button, put both in a `Cluster` under the Alert.
 - Give a person who can lift the limit the action after 'Not Now', as a primary Button, such as 'Upgrade to Pro'.
 - Keep the agent toggle pressable while the limit stands, as the case 'Upgrade prompt' says. Pressing it shows the notice again, and it does not turn on.
 - Say in the placeholder when AI agent responses start again, once the person chose 'Not Now'.
@@ -29,7 +29,7 @@ For: an app, an agent
 
 Use when: The person cannot lift the limit.
 
-Uses: `Alert`, `Button`, `Center`, `Cluster`, `Composer`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `Tooltip`, `UserImage`
+Uses: `Alert`, `Button`, `Center`, `Composer`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Stack`, `TimeStamp`, `Tooltip`, `UserImage`
 
 ```tsx
 'use client';
@@ -45,7 +45,7 @@ import Alert from 'oneslash-design-system/components/alert';
 import Button from 'oneslash-design-system/components/button';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import Tooltip from 'oneslash-design-system/components/tooltip';
-import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
+import { Center, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads this from the session.
 const me = 'Dana Lee';
@@ -119,21 +119,17 @@ export default function ComposerLimitNotice() {
           onChange={setText}
           onSubmit={send}
           // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
-          // This person cannot change the plan, so it says who can. Everyone can close a refusal. Alert has no action slot.
+          // This person cannot change the plan, so it says who can. Everyone can close a refusal: 'Not Now' is the Alert's action.
           above={
             showNotice ? (
-              <Stack gap="small">
-                <Alert
-                  type="warning"
-                  variant="inline"
-                  autoDismiss={false}
-                  message="You've used all 50 AI agent responses this month."
-                  secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
-                />
-                <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
-                </Cluster>
-              </Stack>
+              <Alert
+                type="warning"
+                variant="inline"
+                autoDismiss={false}
+                message="You've used all 50 AI agent responses this month."
+                secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
+                action={<Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />}
+              />
             ) : undefined
           }
           tools={

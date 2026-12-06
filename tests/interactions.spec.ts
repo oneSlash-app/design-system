@@ -508,6 +508,26 @@ test.describe('Button', () => {
     expect((await page.getByRole('link', { name: 'Link, fits content' }).boundingBox())!.width).toBeLessThan(column - 100);
   });
 
+  test('focusableWhenDisabled: a Save that turns disabled keeps focus, and ignores presses', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-button--disable-on-press&viewMode=story');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    const submits = page.getByTestId('submits');
+    await save.click();
+    await expect(submits).toHaveText('1');
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).not.toHaveAttribute('disabled', /.*/);
+    await expect(save).toBeFocused();
+    await save.click({ force: true });
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
+    await expect(save).toBeFocused();
+    await expect(submits).toHaveText('1');
+    // It is still a Tab stop
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(save).toBeFocused();
+  });
+
   test('a loading Save keeps focus and its exact name, and the form does not submit again', async ({ page }) => {
     await page.goto('/iframe.html?id=components-button--submit-while-loading&viewMode=story');
     const save = page.getByRole('button', { name: 'Save', exact: true });
@@ -7872,6 +7892,8 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await expect(dialog.getByRole('heading', { level: 3 })).toHaveText(['Anywhere', 'In a message field', 'In a list or a menu']);
     await expect(dialog.getByRole('list')).toHaveCount(3);
     await expect(dialog.getByRole('listitem').first()).toHaveText('Go to a placeCmdK');
+    // Each combination is one KeyCap: a kbd with a kbd per key
+    await expect(dialog.getByRole('listitem').first().locator('kbd > kbd')).toHaveText(['Cmd', 'K']);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     // The menu item opens it. The item is gone on close, so focus goes to the Help button
@@ -7880,6 +7902,8 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await settled(page);
     const item = page.getByRole('menuitem', { name: /Keyboard Shortcuts/ });
     await expect(item).toContainText('Cmd+/');
+    // A screen reader hears the keys with the item
+    await expect(item).toHaveAttribute('aria-keyshortcuts', 'Meta+/ Control+/');
     await item.click();
     await expect(dialog).toBeVisible();
     await expect(help).toHaveAttribute('aria-expanded', 'false');
@@ -7919,6 +7943,14 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await expect(field).toBeFocused();
     const status = dialog.getByRole('status');
     await expect(status).toHaveText('20 shortcuts');
+    // The field stays put in the Modal's top while the list scrolls under it
+    await settled(page);
+    const before = (await field.boundingBox())!.y;
+    await dialog.getByRole('list').last().scrollIntoViewIfNeeded();
+    // The body scrolled, and the field did not move
+    expect(await dialog.getByRole('list').last().evaluate((el) => el.closest('[style*="overflow-y"]')!.scrollTop)).toBeGreaterThan(0);
+    expect((await field.boundingBox())!.y).toBe(before);
+    await expect(field).toBeInViewport();
     // By the action's words
     await field.fill('send');
     await expect(status).toHaveText('1 shortcut matches "send"');
@@ -8293,7 +8325,11 @@ test.describe('Customer quotes (batch 12)', () => {
       }
       // The avatar is decorative: hidden from a screen reader, since the name is beside it in text
       await expect(page.getByRole('img')).toHaveCount(0);
-      await expect(root.locator('[aria-hidden="true"]')).toHaveCount(shown.length);
+      // Each Quote is a blockquote with the person in its figcaption. The avatar and the two quotation marks are hidden
+      await expect(root.locator('figure > blockquote')).toHaveCount(shown.length);
+      await expect(root.locator('figure > figcaption')).toHaveCount(shown.length);
+      await expect(root.locator('[aria-hidden="true"]')).toHaveCount(shown.length * 3);
+      await expect(root.locator('figcaption > [aria-hidden="true"]')).toHaveCount(shown.length);
       // No Button, so the page keeps its one main action. The featured quote has one link that teaches
       await expect(page.getByRole('button')).toHaveCount(0);
       await expect(page.getByRole('link')).toHaveText(id === 'featured' ? ['Read the Harbor Studio story'] : []);
@@ -8323,4 +8359,62 @@ test.describe('Customer quotes (batch 12)', () => {
     expect(names[0]!.x).toBeLessThan(names[1]!.x);
     expect(names[1]!.x).toBeLessThan(names[2]!.x);
   });
+});
+
+test.describe('Integrations', () => {
+  const named = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  test('Disconnect confirms in the row, and focus moves to Connect', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--integrations-list-rows&viewMode=story');
+    const disconnect = named(page, 'Disconnect Google Calendar');
+    const cancel = named(page, 'Cancel disconnecting Google Calendar');
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    // The row asks, with focus on Cancel, and no Modal opens
+    await expect(cancel).toBeFocused();
+    await expect(page.getByText('Disconnect Google Calendar? Calendar events stop showing beside tasks. You can connect it again any time.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Cancel gives focus back to Disconnect
+    await page.keyboard.press('Enter');
+    await expect(disconnect).toBeFocused();
+    await expect(cancel).toHaveCount(0);
+    // After it is done, the row shows Connect with focus on it
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Connect Google Calendar')).toBeFocused({ timeout: 3000 });
+  });
+
+  test('Disconnecting one account confirms in its row, keeps the others, and names it in a toast', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--integrations-list-nested&viewMode=story');
+    const disconnect = named(page, 'Disconnect acme-labs');
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Cancel disconnecting acme-labs')).toBeFocused();
+    await expect(page.getByText('Disconnect acme-labs? Pull requests from it stop linking to tasks. You can connect it again any time.')).toBeVisible();
+    await disconnect.focus();
+    await page.keyboard.press('Enter');
+    await expect(named(page, 'Add Account to GitHub')).toBeFocused({ timeout: 3000 });
+    await expect(page.getByText('acme-labs disconnected.')).toBeVisible();
+    await expect(disconnect).toHaveCount(0);
+    await expect(named(page, 'Disconnect acme')).toBeVisible();
+  });
+});
+
+test.describe('Part gaps (2.33.0)', () => {
+  test("composer-limit: 'Not Now' is the inline Alert's action, and closing it gives focus to the message box", async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--composer-limit-notice&viewMode=story');
+    const alert = page.getByRole('status').filter({ hasText: "You've used all 50 AI agent responses this month." });
+    const notNow = alert.getByRole('button', { name: 'Not Now' });
+    await expect(notNow).toBeVisible();
+    // The Button sits at the end of the Alert, on the same row as the words
+    const a = (await alert.boundingBox())!;
+    const b = (await notNow.boundingBox())!;
+    expect(b.x + b.width).toBeGreaterThan(a.x + a.width - 40);
+    await notNow.click();
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
+  });
+
 });

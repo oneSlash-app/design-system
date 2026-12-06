@@ -23,7 +23,7 @@ import MenuItem from '../../components/menuItem';
 import TextField from '../../components/textField';
 import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
-import Tag from '../../components/tag';
+import KeyCap from '../../components/keyCap';
 import useHotkey from '../../components/useHotkey';
 import { Center, Cluster, Stack } from '../../components/layout';
 // Grouped by where the keys work. A real app lists every shortcut it has, and only those.
@@ -76,13 +76,13 @@ var groups = [
 ];
 // The names printed on the person's own keyboard.
 var keyName = function (key, mac) { return (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key); };
-// ODS has no key cap part, so each key is a small Tag. Its label is the key's name as a word, which a screen reader reads.
+// Each combination is one KeyCap: a cap per key, each the key's name as a word, which a screen reader reads.
 function keyCaps(s, mac) {
     var caps = [];
     s.keys.forEach(function (combination, i) {
         if (i > 0)
             caps.push(<Paragraph key={"or-".concat(i)} size="caption" tone="secondary" measure="none">or</Paragraph>);
-        combination.forEach(function (key) { return caps.push(<Tag key={"".concat(i, "-").concat(key)} variant="contained" size="small" label={keyName(key, mac)}/>); });
+        caps.push(<KeyCap key={i} keys={combination.map(function (key) { return keyName(key, mac); })}/>);
     });
     return <Cluster gap="small">{caps}</Cluster>;
 }
@@ -148,20 +148,23 @@ export default function KeyboardShortcutsSearchable() {
           {/* A real app opens its help pages here. */}
           <MenuItem size="small" iconName="BookOpen" label="Help Center" onClick={function () { return setMenuOpen(false); }}/>
           {/* The item shows the keys, so a person learns them from the menu. */}
-          <MenuItem size="small" iconName="Keyboard" label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} onClick={openFromMenu}/>
+          <MenuItem size="small" iconName="Keyboard" label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} 
+    // A screen reader hears the keys with the item. useHotkey takes either one on any system.
+    aria-keyshortcuts="Meta+/ Control+/" onClick={openFromMenu}/>
         </Menu>
       </Popover>
       <Modal isOpen={open} size="medium" title="Keyboard Shortcuts" 
     // Focus lands in the search field, not on Close.
-    initialFocus="body" onClose={function () { return setOpen(false); }} returnFocus={function () { return helpButton.current; }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setOpen(false); }}/>}>
-        <Stack gap="large">
-          <Stack gap="small">
+    initialFocus="body" onClose={function () { return setOpen(false); }} returnFocus={function () { return helpButton.current; }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setOpen(false); }}/>} 
+    // The field and the count stay at the top while the list scrolls under them.
+    top={<Stack gap="small">
             <TextField ref={field} id="keyboard-shortcuts-searchable-query" type="search" size="small" aria-label="Search shortcuts" placeholder="Search by action or key" value={query} onChange={function (e) { return setQuery(e.target.value); }}/>
             {/* One polite status, so a screen reader hears how many rows a search leaves. */}
             <Paragraph role="status" size="caption" tone="secondary" measure="none">
               {words === '' ? "".concat(count, " shortcuts") : "".concat(count, " ").concat(count === 1 ? 'shortcut matches' : 'shortcuts match', " \"").concat(query.trim(), "\"")}
             </Paragraph>
-          </Stack>
+          </Stack>}>
+        <Stack gap="large">
           {count === 0 ? (
         // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
         <EmptyBox size="small" icon="Search" text={"No shortcuts match \"".concat(query.trim(), "\"")} secondText="Search for an action, such as send, or a key, such as Enter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>) : (found.map(function (g) { return (<Stack key={g.id} gap="small">

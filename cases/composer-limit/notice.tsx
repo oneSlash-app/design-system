@@ -11,7 +11,7 @@ import Alert from '../../components/alert';
 import Button from '../../components/button';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
-import { Center, Cluster, Stack } from '../../components/layout';
+import { Center, Stack } from '../../components/layout';
 
 // A real app reads this from the session.
 const me = 'Dana Lee';
@@ -85,21 +85,17 @@ export default function ComposerLimitNotice() {
           onChange={setText}
           onSubmit={send}
           // A standing condition: no close button on the Alert, and no auto-dismiss. 'Not Now' closes it.
-          // This person cannot change the plan, so it says who can. Everyone can close a refusal. Alert has no action slot.
+          // This person cannot change the plan, so it says who can. Everyone can close a refusal: 'Not Now' is the Alert's action.
           above={
             showNotice ? (
-              <Stack gap="small">
-                <Alert
-                  type="warning"
-                  variant="inline"
-                  autoDismiss={false}
-                  message="You've used all 50 AI agent responses this month."
-                  secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
-                />
-                <Cluster gap="small">
-                  <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />
-                </Cluster>
-              </Stack>
+              <Alert
+                type="warning"
+                variant="inline"
+                autoDismiss={false}
+                message="You've used all 50 AI agent responses this month."
+                secondMessage="They start again on Dec 1. Ask a workspace admin to upgrade Acme Design to Pro for more replies."
+                action={<Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={notNow} />}
+              />
             ) : undefined
           }
           tools={

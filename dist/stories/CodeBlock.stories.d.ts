@@ -11,3 +11,4 @@ interface ProbeArgs {
     wrap?: boolean;
 }
 export declare const Probe: StoryObj<ProbeArgs>;
+export declare const Framed: Story;

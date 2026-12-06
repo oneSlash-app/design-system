@@ -21,7 +21,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
 };
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Slack } from 'lucide-react';
-import Modal from '../../components/modal';
+import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TableContainer from '../../components/tableContainer';
@@ -56,10 +56,32 @@ export default function IntegrationsListNested() {
     var _a = useState(firstProviders), providers = _a[0], setProviders = _a[1];
     // Which Button is working: it shows `loading`, and every other Button waits.
     var _b = useState(null), working = _b[0], setWorking = _b[1];
+    // The account whose row asks to confirm 'Disconnect'.
     var _c = useState(null), confirming = _c[0], setConfirming = _c[1];
     var timers = useRef([]);
-    // Stops every request if the example goes away before they end.
-    useEffect(function () { return function () { return timers.current.forEach(clearTimeout); }; }, []);
+    var toastIds = useRef([]);
+    // Each Button that focus can move to, by name, such as 'disconnect-acme'.
+    var buttons = useRef({});
+    // Where focus goes after the next render, once the Button it goes to is on screen.
+    var focusNext = useRef(null);
+    // On unmount it stops every request and closes every toast it opened.
+    useEffect(function () { return function () {
+        timers.current.forEach(clearTimeout);
+        toastIds.current.forEach(function (id) { return dismissToast(id); });
+        toastIds.current = [];
+    }; }, []);
+    useEffect(function () {
+        var _a;
+        var key = focusNext.current;
+        focusNext.current = null;
+        if (key)
+            (_a = buttons.current[key]) === null || _a === void 0 ? void 0 : _a.focus();
+    });
+    function keep(key) {
+        return function (el) {
+            buttons.current[key] = el;
+        };
+    }
     // Stands in for the sign-in a provider asks for, and the request that follows.
     function later(callback, ms) {
         timers.current.push(setTimeout(callback, ms));
@@ -89,12 +111,21 @@ export default function IntegrationsListNested() {
             update(p.id, function (accounts) { return accounts.map(function (x) { return (x.id === a.id ? __assign(__assign({}, x), { detail: 'Connected today · 5 repositories', attention: false }) : x); }); });
         }, 1200);
     }
-    // Escape, a click outside and Cancel all close it, except while the request runs.
-    function handleClose() {
+    // The confirm opens in the account's row, with focus on 'Cancel'.
+    function askToDisconnect(a) {
+        if (working)
+            return;
+        setConfirming(a.id);
+        focusNext.current = "cancel-".concat(a.id);
+    }
+    // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.
+    function handleCancel(a) {
         if (working)
             return;
         setConfirming(null);
+        focusNext.current = "disconnect-".concat(a.id);
     }
+    // The account's row goes away, so focus goes to its provider's Button and a toast names the account.
     function handleDisconnect(p, a) {
         if (working)
             return;
@@ -103,9 +134,13 @@ export default function IntegrationsListNested() {
             setWorking(null);
             setConfirming(null);
             update(p.id, function (accounts) { return accounts.filter(function (x) { return x.id !== a.id; }); });
+            focusNext.current = "add-".concat(p.id);
+            toastIds.current.push(toast({ type: 'success', message: "".concat(a.name, " disconnected.") }));
         }, 1200);
     }
     return (<Center width="page">
+      {/* A real app mounts one Toaster near its root. */}
+      <Toaster />
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={1} size="h5">Integrations</Heading>
@@ -126,12 +161,15 @@ export default function IntegrationsListNested() {
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="240px">
                   <Cluster justify="end">
-                    <Button size="small" type="secondary" state={working && working !== "add-".concat(p.id) ? 'disabled' : 'enabled'} label={p.accounts.length === 0 ? 'Connect' : 'Add Account'} aria-label={p.accounts.length === 0 ? "Connect ".concat(p.name) : "Add Account to ".concat(p.name)} loading={working === "add-".concat(p.id)} onClickButton={function () { return handleAdd(p); }}/>
+                    <Button ref={keep("add-".concat(p.id))} size="small" type="secondary" state={working && working !== "add-".concat(p.id) ? 'disabled' : 'enabled'} label={p.accounts.length === 0 ? 'Connect' : 'Add Account'} aria-label={p.accounts.length === 0 ? "Connect ".concat(p.name) : "Add Account to ".concat(p.name)} loading={working === "add-".concat(p.id)} onClickButton={function () { return handleAdd(p); }}/>
                   </Cluster>
                 </TableCell>
               </TableRow>
               {/* The accounts sit under their provider, indented by an empty first cell. */}
-              {p.accounts.map(function (a) { return (<TableRow key={a.id}>
+              {p.accounts.map(function (a) {
+                var asking = confirming === a.id;
+                var removing = working === "remove-".concat(a.id);
+                return (<TableRow key={a.id}>
                   <TableCell width="56px">{''}</TableCell>
                   <TableCell>
                     <Stack gap="small">
@@ -139,26 +177,24 @@ export default function IntegrationsListNested() {
                         <Heading level={3} size="subtitle1">{a.name}</Heading>
                         {a.attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect"/>}
                       </Cluster>
-                      <Paragraph tone="secondary" size="body2" measure="none">{a.detail}</Paragraph>
+                      <Paragraph tone={asking ? 'primary' : 'secondary'} size="body2" measure="none">
+                        {asking ? "Disconnect ".concat(a.name, "? ").concat(p.stops, " You can connect it again any time.") : a.detail}
+                      </Paragraph>
                     </Stack>
                   </TableCell>
                   <TableCell width="240px">
-                    <Cluster gap="small" justify="end">
+                    {asking ? (<Cluster gap="small" justify="end">
+                      <Button ref={keep("cancel-".concat(a.id))} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel disconnecting ".concat(a.name)} onClickButton={function () { return handleCancel(a); }}/>
+                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={"Disconnect ".concat(a.name)} loading={removing} onClickButton={function () { return handleDisconnect(p, a); }}/>
+                    </Cluster>) : (<Cluster gap="small" justify="end">
                       {a.attention && (<Button size="small" type="primary" state={working && working !== "reconnect-".concat(a.id) ? 'disabled' : 'enabled'} label="Reconnect" aria-label={"Reconnect ".concat(a.name)} loading={working === "reconnect-".concat(a.id)} onClickButton={function () { return handleReconnect(p, a); }}/>)}
-                      <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={"Disconnect ".concat(a.name)} onClickButton={function () { return setConfirming({ provider: p, account: a }); }}/>
-                    </Cluster>
+                      <Button ref={keep("disconnect-".concat(a.id))} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={"Disconnect ".concat(a.name)} onClickButton={function () { return askToDisconnect(a); }}/>
+                    </Cluster>)}
                   </TableCell>
-                </TableRow>); })}
+                </TableRow>);
+            })}
             </Fragment>); })}
         </TableContainer>
       </Stack>
-      <Modal isOpen={confirming !== null} size="small" title={confirming ? "Disconnect ".concat(confirming.account.name) : 'Disconnect'} onClose={handleClose} actions={<>
-            <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
-            <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" loading={Boolean(working)} onClickButton={function () { return confirming && handleDisconnect(confirming.provider, confirming.account); }}/>
-          </>}>
-        {confirming && (<Paragraph measure="none">
-            {confirming.provider.stops} You can connect {confirming.account.name} again any time.
-          </Paragraph>)}
-      </Modal>
     </Center>);
 }

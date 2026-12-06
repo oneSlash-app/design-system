@@ -11,7 +11,7 @@ For: an app
 - Say once, under the count, how long events are kept, that they cannot be changed, and whose clock the times use: 'Times are in Pacific Time.'
 - Name the table with `TableContainer aria-label="Audit log"` and give it a `minWidth`. A phone scrolls the table inside its named region, never the page.
 - Show three columns: Time, Done By and Event. Show the newest first, always.
-- Write each time in full, with the year: 'Nov 16, 2026, 2:40 PM'.
+- Write each time in full, with the year, with `TimeStamp dateFormat="written"`: 'Nov 16, 2026, 2:40 PM'.
 - Write each event as what was done, with the names and values: 'Changed the role of Mia Park from member to admin'.
 - Show who did it with a small `UserImage` and the name. Show the agent with its icon face and its own name, as the rule 'An agent says what it is' says.
 - Say in an agent's event who asked for it or approved it: 'Merged pull request 42, approved by Dana Lee'.
@@ -42,7 +42,7 @@ For: an app
 
 ## Example: Table with filters and an export
 
-Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Line`, `Menu`, `MenuItem`, `Pagination`, `Paragraph`, `Popover`, `Stack`, `Surface`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `TitleBar`, `Toaster`, `UserImage`, `dismissToast`, `formatCount`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Line`, `Menu`, `MenuItem`, `Pagination`, `Paragraph`, `Popover`, `Stack`, `Surface`, `TableCell`, `TableContainer`, `TableHeader`, `TableHeaderCell`, `TableRow`, `TimeStamp`, `TitleBar`, `Toaster`, `UserImage`, `dismissToast`, `formatCount`, `toast`
 
 ```tsx
 'use client';
@@ -66,10 +66,11 @@ import TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';
 import TableRow from 'oneslash-design-system/components/tableRow';
 import TableCell from 'oneslash-design-system/components/tableCell';
 import { formatCount } from 'oneslash-design-system/components/formatNumber';
+import TimeStamp from 'oneslash-design-system/components/timeStamp';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 type Kind = 'members' | 'billing' | 'keys' | 'settings' | 'logins' | 'agent';
-type Event = { id: string; at: number; time: string; who: string; kind: Kind; what: string };
+type Event = { id: string; at: number; who: string; kind: Kind; what: string };
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 const agentName = 'Acme Agent';
@@ -112,15 +113,6 @@ const actions: { who: string; kind: Kind; what: string }[] = [
   { who: 'Dana Lee', kind: 'members', what: 'Removed Ana Silva from the workspace' },
 ];
 
-const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// The exact time, with the year: 'Nov 16, 2026, 2:40 PM'. A real app writes it in the person's time zone.
-function fullTime(at: number) {
-  const d = new Date(at);
-  const hours = d.getUTCHours();
-  const minutes = String(d.getUTCMinutes()).padStart(2, '0');
-  return `${monthNames[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}, ${hours % 12 || 12}:${minutes} ${hours < 12 ? 'AM' : 'PM'}`;
-}
-
 // 'Now' in the example is Nov 16, 2026, 2:40 PM.
 const NOW = Date.UTC(2026, 10, 16, 14, 40);
 const HOUR = 60 * 60 * 1000;
@@ -129,7 +121,7 @@ const firstEvents: Event[] = Array.from({ length: 312 }, (_, i) => {
   const at = NOW - (i * 7 + 2) * HOUR - ((i * 13) % 60) * 60 * 1000;
   const action = actions[(i * 5 + 1) % actions.length];
   // Each merge is of its own pull request.
-  return { id: `e-${i}`, at, time: fullTime(at), ...action, what: action.what.replace('request 42', `request ${420 - i}`) };
+  return { id: `e-${i}`, at, ...action, what: action.what.replace('request 42', `request ${420 - i}`) };
 });
 
 const PAGE_SIZE = 25;
@@ -209,7 +201,7 @@ export default function AuditLogTable() {
     timer.current = setTimeout(() => {
       setExporting(false);
       setEvents((list) => [
-        { id: `e-export-${list.length}`, at: NOW, time: fullTime(NOW), who: 'Dana Lee', kind: 'settings', what: `Exported ${formatCount(count)} ${eventsWord(count)} from the audit log` },
+        { id: `e-export-${list.length}`, at: NOW, who: 'Dana Lee', kind: 'settings', what: `Exported ${formatCount(count)} ${eventsWord(count)} from the audit log` },
         ...list,
       ]);
       toastIds.current.push(toast({ type: 'success', message: `Exported ${formatCount(count)} ${eventsWord(count)} to acme-audit-log.csv.` }));
@@ -298,7 +290,10 @@ export default function AuditLogTable() {
             </TableHeader>
             {rows.map((e) => (
               <TableRow key={e.id}>
-                <TableCell width="200px">{e.time}</TableCell>
+                <TableCell width="200px">
+                  {/* The exact time, with the year: 'Nov 16, 2026, 2:40 PM'. */}
+                  <TimeStamp createdAt={e.at} dateFormat="written" textSize="medium" textColor="primary" />
+                </TableCell>
                 <TableCell width="170px">
                   {/* The agent shows its icon face and its own name, never a person's. */}
                   <Cluster gap="small">

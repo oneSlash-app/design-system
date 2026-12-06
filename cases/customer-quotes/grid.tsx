@@ -1,8 +1,7 @@
 'use client';
 import PageShell from '../../components/pageShell';
 import SectionIntro from '../../components/sectionIntro';
-import UserImage from '../../components/userImage';
-import Paragraph from '../../components/paragraph';
+import Quote from '../../components/quote';
 import Line from '../../components/line';
 import { Grid, PageSection, Stack } from '../../components/layout';
 
@@ -38,18 +37,9 @@ export default function CustomerQuotesGrid() {
           {quotes.map((q) => (
             <Stack key={q.name} gap="large">
               <Line />
-              {/* The person comes first, so the three names line up when the quotes differ in length. */}
-              {/* The avatar sits above the name, not beside it: a long role cannot push the name to a new line in one column only. */}
-              <Stack gap="medium">
-                <UserImage decorative userHandle={q.name} size={40} />
-                <Stack gap="small">
-                  <Paragraph measure="none">{q.name}</Paragraph>
-                  {/* The role and the company each take a line, so a long one wraps in no column. */}
-                  <Paragraph tone="secondary" size="body2" measure="none">{q.role}</Paragraph>
-                  <Paragraph tone="secondary" size="body2" measure="none">{q.company}</Paragraph>
-                </Stack>
-              </Stack>
-              <Paragraph measure="none">“{q.words}”</Paragraph>
+              {/* A medium Quote puts the person first, so the three names line up when the quotes differ in length. */}
+              {/* The role and the company each take a line, so a long one wraps in no column. */}
+              <Quote words={q.words} name={q.name} detail={[q.role, q.company]} />
             </Stack>
           ))}
         </Grid>

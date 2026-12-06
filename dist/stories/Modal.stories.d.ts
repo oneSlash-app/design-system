@@ -12,3 +12,4 @@ export declare const FocusInBody: Story;
 export declare const WithSelect: Story;
 export declare const RemovedOpenerProbe: Story;
 export declare const RemovedOpenerReturnFocusProbe: Story;
+export declare const WithTop: Story;

@@ -139,3 +139,13 @@ export var RemovedOpenerReturnFocusProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <RemovedOpenerProbeBox withReturnFocus/>; },
 };
+// Open on first render: the field and its count sit in `top` and stay put while the list scrolls under them.
+var WithTopModal = function () {
+    var _a = useState(""), query = _a[0], setQuery = _a[1];
+    return (<Modal isOpen onClose={function () { }} title="Keyboard Shortcuts" size="small" initialFocus="body" actions={<Button size="small" type="tertiary" state="enabled" label="Close"/>} top={<TextField id="modal-top-search" type="search" size="small" aria-label="Search shortcuts" placeholder="Search by action or key" value={query} onChange={function (e) { return setQuery(e.target.value); }}/>}>
+      {Array.from({ length: 30 }, function (_, i) { return (<p key={i}>Shortcut {i + 1}</p>); })}
+    </Modal>);
+};
+export var WithTop = {
+    render: function () { return <WithTopModal />; },
+};

@@ -27,6 +27,13 @@ interface ButtonProps extends React.AriaAttributes {
   fullWidth?: boolean;
   /** Shows a spinner in the icon slot and keeps the label. The button stays focusable (`aria-disabled`) and ignores presses, so a form cannot submit twice. */
   loading?: boolean;
+  /**
+   * With `state="disabled"`: the button keeps its place in the Tab order and keeps focus, so a person who just
+   * pressed it does not lose their place, and a screen reader still finds it and hears it is dimmed. It gets
+   * `aria-disabled` in place of `disabled` and ignores presses, as `loading` does. Default false. Say why it is
+   * disabled in text the person can see.
+   */
+  focusableWhenDisabled?: boolean;
   /** Renders a link that looks like the button. A path goes through `next/link`; an `http(s)://` URL is a plain `<a>`. */
   href?: string;
   /** With `href`: open the link in a new tab */
@@ -52,6 +59,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
   className = '',
   fullWidth = false,
   loading = false,
+  focusableWhenDisabled = false,
   href,
   openInNewTab = false,
   replace,
@@ -59,6 +67,10 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
   ...rest
 }, ref) {
   const isLink = href !== undefined;
+  // Disabled but still focusable: aria-disabled in place of the disabled attribute
+  const softDisabled = state === 'disabled' && focusableWhenDisabled && !isLink;
+  // Loading or soft disabled: the button stays focusable and ignores presses
+  const ignoresPress = loading || softDisabled;
 
   // Horizontal padding sits on the button so an icon and the label are inset equally
   const sizeClasses = {
@@ -165,7 +177,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
         <span
           onClick={(e) => {
             // With no handler of its own, the icon is part of the button and the click goes through
-            if (!onClickActionIcon || loading) return;
+            if (!onClickActionIcon || ignoresPress) return;
             // Don't also trigger the button's own click, or follow the link
             e.stopPropagation();
             if (isLink) e.preventDefault();
@@ -207,11 +219,11 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       ref={ref as React.Ref<HTMLButtonElement>}
       type={htmlType}
       className={buttonClasses}
-      disabled={state === 'disabled'}
+      disabled={state === 'disabled' && !softDisabled}
       // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
-      {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})}
-      // While loading the button stays focusable but ignores presses; preventDefault also stops a form submit
-      onClick={loading ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClickButton}
+      {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : softDisabled ? { 'aria-disabled': true } : {})}
+      // While loading or soft disabled the button stays focusable but ignores presses; preventDefault also stops a form submit
+      onClick={ignoresPress ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClickButton}
     >
       {content}
     </button>

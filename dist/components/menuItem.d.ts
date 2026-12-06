@@ -43,6 +43,13 @@ interface MenuItemProps {
     'aria-current'?: 'page' | boolean;
     /** The row's name when the label and tag alone do not say it, e.g. a count: 'Inbox, 3 unread'. On a link it goes on the `<a>`. */
     'aria-label'?: string;
+    /**
+     * The keys that run this row's action from anywhere on the page, such as 'Meta+/ Control+/'. A screen reader
+     * reads it with the row. Use the names the ARIA spec uses (Meta, Control, Shift, Alt, then the key), with a
+     * space between the Mac and the other form. It only tells; the page still needs its own `useHotkey`. Show the
+     * keys to sighted people in `tag`. On a link it goes on the `<a>`.
+     */
+    'aria-keyshortcuts'?: string;
     /** For a row that shows or hides others (a group of places): whether they are shown. Use with `role="button"`. On a link it goes on the `<a>`. */
     'aria-expanded'?: boolean;
     /**
@@ -61,5 +68,5 @@ interface MenuItemProps {
      */
     disabled?: boolean;
 }
-export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, 'aria-current': ariaCurrent, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, level, disabled, }: MenuItemProps): React.JSX.Element;
+export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, 'aria-current': ariaCurrent, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, 'aria-keyshortcuts': ariaKeyShortcuts, level, disabled, }: MenuItemProps): React.JSX.Element;
 export {};

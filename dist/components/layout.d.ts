@@ -13,8 +13,8 @@ export declare function Stack({ children, gap, align, className }: StackProps): 
 interface ClusterProps extends LayoutProps {
     /** `between` pushes the first and last child to the ends; `end` packs the row to the right. */
     justify?: 'start' | 'between' | 'end';
-    /** `start` lines the children up along the top edge; `center` along the middle. */
-    align?: 'center' | 'start';
+    /** `start` lines the children up along the top edge; `center` along the middle; `end` along the bottom edge, so a Button sits level with the bottom of a field beside it. */
+    align?: 'center' | 'start' | 'end';
 }
 export declare function Cluster({ children, gap, justify, align, className }: ClusterProps): React.JSX.Element;
 interface GridProps extends LayoutProps {

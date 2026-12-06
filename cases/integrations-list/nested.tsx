@@ -1,7 +1,7 @@
 'use client';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Slack } from 'lucide-react';
-import Modal from '../../components/modal';
+import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TableContainer from '../../components/tableContainer';
@@ -50,11 +50,33 @@ export default function IntegrationsListNested() {
   const [providers, setProviders] = useState(firstProviders);
   // Which Button is working: it shows `loading`, and every other Button waits.
   const [working, setWorking] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<{ provider: Provider; account: Account } | null>(null);
+  // The account whose row asks to confirm 'Disconnect'.
+  const [confirming, setConfirming] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const toastIds = useRef<string[]>([]);
+  // Each Button that focus can move to, by name, such as 'disconnect-acme'.
+  const buttons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  // Where focus goes after the next render, once the Button it goes to is on screen.
+  const focusNext = useRef<string | null>(null);
 
-  // Stops every request if the example goes away before they end.
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // On unmount it stops every request and closes every toast it opened.
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    toastIds.current.forEach((id) => dismissToast(id));
+    toastIds.current = [];
+  }, []);
+
+  useEffect(() => {
+    const key = focusNext.current;
+    focusNext.current = null;
+    if (key) buttons.current[key]?.focus();
+  });
+
+  function keep(key: string) {
+    return (el: HTMLButtonElement | HTMLAnchorElement | null) => {
+      buttons.current[key] = el;
+    };
+  }
 
   // Stands in for the sign-in a provider asks for, and the request that follows.
   function later(callback: () => void, ms: number) {
@@ -87,12 +109,21 @@ export default function IntegrationsListNested() {
     }, 1200);
   }
 
-  // Escape, a click outside and Cancel all close it, except while the request runs.
-  function handleClose() {
+  // The confirm opens in the account's row, with focus on 'Cancel'.
+  function askToDisconnect(a: Account) {
     if (working) return;
-    setConfirming(null);
+    setConfirming(a.id);
+    focusNext.current = `cancel-${a.id}`;
   }
 
+  // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.
+  function handleCancel(a: Account) {
+    if (working) return;
+    setConfirming(null);
+    focusNext.current = `disconnect-${a.id}`;
+  }
+
+  // The account's row goes away, so focus goes to its provider's Button and a toast names the account.
   function handleDisconnect(p: Provider, a: Account) {
     if (working) return;
     setWorking(`remove-${a.id}`);
@@ -100,11 +131,15 @@ export default function IntegrationsListNested() {
       setWorking(null);
       setConfirming(null);
       update(p.id, (accounts) => accounts.filter((x) => x.id !== a.id));
+      focusNext.current = `add-${p.id}`;
+      toastIds.current.push(toast({ type: 'success', message: `${a.name} disconnected.` }));
     }, 1200);
   }
 
   return (
     <Center width="page">
+      {/* A real app mounts one Toaster near its root. */}
+      <Toaster />
       <Stack gap="large">
         <Stack gap="small">
           <Heading level={1} size="h5">Integrations</Heading>
@@ -127,6 +162,7 @@ export default function IntegrationsListNested() {
                 <TableCell width="240px">
                   <Cluster justify="end">
                     <Button
+                      ref={keep(`add-${p.id}`)}
                       size="small"
                       type="secondary"
                       state={working && working !== `add-${p.id}` ? 'disabled' : 'enabled'}
@@ -139,7 +175,10 @@ export default function IntegrationsListNested() {
                 </TableCell>
               </TableRow>
               {/* The accounts sit under their provider, indented by an empty first cell. */}
-              {p.accounts.map((a) => (
+              {p.accounts.map((a) => {
+                const asking = confirming === a.id;
+                const removing = working === `remove-${a.id}`;
+                return (
                 <TableRow key={a.id}>
                   <TableCell width="56px">{''}</TableCell>
                   <TableCell>
@@ -148,41 +187,33 @@ export default function IntegrationsListNested() {
                         <Heading level={3} size="subtitle1">{a.name}</Heading>
                         {a.attention && <Tag variant="dot" size="small" color="warning" label="Needs reconnect" />}
                       </Cluster>
-                      <Paragraph tone="secondary" size="body2" measure="none">{a.detail}</Paragraph>
+                      <Paragraph tone={asking ? 'primary' : 'secondary'} size="body2" measure="none">
+                        {asking ? `Disconnect ${a.name}? ${p.stops} You can connect it again any time.` : a.detail}
+                      </Paragraph>
                     </Stack>
                   </TableCell>
                   <TableCell width="240px">
+                    {asking ? (
+                    <Cluster gap="small" justify="end">
+                      <Button ref={keep(`cancel-${a.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel disconnecting ${a.name}`} onClickButton={() => handleCancel(a)} />
+                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={`Disconnect ${a.name}`} loading={removing} onClickButton={() => handleDisconnect(p, a)} />
+                    </Cluster>
+                    ) : (
                     <Cluster gap="small" justify="end">
                       {a.attention && (
                         <Button size="small" type="primary" state={working && working !== `reconnect-${a.id}` ? 'disabled' : 'enabled'} label="Reconnect" aria-label={`Reconnect ${a.name}`} loading={working === `reconnect-${a.id}`} onClickButton={() => handleReconnect(p, a)} />
                       )}
-                      <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${a.name}`} onClickButton={() => setConfirming({ provider: p, account: a })} />
+                      <Button ref={keep(`disconnect-${a.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${a.name}`} onClickButton={() => askToDisconnect(a)} />
                     </Cluster>
+                    )}
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </Fragment>
           ))}
         </TableContainer>
       </Stack>
-      <Modal
-        isOpen={confirming !== null}
-        size="small"
-        title={confirming ? `Disconnect ${confirming.account.name}` : 'Disconnect'}
-        onClose={handleClose}
-        actions={
-          <>
-            <Button size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose} />
-            <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" loading={Boolean(working)} onClickButton={() => confirming && handleDisconnect(confirming.provider, confirming.account)} />
-          </>
-        }
-      >
-        {confirming && (
-          <Paragraph measure="none">
-            {confirming.provider.stops} You can connect {confirming.account.name} again any time.
-          </Paragraph>
-        )}
-      </Modal>
     </Center>
   );
 }

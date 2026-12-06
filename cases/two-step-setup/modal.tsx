@@ -240,9 +240,9 @@ export default function TwoStepSetupModal() {
               <Paragraph tone="secondary" size="body2" measure="none">Open the app, add an account and type this key. Then enter the code the app shows.</Paragraph>
             </Stack>
             {/* A block, not a one-line field: the whole key shows on a phone, where a field would cut it off. Copy takes all of it. */}
-            <CodeBlock id="two-step-setup-modal-key" label="Setup key" code={setupKey} wrap />
+            <CodeBlock id="two-step-setup-modal-key" label="Setup key" code={setupKey} wrap framed />
             <Form aria-label="Enter the code from your app" onSubmit={handleCode}>
-              <TextField ref={codeField} id="two-step-setup-modal-code" label="6-digit code" autoComplete="one-time-code" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
+              <TextField ref={codeField} id="two-step-setup-modal-code" label="6-digit code" autoComplete="one-time-code" inputMode="numeric" value={code} disabled={busy} error={Boolean(codeError)} errorText={codeError} helperText="The app shows a new code every 30 seconds." onChange={(e) => { setCode(e.target.value); setCodeError(''); }} />
             </Form>
           </Stack>
         )}
@@ -253,7 +253,7 @@ export default function TwoStepSetupModal() {
               <Heading ref={stepHeading} tabIndex={-1} level={3} size="subtitle1">{goal === 'setup' ? 'Step 3 of 3: Save your backup codes' : 'Save your new backup codes'}</Heading>
               <Paragraph tone="secondary" size="body2" measure="none">Each code logs you in once when you do not have your phone. Keep them somewhere safe, such as a password manager.</Paragraph>
             </Stack>
-            <CodeBlock id="two-step-setup-modal-codes" label="Backup codes" code={codeSets[codeSet].join('\n')} />
+            <CodeBlock id="two-step-setup-modal-codes" label="Backup codes" code={codeSets[codeSet].join('\n')} framed />
             <Paragraph size="body2" measure="none">Copy them now. You will not see them again.</Paragraph>
           </Stack>
         )}

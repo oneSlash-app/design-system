@@ -237,3 +237,25 @@ export var SubmitWhileLoading = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <SubmitWhileLoadingDemo />; },
 };
+// Disabled, and still a Tab stop: aria-disabled in place of the disabled attribute, so focus stays on it
+export var FocusableWhenDisabled = {
+    render: function () { return (<div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+      <Button size="medium" type="primary" state="disabled" focusableWhenDisabled label="Save"/>
+      <Button size="medium" type="secondary" state="disabled" focusableWhenDisabled label="Save"/>
+      <Button size="medium" type="primary" state="disabled" label="Save"/>
+    </div>); },
+};
+// For tests/interactions.spec.ts: Save turns disabled once pressed and keeps focus
+function DisableOnPressDemo() {
+    var _a = useState(0), submits = _a[0], setSubmits = _a[1];
+    return (<form onSubmit={function (e) { e.preventDefault(); setSubmits(function (n) { return n + 1; }); }} style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+      <input aria-label="Name" defaultValue="Acme"/>
+      <Button size="small" type="primary" state={submits > 0 ? "disabled" : "enabled"} focusableWhenDisabled label="Save" htmlType="submit"/>
+      <output data-testid="submits">{submits}</output>
+    </form>);
+}
+export var DisableOnPress = {
+    // For tests/interactions.spec.ts only: hidden from the sidebar and the docs, and skipped by the visual gate
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <DisableOnPressDemo />; },
+};

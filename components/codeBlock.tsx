@@ -22,6 +22,11 @@ interface CodeBlockProps {
   copyLabel?: string;
   /** The button's words for 2 seconds after the text is on the clipboard. Defaults to "Copied". */
   copiedLabel?: string;
+  /**
+   * Draws a 1px divider line around the code. Default false. Use it where the code sits on a surface close to its
+   * own, such as a panel or a Modal, so the code still reads as its own box.
+   */
+  framed?: boolean;
   /** Prefixes the ids of the code and the line shown when copying is blocked */
   id: string;
 }
@@ -41,6 +46,7 @@ export default function CodeBlock({
   maxRows,
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
+  framed = false,
   id,
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
@@ -92,7 +98,7 @@ export default function CodeBlock({
         aria-label={label}
         // The height of that many lines plus the p-medium above and below them
         style={maxRows ? { maxHeight: `calc(${maxRows}lh + 2 * var(--os-spacing-medium))` } : undefined}
-        className={`col-span-2 m-0 max-w-full ${maxRows ? 'overflow-auto' : 'overflow-x-auto'} rounded-control bg-background-panel p-medium font-mono text-body2 text-fg-primary ${
+        className={`col-span-2 m-0 max-w-full ${maxRows ? 'overflow-auto' : 'overflow-x-auto'} rounded-control bg-background-panel ${framed ? 'border border-misc-divider ' : ''}p-medium font-mono text-body2 text-fg-primary ${
           wrap ? 'whitespace-pre-wrap break-words' : ''
         } ${focusRing}`}
       >

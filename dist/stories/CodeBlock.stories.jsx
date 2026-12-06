@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import CodeBlock from "../components/codeBlock";
+import Surface from "../components/surface";
 var meta = {
     title: "Components/CodeBlock",
     component: CodeBlock,
@@ -10,6 +11,7 @@ var meta = {
         maxRows: { control: "number" },
         copyLabel: { control: "text" },
         copiedLabel: { control: "text" },
+        framed: { control: "boolean" },
     },
     decorators: [function (Story) { return <div style={{ width: 520, maxWidth: "100%" }}><Story /></div>; }],
 };
@@ -73,4 +75,10 @@ export var Probe = {
     tags: ["!dev", "!autodocs", "test-only"],
     args: { clipboard: "accept", wrap: false },
     render: function (args) { return <ProbeBox {...args}/>; },
+};
+// On a panel the code's own colour is close to the one around it: `framed` draws its edge.
+export var Framed = {
+    render: function () { return (<Surface tone="panel">
+      <CodeBlock id="codeblock-framed" label="Backup codes" framed code={["4821-7730", "1193-0456", "6620-9184"].join("\n")}/>
+    </Surface>); },
 };

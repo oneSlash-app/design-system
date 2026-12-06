@@ -39,6 +39,7 @@ import TableHeaderCell from '../../components/tableHeaderCell';
 import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
 import { formatCount } from '../../components/formatNumber';
+import TimeStamp from '../../components/timeStamp';
 import { Center, Cluster, Stack } from '../../components/layout';
 var agentName = 'Acme Agent';
 // Everyone who can show in the log. The agent is listed under its own name, after the people.
@@ -77,14 +78,6 @@ var actions = [
     { who: 'Mia Park', kind: 'logins', what: 'Logged in from a new device' },
     { who: 'Dana Lee', kind: 'members', what: 'Removed Ana Silva from the workspace' },
 ];
-var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// The exact time, with the year: 'Nov 16, 2026, 2:40 PM'. A real app writes it in the person's time zone.
-function fullTime(at) {
-    var d = new Date(at);
-    var hours = d.getUTCHours();
-    var minutes = String(d.getUTCMinutes()).padStart(2, '0');
-    return "".concat(monthNames[d.getUTCMonth()], " ").concat(d.getUTCDate(), ", ").concat(d.getUTCFullYear(), ", ").concat(hours % 12 || 12, ":").concat(minutes, " ").concat(hours < 12 ? 'AM' : 'PM');
-}
 // 'Now' in the example is Nov 16, 2026, 2:40 PM.
 var NOW = Date.UTC(2026, 10, 16, 14, 40);
 var HOUR = 60 * 60 * 1000;
@@ -93,7 +86,7 @@ var firstEvents = Array.from({ length: 312 }, function (_, i) {
     var at = NOW - (i * 7 + 2) * HOUR - ((i * 13) % 60) * 60 * 1000;
     var action = actions[(i * 5 + 1) % actions.length];
     // Each merge is of its own pull request.
-    return __assign(__assign({ id: "e-".concat(i), at: at, time: fullTime(at) }, action), { what: action.what.replace('request 42', "request ".concat(420 - i)) });
+    return __assign(__assign({ id: "e-".concat(i), at: at }, action), { what: action.what.replace('request 42', "request ".concat(420 - i)) });
 });
 var PAGE_SIZE = 25;
 export default function AuditLogTable() {
@@ -164,7 +157,7 @@ export default function AuditLogTable() {
         timer.current = setTimeout(function () {
             setExporting(false);
             setEvents(function (list) { return __spreadArray([
-                { id: "e-export-".concat(list.length), at: NOW, time: fullTime(NOW), who: 'Dana Lee', kind: 'settings', what: "Exported ".concat(formatCount(count), " ").concat(eventsWord(count), " from the audit log") }
+                { id: "e-export-".concat(list.length), at: NOW, who: 'Dana Lee', kind: 'settings', what: "Exported ".concat(formatCount(count), " ").concat(eventsWord(count), " from the audit log") }
             ], list, true); });
             toastIds.current.push(toast({ type: 'success', message: "Exported ".concat(formatCount(count), " ").concat(eventsWord(count), " to acme-audit-log.csv.") }));
         }, 900);
@@ -213,7 +206,10 @@ export default function AuditLogTable() {
               </TableRow>
             </TableHeader>
             {rows.map(function (e) { return (<TableRow key={e.id}>
-                <TableCell width="200px">{e.time}</TableCell>
+                <TableCell width="200px">
+                  {/* The exact time, with the year: 'Nov 16, 2026, 2:40 PM'. */}
+                  <TimeStamp createdAt={e.at} dateFormat="written" textSize="medium" textColor="primary"/>
+                </TableCell>
                 <TableCell width="170px">
                   {/* The agent shows its icon face and its own name, never a person's. */}
                   <Cluster gap="small">

@@ -8,7 +8,7 @@ interface TableHeaderProps{
 export default function TableHeader({children}: TableHeaderProps) {
 
 		return (
-				<div role="rowgroup" className="bg-background-default">
+				<div role="rowgroup">
 						{children}
 				</div>
 		);

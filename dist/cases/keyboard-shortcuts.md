@@ -8,17 +8,17 @@ For: an app
 
 - Put a 'Keyboard Shortcuts' item in the Help menu. A key alone is not found.
 - Open the same list with Cmd+/, or Ctrl+/ on Windows, using `useHotkey('/', …)`. It does nothing while the person types in a field.
-- Show the keys on the menu item, as a text-only `tag`: 'Cmd+/'. A person learns the shortcut from the menu.
+- Show the keys on the menu item, as a text-only `tag`: 'Cmd+/'. A person learns the shortcut from the menu. Pass `aria-keyshortcuts="Meta+/ Control+/"`, so a screen reader hears them too.
 - Open a `Modal` titled 'Keyboard Shortcuts', with a tertiary 'Close' Button in `actions`. Focus lands on 'Close', or in the search field when there is one.
 - Group the rows by where the keys work: 'Anywhere', 'In a message field', 'In a list or a menu'. Give each group a `Heading`.
 - Say under a group's heading when its keys stop while typing: 'These do nothing while you type in a field.'
 - Write each row as the action first, then its keys. Use a `List` with `marker="none"`, so a screen reader hears how many rows a group has.
-- Draw each key as its own small `Tag variant="contained"`, with no plus sign between them. Put the word 'or' between two keys that do the same thing.
+- Draw the keys with `KeyCap`: `keys={['Cmd', 'Shift', 'Z']}`. It draws a cap per key, with no plus sign between them. Put the word 'or' between two combinations that do the same thing.
 - Write a key as a word: 'Cmd', 'Shift', 'Enter', 'Esc', 'Up'. A screen reader reads a word, and not every symbol.
 - Show the names on the person's own keyboard: 'Cmd' on a Mac, 'Ctrl' on Windows and Linux. Read the system in an effect, after the page is in the browser.
 - List every shortcut the app has, and only those. Take a row out when its shortcut goes.
 - Give focus back to where it was when the list closes. When the menu item opened it, pass `returnFocus` so focus goes to the Help button.
-- Add a search field named 'Search shortcuts' when the list is long. Search the action's words and the key names, and say the count in a `Paragraph role="status"`.
+- Add a search field named 'Search shortcuts' when the list is long. Put it in the Modal's `top`, so it stays while the list scrolls. Search the action's words and the key names, and say the count under the field in a `Paragraph role="status"`.
 - Follow the case 'Empty search' when nothing matches: the words searched for and a 'Clear Search' Button, which puts focus back in the field.
 - Use the case 'Quick switcher' instead when the person wants to do the action, not to learn its keys.
 
@@ -37,7 +37,7 @@ For: an app
 
 Use when: The app has up to about 12 shortcuts, so a person reads the whole list at once.
 
-Uses: `Button`, `Center`, `Cluster`, `Heading`, `IconButton`, `List`, `Menu`, `MenuItem`, `Modal`, `Paragraph`, `Popover`, `Stack`, `Tag`, `Tooltip`, `useHotkey`
+Uses: `Button`, `Center`, `Cluster`, `Heading`, `IconButton`, `KeyCap`, `List`, `Menu`, `MenuItem`, `Modal`, `Paragraph`, `Popover`, `Stack`, `Tooltip`, `useHotkey`
 
 ```tsx
 'use client';
@@ -52,7 +52,7 @@ import Popover from 'oneslash-design-system/components/popover';
 import Menu from 'oneslash-design-system/components/menu';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import List from 'oneslash-design-system/components/list';
-import Tag from 'oneslash-design-system/components/tag';
+import KeyCap from 'oneslash-design-system/components/keyCap';
 import useHotkey from 'oneslash-design-system/components/useHotkey';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
@@ -97,12 +97,12 @@ const groups: Group[] = [
 // The names printed on the person's own keyboard.
 const keyName = (key: string, mac: boolean) => (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key);
 
-// ODS has no key cap part, so each key is a small Tag. Its label is the key's name as a word, which a screen reader reads.
+// Each combination is one KeyCap: a cap per key, each the key's name as a word, which a screen reader reads.
 function keyCaps(s: Shortcut, mac: boolean) {
   const caps: ReactNode[] = [];
   s.keys.forEach((combination, i) => {
     if (i > 0) caps.push(<Paragraph key={`or-${i}`} size="caption" tone="secondary" measure="none">or</Paragraph>);
-    combination.forEach((key) => caps.push(<Tag key={`${i}-${key}`} variant="contained" size="small" label={keyName(key, mac)} />));
+    caps.push(<KeyCap key={i} keys={combination.map((key) => keyName(key, mac))} />);
   });
   return <Cluster gap="small">{caps}</Cluster>;
 }
@@ -169,6 +169,8 @@ export default function KeyboardShortcutsModal() {
             iconName="Keyboard"
             label="Keyboard Shortcuts"
             tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }}
+            // A screen reader hears the keys with the item. useHotkey takes either one on any system.
+            aria-keyshortcuts="Meta+/ Control+/"
             onClick={openFromMenu}
           />
         </Menu>
@@ -209,7 +211,7 @@ export default function KeyboardShortcutsModal() {
 
 Use when: The app has more shortcuts than fit on one screen, so a person types an action or a key to find one.
 
-Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `List`, `Menu`, `MenuItem`, `Modal`, `Paragraph`, `Popover`, `Stack`, `Tag`, `TextField`, `Tooltip`, `useHotkey`
+Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `KeyCap`, `List`, `Menu`, `MenuItem`, `Modal`, `Paragraph`, `Popover`, `Stack`, `TextField`, `Tooltip`, `useHotkey`
 
 ```tsx
 'use client';
@@ -226,7 +228,7 @@ import MenuItem from 'oneslash-design-system/components/menuItem';
 import TextField from 'oneslash-design-system/components/textField';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import List from 'oneslash-design-system/components/list';
-import Tag from 'oneslash-design-system/components/tag';
+import KeyCap from 'oneslash-design-system/components/keyCap';
 import useHotkey from 'oneslash-design-system/components/useHotkey';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
@@ -287,12 +289,12 @@ const groups: Group[] = [
 // The names printed on the person's own keyboard.
 const keyName = (key: string, mac: boolean) => (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key);
 
-// ODS has no key cap part, so each key is a small Tag. Its label is the key's name as a word, which a screen reader reads.
+// Each combination is one KeyCap: a cap per key, each the key's name as a word, which a screen reader reads.
 function keyCaps(s: Shortcut, mac: boolean) {
   const caps: ReactNode[] = [];
   s.keys.forEach((combination, i) => {
     if (i > 0) caps.push(<Paragraph key={`or-${i}`} size="caption" tone="secondary" measure="none">or</Paragraph>);
-    combination.forEach((key) => caps.push(<Tag key={`${i}-${key}`} variant="contained" size="small" label={keyName(key, mac)} />));
+    caps.push(<KeyCap key={i} keys={combination.map((key) => keyName(key, mac))} />);
   });
   return <Cluster gap="small">{caps}</Cluster>;
 }
@@ -385,6 +387,8 @@ export default function KeyboardShortcutsSearchable() {
             iconName="Keyboard"
             label="Keyboard Shortcuts"
             tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }}
+            // A screen reader hears the keys with the item. useHotkey takes either one on any system.
+            aria-keyshortcuts="Meta+/ Control+/"
             onClick={openFromMenu}
           />
         </Menu>
@@ -398,8 +402,8 @@ export default function KeyboardShortcutsSearchable() {
         onClose={() => setOpen(false)}
         returnFocus={() => helpButton.current}
         actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setOpen(false)} />}
-      >
-        <Stack gap="large">
+        // The field and the count stay at the top while the list scrolls under them.
+        top={
           <Stack gap="small">
             <TextField
               ref={field}
@@ -416,6 +420,9 @@ export default function KeyboardShortcutsSearchable() {
               {words === '' ? `${count} shortcuts` : `${count} ${count === 1 ? 'shortcut matches' : 'shortcuts match'} "${query.trim()}"`}
             </Paragraph>
           </Stack>
+        }
+      >
+        <Stack gap="large">
           {count === 0 ? (
             // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
             <EmptyBox
