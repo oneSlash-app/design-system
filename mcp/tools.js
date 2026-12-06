@@ -11,6 +11,7 @@ const VERSION_LINE = `${PKG} ${pkg.version}.`;
 
 const SURFACES = ['site', 'app', 'agent'];
 const KINDS = ['rule', 'design'];
+const THEMES = ['default', 'forest', 'clay', 'indigo', 'wine'];
 const MAX_INPUT = 200;
 const MAX_ECHO = 80;
 
@@ -270,6 +271,79 @@ const tools = [
       if (p.extra) types += `\n\n${p.extra}:\n\`\`\`ts\n${read(`types of ${p.name}`, ...p.extra.split('/'))}\`\`\``;
       const used = cases.length ? `Used in the examples of: ${cases.join(', ')}.` : 'No case example uses it.';
       return ok(`${p.name}\n${p.import}\n${used}\n\nTypes from ${types}`);
+    },
+  },
+  {
+    name: 'get_browser_setup',
+    title: 'Set up a page with no bundler',
+    description: 'Returns the tags that load oneslash-design-system in a plain HTML page with no bundler, such as a claude.ai artifact, and a starter page. Use it when the page cannot import from npm. A project with a bundler imports the parts as list_parts shows.',
+    inputSchema: {
+      type: 'object',
+      properties: { theme: str('The colour theme. Default: default.', { enum: THEMES }) },
+      additionalProperties: false,
+    },
+    annotations: { title: 'Set up a page with no bundler', ...readOnly },
+    run(args) {
+      const theme = args.theme === undefined ? 'default' : args.theme;
+      if (!THEMES.includes(theme)) return fail(`Unknown theme "${quote(theme)}". Use one of: ${THEMES.join(', ')}.`);
+      const base = `https://cdn.jsdelivr.net/npm/${PKG}@${pkg.version}/dist/browser`;
+      const tags = [
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap">',
+        `<link rel="stylesheet" href="${base}/ods-${theme}.css">`,
+        `<script src="${base}/ods.js"></script>`,
+      ];
+      const page = [
+        '<!DOCTYPE html>',
+        '<html lang="en">',
+        '<head>',
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<title>Page</title>',
+        ...tags,
+        '</head>',
+        '<body>',
+        '<div id="root"></div>',
+        '<script>',
+        '  const { React, createRoot, html, Stack, Cluster, Heading, Paragraph, Button } = OneSlash;',
+        '  function Page() {',
+        '    const [count, setCount] = React.useState(0);',
+        '    return html`',
+        '      <${Stack} gap="small">',
+        '        <${Heading} level=${1}>Hello<//>',
+        '        <${Paragraph}>Pressed ${count} times.<//>',
+        '        <${Cluster}>',
+        '          <${Button} size="medium" type="primary" state="enabled" label="Press" onClickButton=${() => setCount(count + 1)} />',
+        '        <//>',
+        '      <//>',
+        '    `;',
+        '  }',
+        "  createRoot(document.getElementById('root')).render(html`<${Page} />`);",
+        '</script>',
+        '</body>',
+        '</html>',
+      ].join('\n');
+      return ok(
+        [
+          `Theme: ${theme}. Put these tags in the page, in this order:`,
+          '```html',
+          ...tags,
+          '```',
+          '',
+          'How to use it:',
+          '- Every part is on `window.OneSlash` under the name list_parts gives: `OneSlash.Button`, `OneSlash.toast`. `OneSlash.React` is React 18 and `OneSlash.createRoot` mounts a tree.',
+          '- A page has no JSX. Write markup with `OneSlash.html`, a tagged template: `<${Button} label="Save" />`, `${value}` for a prop that is not a string, and `<//>` to close a part.',
+          '- The page follows the viewer\'s light or dark setting on its own.',
+          '- To show a shipped example as it is, add `<script src="' + base + '/ods-cases.js"></script>` after ods.js and render `OneSlash.cases["<case id>/<option id>"]`, with the ids from list_cases.',
+          '- An example from get_example is TSX. To change it, rewrite its markup with `html` and take its parts from `OneSlash` in place of the imports.',
+          '- Build the page from the parts. The stylesheet holds only the classes the parts and the examples use, so a Tailwind class you add yourself may do nothing. Use the layout parts (Stack, Cluster, Grid, PageShell) for spacing.',
+          '- A link with a path is a plain `<a>` here.',
+          '',
+          'A starter page:',
+          '```html',
+          page,
+          '```',
+        ].join('\n'),
+      );
     },
   },
 ];

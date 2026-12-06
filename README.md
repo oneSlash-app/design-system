@@ -70,7 +70,7 @@ import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 
 ## Design cases
 
-A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.31.0 has 159: sixteen rules and 143 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs.
+A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.32.0 has 159: sixteen rules and 143 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs.
 
 - `oneslash-design-system/cases.json` lists every case with its rule text, options, Do and Don't lines, and the source of each example.
 - `oneslash-design-system/cases/<id>.md` is one case as text, and `oneslash-design-system/cases/<id>/<option>.jsx` is the example itself.
@@ -87,6 +87,7 @@ The package ships a small MCP server. An agent in a project that installs the pa
 - `get_example` returns the example source of one option.
 - `list_parts` lists the parts you can import: components, hooks and helpers such as `toast`, each with its import line.
 - `get_part` returns one part's props or signature and the cases whose examples use it.
+- `get_browser_setup` returns the tags and a starter page for a page with no bundler.
 
 The server must start in the project folder, so it answers for the version installed there. Add it to the project's MCP config, such as `.mcp.json`:
 
@@ -108,6 +109,22 @@ claude mcp add oneslash-design-system -- npx -p oneslash-design-system oneslash-
 ```
 
 On Windows, a desktop client may need `"command": "cmd"` with `"args": ["/c", "npx", "-p", "oneslash-design-system", "oneslash-design-system-mcp"]`.
+
+## Use it in a page with no bundler
+
+A plain HTML page, such as a claude.ai artifact, cannot import from npm. `dist/browser/` holds the package as files a page loads with two tags, from a CDN copy of the npm package. Name the version you want in the address:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.32.0/dist/browser/ods-default.css">
+<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.32.0/dist/browser/ods.js"></script>
+```
+
+- `ods.js` puts every part on `window.OneSlash`, with React 18 inside. `OneSlash.createRoot` mounts a tree. `OneSlash.html` writes markup without JSX: `` html`<${Button} label="Save" />` ``.
+- `ods-<theme>.css` is one file per theme: default, forest, clay, indigo, wine. Each follows the viewer's light or dark setting.
+- `ods-cases.js` is optional. Loaded after `ods.js`, it puts every case example on `OneSlash.cases`, such as `OneSlash.cases['undo-action/in-the-row']`.
+- The stylesheet holds only the classes the parts and the examples use. Build the page from the parts.
+
+An app with a bundler does not use these files. It imports the parts as before.
 
 ## Releasing
 
