@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.33.0] - 2026-12-06
+
 Part gaps found in batch 12. Web only.
 
 ### Added
@@ -35,7 +37,6 @@ Part gaps found in batch 12. Web only.
 - `audit-log`: times use `TimeStamp dateFormat="written"`.
 - `two-step-setup`: the code field passes `inputMode="numeric"`, so a phone shows a number pad, and the codes in the Modal are `framed`.
 - `invite-member` (dark): the table of links in the Modal takes the Modal's colour, so its tertiary 'Revoke' looks like any tertiary Button in a dark Modal.
-
 - `integrations-list`: 'Disconnect' now confirms in the row, as 'Tools of a connected server' does, not in a Modal. The row asks 'Disconnect Slack?' and shows 'Cancel' and a danger 'Disconnect'. Focus moves with the confirm, and a removed account is named in a toast.
 
 ## [2.32.0] - 2026-12-05
