@@ -8,6 +8,7 @@ import Popover from '../../components/popover';
 import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import VisuallyHidden from '../../components/visuallyHidden';
+import { moveItem } from '../../components/itemList';
 import TableContainer from '../../components/tableContainer';
 import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
@@ -22,13 +23,6 @@ var firstReports = [
 ];
 // Stands in for a save that does not go through: a move of 'Roadmap' never saves.
 var failsFor = 'roadmap';
-// The package exports this as `moveItem`. An example imports parts only, so it is written out here.
-function moveItem(items, from, to) {
-    var next = items.slice();
-    var item = next.splice(from, 1)[0];
-    next.splice(to, 0, item);
-    return next;
-}
 export default function ListOrderMenu() {
     var _a = useState(firstReports), reports = _a[0], setReports = _a[1];
     // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.

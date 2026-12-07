@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
-import ItemList from '../../components/itemList';
+import ItemList, { moveItem } from '../../components/itemList';
 import Paragraph from '../../components/paragraph';
 import { Center, Stack } from '../../components/layout';
 // A real app reads these from the server, in the order the person left them.
@@ -14,13 +14,6 @@ var firstFolders = [
 ];
 // Stands in for a save that does not go through: a move of 'Legal' never saves.
 var failsFor = 'legal';
-// The package exports this as `moveItem`. An example imports parts only, so it is written out here.
-function moveItem(items, from, to) {
-    var next = items.slice();
-    var item = next.splice(from, 1)[0];
-    next.splice(to, 0, item);
-    return next;
-}
 var sameOrder = function (a, b) { return a.every(function (folder, i) { var _a; return folder.id === ((_a = b[i]) === null || _a === void 0 ? void 0 : _a.id); }); };
 export default function ListOrderDrag() {
     var _a;

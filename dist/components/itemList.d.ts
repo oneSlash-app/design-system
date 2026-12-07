@@ -1,5 +1,6 @@
 import React from 'react';
 import MenuItem from './menuItem';
+export { moveItem } from '../internal/reorder';
 type MenuItemTag = NonNullable<React.ComponentProps<typeof MenuItem>['tag']>;
 interface ItemListItem {
     id: string;

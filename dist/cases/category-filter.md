@@ -7,20 +7,23 @@ For: a marketing site
 ## Do
 
 - Put 'All' first and start on it. One choice is always on.
-- Use `SegmentedControl` with `aria-label="Category"` for `few`. Put it beside the heading of the list with `width="fit"`, as the case 'Range switch' does.
-- Use `TabsContainer` with one `Tab` for each choice for `many`, and follow the case 'Tabbed panels': `size="small"`, one short word in Title Case, and a `TabPanel` for each `Tab`.
-- Let the row of tabs scroll inside itself on a phone, as the case 'Tabbed panels' says. The page does not scroll sideways.
+- Use `SegmentedControl` with `aria-label="Category"` for `few`.
+- Put the `SegmentedControl` beside the heading of the list with `width="fit"`, as the case 'Range switch' does.
+- Use `TabsContainer` with one `Tab` for each choice for `many`: `size="small"`, and one short word in Title Case.
+- Give each `Tab` an `id` and `controls`, and put each category's list in its own `TabPanel`. Each category is a panel of one index, so these are real tabs.
+- Let the row hold more than five tabs. The limit in the case 'Tabbed panels' is for views of one thing, and this row narrows one index.
+- Let the row of tabs scroll inside itself on a phone, as the case 'Tabbed panels' says its row does. The page does not scroll sideways.
 - Show a count line under the control: 'Showing 12 of 48'. Give it `role="status"`, so a screen reader hears the new count after each choice.
 - Keep the choice in the address, such as `?category=guides`, so a link opens on the same category and a reload keeps it.
 - Change the list in place, and keep the page, the heading and the scroll position.
 - Follow the case 'Empty search' when a category has nothing: `icon="Search"`, 'No articles match "Events"' and a 'Clear Filter' Button that goes back to 'All'.
-- Move focus to the heading of the list after 'Clear Filter', because the Button is gone.
+- Move focus to the heading of the list after 'Clear Filter', because the Button is gone and the control cannot take focus from the page yet.
 - Follow the case 'Blog index' or the case 'Section index' for the list itself.
 
 ## Don't
 
 - Do not use it for tags a person makes. Follow the case 'Tag filter'.
-- Do not use it for a time range. Follow the case 'Range switch'.
+- Do not use it, or any row of tabs, to change a value on one view, such as a time range or a sort. Follow the case 'Range switch'.
 - Do not put five or more choices in a `SegmentedControl`. It cannot scroll or wrap.
 - Do not keep the choice only in state. A link to the index would always open on 'All'.
 - Do not show the list's own empty text, such as 'No articles yet', for a category with nothing.

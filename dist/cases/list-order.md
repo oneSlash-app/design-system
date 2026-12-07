@@ -9,9 +9,9 @@ For: an app
 - Use `ItemList` with `onReorder` for `drag`. Each row gets a handle named for its row, 'Reorder Design', and a row can be dragged with a pointer.
 - Let the handle work from the keyboard. Space or Enter lifts the row, Arrow Up and Down move it, Space or Enter drops it, and Escape puts it back where it started.
 - Show the new order at once. Reorder the items in `onReorder` with `moveItem(items, from, toIndex)`.
-- Save the order at once, with no Save Button, as the rule 'A setting saves in place, or with one Save Button' says for a control that stands alone.
+- Save the order at once, with no Save Button.
 - Expect `onReorder` on every step: each arrow press, each pointer drop, and once more when Escape puts a moved row back. Each call may save.
-- Put the row back when a save fails, and say so in an error toast: 'Could not move Legal. It is back where it was.' It stays until the person closes it.
+- Put the row back when a save fails, and say so in an error toast that stays, as the case 'Undo' says: 'Could not move Legal. It is back where it was.'
 - Show no toast when a move works. The row is already in its new place.
 - Add 'Move Up' and 'Move Down' to the row's More menu for `menu`, and follow the case 'More menu'.
 - Disable 'Move Up' on the first row and 'Move Down' on the last, with `disabled` on the `MenuItem`.
@@ -34,13 +34,13 @@ For: an app
 
 Use when: A short list a person arranges by hand, such as the folders in a sidebar.
 
-Uses: `Center`, `ItemList`, `Paragraph`, `Stack`, `Toaster`, `dismissToast`, `toast`
+Uses: `Center`, `ItemList`, `Paragraph`, `Stack`, `Toaster`, `dismissToast`, `moveItem`, `toast`
 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
-import ItemList from 'oneslash-design-system/components/itemList';
+import ItemList, { moveItem } from 'oneslash-design-system/components/itemList';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
@@ -57,14 +57,6 @@ const firstFolders: Folder[] = [
 
 // Stands in for a save that does not go through: a move of 'Legal' never saves.
 const failsFor = 'legal';
-
-// The package exports this as `moveItem`. An example imports parts only, so it is written out here.
-function moveItem<T>(items: T[], from: number, to: number): T[] {
-  const next = items.slice();
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
 
 const sameOrder = (a: Folder[], b: Folder[]) => a.every((folder, i) => folder.id === b[i]?.id);
 
@@ -134,7 +126,7 @@ export default function ListOrderDrag() {
 
 Use when: The rows already have a More menu, or the list is mostly used on a phone.
 
-Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Popover`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Toaster`, `Tooltip`, `VisuallyHidden`, `dismissToast`, `toast`
+Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Popover`, `Stack`, `TableCell`, `TableContainer`, `TableRow`, `Toaster`, `Tooltip`, `VisuallyHidden`, `dismissToast`, `moveItem`, `toast`
 
 ```tsx
 'use client';
@@ -147,6 +139,7 @@ import Popover from 'oneslash-design-system/components/popover';
 import Menu from 'oneslash-design-system/components/menu';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import VisuallyHidden from 'oneslash-design-system/components/visuallyHidden';
+import { moveItem } from 'oneslash-design-system/components/itemList';
 import TableContainer from 'oneslash-design-system/components/tableContainer';
 import TableRow from 'oneslash-design-system/components/tableRow';
 import TableCell from 'oneslash-design-system/components/tableCell';
@@ -166,14 +159,6 @@ const firstReports: Report[] = [
 
 // Stands in for a save that does not go through: a move of 'Roadmap' never saves.
 const failsFor = 'roadmap';
-
-// The package exports this as `moveItem`. An example imports parts only, so it is written out here.
-function moveItem<T>(items: T[], from: number, to: number): T[] {
-  const next = items.slice();
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
 
 export default function ListOrderMenu() {
   const [reports, setReports] = useState(firstReports);

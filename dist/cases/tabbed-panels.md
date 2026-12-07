@@ -14,6 +14,7 @@ For: a marketing site
 - Give every panel the same shape: a title, a line and a short `List`, so the page does not jump when a visitor changes tab.
 - Use stacked sections, each with its own level 2 heading, for more than five views or for views everyone must read.
 - Use `SegmentedControl` instead when the choice changes a value, as the case 'Range switch' says.
+- Follow the case 'Category filter on an index' when the tabs narrow one index. That row may hold more than five.
 
 ## Don't
 

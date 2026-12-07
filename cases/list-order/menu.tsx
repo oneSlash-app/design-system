@@ -8,6 +8,7 @@ import Popover from '../../components/popover';
 import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import VisuallyHidden from '../../components/visuallyHidden';
+import { moveItem } from '../../components/itemList';
 import TableContainer from '../../components/tableContainer';
 import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
@@ -27,14 +28,6 @@ const firstReports: Report[] = [
 
 // Stands in for a save that does not go through: a move of 'Roadmap' never saves.
 const failsFor = 'roadmap';
-
-// The package exports this as `moveItem`. An example imports parts only, so it is written out here.
-function moveItem<T>(items: T[], from: number, to: number): T[] {
-  const next = items.slice();
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
 
 export default function ListOrderMenu() {
   const [reports, setReports] = useState(firstReports);

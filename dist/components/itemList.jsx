@@ -17,6 +17,7 @@ import MenuItem from './menuItem';
 import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
+export { moveItem } from '../internal/reorder';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 var defaultReorderLabels = {
