@@ -26,7 +26,7 @@ module.exports = {
     "Show the item's fields with `readOnly`, as the case 'No access' does, so the person can still read, select and copy the values.",
     "Leave the `Composer` out while the item is archived, and every Button that would change the item. The Alert says how to get them back.",
     'Unarchive at once, with no confirm, because the item can be archived again.',
-    "Take the Alert away after 'Unarchive' on the item, make the fields editable, show the `Composer` and move focus to it.",
+    "Take the Alert away after 'Unarchive' on the item, make the fields editable, show the `Composer` and move focus to it. Show no 'Undo' there: the item's own 'Archive' is the way back.",
     "Give archived items a page of their own, as the case 'Data table page' says: a `TitleBar`, the count with its unit, and a named table.",
     "Show the name, who archived it and when in each row: 'Budget review', 'Ben Carter', 'Nov 12, 2026'.",
     "Give the table `stackOnPhone`, as the case 'Delete confirm' says. Its columns are not compared or sorted, so it stacks on a phone. A table that is sorted scrolls in its named region instead, as the case 'Data table page' says.",

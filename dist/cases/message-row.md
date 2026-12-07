@@ -18,7 +18,7 @@ For: an app, an agent
 - Give the list that holds the rows `role="log"`, so a screen reader reads new messages as they arrive.
 - Write an agent's plain text as sentences in `Paragraph`.
 - Render an agent's markdown with `Markdown`, never as raw text with its marks.
-- Follow the cases 'Older messages' and 'Long text in a thread'.
+- Follow the cases 'Older messages' and 'Long text in a thread' for a thread longer than one page and a message past 15 lines.
 
 ## Don't
 

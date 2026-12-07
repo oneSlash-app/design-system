@@ -27,7 +27,7 @@ module.exports = {
     "Show 'The suggestion could not be made.' with 'Try Again' and 'Dismiss' when the request fails. 'Try Again' is `loading` while it runs and keeps its label, as the case 'Load failure' says.",
     "Keep focus on 'Proofread' when the result appears. Say it in a `role=\"status\"` part that is on the page before its text is set: 'Suggestion ready.', 'No changes suggested.' or the failure.",
     "Move focus to the field when 'Try Again' goes away, so a press never loses focus.",
-    "Show the rewrite as plain text when the draft is too long to compare, with one line above it: 'This draft is too long to mark each change.' `diffWords` compares up to 2,000 words and spaces on each side.",
+    "Show the rewrite as plain text when the draft is too long to compare, with one line above it: 'This draft is too long to mark each change.' `tooLongToDiff(draft, rewrite)` says when: `diffWords` compares up to 2,000 words and spaces on each side.",
     'Take the suggestion away when the message is sent.',
   ],
   dont: [
@@ -39,7 +39,7 @@ module.exports = {
     "Do not move focus to 'Use Suggestion' when the suggestion appears. A second press of Enter would replace the draft.",
     "Do not change the label of 'Proofread' while it works, such as to 'Proofreading...'.",
   ],
-  native: 'On Apple leave this to Writing Tools where the device has it: a `TextEditor` gets it from the system, and it shows each change in the text with a way back to the original. On Android there is no system control, so show the rewrite in a `Card` above the field and mark the words with `TextDecoration.Underline` and `TextDecoration.LineThrough`.',
+  native: 'On Apple a `TextEditor` gets Writing Tools from the system on devices that have it. Leave proofreading to it and do not build a second one. On Android there is no system control, so show the rewrite in a `Card` above the field and mark the words with `TextDecoration.Underline` and `TextDecoration.LineThrough`.',
   notBuiltYet: "Verified at origin/main. Scindo has a 'Proofread' icon button in its message box, disabled while it works, with a spinner above the field (apps/web/src/components/chat/MessageInput.tsx). The rewrite shows above the field. Removed words are struck through and added words have a green fill only, with no underline and no hidden words. Its two controls are icon buttons, 'Accept suggestion' and 'Dismiss suggestion', and both move focus to the field. Typing takes the suggestion away. A rewrite that equals the draft shows as plain text with the same two buttons. A failure shows an error line that can be closed, with no 'Try Again'. Its word diff marks the whole text as removed and added past 1,000,000 pairs of words (apps/web/src/lib/text-diff.ts), and the box says nothing about it. Commentify also has a 'Proofread' icon button (src/components/comment/CommentReply.tsx). It marks removed words with a line and red, and added words with green only (src/components/comment/ProofreadSuggestion.tsx). Its controls are icon buttons. It shows 'Proofreading…' while it works, 'No changes suggested.' with no button to accept, and a failure line with no 'Try Again'. It drops the suggestion when the text changes or the reply is sent. Accept and dismiss do not move focus. Its word diff has no limit (src/utils/wordDiff.ts).",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageInput.tsx' },

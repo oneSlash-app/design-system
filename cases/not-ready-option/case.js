@@ -21,7 +21,7 @@ module.exports = {
     },
   ],
   do: [
-    "Mark the option with a `Tag` that reads 'Coming Soon'. Use these words everywhere, with `variant=\"contained\"`, `size=\"small\"` and `color=\"info\"`.",
+    "Mark the option with a `Tag` that reads 'Coming Soon'. Use these words everywhere, with `variant=\"contained\"`, `size=\"small\"` and `color=\"info\"`. It is a label on the option, not a status of a connection, so the case 'Status in a row' does not apply.",
     "Draw a thing to connect as the case 'Integrations' draws a provider: its logo, its name and one line. Put the `Tag` beside the name and show no Button on the row.",
     "Let the one line say what the option will do: 'Will show a preview when someone pastes a Figma link.'",
     "Give a choice in a list `disabled` in the `RadioGroup`, with `badge` set to 'Coming Soon'. Use `variant=\"card\"`, which shows the badge beside the label.",

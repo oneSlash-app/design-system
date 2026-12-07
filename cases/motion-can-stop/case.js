@@ -6,10 +6,10 @@ module.exports = {
   area: 'state',
   surface: ['site', 'app'],
   situation: 'A page or a screen has something that moves: a reveal on scroll, a slide, a tilt, a demo that plays on its own, or words that change by themselves.',
-  answer: "Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner is the one thing that keeps turning.",
+  answer: "Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.",
   why: 'Some people feel sick or lose their place when a page moves, so they ask their device for less motion. Others need more time to read than a timer gives them. A still ring reads as stuck, so a spinner keeps turning.',
   do: [
-    'Read the setting with `useReducedMotion`. CSS motion stops with `motion-reduce:`.',
+    'Read the setting with `useReducedMotion`. Turn CSS motion off with `motion-reduce:`.',
     'Show the end state at once when the reader asks for reduced motion.',
     "Put a Button first that reads 'Pause' while it moves and 'Play' while it does not.",
     'Let the label say what a press does next, so it may change. It is not a status.',
@@ -21,7 +21,7 @@ module.exports = {
     'Do not tie content to scroll, so that it cannot be read with motion off.',
     'Do not flash anything more than three times a second.',
   ],
-  native: "On Apple, read `accessibilityReduceMotion` and show the end state at once. On Android, follow the animator duration scale, which 'Remove animations' sets to zero. A spinner keeps turning on both.",
+  native: "On Apple, read `accessibilityReduceMotion` and show the end state at once. On Android, follow the animator duration scale, which 'Remove animations' sets to zero. Keep a spinner turning on both, and check it on Android with animations removed.",
   notBuiltYet: "Verified at origin/main. Commentify's website hero cycles four screens every 6 seconds and pauses on hover only, so a keyboard or touch reader cannot stop it. It also swaps the end of its h1 among three phrases every 2.6 seconds. Neither timer checks the reduced-motion setting, and there is no Pause control (Hero.tsx). The other places read the setting already: the oneSlash homepage skips its scroll reveals and smooth scroll (useMotion.ts), the portfolio skips its scroll tilt and page transition (ScrollTilt.js, globals.css), and the ODS docs motion page waits for 'Play' (motion/page.tsx).",
   seenIn: [
     { product: 'Commentify website', path: 'src/components/Landing/Hero.tsx' },

@@ -7,7 +7,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Composer from '../../components/composer';
 import Surface from '../../components/surface';
-import DiffText, { diffWords } from '../../components/diffText';
+import DiffText, { diffWords, tooLongToDiff } from '../../components/diffText';
 import Button from '../../components/button';
 import VisuallyHidden from '../../components/visuallyHidden';
 import { Center, Cluster, Stack } from '../../components/layout';
@@ -37,9 +37,7 @@ const fixes: [RegExp, string][] = [
 const rewriteOf = (draft: string) => fixes.reduce((text, [from, to]) => text.replace(from, to), draft);
 
 // `diffWords` compares up to 2,000 words and spaces on each side. Past that it marks the whole draft as removed
-// and the whole rewrite as added, which tells the person nothing.
-const pieces = (text: string) => text.split(/(\s+)/).filter((piece) => piece !== '').length;
-const tooLongToCompare = (draft: string, rewrite: string) => pieces(draft) > 2000 || pieces(rewrite) > 2000;
+// and the whole rewrite as added, which tells the person nothing. `tooLongToDiff` says when.
 
 // What shows above the field: a rewrite, the line that says nothing would change, or the failure.
 type Suggestion = { state: 'ready'; rewrite: string } | { state: 'unchanged' } | { state: 'failed' };
@@ -154,7 +152,7 @@ export default function DraftSuggestionAboveTheField() {
               <Surface padding="small">
                 <Stack gap="medium">
                   {suggestion.state === 'ready' &&
-                    (tooLongToCompare(text, suggestion.rewrite) ? (
+                    (tooLongToDiff(text, suggestion.rewrite) ? (
                       <>
                         <Paragraph size="body2" tone="secondary" measure="none">This draft is too long to mark each change.</Paragraph>
                         {/* With no added or removed word, DiffText shows the rewrite as plain text and keeps its line breaks. */}

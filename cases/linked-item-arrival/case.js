@@ -27,7 +27,7 @@ module.exports = {
     'Show no line when no filter hid the item. Nothing was cleared.',
     "Keep the line until the next action on the list or until the person leaves, as the case 'Undo' says.",
     "Move focus to the heading of the open item on arrival, with `tabIndex={-1}`. Say the line in a `role=\"status\"` part that is on the page before its text is set.",
-    "Name the Button 'Undo clearing the filters', and keep it the next stop above the list. It puts the filters back. The item may then leave the list, and it stays open.",
+    "Name the Button 'Undo clearing the filters', and keep it directly above the list. It puts the filters back. The item may then leave the list, and it stays open.",
     "Move focus after 'Undo' to the Button of a filter that came back, beside the page heading. Its name says the filter, such as 'Filter by status: Open'.",
     'Scroll a linked message into view with the ref of its `Message`, and place it in the middle of the screen.',
     'Mark the message with `tone="highlight"` for 2 seconds, then take the mark off. Keep the timer in a ref and clear it on unmount.',

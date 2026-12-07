@@ -6,7 +6,7 @@ For: a marketing site, an app
 
 ## Answer
 
-Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner is the one thing that keeps turning.
+Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.
 
 ## Why
 
@@ -14,7 +14,7 @@ Some people feel sick or lose their place when a page moves, so they ask their d
 
 ## Do
 
-- Read the setting with `useReducedMotion`. CSS motion stops with `motion-reduce:`.
+- Read the setting with `useReducedMotion`. Turn CSS motion off with `motion-reduce:`.
 - Show the end state at once when the reader asks for reduced motion.
 - Put a Button first that reads 'Pause' while it moves and 'Play' while it does not.
 - Let the label say what a press does next, so it may change. It is not a status.
@@ -29,4 +29,4 @@ Some people feel sick or lose their place when a page moves, so they ask their d
 
 ## Native
 
-On Apple, read `accessibilityReduceMotion` and show the end state at once. On Android, follow the animator duration scale, which 'Remove animations' sets to zero. A spinner keeps turning on both.
+On Apple, read `accessibilityReduceMotion` and show the end state at once. On Android, follow the animator duration scale, which 'Remove animations' sets to zero. Keep a spinner turning on both, and check it on Android with animations removed.

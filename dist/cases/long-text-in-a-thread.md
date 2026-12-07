@@ -400,4 +400,4 @@ export default function LongTextInAThreadLongPaste() {
 
 ## Native
 
-On Apple `lineLimit(15)` and on Android `maxLines = 15` count lines on screen, so a native app cuts a long message by lines on screen, with a 'Show More' `Button` under it. Show a long paste as a chip above the text field: an `InputChip` on Android, opened in a `sheet` on Apple.
+On Apple `lineLimit(15)` and on Android `maxLines = 15` count lines on screen, so a native app cuts a long message by lines on screen. Put a 'Show More' `Button` under it. On Android show a long paste as an `InputChip` above the field. On Apple the system field takes the paste as it is.

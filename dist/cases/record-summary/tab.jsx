@@ -130,8 +130,8 @@ export default function RecordSummaryTab() {
             focusNext.current = function () { var _a; return (_a = heading.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 1200);
     }
-    // A real app makes each card a link to the comment's address, such as ?comment=c4, and does this on arrival.
-    // It follows the case 'Arrival at a linked item'.
+    // Each card is a link to the comment's address. A real app does this on arrival at that address; the example
+    // does it on the press and stays on the page. It follows the case 'Arrival at a linked item'.
     function openComment(id) {
         setTab('comments');
         setMarked(id);
@@ -215,7 +215,10 @@ export default function RecordSummaryTab() {
                           <Paragraph measure="none">{d.text}</Paragraph>
                           <SourceCard icon={MessageSquare} 
             // Two short lines, so neither is cut on a phone. The icon and the Tag under the summary say the kind.
-            title={author(d.comment).from} meta={when(author(d.comment).at)} action="Open" onClick={function () { return openComment(d.comment); }}/>
+            title={author(d.comment).from} meta={when(author(d.comment).at)} action="Open" href={"#record-summary-".concat(d.comment)} onLinkClick={function (e) {
+                    e.preventDefault();
+                    openComment(d.comment);
+                }}/>
                         </Stack>); })}/>
                   </Stack>
                 </Stack>)}

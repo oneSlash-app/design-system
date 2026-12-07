@@ -17,13 +17,13 @@ For: a marketing site
 - Keep the choice in the address, such as `?category=guides`, so a link opens on the same category and a reload keeps it.
 - Change the list in place, and keep the page, the heading and the scroll position.
 - Follow the case 'Empty search' when a category has nothing: `icon="Search"`, 'No articles match "Events"' and a 'Clear Filter' Button that goes back to 'All'.
-- Move focus to the heading of the list after 'Clear Filter', because the Button is gone and the control cannot take focus from the page yet.
+- Move focus to the heading of the list after 'Clear Filter', because the Button is gone.
 - Follow the case 'Blog index' or the case 'Section index' for the list itself.
 
 ## Don't
 
 - Do not use it for tags a person makes. Follow the case 'Tag filter'.
-- Do not use it, or any row of tabs, to change a value on one view, such as a time range or a sort. Follow the case 'Range switch'.
+- Do not use it, or any row of tabs, to change a value on one view, such as a time range. Follow the case 'Range switch'.
 - Do not put five or more choices in a `SegmentedControl`. It cannot scroll or wrap.
 - Do not keep the choice only in state. A link to the index would always open on 'All'.
 - Do not show the list's own empty text, such as 'No articles yet', for a category with nothing.

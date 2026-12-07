@@ -136,8 +136,8 @@ export default function RecordSummaryTab() {
     }, 1200);
   }
 
-  // A real app makes each card a link to the comment's address, such as ?comment=c4, and does this on arrival.
-  // It follows the case 'Arrival at a linked item'.
+  // Each card is a link to the comment's address. A real app does this on arrival at that address; the example
+  // does it on the press and stays on the page. It follows the case 'Arrival at a linked item'.
   function openComment(id: string) {
     setTab('comments');
     setMarked(id);
@@ -291,7 +291,11 @@ export default function RecordSummaryTab() {
                             title={author(d.comment).from}
                             meta={when(author(d.comment).at)}
                             action="Open"
-                            onClick={() => openComment(d.comment)}
+                            href={`#record-summary-${d.comment}`}
+                            onLinkClick={(e) => {
+                              e.preventDefault();
+                              openComment(d.comment);
+                            }}
                           />
                         </Stack>
                       ))}

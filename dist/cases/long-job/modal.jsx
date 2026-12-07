@@ -89,7 +89,7 @@ function resultOf(job) {
     if (job.left > 0)
         lines.push("".concat(files(job.left), " ").concat(job.left === 1 ? 'was' : 'were', " not started."));
     var n = job.failed.length;
-    // After a second try the line says so, so the person can tell that the try ran.
+    // After a second try the heading over the failed files reads 'failed again', which tells a second try from the first result.
     // When every file failed at the first try, the line above has said so already.
     var allFailed = job.imported === 0 && !job.stopped && job.attempt === 1;
     var failedTitle = n === 0 || allFailed ? '' : job.attempt > 1 && !job.stopped ? "".concat(files(n), " failed again:") : "".concat(files(n), " could not be imported:");

@@ -16,7 +16,7 @@ For: an app
 - Show `EmptyBox size="small"` when there is nothing left to import.
 - Show `loading` on the action while it imports, and keep the list on screen with the Checkboxes disabled.
 - Close the Modal when it works and show the new items where they live.
-- Follow the case 'Long job and its result' once the import starts.
+- Follow the case 'Long job and its result' when the import takes more than a few seconds or some items can fail. Its Modal then takes this one's place.
 
 ## Don't
 

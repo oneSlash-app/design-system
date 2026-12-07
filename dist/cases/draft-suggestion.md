@@ -18,7 +18,7 @@ For: an app, an agent
 - Show 'The suggestion could not be made.' with 'Try Again' and 'Dismiss' when the request fails. 'Try Again' is `loading` while it runs and keeps its label, as the case 'Load failure' says.
 - Keep focus on 'Proofread' when the result appears. Say it in a `role="status"` part that is on the page before its text is set: 'Suggestion ready.', 'No changes suggested.' or the failure.
 - Move focus to the field when 'Try Again' goes away, so a press never loses focus.
-- Show the rewrite as plain text when the draft is too long to compare, with one line above it: 'This draft is too long to mark each change.' `diffWords` compares up to 2,000 words and spaces on each side.
+- Show the rewrite as plain text when the draft is too long to compare, with one line above it: 'This draft is too long to mark each change.' `tooLongToDiff(draft, rewrite)` says when: `diffWords` compares up to 2,000 words and spaces on each side.
 - Take the suggestion away when the message is sent.
 
 ## Don't
@@ -33,7 +33,7 @@ For: an app, an agent
 
 ## Example: Suggestion above the field
 
-Uses: `Button`, `Center`, `Cluster`, `Composer`, `DiffText`, `Heading`, `Message`, `Paragraph`, `Stack`, `Surface`, `TimeStamp`, `UserImage`, `VisuallyHidden`, `diffWords`
+Uses: `Button`, `Center`, `Cluster`, `Composer`, `DiffText`, `Heading`, `Message`, `Paragraph`, `Stack`, `Surface`, `TimeStamp`, `UserImage`, `VisuallyHidden`, `diffWords`, `tooLongToDiff`
 
 ```tsx
 'use client';
@@ -45,7 +45,7 @@ import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Composer from 'oneslash-design-system/components/composer';
 import Surface from 'oneslash-design-system/components/surface';
-import DiffText, { diffWords } from 'oneslash-design-system/components/diffText';
+import DiffText, { diffWords, tooLongToDiff } from 'oneslash-design-system/components/diffText';
 import Button from 'oneslash-design-system/components/button';
 import VisuallyHidden from 'oneslash-design-system/components/visuallyHidden';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
@@ -75,9 +75,7 @@ const fixes: [RegExp, string][] = [
 const rewriteOf = (draft: string) => fixes.reduce((text, [from, to]) => text.replace(from, to), draft);
 
 // `diffWords` compares up to 2,000 words and spaces on each side. Past that it marks the whole draft as removed
-// and the whole rewrite as added, which tells the person nothing.
-const pieces = (text: string) => text.split(/(\s+)/).filter((piece) => piece !== '').length;
-const tooLongToCompare = (draft: string, rewrite: string) => pieces(draft) > 2000 || pieces(rewrite) > 2000;
+// and the whole rewrite as added, which tells the person nothing. `tooLongToDiff` says when.
 
 // What shows above the field: a rewrite, the line that says nothing would change, or the failure.
 type Suggestion = { state: 'ready'; rewrite: string } | { state: 'unchanged' } | { state: 'failed' };
@@ -192,7 +190,7 @@ export default function DraftSuggestionAboveTheField() {
               <Surface padding="small">
                 <Stack gap="medium">
                   {suggestion.state === 'ready' &&
-                    (tooLongToCompare(text, suggestion.rewrite) ? (
+                    (tooLongToDiff(text, suggestion.rewrite) ? (
                       <>
                         <Paragraph size="body2" tone="secondary" measure="none">This draft is too long to mark each change.</Paragraph>
                         {/* With no added or removed word, DiffText shows the rewrite as plain text and keeps its line breaks. */}
@@ -240,4 +238,4 @@ export default function DraftSuggestionAboveTheField() {
 
 ## Native
 
-On Apple leave this to Writing Tools where the device has it: a `TextEditor` gets it from the system, and it shows each change in the text with a way back to the original. On Android there is no system control, so show the rewrite in a `Card` above the field and mark the words with `TextDecoration.Underline` and `TextDecoration.LineThrough`.
+On Apple a `TextEditor` gets Writing Tools from the system on devices that have it. Leave proofreading to it and do not build a second one. On Android there is no system control, so show the rewrite in a `Card` above the field and mark the words with `TextDecoration.Underline` and `TextDecoration.LineThrough`.

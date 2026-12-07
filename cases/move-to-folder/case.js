@@ -33,6 +33,7 @@ module.exports = {
     'Let the folder under the pointer show that it takes the drop. `MenuItem` shows its selected fill and an outline while a row is over it.',
     'Take only a row of the list on a folder. A dragged file or selected text shows no drop state and does nothing.',
     "Carry one row with a drag. Move several rows from the selection bar of the case 'Bulk actions', with the same menu.",
+    "Count the rows in the line after a move of several: '3 reports moved to Design.' 'Undo' puts them all back. Check no folder in the menu when the rows are in different folders.",
     "Open the next row when the open one moves away, as the case 'List and detail' says.",
     "Put the thing back if the move fails, and say so in an error toast, as the case 'Undo' says.",
   ],

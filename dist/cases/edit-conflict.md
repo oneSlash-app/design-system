@@ -9,7 +9,7 @@ For: an app
 - Refuse the save when someone else saved first, and keep the person's text in the field until they choose.
 - Show an error `Alert` by the Save Button: 'Ben Carter changed this plan at 2:40 PM. Your changes are not saved.' Make it `variant="inline"` with `autoDismiss={false}` and no close button. It names who changed it and when, and says that the person's changes are not saved.
 - Keep the Save Button in its place while the conflict is open, `state="disabled"` with `focusableWhenDisabled`, so focus stays on it. Point it at the Alert with `aria-describedby`.
-- Offer 'Copy My Text' and 'Load Their Version' under the Alert for a short text. 'Copy My Text' reads 'Copied' for 2 seconds.
+- Offer 'Copy My Text' and 'Load Their Version' under the Alert for a short text. 'Copy My Text' reads 'Copied' for 2 seconds. Say so in a line under the Buttons when the clipboard refuses, in the words of the case 'More menu': 'Copying is blocked here. Select your text in the field and copy it.'
 - Let the person read the other version with 'Load Their Version' and come back to their own with 'Undo'. With a short text, going back and forth is quick.
 - Show a `Diff` of their version against the person's text for a long document: `diffLines(theirs, mine)` with `wrap`. Say above it what the marks mean. It compares line by line, so a paragraph with one changed word shows whole, once removed and once added.
 - Offer 'Save Mine Over Theirs' and 'Discard Mine' under the `Diff`.
@@ -214,7 +214,7 @@ export default function EditConflictKeepMine() {
 
 ## Option: Compare the two versions
 
-Use when: The text is a long document, written in short lines or paragraphs.
+Use when: The text is a long document, compared line by line.
 
 Uses: `Alert`, `Button`, `Center`, `Cluster`, `Diff`, `Heading`, `Modal`, `Paragraph`, `Stack`, `Surface`, `Textarea`, `diffLines`
 

@@ -26,7 +26,7 @@ For: an app
 - Do not put the count of the job in a Button label, such as 'Importing… 3/12'. The case 'Import checklist' says the same.
 - Do not lock the Modal while the job runs.
 - Do not stop the job when the Modal closes.
-- Do not show the result in a toast. A toast closes before the person can read which files failed.
+- Do not show a result with failed files only in a toast. A toast closes before the person can read which files failed. The toast of the rule 'Success shows where the person is looking' is for a job whose Modal and line are both gone.
 - Do not show a success line when nothing was imported.
 - Do not say only that some files failed. Name each file and its reason.
 - Do not run every file again on 'Try Failed Again'.
@@ -144,7 +144,7 @@ function resultOf(job: Job) {
   else lines.push(job.stopped ? 'No files were imported.' : `None of the ${total} files could be imported.`);
   if (job.left > 0) lines.push(`${files(job.left)} ${job.left === 1 ? 'was' : 'were'} not started.`);
   const n = job.failed.length;
-  // After a second try the line says so, so the person can tell that the try ran.
+  // After a second try the heading over the failed files reads 'failed again', which tells a second try from the first result.
   // When every file failed at the first try, the line above has said so already.
   const allFailed = job.imported === 0 && !job.stopped && job.attempt === 1;
   const failedTitle = n === 0 || allFailed ? '' : job.attempt > 1 && !job.stopped ? `${files(n)} failed again:` : `${files(n)} could not be imported:`;
@@ -402,7 +402,7 @@ export default function LongJobModal() {
 
 ## Option: Progress in a line on the page
 
-Use when: It runs while the person works on.
+Use when: It runs while the person keeps working.
 
 Uses: `Alert`, `Button`, `Center`, `Cluster`, `Heading`, `List`, `Modal`, `Paragraph`, `Stack`, `Surface`, `VisuallyHidden`
 
@@ -511,7 +511,7 @@ function resultOf(job: Job) {
   else lines.push(job.stopped ? 'No files were imported.' : `None of the ${total} files could be imported.`);
   if (job.left > 0) lines.push(`${files(job.left)} ${job.left === 1 ? 'was' : 'were'} not started.`);
   const n = job.failed.length;
-  // After a second try the line says so, so the person can tell that the try ran.
+  // After a second try the heading over the failed files reads 'failed again', which tells a second try from the first result.
   // When every file failed at the first try, the line above has said so already.
   const allFailed = job.imported === 0 && !job.stopped && job.attempt === 1;
   const failedTitle = n === 0 || allFailed ? '' : job.attempt > 1 && !job.stopped ? `${files(n)} failed again:` : `${files(n)} could not be imported:`;

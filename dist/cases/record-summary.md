@@ -7,7 +7,7 @@ For: an app, an agent
 ## Do
 
 - Use `TabsContainer` with a `Tab` 'Comments' and a `Tab` 'Summary', and a `TabPanel` for each. Give each `Tab` an `id` and `controls`, as the case 'Tabbed panels' says. 'Comments' comes first.
-- Show the summary as a `Message` from the agent, with the marks the rule 'An agent says what it is' asks for: `UserImage` with `icon={Bot}`, the name 'Acme Agent', an 'Agent' `Tag` and the model name.
+- Show the summary as a `Message` from the agent, with the marks the rule 'An agent says what it is' asks for: `UserImage` with an `icon`, the name 'Acme Agent', an 'Agent' `Tag` and the model name.
 - Say the summary's age and what it misses in one line above it: 'Summarized 2 hours ago. 3 comments are newer.'
 - Put a small 'Update' Button beside that line while comments are newer. Show no Button when nothing is newer.
 - Make 'Update' `loading` while the summary is made. It keeps its label and stays focusable.
@@ -15,10 +15,13 @@ For: an app, an agent
 - Show the new summary when it is ready. The line then reads 'Summarized just now.' and 'Update' is gone, so move focus to the panel's heading, which has `tabIndex={-1}`.
 - Keep the old summary and its age when an update fails, and say so in a warning `Alert` above it, as the case 'Refresh that failed' says: 'Could not update. Showing the summary from 2 hours ago.'
 - Pass 'Try Again' as that Alert's `action`. It is `loading` while it runs and keeps its label. 'Update' stays where it is and keeps focus, and only one of the two runs at a time.
+- Keep the `Alert` and the old summary when a try fails again, and say 'Could not update again.' in the hidden `role="status"` part.
 - Move focus to the panel's heading when 'Try Again' worked, because the `Alert` and 'Update' are gone. Say 'Summary updated.' in a hidden `role="status"` part.
-- Show 'The summary could not be made.' in an error `Alert` with 'Try Again' only for a first summary, when there is no old one to show, as the case 'Load failure' says.
+- Show 'The summary could not be made.' in an error `Alert` with 'Try Again' only for a first summary, when there is no old one to show. The case 'Load failure' says the same.
 - Follow the rule 'An agent shows its sources'. Put a `SourceCard` under each claim that names a decision. Its title is who wrote the comment, and its `meta` says when: 'Nov 16, 2026, 10:12 AM'.
-- Open the comment from its card as the case 'Arrival at a linked item' says: select 'Comments', scroll to the comment, mark it for 2 seconds and move focus to its first control.
+- Keep the cards under their claims, not in the footer. The Tag under the summary names the kind, so `meta` holds only the time. A claim that names no decision gets no card.
+- Make each card a link, with `href` set to the comment's address.
+- Open the comment from its card as the case 'Arrival at a linked item' says. Select 'Comments', scroll to the comment, mark it for 2 seconds and move focus to its first control.
 - Name the kind of source in a `Tag` under the summary, 'From Comments', as the case 'Reply sources' does.
 - Wait for a press before you make or update a summary on a plan that pays per use.
 
@@ -175,8 +178,8 @@ export default function RecordSummaryTab() {
     }, 1200);
   }
 
-  // A real app makes each card a link to the comment's address, such as ?comment=c4, and does this on arrival.
-  // It follows the case 'Arrival at a linked item'.
+  // Each card is a link to the comment's address. A real app does this on arrival at that address; the example
+  // does it on the press and stays on the page. It follows the case 'Arrival at a linked item'.
   function openComment(id: string) {
     setTab('comments');
     setMarked(id);
@@ -330,7 +333,11 @@ export default function RecordSummaryTab() {
                             title={author(d.comment).from}
                             meta={when(author(d.comment).at)}
                             action="Open"
-                            onClick={() => openComment(d.comment)}
+                            href={`#record-summary-${d.comment}`}
+                            onLinkClick={(e) => {
+                              e.preventDefault();
+                              openComment(d.comment);
+                            }}
                           />
                         </Stack>
                       ))}

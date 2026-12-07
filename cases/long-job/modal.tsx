@@ -103,7 +103,7 @@ function resultOf(job: Job) {
   else lines.push(job.stopped ? 'No files were imported.' : `None of the ${total} files could be imported.`);
   if (job.left > 0) lines.push(`${files(job.left)} ${job.left === 1 ? 'was' : 'were'} not started.`);
   const n = job.failed.length;
-  // After a second try the line says so, so the person can tell that the try ran.
+  // After a second try the heading over the failed files reads 'failed again', which tells a second try from the first result.
   // When every file failed at the first try, the line above has said so already.
   const allFailed = job.imported === 0 && !job.stopped && job.attempt === 1;
   const failedTitle = n === 0 || allFailed ? '' : job.attempt > 1 && !job.stopped ? `${files(n)} failed again:` : `${files(n)} could not be imported:`;

@@ -16,7 +16,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Composer from '../../components/composer';
 import Surface from '../../components/surface';
-import DiffText, { diffWords } from '../../components/diffText';
+import DiffText, { diffWords, tooLongToDiff } from '../../components/diffText';
 import Button from '../../components/button';
 import VisuallyHidden from '../../components/visuallyHidden';
 import { Center, Cluster, Stack } from '../../components/layout';
@@ -41,10 +41,6 @@ var rewriteOf = function (draft) { return fixes.reduce(function (text, _a) {
     var from = _a[0], to = _a[1];
     return text.replace(from, to);
 }, draft); };
-// `diffWords` compares up to 2,000 words and spaces on each side. Past that it marks the whole draft as removed
-// and the whole rewrite as added, which tells the person nothing.
-var pieces = function (text) { return text.split(/(\s+)/).filter(function (piece) { return piece !== ''; }).length; };
-var tooLongToCompare = function (draft, rewrite) { return pieces(draft) > 2000 || pieces(rewrite) > 2000; };
 export default function DraftSuggestionAboveTheField() {
     var _a = useState(firstThread), thread = _a[0], setThread = _a[1];
     var _b = useState(firstDraft), text = _b[0], setText = _b[1];
@@ -134,7 +130,7 @@ export default function DraftSuggestionAboveTheField() {
         <Composer ref={field} id="draft-suggestion-message" aria-label="Message" placeholder="Message the team" value={text} onChange={change} onSubmit={send} above={suggestion ? (<Surface padding="small">
                 <Stack gap="medium">
                   {suggestion.state === 'ready' &&
-                (tooLongToCompare(text, suggestion.rewrite) ? (<>
+                (tooLongToDiff(text, suggestion.rewrite) ? (<>
                         <Paragraph size="body2" tone="secondary" measure="none">This draft is too long to mark each change.</Paragraph>
                         {/* With no added or removed word, DiffText shows the rewrite as plain text and keeps its line breaks. */}
                         <DiffText words={[{ kind: 'same', text: suggestion.rewrite }]} label="Suggested text"/>

@@ -48,7 +48,8 @@ export default function ArchivedItemItem() {
     move?.();
   });
 
-  // No confirm: it can be archived again. The Alert and its Button go, the message box comes back, and focus goes to it.
+  // No confirm and no 'Undo': it can be archived again. A real app has 'Archive' among the task's own actions,
+  // which this example leaves out. The Alert and its Button go, the message box comes back, and focus goes to it.
   // A real app puts the Alert back if the request fails, and says so in an error toast.
   function unarchive() {
     setArchived(false);

@@ -16,7 +16,7 @@ module.exports = {
     {
       id: 'line',
       title: 'Progress in a line on the page',
-      useWhen: 'It runs while the person works on.',
+      useWhen: 'It runs while the person keeps working.',
       example: 'line.tsx',
     },
   ],
@@ -40,7 +40,7 @@ module.exports = {
     "Do not put the count of the job in a Button label, such as 'Importing… 3/12'. The case 'Import checklist' says the same.",
     'Do not lock the Modal while the job runs.',
     'Do not stop the job when the Modal closes.',
-    'Do not show the result in a toast. A toast closes before the person can read which files failed.',
+    "Do not show a result with failed files only in a toast. A toast closes before the person can read which files failed. The toast of the rule 'Success shows where the person is looking' is for a job whose Modal and line are both gone.",
     'Do not show a success line when nothing was imported.',
     'Do not say only that some files failed. Name each file and its reason.',
     "Do not run every file again on 'Try Failed Again'.",
