@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.34.1] - 2026-12-06
+
+A fix for the times in the audit log. Web only.
+
+### Added
+
+- `TimeStamp` `timeZone`: with `absolute` or `written`, prints the time on a named clock, such as `America/Los_Angeles`. Use it when the page says whose clock the times use. Without it, the time is the reader's own, as before.
+
+### Fixed
+
+- `audit-log`: the times read the same on every computer again. Since 2.33.0 they followed the reader's clock, while the page said 'Times are in Pacific Time'. The example now passes `timeZone`, and the rule says to.
+
 ## [2.34.0] - 2026-12-06
 
 The two part gaps held from 2.33.0: a people picker, and a table that stacks on a phone. Web only.

@@ -184,3 +184,14 @@ export const Written: Story = {
     </div>
   ),
 };
+
+// A time printed on a named clock, for a page that says whose clock the times use. It reads the same on every computer.
+export const InATimeZone: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <TimeStamp createdAt="2026-11-16T22:40:00Z" dateFormat="written" timeZone="America/Los_Angeles" />
+      <TimeStamp createdAt="2026-11-16T22:40:00Z" dateFormat="written" timeZone="Asia/Tokyo" />
+      <TimeStamp createdAt="2026-11-16T22:40:00Z" dateFormat="absolute" timeZone="America/Los_Angeles" />
+    </div>
+  ),
+};
