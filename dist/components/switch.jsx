@@ -43,7 +43,9 @@ export default function Switch(_a) {
         </div>
         <button type="button" role="switch" id={switchId} aria-checked={checked} aria-label={ariaLabel} aria-describedby={describedBy} aria-invalid={error ? true : undefined} aria-busy={busy || undefined} disabled={disabled} onClick={handleClick} className={"relative flex flex-shrink-0 items-center w-10 h-6 px-0.5 rounded-full border-2 ".concat(stateTransition, " ").concat(focusRing, " ").concat(track, " ").concat(disabled ? 'cursor-not-allowed' : busy ? 'cursor-wait' : 'cursor-pointer')}>
           <span aria-hidden="true" className={"flex items-center justify-center w-4 h-4 rounded-full ".concat(thumb, " transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ").concat(checked ? 'translate-x-4' : 'translate-x-0')}>
-            {busy && (<span className={"w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin motion-reduce:animate-none ".concat(spinner)}/>)}
+            {busy && (
+        // A spinner keeps turning under reduced motion, as LoadingSmall does: a still ring reads as stuck
+        <span className={"w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin ".concat(spinner)}/>)}
           </span>
         </button>
       </div>

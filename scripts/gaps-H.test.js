@@ -207,3 +207,12 @@ test('a read-only PeoplePicker keeps its colors and a disabled one drops its Tab
   assert.match(disabled, /<input id="who"[^>]*disabled=""/);
   assert.match(disabled, /aria-label="Remove Mia Park" tabindex="-1" disabled=""/);
 });
+
+test('every spinner keeps turning under reduced motion: none pairs animate-spin with motion-reduce:animate-none', () => {
+  const dir = path.join(__dirname, '..', 'components');
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.tsx'))) {
+    for (const line of fs.readFileSync(path.join(dir, file), 'utf8').split('\n')) {
+      if (line.includes('animate-spin')) assert.doesNotMatch(line, /motion-reduce:animate-none/, file);
+    }
+  }
+});
