@@ -306,6 +306,7 @@ For each web component, the table gives the native control to use. System contro
 | copyField | A `LabeledContent` row with the value in a `Text` (`.textSelection(.enabled)`) and a `Button` that sets `UIPasteboard` / `NSPasteboard` | An `OutlinedTextField` with `readOnly = true` and a `trailingIcon` `TextButton` that calls `LocalClipboard` | Show "Copied" for 2 seconds only after the write succeeds. Announce it for VoiceOver / TalkBack. A secret shown once gets the line under it. |
 | dateField | `DatePicker` with `.datePickerStyle(.compact)` and `in:` for the range | `DatePicker` in a `DatePickerDialog`, opened from a read-only `OutlinedTextField`, with `selectableDates` for the range | The system picker cannot hold a day outside the range, so there is no out-of-range message. Store the day as `YYYY-MM-DD`, not a time. |
 | diff | A `ScrollView([.horizontal, .vertical])` of a `LazyVStack` of rows: a `Text("+")` or `Text("-")` mark, then the line `.monospaced()`, with `.accessibilityLabel("Added: …")` or `"Removed: …"` | A `LazyColumn` in a `horizontalScroll` of rows: a mark `Text`, then the line in the code family, with `semantics { contentDescription = "Added: …" }` or `"Removed: …"` | No system control shows a diff, so it is a monospaced text view with a mark on each row. Added lines use the `success` fill and removed lines the `error` fill, quiet, with primary text. The mark and the spoken word say it too, never color alone. No change shows the empty text. |
+| diffText | One `Text` built from an `AttributedString`: an added run has `.underlineStyle = .single` and the `success` background, a removed run `.strikethroughStyle = .single` and the `error` background, and one `.accessibilityLabel` on the `Text` that says the whole line with "Added: …" and "Removed: …" before the changed words | One `Text` with an `AnnotatedString`: an added span has `TextDecoration.Underline` and the `success` background, a removed span `TextDecoration.LineThrough` and the `error` background, and the spoken text says "Added: …" or "Removed: …" | The changed words sit inside the line, not in rows. The fills are quiet, with primary text. The underline, the line through and the spoken word say it too, never color alone. Long words wrap inside the text. |
 | mention | A run in an `AttributedString`: the name with `@` before it, `.backgroundColor` and medium weight; the reader's own mention uses the accent fill and semibold | A `SpanStyle` in an `AnnotatedString`: `background` and `FontWeight.Medium`; the reader's own mention uses the accent fill and `FontWeight.SemiBold`. A linked mention is a `LinkAnnotation` | A mention is styled text inside the message, not a separate control. Add "(you)" to the accessibility label of the reader's own mention, so color is not the only sign. |
 | drawer | `.sheet` with `.presentationDetents` on iPhone; `.inspector` on iPad and Mac | `ModalNavigationDrawer` for `side="start"`; `ModalBottomSheet` for `side="end"` | The system sheet, inspector and drawer handle the scrim, swipe to close and focus. `ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`. |
 | dropZone | `PhotosPicker` for pictures, or `.fileImporter` for files, behind a `Button`; add `.dropDestination(for:)` on macOS and iPad | `rememberLauncherForActivityResult` with `PickVisualMedia()` for pictures, or `OpenDocument()` for files, started from a `Button` | iPhone and Android have no drop target: the Button is the whole control. Check the type and size when the system hands the file back, and report the reason so the screen can write the error. |
@@ -320,7 +321,7 @@ For each web component, the table gives the native control to use. System contro
 | icon | `Image(systemName:)` (SF Symbols) | Material Symbols |  |
 | iconButton | `Button` with a `Label` and `.labelStyle(.iconOnly)` | `IconButton` |  |
 | image | `Image` / `AsyncImage` | `Image` with the app's image loader |  |
-| itemList | `List(selection:)` inside a `NavigationSplitView` | A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows | The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. |
+| itemList | `List(selection:)` inside a `NavigationSplitView` | A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows | The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. Reordering rows is `.onMove` with `EditButton` (SwiftUI), where the system draws its own handle, or a `LazyColumn` with a drag handle on each row (Compose). A row dragged onto a `MenuItem` with `onDropItem` is `.draggable` on the row and `.dropDestination(for:)` on the target (SwiftUI), or `dragAndDropSource` and `dragAndDropTarget` (Compose). |
 | keyCap | `.keyboardShortcut` on the `Button` or menu `Button`; the system draws the keys in menus | A `Text` in the mono style per key, inside a `Surface` with a border | An app screen shows a shortcut in its menu, where the system draws it. Draw caps only on a help screen. |
 | layout | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `VStack` / `HStack` / `Grid`; Compose `Column` / `Row` / `LazyVerticalGrid`. `Center` and `Split` are for web pages; a native screen is already one column. |
 | lightbox | `.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image; a `VideoPlayer` (AVKit) on a video page | A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager`; a Media3 `PlayerView` with subtitles on a video page | The system pager gives the swipe; keep a Close button and say "2 of 5" in the title. A video uses the system player and its captions, never starts by itself, and pauses when its page is left or the viewer closes. |
@@ -330,9 +331,10 @@ For each web component, the table gives the native control to use. System contro
 | linkCard | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`. |
 | list | `List` | `LazyColumn` of `ListItem` | A short bulleted passage inside text stays `Text` lines. |
 | loadingScreen | `ProgressView` | `CircularProgressIndicator` |  |
+| loadMore | A small `Button` with `.buttonStyle(.bordered)` at the end of the `List` or `LazyVStack`. While it loads, a `ProgressView` sits beside the label, which stays; a press is ignored. With `auto`, `.onAppear` on the row calls the load | A small `FilledTonalButton` at the end of the `LazyColumn`, with a `CircularProgressIndicator` beside the label while it loads; a press is ignored. With `auto`, a `LaunchedEffect` on the last visible item calls the load | The system list tells a row when it appears, so `auto` needs no observer of its own: call the load once per page, and not again until it has finished. A failed load stops the automatic call and leaves it to a press. At the top of a list, keep the rows in view where they are when rows are added above. |
 | markdown | A `VStack` of the same subset of blocks, each line of text a `Text(AttributedString(markdown:options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))`, code in `codeBlock` | A `Column` of the same subset, parsed by hand (Compose has no system markdown), each line of text a `Text` with an `AnnotatedString` whose links are `LinkAnnotation.Url` | Headings to three levels, lists one level deep, fenced code, rules, bold, italic, inline code and links. Only http, https and mailto links open; a table shows as code and an image as its alt text. |
 | menu | `Menu` or `.contextMenu` | `DropdownMenu` |  |
-| menuItem | `Button` inside a `Menu` | `DropdownMenuItem` | In a sidebar: a `List` row / `NavigationDrawerItem`. |
+| menuItem | `Button` inside a `Menu` | `DropdownMenuItem` | In a sidebar: a `List` row / `NavigationDrawerItem`. With `onDropItem`, the row takes a dragged list row: `.dropDestination(for:)` (SwiftUI) or `dragAndDropTarget` (Compose); the system draws the highlight. |
 | message | An `HStack` with `ODSAvatar` and a `VStack` of the header and the body | A `Row` with `OdsAvatar` and a `Column` of the header and the body | SwiftUI and Compose have no message row. Mark an agent with `ODSTag` / `OdsTag` after its name. |
 | modal | `.sheet` or `.alert` | `ModalBottomSheet` or `AlertDialog` | `ModalBottomSheet` needs `@OptIn(ExperimentalMaterial3Api::class)`. `size="fill"` is the full-screen cover: `.fullScreenCover` / a full-width `Dialog` (`usePlatformDefaultWidth = false`). |
 | navigation | `NavigationSplitView` with a sidebar `List` | `NavigationRail` or `ModalNavigationDrawer` with `NavigationDrawerItem` |  |
@@ -501,6 +503,14 @@ Answer: A problem with one field shows under that field, through the field's `er
 
 File: cases/form-errors.md
 
+### Motion stops for a reader who asks, and anything that starts by itself can be paused
+
+A page or a screen has something that moves: a reveal on scroll, a slide, a tilt, a demo that plays on its own, or words that change by themselves.
+
+Answer: Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.
+
+File: cases/motion-can-stop.md
+
 ### A number shows its unit and never shows 0 for unknown
 
 A page shows counts, money, sizes, shares or changes.
@@ -569,15 +579,18 @@ File: cases/success-feedback.md
 | Tool call | The agent used a tool during a run, and a person wants to see what it ran, with what input, and what came back. | cases/agent-tool-call.md |
 | API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
 | App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
+| Archived item | A thing was archived, such as a task. It is kept and can be read, but nobody can add to it until someone unarchives it. | cases/archived-item.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Ask page | A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources. | cases/ask-page.md |
 | Audit log | An admin reads who did what and when in the workspace, to check on security and on changes. | cases/audit-log.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
+| Copy that is behind its source | A person reads a document that was made from something else, such as a thread or a page in another tool. The source may have changed since. | cases/behind-its-source.md |
 | Billing page | A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid. | cases/billing-page.md |
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
 | Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Bulk actions | A person picks several rows of a list or a table and does one thing to all of them at once. | cases/bulk-actions.md |
+| Category filter on an index | A visitor narrows an index, such as a site's articles or projects, to one of a fixed set of categories. | cases/category-filter.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
 | Chart | A dashboard shows how a count moved over its range, day by day or week by week. | cases/chart.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -599,6 +612,8 @@ File: cases/success-feedback.md
 | Date field | A person gives one day, such as when a token expires or their date of birth. | cases/date-field.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Docs component page | A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes. | cases/docs-component-page.md |
+| Writing suggestion on a draft | A person has typed a message and asks for a rewrite of it before they send it. | cases/draft-suggestion.md |
+| Edit conflict | A person presses Save on something they edited, and someone else saved their own changes to it first. | cases/edit-conflict.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
 | Empty list | A list has loaded, and there is nothing in it yet. | cases/empty-list.md |
 | Empty until set up | A pane is empty because something it needs is not set up yet, such as a connected account. | cases/empty-not-set-up.md |
@@ -620,10 +635,14 @@ File: cases/success-feedback.md
 | Hero | A marketing page opens by saying what the product is and asking for one thing. | cases/landing-hero.md |
 | Leaderboard | A dashboard shows who did the most of something over its range, such as who left the most comments this week. | cases/leaderboard.md |
 | Legal page | A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree. | cases/legal-page.md |
+| Arrival at a linked item | A person follows a link to one thing inside a page, such as a thread in a list that has filters on, or one message in a long thread. | cases/linked-item-arrival.md |
+| List order | A person puts the rows of a list in the order they want, such as the folders in a sidebar or the reports they pinned. | cases/list-order.md |
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
 | Long-form page | A person reads one long piece, such as a post, a case study or a method, from the top down, and may come back to part of it. | cases/long-form-page.md |
+| Long job and its result | A person starts a job that works through many items and takes more than a few seconds, such as an import of files. It runs, then says what worked and what did not. | cases/long-job.md |
+| Long text in a thread | A message in a thread is very long, or a person pastes a long text into the message box. Either one would push the rest of the thread out of view. | cases/long-text-in-a-thread.md |
 | List and detail | A person opens an item from a list, such as a message or a report, and reads or acts on it. | cases/master-detail.md |
 | Members | An admin sees who is in the workspace, changes their roles, removes people and invites more. | cases/members-list.md |
 | Mention list | A person types @ in the message box to name someone, or the agent. | cases/mention-list.md |
@@ -636,15 +655,19 @@ File: cases/success-feedback.md
 | Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
 | Message that did not send | A person sent a message and it did not reach the people it was for, because the app is offline or because something needs fixing first. | cases/message-send-failure.md |
 | Menu on a phone | A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one. | cases/mobile-menu.md |
+| Move to a folder | A person moves a thing from one folder to another, such as a report from Finance to Design. | cases/move-to-folder.md |
 | Newsletter sign-up | A reader of the public site wants to hear about the product by email, without making an account. | cases/newsletter-signup.md |
 | No access | A person reaches a page or a setting that their role does not let them see or change, often by a link someone sent. | cases/no-access.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
+| Option that is not ready yet | A set of options shows one that the product does not offer yet. Nobody can get it today, on any plan. | cases/not-ready-option.md |
 | Notification setting | A person chooses how much a channel or a thread notifies them. | cases/notification-menu.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
+| Older messages | A thread is longer than what it loads at first, and a person wants the messages before the first one they see. | cases/older-messages.md |
 | On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
 | On this page | A person reads a long page and wants to see its sections, jump to one and know which one they are in. | cases/on-this-page.md |
 | First-run setup | A person has just signed up, and the app needs a few things from them before it works or before it is fully set up. | cases/onboarding.md |
 | More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
+| Setup for your own agent | The product is a tool server: an agent a person already uses can work with it. The person needs its address and the steps for their agent. | cases/own-agent-setup.md |
 | Page end | A page has said what it had to say, and its last block decides what the visitor does next. | cases/page-end.md |
 | Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |
 | Short list on a dashboard | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
@@ -661,6 +684,8 @@ File: cases/success-feedback.md
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
+| Generated summary | A long thread or record has a summary that an agent wrote, and a person opens it to catch up. | cases/record-summary.md |
+| Refresh that failed | A list is on screen, and a refresh of it fails. The rows the person was reading are still good, only older. | cases/refresh-failure.md |
 | Rename | A person renames something, such as a project or a channel. | cases/rename.md |
 | Reply feedback | The agent has replied, and the person can say whether the reply helped. | cases/reply-feedback.md |
 | Reply sources | The agent answered from things it read, and the person may want to check them. | cases/reply-sources.md |

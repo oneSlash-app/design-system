@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { dist } = require('./compile-dist');
 
-const { diffLines } = require(path.join(dist, 'internal', 'diff.js'));
+const { diffLines, diffWords, tooLongToDiff, MAX_DIFF_WORDS } = require(path.join(dist, 'internal', 'diff.js'));
 
 test('diffLines keeps same lines, and removes before it adds, with line numbers', () => {
   assert.deepEqual(diffLines('a\nb\nc', 'a\nx\nc'), [
@@ -56,4 +56,73 @@ test('diffLines past 2,000 lines on either side matches nothing', () => {
   // 2,000 lines is still matched
   const edge = Array.from({ length: 2000 }, (_, i) => `line ${i}`).join('\n');
   assert.ok(diffLines(edge, edge).every((l) => l.kind === 'same'));
+});
+
+test('diffWords keeps spaces as tokens, and removes before it adds', () => {
+  assert.deepEqual(diffWords('the quick fox', 'the slow fox'), [
+    { kind: 'same', text: 'the ' },
+    { kind: 'removed', text: 'quick' },
+    { kind: 'added', text: 'slow' },
+    { kind: 'same', text: ' fox' },
+  ]);
+});
+
+test('diffWords of equal texts is one same, and an empty side gives one removed or added', () => {
+  assert.deepEqual(diffWords('a b  c', 'a b  c'), [{ kind: 'same', text: 'a b  c' }]);
+  assert.deepEqual(diffWords('', 'a b'), [{ kind: 'added', text: 'a b' }]);
+  assert.deepEqual(diffWords('a b', ''), [{ kind: 'removed', text: 'a b' }]);
+  assert.deepEqual(diffWords('', ''), []);
+});
+
+test('diffWords marks a change at the very start and the very end, and a change in spacing only', () => {
+  assert.deepEqual(diffWords('a b', 'x b y').map((w) => w.kind + ':' + w.text), ['removed:a', 'added:x', 'same: b', 'added: y']);
+  assert.deepEqual(diffWords('a b', 'a  b').map((w) => w.kind + ':' + w.text), ['same:a', 'removed: ', 'added:  ', 'same:b']);
+});
+
+test('diffWords keeps newlines in the text and joins what it gives back to both texts', () => {
+  const before = 'one\ntwo three';
+  const after = 'one\ntwo four five';
+  const out = diffWords(before, after);
+  assert.equal(out.filter((w) => w.kind !== 'added').map((w) => w.text).join(''), before);
+  assert.equal(out.filter((w) => w.kind !== 'removed').map((w) => w.text).join(''), after);
+  assert.ok(out.every((w, i) => i === 0 || out[i - 1].kind !== w.kind));
+});
+
+test('diffWords past 2,000 tokens on either side removes all of before, then adds all of after', () => {
+  assert.equal(MAX_DIFF_WORDS, 2000);
+  const long = Array.from({ length: 1001 }, (_, i) => `w${i}`).join(' '); // 2,001 tokens
+  assert.deepEqual(diffWords(long, 'a b'), [{ kind: 'removed', text: long }, { kind: 'added', text: 'a b' }]);
+  assert.deepEqual(diffWords('a b', long), [{ kind: 'removed', text: 'a b' }, { kind: 'added', text: long }]);
+  const ok = Array.from({ length: 1000 }, (_, i) => `w${i}`).join(' '); // 1,999 tokens
+  assert.deepEqual(diffWords(ok, ok), [{ kind: 'same', text: ok }]);
+});
+
+test('tooLongToDiff is false at 2,000 tokens and one under, true one over, on either side, and agrees with diffWords', () => {
+  // n words joined by single spaces are 2n - 1 tokens; a trailing space adds one
+  const words = (n) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');
+  const under = words(1000); // 1,999 tokens
+  const at = `${under} `; // 2,000 tokens
+  const over = words(1001); // 2,001 tokens
+  assert.equal(tooLongToDiff(under, 'a b'), false);
+  assert.equal(tooLongToDiff(at, 'a b'), false);
+  assert.equal(tooLongToDiff(over, 'a b'), true);
+  assert.equal(tooLongToDiff('a b', at), false);
+  assert.equal(tooLongToDiff('a b', over), true);
+  assert.equal(tooLongToDiff('', ''), false);
+  // At the limit diffWords still matches word by word; one over it gives up
+  assert.deepEqual(diffWords(at, at), [{ kind: 'same', text: at }]);
+  assert.deepEqual(diffWords(over, over), [{ kind: 'removed', text: over }, { kind: 'added', text: over }]);
+});
+
+test('diffWords treats a text with no spaces as one token', () => {
+  assert.deepEqual(diffWords('今日は晴れです', '今日は雨です'), [{ kind: 'removed', text: '今日は晴れです' }, { kind: 'added', text: '今日は雨です' }]);
+});
+
+test('tooLongToDiff goes out with DiffText and the package index, and the limit itself stays internal', () => {
+  const fs = require('node:fs');
+  const part = fs.readFileSync(path.join(dist, 'components', 'diffText.d.ts'), 'utf8');
+  assert.match(part, /export \{[^}]*\btooLongToDiff\b[^}]*\} from '\.\.\/internal\/diff'/);
+  assert.doesNotMatch(part, /MAX_DIFF_WORDS/);
+  assert.match(fs.readFileSync(path.join(dist, 'index.d.ts'), 'utf8'), /export \* from '\.\/components\/diffText'/);
+  assert.match(fs.readFileSync(path.join(dist, 'internal', 'diff.d.ts'), 'utf8'), /export declare function tooLongToDiff\(before: string, after: string\): boolean;/);
 });

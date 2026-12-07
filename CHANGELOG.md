@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.35.0] - 2026-12-07
+
+Design cases, batch 13: order, moves, long jobs and things that fall behind. Web only.
+
+### Added
+
+- `ItemList` `onReorder`: each row gets a handle. Space or Enter lifts the row, the arrows move it, Space or Enter drops it, and Escape puts it back. The list says each move out loud. `reorderLabels` changes the words. `moveItem(items, from, to)` returns the list in its new order.
+- `ItemList` `draggable`: a row can be dragged with the browser's own drag. A drag carries one row.
+- `MenuItem` `onDropItem`: the item takes a dropped list row and gets its id. It ignores files, text and links, and shows a fill and a ring while a row is over it.
+- `DiffText`: one line of text with the changed words marked. Added words are underlined and removed words are struck through, and a screen reader hears 'Added' and 'Removed'. `diffWords(before, after)` makes the words. `tooLongToDiff(before, after)` says when the two texts are too long to compare word by word.
+- `LoadMore`: a Button that loads the next page of a list. With `auto` it presses itself when it comes into view. With `edge="top"` it sits above the first row and the rows in view stay where they are when earlier rows arrive. `failed` and `failedText` show a failure and keep 'Try Again' in view.
+- `Message` takes a ref to its root element.
+- The rule `motion-can-stop`: motion stops for a reader who asks, and anything that starts by itself can be paused.
+- Fifteen design cases: `list-order`, `move-to-folder`, `category-filter`, `linked-item-arrival`, `archived-item`, `draft-suggestion`, `record-summary`, `older-messages`, `long-text-in-a-thread`, `long-job`, `refresh-failure`, `edit-conflict`, `behind-its-source`, `not-ready-option`, `own-agent-setup`.
+- Native mapping rows for reorder, a drop target, `diffText` and `loadMore`.
+
+### Changed
+
+- Fourteen released cases gain one line that points to a new case or rule: `product-demo`, `customer-quotes`, `landing-hero`, `tabbed-panels`, `bulk-actions`, `import-checklist`, `load-failure`, `undo-action`, `message-row`, `message-composer`, `master-detail`, `connection-status`, `integrations-list`, `tool-server-connect`. Their examples did not change.
+
+### Notes
+
+- Released parts render as on 2.34.1 when the new props are unused.
+- No new dependency and no new color token.
+
 ## [2.34.1] - 2026-12-06
 
 A fix for the times in the audit log. Web only.

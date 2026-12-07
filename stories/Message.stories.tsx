@@ -106,3 +106,26 @@ export const ActionsVisible: Story = {
     </Message>
   ),
 };
+
+// Test-only: a button that scrolls to a row and moves focus to it through the row's ref.
+// The row is not a tab stop, so focus() does nothing here; the ref is what a page uses to scroll to it.
+const RefProbeBox = () => {
+  const ref = useRef<HTMLElement>(null);
+  return (
+    <div style={{ width: "320px" }}>
+      <IconButton color="iconOnly" state="enabled" size="tiny" iconName="Copy" ariaLabel="Go to message" onClick={() => ref.current?.scrollIntoView({ block: "center" })} />
+      <div style={{ height: 120, overflowY: "auto" }}>
+        <div style={{ height: 400 }} />
+        <Message ref={ref} id="ref-target" aria-label="Linked message" tone="highlight" name="Ben Carter">
+          <Paragraph>This one is linked.</Paragraph>
+        </Message>
+        <div style={{ height: 400 }} />
+      </div>
+    </div>
+  );
+};
+
+export const RefProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <RefProbeBox />,
+};

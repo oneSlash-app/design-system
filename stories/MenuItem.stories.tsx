@@ -3,6 +3,8 @@ import React from "react";
 import MenuItem from "../components/menuItem";
 import Menu from "../components/menu";
 import IconButton from "../components/iconButton";
+import ItemList from "../components/itemList";
+import { ITEM_DRAG_TYPE } from "../internal/reorder";
 
 const meta: Meta<typeof MenuItem> = {
   title: "Components/MenuItem",
@@ -189,4 +191,63 @@ export const NavigableDisabledProbe: Story = {
       <MenuItem size="small" label="Delete" role="menuitem" />
     </Menu>
   ),
+};
+
+const dropRows = [
+  { id: "budget", label: "Budget review" },
+  { id: "hiring", label: "Hiring plan" },
+  { id: "launch", label: "Launch checklist" },
+];
+
+function DropRows({ probe = false }: { probe?: boolean }) {
+  const [moved, setMoved] = React.useState<string[]>([]);
+  const [calls, setCalls] = React.useState(0);
+  const [last, setLast] = React.useState("none");
+  const drop = (folder: string) => (id: string) => {
+    setCalls((n) => n + 1);
+    setLast(`${id} to ${folder}`);
+    setMoved((now) => [...now, id]);
+  };
+  const rows = dropRows.filter((row) => !moved.includes(row.id));
+  return (
+    <div className="flex gap-6 p-4">
+      <div style={{ width: 240 }}>
+        <ItemList id="tasks" aria-label="Tasks" items={rows} onSelect={() => {}} draggable />
+      </div>
+      <div style={{ width: 240 }} className="flex flex-col gap-1">
+        <MenuItem id="folder-archive" size="small" iconName="Folder" label="Archive" role="button" onClick={() => {}} onDropItem={drop("Archive")} />
+        <MenuItem id="folder-website" size="small" iconName="Folder" label="Website" role="button" onClick={() => {}} onDropItem={drop("Website")} />
+        <MenuItem id="folder-locked" size="small" iconName="Folder" label="Locked" role="button" disabled onDropItem={drop("Locked")} />
+        <MenuItem id="folder-plans" size="small" iconName="Folder" label="Plans" href="#plans" onDropItem={drop("Plans")} />
+        {probe && (
+          <>
+            <output>{`Calls: ${calls}`}</output>
+            <output>{`Last: ${last}`}</output>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// A row dragged out of a draggable ItemList can be dropped on a MenuItem with onDropItem. While it is over the row, the row takes the selected fill and a 2px outline.
+export const DropTarget: Story = {
+  render: () => <DropRows />,
+};
+
+// The drop state, held for the snapshot: a list row is over 'Website'. The row takes the selected fill, and a 2px
+// outline sits around it, off the fill, so it shows on the page in every theme. A real drag shows the same.
+export const DropTargetOver: Story = {
+  render: () => <DropRows />,
+  play: async ({ canvasElement }) => {
+    const data = new DataTransfer();
+    data.setData(ITEM_DRAG_TYPE, "budget");
+    canvasElement.querySelector("#folder-website")?.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer: data }));
+  },
+};
+
+// For tests/interactions.spec.ts only: counts the drops on four rows, one of them disabled and one a link.
+export const DropTargetProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <DropRows probe />,
 };

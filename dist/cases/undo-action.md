@@ -18,6 +18,7 @@ For: an app
 - Move focus back to the thing's own Button after 'Undo': the row's 'Archive', or the row's 'Open' on the list.
 - Show no toast for the action. The line already names the thing.
 - Put the thing back if the request fails, and say so in an error toast, which stays until the person closes it. Focus goes back to the Button of the row.
+- Follow the case 'Archived item' for how an archived thing reads later.
 
 ## Don't
 

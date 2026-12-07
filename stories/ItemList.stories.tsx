@@ -6,6 +6,7 @@ import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TitleBar from "../components/titleBar";
 import TextField from "../components/textField";
+import { moveItem } from "../internal/reorder";
 
 const meta: Meta<typeof ItemList> = {
   title: "Components/ItemList",
@@ -100,4 +101,68 @@ export const RemoveProbe: Story = {
 export const LinkProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <InboxBox rows={mail.slice(0, 5)} links />,
+};
+
+const tasks = [
+  { id: "budget", label: "Budget review" },
+  { id: "hiring", label: "Hiring plan" },
+  { id: "launch", label: "Launch checklist" },
+  { id: "critique", label: "Design critique" },
+];
+
+function ReorderBox({ order = false, apply = "now" }: { order?: boolean; apply?: "now" | "later" | "never" }) {
+  const [list, setList] = React.useState(tasks);
+  const [current, setCurrent] = React.useState(tasks[0].id);
+  // Counted in the page, not in state: a render of the list would hide how it behaves when nothing else renders it
+  const calls = React.useRef(0);
+  const callsEl = React.useRef<HTMLSpanElement>(null);
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <div style={{ width: 288 }}>
+        <ItemList
+          id="tasks"
+          aria-label="Tasks"
+          items={list}
+          selectedId={current}
+          onSelect={(id) => setCurrent(id)}
+          onReorder={(id, to) => {
+            calls.current += 1;
+            if (callsEl.current) callsEl.current.textContent = String(calls.current);
+            const move = () => setList((now) => moveItem(now, now.findIndex((item) => item.id === id), to));
+            if (apply === "now") move();
+            else if (apply === "later") setTimeout(move, 150);
+          }}
+        />
+      </div>
+      {order && (
+        <>
+          <Paragraph>Order: {list.map((item) => item.label).join(", ")}</Paragraph>
+          <Paragraph>Calls: <span ref={callsEl}>0</span></Paragraph>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Each row has a handle. Space or Enter lifts a row, the arrow keys move it, Space or Enter drops it, Escape puts it back. A row can be dragged too.
+export const Reorder: Story = {
+  render: () => <ReorderBox />,
+};
+
+// Test-only: the order and the number of onReorder calls on screen, and a paragraph outside the list to drop on.
+export const ReorderProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ReorderBox order />,
+};
+
+// Test-only: the order is applied 150ms after onReorder, as an app does that saves first.
+export const ReorderLaterProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ReorderBox order apply="later" />,
+};
+
+// Test-only: onReorder is called and the order is never changed, as an app does that refuses the move.
+export const ReorderRefusedProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ReorderBox order apply="never" />,
 };

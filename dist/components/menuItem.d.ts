@@ -67,6 +67,15 @@ interface MenuItemProps {
      * on press, or show the reason in text they can see.
      */
     disabled?: boolean;
+    /**
+     * Makes the row a place a list row can be dropped on: a row dragged out of an `ItemList` with `draggable` or
+     * `onReorder`. It gets the row's id, once, on the drop. While such a drag is over the row it shows the selected
+     * fill and a 2px outline around it, like the focus ring, and clears them when the drag leaves, ends elsewhere or
+     * drops. A dragged file or text shows nothing and does nothing. Not called while `disabled`. A row dragged from
+     * another window of the same app is accepted too, so the id may be one this page does not know: check it. A drop
+     * is a pointer action: give the same move a keyboard way, such as `onClick` opening a place to choose.
+     */
+    onDropItem?: (id: string) => void;
 }
-export default function MenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className, size, tag, iconRight, rightAction, role, id, isActive, 'aria-selected': ariaSelected, tabIndex, color, 'aria-current': ariaCurrent, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, 'aria-keyshortcuts': ariaKeyShortcuts, level, disabled, }: MenuItemProps): React.JSX.Element;
+export default function MenuItem(props: MenuItemProps): React.JSX.Element;
 export {};

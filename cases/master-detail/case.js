@@ -32,6 +32,7 @@ module.exports = {
     "Make each row of a list of long items a link to a page of its own. Put 'Back to Reports' in the page's `TitleBar` as `back`.",
     "Let 'Back to Reports' call the router's `back()` when the person came from the list, so the list keeps its scroll. Otherwise link to the list's address.",
     'After the person acts on an item, such as Archive, open the next one.',
+    "Follow the case 'Arrival at a linked item' when a link opens one item.",
   ],
   dont: [
     'Do not show the list and the detail together on a phone.',

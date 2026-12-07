@@ -654,6 +654,23 @@ test('Message takes an id on the row', () => {
   assert.doesNotMatch(html(h(Message, {}, 'Body')), /id=/);
 });
 
+// Output captured before Message forwarded a ref (2.34.1). Without a ref the markup stays byte for byte the same.
+const message2341 = {
+  full: "<article id=\"m-1\" aria-label=\"Ana, 2:40 PM\" class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control\"><div class=\"flex-shrink-0 w-6\"><b>A</b></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"flex flex-wrap items-center gap-medium\"><span class=\"min-w-0 break-words text-body1 font-medium text-fg-primary\">Ana</span><i>meta</i></div><div class=\"break-words\">Body</div><div><u>foot</u></div></div><div class=\"flex flex-shrink-0 items-center gap-small opacity-0 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\"><button>Copy</button></div></article>",
+  compact: "<article id=\"m-2\" aria-label=\"x\" class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control bg-background-accent100\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"break-words\">Body</div></div></article>",
+  bare: "<article class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"break-words\">Body</div></div></article>",
+  visible: "<article class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control bg-background-accent100\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"flex flex-wrap items-center gap-medium\"><span class=\"min-w-0 break-words text-body1 font-medium text-fg-primary\">A</span></div><div class=\"break-words\">Body</div></div><div class=\"flex flex-shrink-0 items-center gap-small transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\"><button>Copy</button></div></article>",
+};
+
+test('Message renders byte for byte as before it took a ref', () => {
+  const Message = load('message');
+  const copy = h('button', null, 'Copy');
+  assert.equal(html(h(Message, { avatar: h('b', null, 'A'), name: 'Ana', meta: h('i', null, 'meta'), footer: h('u', null, 'foot'), actions: copy, 'aria-label': 'Ana, 2:40 PM', id: 'm-1' }, 'Body')), message2341.full);
+  assert.equal(html(h(Message, { compact: true, 'aria-label': 'x', id: 'm-2', tone: 'highlight' }, 'Body')), message2341.compact);
+  assert.equal(html(h(Message, {}, 'Body')), message2341.bare);
+  assert.equal(html(h(Message, { name: 'A', actions: copy, actionsVisible: true, tone: 'highlight' }, 'Body')), message2341.visible);
+});
+
 test('Textarea renders as before', () => {
   assert.equal(
     html(h(Textarea, { id: 't', value: 'v', onChange() {}, label: 'L', placeholder: 'P' })),
@@ -3875,6 +3892,50 @@ test('ItemList renders on the server without a console.error', async () => {
   assert.deepEqual(errors, []);
 });
 
+// Captured on 2.34.1, before onReorder. Without it the list renders byte for byte the same.
+const itemList2341 = {
+  buttons: "<nav aria-label=\"Messages\" class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        \n      \"><div><div id=\"inbox-launch\" role=\"button\" tabindex=\"-1\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Ben Carter</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Launch plan is ready</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div><div><div id=\"inbox-screens\" role=\"button\" tabindex=\"0\" aria-current=\"true\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Omar Reyes</span><span class=\"truncate text-body2 opacity-70 text-primary-contrast\">New screens for Friday</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div><div><div id=\"inbox-invoice\" role=\"button\" tabindex=\"-1\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Mia Park</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Invoice for October</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div></nav>",
+  links: "<nav aria-label=\"Messages\" class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        \n      \"><div><a tabindex=\"0\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox/launch\"><div id=\"inbox-launch\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Ben Carter</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Launch plan is ready</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a></div><div><a tabindex=\"-1\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox/screens\"><div id=\"inbox-screens\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Omar Reyes</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">New screens for Friday</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a></div><div><a tabindex=\"-1\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox/invoice\"><div id=\"inbox-invoice\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Mia Park</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Invoice for October</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a></div></nav>",
+};
+
+test('ItemList renders byte for byte as on 2.34.1 without onReorder', () => {
+  const ItemList = load('itemList');
+  assert.equal(html(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'screens', onSelect: () => {}, 'aria-label': 'Messages' })), itemList2341.buttons);
+  assert.equal(html(h(ItemList, { id: 'inbox', items: inboxItems.map((i) => ({ ...i, href: `/inbox/${i.id}` })), onSelect: () => {}, 'aria-label': 'Messages' })), itemList2341.links);
+});
+
+const budgetItems = [
+  { id: 'budget', label: 'Budget review' },
+  { id: 'hiring', label: 'Hiring plan' },
+];
+
+test('ItemList shows a handle on each row only with onReorder and two or more items', () => {
+  const ItemList = load('itemList');
+  const base = { id: 'tasks', onSelect: () => {}, 'aria-label': 'Tasks' };
+  const on = html(h(ItemList, { ...base, items: budgetItems, onReorder: () => {} }));
+  assert.equal((on.match(/<button /g) || []).length, 2);
+  assert.match(on, /aria-label="Reorder Budget review"/);
+  assert.match(on, /aria-label="Reorder Hiring plan"/);
+  assert.equal((on.match(/aria-pressed="false"/g) || []).length, 2);
+  assert.equal((on.match(/draggable="true"/g) || []).length, 2);
+  assert.equal((on.match(/aria-live="polite"/g) || []).length, 1);
+  assert.doesNotMatch(html(h(ItemList, { ...base, items: budgetItems })), /<button |draggable|aria-live/);
+  const one = html(h(ItemList, { ...base, items: budgetItems.slice(0, 1), onReorder: () => {} }));
+  assert.doesNotMatch(one, /<button |draggable|aria-live/);
+});
+
+test('ItemList handle names come from reorderLabels', () => {
+  const ItemList = load('itemList');
+  const out = html(h(ItemList, { id: 'tasks', items: budgetItems, onSelect: () => {}, 'aria-label': 'Tasks', onReorder: () => {}, reorderLabels: { handle: (label) => `Move ${label}` } }));
+  assert.match(out, /aria-label="Move Budget review"/);
+});
+
+test('ItemList keeps the default for a reorder label given as undefined', () => {
+  const ItemList = load('itemList');
+  const out = html(h(ItemList, { id: 'tasks', items: budgetItems, onSelect: () => {}, 'aria-label': 'Tasks', onReorder: () => {}, reorderLabels: { handle: undefined, lifted: (label) => `${label} up` } }));
+  assert.match(out, /aria-label="Reorder Budget review"/);
+});
+
 test('MenuItem puts an explicit tabIndex on its link and adds nothing when none is given', () => {
   const MenuItem = load('menuItem');
   assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);
@@ -4536,6 +4597,106 @@ test('Diff handles 2,000 lines and a very long line without trouble', () => {
   assert.ok(markup.includes(`<span class="sr-only">Added: </span>${long}`));
 });
 
+test('DiffText marks added and removed words with hidden text, a line and a fill, never color alone', () => {
+  const DiffText = load('diffText');
+  const markup = html(h(DiffText, { label: 'Suggested text', words: [
+    { kind: 'same', text: 'the ' }, { kind: 'removed', text: 'quick' }, { kind: 'added', text: 'slow' }, { kind: 'same', text: ' fox' },
+  ] }));
+  assert.match(markup, /aria-label="Suggested text"/);
+  // The hidden '. ' at the end of each keeps 'Removed: quick' and 'Added: slow' from reading as one word
+  assert.match(markup, /<del class="[^"]*bg-error-alertBg[^"]*line-through[^"]*"><span class="sr-only">Removed: <\/span>quick<span class="sr-only">\. <\/span><\/del>/);
+  assert.match(markup, /<ins class="[^"]*bg-success-alertBg[^"]*underline[^"]*"><span class="sr-only">Added: <\/span>slow<span class="sr-only">\. <\/span><\/ins>/);
+  assert.equal((markup.match(/sr-only/g) || []).length, 4);
+  assert.equal(markup.replace(/<[^>]+>/g, ''), 'the Removed: quick. Added: slow.  fox');
+  // The corner is the token radius, which is the same in Tailwind v3 and v4
+  assert.match(markup, /<del class="rounded-inline /);
+  assert.match(markup, /<ins class="rounded-inline /);
+  assert.doesNotMatch(markup, /rounded-sm/);
+});
+
+test('DiffText with no added or removed word renders the text plain, and with no words renders nothing in it', () => {
+  const DiffText = load('diffText');
+  const plain = html(h(DiffText, { label: 'x', words: [{ kind: 'same', text: 'all ' }, { kind: 'same', text: 'same' }] }));
+  assert.doesNotMatch(plain, /<ins|<del|sr-only/);
+  assert.match(plain, />all same</);
+  const none = html(h(DiffText, { label: 'x', words: [] }));
+  assert.doesNotMatch(none, /<ins|<del/);
+});
+
+test('DiffText wraps an unbroken word inside itself', () => {
+  const DiffText = load('diffText');
+  const markup = html(h(DiffText, { label: 'x', words: [{ kind: 'added', text: 'y'.repeat(80) }] }));
+  assert.match(markup, /min-w-0[^"]*break-words|break-words[^"]*min-w-0/);
+});
+
+test('LoadMore is one small tertiary Button; while loading it keeps its label and stays focusable', () => {
+  const LoadMore = load('loadMore');
+  const idle = html(h(LoadMore, { id: 'thread-older', label: 'Show Earlier Messages', onLoad() {} }));
+  assert.equal((idle.match(/<button/g) || []).length, 1);
+  assert.match(idle, /<button [^>]*id="thread-older"/);
+  assert.match(idle, />Show Earlier Messages</);
+  assert.doesNotMatch(idle, /aria-disabled|aria-busy|disabled=/);
+  assert.ok(classOf(idle.match(/<button[^>]*>/)[0]).includes('bg-background-accent100'), 'tertiary');
+  assert.ok(classOf(idle.match(/<button[^>]*>/)[0]).includes('text-body2'), 'small');
+  const busy = html(h(LoadMore, { id: 'thread-older', label: 'Show Earlier Messages', onLoad() {}, loading: true }));
+  assert.match(busy, /<button [^>]*aria-disabled="true"/);
+  assert.match(busy, /<button [^>]*aria-busy="true"/);
+  assert.doesNotMatch(busy, /<button [^>]*\sdisabled=/);
+  assert.match(busy, />Show Earlier Messages</);
+  // Not disabled by a failure: the press is what tries again
+  assert.doesNotMatch(html(h(LoadMore, { id: 'a', label: 'Try Again', onLoad() {}, failed: true })), /aria-disabled|disabled=/);
+});
+
+test('LoadMore shows failedText under the Button only while failed, and renders as before without it', () => {
+  const LoadMore = load('loadMore');
+  const props = { id: 'a', label: 'Try Again', onLoad() {} };
+  const plain = html(h(LoadMore, { ...props, failed: true }));
+  assert.doesNotMatch(plain, /<p/);
+  // Not failed: the text is not shown and the markup is the same as without the prop
+  assert.equal(html(h(LoadMore, { ...props, failedText: 'Could not load.' })), html(h(LoadMore, props)));
+  assert.equal(html(h(LoadMore, { ...props, failed: true, failedText: '' })), plain);
+  const failed = html(h(LoadMore, { ...props, failed: true, failedText: 'Could not load.' }));
+  // One line, after the Button, inside the part's own root
+  assert.match(failed, /^<div class="[^"]*"><button [^>]*>.*<\/button><p class="[^"]*">Could not load\.<\/p><\/div>$/);
+  const root = failed.match(/^<div class="([^"]*)"/)[1].split(/\s+/);
+  for (const k of ['flex', 'flex-col', 'items-center']) assert.ok(root.includes(k), k);
+  // It stays while the next try loads, and the Button keeps its label
+  const retrying = html(h(LoadMore, { ...props, failed: true, failedText: 'Could not load.', loading: true }));
+  assert.match(retrying, /aria-busy="true"/);
+  assert.match(retrying, />Try Again</);
+  assert.match(retrying, />Could not load\.<\/p>/);
+});
+
+test('LoadMore with auto, at either edge, renders on the server as the same Button and logs no error', () => {
+  const LoadMore = load('loadMore');
+  const plain = html(h(LoadMore, { id: 'a', label: 'More', onLoad() {} }));
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    assert.equal(html(h(LoadMore, { id: 'a', label: 'More', onLoad() {}, auto: true })), plain);
+    assert.equal(html(h(LoadMore, { id: 'a', label: 'More', onLoad() {}, auto: true, edge: 'top', loading: true })).includes('aria-busy'), true);
+    assert.equal(html(h(LoadMore, { id: 'a', label: 'More', onLoad() {}, edge: 'bottom' })), plain);
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('LoadMore is a client component, and is centered in its row', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'loadMore.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /use client/);
+  const LoadMore = load('loadMore');
+  const root = html(h(LoadMore, { id: 'a', label: 'More', onLoad() {} })).match(/^<div class="([^"]*)"/)[1].split(/\s+/);
+  for (const k of ['flex', 'justify-center']) assert.ok(root.includes(k), k);
+});
+
+test('Message forwards its ref, keeps its name, and stays a part that needs no client code', () => {
+  const Message = load('message');
+  assert.equal(Message.$$typeof, Symbol.for('react.forward_ref'));
+  assert.equal(Message.render.name, 'Message');
+});
+
 // Output captured before Checkbox took indeterminate and aria-label (2.29.0). Without them the markup stays byte for byte the same.
 const checkbox228 = {
   unchecked: "<label class=\"group relative flex items-start cursor-pointer\"><input type=\"checkbox\" class=\"peer sr-only\"/><span class=\"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary\n          group-hover:bg-action-selected\"><span class=\"relative w-4 h-4 border-2 rounded transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none border-fg-secondary flex items-center justify-center\"><svg class=\"w-3 h-3 text-fg-contrast transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none scale-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 12 12\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path stroke-width=\"2\" d=\"M1 6l4 3 6-7\"></path></svg></span></span><span class=\"flex flex-col ml-2\"><span class=\"text-body1 text-fg-primary\">A</span></span></label>",
@@ -4570,4 +4731,29 @@ test('an indeterminate Checkbox is mixed and a press checks it', () => {
   assert.ok(!checked.includes('data-indeterminate'));
   // the press: the native input checks itself and the onChange gets true (see the Indeterminate story test)
   assert.match(html(h(Checkbox, { 'aria-label': 'Select Ben Carter' })), /<input type="checkbox" aria-label="Select Ben Carter" class="peer sr-only"\/>/);
+});
+
+// Captured on 2.34.1, before onDropItem. Without it a MenuItem renders byte for byte the same.
+const menuItem2341Props = () => ({
+  row: { label: 'Inbox', icon: h(Plus), role: 'button' },
+  selected: { label: 'Inbox', icon: h(Plus), isSelected: true, secondLabel: 'Two', tag: { label: '3' }, role: 'button' },
+  link: { label: 'Docs', href: '/docs', icon: h(Plus) },
+  danger: { label: 'Delete', icon: h(Plus), color: 'danger' },
+  disabled: { label: 'Inbox', icon: h(Plus), disabled: true },
+  nested: { label: 'Website', icon: h(Plus), level: 2, className: 'x' },
+});
+const menuItem2341 = {
+  row: "<div role=\"button\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  selected: "<div role=\"button\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Inbox</span><span class=\"truncate text-body2 opacity-70 text-primary-contrast\">Two</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"><div class=\"inline-flex items-center gap-1 rounded-full whitespace-nowrap transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none text-caption px-2 py-0.5 bg-secondary-main text-secondary-contrast border border-misc-divider    \"><div class=\"flex flex-col text-center\"><span>3</span></div></div></div></div>",
+  link: "<a class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/docs\"><div class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Docs</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a>",
+  danger: "<div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center text-error-text\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-error-text\">Delete</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  disabled: "<div role=\"menuitem\" tabindex=\"-1\" aria-disabled=\"true\" class=\"\n        flex items-center p-2 rounded-control cursor-not-allowed opacity-50 justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Inbox</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div>",
+  nested: "<div class=\"pl-6\"><div role=\"menuitem\" tabindex=\"0\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        x\n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><span class=\"w-6 h-6 flex-shrink-0 flex items-center justify-center\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg></span><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Website</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div>",
+};
+
+test('MenuItem renders byte for byte as on 2.34.1 without onDropItem', () => {
+  const MenuItem = load('menuItem');
+  for (const [name, props] of Object.entries(menuItem2341Props())) {
+    assert.equal(html(h(MenuItem, props)), menuItem2341[name], name);
+  }
 });

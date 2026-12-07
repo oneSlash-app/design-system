@@ -1,8 +1,13 @@
 'use client';
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { GripVertical } from 'lucide-react';
 import Navigation from './navigation';
 import MenuItem from './menuItem';
+import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
+import { ITEM_DRAG_TYPE } from '../internal/reorder';
+
+export { moveItem } from '../internal/reorder';
 
 // useLayoutEffect warns during server rendering on React 18
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -20,6 +25,24 @@ interface ItemListItem {
   userImgUrl?: string;
 }
 
+/** The words a reorder speaks and names its handle with. Give the ones your app words differently, in its language. */
+export type ReorderLabels = {
+  /** The handle's name, for the row `label` */
+  handle: (label: string) => string;
+  lifted: (label: string) => string;
+  moved: (label: string, place: number, total: number) => string;
+  dropped: (label: string, place: number, total: number) => string;
+  cancelled: (label: string) => string;
+};
+
+const defaultReorderLabels: ReorderLabels = {
+  handle: (label) => `Reorder ${label}`,
+  lifted: (label) => `${label} lifted. Use the arrow keys to move it.`,
+  moved: (label, place, total) => `${label}, place ${place} of ${total}`,
+  dropped: (label, place, total) => `${label} dropped at place ${place} of ${total}`,
+  cancelled: (label) => `${label} put back`,
+};
+
 interface ItemListProps {
   /** Prefix for the rows' ids: a row is `<id>-<item.id>`. */
   id: string;
@@ -35,13 +58,27 @@ interface ItemListProps {
   'aria-label': string;
   /** Whether a move with the arrows, Home, End or a letter also opens the row. `'md'` (default) does so from 768px up; below it Enter or Space opens. */
   selectOnMove?: boolean | 'md';
+  /**
+   * Makes the rows movable, when there are two or more. Each gets a handle: Space or Enter lifts the row, Arrow Up and Down
+   * move it, Space or Enter drops it and Escape puts it back. A row can also be dragged. `toIndex` is the row's new place
+   * in the list; reorder `items` with it (see `moveItem`). It is called on every step: once per arrow press, once per pointer
+   * drop, and once more by Escape to put a moved row back. A consumer that saves should expect several calls for one keyboard move.
+   */
+  onReorder?: (id: string, toIndex: number) => void;
+  /** Words for the handle and for what a screen reader hears, when the defaults are not in your app's language */
+  reorderLabels?: Partial<ReorderLabels>;
+  /**
+   * Makes the rows draggable, each carrying its id, so a row can be dropped on a `MenuItem` with `onDropItem`. No handles
+   * are shown and the list is not reordered. `onReorder` already does this, so it is only needed without it. Default false.
+   */
+  draggable?: boolean;
 }
 
 const MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 // A list of rows beside their detail, moved with the keyboard. The keys are handled on the rows
 // only, so arrows typed in a field, or used to scroll the page, never move it.
-export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove = 'md' }: ItemListProps) {
+export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove = 'md', onReorder, reorderLabels, draggable = false }: ItemListProps) {
   const rowId = (itemId: string) => `${id}-${itemId}`;
   // A link row's id is on the content inside its <a>, which is what takes focus
   const rowEl = (itemId: string) => {
@@ -64,6 +101,85 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
     const next = items[Math.min(at, items.length - 1)];
     if (next) rowEl(next.id)?.focus();
   });
+
+  // Reorder: a lifted row (and the place it came from), what the live region says, the line where a drag would land
+  const reorder = onReorder && items.length > 1 ? onReorder : undefined;
+  // A label given as undefined keeps its default
+  const words = { ...defaultReorderLabels };
+  for (const key of Object.keys(reorderLabels ?? {}) as (keyof ReorderLabels)[]) {
+    const given = reorderLabels?.[key];
+    if (given) (words as Record<keyof ReorderLabels, unknown>)[key] = given;
+  }
+  const [lifted, setLifted] = useState<{ id: string; start: number } | null>(null);
+  const [said, setSaid] = useState('');
+  const [line, setLine] = useState<{ id: string; after: boolean } | null>(null);
+  const dragId = useRef<string | null>(null);
+  // A blur with nowhere to go, taken for the user leaving the handle unless a render follows at once (see below)
+  const blurred = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const latest = useRef({ items, words, lifted });
+  latest.current = { items, words, lifted };
+  const handleEl = (itemId: string) => document.getElementById(`${rowId(itemId)}-reorder`);
+
+  // A moved row's handle can lose focus while the browser moves it in the page, whenever the consumer applies the new
+  // order: at once or later. That blur is followed by a render in the same task, so the render gives the focus back. A blur
+  // with no render after it is the user leaving the handle, and drops the row (see onBlur).
+  useIsomorphicLayoutEffect(() => {
+    const was = blurred.current;
+    if (!was) return;
+    clearTimeout(was.timer);
+    blurred.current = null;
+    handleEl(was.id)?.focus();
+  });
+  useEffect(() => () => clearTimeout(blurred.current?.timer), []);
+
+  const lift = (item: ItemListItem, index: number) => {
+    setLifted({ id: item.id, start: index });
+    setSaid(words.lifted(item.label));
+  };
+  const drop = (item: ItemListItem, index: number) => {
+    setLifted(null);
+    setSaid(words.dropped(item.label, index + 1, items.length));
+  };
+
+  const onHandleKeyDown = (item: ItemListItem, index: number) => (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (lifted?.id !== item.id || !reorder || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const to = e.key === 'ArrowUp' ? index - 1 : index + 1;
+      if (to < 0 || to >= items.length) return;
+      reorder(item.id, to);
+      setSaid(words.moved(item.label, to + 1, items.length));
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (index !== lifted.start) reorder(item.id, lifted.start);
+      setLifted(null);
+      setSaid(words.cancelled(item.label));
+    }
+  };
+
+  // Where a drop on this row would land: before it, or after it when the pointer is in its lower half
+  const onDragOver = (item: ItemListItem) => (e: React.DragEvent<HTMLDivElement>) => {
+    // Only a row of this list, as it is now: a file, a row of another list, or an id left behind by a row that was
+    // dropped elsewhere and removed, shows no line and takes no drop
+    if (!dragId.current || !Array.from(e.dataTransfer.types).includes(ITEM_DRAG_TYPE) || !items.some((i) => i.id === dragId.current)) return;
+    if (dragId.current === item.id) return setLine(null);
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const box = e.currentTarget.getBoundingClientRect();
+    const after = e.clientY > box.top + box.height / 2;
+    setLine((now) => (now?.id === item.id && now.after === after ? now : { id: item.id, after }));
+  };
+  const onDrop = (index: number) => (e: React.DragEvent<HTMLDivElement>) => {
+    const from = items.findIndex((item) => item.id === dragId.current);
+    if (!reorder || from < 0 || !line) return;
+    e.preventDefault();
+    const slot = index + (line.after ? 1 : 0);
+    const to = slot > from ? slot - 1 : slot;
+    dragId.current = null;
+    setLine(null);
+    if (to !== from) reorder(items[from].id, to);
+  };
 
   const onKeyDown = (index: number) => (e: React.KeyboardEvent<HTMLDivElement>) => {
     const row = rowEl(items[index].id);
@@ -92,9 +208,39 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
     <Navigation aria-label={ariaLabel}>
       {items.map((item, index) => {
         const selected = item.id === selectedId;
+        const menuItem = (
+          <MenuItem
+            id={rowId(item.id)}
+            href={item.href}
+            role="button"
+            label={item.label}
+            secondLabel={item.secondLabel}
+            tag={item.tag}
+            userHandle={item.userHandle}
+            userImgUrl={item.userImgUrl}
+            isSelected={selected}
+            aria-current={selected ? (item.href ? 'page' : true) : undefined}
+            tabIndex={item.id === stop ? 0 : -1}
+          />
+        );
         return (
           <div
             key={item.id}
+            className={reorder ? 'relative flex items-center gap-1' : undefined}
+            draggable={reorder || draggable ? true : undefined}
+            onDragStart={
+              reorder || draggable
+                ? (e) => {
+                    dragId.current = item.id;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData(ITEM_DRAG_TYPE, item.id);
+                  }
+                : undefined
+            }
+            onDragOver={reorder ? onDragOver(item) : undefined}
+            onDragLeave={reorder ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setLine((now) => (now?.id === item.id ? null : now)); } : undefined}
+            onDrop={reorder ? onDrop(index) : undefined}
+            onDragEnd={reorder ? () => { dragId.current = null; setLine(null); } : undefined}
             onKeyDown={onKeyDown(index)}
             onFocus={() => (focusedId.current = item.id)}
             onBlur={(e) => {
@@ -104,22 +250,56 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
             // Every activation is a click (Enter and Space too) and a link follows it, so it is never a 'keyboard' move
             onClick={() => onSelect(item.id, 'pointer')}
           >
-            <MenuItem
-              id={rowId(item.id)}
-              href={item.href}
-              role="button"
-              label={item.label}
-              secondLabel={item.secondLabel}
-              tag={item.tag}
-              userHandle={item.userHandle}
-              userImgUrl={item.userImgUrl}
-              isSelected={selected}
-              aria-current={selected ? (item.href ? 'page' : true) : undefined}
-              tabIndex={item.id === stop ? 0 : -1}
-            />
+            {reorder ? <div className="min-w-0 flex-1">{menuItem}</div> : menuItem}
+            {reorder && (
+              // The click bubbles up to the row, which would open it; Space and Enter on the handle are clicks too
+              <div
+                className="flex-shrink-0"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={onHandleKeyDown(item, index)}
+                onBlur={(e) => {
+                  // Focus that goes to another element is the user leaving: drop now
+                  if (e.relatedTarget) return lifted?.id === item.id ? drop(item, index) : undefined;
+                  clearTimeout(blurred.current?.timer);
+                  const timer = setTimeout(() => {
+                    blurred.current = null;
+                    const { items: now, words: w, lifted: l } = latest.current;
+                    const at = now.findIndex((i) => i.id === item.id);
+                    if (at < 0 || l?.id !== item.id) return;
+                    setLifted((l) => (l?.id === item.id ? null : l));
+                    setSaid(w.dropped(item.label, at + 1, now.length));
+                  }, 0);
+                  blurred.current = { id: item.id, timer };
+                }}
+              >
+                <IconButton
+                  id={`${rowId(item.id)}-reorder`}
+                  color="iconOnly"
+                  state={lifted?.id === item.id ? 'selected' : 'enabled'}
+                  size="small"
+                  icon={GripVertical}
+                  ariaLabel={words.handle(item.label)}
+                  aria-pressed={lifted?.id === item.id}
+                  onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+                    // Safari does not focus a button on a click, and the arrow keys go to the focused handle
+                    e.currentTarget.focus();
+                    if (lifted?.id === item.id) drop(item, index);
+                    else lift(item, index);
+                  }}
+                />
+              </div>
+            )}
+            {reorder && line?.id === item.id && (
+              <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 h-0.5 bg-fg-primary ${line.after ? 'bottom-0' : 'top-0'}`} />
+            )}
           </div>
         );
       })}
+      {reorder && (
+        <div aria-live="polite" aria-atomic="true" className="sr-only">
+          {said}
+        </div>
+      )}
     </Navigation>
   );
 }

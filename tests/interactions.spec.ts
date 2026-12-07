@@ -34,6 +34,10 @@ const probe = async (page: Page, args: Record<string, boolean> = {}) => {
 };
 const submits = (page: Page) => page.getByTestId('submits');
 
+// A toast is an Alert in a fixed layer at the top of the window. One helper for every test: the test that reads
+// the toast 'Code editor revoked.' through it proves the selector for the tests that expect no toast.
+const toasts = (page: Page) => page.locator('.fixed.top-4');
+
 // Waits until no CSS transition or animation is running. A Popover scales in from 0.85, so a click
 // aimed at an item mid-scale can hit the item above it; Playwright then scrolls the window to retry,
 // and a Popover inside a fixed Drawer lags one frame behind that scroll, so the retried click misses too.
@@ -4065,6 +4069,272 @@ test.describe('ItemList', () => {
   });
 });
 
+test.describe('ItemList reorder', () => {
+  const probe = '/iframe.html?id=components-itemlist--reorder-probe&viewMode=story';
+  const handle = (page: Page, id: string) => page.locator(`#tasks-${id}-reorder`);
+  const order = (page: Page) => page.getByText(/^Order:/);
+  const calls = (page: Page) => page.getByText(/^Calls:/);
+  const live = (page: Page) => page.locator('nav[aria-label="Tasks"] [aria-live="polite"]');
+  const start = 'Order: Budget review, Hiring plan, Launch checklist, Design critique';
+
+  test('a lifted row moves with the arrow keys and focus stays on its handle', async ({ page }) => {
+    await page.goto(probe);
+    await expect(order(page)).toHaveText(start);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Launch checklist, Budget review, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await page.keyboard.press('Enter');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    // Dropped: the arrows no longer move it
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+  });
+
+  test('Escape puts a lifted row back where it started', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'hiring').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Budget review, Launch checklist, Design critique, Hiring plan');
+    await page.keyboard.press('Escape');
+    await expect(order(page)).toHaveText(start);
+    await expect(handle(page, 'hiring')).toHaveAttribute('aria-pressed', 'false');
+    await expect(handle(page, 'hiring')).toBeFocused();
+    await expect(live(page)).toHaveText('Hiring plan put back');
+  });
+
+  test('Escape on a row that has not moved calls nothing and says it was put back', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Escape');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    await expect(calls(page)).toHaveText('Calls: 0');
+    await expect(order(page)).toHaveText(start);
+    await expect(live(page)).toHaveText('Budget review put back');
+  });
+
+  test('a row whose move is applied later stays lifted and keeps focus on its handle', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-itemlist--reorder-later-probe&viewMode=story');
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Launch checklist, Budget review, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(order(page)).toHaveText(start);
+    await expect(handle(page, 'budget')).toBeFocused();
+  });
+
+  test('a row whose move is refused does not stay lifted once focus leaves its handle', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-itemlist--reorder-refused-probe&viewMode=story');
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(calls(page)).toHaveText('Calls: 2');
+    await expect(order(page)).toHaveText(start);
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Tab');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    // Clicking away from a lifted row drops it too
+    await handle(page, 'hiring').focus();
+    await page.keyboard.press('Space');
+    await page.mouse.click(600, 600);
+    await expect(handle(page, 'hiring')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('Arrow Up on the first row does nothing', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await expect(handle(page, 'budget')).toBeFocused();
+  });
+
+  test('a file dragged over the list after a row drag that never ended shows no line and takes no drop', async ({ page }) => {
+    await page.goto(probe);
+    await expect(order(page)).toHaveText(start);
+    // A row drag starts and its end never reaches the row (the row was dropped elsewhere and removed, say).
+    // Then a drag with other data comes over another row.
+    const over = (kind: 'row' | 'file') =>
+      page.evaluate((kind) => {
+        const data = new DataTransfer();
+        if (kind === 'row') data.setData('application/x-ods-item', 'budget');
+        else data.items.add(new File(['x'], 'notes.txt'));
+        const event = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data });
+        document.getElementById('tasks-hiring')!.dispatchEvent(event);
+        return event.defaultPrevented;
+      }, kind);
+    await page.evaluate(() => {
+      document.getElementById('tasks-budget')!.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
+    });
+    const line = page.locator('nav[aria-label="Tasks"] span[aria-hidden="true"].bg-fg-primary');
+    expect(await over('file')).toBe(false);
+    await expect(line).toHaveCount(0);
+    // The same drag with the row's own data is taken, so the check above can fail
+    expect(await over('row')).toBe(true);
+    await expect(line).toHaveCount(1);
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+
+  test('Arrow Down on the last row does nothing', async ({ page }) => {
+    await page.goto(probe);
+    const last = 'critique';
+    await handle(page, last).focus();
+    await page.keyboard.press('Space');
+    await expect(handle(page, last)).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+    await expect(handle(page, last)).toHaveAttribute('aria-pressed', 'true');
+    await expect(handle(page, last)).toBeFocused();
+  });
+
+  test('leaving the handle drops the row where it is', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Tab');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(live(page)).toHaveText('Budget review dropped at place 2 of 4');
+  });
+
+  test('a row dragged below another lands after it', async ({ page }) => {
+    await page.goto(probe);
+    const target = page.locator('#tasks-launch');
+    const box = (await target.boundingBox())!;
+    await page.locator('#tasks-budget').dragTo(target, { targetPosition: { x: 40, y: box.height - 4 } });
+    await expect(order(page)).toHaveText('Order: Hiring plan, Launch checklist, Budget review, Design critique');
+    await expect(calls(page)).toHaveText('Calls: 1');
+    // Dropped on the upper half of a row it lands before it
+    await page.locator('#tasks-critique').dragTo(page.locator('#tasks-hiring'), { targetPosition: { x: 40, y: 4 } });
+    await expect(order(page)).toHaveText('Order: Design critique, Hiring plan, Launch checklist, Budget review');
+    await expect(calls(page)).toHaveText('Calls: 2');
+  });
+
+  test('a drop outside the list changes nothing', async ({ page }) => {
+    await page.goto(probe);
+    await page.locator('#tasks-budget').dragTo(order(page));
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+    // Dropped on itself it changes nothing either
+    await page.locator('#tasks-budget').dragTo(page.locator('#tasks-budget'));
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+
+  test('a move is announced once with its new place', async ({ page }) => {
+    await page.goto(probe);
+    await expect(live(page)).toHaveCount(1);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await expect(live(page)).toHaveText('Budget review lifted. Use the arrow keys to move it.');
+    await page.keyboard.press('ArrowDown');
+    await expect(live(page)).toHaveText('Budget review, place 2 of 4');
+    await page.keyboard.press('Space');
+    await expect(live(page)).toHaveText('Budget review dropped at place 2 of 4');
+    await expect(live(page)).toHaveCount(1);
+  });
+});
+
+test.describe('MenuItem onDropItem', () => {
+  const probe = '/iframe.html?id=components-menuitem--drop-target-probe&viewMode=story';
+  test.beforeEach(async ({ page }) => {
+    await page.goto(probe);
+    await expect(page.locator('#folder-locked')).toBeVisible();
+  });
+  const calls = (page: Page) => page.getByText(/^Calls:/);
+  const last = (page: Page) => page.getByText(/^Last:/);
+  // A drag event with the given kind of data, sent to a row. Returns whether the row took the event (preventDefault).
+  const send = (page: Page, id: string, type: string, kind: 'row' | 'file' | 'text') =>
+    page.evaluate(
+      ([id, type, kind]) => {
+        const data = new DataTransfer();
+        if (kind === 'row') data.setData('application/x-ods-item', 'budget');
+        else if (kind === 'text') data.setData('text/plain', 'budget');
+        else data.items.add(new File(['x'], 'notes.txt'));
+        const event = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data });
+        document.getElementById(id)!.dispatchEvent(event);
+        return event.defaultPrevented;
+      },
+      [id, type, kind] as const,
+    );
+
+  test('a row dropped on a MenuItem calls onDropItem with the row id', async ({ page }) => {
+    await page.locator('#tasks-budget').dragTo(page.locator('#folder-archive'));
+    await expect(calls(page)).toHaveText('Calls: 1');
+    await expect(last(page)).toHaveText('Last: budget to Archive');
+    // A link row takes a drop too
+    await page.locator('#tasks-hiring').dragTo(page.locator('#folder-plans'));
+    await expect(last(page)).toHaveText('Last: hiring to Plans');
+    await expect(calls(page)).toHaveText('Calls: 2');
+  });
+
+  test('the row shows the drop state while a list row is over it, and clears it on leave and on drop', async ({ page }) => {
+    const folder = page.locator('#folder-website');
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    expect(await send(page, 'folder-website', 'dragenter', 'row')).toBe(true);
+    expect(await send(page, 'folder-website', 'dragover', 'row')).toBe(true);
+    await expect(folder).toHaveClass(/bg-primary-dark/);
+    await expect(folder).toHaveClass(/(^|\s)outline-2(\s|$)/);
+    await send(page, 'folder-website', 'dragleave', 'row');
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    await expect(folder).not.toHaveClass(/(^|\s)outline-2(\s|$)/);
+    await send(page, 'folder-website', 'dragover', 'row');
+    await expect(folder).toHaveClass(/bg-primary-dark/);
+    await send(page, 'folder-website', 'drop', 'row');
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    await expect(calls(page)).toHaveText('Calls: 1');
+    // A drag that ends somewhere else clears it too
+    await send(page, 'folder-website', 'dragover', 'row');
+    await expect(folder).toHaveClass(/bg-primary-dark/);
+    await page.evaluate(() => document.body.dispatchEvent(new DragEvent('dragend', { bubbles: true })));
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    await expect(calls(page)).toHaveText('Calls: 1');
+  });
+
+  test('a dragged file shows no drop state on a MenuItem', async ({ page }) => {
+    const folder = page.locator('#folder-archive');
+    for (const kind of ['file', 'text'] as const) {
+      expect(await send(page, 'folder-archive', 'dragenter', kind)).toBe(false);
+      expect(await send(page, 'folder-archive', 'dragover', kind)).toBe(false);
+      await expect(folder).not.toHaveClass(/bg-primary-dark/);
+      await expect(folder).not.toHaveClass(/(^|\s)outline-2(\s|$)/);
+      expect(await send(page, 'folder-archive', 'drop', kind)).toBe(false);
+    }
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+
+  test('a disabled MenuItem accepts no drop', async ({ page }) => {
+    expect(await send(page, 'folder-locked', 'dragover', 'row')).toBe(false);
+    await expect(page.locator('#folder-locked')).not.toHaveClass(/bg-primary-dark/);
+    await page.locator('#tasks-budget').dragTo(page.locator('#folder-locked'));
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+});
+
 test.describe('DateField and Calendar', () => {
   const probe = '/iframe.html?id=components-datefield--date-field-probe&viewMode=story';
   // "Today" is Nov 16, 2026 at noon on the test machine's own clock
@@ -6147,6 +6417,19 @@ test.describe('Diff', () => {
   });
 });
 
+test.describe('DiffText', () => {
+  test('a DiffText with one very long word wraps inside itself at 375px', async ({ page }) => {
+    await part(page, 'difftext--long-word', 375);
+    const block = page.getByRole('group', { name: 'Suggested text' });
+    const m = await block.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth, height: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }));
+    expect(m.scroll).toBeLessThanOrEqual(m.client);
+    expect(m.height).toBeGreaterThan(m.line * 2);
+    await noSideScroll(page);
+    await expect(block.getByText('Added: ')).toHaveCount(1);
+    await expect(block.getByText('Removed: ')).toHaveCount(1);
+  });
+});
+
 test.describe('TextField ref, Paragraph status and List', () => {
   test('a button clears the field and puts focus back in it', async ({ page }) => {
     await part(page, 'textfield--ref-focus');
@@ -7934,6 +8217,9 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await item.click();
     await expect(dialog).toBeVisible();
     await expect(help).toHaveAttribute('aria-expanded', 'false');
+    // The menu fades out for a moment after the press. Escape waits until it is gone, as a person's would:
+    // while the item is still on the page, the Modal gives focus back to it, and then it is removed.
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(help).toBeFocused();
@@ -8007,6 +8293,8 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await page.getByRole('menuitem', { name: /Keyboard Shortcuts/ }).click();
     await expect(field).toBeFocused();
     await expect(field).toHaveValue('');
+    // The menu has faded out and is gone before Escape (see the first test)
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Help' })).toBeFocused();
   });
@@ -8684,3 +8972,2039 @@ test.describe('A table that stacks on a phone (2.34.0)', () => {
   }
 });
 
+
+test.describe('LoadMore', () => {
+  const open = async (page: Page, story: string) => {
+    await page.goto(`/iframe.html?id=components-loadmore--${story}&viewMode=story`);
+    await page.getByRole('region', { name: 'Thread' }).waitFor();
+  };
+  const box = (page: Page) => page.getByRole('region', { name: 'Thread' });
+  const loads = (page: Page) => page.getByTestId('loads');
+  const rows = (page: Page) => page.getByTestId('rows');
+  const scrollTo = (page: Page, top: number) => box(page).evaluate((el, y) => { el.scrollTop = y; }, top);
+  const more = (page: Page) => page.getByRole('button', { name: /Show Earlier Messages|Try Again/ });
+  // Every pair of calls and rows the page has shown, so a call that comes and goes between two checks is still seen
+  const logLoads = (page: Page) =>
+    page.addInitScript(() => {
+      const log: string[] = [];
+      (window as unknown as { __loads: string[] }).__loads = log;
+      new MutationObserver(() => {
+        const calls = document.querySelector('[data-testid=loads]')?.textContent;
+        const rows = document.querySelector('[data-testid=rows]')?.textContent;
+        if (calls == null || rows == null) return;
+        if (log[log.length - 1] !== `${calls}:${rows}`) log.push(`${calls}:${rows}`);
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+  const seen = (page: Page) => page.evaluate(() => (window as unknown as { __loads: string[] }).__loads);
+
+  test('LoadMore loads once when it comes into view and not again while loading', async ({ page }) => {
+    await logLoads(page);
+    await open(page, 'auto-probe');
+    // Scrolled to the end: the Button is out of view, so nothing loads
+    await page.waitForTimeout(300);
+    await expect(loads(page)).toHaveText('0');
+    await scrollTo(page, 0);
+    await expect(loads(page)).toHaveText('1');
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(more(page)).toHaveText('Show Earlier Messages');
+    // It leaves the view and comes back while the page is loading: no second call
+    await scrollTo(page, 200);
+    await page.waitForTimeout(100);
+    await scrollTo(page, 0);
+    await page.waitForTimeout(200);
+    await expect(loads(page)).toHaveText('1');
+    await expect(rows(page)).toHaveText('30');
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    // The rows moved the Button out of view, so it stays at one
+    await page.waitForTimeout(300);
+    await expect(loads(page)).toHaveText('1');
+    expect(await seen(page)).toEqual(['0:20', '1:20', '1:30']);
+  });
+
+  test('LoadMore stops loading by itself after a failure', async ({ page }) => {
+    await open(page, 'fail-probe');
+    await expect(loads(page)).toHaveText('1');
+    await expect(page.getByRole('status').filter({ hasText: 'Could not load messages.' })).toBeVisible();
+    await expect(more(page)).toHaveText('Try Again');
+    // Still in view, still failed: the part leaves it to a press
+    await page.waitForTimeout(600);
+    await expect(loads(page)).toHaveText('1');
+    await more(page).click();
+    await expect(loads(page)).toHaveText('2');
+    await expect(page.getByRole('status').filter({ hasText: 'Could not load messages.' })).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(loads(page)).toHaveText('2');
+  });
+
+  test('failedText shows under the Button and moves the rows down by its height, so Try Again stays in view; the retry and the rows that arrive move nothing', async ({ page }) => {
+    await open(page, 'failed-text-probe');
+    const line = box(page).locator('p').filter({ hasText: 'Could not load earlier messages.' });
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const part = () => more(page).evaluate((el) => el.parentElement!.getBoundingClientRect().height);
+    const buttonTop = () => more(page).evaluate((el) => el.getBoundingClientRect().top);
+    await expect(line).toHaveCount(0);
+    const start = await top();
+    const partBefore = await part();
+    const buttonBefore = await buttonTop();
+    await more(page).click();
+    await expect(more(page)).toHaveText('Try Again');
+    // The line is inside the part, right after the Button, and the first row still comes right after the part
+    await expect(line).toBeVisible();
+    expect(await more(page).evaluate((el) => [el.nextElementSibling!.textContent, el.parentElement!.nextElementSibling!.tagName])).toEqual(['Could not load earlier messages.', 'ARTICLE']);
+    // A failed load is not held: the box has not scrolled, the Button is where it was and wholly in view,
+    // and the rows are lower by what the line added to the part
+    expect(await box(page).evaluate((el) => el.scrollTop)).toBe(0);
+    expect(Math.abs((await buttonTop()) - buttonBefore)).toBeLessThanOrEqual(1);
+    await expect(more(page)).toBeInViewport({ ratio: 1 });
+    expect(await more(page).evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      const r = el.closest('[role=region]')!.getBoundingClientRect();
+      return b.top >= r.top && b.bottom <= r.bottom;
+    })).toBe(true);
+    const grew = (await part()) - partBefore;
+    expect(grew).toBeGreaterThan(10);
+    expect(Math.abs((await top()) - start - grew)).toBeLessThanOrEqual(1);
+    const failed = await top();
+    // A real click: the Button is in view, so nothing has to scroll to reach it
+    await more(page).click();
+    // The retry press itself moves nothing: the label and the line stay while it loads
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(more(page)).toHaveText('Try Again');
+    await expect(line).toBeVisible();
+    expect(Math.abs((await top()) - failed)).toBeLessThanOrEqual(1);
+    // The rows arrive: the line and 'Try Again' go in the same update, and the row has not moved
+    await expect(rows(page)).toHaveText('30');
+    await expect(more(page)).toHaveText('Show Earlier Messages');
+    await expect(line).toHaveCount(0);
+    expect(Math.abs((await top()) - failed)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('a retry that fails again keeps failedText and Try Again', async ({ page }) => {
+    await open(page, 'failed-text-again-probe');
+    const line = box(page).locator('p').filter({ hasText: 'Could not load earlier messages.' });
+    await more(page).click();
+    await expect(line).toBeVisible();
+    await expect(more(page)).toHaveText('Try Again');
+    await more(page).click();
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(more(page)).toHaveText('Try Again');
+    await expect(line).toBeVisible();
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    await expect(loads(page)).toHaveText('2');
+    await expect(more(page)).toHaveText('Try Again');
+    await expect(line).toBeVisible();
+    await expect(rows(page)).toHaveText('20');
+  });
+
+  test('rows in view stay in place when older rows are added above', async ({ page }) => {
+    await open(page, 'hand-probe');
+    await scrollTo(page, 0);
+    // Not auto: it waits for a press
+    await page.waitForTimeout(300);
+    await expect(loads(page)).toHaveText('0');
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    await expect(row).toBeInViewport();
+    const before = await top();
+    await more(page).click();
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(rows(page)).toHaveText('30');
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+    expect(await box(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  });
+
+  test('the last page keeps rows in place when LoadMore is removed with it', async ({ page }) => {
+    await open(page, 'last-page-probe');
+    await scrollTo(page, 0);
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await more(page).click();
+    await expect(rows(page)).toHaveText('30');
+    // Nothing is left: the Button went with the page
+    await expect(page.getByRole('button', { name: 'Show Earlier Messages' })).toHaveCount(0);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('a person who scrolls during a load is not pulled back', async ({ page }) => {
+    await open(page, 'slow-probe');
+    await scrollTo(page, 0);
+    await more(page).click();
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await scrollTo(page, 90);
+    await page.waitForTimeout(100);
+    const row = page.getByRole('article', { name: 'Message 1002' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await expect(rows(page)).toHaveText('30');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('a row added at the bottom during a load does not move the rows in view', async ({ page }) => {
+    await open(page, 'append-probe');
+    await scrollTo(page, 0);
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await more(page).click();
+    await expect(rows(page)).toHaveText('31');
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('LoadMore at the bottom edge leaves the scroll where it is', async ({ page }) => {
+    await open(page, 'bottom-probe');
+    await page.getByRole('button', { name: 'Show Later Messages' }).scrollIntoViewIfNeeded();
+    await box(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await page.getByRole('button', { name: 'Show Later Messages' }).click();
+    const before = await box(page).evaluate((el) => el.scrollTop);
+    expect(before).toBeGreaterThan(100);
+    await expect(rows(page)).toHaveText('30');
+    await expect(page.getByRole('button', { name: 'Show Later Messages' })).not.toHaveAttribute('aria-busy', 'true');
+    expect(await box(page).evaluate((el) => el.scrollTop)).toBe(before);
+  });
+
+  test('a short list that does not fill its window loads one page at a time', async ({ page }) => {
+    await logLoads(page);
+    await open(page, 'short-probe');
+    // In view from the start, so the first page is asked for at once. A page comes 400ms later and the part, still
+    // in view, asks for the next one: three calls and three pages, never two at once (the log shows every step).
+    await expect(loads(page)).toHaveText('1');
+    await expect(loads(page)).toHaveText('3', { timeout: 10000 });
+    await expect(rows(page)).toHaveText('8', { timeout: 10000 });
+    // Nothing left: the page takes the Button away
+    await expect(page.getByRole('button', { name: 'Show Earlier Messages' })).toHaveCount(0);
+    await page.waitForTimeout(600);
+    await expect(loads(page)).toHaveText('3');
+    expect(await seen(page)).toEqual(['0:2', '1:2', '1:4', '2:4', '2:6', '3:6', '3:8']);
+  });
+});
+
+test.describe('Message ref', () => {
+  test('a ref on a Message lets a page scroll to the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-message--ref-probe&viewMode=story');
+    const target = page.getByRole('article', { name: 'Linked message' });
+    await expect(target).not.toBeInViewport();
+    await page.getByRole('button', { name: 'Go to message' }).click();
+    await expect(target).toBeInViewport();
+    await expect(target).toHaveAttribute('id', 'ref-target');
+  });
+});
+
+test.describe('List cases (batch 13)', () => {
+  test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab', 'older-messages-button', 'older-messages-auto', 'long-text-in-a-thread-long-message', 'long-text-in-a-thread-long-paste', 'long-job-modal', 'long-job-line', 'refresh-failure-line', 'edit-conflict-keep-mine', 'edit-conflict-compare', 'behind-its-source-made-here', 'behind-its-source-imported', 'not-ready-option-tile', 'not-ready-option-choice', 'own-agent-setup-on-a-site', 'own-agent-setup-in-settings']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      // Measure once the fonts are in and nothing is moving, not after a fixed wait
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  // The rows of the list of pinned reports, top to bottom, by the names of their More buttons
+  const reportOrder = (page: Page) =>
+    page.getByRole('button', { name: /^More actions for / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.slice('More actions for '.length)));
+
+  test("Move Up keeps focus on the moved row's More button and says its new place", async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--list-order-menu&viewMode=story');
+    const more = (name: string) => page.getByRole('button', { name: `More actions for ${name}` });
+    const said = page.locator('#list-order-menu-status');
+    await expect(said).toHaveText('');
+    await more('Budget review').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    // The row moved up one place, its own More button has focus, and a polite status says the place
+    await expect.poll(() => reportOrder(page)).toEqual(['Q3 report', 'Budget review', 'Hiring plan', 'Roadmap', 'Pricing notes']);
+    await expect(more('Budget review')).toBeFocused();
+    await expect(said).toHaveText('Budget review, place 2 of 5');
+    await expect(said).toHaveAttribute('role', 'status');
+    // No toast for a move that worked
+    await expect(page.getByText(/Could not move/)).toHaveCount(0);
+    // Focus is still there after the menu has faded out and the Popover has given focus back
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(more('Budget review')).toBeFocused();
+
+    // Move Down from the same button
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Move Down' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(said).toHaveText('Budget review, place 3 of 5');
+    await expect(more('Budget review')).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+
+    // At an end the entry is disabled, not hidden, and the menu opens on the other one
+    await more('Q3 report').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('menuitem', { name: 'Move Down' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(more('Q3 report')).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await more('Pricing notes').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Down' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeFocused();
+  });
+
+  test('a move from the menu that fails to save puts the row back and says so in a toast that stays', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--list-order-menu&viewMode=story');
+    const start = ['Q3 report', 'Hiring plan', 'Budget review', 'Roadmap', 'Pricing notes'];
+    await expect.poll(() => reportOrder(page)).toEqual(start);
+    const more = page.getByRole('button', { name: 'More actions for Roadmap' });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => reportOrder(page)).toEqual(['Q3 report', 'Hiring plan', 'Roadmap', 'Budget review', 'Pricing notes']);
+    await expect.poll(() => reportOrder(page), { timeout: 3000 }).toEqual(start);
+    const message = page.getByText('Could not move Roadmap. It is back where it was.').first();
+    await expect(message).toBeVisible();
+    await expect(more).toBeFocused();
+    await page.waitForTimeout(5500);
+    await expect(message).toBeVisible();
+  });
+
+  // The folders, top to bottom, by the names of their handles
+  const folderOrder = (page: Page) =>
+    page.getByRole('button', { name: /^Reorder / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.slice('Reorder '.length)));
+
+  test('a move with the handle saves at once, Escape puts the row back, and a failed save puts it back with a toast', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--list-order-drag&viewMode=story');
+    const handle = (name: string) => page.getByRole('button', { name: `Reorder ${name}` });
+    await expect.poll(() => folderOrder(page)).toEqual(['Design', 'Marketing', 'Sales', 'Support', 'Legal']);
+    // A move that saves: no toast
+    await handle('Design').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Design', 'Sales', 'Support', 'Legal']);
+    await expect(handle('Design')).toBeFocused();
+    // Escape puts a moved row back where it started
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Sales', 'Support', 'Design', 'Legal']);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Design', 'Sales', 'Support', 'Legal']);
+    await page.waitForTimeout(1200);
+    await expect(page.getByText(/Could not move/)).toHaveCount(0);
+    // 'Legal' never saves: the row goes back, an error toast says so and stays, and focus is still on the handle
+    await handle('Legal').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Design', 'Sales', 'Legal', 'Support']);
+    await expect.poll(() => folderOrder(page), { timeout: 3000 }).toEqual(['Marketing', 'Design', 'Sales', 'Support', 'Legal']);
+    const message = page.getByText('Could not move Legal. It is back where it was.').first();
+    await expect(message).toBeVisible();
+    await expect(handle('Legal')).toBeFocused();
+    await page.waitForTimeout(5500);
+    await expect(message).toBeVisible();
+  });
+
+  test('Undo after a move puts the row back in its folder and returns focus', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--move-to-folder-menu&viewMode=story');
+    const moveTo = (name: string) => page.getByRole('button', { name: `Move to a folder: ${name}` });
+    const rows = () => page.getByRole('button', { name: /^Move to a folder: / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.slice('Move to a folder: '.length)));
+    const start = ['Budget review', 'Q3 report', 'Hiring plan', 'Pricing notes'];
+    await expect.poll(rows).toEqual(start);
+
+    await moveTo('Budget review').focus();
+    await page.keyboard.press('Enter');
+    // A menu of choices: 'No Folder' first, and the folder the report is in is checked
+    const choices = page.getByRole('menuitemradio');
+    await expect(choices).toHaveText(['No Folder', 'Design', 'Finance', 'Marketing']);
+    await expect(choices.nth(0)).toBeFocused();
+    await expect(page.getByRole('menuitemradio', { name: 'Finance' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('menuitemradio', { name: 'Design' })).toHaveAttribute('aria-checked', 'false');
+    // The folder it is already in changes nothing and shows no line; focus is back on the Button
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio', { name: 'Finance' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(moveTo('Budget review')).toBeFocused();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    expect(await rows()).toEqual(start);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+
+    // A move: the row leaves, one line says where it went, and focus is on 'Undo'
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio', { name: 'Design' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const undo = page.getByRole('button', { name: 'Undo moving Budget review' });
+    await expect(undo).toBeFocused();
+    await expect(page.getByText('Budget review moved to Design.')).toBeVisible();
+    expect(await rows()).toEqual(start.slice(1));
+    // Still on 'Undo' once the menu has gone and the Popover has tried to give focus back
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(undo).toBeFocused();
+
+    // Undo: the row is back in its old place, the line is gone, and focus is on the row's 'Move to'
+    await page.keyboard.press('Enter');
+    await expect(moveTo('Budget review')).toBeFocused();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    expect(await rows()).toEqual(start);
+
+    // Only the newest move has a line, and 'No Folder' names the folder the report left
+    await moveTo('Q3 report').click();
+    await page.getByRole('menuitemradio', { name: 'Marketing' }).click();
+    await expect(page.getByText('Q3 report moved to Marketing.')).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await moveTo('Hiring plan').click();
+    await page.getByRole('menuitemradio', { name: 'No Folder' }).click();
+    await expect(page.getByText('Hiring plan moved out of Finance.')).toBeVisible();
+    await expect(page.getByText(/ moved /)).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Undo moving Hiring plan' })).toBeFocused();
+  });
+
+  test('a row dropped on its own folder changes nothing and shows no line', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--move-to-folder-drop&viewMode=story');
+    const row = (id: string) => page.locator(`#move-to-folder-drop-${id}`);
+    const place = (id: string) => page.locator(`#move-to-folder-drop-place-${id}`);
+    const rows = page.getByRole('navigation', { name: 'Reports in Finance' }).getByRole('button');
+    await expect(rows).toHaveText([/Budget review/, /Q3 report/, /Hiring plan/]);
+
+    // Dropped on Finance, the folder it is in: nothing moves, nothing is said, and there is no 'Undo'
+    await row('budget').dragTo(place('finance'));
+    await expect(rows).toHaveText([/Budget review/, /Q3 report/, /Hiring plan/]);
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Undo/ })).toHaveCount(0);
+
+    // The same drag onto another folder does move it, so the check above is not empty
+    await row('budget').dragTo(place('design'));
+    await expect(page.getByText('Budget review moved to Design.')).toBeVisible();
+    await expect(rows).toHaveText([/Q3 report/, /Hiring plan/]);
+    const undo = page.getByRole('button', { name: 'Undo moving Budget review' });
+    await expect(undo).toBeFocused();
+    // The next row opened, as the open one moved away
+    await expect(page.getByRole('heading', { level: 3, name: 'Q3 report' })).toBeVisible();
+
+    // Undo puts it back in Finance and opens it, and focus goes to its 'Move to'
+    await page.keyboard.press('Enter');
+    await expect(rows).toHaveText([/Budget review/, /Q3 report/, /Hiring plan/]);
+    await expect(page.getByRole('button', { name: 'Move to a folder: Budget review' })).toBeFocused();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+
+    // The menu is there too, for a keyboard. The current folder is checked, and leaving the list ends the line
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitemradio', { name: 'Finance' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('menuitemradio', { name: 'No Folder' }).click();
+    await expect(page.getByText('Budget review moved out of Finance.')).toBeVisible();
+    await expect(undo).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await place('none').click();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Reports in No Folder' }).getByRole('button')).toHaveText([/Budget review/, /Meeting notes/]);
+  });
+
+  test('a category with nothing shows the empty wording and the count says 0', async ({ page }) => {
+    // A segmented control for a few choices
+    await page.goto('/iframe.html?id=cases--category-filter-few&viewMode=story');
+    const count = page.getByRole('status');
+    await expect(count).toHaveText('Showing 8 of 8');
+    await expect(page.getByRole('radio')).toHaveText(['All', 'Guides', 'Updates', 'Events']);
+    await page.getByRole('radio', { name: 'Guides' }).click();
+    await expect(count).toHaveText('Showing 5 of 8');
+    await expect(page.getByRole('link')).toHaveCount(5);
+    await page.getByRole('radio', { name: 'Events' }).click();
+    await expect(count).toHaveText('Showing 0 of 8');
+    await expect(page.getByText('No articles match "Events"')).toBeVisible();
+    await expect(page.getByText(/No articles yet/)).toHaveCount(0);
+    await expect(page.getByRole('link')).toHaveCount(0);
+    // 'Clear Filter' goes back to All, and focus goes to the heading of the list since the Button is gone
+    await page.getByRole('button', { name: 'Clear Filter' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 2, name: 'Articles' })).toBeFocused();
+    await expect(page.getByRole('radio', { name: 'All' })).toBeChecked();
+    await expect(count).toHaveText('Showing 8 of 8');
+    await expect(page.getByRole('button', { name: 'Clear Filter' })).toHaveCount(0);
+
+    // A row of tabs for more
+    await page.goto('/iframe.html?id=cases--category-filter-many&viewMode=story');
+    await expect(count).toHaveText('Showing 12 of 12');
+    await expect(page.getByRole('tab')).toHaveText(['All', 'Guides', 'Updates', 'Stories', 'Videos', 'Events']);
+    await expect(page.getByRole('tablist', { name: 'Articles' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Videos' }).click();
+    await expect(count).toHaveText('Showing 3 of 12');
+    await expect(page.getByRole('tabpanel', { name: 'Videos' }).getByRole('link')).toHaveCount(3);
+    await page.getByRole('tab', { name: 'Events' }).click();
+    await expect(count).toHaveText('Showing 0 of 12');
+    await expect(page.getByRole('tabpanel', { name: 'Events' }).getByText('No articles match "Events"')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear Filter' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 2, name: 'Articles' })).toBeFocused();
+    await expect(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await expect(count).toHaveText('Showing 12 of 12');
+    // On a phone the row of tabs scrolls inside itself and the page does not
+    await page.setViewportSize({ width: 375, height: 812 });
+    await settled(page);
+    const sizes = await page.getByRole('tablist').evaluate((el) => ({ row: el.scrollWidth > el.clientWidth, page: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+    expect(sizes).toEqual({ row: true, page: false });
+  });
+
+  // The rows of the list of threads, top to bottom
+  const threadRows = (page: Page) => page.getByRole('navigation', { name: 'Threads' }).getByRole('button');
+
+  test('a linked message is scrolled to, marked for 2 seconds and takes focus', async ({ page }) => {
+    // A short window, so the linked message starts below the fold
+    await page.setViewportSize({ width: 1024, height: 500 });
+    // Records how each scroll was asked for
+    await page.addInitScript(() => {
+      (window as unknown as { scrolls: unknown[] }).scrolls = [];
+      const scroll = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (arg?: boolean | ScrollIntoViewOptions) {
+        (window as unknown as { scrolls: unknown[] }).scrolls.push(arg);
+        scroll.call(this, arg);
+      };
+    });
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-thread&viewMode=story');
+    const row = page.locator('#linked-item-arrival-in-a-thread-m13');
+    const copy = row.getByRole('button', { name: 'Copy link to the message from Ben Carter' });
+    const link = page.getByRole('button', { name: "Open the Link to Ben's Message" });
+    await expect(row).not.toBeInViewport();
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(0);
+
+    await link.click();
+    // The row is on screen and marked. The row is not a tab stop, so focus is on its first control
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(copy).toBeFocused();
+    expect(await row.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { scrolls: unknown[] }).scrolls)).toEqual([{ behavior: 'smooth', block: 'center' }]);
+    // Only that row is marked, the mark is still on after 1.5 seconds and off soon after 2
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(1);
+    await page.waitForTimeout(1500);
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(row).not.toHaveClass(/bg-background-accent100/, { timeout: 1500 });
+    await expect(copy).toBeFocused();
+
+    // Under reduced motion the scroll does not animate: the row is there at once
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(row).not.toBeInViewport();
+    await link.click();
+    expect(await page.evaluate(() => (window as unknown as { scrolls: unknown[] }).scrolls)).toEqual([{ behavior: 'auto', block: 'center' }]);
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(copy).toBeFocused();
+  });
+
+  test('a link to a deleted message says so', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 500 });
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-thread&viewMode=story');
+    const deleted = page.getByRole('button', { name: 'Open the Link to a Deleted Message' });
+    await deleted.focus();
+    await page.keyboard.press('Enter');
+    // One line, and the thread as it is: nothing scrolls, nothing is marked and focus stays
+    const line = page.getByRole('status').filter({ hasText: 'This message was deleted.' });
+    await expect(line).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(0);
+    await expect(page.getByRole('article')).toHaveCount(16);
+    await expect(deleted).toBeFocused();
+    // The line has no timer
+    await page.waitForTimeout(5500);
+    await expect(line).toBeVisible();
+    // A link that works takes the line away
+    await page.getByRole('button', { name: "Open the Link to Ben's Message" }).click();
+    await expect(page.getByText('This message was deleted.')).toHaveCount(0);
+
+    // In a list: one line, and the list, its filters and the open thread as they are
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-list&viewMode=story');
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await page.getByRole('button', { name: 'Open the Link to a Deleted Thread' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'This thread was deleted.' })).toBeVisible();
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Design review' })).toBeVisible();
+    await expect(page.getByText('Filters cleared to show this thread.')).toHaveCount(0);
+  });
+
+  test('a link to a filtered-out item clears only the filters that hide it and says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-list&viewMode=story');
+    const count = page.getByRole('status').filter({ hasText: 'threads' });
+    const line = page.getByText('Filters cleared to show this thread.');
+    const link = page.getByRole('button', { name: 'Open the Link to Budget Review' });
+    // Two filters are on, and the status filter hides the linked thread
+    await expect(count).toHaveText('2 of 5 threads match "review", open.');
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await expect(line).toHaveCount(0);
+
+    await link.click();
+    // The status filter is cleared and the search, which the thread passes, stays on.
+    // Focus is on the heading of the opened thread, and a live region says the line
+    await expect(line.last()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: 'Filters cleared to show this thread.' })).toHaveCount(1);
+    // 'Undo' is the next stop a keyboard reaches above the list: Shift+Tab from the list goes to it
+    await threadRows(page).filter({ hasText: 'Budget review' }).focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Undo clearing the filters' })).toBeFocused();
+    await page.getByRole('heading', { level: 2, name: 'Budget review' }).focus();
+    await expect(page.getByRole('button', { name: 'Filter by status', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
+    await expect(count).toHaveText('3 of 5 threads match "review".');
+    await expect(threadRows(page)).toHaveText([/Design review/, /Budget review/, /Pricing review/]);
+    // The linked thread is open and its row is the current one
+    await expect(threadRows(page).filter({ hasText: 'Budget review' })).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+    // The line has no timer
+    await page.waitForTimeout(5500);
+    await expect(line.last()).toBeVisible();
+
+    // No filter hides the thread now, so the same link clears nothing and shows no line. Focus still goes to the heading
+    await link.click();
+    await expect(line).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: 'Filters cleared' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
+    await expect(count).toHaveText('3 of 5 threads match "review".');
+
+    // A search that hides the thread is cleared, and a status filter that it passes stays on
+    await page.getByRole('button', { name: 'Search: review' }).click();
+    await page.getByRole('searchbox', { name: 'Search threads' }).fill('plan');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Filter by status', exact: true }).click();
+    await page.getByRole('menuitemradio', { name: 'Resolved' }).click();
+    await expect(count).toHaveText('1 of 5 threads match "plan", resolved.');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await link.click();
+    await expect(line.last()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filter by status: Resolved' })).toBeVisible();
+    await expect(count).toHaveText('2 of 5 threads match resolved.');
+    // The next action on the list ends the line
+    await threadRows(page).filter({ hasText: 'Hiring plan' }).click();
+    await expect(line).toHaveCount(0);
+  });
+
+  test('Undo puts the cleared filters back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-list&viewMode=story');
+    const count = page.getByRole('status').filter({ hasText: 'threads' });
+    const line = page.getByText('Filters cleared to show this thread.');
+    await page.getByRole('button', { name: 'Open the Link to Budget Review' }).click();
+    const undo = page.getByRole('button', { name: 'Undo clearing the filters' });
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    // The status filter is back, the line is gone, and focus is on the filter's Button, whose name says the filter
+    await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeFocused();
+    await expect(line).toHaveCount(0);
+    await expect(count).toHaveText('2 of 5 threads match "review", open.');
+    // The thread left the list and stays open beside it
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+
+    // On a phone the link opens the thread alone, and the line and the filter Buttons are still on screen
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.reload();
+    await page.getByRole('button', { name: 'Open the Link to Budget Review' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Threads' })).toBeHidden();
+    await expect(line.last()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeFocused();
+    await expect(line).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back to Threads' }).click();
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+  });
+
+  test('Unarchive on the item brings the composer back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--archived-item-item&viewMode=story');
+    const alert = page.getByRole('status').filter({ hasText: 'Archived on Nov 12, 2026. Unarchive it to send messages.' });
+    const description = page.getByRole('textbox', { name: 'Description' });
+    const composer = page.getByRole('textbox', { name: 'Message' });
+    // Archived: the line says so, the fields are read-only and the message box is not there at all
+    await expect(alert).toBeVisible();
+    await expect(description).toHaveAttribute('readonly', '');
+    await expect(page.getByRole('textbox', { name: 'Due date' })).toHaveAttribute('readonly', '');
+    await expect(description).toBeEnabled();
+    await expect(composer).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(1);
+
+    const unarchive = page.getByRole('button', { name: 'Unarchive Budget review' });
+    await expect(unarchive).toHaveText('Unarchive');
+    await unarchive.focus();
+    await page.keyboard.press('Enter');
+    // The line and its Button are gone, the message box is back with focus, and the fields can be changed
+    await expect(composer).toBeFocused();
+    await expect(page.getByText(/Archived on/)).toHaveCount(0);
+    await expect(unarchive).toHaveCount(0);
+    await expect(description).not.toHaveAttribute('readonly', '');
+    await page.keyboard.type('Opened again for the audit.');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article').last()).toContainText('Opened again for the audit.');
+    await expect(composer).toHaveValue('');
+  });
+
+  test('Unarchive in the list turns the row into an Undo line', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--archived-item-list&viewMode=story');
+    const more = (name: string) => page.getByRole('button', { name: `More actions for ${name}` });
+    await expect(page.getByText('4 archived tasks')).toBeVisible();
+    await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Archived by', 'Archived on', 'Actions']);
+    await expect(page.getByRole('row').nth(1).getByRole('cell')).toHaveText([/^Budget review$/, /Ben Carter$/, /Nov 12, 2026$/, '']);
+
+    await more('Budget review').focus();
+    await page.keyboard.press('Enter');
+    // 'Unarchive' is first, and Delete is last and after a line
+    await expect(page.getByRole('menuitem')).toHaveText(['Unarchive', 'Delete']);
+    await expect(page.getByRole('menuitem', { name: 'Unarchive' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    // No confirm: the row keeps its place and is one line, with focus on 'Undo'
+    const undo = page.getByRole('button', { name: 'Undo unarchiving Budget review' });
+    await expect(undo).toBeFocused();
+    await expect(undo).toHaveText('Undo');
+    // The row keeps its four cells, and 'Undo' is in the last one, under 'Actions'
+    const lineCells = page.getByRole('row').nth(1).getByRole('cell');
+    await expect(lineCells).toHaveText(['Budget review unarchived.', '', '', 'Undo']);
+    await expect(lineCells.last().getByRole('button', { name: 'Undo unarchiving Budget review' })).toBeVisible();
+    const underActions = await page.evaluate(() => {
+      const header = Array.from(document.querySelectorAll('[role="columnheader"]')).pop()!.getBoundingClientRect();
+      const undo = document.querySelector('[aria-label="Undo unarchiving Budget review"]')!.closest('[role="cell"]')!.getBoundingClientRect();
+      return Math.abs(header.left - undo.left) < 1;
+    });
+    expect(underActions).toBe(true);
+    await expect(page.getByText('3 archived tasks')).toBeVisible();
+    await expect(more('Budget review')).toHaveCount(0);
+    // Still on 'Undo' once the menu has gone, and the line has no timer
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await page.waitForTimeout(5500);
+    await expect(undo).toBeFocused();
+
+    // Undo: the row is back in its place and focus is on its More button
+    await page.keyboard.press('Enter');
+    await expect(more('Budget review')).toBeFocused();
+    await expect(page.getByText(/unarchived/)).toHaveCount(0);
+    await expect(page.getByText('4 archived tasks')).toBeVisible();
+    await expect(page.getByRole('row').nth(1).getByRole('cell')).toHaveText([/^Budget review$/, /Ben Carter$/, /Nov 12, 2026$/, '']);
+
+    // Delete is confirmed in the row: it says what goes with the task, and focus is on 'Cancel'
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const cancel = page.getByRole('button', { name: 'Cancel deleting Budget review' });
+    await expect(cancel).toBeFocused();
+    await expect(page.getByText('This deletes the task and its 14 messages. It cannot be undone.')).toBeVisible();
+    await expect(page.getByRole('row')).toHaveCount(5);
+    // 'Cancel' keeps the task and gives focus back to More
+    await page.keyboard.press('Enter');
+    await expect(more('Budget review')).toBeFocused();
+    await expect(page.getByText(/This deletes/)).toHaveCount(0);
+    // A confirmed delete takes the row away, says so in a toast, and moves focus to the next row.
+    // The menu has faded out before it opens again
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Unarchive' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.getByRole('button', { name: 'Delete Budget review' }).click();
+    await expect(page.getByText('Budget review deleted.').first()).toBeVisible();
+    await expect(more('Q3 report')).toBeFocused();
+    await expect(page.getByRole('row')).toHaveCount(4);
+    await expect(page.getByText('3 archived tasks')).toBeVisible();
+  });
+});
+
+test.describe('Chat cases (batch 13)', () => {
+  const draft = 'i have send teh budget numbers to Ben. We can not start untill finance signs off.';
+  const rewrite = 'I have sent the budget numbers to Ben. We cannot start until finance signs off.';
+
+  const openDraft = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--draft-suggestion-above-the-field&viewMode=story');
+    await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(draft);
+  };
+
+  test('Use Suggestion replaces the draft and returns focus to the field', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const proofread = page.getByRole('button', { name: 'Proofread' });
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    const said = page.locator('#draft-suggestion-status');
+    // The status is on the page, empty, before anything is said
+    await expect(said).toHaveAttribute('role', 'status');
+    await expect(said).toHaveText('');
+    await proofread.focus();
+    await page.keyboard.press('Enter');
+    // While the rewrite is made the Button is busy, keeps its name and keeps focus
+    await expect(proofread).toHaveAttribute('aria-busy', 'true');
+    await expect(proofread).toBeFocused();
+    await expect(suggestion).toBeVisible();
+    // The result does not take focus; a polite status says it is there
+    await expect(proofread).toBeFocused();
+    await expect(proofread).not.toHaveAttribute('aria-busy', 'true');
+    await expect(said).toHaveText('Suggestion ready.');
+    // Removed and added words are marked by an element, a line and a hidden word, not by color alone
+    await expect(suggestion.locator('del').first()).toHaveText('Removed: i.');
+    await expect(suggestion.locator('ins').first()).toHaveText('Added: I.');
+    // A hidden '. ' ends each change, so a screen reader does not run 'i' and 'Added' together
+    await expect(suggestion).toContainText('Removed: i. Added: I.');
+    await expect(suggestion.locator('del').first()).toHaveCSS('text-decoration-line', 'line-through');
+    await expect(suggestion.locator('ins').first()).toHaveCSS('text-decoration-line', 'underline');
+    // Nothing is replaced and nothing is sent until a press
+    await expect(field).toHaveValue(draft);
+    await expect(page.getByRole('article')).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Use Suggestion' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(rewrite);
+    await expect(field).toBeFocused();
+    await expect(suggestion).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(said).toHaveText('');
+    // The message is still a draft
+    await expect(page.getByRole('article')).toHaveCount(2);
+  });
+
+  test('typing in the draft removes the suggestion', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    await page.getByRole('button', { name: 'Proofread' }).click();
+    await expect(suggestion).toBeVisible();
+    await field.focus();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' Thanks.');
+    // The suggestion was for the old text: it goes, and the draft is what the person typed
+    await expect(suggestion).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    await expect(field).toHaveValue(`${draft} Thanks.`);
+    await expect(field).toBeFocused();
+  });
+
+  test('typing while the rewrite is made drops it', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const proofread = page.getByRole('button', { name: 'Proofread' });
+    await proofread.click();
+    await expect(proofread).toHaveAttribute('aria-busy', 'true');
+    await field.focus();
+    await page.keyboard.press('End');
+    await page.keyboard.type('!');
+    await expect(proofread).not.toHaveAttribute('aria-busy', 'true');
+    // Longer than the made-up request takes: the late rewrite never shows
+    await page.waitForTimeout(1200);
+    await expect(page.getByRole('group', { name: 'Suggested text' })).toHaveCount(0);
+    await expect(page.locator('#draft-suggestion-status')).toHaveText('');
+    await expect(field).toHaveValue(`${draft}!`);
+  });
+
+  test('a draft with nothing to change says so and offers no Use Suggestion', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const line = page.locator('p', { hasText: 'No changes suggested.' });
+    await field.fill('The numbers are in the table.');
+    await page.getByRole('button', { name: 'Proofread' }).click();
+    await expect(line).toBeVisible();
+    await expect(page.locator('#draft-suggestion-status')).toHaveText('No changes suggested.');
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Suggested text' })).toHaveCount(0);
+    await expect(field).toHaveValue('The numbers are in the table.');
+    // 'Dismiss' takes the line away and gives focus to the field
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(line).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('The numbers are in the table.');
+  });
+
+  test('Dismiss keeps the draft, and a failed request offers Try Again, which gives focus to the field', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const proofread = page.getByRole('button', { name: 'Proofread' });
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    await proofread.click();
+    await expect(suggestion).toBeVisible();
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(suggestion).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(draft);
+
+    // The example's second request fails, once
+    await proofread.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('p', { hasText: 'The suggestion could not be made.' })).toBeVisible();
+    await expect(page.locator('#draft-suggestion-status')).toHaveText('The suggestion could not be made.');
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(proofread).toBeFocused();
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    // It keeps its name and focus while it works, and the other Button waits
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toBeFocused();
+    await expect(proofread).toBeDisabled();
+    // The suggestion takes its place, and focus goes to the field, not to 'Use Suggestion'
+    await expect(suggestion).toBeVisible();
+    await expect(tryAgain).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(draft);
+    await expect(proofread).toBeEnabled();
+  });
+
+  test('a draft too long to compare shows the rewrite with no marks, and still fits at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    // 1,101 words and the spaces between them: more than diffWords compares
+    const long = `teh ${'word '.repeat(1100)}`.trim();
+    await field.fill(long);
+    await page.getByRole('button', { name: 'Proofread' }).click();
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    await expect(suggestion).toBeVisible();
+    await expect(page.getByText('This draft is too long to mark each change.')).toBeVisible();
+    // The rewrite is plain text: nothing is struck through or underlined
+    await expect(suggestion.locator('del, ins')).toHaveCount(0);
+    await expect(suggestion).toHaveText(long.replace('teh', 'the'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+    await page.getByRole('button', { name: 'Use Suggestion' }).click();
+    await expect(field).toHaveValue(long.replace('teh', 'the'));
+    await expect(field).toBeFocused();
+  });
+
+  const openSummary = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--record-summary-tab&viewMode=story');
+    await page.getByRole('tab', { name: 'Summary' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Summary' })).toBeVisible();
+  };
+  // The source cards under the decisions: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open'
+  const cards = (page: Page) => page.getByRole('link', { name: /, Nov 16, 2026, .* [AP]M, Open$/ });
+
+  test('the first Update shows the working state, then a warning over the old summary, and Update keeps focus', async ({ page }) => {
+    await openSummary(page);
+    const age = page.locator('#record-summary-age');
+    const update = page.getByRole('button', { name: 'Update' });
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    // The summary says who wrote it and how old it is
+    const summary = page.getByRole('article', { name: 'Acme Agent, agent' });
+    await expect(summary).toContainText('Agent');
+    await expect(age).toHaveAttribute('role', 'status');
+    await expect(age).toHaveText('Summarized 2 hours ago. 3 comments are newer.');
+    await expect(cards(page)).toHaveCount(2);
+
+    await update.focus();
+    await page.keyboard.press('Enter');
+    // Working: the Button is busy and keeps its name and focus, the line says so, and the text gives way to a Skeleton
+    await expect(update).toHaveAttribute('aria-busy', 'true');
+    await expect(update).toBeFocused();
+    await expect(age).toHaveText('Updating the summary.');
+    await expect(cards(page)).toHaveCount(0);
+    await expect(summary.locator('.animate-pulse').first()).toBeVisible();
+
+    // The example's first request fails: a warning says how old the summary is, with 'Try Again' as its action.
+    // The old summary and its age are back, and 'Update' is still there with focus
+    const alert = page.locator('#record-summary-alert');
+    await expect(alert).toContainText('Could not update. Showing the summary from 2 hours ago.');
+    await expect(alert).toHaveClass(/bg-warning-alertBg/);
+    await expect(alert.getByRole('button', { name: 'Try Again' })).toBeVisible();
+    await expect(page.getByText('The summary could not be made.')).toHaveCount(0);
+    await expect(tryAgain).toHaveCount(1);
+    await expect(update).toBeFocused();
+    await expect(update).not.toHaveAttribute('aria-busy', 'true');
+    await expect(age).toHaveText('Summarized 2 hours ago. 3 comments are newer.');
+    await expect(cards(page)).toHaveCount(2);
+  });
+
+  test('Try Again makes the new summary, says its age and moves focus to the heading', async ({ page }) => {
+    await openSummary(page);
+    const age = page.locator('#record-summary-age');
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    const update = page.getByRole('button', { name: 'Update' });
+    await update.click();
+    await expect(tryAgain).toBeVisible();
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    // One of the two runs at a time: 'Try Again' is busy with its label, and 'Update' waits
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toHaveText('Try Again');
+    await expect(tryAgain).toBeFocused();
+    await expect(update).toBeDisabled();
+    await expect(age).toHaveText('Updating the summary.');
+    // Done: the new summary, its age, no error, and no Button since nothing is newer
+    await expect(age).toHaveText('Summarized just now.');
+    await expect(cards(page)).toHaveCount(3);
+    await expect(page.getByText('Ben Carter adds a note about the launch event to the report today.')).toBeVisible();
+    await expect(page.locator('#record-summary-alert')).toHaveCount(0);
+    await expect(page.locator('#record-summary-status')).toHaveText('Summary updated.');
+    await expect(tryAgain).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Update' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Summary', level: 2 })).toBeFocused();
+  });
+
+  test("a decision's card opens its comment, marks it for 2 seconds and moves focus into it", async ({ page }) => {
+    await openSummary(page);
+    // The card is a link to the comment's own address
+    const card = page.getByRole('link', { name: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open' });
+    await expect(card).toHaveAttribute('href', '#record-summary-c4');
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('tab', { name: 'Comments' })).toHaveAttribute('aria-selected', 'true');
+    const row = page.locator('#record-summary-c4');
+    const copyLink = row.getByRole('button', { name: 'Copy link to the comment from Dana Lee' });
+    await expect(row).toBeInViewport();
+    await expect(copyLink).toBeFocused();
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(1);
+    // The mark comes off; focus stays in the row
+    await expect(row).not.toHaveClass(/bg-background-accent100/, { timeout: 3000 });
+    await expect(copyLink).toBeFocused();
+  });
+
+  // Older messages. The page scrolls, not a box, and the thread opens with its newest 12 of 36 messages.
+  const openOlder = async (page: Page, option: 'button' | 'auto') => {
+    await page.goto(`/iframe.html?id=cases--older-messages-${option}&viewMode=story`);
+    await page.getByRole('article').first().waitFor();
+  };
+  const olderMore = (page: Page) => page.locator('#older-messages-more');
+  const olderSaid = (page: Page) => page.locator('#older-messages-status');
+  const olderRow = (page: Page, text: string) => page.getByRole('article').filter({ hasText: text });
+  const topOf = (row: Locator) => row.evaluate((el) => el.getBoundingClientRect().top);
+  const dateLine = (page: Page, label: string) => page.getByText(label, { exact: true });
+  const failedLine = (page: Page) => page.locator('p').filter({ hasText: 'Earlier messages could not load.' });
+  const toTop = (page: Page) => page.evaluate(() => window.scrollTo(0, 0));
+  // What sits right before and right after LoadMore in the list
+  const aroundMore = (page: Page) =>
+    olderMore(page).evaluate((el) => [el.parentElement!.previousElementSibling!.textContent, el.parentElement!.nextElementSibling!.tagName]);
+
+  test('a press on Show Earlier Messages adds rows above and the first row in view stays where it is', async ({ page }) => {
+    await openOlder(page, 'button');
+    await expect(page.getByRole('article')).toHaveCount(12);
+    await expect(olderSaid(page)).toHaveAttribute('role', 'status');
+    await expect(olderSaid(page)).toHaveText('');
+    // LoadMore is the sibling right before the first message, and the first date line is above it
+    expect(await aroundMore(page)).toEqual(['Today', 'ARTICLE']);
+    const first = olderRow(page, 'What time is the review?');
+    const before = await topOf(first);
+    await olderMore(page).focus();
+    await page.keyboard.press('Enter');
+    // While it loads the Button is busy, keeps its label and keeps focus
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(olderMore(page)).toHaveText('Show Earlier Messages');
+    await expect(olderMore(page)).toBeFocused();
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
+    // The row that was first is where it was on screen: the page scrolled by the height of the new rows
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(first).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await expect(olderMore(page)).toBeFocused();
+    await expect(olderSaid(page)).toHaveText('8 earlier messages shown.');
+    // The page ended in the middle of today: still one 'Today' line, and one new line for Friday above the Button
+    await expect(dateLine(page, 'Today')).toHaveCount(1);
+    await expect(dateLine(page, 'Friday, November 13, 2026')).toHaveCount(1);
+    expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
+    // 'Today' sits right above the first message of today
+    expect(await dateLine(page, 'Today').evaluate((el) => el.parentElement!.nextElementSibling!.textContent)).toContain('Good morning. Sales sent its numbers last night.');
+  });
+
+  test('a failed load shows its line under the Button, and the Button stays and loads on the next press', async ({ page }) => {
+    await openOlder(page, 'button');
+    await olderMore(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await toTop(page);
+    const first = olderRow(page, 'Is there a limit for software this year?');
+    const partHeight = () => olderMore(page).evaluate((el) => el.parentElement!.getBoundingClientRect().height);
+    const start = await topOf(first);
+    const partBefore = await partHeight();
+    // The example's second request fails
+    await page.keyboard.press('Enter');
+    await expect(failedLine(page)).toBeVisible();
+    // The failure is not held: the page has not scrolled, 'Try Again' is wholly in view, and the rows are lower
+    // by the height the line added
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(olderMore(page)).toBeInViewport({ ratio: 1 });
+    const grew = (await partHeight()) - partBefore;
+    expect(grew).toBeGreaterThan(10);
+    expect(Math.abs((await topOf(first)) - start - grew)).toBeLessThanOrEqual(1);
+    // The line is under the Button, inside LoadMore, so the first message still comes right after LoadMore
+    expect(await olderMore(page).evaluate((el) => el.nextElementSibling!.textContent)).toBe('Earlier messages could not load.');
+    expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
+    await expect(olderMore(page)).toBeFocused();
+    await expect(olderSaid(page)).toHaveText('Earlier messages could not load.');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    // Nothing loads by itself
+    await page.waitForTimeout(1200);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    // The next press moves nothing: while it loads, the Button keeps 'Try Again' and the line stays
+    const before = await topOf(first);
+    await page.keyboard.press('Enter');
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await expect(failedLine(page)).toBeVisible();
+    await expect(olderMore(page)).toBeFocused();
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    // The rows arrive: the line and 'Try Again' go with them, and the first row has not moved
+    await expect(page.getByRole('article')).toHaveCount(28);
+    await expect(olderMore(page)).toHaveText('Show Earlier Messages');
+    await expect(failedLine(page)).toHaveCount(0);
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(olderMore(page)).toBeFocused();
+    // This page ended in the middle of Friday: one line for Friday, one for Thursday
+    await expect(dateLine(page, 'Friday, November 13, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Thursday, November 12, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Today')).toHaveCount(1);
+  });
+
+  test('when nothing is left the Button is gone, a line says where the thread begins, and focus goes to the heading', async ({ page }) => {
+    await openOlder(page, 'button');
+    await olderMore(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await page.keyboard.press('Enter');
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(28);
+    await toTop(page);
+    const first = olderRow(page, 'Then design needs one more day to add the conference trip.');
+    const before = await topOf(first);
+    await expect(olderMore(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(36);
+    await expect(olderMore(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Show Earlier Messages|Try Again/ })).toHaveCount(0);
+    // One line at the very top says where the thread begins, and each day has one date line
+    const begins = page.getByText('Ben Carter started this thread on Nov 12, 2026.');
+    await expect(begins).toHaveCount(1);
+    expect(await begins.evaluate((el) => [el.previousElementSibling, el.nextElementSibling!.textContent])).toEqual([null, 'Thursday, November 12, 2026']);
+    await expect(dateLine(page, 'Thursday, November 12, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Friday, November 13, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Today')).toHaveCount(1);
+    // Focus was on the Button, so it goes to the heading, and the rows in view have not moved
+    await expect(page.getByRole('heading', { name: 'Budget review', level: 1 })).toBeFocused();
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(first).toBeInViewport();
+    await expect(olderSaid(page)).toHaveText('8 earlier messages shown. This is the start of the thread.');
+  });
+
+  test('the auto option loads when the top comes into view, once, and leaves focus in the message box', async ({ page }) => {
+    await openOlder(page, 'auto');
+    const field = page.getByRole('textbox', { name: 'Message' });
+    // The thread opens at its end, so the top is out of view and nothing loads
+    await expect(field).toBeFocused();
+    await expect(olderMore(page)).not.toBeInViewport();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('article')).toHaveCount(12);
+    const first = olderRow(page, 'What time is the review?');
+    const before = await first.evaluate((el) => {
+      window.scrollTo(0, 0);
+      return el.getBoundingClientRect().top;
+    });
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(first).toBeInViewport();
+    // The new rows moved the Button out of view, so it does not load again
+    await expect(olderMore(page)).not.toBeInViewport();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(field).toBeFocused();
+    // The second request fails: the line shows, and it stops loading by itself while it is still in view
+    await toTop(page);
+    await expect(failedLine(page)).toBeVisible();
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await expect(olderMore(page)).toBeInViewport();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
+    // A press loads it
+    await olderMore(page).click();
+    await expect(page.getByRole('article')).toHaveCount(28);
+    await expect(failedLine(page)).toHaveCount(0);
+    // The last page loads by itself too. Focus is in the message box and stays there.
+    await field.focus({ preventScroll: true } as never);
+    await toTop(page);
+    await expect(page.getByRole('article')).toHaveCount(36);
+    await expect(olderMore(page)).toHaveCount(0);
+    await expect(page.getByText('Ben Carter started this thread on Nov 12, 2026.')).toHaveCount(1);
+    await expect(field).toBeFocused();
+  });
+
+  test('in a window taller than the thread, auto loads one page at a time and stops at the failure', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 3200 });
+    // Every count of rows the page has shown, so a page that comes between two checks is still seen
+    await page.addInitScript(() => {
+      const log: number[] = [];
+      (window as unknown as { __rows: number[] }).__rows = log;
+      new MutationObserver(() => {
+        const n = document.querySelectorAll('article').length;
+        if (n > 0 && log[log.length - 1] !== n) log.push(n);
+      }).observe(document, { subtree: true, childList: true });
+    });
+    await openOlder(page, 'auto');
+    // The Button is in view from the start: the first page loads, then the second request fails and it stops
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(failedLine(page)).toBeVisible();
+    await expect(olderMore(page)).toBeInViewport();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    // After a press it goes on by itself to the start of the thread, one page per load
+    await olderMore(page).click();
+    await expect(page.getByRole('article')).toHaveCount(36);
+    await expect(olderMore(page)).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { __rows: number[] }).__rows)).toEqual([12, 20, 28, 36]);
+  });
+
+  // Long text in a thread
+  test('Show More opens the rest and Show Less keeps the message top in view', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 500 });
+    await page.goto('/iframe.html?id=cases--long-text-in-a-thread-long-message&viewMode=story');
+    const row = page.getByRole('article', { name: 'Ben Carter' });
+    const toggle = page.getByRole('button', { name: /Notes from the budget meeting/ });
+    const code = page.getByRole('region', { name: 'Code' });
+    // Cut: the Button is a link Button that says it is closed, and the cut is before the code block that line 15 opens
+    await expect(toggle).toHaveText('Show More');
+    await expect(toggle).toHaveAccessibleName('Show more: Notes from the budget meeting…');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(row.getByText('Finance works out the last two columns like this:')).toBeVisible();
+    await expect(code).toHaveCount(0);
+    await expect(row.getByText('Next steps:')).toHaveCount(0);
+    // The agent's newest reply is 20 lines and is shown whole, with no Button
+    await expect(page.getByRole('button', { name: /^Show (more|less)/i })).toHaveCount(1);
+    await expect(page.getByRole('article', { name: 'Acme Agent, agent' }).getByText('I read the numbers from the budget sheet as it was at 2:36 PM.')).toBeVisible();
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveText('Show Less');
+    await expect(toggle).toHaveAccessibleName('Show less: Notes from the budget meeting…');
+    await expect(toggle).toBeFocused();
+    await expect(code).toBeVisible();
+    await expect(code).toContainText('percent_of_plan = spent / planned * 100');
+    await expect(row.getByText('Omar adds the conference trip to the design numbers.')).toBeVisible();
+    // Scrolled down to the Button, the top of the message is above the window
+    await toggle.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    expect(await topOf(row)).toBeLessThan(0);
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveText('Show More');
+    await expect(toggle).toBeFocused();
+    await expect(code).toHaveCount(0);
+    // The top of the message is back in view, and so is the Button
+    await expect.poll(() => topOf(row)).toBeGreaterThanOrEqual(0);
+    expect(await topOf(row)).toBeLessThan(500);
+    await expect(toggle).toBeInViewport();
+  });
+
+  const openPaste = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--long-text-in-a-thread-long-paste&viewMode=story');
+    await expect(page.getByRole('button', { name: 'Pasted text, 40 lines', exact: true })).toBeVisible();
+  };
+  const linesOf = (n: number) => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join('\n');
+  // A real paste: the text goes on the clipboard and the paste key is pressed in the field
+  const pasteInto = async (page: Page, text: string) => {
+    await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+    await page.getByRole('textbox', { name: 'Message' }).focus();
+    await page.keyboard.press('ControlOrMeta+V');
+  };
+
+  test('a long paste becomes a chip and the field stays empty', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openPaste(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const said = page.locator('#long-text-in-a-thread-status');
+    await expect(said).toHaveAttribute('role', 'status');
+    await expect(said).toHaveText('');
+    // 15 lines is long: a second chip, with its own name and its own remove button
+    await pasteInto(page, linesOf(15));
+    await expect(page.getByRole('button', { name: 'Pasted text 2, 15 lines', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pasted text, 40 lines', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove Pasted text', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove Pasted text 2', exact: true })).toBeVisible();
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await expect(said).toHaveText('Pasted text 2 added, 15 lines.');
+    // A line break at the end is not a line: 14 lines and a line break go into the field as usual
+    await pasteInto(page, `${linesOf(14)}\n`);
+    await expect(field).toHaveValue(`${linesOf(14)}\n`);
+    await expect(page.getByRole('button', { name: /^Remove Pasted text/ })).toHaveCount(2);
+  });
+
+  test('a chip opens its text in a Modal that gives focus back, and removing a chip moves focus to the next one', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openPaste(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const chip = page.getByRole('button', { name: 'Pasted text, 40 lines', exact: true });
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Pasted text' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('region', { name: 'Pasted text' })).toContainText('team,month,planned,spent');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(chip).toBeFocused();
+    await pasteInto(page, linesOf(20));
+    const second = page.getByRole('button', { name: 'Pasted text 2, 20 lines', exact: true });
+    await expect(second).toBeVisible();
+    // The first chip goes: focus is on the one that is left
+    await page.getByRole('button', { name: 'Remove Pasted text', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(chip).toHaveCount(0);
+    await expect(second).toBeFocused();
+    // The last chip goes: focus is in the message box
+    await page.getByRole('button', { name: 'Remove Pasted text 2', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: /Pasted text/ })).toHaveCount(0);
+    await expect(field).toBeFocused();
+    // With no chip waiting, the next one is 'Pasted text' again
+    await pasteInto(page, linesOf(16));
+    await expect(page.getByRole('button', { name: 'Pasted text, 16 lines', exact: true })).toBeVisible();
+  });
+
+  test('a pasted text alone can be sent, and the sent message carries it', async ({ page }) => {
+    await openPaste(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    await expect(field).toHaveValue('');
+    await expect(page.getByRole('article')).toHaveCount(2);
+    await field.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(3);
+    const sent = page.getByRole('article', { name: 'Dana Lee' });
+    const chip = sent.getByRole('button', { name: 'Pasted text, 40 lines', exact: true });
+    await expect(chip).toBeVisible();
+    // Nothing waits in the composer any more, and the sent chip has no remove button
+    await expect(page.getByRole('button', { name: /^Remove Pasted text/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Pasted text/ })).toHaveCount(1);
+    await expect(field).toBeFocused();
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Pasted text' }).getByRole('region', { name: 'Pasted text' })).toContainText('Design,Aug,20000');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(chip).toBeFocused();
+  });
+});
+
+test.describe('State cases (batch 13)', () => {
+  const openJob = async (page: Page, option: 'modal' | 'line') => {
+    await page.goto(`/iframe.html?id=cases--long-job-${option}&viewMode=story`);
+    await expect(page.getByRole('button', { name: 'Import Launch plans' })).toBeVisible();
+  };
+
+  test('closing the Modal keeps the job and shows the line', async ({ page }) => {
+    await openJob(page, 'modal');
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const line = page.locator('#long-job-modal-line');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    // The Modal: focus on 'Close', the phase as a polite status, a meter and the count line
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    await expect(page.locator('#long-job-modal-phase')).toHaveAttribute('role', 'status');
+    await expect(page.locator('#long-job-modal-phase')).toHaveText('Importing files.');
+    await expect(page.locator('#long-job-modal-count')).toHaveText(/^\d+ of 12 files$/);
+    await expect(dialog.getByRole('meter', { name: 'Import progress' })).toHaveAttribute('aria-valuetext', /^\d+ of 12 files$/);
+    await expect(dialog.getByRole('button', { name: 'Stop Import' })).toBeVisible();
+    await expect(line).toHaveCount(0);
+
+    // Escape closes it. The job goes on: the Button that started it has focus and is still busy, with its own label
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(start).toBeFocused();
+    await expect(start).toHaveAttribute('aria-busy', 'true');
+    await expect(start).toHaveText('Import');
+    await expect(line).toContainText(/Importing \d+ of 12 files\. You can keep working\./);
+    await expect(line.getByRole('button', { name: 'Stop Import' })).toBeVisible();
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Importing Launch plans. You can keep working.');
+
+    // It ends while the Modal is closed: the result is in the line, with each failed file and its reason
+    await expect(line).toContainText('Imported 10 of 12 files.', { timeout: 10000 });
+    await expect(page.getByText('2 files could not be imported:')).toBeVisible();
+    await expect(page.getByText('Q3 numbers.csv: The connection dropped.')).toBeVisible();
+    await expect(page.getByText('Launch video.mov: The file is larger than 25 MB.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try Failed Again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Imported 10 of 12 files. 2 files could not be imported.');
+    // Focus was not taken from where the person was, the Modal did not come back, and there is no toast
+    await expect(start).toBeFocused();
+    await expect(start).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test('Try Failed Again runs only the failed files', async ({ page }) => {
+    await openJob(page, 'modal');
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const phase = page.locator('#long-job-modal-phase');
+    const count = page.locator('#long-job-modal-count');
+    const retry = dialog.getByRole('button', { name: 'Try Failed Again' });
+    const done = dialog.getByRole('button', { name: 'Done' });
+    await start.click();
+    // The first run ends in the Modal: the result took the place of 'Close', so focus is on 'Done'
+    await expect(phase).toHaveText('Imported 10 of 12 files.', { timeout: 10000 });
+    await expect(done).toBeFocused();
+    await expect(dialog.getByText('2 files could not be imported:')).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveText(['Q3 numbers.csv: The connection dropped.', 'Launch video.mov: The file is larger than 25 MB.']);
+
+    // The second run counts the two failed files only, and focus is on 'Close'
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(phase).toHaveText('Trying the failed files again.');
+    await expect(count).toHaveText(/^[12] of 2 files$/);
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    // One of them came in. The result counts all twelve and says the other failed again
+    await expect(phase).toHaveText('Imported 11 of 12 files.');
+    await expect(done).toBeFocused();
+    await expect(dialog.getByText('1 file failed again:')).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveText(['Launch video.mov: The file is larger than 25 MB.']);
+
+    // A second 'Try Failed Again' fails again: one file runs, and the result reads the same
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(count).toHaveText('1 of 1 file');
+    await expect(phase).toHaveText('Imported 11 of 12 files.');
+    await expect(dialog.getByText('1 file failed again:')).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveText(['Launch video.mov: The file is larger than 25 MB.']);
+    await expect(done).toBeFocused();
+
+    // 'Done' closes the Modal, and focus is back on the Button that started the job
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(start).toBeFocused();
+    await expect(start).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByText('12 files. 11 of 12 imported on Nov 16, 2026.')).toBeVisible();
+    await expect(page.locator('#long-job-modal-line')).toHaveCount(0);
+  });
+
+  test('a job where every file fails shows no success line', async ({ page }) => {
+    await openJob(page, 'line');
+    const start = page.getByRole('button', { name: 'Import Old scans' });
+    const line = page.locator('#long-job-line-line');
+    const said = page.locator('#long-job-line-status');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    await expect(line).toContainText('None of the 3 files could be imported.', { timeout: 10000 });
+    await expect(line).not.toContainText('Imported');
+    await expect(page.getByText(/could not be imported:/)).toHaveCount(0);
+    await expect(page.getByRole('listitem')).toHaveText(['Contract scan.tif: This kind of file cannot be read.', 'Receipt scan.tif: This kind of file cannot be read.', 'Old notes.doc: The file is empty.']);
+    await expect(said).toHaveText('None of the 3 files could be imported.');
+    await expect(start).toBeFocused();
+
+    // 'Try Failed Again' puts focus on 'Stop Import'. When all three fail again, the result says so and focus is on 'Done'
+    await page.getByRole('button', { name: 'Try Failed Again' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(line.getByRole('button', { name: 'Stop Import' })).toBeFocused();
+    await expect(line).toContainText(/Importing [123] of 3 files\. You can keep working\./);
+    await expect(page.getByText('3 files failed again:')).toBeVisible();
+    await expect(line).toContainText('None of the 3 files could be imported.');
+    await expect(line).not.toContainText('Imported');
+    await expect(said).toHaveText('None of the 3 files could be imported. 3 files failed again.');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test('Stop Import asks first, and a confirmed stop says what was and was not imported', async ({ page }) => {
+    await openJob(page, 'modal');
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const confirm = page.getByRole('dialog', { name: 'Stop Import' });
+    const stop = dialog.getByRole('button', { name: 'Stop Import' });
+    const phase = page.locator('#long-job-modal-phase');
+    await page.getByRole('button', { name: 'Import Launch plans' }).click();
+    await expect(page.locator('#long-job-modal-count')).toBeVisible();
+    await stop.focus();
+    await page.keyboard.press('Enter');
+    // The confirm: 'Cancel' first and focused, then 'Stop'. Nothing has stopped yet
+    await expect(confirm).toBeVisible();
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect(confirm).toContainText("This stops the import of 'Launch plans'.");
+    await expect(confirm).toContainText('Files that are already imported are kept.');
+    await expect(phase).toHaveText('Importing files.');
+    // Escape means Cancel: the job runs on and focus is back on 'Stop Import'
+    await page.keyboard.press('Escape');
+    await expect(confirm).toHaveCount(0);
+    await expect(stop).toBeFocused();
+    await expect(phase).toHaveText('Importing files.');
+
+    await page.keyboard.press('Enter');
+    await confirm.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(confirm).toHaveCount(0);
+    // What was imported and what was not, with focus on 'Done' since 'Stop Import' is gone
+    await expect(phase).toHaveText(/^Import stopped\. (Imported \d+ of 12 files|No files were imported)\. \d+ files? (was|were) not started\.$/);
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused();
+    await expect(stop).toHaveCount(0);
+    // It stays stopped
+    const text = await phase.textContent();
+    await page.waitForTimeout(700);
+    await expect(phase).toHaveText(text!);
+  });
+
+  test('the line leaves focus where it is, shows no toast, and Done gives focus back', async ({ page }) => {
+    await openJob(page, 'line');
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    const other = page.getByRole('button', { name: 'Import Old scans' });
+    const line = page.locator('#long-job-line-line');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    // No Modal: the Button is busy with its own label and keeps focus, and the line counts
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(start).toBeFocused();
+    await expect(start).toHaveAttribute('aria-busy', 'true');
+    await expect(start).toHaveText('Import');
+    await expect(page.locator('#long-job-line-status')).toHaveText('Importing Launch plans. You can keep working.');
+    await expect(line).toContainText(/Importing \d+ of 12 files\. You can keep working\./);
+    // The line is not a live region of its own, so a screen reader does not hear every file
+    await expect(line).not.toHaveAttribute('role', /.+/);
+    // The person works on: focus moves to another control and stays there when the job ends
+    await other.focus();
+    await expect(line).toContainText('Imported 10 of 12 files.', { timeout: 10000 });
+    await expect(other).toBeFocused();
+    await expect(page.locator('#long-job-line-status')).toHaveText('Imported 10 of 12 files. 2 files could not be imported.');
+    await expect(toasts(page)).toHaveCount(0);
+    // 'Done' takes the result away and focus goes to the Button that started the job
+    await page.getByRole('button', { name: 'Done' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(line).toHaveCount(0);
+    await expect(start).toBeFocused();
+  });
+
+  test('a job that ends while the stop confirm is open closes it and puts focus on Done', async ({ page }) => {
+    await openJob(page, 'line');
+    const confirm = page.getByRole('dialog', { name: 'Stop Import' });
+    await page.getByRole('button', { name: 'Import Old scans' }).click();
+    await page.locator('#long-job-line-line').getByRole('button', { name: 'Stop Import' }).click();
+    await expect(confirm).toBeVisible();
+    // The three files end by themselves: nothing is left to stop
+    await expect(confirm).toHaveCount(0, { timeout: 10000 });
+    await expect(page.locator('#long-job-line-line')).toContainText('None of the 3 files could be imported.');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+  });
+
+  // The job's timers run only when the test says so, so a press can land while the last file runs.
+  // Returns with the twelfth file running: 300 ms are left.
+  const toTheLastFile = async (page: Page) => {
+    await page.clock.install();
+    await openJob(page, 'modal');
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.getByRole('button', { name: 'Import Launch plans' }).click();
+    await page.clock.runFor(200);
+    await expect(page.getByRole('dialog', { name: 'Import Files' })).toBeVisible();
+    // 500 ms to read the folder, less the 200 ms above, then 300 ms for each of eleven files. One step at a time:
+    // the job sets each timer from an effect, so the page shows a step before the clock runs to the next one.
+    await page.clock.runFor(300);
+    await expect(page.locator('#long-job-modal-count')).toHaveText('1 of 12 files');
+    for (let file = 2; file <= 12; file++) {
+      await page.clock.runFor(300);
+      await expect(page.locator('#long-job-modal-count')).toHaveText(`${file} of 12 files`);
+    }
+  };
+
+  test('a stop confirm opened while the last file runs closes when the job ends, with focus on Done', async ({ page }) => {
+    await toTheLastFile(page);
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const confirm = page.getByRole('dialog', { name: 'Stop Import' });
+    await dialog.getByRole('button', { name: 'Stop Import' }).click();
+    await page.clock.runFor(100);
+    await expect(confirm).toBeVisible();
+    await expect(page.locator('#long-job-modal-phase')).toHaveText('Importing files.');
+    // The last file ends: nothing is left to stop, so the confirm goes and the result shows in the Modal
+    await page.clock.runFor(1000);
+    await expect(confirm).toHaveCount(0);
+    await expect(page.locator('#long-job-modal-phase')).toHaveText('Imported 10 of 12 files.');
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Stop Import' })).toHaveCount(0);
+  });
+
+  test('a Modal closed while the last file runs still says the result in the line', async ({ page }) => {
+    await toTheLastFile(page);
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(100);
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Importing Launch plans. You can keep working.');
+    await page.clock.runFor(1000);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('#long-job-modal-line')).toContainText('Imported 10 of 12 files.');
+    // The hidden status says the result, and focus is still on the Button that started the job
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Imported 10 of 12 files. 2 files could not be imported.');
+    await expect(start).toBeFocused();
+  });
+
+  const openRefresh = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--refresh-failure-line&viewMode=story');
+    await expect(page.locator('#refresh-failure-line')).toBeVisible();
+  };
+
+  test('a failed refresh keeps the old rows under a warning line, and Try Again that fails keeps both', async ({ page }) => {
+    await openRefresh(page);
+    const line = page.locator('#refresh-failure-line');
+    const tryAgain = line.getByRole('button', { name: 'Try Again' });
+    const refresh = page.getByRole('button', { name: 'Refresh comments' });
+    await expect(line).toContainText('Could not refresh. Showing comments from 2:40 PM.');
+    await expect(line).toHaveAttribute('role', 'status');
+    await expect(line).toHaveClass(/bg-warning-alertBg/);
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    // Busy with its own label and focus. One refresh at a time, so 'Refresh' waits
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toHaveText('Try Again');
+    await expect(tryAgain).toBeFocused();
+    await expect(refresh).toBeDisabled();
+    // The example's first try fails again: the rows, the line and its time stay, and a hidden status says so
+    await expect(page.locator('#refresh-failure-status')).toHaveText('Could not refresh again.');
+    await expect(page.locator('#refresh-failure-status')).toHaveAttribute('role', 'status');
+    await expect(line).toContainText('Could not refresh. Showing comments from 2:40 PM.');
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await expect(tryAgain).toBeFocused();
+    await expect(tryAgain).not.toHaveAttribute('aria-busy', 'true');
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test('Try Again that works removes the line with no toast and moves focus to Refresh, which keeps its name while it works', async ({ page }) => {
+    await openRefresh(page);
+    const line = page.locator('#refresh-failure-line');
+    const tryAgain = line.getByRole('button', { name: 'Try Again' });
+    const refresh = page.getByRole('button', { name: 'Refresh comments' });
+    const said = page.locator('#refresh-failure-status');
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    await expect(said).toHaveText('Could not refresh again.');
+    await page.keyboard.press('Enter');
+    // It works: the line and its Button are gone, the new rows are under the old ones, and focus is on 'Refresh'
+    await expect(line).toHaveCount(0);
+    await expect(page.getByRole('article')).toHaveCount(5);
+    await expect(refresh).toBeFocused();
+    await expect(said).toHaveText('Comments refreshed. 2 new comments.');
+    await expect(toasts(page)).toHaveCount(0);
+
+    // 'Refresh' is busy under the same name and keeps focus. This one fails: the line is back with the newer time
+    await page.keyboard.press('Enter');
+    await expect(refresh).toHaveAttribute('aria-busy', 'true');
+    await expect(refresh).toHaveAttribute('aria-label', 'Refresh comments');
+    await expect(refresh).toBeFocused();
+    await expect(line).toContainText('Could not refresh. Showing comments from 2:52 PM.');
+    await expect(page.getByRole('article')).toHaveCount(5);
+    await expect(refresh).toBeFocused();
+    // From 'Refresh' a refresh that works leaves focus where it is
+    await page.keyboard.press('Enter');
+    await expect(line).toHaveCount(0);
+    await expect(refresh).toBeFocused();
+    await expect(said).toHaveText('Comments refreshed. No new comments.');
+    await expect(page.getByRole('article')).toHaveCount(5);
+  });
+
+  const mineShort = 'Ship the new billing page to every customer by Dec 4, 2026.';
+  const theirsShort = 'Ship the new billing page to ten customers by Nov 30, 2026, then to everyone.';
+  const conflictText = 'Ben Carter changed this plan at 2:40 PM. Your changes are not saved.';
+
+  test("keep-mine keeps the person's text until they choose, and Copy My Text says Copied for 2 seconds", async ({ page }) => {
+    // A clipboard that takes the text, and keeps it for the test to read
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (t: string) => { (window as unknown as { copied: string }).copied = t; return Promise.resolve(); } },
+      });
+    });
+    await page.goto('/iframe.html?id=cases--edit-conflict-keep-mine&viewMode=story');
+    const field = page.getByRole('textbox', { name: 'Goal' });
+    const alert = page.getByRole('alert');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(alert).toHaveText(conflictText);
+    await expect(alert.getByRole('button')).toHaveCount(0);
+    await expect(field).toHaveValue(mineShort);
+    // Save waits while the conflict is open, can still take focus, and points at the Alert
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).toHaveAttribute('aria-describedby', 'edit-conflict-keep-mine-alert');
+    await save.focus();
+    await expect(save).toBeFocused();
+
+    const copy = page.getByRole('button', { name: 'Copy My Text' });
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    const copied = page.getByRole('button', { name: 'Copied' });
+    await expect(copied).toBeFocused();
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(mineShort);
+    // Nothing else changed, and the label comes back
+    await expect(field).toHaveValue(mineShort);
+    await expect(alert).toHaveText(conflictText);
+    await expect(copy).toBeFocused({ timeout: 4000 });
+    await expect(copied).toHaveCount(0);
+  });
+
+  test('Load Their Version replaces the field with no confirm, and Undo puts the text back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--edit-conflict-keep-mine&viewMode=story');
+    const field = page.getByRole('textbox', { name: 'Goal' });
+    const alert = page.getByRole('alert');
+    const load = page.getByRole('button', { name: 'Load Their Version' });
+    const undo = page.getByRole('button', { name: "Undo loading Ben Carter's version" });
+    await expect(alert).toHaveText(conflictText);
+    await load.focus();
+    await page.keyboard.press('Enter');
+    // At once, with no Modal: their text is in the field, the conflict is over, and focus is on 'Undo'
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(field).toHaveValue(theirsShort);
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByText("Your text was replaced with Ben Carter's version.")).toBeVisible();
+    await expect(undo).toBeFocused();
+    await expect(undo).toHaveText('Undo');
+
+    // Undo: the person's text is back, the conflict is open again, and focus is on the Button that was pressed
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(mineShort);
+    await expect(alert).toHaveText(conflictText);
+    await expect(undo).toHaveCount(0);
+    await expect(load).toBeFocused();
+
+    // Typing after the load does not end the line: 'Undo' still puts the person's own text back, in place of what was typed
+    await page.keyboard.press('Enter');
+    await expect(undo).toBeFocused();
+    await expect(page.getByText('Undo puts your text back and replaces what is in the field.')).toBeVisible();
+    await field.fill(`${theirsShort} Dana Lee owns it.`);
+    await expect(undo).toBeVisible();
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(mineShort);
+    await expect(alert).toHaveText(conflictText);
+    await expect(load).toBeFocused();
+
+    // Load, type and save: the line stays through the typing and goes on Save, which reads 'Saved' for 2 seconds
+    await page.keyboard.press('Enter');
+    await field.fill(`${theirsShort} Dana Lee owns it.`);
+    await expect(undo).toBeVisible();
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).not.toHaveAttribute('aria-disabled', 'true');
+    await save.focus();
+    await page.keyboard.press('Enter');
+    await expect(save).toHaveAttribute('aria-busy', 'true');
+    const saved = page.getByRole('button', { name: 'Saved' });
+    await expect(saved).toBeFocused();
+    await expect(undo).toHaveCount(0);
+    await expect(save).toBeFocused({ timeout: 4000 });
+    await expect(alert).toHaveCount(0);
+  });
+
+  const openCompare = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--edit-conflict-compare&viewMode=story');
+    await expect(page.getByRole('alert')).toHaveText(conflictText);
+  };
+
+  test('compare shows their version against mine, and Discard Mine can be undone', async ({ page }) => {
+    await openCompare(page);
+    const field = page.getByRole('textbox', { name: 'Plan' });
+    const diff = page.getByRole('region', { name: "Ben Carter's version against yours" });
+    const discard = page.getByRole('button', { name: 'Discard Mine' });
+    const undo = page.getByRole('button', { name: 'Undo discarding your text' });
+    const mine = await field.inputValue();
+    expect(mine).toContain('2. Test with five customers.');
+    // Their lines are marked removed and mine added, in words as well as by the mark
+    await expect(diff).toContainText('Removed: 2. Test with ten customers.');
+    await expect(diff).toContainText('Added: 2. Test with five customers.');
+    await expect(diff).toContainText('Removed: 4. Email every account owner.');
+    // The Diff follows the field as the person types
+    await field.fill(mine.replace('five customers', 'ten customers'));
+    await expect(diff).not.toContainText('Added: 2. Test with five customers.');
+    await field.fill(mine);
+    await expect(diff).toContainText('Added: 2. Test with five customers.');
+
+    await discard.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(field).toHaveValue(/2\. Test with ten customers\./);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(diff).toHaveCount(0);
+    await expect(undo).toBeFocused();
+    // Typing after 'Discard Mine' keeps the line, and 'Undo' still puts the person's own text back
+    await field.fill('Something else.');
+    await expect(undo).toBeVisible();
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(mine);
+    await expect(page.getByRole('alert')).toHaveText(conflictText);
+    await expect(discard).toBeFocused();
+  });
+
+  test('Save Mine Over Theirs is confirmed, and when it works focus goes to the Save Button, which reads Saved', async ({ page }) => {
+    await openCompare(page);
+    const field = page.getByRole('textbox', { name: 'Plan' });
+    const mine = await field.inputValue();
+    const open = page.getByRole('button', { name: 'Save Mine Over Theirs' });
+    const confirm = page.getByRole('dialog', { name: 'Save Mine Over Theirs' });
+    const cancel = confirm.getByRole('button', { name: 'Cancel' });
+    const action = confirm.getByRole('button', { name: 'Save', exact: true });
+    await open.focus();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toBeVisible();
+    await expect(cancel).toBeFocused();
+    await expect(confirm).toContainText('This replaces the changes Ben Carter made at 2:40 PM with your text.');
+    await expect(confirm).toContainText("Ben Carter's version stays in the plan's history.");
+    // Escape means Cancel: nothing is saved and focus is back on the Button
+    await page.keyboard.press('Escape');
+    await expect(confirm).toHaveCount(0);
+    await expect(open).toBeFocused();
+    await expect(page.getByRole('alert')).toHaveText(conflictText);
+
+    await page.keyboard.press('Enter');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    // While it saves the action is busy with its label, 'Cancel' waits and Escape does nothing
+    await expect(action).toHaveAttribute('aria-busy', 'true');
+    await expect(action).toHaveText('Save');
+    await expect(cancel).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeVisible();
+    // Saved: the Modal closes, the conflict is over, the text is the person's, and focus is on 'Saved'
+    await expect(confirm).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(field).toHaveValue(mine);
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeFocused({ timeout: 4000 });
+  });
+});
+
+test.describe('Source and setup cases (batch 13)', () => {
+  // A clipboard that takes the text, and keeps it for the test to read
+  const takeCopies = (page: Page) =>
+    page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (t: string) => { (window as unknown as { copied: string }).copied = t; return Promise.resolve(); } },
+      });
+    });
+
+  test('Update that fails keeps the old text, and when it works the Button goes and focus is on the heading', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--behind-its-source-made-here&viewMode=story');
+    const line = page.locator('#behind-its-source-made-here-line');
+    const update = page.getByRole('button', { name: 'Update' });
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    await expect(line).toHaveAttribute('role', 'status');
+    await expect(line).toHaveText('Written from this thread on Nov 12, 2026. 5 messages are newer.');
+    await expect(page.getByText('Test with ten customers.')).toBeVisible();
+
+    // The first update fails. While it works the Button is busy with its own label, and the line says so
+    await update.focus();
+    await page.keyboard.press('Enter');
+    await expect(update).toHaveAttribute('aria-busy', 'true');
+    await expect(update).toHaveText('Update');
+    await expect(line).toHaveText('Updating the document.');
+    // The old text is back under a warning that says how old it is. 'Update' is still there and kept focus
+    const alert = page.locator('#behind-its-source-made-here-alert');
+    await expect(alert).toContainText('Could not update. Showing the document from Nov 12, 2026.', { timeout: 4000 });
+    await expect(page.getByText('Test with ten customers.')).toBeVisible();
+    await expect(line).toHaveText('Written from this thread on Nov 12, 2026. 5 messages are newer.');
+    await expect(update).toBeFocused();
+
+    // 'Try Again' works: one of the two runs at a time, and it keeps its label
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toHaveText('Try Again');
+    await expect(update).toBeDisabled();
+    // Nothing is newer now: the line says the new date, and there is no Button of any kind
+    await expect(line).toHaveText('Written from this thread on Nov 16, 2026.', { timeout: 4000 });
+    await expect(page.getByText('Test with five customers.')).toBeVisible();
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(page.getByText('Up to date')).toHaveCount(0);
+    // The Buttons are gone, so focus is on the document's heading
+    await expect(page.getByRole('heading', { name: 'Launch plan' })).toBeFocused();
+  });
+
+  test('Sync Again syncs a copy nobody edited with no confirm, and asks before it replaces edits', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--behind-its-source-imported&viewMode=story');
+    const line = page.locator('#behind-its-source-imported-line');
+    const sync = page.getByRole('button', { name: 'Sync Again' });
+    const field = page.getByRole('textbox', { name: 'Document' });
+    const confirm = page.getByRole('dialog', { name: 'Sync Again' });
+    await expect(line).toHaveText('Imported from Notion on Nov 12, 2026.');
+    await expect(field).toHaveValue(/ten customers/);
+
+    // Not edited: it syncs at once. The Button is busy with its own label, and it keeps focus
+    await sync.focus();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toHaveCount(0);
+    await expect(sync).toHaveAttribute('aria-busy', 'true');
+    await expect(sync).toHaveText('Sync Again');
+    await expect(line).toHaveText('Imported from Notion on Nov 16, 2026.', { timeout: 4000 });
+    await expect(field).toHaveValue(/five customers/);
+    await expect(page.locator('#behind-its-source-imported-status')).toHaveText('Synced with Notion.');
+    await expect(sync).toBeFocused();
+    await expect(toasts(page)).toHaveCount(0);
+
+    // Edited: the confirm says the edits will be replaced, and focus is on 'Cancel'
+    await field.fill('Ship it to everyone on Dec 1, 2026.');
+    await sync.focus();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toBeVisible();
+    const cancel = confirm.getByRole('button', { name: 'Cancel' });
+    const action = confirm.getByRole('button', { name: 'Sync', exact: true });
+    await expect(cancel).toBeFocused();
+    await expect(confirm).toContainText("This replaces your edits to 'Launch plan' with the page from Notion. Your edits are not kept.");
+    await expect(confirm).toContainText('The page in Notion is not changed.');
+    // The edits are not kept anywhere, so the action has the danger fill
+    await expect(action).toHaveClass(/bg-error-main/);
+    // Cancel keeps the edits and puts focus back on 'Sync Again'
+    await page.keyboard.press('Enter');
+    await expect(confirm).toHaveCount(0);
+    await expect(field).toHaveValue('Ship it to everyone on Dec 1, 2026.');
+    await expect(sync).toBeFocused();
+
+    // Confirmed: the action is busy with its label, 'Cancel' waits, then the edits are replaced and focus is back
+    await page.keyboard.press('Enter');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(action).toHaveAttribute('aria-busy', 'true');
+    await expect(action).toHaveText('Sync');
+    await expect(cancel).toBeDisabled();
+    await expect(confirm).toHaveCount(0, { timeout: 4000 });
+    await expect(field).toHaveValue(/five customers/);
+    await expect(sync).toBeFocused();
+  });
+
+  test('a choice that is not ready cannot be picked by pointer or keyboard', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--not-ready-option-choice&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Keep conversations' });
+    const forever = group.getByRole('radio', { name: /^Forever/ });
+    const ninety = group.getByRole('radio', { name: /^90 days/ });
+    const notReady = group.getByRole('radio', { name: /^Until the task closes/ });
+    await expect(group.getByText('Coming Soon')).toBeVisible();
+    await expect(notReady).toBeDisabled();
+    await expect(forever).toBeChecked();
+    // A press on it picks nothing and starts no save: the group is not busy
+    await group.getByText('Until the task closes').click({ force: true });
+    await expect(notReady).not.toBeChecked();
+    await expect(forever).toBeChecked();
+    await expect(forever).toBeEnabled();
+    // The arrow keys skip it: Up from the first choice goes round to the last choice that works, and saves it
+    await forever.focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(ninety).toBeChecked();
+    await expect(notReady).not.toBeChecked();
+    // The save ends, and the choice that is not ready was never the one
+    await expect(ninety).toBeEnabled({ timeout: 4000 });
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(1);
+    await expect(notReady).not.toBeChecked();
+    await expect(notReady).toBeDisabled();
+  });
+
+  test('a tile that is not ready has the Tag Coming Soon and no Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--not-ready-option-tile&viewMode=story');
+    const row = page.getByRole('row').filter({ hasText: 'Figma' });
+    await expect(row.getByText('Coming Soon')).toBeVisible();
+    await expect(row.getByText('Will show a preview when someone pastes a Figma link.')).toBeVisible();
+    await expect(row.getByRole('button')).toHaveCount(0);
+    // The rows that work keep their Button
+    await expect(page.getByRole('button', { name: 'Connect Slack' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Figma/ })).toHaveCount(0);
+  });
+
+  test('settings show the address whole, the first steps open, and Revoke is confirmed in the row', async ({ page }) => {
+    await takeCopies(page);
+    await page.goto('/iframe.html?id=cases--own-agent-setup-in-settings&viewMode=story');
+    // The address, whole, and no password field anywhere
+    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example/mcp');
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    // Copy says 'Copied' for 2 seconds, once the clipboard took the address
+    const copy = page.getByRole('button', { name: 'Copy Server address' });
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    const copied = page.getByRole('button', { name: 'Copied Server address' });
+    await expect(copied).toHaveText('Copied');
+    await expect(copied).toBeFocused();
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example/mcp');
+    await expect(copy).toHaveText('Copy', { timeout: 4000 });
+
+    // The first client's steps are open, the second's are closed
+    await expect(page.getByRole('button', { name: 'A desktop assistant' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'A code editor' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('Choose Add server and paste the address.')).toBeVisible();
+
+    // Revoke asks in the row: focus on 'Cancel', and 'Cancel' gives it back
+    const revoke = page.getByRole('button', { name: 'Revoke Code editor' });
+    await revoke.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Revoke Code editor? It stops working until you connect it again.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cancel revoking Code editor' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(revoke).toBeFocused();
+    await expect(page.getByText('Connected by Dana Lee on Nov 2, 2026')).toBeVisible();
+    // Confirmed: the app leaves the list, a toast names it, and focus is on the next row's 'Revoke'
+    await page.keyboard.press('Enter');
+    await revoke.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Connected by Dana Lee on Nov 2, 2026')).toHaveCount(0, { timeout: 4000 });
+    await expect(toasts(page).getByText('Code editor revoked.').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Revoke Reporting script' })).toBeFocused();
+  });
+
+  test('Copy takes the whole address at 375px, and the page does not scroll sideways', async ({ page }) => {
+    await takeCopies(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['own-agent-setup-on-a-site', 'own-agent-setup-in-settings']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      const field = page.getByRole('textbox', { name: 'Server address' });
+      await expect(field).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      // The field may cut the end of the address on a phone, but it holds all of it, and so does the clipboard
+      await expect(field).toHaveValue('https://acme.example/mcp');
+      await page.getByRole('button', { name: 'Copy Server address' }).click();
+      await expect(page.getByRole('button', { name: 'Copied Server address' })).toHaveText('Copied');
+      expect(await page.evaluate(() => (window as unknown as { copied: string }).copied), id).toBe('https://acme.example/mcp');
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('Revoke on the last row moves focus to the row before it, and the last app of all to Setup Guide', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--own-agent-setup-in-settings&viewMode=story');
+    // Revokes one app from its row: 'Revoke', then the danger 'Revoke' of the confirm, which has the same name
+    const revoke = async (name: string) => {
+      await page.getByRole('button', { name: `Revoke ${name}` }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: `Cancel revoking ${name}` })).toBeFocused();
+      await page.getByRole('button', { name: `Revoke ${name}` }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: `Revoke ${name}` })).toHaveCount(0, { timeout: 4000 });
+    };
+    // The last row: no row is after it, so focus goes to the one before
+    await revoke('Reporting script');
+    await expect(page.getByRole('button', { name: 'Revoke Code editor' })).toBeFocused();
+    await revoke('Code editor');
+    await expect(page.getByRole('button', { name: 'Revoke Desktop assistant' })).toBeFocused();
+    // The last app of all: the list is empty, and focus is on 'Setup Guide' in the empty box
+    await revoke('Desktop assistant');
+    await expect(page.getByText('No connected apps')).toBeVisible();
+    const guide = page.getByRole('link', { name: 'Setup Guide' });
+    await expect(guide).toBeFocused();
+    await expect(guide).toHaveAttribute('href', '/docs/agents');
+  });
+
+  test('the section on a site copies the address and links to the guide, under one main action', async ({ page }) => {
+    await takeCopies(page);
+    await page.goto('/iframe.html?id=cases--own-agent-setup-on-a-site&viewMode=story');
+    await expect(page.getByText('Your own agent can search and read your Acme workspace.')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example/mcp');
+    await page.getByRole('button', { name: 'Copy Server address' }).click();
+    await expect(page.getByRole('button', { name: 'Copied Server address' })).toHaveText('Copied');
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example/mcp');
+    // 'Setup Guide' is a link to a page of this site, in the same tab
+    const guide = page.getByRole('link', { name: 'Setup Guide' });
+    await expect(guide).toHaveAttribute('href', '/docs/agents');
+    await expect(guide).not.toHaveAttribute('target', '_blank');
+    // The page's main action is 'Sign Up'
+    await expect(page.getByRole('link', { name: 'Sign Up' })).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  });
+});

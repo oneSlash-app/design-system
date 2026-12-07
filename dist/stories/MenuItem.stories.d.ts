@@ -18,3 +18,6 @@ export declare const Levels: Story;
 export declare const Disabled: Story;
 export declare const ClickProbe: Story;
 export declare const NavigableDisabledProbe: Story;
+export declare const DropTarget: Story;
+export declare const DropTargetOver: Story;
+export declare const DropTargetProbe: Story;

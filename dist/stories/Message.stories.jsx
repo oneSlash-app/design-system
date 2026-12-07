@@ -75,3 +75,22 @@ export var ActionsVisible = {
       <Paragraph>Can someone check the numbers in the Q3 plan before Friday?</Paragraph>
     </Message>); },
 };
+// Test-only: a button that scrolls to a row and moves focus to it through the row's ref.
+// The row is not a tab stop, so focus() does nothing here; the ref is what a page uses to scroll to it.
+var RefProbeBox = function () {
+    var ref = useRef(null);
+    return (<div style={{ width: "320px" }}>
+      <IconButton color="iconOnly" state="enabled" size="tiny" iconName="Copy" ariaLabel="Go to message" onClick={function () { var _a; return (_a = ref.current) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ block: "center" }); }}/>
+      <div style={{ height: 120, overflowY: "auto" }}>
+        <div style={{ height: 400 }}/>
+        <Message ref={ref} id="ref-target" aria-label="Linked message" tone="highlight" name="Ben Carter">
+          <Paragraph>This one is linked.</Paragraph>
+        </Message>
+        <div style={{ height: 400 }}/>
+      </div>
+    </div>);
+};
+export var RefProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <RefProbeBox />; },
+};

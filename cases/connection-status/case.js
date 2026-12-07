@@ -35,6 +35,7 @@ module.exports = {
     "Move focus to the row's 'Disconnect' after 'Reconnect' or 'Try Again' works. On the card, the fixed source leaves the list, so focus goes to the next source's Button, or to the card's title when none is left.",
     'Say in a toast when a source on the dashboard card works again, since it leaves the list there. Name the source in the toast. On a row, the new status is enough.',
     "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
+    "Follow the case 'Copy that is behind its source' for one document that was made from a source.",
   ],
   dont: [
     'Do not blink or pulse the dot. Motion does not say what is wrong.',

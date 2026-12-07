@@ -35,6 +35,7 @@ module.exports = {
     "Link to the longer story when there is one, with a `Link` that names it: 'Read the Harbor Studio story'.",
     'Show every quote at once. Three sit side by side from `md`, and one under the other on a phone.',
     "Follow the case 'Product demo on a site' if the quotes must change by themselves: a 'Pause' Button comes first, each quote shows for at least 6 seconds, and nothing moves under reduced motion.",
+    "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves.",
   ],
   dont: [
     "Do not show a quote with no name, or signed only with a kind of person, such as 'A small team'.",
