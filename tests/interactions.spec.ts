@@ -4109,6 +4109,52 @@ test.describe('ItemList reorder', () => {
     await expect(live(page)).toHaveText('Hiring plan put back');
   });
 
+  test('Escape on a row that has not moved calls nothing and says it was put back', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Escape');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    await expect(calls(page)).toHaveText('Calls: 0');
+    await expect(order(page)).toHaveText(start);
+    await expect(live(page)).toHaveText('Budget review put back');
+  });
+
+  test('a row whose move is applied later stays lifted and keeps focus on its handle', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-itemlist--reorder-later-probe&viewMode=story');
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Launch checklist, Budget review, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(order(page)).toHaveText(start);
+    await expect(handle(page, 'budget')).toBeFocused();
+  });
+
+  test('a row whose move is refused does not stay lifted once focus leaves its handle', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-itemlist--reorder-refused-probe&viewMode=story');
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(calls(page)).toHaveText('Calls: 2');
+    await expect(order(page)).toHaveText(start);
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Tab');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    // Clicking away from a lifted row drops it too
+    await handle(page, 'hiring').focus();
+    await page.keyboard.press('Space');
+    await page.mouse.click(600, 600);
+    await expect(handle(page, 'hiring')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('Arrow Up on the first row does nothing', async ({ page }) => {
     await page.goto(probe);
     await handle(page, 'budget').focus();

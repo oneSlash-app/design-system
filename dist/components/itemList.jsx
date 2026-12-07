@@ -65,17 +65,24 @@ export default function ItemList(_a) {
     var _e = useState(''), said = _e[0], setSaid = _e[1];
     var _f = useState(null), line = _f[0], setLine = _f[1];
     var dragId = useRef(null);
-    var moving = useRef(null);
+    // A blur with nowhere to go, taken for the user leaving the handle unless a render follows at once (see below)
+    var blurred = useRef(null);
+    var latest = useRef({ items: items, words: words, lifted: lifted });
+    latest.current = { items: items, words: words, lifted: lifted };
     var handleEl = function (itemId) { return document.getElementById("".concat(rowId(itemId), "-reorder")); };
-    // A moved row's handle can lose focus while the browser moves it in the page. Give it back, and do not
-    // take that blur for the user leaving the handle.
+    // A moved row's handle can lose focus while the browser moves it in the page, whenever the consumer applies the new
+    // order: at once or later. That blur is followed by a render in the same task, so the render gives the focus back. A blur
+    // with no render after it is the user leaving the handle, and drops the row (see onBlur).
     useIsomorphicLayoutEffect(function () {
         var _a;
-        if (!moving.current)
+        var was = blurred.current;
+        if (!was)
             return;
-        (_a = handleEl(moving.current)) === null || _a === void 0 ? void 0 : _a.focus();
-        moving.current = null;
+        clearTimeout(was.timer);
+        blurred.current = null;
+        (_a = handleEl(was.id)) === null || _a === void 0 ? void 0 : _a.focus();
     });
+    useEffect(function () { return function () { var _a; return clearTimeout((_a = blurred.current) === null || _a === void 0 ? void 0 : _a.timer); }; }, []);
     var lift = function (item, index) {
         setLifted({ id: item.id, start: index });
         setSaid(words.lifted(item.label));
@@ -92,17 +99,14 @@ export default function ItemList(_a) {
             var to = e.key === 'ArrowUp' ? index - 1 : index + 1;
             if (to < 0 || to >= items.length)
                 return;
-            moving.current = item.id;
             reorder(item.id, to);
             setSaid(words.moved(item.label, to + 1, items.length));
         }
         else if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
-            if (index !== lifted.start) {
-                moving.current = item.id;
+            if (index !== lifted.start)
                 reorder(item.id, lifted.start);
-            }
             setLifted(null);
             setSaid(words.cancelled(item.label));
         }
@@ -178,9 +182,22 @@ export default function ItemList(_a) {
             {reorder ? <div className="min-w-0 flex-1">{menuItem}</div> : menuItem}
             {reorder && (
                 // The click bubbles up to the row, which would open it; Space and Enter on the handle are clicks too
-                <div className="flex-shrink-0" onClick={function (e) { return e.stopPropagation(); }} onKeyDown={onHandleKeyDown(item, index)} onBlur={function () {
-                        if (!moving.current && (lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id)
-                            drop(item, index);
+                <div className="flex-shrink-0" onClick={function (e) { return e.stopPropagation(); }} onKeyDown={onHandleKeyDown(item, index)} onBlur={function (e) {
+                        var _a;
+                        // Focus that goes to another element is the user leaving: drop now
+                        if (e.relatedTarget)
+                            return (lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id ? drop(item, index) : undefined;
+                        clearTimeout((_a = blurred.current) === null || _a === void 0 ? void 0 : _a.timer);
+                        var timer = setTimeout(function () {
+                            blurred.current = null;
+                            var _a = latest.current, now = _a.items, w = _a.words, l = _a.lifted;
+                            var at = now.findIndex(function (i) { return i.id === item.id; });
+                            if (at < 0 || (l === null || l === void 0 ? void 0 : l.id) !== item.id)
+                                return;
+                            setLifted(function (l) { return ((l === null || l === void 0 ? void 0 : l.id) === item.id ? null : l); });
+                            setSaid(w.dropped(item.label, at + 1, now.length));
+                        }, 0);
+                        blurred.current = { id: item.id, timer: timer };
                     }}>
                 <IconButton id={"".concat(rowId(item.id), "-reorder")} color="iconOnly" state={(lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id ? 'selected' : 'enabled'} size="small" icon={GripVertical} ariaLabel={words.handle(item.label)} aria-pressed={(lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id} onClick={function (e) {
                         // Safari does not focus a button on a click, and the arrow keys go to the focused handle

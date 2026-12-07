@@ -59,7 +59,8 @@ interface ItemListProps {
   /**
    * Makes the rows movable, when there are two or more. Each gets a handle: Space or Enter lifts the row, Arrow Up and Down
    * move it, Space or Enter drops it and Escape puts it back. A row can also be dragged. `toIndex` is the row's new place
-   * in the list; reorder `items` with it (see `moveItem`). A keyboard move calls it at each step, so save when the row is dropped, not on every call.
+   * in the list; reorder `items` with it (see `moveItem`). It is called on every step: once per arrow press, once per pointer
+   * drop, and once more by Escape to put a moved row back. A consumer that saves should expect several calls for one keyboard move.
    */
   onReorder?: (id: string, toIndex: number) => void;
   /** Words for the handle and for what a screen reader hears, when the defaults are not in your app's language */
@@ -101,16 +102,23 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
   const [said, setSaid] = useState('');
   const [line, setLine] = useState<{ id: string; after: boolean } | null>(null);
   const dragId = useRef<string | null>(null);
-  const moving = useRef<string | null>(null);
+  // A blur with nowhere to go, taken for the user leaving the handle unless a render follows at once (see below)
+  const blurred = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const latest = useRef({ items, words, lifted });
+  latest.current = { items, words, lifted };
   const handleEl = (itemId: string) => document.getElementById(`${rowId(itemId)}-reorder`);
 
-  // A moved row's handle can lose focus while the browser moves it in the page. Give it back, and do not
-  // take that blur for the user leaving the handle.
+  // A moved row's handle can lose focus while the browser moves it in the page, whenever the consumer applies the new
+  // order: at once or later. That blur is followed by a render in the same task, so the render gives the focus back. A blur
+  // with no render after it is the user leaving the handle, and drops the row (see onBlur).
   useIsomorphicLayoutEffect(() => {
-    if (!moving.current) return;
-    handleEl(moving.current)?.focus();
-    moving.current = null;
+    const was = blurred.current;
+    if (!was) return;
+    clearTimeout(was.timer);
+    blurred.current = null;
+    handleEl(was.id)?.focus();
   });
+  useEffect(() => () => clearTimeout(blurred.current?.timer), []);
 
   const lift = (item: ItemListItem, index: number) => {
     setLifted({ id: item.id, start: index });
@@ -127,16 +135,12 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
       e.preventDefault();
       const to = e.key === 'ArrowUp' ? index - 1 : index + 1;
       if (to < 0 || to >= items.length) return;
-      moving.current = item.id;
       reorder(item.id, to);
       setSaid(words.moved(item.label, to + 1, items.length));
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if (index !== lifted.start) {
-        moving.current = item.id;
-        reorder(item.id, lifted.start);
-      }
+      if (index !== lifted.start) reorder(item.id, lifted.start);
       setLifted(null);
       setSaid(words.cancelled(item.label));
     }
@@ -239,8 +243,19 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
                 className="flex-shrink-0"
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={onHandleKeyDown(item, index)}
-                onBlur={() => {
-                  if (!moving.current && lifted?.id === item.id) drop(item, index);
+                onBlur={(e) => {
+                  // Focus that goes to another element is the user leaving: drop now
+                  if (e.relatedTarget) return lifted?.id === item.id ? drop(item, index) : undefined;
+                  clearTimeout(blurred.current?.timer);
+                  const timer = setTimeout(() => {
+                    blurred.current = null;
+                    const { items: now, words: w, lifted: l } = latest.current;
+                    const at = now.findIndex((i) => i.id === item.id);
+                    if (at < 0 || l?.id !== item.id) return;
+                    setLifted((l) => (l?.id === item.id ? null : l));
+                    setSaid(w.dropped(item.label, at + 1, now.length));
+                  }, 0);
+                  blurred.current = { id: item.id, timer };
                 }}
               >
                 <IconButton

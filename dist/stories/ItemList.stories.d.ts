@@ -9,3 +9,5 @@ export declare const RemoveProbe: Story;
 export declare const LinkProbe: Story;
 export declare const Reorder: Story;
 export declare const ReorderProbe: Story;
+export declare const ReorderLaterProbe: Story;
+export declare const ReorderRefusedProbe: Story;

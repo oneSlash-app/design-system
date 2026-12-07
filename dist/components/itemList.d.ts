@@ -38,7 +38,8 @@ interface ItemListProps {
     /**
      * Makes the rows movable, when there are two or more. Each gets a handle: Space or Enter lifts the row, Arrow Up and Down
      * move it, Space or Enter drops it and Escape puts it back. A row can also be dragged. `toIndex` is the row's new place
-     * in the list; reorder `items` with it (see `moveItem`). A keyboard move calls it at each step, so save when the row is dropped, not on every call.
+     * in the list; reorder `items` with it (see `moveItem`). It is called on every step: once per arrow press, once per pointer
+     * drop, and once more by Escape to put a moved row back. A consumer that saves should expect several calls for one keyboard move.
      */
     onReorder?: (id: string, toIndex: number) => void;
     /** Words for the handle and for what a screen reader hears, when the defaults are not in your app's language */

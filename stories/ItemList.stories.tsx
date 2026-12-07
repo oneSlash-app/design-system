@@ -110,10 +110,12 @@ const tasks = [
   { id: "critique", label: "Design critique" },
 ];
 
-function ReorderBox({ order = false }: { order?: boolean }) {
+function ReorderBox({ order = false, apply = "now" }: { order?: boolean; apply?: "now" | "later" | "never" }) {
   const [list, setList] = React.useState(tasks);
   const [current, setCurrent] = React.useState(tasks[0].id);
-  const [calls, setCalls] = React.useState(0);
+  // Counted in the page, not in state: a render of the list would hide how it behaves when nothing else renders it
+  const calls = React.useRef(0);
+  const callsEl = React.useRef<HTMLSpanElement>(null);
   return (
     <div className="flex flex-col gap-4 p-4">
       <div style={{ width: 288 }}>
@@ -124,15 +126,18 @@ function ReorderBox({ order = false }: { order?: boolean }) {
           selectedId={current}
           onSelect={(id) => setCurrent(id)}
           onReorder={(id, to) => {
-            setCalls((n) => n + 1);
-            setList((now) => moveItem(now, now.findIndex((item) => item.id === id), to));
+            calls.current += 1;
+            if (callsEl.current) callsEl.current.textContent = String(calls.current);
+            const move = () => setList((now) => moveItem(now, now.findIndex((item) => item.id === id), to));
+            if (apply === "now") move();
+            else if (apply === "later") setTimeout(move, 150);
           }}
         />
       </div>
       {order && (
         <>
           <Paragraph>Order: {list.map((item) => item.label).join(", ")}</Paragraph>
-          <Paragraph>Calls: {calls}</Paragraph>
+          <Paragraph>Calls: <span ref={callsEl}>0</span></Paragraph>
         </>
       )}
     </div>
@@ -148,4 +153,16 @@ export const Reorder: Story = {
 export const ReorderProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <ReorderBox order />,
+};
+
+// Test-only: the order is applied 150ms after onReorder, as an app does that saves first.
+export const ReorderLaterProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ReorderBox order apply="later" />,
+};
+
+// Test-only: onReorder is called and the order is never changed, as an app does that refuses the move.
+export const ReorderRefusedProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ReorderBox order apply="never" />,
 };
