@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.34.0] - 2026-12-06
+
 The two part gaps held from 2.33.0: a people picker, and a table that stacks on a phone. Web only.
 
 ### Added
@@ -21,7 +23,7 @@ The two part gaps held from 2.33.0: a people picker, and a table that stacks on 
 ### Changed
 
 - `share-dialog`: the name field is a `PeoplePicker`. People are picked first and 'Add' adds them all at the level in the Select. A person who has access shows as 'Has access' and cannot be picked twice. Text left in the field is a problem under the field.
-- These lists stack on a phone and no longer scroll sideways or squeeze: `api-keys`, `members-list`, `integrations-list` (both options), `confirm-destructive-action` 'In the row', `overflow-menu` 'On a row', `invite-member` (both options), `tool-server-connect` (both options), `connection-status` 'On a row'. On a wide window they look the same as before.
+- These lists stack on a phone and no longer scroll sideways or squeeze: `api-keys`, `members-list`, `integrations-list` (both options), `confirm-destructive-action` 'In the row', `overflow-menu` 'On a row', `invite-member` (both options), `tool-server-connect` (both options), `connection-status` 'On a row', `agent-memory`, `agent-permissions` 'Per tool', `tool-server-tools` 'Per tool'. On a wide window they look the same as before.
 - `Switch`: its loading spinner keeps turning under reduced motion, as the spinner in `LoadingScreen`, `LoadingSmall` and a loading Button already does. A still ring reads as stuck. `Skeleton` still stops its pulse.
 - `data-table-page`: a new rule. Do not stack a table whose columns are compared or sorted. Let it scroll in its region.
 

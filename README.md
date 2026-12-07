@@ -70,7 +70,7 @@ import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 
 ## Design cases
 
-A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.33.0 has 159: sixteen rules and 143 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs.
+A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.34.0 has 159: sixteen rules and 143 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs.
 
 - `oneslash-design-system/cases.json` lists every case with its rule text, options, Do and Don't lines, and the source of each example.
 - `oneslash-design-system/cases/<id>.md` is one case as text, and `oneslash-design-system/cases/<id>/<option>.jsx` is the example itself.
@@ -115,8 +115,8 @@ On Windows, a desktop client may need `"command": "cmd"` with `"args": ["/c", "n
 A plain HTML page, such as a claude.ai artifact, cannot import from npm. `dist/browser/` holds the package as files a page loads with two tags, from a CDN copy of the npm package. Name the version you want in the address:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.33.0/dist/browser/ods-default.css">
-<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.33.0/dist/browser/ods.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.34.0/dist/browser/ods-default.css">
+<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.34.0/dist/browser/ods.js"></script>
 ```
 
 - `ods.js` puts every part on `window.OneSlash`, with React 18 inside. `OneSlash.createRoot` mounts a tree. `OneSlash.html` writes markup without JSX: `` html`<${Button} label="Save" />` ``.
