@@ -131,7 +131,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
         {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
-          <TableContainer>
+          <TableContainer stackOnPhone>
             <TableHeader>
               <TableRow>
                 <TableHeaderCell>Tool</TableHeaderCell>
@@ -163,7 +163,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
 
         <SettingsSection title="Connected apps" description="Apps that use Acme Agent from outside Acme. They can use the tools above.">
           {clients.length > 0 ? (
-            <TableContainer>
+            <TableContainer stackOnPhone>
               {clients.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell>

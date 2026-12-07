@@ -147,7 +147,7 @@ export default function OverflowMenuOnARow() {
       <Toaster />
       <Stack gap="large">
         <Heading level={1} size="h5">Reports</Heading>
-        {reports.length > 0 ? (<TableContainer>
+        {reports.length > 0 ? (<TableContainer stackOnPhone>
             {reports.map(function (r) {
                 var confirming = r.id === confirmingId;
                 return (<TableRow key={r.id}>

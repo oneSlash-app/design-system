@@ -21,6 +21,7 @@ For: an app, an agent
 - Move focus with the confirm: to 'Cancel' when it opens, back to 'Disconnect' on 'Cancel', and to 'Connect Tool Server' once the server is gone. Then show a toast that names the server.
 - Offer 'Connect Tool Server' at the top of the page. It opens the case 'Connect a tool server'.
 - Show everything read-only to a person who cannot change it, as the case 'No access' says: one line at the top says who can, the controls are disabled, and 'Reconnect' and 'Disconnect' are left out.
+- Give each table of tools `TableContainer stackOnPhone`. On a phone each row stacks, with its setting under the text, so the text keeps the full width.
 
 ## Don't
 
@@ -258,7 +259,7 @@ export default function ToolServerToolsPerTool({ canChange = true }: { canChange
             </Stack>
 
             <SettingsSection level={3} title="New tools" description={`${server.name} added these on Nov 14, 2026. They stay on Never until you set them.`}>
-              <TableContainer>
+              <TableContainer stackOnPhone>
                 <TableHeader>
                   <TableRow>
                     <TableHeaderCell>Tool</TableHeaderCell>
@@ -270,7 +271,7 @@ export default function ToolServerToolsPerTool({ canChange = true }: { canChange
             </SettingsSection>
 
             <SettingsSection level={3} title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
-              <TableContainer>
+              <TableContainer stackOnPhone>
                 <TableHeader>
                   <TableRow>
                     <TableHeaderCell>Tool</TableHeaderCell>

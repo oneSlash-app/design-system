@@ -9,13 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.34.1] - 2026-12-06
+
+A fix for the times in the audit log. Web only.
+
 ### Added
 
 - `TimeStamp` `timeZone`: with `absolute` or `written`, prints the time on a named clock, such as `America/Los_Angeles`. Use it when the page says whose clock the times use. Without it, the time is the reader's own, as before.
 
 ### Fixed
 
-- `audit-log`: the times read the same on every computer again. In 2.33.0 they followed the reader's clock, while the page said 'Times are in Pacific Time'. The example now passes `timeZone`, and the rule says to.
+- `audit-log`: the times read the same on every computer again. Since 2.33.0 they followed the reader's clock, while the page said 'Times are in Pacific Time'. The example now passes `timeZone`, and the rule says to.
+
+## [2.34.0] - 2026-12-06
+
+The two part gaps held from 2.33.0: a people picker, and a table that stacks on a phone. Web only.
+
+### Added
+
+- `PeoplePicker`: a field that suggests people as you type and holds each person picked as a chip. Focus stays in the field. The arrows move through the list, Enter picks, Backspace in an empty field moves to the last chip, and a second press removes it. A person with `unavailable` shows in the list with the reason and cannot be picked. With `allowEmail`, an address that matches no one becomes a chip too, and a paste of several addresses makes a chip for each.
+- `TableContainer` `stackOnPhone`: under 640px each row becomes a block, one cell under the other, and the header row is hidden from the screen and still read. Every table role stays. Without the prop a table is the same as before.
+- `TableCell` `label`: the column's name, drawn before the value in a stacked row. A screen reader does not read it twice.
+- `TableCell` `lead`: the cell stays at the start of a stacked row, such as a logo or an icon, and the other cells stack beside it.
+
+### Changed
+
+- `share-dialog`: the name field is a `PeoplePicker`. People are picked first and 'Add' adds them all at the level in the Select. A person who has access shows as 'Has access' and cannot be picked twice. Text left in the field is a problem under the field.
+- These lists stack on a phone and no longer scroll sideways or squeeze: `api-keys`, `members-list`, `integrations-list` (both options), `confirm-destructive-action` 'In the row', `overflow-menu` 'On a row', `invite-member` (both options), `tool-server-connect` (both options), `connection-status` 'On a row', `agent-memory`, `agent-permissions` 'Per tool', `tool-server-tools` 'Per tool'. On a wide window they look the same as before.
+- `Switch`: its loading spinner keeps turning under reduced motion, as the spinner in `LoadingScreen`, `LoadingSmall` and a loading Button already does. A still ring reads as stuck. `Skeleton` still stops its pulse.
+- `data-table-page`: a new rule. Do not stack a table whose columns are compared or sorted. Let it scroll in its region.
+
+### Notes
+
+- Native: `PeoplePicker` maps to a searchable list in a sheet on iOS, and a search bar with input chips on Android. A table on a phone is already a list there.
 
 ## [2.33.0] - 2026-12-06
 

@@ -146,10 +146,10 @@ export default function IntegrationsListNested() {
           <Heading level={1} size="h5">Integrations</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">A tool can hold several accounts. Each one connects and disconnects on its own.</Paragraph>
         </Stack>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {providers.map(function (p) { return (<Fragment key={p.id}>
               <TableRow>
-                <TableCell width="56px">
+                <TableCell width="56px" lead>
                   {p.brand ? <BrandIcon name={p.brand} size={24}/> : <Icon icon={Slack} size="medium" color="secondary"/>}
                 </TableCell>
                 <TableCell>
@@ -170,7 +170,7 @@ export default function IntegrationsListNested() {
                 var asking = confirming === a.id;
                 var removing = working === "remove-".concat(a.id);
                 return (<TableRow key={a.id}>
-                  <TableCell width="56px">{''}</TableCell>
+                  <TableCell width="56px" lead>{''}</TableCell>
                   <TableCell>
                     <Stack gap="small">
                       <Cluster gap="small">

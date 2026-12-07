@@ -76,7 +76,7 @@ export default function InviteMemberByEmail() {
           <Heading level={1} size="h5">Members</Heading>
           <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleOpen}/>
         </Cluster>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map(function (m) { return (<TableRow key={m.email}>
               <TableCell>{m.name}</TableCell>
               <TableCell>{m.email}</TableCell>

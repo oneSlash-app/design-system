@@ -28,6 +28,7 @@ module.exports = {
     'Name the thing in the label so a screen reader knows which row a Button acts on.',
     'Keep one row confirming at a time. Starting a confirm on another row cancels the first.',
     'Show a toast that names the thing once it is gone.',
+    "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
   ],
   dont: [
     'Do not ask for a confirm when the action is easy to undo.',

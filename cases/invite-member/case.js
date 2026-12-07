@@ -35,6 +35,7 @@ module.exports = {
     "Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the link: 'Revoke the link made by Dana Lee'.",
     'Start each `aria-label` with the visible label, so voice control still finds the Button.',
     "Disable 'Done', and ignore Escape and a click outside, while a revoke runs.",
+    "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
   ],
   dont: [
     "Do not label the way out 'Close', or the action 'Create Invite' when the product sends it.",

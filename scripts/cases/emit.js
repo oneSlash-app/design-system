@@ -77,6 +77,8 @@ function emitCasesSection(cases) {
 
 // Areas whose examples are whole pages or sections of one.
 const SHELL_AREAS = ['shell', 'dashboard', 'content', 'marketing'];
+// An example whose table stacks on a phone looks different there, so it is shot at 375px too.
+const STACKS = /\bstackOnPhone\b/;
 const pascal = (id) => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
 // An identifier may not start with a digit.
 const ident = (s) => (/^\d/.test(s) ? `_${s}` : s);
@@ -84,7 +86,7 @@ const ident = (s) => (/^\d/.test(s) ? `_${s}` : s);
 function emitCaseStories(cases) {
   const header = '// Generated from cases/ by npm run build. Do not edit.';
   const examples = cases.filter((c) => !isRule(c)).flatMap((c) => c.options.map((o) => ({
-    name: ident(`${pascal(c.id)}_${pascal(o.id)}`), from: `../cases/${c.id}/${o.id}`, shell: SHELL_AREAS.includes(c.area),
+    name: ident(`${pascal(c.id)}_${pascal(o.id)}`), from: `../cases/${c.id}/${o.id}`, shell: SHELL_AREAS.includes(c.area) || STACKS.test(o.source || ''),
   })));
   const lines = [header, 'import React from "react";', 'import type { Meta, StoryObj } from "@storybook/react";'];
   if (examples.length === 0) {
@@ -95,6 +97,7 @@ function emitCaseStories(cases) {
     lines.push(...examples.map((e) => `import ${e.name}Example from "${e.from}";`), '',
       'const meta: Meta = { title: "Cases" };', 'export default meta;', 'type Story = StoryObj;', '',
       // A shell, dashboard, content or marketing example is a whole page: tests/stories.spec.ts shoots stories tagged "shell" at 375px too.
+      // So is an example with a table that stacks on a phone.
       ...examples.map((e) => `export const ${e.name}: Story = { ${e.shell ? 'tags: ["shell"], ' : ''}render: () => <${e.name}Example /> };`));
   }
   return `${lines.join('\n')}\n`;

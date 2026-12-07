@@ -113,7 +113,7 @@ export default function IntegrationsListRows() {
           <Heading level={1} size="h5">Integrations</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">Connect the tools your team already uses.</Paragraph>
         </Stack>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {providers.map((p) => {
             const isConnected = Boolean(connected[p.id]);
             const attention = isConnected && Boolean(needsAttention[p.id]);
@@ -124,7 +124,7 @@ export default function IntegrationsListRows() {
               : attention ? 'Access ran out. Reconnect to keep it working.' : p.does;
             return (
               <TableRow key={p.id}>
-                <TableCell width="56px">{renderLogo(p)}</TableCell>
+                <TableCell width="56px" lead>{renderLogo(p)}</TableCell>
                 <TableCell>
                   <Stack gap="small">
                     <Cluster gap="small">

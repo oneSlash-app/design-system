@@ -1,0 +1,16 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import PeoplePicker from "../components/peoplePicker";
+declare const meta: Meta<typeof PeoplePicker>;
+export default meta;
+type Story = StoryObj<typeof PeoplePicker>;
+export declare const Default: Story;
+export declare const Picked: Story;
+export declare const ListOpen: Story;
+export declare const NewAddress: Story;
+export declare const NoMatch: Story;
+export declare const LastChipFocused: Story;
+export declare const ManyPicked: Story;
+export declare const WithError: Story;
+export declare const ReadOnly: Story;
+export declare const Disabled: Story;
+export declare const BesideTextField: Story;

@@ -95,13 +95,13 @@ export default function ConnectionStatusRow() {
           <Paragraph tone="secondary" size="body2" measure="none">Connect the tools your team already uses.</Paragraph>
         </Stack>
         {/* A named table scrolls inside its own region on a phone, never the page. */}
-        <TableContainer aria-label="Connected sources" minWidth="640px">
+        <TableContainer aria-label="Connected sources" minWidth="640px" stackOnPhone>
           {sources.map((s) => {
             const busy = working === s.id;
             const minutes = s.syncedMinutesAgo;
             return (
               <TableRow key={s.id}>
-                <TableCell width="56px">{renderLogo(s)}</TableCell>
+                <TableCell width="56px" lead>{renderLogo(s)}</TableCell>
                 <TableCell>
                   <Stack gap="small">
                     <Heading level={2} size="subtitle1">{s.name}</Heading>

@@ -142,7 +142,7 @@ export default function ApiKeysList() {
           <Paragraph tone="secondary" size="body2" measure="none">Keys let a script or a service use Acme as you. The list shows the start of each key, never the whole key.</Paragraph>
         </Stack>
 
-        {keys.length > 0 ? (<TableContainer>
+        {keys.length > 0 ? (<TableContainer stackOnPhone>
             <TableHeader>
               <TableRow>
                 <TableHeaderCell>Name</TableHeaderCell>
@@ -154,11 +154,11 @@ export default function ApiKeysList() {
             </TableHeader>
             {keys.map(function (k) { return (<TableRow key={k.id}>
                 <TableCell>{k.name}</TableCell>
-                <TableCell width="150px">
+                <TableCell width="150px" label="Key">
                   <Paragraph mono size="body2" measure="none">{k.prefix}…</Paragraph>
                 </TableCell>
-                <TableCell width="100px">{k.created}</TableCell>
-                <TableCell width="100px">{k.lastUsed}</TableCell>
+                <TableCell width="100px" label="Created">{k.created}</TableCell>
+                <TableCell width="100px" label="Last used">{k.lastUsed}</TableCell>
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="200px">
                   {confirming === k.id ? (<Stack gap="small">

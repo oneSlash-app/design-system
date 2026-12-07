@@ -193,7 +193,7 @@ export default function ToolServerToolsPerTool(_a) {
             </Stack>
 
             <SettingsSection level={3} title="New tools" description={"".concat(server.name, " added these on Nov 14, 2026. They stay on Never until you set them.")}>
-              <TableContainer>
+              <TableContainer stackOnPhone>
                 <TableHeader>
                   <TableRow>
                     <TableHeaderCell>Tool</TableHeaderCell>
@@ -205,7 +205,7 @@ export default function ToolServerToolsPerTool(_a) {
             </SettingsSection>
 
             <SettingsSection level={3} title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
-              <TableContainer>
+              <TableContainer stackOnPhone>
                 <TableHeader>
                   <TableRow>
                     <TableHeaderCell>Tool</TableHeaderCell>
