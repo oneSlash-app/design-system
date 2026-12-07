@@ -18,6 +18,7 @@ For: a marketing site
 - Show each scene for at least 6 seconds, so a visitor can read it.
 - Keep the demo out of live regions, so a screen reader is not read each scene as it changes.
 - Stop the timers when the demo leaves the page.
+- Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves.
 
 ## Don't
 

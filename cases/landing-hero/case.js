@@ -30,6 +30,7 @@ module.exports = {
     'Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.',
     'Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.',
     "Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them.",
+    "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves.",
   ],
   dont: [
     'Do not add a second primary Button to the hero, or a third action.',

@@ -3113,7 +3113,8 @@
         "Show a rating only with its source and its date, as text: '4.8 of 5 from 212 reviews on Harbor Reviews, Nov 2026'.",
         "Link to the longer story when there is one, with a `Link` that names it: 'Read the Harbor Studio story'.",
         "Show every quote at once. Three sit side by side from `md`, and one under the other on a phone.",
-        "Follow the case 'Product demo on a site' if the quotes must change by themselves: a 'Pause' Button comes first, each quote shows for at least 6 seconds, and nothing moves under reduced motion."
+        "Follow the case 'Product demo on a site' if the quotes must change by themselves: a 'Pause' Button comes first, each quote shows for at least 6 seconds, and nothing moves under reduced motion.",
+        "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves."
       ],
       "dont": [
         "Do not show a quote with no name, or signed only with a kind of person, such as 'A small team'.",
@@ -4858,7 +4859,8 @@
         "Keep the words left aligned, also in `centered`. A centered block of text is hard to read past two lines.",
         "Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.",
         "Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.",
-        "Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them."
+        "Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them.",
+        "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves."
       ],
       "dont": [
         "Do not add a second primary Button to the hero, or a third action.",
@@ -7702,7 +7704,8 @@
         "Start a scripted demo stopped, with 'Play', when the visitor asks for reduced motion. It plays only when they press 'Play'.",
         "Show each scene for at least 6 seconds, so a visitor can read it.",
         "Keep the demo out of live regions, so a screen reader is not read each scene as it changes.",
-        "Stop the timers when the demo leaves the page."
+        "Stop the timers when the demo leaves the page.",
+        "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves."
       ],
       "dont": [
         "Do not pause the demo on hover only. A keyboard or touch visitor cannot hover.",
