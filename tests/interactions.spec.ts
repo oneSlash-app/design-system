@@ -9090,7 +9090,7 @@ test.describe('Message ref', () => {
 test.describe('List cases (batch 13)', () => {
   test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list']) {
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -9611,5 +9611,235 @@ test.describe('List cases (batch 13)', () => {
     await expect(more('Q3 report')).toBeFocused();
     await expect(page.getByRole('row')).toHaveCount(4);
     await expect(page.getByText('3 archived tasks')).toBeVisible();
+  });
+});
+
+test.describe('Chat cases (batch 13)', () => {
+  const draft = 'i have send teh budget numbers to Ben. We can not start untill finance signs off.';
+  const rewrite = 'I have sent the budget numbers to Ben. We cannot start until finance signs off.';
+
+  const openDraft = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--draft-suggestion-above-the-field&viewMode=story');
+    await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(draft);
+  };
+
+  test('Use Suggestion replaces the draft and returns focus to the field', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const proofread = page.getByRole('button', { name: 'Proofread' });
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    const said = page.locator('#draft-suggestion-status');
+    // The status is on the page, empty, before anything is said
+    await expect(said).toHaveAttribute('role', 'status');
+    await expect(said).toHaveText('');
+    await proofread.focus();
+    await page.keyboard.press('Enter');
+    // While the rewrite is made the Button is busy, keeps its name and keeps focus
+    await expect(proofread).toHaveAttribute('aria-busy', 'true');
+    await expect(proofread).toBeFocused();
+    await expect(suggestion).toBeVisible();
+    // The result does not take focus; a polite status says it is there
+    await expect(proofread).toBeFocused();
+    await expect(proofread).not.toHaveAttribute('aria-busy', 'true');
+    await expect(said).toHaveText('Suggestion ready.');
+    // Removed and added words are marked by an element, a line and a hidden word, not by color alone
+    await expect(suggestion.locator('del').first()).toHaveText('Removed: i');
+    await expect(suggestion.locator('ins').first()).toHaveText('Added: I');
+    await expect(suggestion.locator('del').first()).toHaveCSS('text-decoration-line', 'line-through');
+    await expect(suggestion.locator('ins').first()).toHaveCSS('text-decoration-line', 'underline');
+    // Nothing is replaced and nothing is sent until a press
+    await expect(field).toHaveValue(draft);
+    await expect(page.getByRole('article')).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Use Suggestion' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(rewrite);
+    await expect(field).toBeFocused();
+    await expect(suggestion).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(said).toHaveText('');
+    // The message is still a draft
+    await expect(page.getByRole('article')).toHaveCount(2);
+  });
+
+  test('typing in the draft removes the suggestion', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    await page.getByRole('button', { name: 'Proofread' }).click();
+    await expect(suggestion).toBeVisible();
+    await field.focus();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' Thanks.');
+    // The suggestion was for the old text: it goes, and the draft is what the person typed
+    await expect(suggestion).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    await expect(field).toHaveValue(`${draft} Thanks.`);
+    await expect(field).toBeFocused();
+  });
+
+  test('typing while the rewrite is made drops it', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const proofread = page.getByRole('button', { name: 'Proofread' });
+    await proofread.click();
+    await expect(proofread).toHaveAttribute('aria-busy', 'true');
+    await field.focus();
+    await page.keyboard.press('End');
+    await page.keyboard.type('!');
+    await expect(proofread).not.toHaveAttribute('aria-busy', 'true');
+    // Longer than the made-up request takes: the late rewrite never shows
+    await page.waitForTimeout(1200);
+    await expect(page.getByRole('group', { name: 'Suggested text' })).toHaveCount(0);
+    await expect(page.locator('#draft-suggestion-status')).toHaveText('');
+    await expect(field).toHaveValue(`${draft}!`);
+  });
+
+  test('a draft with nothing to change says so and offers no Use Suggestion', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const line = page.locator('p', { hasText: 'No changes suggested.' });
+    await field.fill('The numbers are in the table.');
+    await page.getByRole('button', { name: 'Proofread' }).click();
+    await expect(line).toBeVisible();
+    await expect(page.locator('#draft-suggestion-status')).toHaveText('No changes suggested.');
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Suggested text' })).toHaveCount(0);
+    await expect(field).toHaveValue('The numbers are in the table.');
+    // 'Dismiss' takes the line away and gives focus to the field
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(line).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('The numbers are in the table.');
+  });
+
+  test('Dismiss keeps the draft, and a failed request offers Try Again, which gives focus to the field', async ({ page }) => {
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const proofread = page.getByRole('button', { name: 'Proofread' });
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    await proofread.click();
+    await expect(suggestion).toBeVisible();
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(suggestion).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(draft);
+
+    // The example's second request fails, once
+    await proofread.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('p', { hasText: 'The suggestion could not be made.' })).toBeVisible();
+    await expect(page.locator('#draft-suggestion-status')).toHaveText('The suggestion could not be made.');
+    await expect(page.getByRole('button', { name: 'Use Suggestion' })).toHaveCount(0);
+    await expect(proofread).toBeFocused();
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    // It keeps its name and focus while it works, and the other Button waits
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toBeFocused();
+    await expect(proofread).toBeDisabled();
+    // The suggestion takes its place, and focus goes to the field, not to 'Use Suggestion'
+    await expect(suggestion).toBeVisible();
+    await expect(tryAgain).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(draft);
+    await expect(proofread).toBeEnabled();
+  });
+
+  test('a draft too long to compare shows the rewrite with no marks, and still fits at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openDraft(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    // 1,101 words and the spaces between them: more than diffWords compares
+    const long = `teh ${'word '.repeat(1100)}`.trim();
+    await field.fill(long);
+    await page.getByRole('button', { name: 'Proofread' }).click();
+    const suggestion = page.getByRole('group', { name: 'Suggested text' });
+    await expect(suggestion).toBeVisible();
+    await expect(page.getByText('This draft is too long to mark each change.')).toBeVisible();
+    // The rewrite is plain text: nothing is struck through or underlined
+    await expect(suggestion.locator('del, ins')).toHaveCount(0);
+    await expect(suggestion).toHaveText(long.replace('teh', 'the'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+    await page.getByRole('button', { name: 'Use Suggestion' }).click();
+    await expect(field).toHaveValue(long.replace('teh', 'the'));
+    await expect(field).toBeFocused();
+  });
+
+  const openSummary = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--record-summary-tab&viewMode=story');
+    await page.getByRole('tab', { name: 'Summary' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Summary' })).toBeVisible();
+  };
+  // The source cards under the decisions: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open'
+  const cards = (page: Page) => page.getByRole('button', { name: /, Nov 16, 2026, .* [AP]M, Open$/ });
+
+  test('the first Update shows the working state, then the failure over the old summary with focus on Try Again', async ({ page }) => {
+    await openSummary(page);
+    const age = page.locator('#record-summary-age');
+    const update = page.getByRole('button', { name: 'Update' });
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    // The summary says who wrote it and how old it is
+    const summary = page.getByRole('article', { name: 'Acme Agent, agent' });
+    await expect(summary).toContainText('Agent');
+    await expect(age).toHaveAttribute('role', 'status');
+    await expect(age).toHaveText('Summarized 2 hours ago. 3 comments are newer.');
+    await expect(cards(page)).toHaveCount(2);
+
+    await update.focus();
+    await page.keyboard.press('Enter');
+    // Working: the Button is busy and keeps its name and focus, the line says so, and the text gives way to a Skeleton
+    await expect(update).toHaveAttribute('aria-busy', 'true');
+    await expect(update).toBeFocused();
+    await expect(age).toHaveText('Updating the summary.');
+    await expect(cards(page)).toHaveCount(0);
+    await expect(summary.locator('.animate-pulse').first()).toBeVisible();
+
+    // The example's first request fails: the error shows, the old summary and its age are back, focus is on 'Try Again'
+    await expect(page.getByRole('alert').filter({ hasText: 'The summary could not be made.' })).toBeVisible();
+    await expect(tryAgain).toBeFocused();
+    await expect(update).toHaveCount(0);
+    await expect(age).toHaveText('Summarized 2 hours ago. 3 comments are newer.');
+    await expect(cards(page)).toHaveCount(2);
+  });
+
+  test('Try Again makes the new summary, says its age and moves focus to the heading', async ({ page }) => {
+    await openSummary(page);
+    const age = page.locator('#record-summary-age');
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    await page.getByRole('button', { name: 'Update' }).click();
+    await expect(tryAgain).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toBeFocused();
+    await expect(age).toHaveText('Updating the summary.');
+    // Done: the new summary, its age, no error, and no Button since nothing is newer
+    await expect(age).toHaveText('Summarized just now.');
+    await expect(cards(page)).toHaveCount(3);
+    await expect(page.getByText('Ben Carter adds a note about the launch event to the report today.')).toBeVisible();
+    await expect(page.getByText('The summary could not be made.')).toHaveCount(0);
+    await expect(tryAgain).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Update' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Summary', level: 2 })).toBeFocused();
+  });
+
+  test("a decision's card opens its comment, marks it for 2 seconds and moves focus into it", async ({ page }) => {
+    await openSummary(page);
+    await page.getByRole('button', { name: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('tab', { name: 'Comments' })).toHaveAttribute('aria-selected', 'true');
+    const row = page.locator('#record-summary-c4');
+    const copyLink = row.getByRole('button', { name: 'Copy link to the comment from Dana Lee' });
+    await expect(row).toBeInViewport();
+    await expect(copyLink).toBeFocused();
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(1);
+    // The mark comes off; focus stays in the row
+    await expect(row).not.toHaveClass(/bg-background-accent100/, { timeout: 3000 });
+    await expect(copyLink).toBeFocused();
   });
 });

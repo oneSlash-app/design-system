@@ -611,6 +611,7 @@ File: cases/success-feedback.md
 | Date field | A person gives one day, such as when a token expires or their date of birth. | cases/date-field.md |
 | Device login | A CLI, an editor or another app opened the browser so the person can log in, and the login must reach that app. | cases/device-login.md |
 | Docs component page | A person opens the page of one part of a design system or a code library to see what it looks like, how to write it and what it takes. | cases/docs-component-page.md |
+| Writing suggestion on a draft | A person has typed a message and asks for a rewrite of it before they send it. | cases/draft-suggestion.md |
 | Email confirmed | A person opened the link that confirms their email. | cases/email-confirmed.md |
 | Empty list | A list has loaded, and there is nothing in it yet. | cases/empty-list.md |
 | Empty until set up | A pane is empty because something it needs is not set up yet, such as a connected account. | cases/empty-not-set-up.md |
@@ -676,6 +677,7 @@ File: cases/success-feedback.md
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
+| Generated summary | A long thread or record has a summary that an agent wrote, and a person opens it to catch up. | cases/record-summary.md |
 | Rename | A person renames something, such as a project or a channel. | cases/rename.md |
 | Reply feedback | The agent has replied, and the person can say whether the reply helped. | cases/reply-feedback.md |
 | Reply sources | The agent answered from things it read, and the person may want to check them. | cases/reply-sources.md |
