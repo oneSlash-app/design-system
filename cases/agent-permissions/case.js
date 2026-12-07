@@ -34,6 +34,7 @@ module.exports = {
     "List the apps that use these tools under the table, in a section titled 'Connected apps', each with who connected it and when, and 'Revoke'.",
     "Confirm 'Revoke' in the row, as the case 'API keys' does. Focus moves to 'Cancel' when the confirm opens, back to 'Revoke' on 'Cancel', and to the next row's 'Revoke' after the app is gone.",
     "Show everything read-only to a person who cannot change it, as the case 'No access' says.",
+    "Give each table in 'Per tool' `TableContainer stackOnPhone`. On a phone each row stacks, with its setting under the text, so the text keeps the full width.",
   ],
   dont: [
     'Do not ask for blocked tools in a free-text list. List every tool with its own control.',

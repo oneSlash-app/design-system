@@ -19,6 +19,7 @@ For: an app, an agent
 - List the apps that use these tools under the table, in a section titled 'Connected apps', each with who connected it and when, and 'Revoke'.
 - Confirm 'Revoke' in the row, as the case 'API keys' does. Focus moves to 'Cancel' when the confirm opens, back to 'Revoke' on 'Cancel', and to the next row's 'Revoke' after the app is gone.
 - Show everything read-only to a person who cannot change it, as the case 'No access' says.
+- Give each table in 'Per tool' `TableContainer stackOnPhone`. On a phone each row stacks, with its setting under the text, so the text keeps the full width.
 
 ## Don't
 
@@ -243,7 +244,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
         {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
 
         <SettingsSection title="Tools" description="Each choice saves as soon as you make it. Ask means Acme Agent asks before each use.">
-          <TableContainer>
+          <TableContainer stackOnPhone>
             <TableHeader>
               <TableRow>
                 <TableHeaderCell>Tool</TableHeaderCell>
@@ -275,7 +276,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
 
         <SettingsSection title="Connected apps" description="Apps that use Acme Agent from outside Acme. They can use the tools above.">
           {clients.length > 0 ? (
-            <TableContainer>
+            <TableContainer stackOnPhone>
               {clients.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell>

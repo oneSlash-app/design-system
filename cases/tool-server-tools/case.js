@@ -36,6 +36,7 @@ module.exports = {
     "Move focus with the confirm: to 'Cancel' when it opens, back to 'Disconnect' on 'Cancel', and to 'Connect Tool Server' once the server is gone. Then show a toast that names the server.",
     "Offer 'Connect Tool Server' at the top of the page. It opens the case 'Connect a tool server'.",
     "Show everything read-only to a person who cannot change it, as the case 'No access' says: one line at the top says who can, the controls are disabled, and 'Reconnect' and 'Disconnect' are left out.",
+    "Give each table of tools `TableContainer stackOnPhone`. On a phone each row stacks, with its setting under the text, so the text keeps the full width.",
   ],
   dont: [
     'Do not show the tools as a list nobody can change.',

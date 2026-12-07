@@ -198,7 +198,7 @@ export default function AgentMemoryList() {
 
         <SettingsSection title="What Acme Agent remembers" description="Each memory says where it came from and who else can see it.">
           <TextField ref={searchField} id="agent-memory-list-search" type="search" label="Search memories" value={query} autoComplete="off" onChange={function (e) { return setQuery(e.target.value); }}/>
-          {shown.length > 0 ? (<TableContainer>
+          {shown.length > 0 ? (<TableContainer stackOnPhone>
               {shown.map(function (m) {
                 var confirming = m.id === confirmingId;
                 var editing = m.id === editingId;

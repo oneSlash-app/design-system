@@ -8650,7 +8650,7 @@ test.describe('A table that stacks on a phone (2.34.0)', () => {
     expect(button.x).toBe(text.x);
   });
 
-  for (const id of ['api-keys-list', 'members-list-rows', 'integrations-list-rows', 'integrations-list-nested', 'confirm-destructive-action-inline', 'overflow-menu-on-a-row', 'invite-member-by-email', 'invite-member-by-link', 'tool-server-connect-from-list', 'tool-server-connect-by-address', 'connection-status-row']) {
+  for (const id of ['api-keys-list', 'members-list-rows', 'integrations-list-rows', 'integrations-list-nested', 'confirm-destructive-action-inline', 'overflow-menu-on-a-row', 'invite-member-by-email', 'invite-member-by-link', 'tool-server-connect-from-list', 'tool-server-connect-by-address', 'connection-status-row', 'agent-memory-list', 'agent-permissions-per-tool', 'tool-server-tools-per-tool']) {
     test(`${id}: on a phone no table and no page scrolls sideways, and every Button in a row is on the screen`, async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);

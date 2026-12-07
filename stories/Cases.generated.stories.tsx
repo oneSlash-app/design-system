@@ -281,12 +281,12 @@ export const AgentChangesReview_AllAtOnce: Story = { render: () => <AgentChanges
 export const AgentChangesReview_PerChange: Story = { render: () => <AgentChangesReview_PerChangeExample /> };
 export const AgentHandoff_ToPerson: Story = { render: () => <AgentHandoff_ToPersonExample /> };
 export const AgentHandoff_ToAgent: Story = { render: () => <AgentHandoff_ToAgentExample /> };
-export const AgentMemory_List: Story = { render: () => <AgentMemory_ListExample /> };
+export const AgentMemory_List: Story = { tags: ["shell"], render: () => <AgentMemory_ListExample /> };
 export const AgentOptions_Cards: Story = { render: () => <AgentOptions_CardsExample /> };
 export const AgentPendingReply_Steps: Story = { render: () => <AgentPendingReply_StepsExample /> };
 export const AgentPendingReply_Streaming: Story = { render: () => <AgentPendingReply_StreamingExample /> };
 export const AgentPermissions_Levels: Story = { render: () => <AgentPermissions_LevelsExample /> };
-export const AgentPermissions_PerTool: Story = { render: () => <AgentPermissions_PerToolExample /> };
+export const AgentPermissions_PerTool: Story = { tags: ["shell"], render: () => <AgentPermissions_PerToolExample /> };
 export const AgentPlanProposal_Steps: Story = { render: () => <AgentPlanProposal_StepsExample /> };
 export const AgentPlanProposal_Changes: Story = { render: () => <AgentPlanProposal_ChangesExample /> };
 export const AgentQuestion_Choices: Story = { render: () => <AgentQuestion_ChoicesExample /> };
@@ -516,7 +516,7 @@ export const ThemeSwitcher_Menu: Story = { tags: ["shell"], render: () => <Theme
 export const ThemeSwitcher_Segmented: Story = { tags: ["shell"], render: () => <ThemeSwitcher_SegmentedExample /> };
 export const ToolServerConnect_ByAddress: Story = { tags: ["shell"], render: () => <ToolServerConnect_ByAddressExample /> };
 export const ToolServerConnect_FromList: Story = { tags: ["shell"], render: () => <ToolServerConnect_FromListExample /> };
-export const ToolServerTools_PerTool: Story = { render: () => <ToolServerTools_PerToolExample /> };
+export const ToolServerTools_PerTool: Story = { tags: ["shell"], render: () => <ToolServerTools_PerToolExample /> };
 export const ToolServerTools_OnOff: Story = { render: () => <ToolServerTools_OnOffExample /> };
 export const TwoStepSetup_OnPage: Story = { render: () => <TwoStepSetup_OnPageExample /> };
 export const TwoStepSetup_Modal: Story = { render: () => <TwoStepSetup_ModalExample /> };

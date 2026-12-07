@@ -25,6 +25,7 @@ module.exports = {
     "Move focus to the next row's More button after a memory is forgotten, or to the one before it on the last row. With no row left, move it to the search field.",
     "Put 'Forget Everything' in a danger zone, as the case 'Danger zone' says, under the memories. Say what is forgotten and what stays, and confirm it in the section, with 'Cancel' first.",
     "Show an empty list as the rule 'An empty list says what will fill it' says: 'No memories'. A search that finds nothing offers 'Clear Search'.",
+    "Give the list `TableContainer stackOnPhone`. On a phone each memory keeps the full width, with its menu under it.",
   ],
   dont: [
     'Do not show only a count of memories. Show each one.',
