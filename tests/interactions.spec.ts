@@ -9090,7 +9090,7 @@ test.describe('Message ref', () => {
 test.describe('List cases (batch 13)', () => {
   test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many']) {
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -9343,5 +9343,253 @@ test.describe('List cases (batch 13)', () => {
     await settled(page);
     const sizes = await page.getByRole('tablist').evaluate((el) => ({ row: el.scrollWidth > el.clientWidth, page: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
     expect(sizes).toEqual({ row: true, page: false });
+  });
+
+  // The rows of the list of threads, top to bottom
+  const threadRows = (page: Page) => page.getByRole('navigation', { name: 'Threads' }).getByRole('button');
+
+  test('a linked message is scrolled to, marked for 2 seconds and takes focus', async ({ page }) => {
+    // A short window, so the linked message starts below the fold
+    await page.setViewportSize({ width: 1024, height: 500 });
+    // Records how each scroll was asked for
+    await page.addInitScript(() => {
+      (window as unknown as { scrolls: unknown[] }).scrolls = [];
+      const scroll = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (arg?: boolean | ScrollIntoViewOptions) {
+        (window as unknown as { scrolls: unknown[] }).scrolls.push(arg);
+        scroll.call(this, arg);
+      };
+    });
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-thread&viewMode=story');
+    const row = page.locator('#linked-item-arrival-in-a-thread-m13');
+    const copy = row.getByRole('button', { name: 'Copy link to the message from Ben Carter' });
+    const link = page.getByRole('button', { name: "Open the Link to Ben's Message" });
+    await expect(row).not.toBeInViewport();
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(0);
+
+    await link.click();
+    // The row is on screen and marked. The row is not a tab stop, so focus is on its first control
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(copy).toBeFocused();
+    expect(await row.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { scrolls: unknown[] }).scrolls)).toEqual([{ behavior: 'smooth', block: 'center' }]);
+    // Only that row is marked, the mark is still on after 1.5 seconds and off soon after 2
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(1);
+    await page.waitForTimeout(1500);
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(row).not.toHaveClass(/bg-background-accent100/, { timeout: 1500 });
+    await expect(copy).toBeFocused();
+
+    // Under reduced motion the scroll does not animate: the row is there at once
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(row).not.toBeInViewport();
+    await link.click();
+    expect(await page.evaluate(() => (window as unknown as { scrolls: unknown[] }).scrolls)).toEqual([{ behavior: 'auto', block: 'center' }]);
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(row).toHaveClass(/bg-background-accent100/);
+    await expect(copy).toBeFocused();
+  });
+
+  test('a link to a deleted message says so', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 500 });
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-thread&viewMode=story');
+    const deleted = page.getByRole('button', { name: 'Open the Link to a Deleted Message' });
+    await deleted.focus();
+    await page.keyboard.press('Enter');
+    // One line, and the thread as it is: nothing scrolls, nothing is marked and focus stays
+    const line = page.getByRole('status').filter({ hasText: 'This message was deleted.' });
+    await expect(line).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('article.bg-background-accent100')).toHaveCount(0);
+    await expect(page.getByRole('article')).toHaveCount(16);
+    await expect(deleted).toBeFocused();
+    // The line has no timer
+    await page.waitForTimeout(5500);
+    await expect(line).toBeVisible();
+    // A link that works takes the line away
+    await page.getByRole('button', { name: "Open the Link to Ben's Message" }).click();
+    await expect(page.getByText('This message was deleted.')).toHaveCount(0);
+
+    // In a list: one line, and the list, its filters and the open thread as they are
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-list&viewMode=story');
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await page.getByRole('button', { name: 'Open the Link to a Deleted Thread' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'This thread was deleted.' })).toBeVisible();
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Design review' })).toBeVisible();
+    await expect(page.getByText('Filters cleared to show this thread.')).toHaveCount(0);
+  });
+
+  test('a link to a filtered-out item clears only the filters that hide it and says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-list&viewMode=story');
+    const count = page.getByRole('status').filter({ hasText: 'threads' });
+    const line = page.getByText('Filters cleared to show this thread.');
+    const link = page.getByRole('button', { name: 'Open the Link to Budget Review' });
+    // Two filters are on, and the status filter hides the linked thread
+    await expect(count).toHaveText('2 of 5 threads match "review", open.');
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await expect(line).toHaveCount(0);
+
+    await link.click();
+    // The status filter is cleared and the search, which the thread passes, stays on
+    await expect(line).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Undo clearing the filters' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Filter by status', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
+    await expect(count).toHaveText('3 of 5 threads match "review".');
+    await expect(threadRows(page)).toHaveText([/Design review/, /Budget review/, /Pricing review/]);
+    // The linked thread is open and its row is the current one
+    await expect(threadRows(page).filter({ hasText: 'Budget review' })).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+    // The line has no timer
+    await page.waitForTimeout(5500);
+    await expect(line).toBeVisible();
+
+    // No filter hides the thread now, so the same link clears nothing and shows no line
+    await link.click();
+    await expect(line).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
+    await expect(count).toHaveText('3 of 5 threads match "review".');
+
+    // A search that hides the thread is cleared, and a status filter that it passes stays on
+    await page.getByRole('button', { name: 'Search: review' }).click();
+    await page.getByRole('searchbox', { name: 'Search threads' }).fill('plan');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Filter by status', exact: true }).click();
+    await page.getByRole('menuitemradio', { name: 'Resolved' }).click();
+    await expect(count).toHaveText('1 of 5 threads match "plan", resolved.');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await link.click();
+    await expect(line).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filter by status: Resolved' })).toBeVisible();
+    await expect(count).toHaveText('2 of 5 threads match resolved.');
+    // The next action on the list ends the line
+    await threadRows(page).filter({ hasText: 'Hiring plan' }).click();
+    await expect(line).toHaveCount(0);
+  });
+
+  test('Undo puts the cleared filters back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--linked-item-arrival-in-a-list&viewMode=story');
+    const count = page.getByRole('status').filter({ hasText: 'threads' });
+    const line = page.getByText('Filters cleared to show this thread.');
+    await page.getByRole('button', { name: 'Open the Link to Budget Review' }).click();
+    const undo = page.getByRole('button', { name: 'Undo clearing the filters' });
+    await expect(undo).toBeFocused();
+    await page.keyboard.press('Enter');
+    // The status filter is back, the line is gone, and focus is on the filter's Button, whose name says the filter
+    await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeFocused();
+    await expect(line).toHaveCount(0);
+    await expect(count).toHaveText('2 of 5 threads match "review", open.');
+    // The thread left the list and stays open beside it
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+
+    // On a phone the link opens the thread alone, and the line and the filter Buttons are still on screen
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.reload();
+    await page.getByRole('button', { name: 'Open the Link to Budget Review' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Threads' })).toBeHidden();
+    await expect(line).toBeVisible();
+    await expect(undo).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeFocused();
+    await expect(line).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back to Threads' }).click();
+    await expect(threadRows(page)).toHaveText([/Design review/, /Pricing review/]);
+  });
+
+  test('Unarchive on the item brings the composer back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--archived-item-item&viewMode=story');
+    const alert = page.getByRole('status').filter({ hasText: 'Archived on Nov 12, 2026. Unarchive it to send messages.' });
+    const description = page.getByRole('textbox', { name: 'Description' });
+    const composer = page.getByRole('textbox', { name: 'Message' });
+    // Archived: the line says so, the fields are read-only and the message box is not there at all
+    await expect(alert).toBeVisible();
+    await expect(description).toHaveAttribute('readonly', '');
+    await expect(page.getByRole('textbox', { name: 'Due date' })).toHaveAttribute('readonly', '');
+    await expect(description).toBeEnabled();
+    await expect(composer).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(1);
+
+    const unarchive = page.getByRole('button', { name: 'Unarchive Budget review' });
+    await expect(unarchive).toHaveText('Unarchive');
+    await unarchive.focus();
+    await page.keyboard.press('Enter');
+    // The line and its Button are gone, the message box is back with focus, and the fields can be changed
+    await expect(composer).toBeFocused();
+    await expect(page.getByText(/Archived on/)).toHaveCount(0);
+    await expect(unarchive).toHaveCount(0);
+    await expect(description).not.toHaveAttribute('readonly', '');
+    await page.keyboard.type('Opened again for the audit.');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article').last()).toContainText('Opened again for the audit.');
+    await expect(composer).toHaveValue('');
+  });
+
+  test('Unarchive in the list turns the row into an Undo line', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--archived-item-list&viewMode=story');
+    const more = (name: string) => page.getByRole('button', { name: `More actions for ${name}` });
+    await expect(page.getByText('4 archived tasks')).toBeVisible();
+    await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Archived by', 'Archived on', 'Actions']);
+    await expect(page.getByRole('row').nth(1).getByRole('cell')).toHaveText([/^Budget review$/, /Ben Carter$/, /Nov 12, 2026$/, '']);
+
+    await more('Budget review').focus();
+    await page.keyboard.press('Enter');
+    // 'Unarchive' is first, and Delete is last and after a line
+    await expect(page.getByRole('menuitem')).toHaveText(['Unarchive', 'Delete']);
+    await expect(page.getByRole('menuitem', { name: 'Unarchive' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    // No confirm: the row keeps its place and is one line, with focus on 'Undo'
+    const undo = page.getByRole('button', { name: 'Undo unarchiving Budget review' });
+    await expect(undo).toBeFocused();
+    await expect(undo).toHaveText('Undo');
+    await expect(page.getByRole('row').nth(1)).toHaveText(/^Budget review unarchived\.Undo$/);
+    await expect(page.getByText('3 archived tasks')).toBeVisible();
+    await expect(more('Budget review')).toHaveCount(0);
+    // Still on 'Undo' once the menu has gone, and the line has no timer
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await page.waitForTimeout(5500);
+    await expect(undo).toBeFocused();
+
+    // Undo: the row is back in its place and focus is on its More button
+    await page.keyboard.press('Enter');
+    await expect(more('Budget review')).toBeFocused();
+    await expect(page.getByText(/unarchived/)).toHaveCount(0);
+    await expect(page.getByText('4 archived tasks')).toBeVisible();
+    await expect(page.getByRole('row').nth(1).getByRole('cell')).toHaveText([/^Budget review$/, /Ben Carter$/, /Nov 12, 2026$/, '']);
+
+    // Delete is confirmed in the row: it says what goes with the task, and focus is on 'Cancel'
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const cancel = page.getByRole('button', { name: 'Cancel deleting Budget review' });
+    await expect(cancel).toBeFocused();
+    await expect(page.getByText('This deletes the task and its 14 messages. It cannot be undone.')).toBeVisible();
+    await expect(page.getByRole('row')).toHaveCount(5);
+    // 'Cancel' keeps the task and gives focus back to More
+    await page.keyboard.press('Enter');
+    await expect(more('Budget review')).toBeFocused();
+    await expect(page.getByText(/This deletes/)).toHaveCount(0);
+    // A confirmed delete takes the row away, says so in a toast, and moves focus to the next row.
+    // The menu has faded out before it opens again
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Unarchive' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.getByRole('button', { name: 'Delete Budget review' }).click();
+    await expect(page.getByText('Budget review deleted.').first()).toBeVisible();
+    await expect(more('Q3 report')).toBeFocused();
+    await expect(page.getByRole('row')).toHaveCount(4);
+    await expect(page.getByText('3 archived tasks')).toBeVisible();
   });
 });

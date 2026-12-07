@@ -579,6 +579,7 @@ File: cases/success-feedback.md
 | Tool call | The agent used a tool during a run, and a person wants to see what it ran, with what input, and what came back. | cases/agent-tool-call.md |
 | API keys | A person makes keys that let a script or a service use the product as them, and revokes keys they no longer use. | cases/api-keys.md |
 | App shell | A person opens the product and moves between its places, such as Inbox, Tasks and Settings, from every page. | cases/app-shell.md |
+| Archived item | A thing was archived, such as a task. It is kept and can be read, but nobody can add to it until someone unarchives it. | cases/archived-item.md |
 | Document card | The agent made a document for the person, such as a plan or a report. | cases/artifact-card.md |
 | Ask page | A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources. | cases/ask-page.md |
 | Audit log | An admin reads who did what and when in the workspace, to check on security and on changes. | cases/audit-log.md |
@@ -631,6 +632,7 @@ File: cases/success-feedback.md
 | Hero | A marketing page opens by saying what the product is and asking for one thing. | cases/landing-hero.md |
 | Leaderboard | A dashboard shows who did the most of something over its range, such as who left the most comments this week. | cases/leaderboard.md |
 | Legal page | A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree. | cases/legal-page.md |
+| Arrival at a linked item | A person follows a link to one thing inside a page, such as a thread in a list that has filters on, or one message in a long thread. | cases/linked-item-arrival.md |
 | List order | A person puts the rows of a list in the order they want, such as the folders in a sidebar or the reports they pinned. | cases/list-order.md |
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
