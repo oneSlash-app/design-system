@@ -654,6 +654,23 @@ test('Message takes an id on the row', () => {
   assert.doesNotMatch(html(h(Message, {}, 'Body')), /id=/);
 });
 
+// Output captured before Message forwarded a ref (2.34.1). Without a ref the markup stays byte for byte the same.
+const message2341 = {
+  full: "<article id=\"m-1\" aria-label=\"Ana, 2:40 PM\" class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control\"><div class=\"flex-shrink-0 w-6\"><b>A</b></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"flex flex-wrap items-center gap-medium\"><span class=\"min-w-0 break-words text-body1 font-medium text-fg-primary\">Ana</span><i>meta</i></div><div class=\"break-words\">Body</div><div><u>foot</u></div></div><div class=\"flex flex-shrink-0 items-center gap-small opacity-0 group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100 transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\"><button>Copy</button></div></article>",
+  compact: "<article id=\"m-2\" aria-label=\"x\" class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control bg-background-accent100\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"break-words\">Body</div></div></article>",
+  bare: "<article class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"break-words\">Body</div></div></article>",
+  visible: "<article class=\"group/message flex items-start gap-medium px-2 py-1 rounded-control bg-background-accent100\"><div class=\"flex-shrink-0 w-6\"></div><div class=\"flex flex-col flex-1 min-w-0 gap-small\"><div class=\"flex flex-wrap items-center gap-medium\"><span class=\"min-w-0 break-words text-body1 font-medium text-fg-primary\">A</span></div><div class=\"break-words\">Body</div></div><div class=\"flex flex-shrink-0 items-center gap-small transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\"><button>Copy</button></div></article>",
+};
+
+test('Message renders byte for byte as before it took a ref', () => {
+  const Message = load('message');
+  const copy = h('button', null, 'Copy');
+  assert.equal(html(h(Message, { avatar: h('b', null, 'A'), name: 'Ana', meta: h('i', null, 'meta'), footer: h('u', null, 'foot'), actions: copy, 'aria-label': 'Ana, 2:40 PM', id: 'm-1' }, 'Body')), message2341.full);
+  assert.equal(html(h(Message, { compact: true, 'aria-label': 'x', id: 'm-2', tone: 'highlight' }, 'Body')), message2341.compact);
+  assert.equal(html(h(Message, {}, 'Body')), message2341.bare);
+  assert.equal(html(h(Message, { name: 'A', actions: copy, actionsVisible: true, tone: 'highlight' }, 'Body')), message2341.visible);
+});
+
 test('Textarea renders as before', () => {
   assert.equal(
     html(h(Textarea, { id: 't', value: 'v', onChange() {}, label: 'L', placeholder: 'P' })),
@@ -4598,6 +4615,54 @@ test('DiffText wraps an unbroken word inside itself', () => {
   const DiffText = load('diffText');
   const markup = html(h(DiffText, { label: 'x', words: [{ kind: 'added', text: 'y'.repeat(80) }] }));
   assert.match(markup, /min-w-0[^"]*break-words|break-words[^"]*min-w-0/);
+});
+
+test('LoadMore is one small tertiary Button; while loading it keeps its label and stays focusable', () => {
+  const LoadMore = load('loadMore');
+  const idle = html(h(LoadMore, { id: 'thread-older', label: 'Show Earlier Messages', onLoad() {} }));
+  assert.equal((idle.match(/<button/g) || []).length, 1);
+  assert.match(idle, /<button [^>]*id="thread-older"/);
+  assert.match(idle, />Show Earlier Messages</);
+  assert.doesNotMatch(idle, /aria-disabled|aria-busy|disabled=/);
+  assert.ok(classOf(idle.match(/<button[^>]*>/)[0]).includes('bg-background-accent100'), 'tertiary');
+  assert.ok(classOf(idle.match(/<button[^>]*>/)[0]).includes('text-body2'), 'small');
+  const busy = html(h(LoadMore, { id: 'thread-older', label: 'Show Earlier Messages', onLoad() {}, loading: true }));
+  assert.match(busy, /<button [^>]*aria-disabled="true"/);
+  assert.match(busy, /<button [^>]*aria-busy="true"/);
+  assert.doesNotMatch(busy, /<button [^>]*\sdisabled=/);
+  assert.match(busy, />Show Earlier Messages</);
+  // Not disabled by a failure: the press is what tries again
+  assert.doesNotMatch(html(h(LoadMore, { id: 'a', label: 'Try Again', onLoad() {}, failed: true })), /aria-disabled|disabled=/);
+});
+
+test('LoadMore with auto, at either edge, renders on the server as the same Button and logs no error', () => {
+  const LoadMore = load('loadMore');
+  const plain = html(h(LoadMore, { id: 'a', label: 'More', onLoad() {} }));
+  const errors = [];
+  const original = console.error;
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    assert.equal(html(h(LoadMore, { id: 'a', label: 'More', onLoad() {}, auto: true })), plain);
+    assert.equal(html(h(LoadMore, { id: 'a', label: 'More', onLoad() {}, auto: true, edge: 'top', loading: true })).includes('aria-busy'), true);
+    assert.equal(html(h(LoadMore, { id: 'a', label: 'More', onLoad() {}, edge: 'bottom' })), plain);
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('LoadMore is a client component, and is centered in its row', () => {
+  const first = fs.readFileSync(path.join(dist, 'components', 'loadMore.jsx'), 'utf8').split('\n')[0];
+  assert.match(first, /use client/);
+  const LoadMore = load('loadMore');
+  const root = html(h(LoadMore, { id: 'a', label: 'More', onLoad() {} })).match(/^<div class="([^"]*)"/)[1].split(/\s+/);
+  for (const k of ['flex', 'justify-center']) assert.ok(root.includes(k), k);
+});
+
+test('Message forwards its ref, keeps its name, and stays a part that needs no client code', () => {
+  const Message = load('message');
+  assert.equal(Message.$$typeof, Symbol.for('react.forward_ref'));
+  assert.equal(Message.render.name, 'Message');
 });
 
 // Output captured before Checkbox took indeterminate and aria-label (2.29.0). Without them the markup stays byte for byte the same.

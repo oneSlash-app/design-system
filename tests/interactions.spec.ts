@@ -8923,3 +8923,124 @@ test.describe('A table that stacks on a phone (2.34.0)', () => {
   }
 });
 
+
+test.describe('LoadMore', () => {
+  const open = async (page: Page, story: string) => {
+    await page.goto(`/iframe.html?id=components-loadmore--${story}&viewMode=story`);
+    await page.getByRole('region', { name: 'Thread' }).waitFor();
+  };
+  const box = (page: Page) => page.getByRole('region', { name: 'Thread' });
+  const loads = (page: Page) => page.getByTestId('loads');
+  const rows = (page: Page) => page.getByTestId('rows');
+  const scrollTo = (page: Page, top: number) => box(page).evaluate((el, y) => { el.scrollTop = y; }, top);
+  const more = (page: Page) => page.getByRole('button', { name: /Show Earlier Messages|Try Again/ });
+  // Every pair of calls and rows the page has shown, so a call that comes and goes between two checks is still seen
+  const logLoads = (page: Page) =>
+    page.addInitScript(() => {
+      const log: string[] = [];
+      (window as unknown as { __loads: string[] }).__loads = log;
+      new MutationObserver(() => {
+        const calls = document.querySelector('[data-testid=loads]')?.textContent;
+        const rows = document.querySelector('[data-testid=rows]')?.textContent;
+        if (calls == null || rows == null) return;
+        if (log[log.length - 1] !== `${calls}:${rows}`) log.push(`${calls}:${rows}`);
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+  const seen = (page: Page) => page.evaluate(() => (window as unknown as { __loads: string[] }).__loads);
+
+  test('LoadMore loads once when it comes into view and not again while loading', async ({ page }) => {
+    await logLoads(page);
+    await open(page, 'auto-probe');
+    // Scrolled to the end: the Button is out of view, so nothing loads
+    await page.waitForTimeout(300);
+    await expect(loads(page)).toHaveText('0');
+    await scrollTo(page, 0);
+    await expect(loads(page)).toHaveText('1');
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(more(page)).toHaveText('Show Earlier Messages');
+    // It leaves the view and comes back while the page is loading: no second call
+    await scrollTo(page, 200);
+    await page.waitForTimeout(100);
+    await scrollTo(page, 0);
+    await page.waitForTimeout(200);
+    await expect(loads(page)).toHaveText('1');
+    await expect(rows(page)).toHaveText('30');
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    // The rows moved the Button out of view, so it stays at one
+    await page.waitForTimeout(300);
+    await expect(loads(page)).toHaveText('1');
+    expect(await seen(page)).toEqual(['0:20', '1:20', '1:30']);
+  });
+
+  test('LoadMore stops loading by itself after a failure', async ({ page }) => {
+    await open(page, 'fail-probe');
+    await expect(loads(page)).toHaveText('1');
+    await expect(page.getByRole('status').filter({ hasText: 'Could not load messages.' })).toBeVisible();
+    await expect(more(page)).toHaveText('Try Again');
+    // Still in view, still failed: the part leaves it to a press
+    await page.waitForTimeout(600);
+    await expect(loads(page)).toHaveText('1');
+    await more(page).click();
+    await expect(loads(page)).toHaveText('2');
+    await expect(page.getByRole('status').filter({ hasText: 'Could not load messages.' })).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(loads(page)).toHaveText('2');
+  });
+
+  test('rows in view stay in place when older rows are added above', async ({ page }) => {
+    await open(page, 'hand-probe');
+    await scrollTo(page, 0);
+    // Not auto: it waits for a press
+    await page.waitForTimeout(300);
+    await expect(loads(page)).toHaveText('0');
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    await expect(row).toBeInViewport();
+    const before = await top();
+    await more(page).click();
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(rows(page)).toHaveText('30');
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+    expect(await box(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  });
+
+  test('LoadMore at the bottom edge leaves the scroll where it is', async ({ page }) => {
+    await open(page, 'bottom-probe');
+    await page.getByRole('button', { name: 'Show Later Messages' }).scrollIntoViewIfNeeded();
+    await box(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await page.getByRole('button', { name: 'Show Later Messages' }).click();
+    const before = await box(page).evaluate((el) => el.scrollTop);
+    expect(before).toBeGreaterThan(100);
+    await expect(rows(page)).toHaveText('30');
+    await expect(page.getByRole('button', { name: 'Show Later Messages' })).not.toHaveAttribute('aria-busy', 'true');
+    expect(await box(page).evaluate((el) => el.scrollTop)).toBe(before);
+  });
+
+  test('a short list that does not fill its window loads one page at a time', async ({ page }) => {
+    await logLoads(page);
+    await open(page, 'short-probe');
+    // In view from the start, so the first page is asked for at once. A page comes 400ms later and the part, still
+    // in view, asks for the next one: three calls and three pages, never two at once (the log shows every step).
+    await expect(loads(page)).toHaveText('1');
+    await expect(loads(page)).toHaveText('3', { timeout: 10000 });
+    await expect(rows(page)).toHaveText('8', { timeout: 10000 });
+    // Nothing left: the page takes the Button away
+    await expect(page.getByRole('button', { name: 'Show Earlier Messages' })).toHaveCount(0);
+    await page.waitForTimeout(600);
+    await expect(loads(page)).toHaveText('3');
+    expect(await seen(page)).toEqual(['0:2', '1:2', '1:4', '2:4', '2:6', '3:6', '3:8']);
+  });
+});
+
+test.describe('Message ref', () => {
+  test('a ref on a Message lets a page scroll to the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-message--ref-probe&viewMode=story');
+    const target = page.getByRole('article', { name: 'Linked message' });
+    await expect(target).not.toBeInViewport();
+    await page.getByRole('button', { name: 'Go to message' }).click();
+    await expect(target).toBeInViewport();
+    await expect(target).toHaveAttribute('id', 'ref-target');
+  });
+});

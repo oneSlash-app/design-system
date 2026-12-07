@@ -18,6 +18,7 @@ export * from './components/keyCap';
 export * from './components/layout';
 export * from './components/lightbox';
 export * from './components/loadingScreen';
+export * from './components/loadMore';
 export * from './components/markdown';
 export * from './components/mention';
 export * from './components/menu';

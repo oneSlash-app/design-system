@@ -24,5 +24,5 @@ interface MessageProps {
     /** On the row, so a search hit can scroll to it */
     id?: string;
 }
-export default function Message({ avatar, name, meta, children, footer, actions, actionsVisible, compact, tone, 'aria-label': ariaLabel, id, }: MessageProps): React.JSX.Element;
-export {};
+declare const Message: React.ForwardRefExoticComponent<MessageProps & React.RefAttributes<HTMLElement>>;
+export default Message;

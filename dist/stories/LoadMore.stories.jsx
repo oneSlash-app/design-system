@@ -1,0 +1,120 @@
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+import React from "react";
+import LoadMore from "../components/loadMore";
+import Message from "../components/message";
+import Paragraph from "../components/paragraph";
+import UserImage from "../components/userImage";
+var meta = {
+    title: "Components/LoadMore",
+    component: LoadMore,
+    argTypes: {
+        label: { control: "text" },
+        loading: { control: "boolean" },
+        failed: { control: "boolean" },
+        auto: { control: "boolean" },
+        edge: { control: "inline-radio", options: ["top", "bottom"] },
+    },
+    decorators: [function (Story) { return <div style={{ width: 360, maxWidth: "100%" }}><Story /></div>; }],
+};
+export default meta;
+export var Default = {
+    args: { id: "default-more", label: "Show More", onLoad: function () { } },
+};
+// The Button keeps its label and its place in the Tab order while it loads
+export var Loading = {
+    args: { id: "loading-more", label: "Show Earlier Messages", loading: true, onLoad: function () { } },
+};
+// A failed load is not a state of the part: the page says what went wrong, and the Button's label asks to try again
+export var Failed = {
+    render: function () { return (<div className="flex flex-col gap-1">
+      <Paragraph size="body2" role="status">Could not load earlier messages.</Paragraph>
+      <LoadMore id="failed-more" label="Try Again" failed onLoad={function () { }}/>
+    </div>); },
+};
+var people = ["Ben Carter", "Omar Reyes", "Dana Lee"];
+// A thread in a box that scrolls. The older page comes `delay` ms after onLoad, as an app's fetch does.
+// onLoad is a new function on every render on purpose, and the timer is cleared on unmount.
+function Thread(_a) {
+    var _b = _a.edge, edge = _b === void 0 ? "top" : _b, _c = _a.auto, auto = _c === void 0 ? false : _c, _d = _a.fail, fail = _d === void 0 ? false : _d, _e = _a.initial, initial = _e === void 0 ? 20 : _e, _f = _a.page, page = _f === void 0 ? 10 : _f, _g = _a.pages, pages = _g === void 0 ? 99 : _g, _h = _a.delay, delay = _h === void 0 ? 500 : _h, _j = _a.atEnd, atEnd = _j === void 0 ? true : _j, _k = _a.height, height = _k === void 0 ? 240 : _k;
+    var first = 1000;
+    var _l = React.useState(function () { return Array.from({ length: initial }, function (_, i) { return first + i; }); }), rows = _l[0], setRows = _l[1];
+    var _m = React.useState(0), loads = _m[0], setLoads = _m[1];
+    var _o = React.useState(0), loaded = _o[0], setLoaded = _o[1];
+    var _p = React.useState(false), loading = _p[0], setLoading = _p[1];
+    var _q = React.useState(false), failed = _q[0], setFailed = _q[1];
+    var box = React.useRef(null);
+    var timer = React.useRef();
+    React.useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    React.useLayoutEffect(function () {
+        if (atEnd && box.current)
+            box.current.scrollTop = box.current.scrollHeight;
+    }, [atEnd]);
+    var onLoad = function () {
+        setLoads(function (n) { return n + 1; });
+        setLoading(true);
+        setFailed(false);
+        timer.current = setTimeout(function () {
+            if (fail) {
+                setFailed(true);
+            }
+            else {
+                setRows(function (now) {
+                    return edge === "top"
+                        ? __spreadArray(__spreadArray([], Array.from({ length: page }, function (_, i) { return now[0] - page + i; }), true), now, true) : __spreadArray(__spreadArray([], now, true), Array.from({ length: page }, function (_, i) { return now[now.length - 1] + 1 + i; }), true);
+                });
+                setLoaded(function (n) { return n + 1; });
+            }
+            setLoading(false);
+        }, delay);
+    };
+    var more = loaded < pages && (<LoadMore id="thread-more" label={failed ? "Try Again" : edge === "top" ? "Show Earlier Messages" : "Show Later Messages"} edge={edge} auto={auto} loading={loading} failed={failed} onLoad={function () { return onLoad(); }}/>);
+    return (<div className="flex flex-col gap-2">
+      <div ref={box} role="region" aria-label="Thread" tabIndex={0} style={{ height: height, overflowY: "auto" }}>
+        {edge === "top" && more}
+        {rows.map(function (n) { return (<Message key={n} id={"thread-".concat(n)} aria-label={"Message ".concat(n)} avatar={<UserImage userHandle={people[n % 3]}/>} name={people[n % 3]}>
+            <Paragraph>Message {n}</Paragraph>
+          </Message>); })}
+        {edge === "bottom" && more}
+      </div>
+      {failed && <Paragraph role="status">Could not load messages.</Paragraph>}
+      <Paragraph>Loads: <span data-testid="loads">{loads}</span></Paragraph>
+      <Paragraph>Rows: <span data-testid="rows">{rows.length}</span></Paragraph>
+    </div>);
+}
+// Older messages above the first one, pressed by hand. The Button is in view at first.
+export var OlderMessages = {
+    render: function () { return <Thread atEnd={false} pages={3} delay={600}/>; },
+};
+// Test-only: the thread starts at its end, and the older page loads by itself when the Button scrolls into view.
+export var AutoProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread auto delay={600}/>; },
+};
+// Test-only: the load always fails. The Button is in view on mount.
+export var FailProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread auto fail atEnd={false} delay={150}/>; },
+};
+// Test-only: pressed by hand at the top edge, scrolled to the end first.
+export var HandProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread delay={200}/>; },
+};
+// Test-only: the bottom edge, with newer rows added below.
+export var BottomProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread edge="bottom" atEnd={false} delay={200}/>; },
+};
+// Test-only: two rows in a tall box, so the Button is still in view after a page. Three pages of two rows, then nothing is left.
+export var ShortProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread auto atEnd={false} initial={2} page={2} pages={3} delay={400} height={600}/>; },
+};

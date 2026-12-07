@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { stateTransition } from './sharedStyles';
 
 interface MessageProps {
@@ -37,7 +37,8 @@ const actionsReveal =
 // One message in a chat list. The list that holds the rows owns `role="log"` (or `feed`), not the row.
 // A named group, so `group-hover:` marks inside the body (RadioGroup, Checkbox) ignore the row,
 // and an outer `.group` does not reveal the actions.
-export default function Message({
+// The ref reaches the `<article>`, so a page can scroll to a row. The row is not a tab stop, so `focus()` on it does nothing.
+const Message = forwardRef<HTMLElement, MessageProps>(function Message({
   avatar,
   name,
   meta,
@@ -49,10 +50,10 @@ export default function Message({
   tone = 'default',
   'aria-label': ariaLabel,
   id,
-}: MessageProps) {
+}, ref) {
   const header = !compact && (name || meta);
   return (
-    <article id={id} aria-label={ariaLabel} className={`group/message flex items-start gap-medium px-2 py-1 rounded-control${tones[tone]}`}>
+    <article ref={ref} id={id} aria-label={ariaLabel} className={`group/message flex items-start gap-medium px-2 py-1 rounded-control${tones[tone]}`}>
       <div className="flex-shrink-0 w-6">{compact ? null : avatar}</div>
       <div className="flex flex-col flex-1 min-w-0 gap-small">
         {header && (
@@ -67,4 +68,6 @@ export default function Message({
       {actions && <div className={`flex flex-shrink-0 items-center gap-small ${actionsVisible ? '' : `${actionsReveal} `}${stateTransition}`}>{actions}</div>}
     </article>
   );
-}
+});
+
+export default Message;

@@ -1,0 +1,14 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import LoadMore from "../components/loadMore";
+declare const meta: Meta<typeof LoadMore>;
+export default meta;
+type Story = StoryObj<typeof LoadMore>;
+export declare const Default: Story;
+export declare const Loading: Story;
+export declare const Failed: Story;
+export declare const OlderMessages: Story;
+export declare const AutoProbe: Story;
+export declare const FailProbe: Story;
+export declare const HandProbe: Story;
+export declare const BottomProbe: Story;
+export declare const ShortProbe: Story;
