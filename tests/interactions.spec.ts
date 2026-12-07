@@ -9825,7 +9825,7 @@ test.describe('Chat cases (batch 13)', () => {
   // The source cards under the decisions: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open'
   const cards = (page: Page) => page.getByRole('button', { name: /, Nov 16, 2026, .* [AP]M, Open$/ });
 
-  test('the first Update shows the working state, then the failure over the old summary with focus on Try Again', async ({ page }) => {
+  test('the first Update shows the working state, then a warning over the old summary, and Update keeps focus', async ({ page }) => {
     await openSummary(page);
     const age = page.locator('#record-summary-age');
     const update = page.getByRole('button', { name: 'Update' });
@@ -9846,10 +9846,16 @@ test.describe('Chat cases (batch 13)', () => {
     await expect(cards(page)).toHaveCount(0);
     await expect(summary.locator('.animate-pulse').first()).toBeVisible();
 
-    // The example's first request fails: the error shows, the old summary and its age are back, focus is on 'Try Again'
-    await expect(page.getByRole('alert').filter({ hasText: 'The summary could not be made.' })).toBeVisible();
-    await expect(tryAgain).toBeFocused();
-    await expect(update).toHaveCount(0);
+    // The example's first request fails: a warning says how old the summary is, with 'Try Again' as its action.
+    // The old summary and its age are back, and 'Update' is still there with focus
+    const alert = page.locator('#record-summary-alert');
+    await expect(alert).toContainText('Could not update. Showing the summary from 2 hours ago.');
+    await expect(alert).toHaveClass(/bg-warning-alertBg/);
+    await expect(alert.getByRole('button', { name: 'Try Again' })).toBeVisible();
+    await expect(page.getByText('The summary could not be made.')).toHaveCount(0);
+    await expect(tryAgain).toHaveCount(1);
+    await expect(update).toBeFocused();
+    await expect(update).not.toHaveAttribute('aria-busy', 'true');
     await expect(age).toHaveText('Summarized 2 hours ago. 3 comments are newer.');
     await expect(cards(page)).toHaveCount(2);
   });
@@ -9858,17 +9864,23 @@ test.describe('Chat cases (batch 13)', () => {
     await openSummary(page);
     const age = page.locator('#record-summary-age');
     const tryAgain = page.getByRole('button', { name: 'Try Again' });
-    await page.getByRole('button', { name: 'Update' }).click();
-    await expect(tryAgain).toBeFocused();
+    const update = page.getByRole('button', { name: 'Update' });
+    await update.click();
+    await expect(tryAgain).toBeVisible();
+    await tryAgain.focus();
     await page.keyboard.press('Enter');
+    // One of the two runs at a time: 'Try Again' is busy with its label, and 'Update' waits
     await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toHaveText('Try Again');
     await expect(tryAgain).toBeFocused();
+    await expect(update).toBeDisabled();
     await expect(age).toHaveText('Updating the summary.');
     // Done: the new summary, its age, no error, and no Button since nothing is newer
     await expect(age).toHaveText('Summarized just now.');
     await expect(cards(page)).toHaveCount(3);
     await expect(page.getByText('Ben Carter adds a note about the launch event to the report today.')).toBeVisible();
-    await expect(page.getByText('The summary could not be made.')).toHaveCount(0);
+    await expect(page.locator('#record-summary-alert')).toHaveCount(0);
+    await expect(page.locator('#record-summary-status')).toHaveText('Summary updated.');
     await expect(tryAgain).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Update' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Summary', level: 2 })).toBeFocused();
@@ -10761,6 +10773,8 @@ test.describe('Source and setup cases (batch 13)', () => {
     await expect(cancel).toBeFocused();
     await expect(confirm).toContainText("This replaces your edits to 'Launch plan' with the page from Notion. Your edits are not kept.");
     await expect(confirm).toContainText('The page in Notion is not changed.');
+    // The edits are not kept anywhere, so the action has the danger fill
+    await expect(action).toHaveClass(/bg-error-main/);
     // Cancel keeps the edits and puts focus back on 'Sync Again'
     await page.keyboard.press('Enter');
     await expect(confirm).toHaveCount(0);
@@ -10820,7 +10834,7 @@ test.describe('Source and setup cases (batch 13)', () => {
     await takeCopies(page);
     await page.goto('/iframe.html?id=cases--own-agent-setup-in-settings&viewMode=story');
     // The address, whole, and no password field anywhere
-    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example');
+    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example/mcp');
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
     // Copy says 'Copied' for 2 seconds, once the clipboard took the address
     const copy = page.getByRole('button', { name: 'Copy Server address' });
@@ -10829,7 +10843,7 @@ test.describe('Source and setup cases (batch 13)', () => {
     const copied = page.getByRole('button', { name: 'Copied Server address' });
     await expect(copied).toHaveText('Copied');
     await expect(copied).toBeFocused();
-    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example');
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example/mcp');
     await expect(copy).toHaveText('Copy', { timeout: 4000 });
 
     // The first client's steps are open, the second's are closed
@@ -10855,27 +10869,56 @@ test.describe('Source and setup cases (batch 13)', () => {
     await expect(page.getByRole('button', { name: 'Revoke Reporting script' })).toBeFocused();
   });
 
-  test('the address is shown whole in its field at 375px', async ({ page }) => {
+  test('Copy takes the whole address at 375px, and the page does not scroll sideways', async ({ page }) => {
+    await takeCopies(page);
     await page.setViewportSize({ width: 375, height: 812 });
     for (const id of ['own-agent-setup-on-a-site', 'own-agent-setup-in-settings']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       const field = page.getByRole('textbox', { name: 'Server address' });
       await expect(field).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      // Nothing of the address is cut: the text is no wider than the field
-      const cut = await field.evaluate((el: HTMLInputElement) => el.scrollWidth > el.clientWidth);
-      expect(cut, id).toBe(false);
+      // The field may cut the end of the address on a phone, but it holds all of it, and so does the clipboard
+      await expect(field).toHaveValue('https://acme.example/mcp');
+      await page.getByRole('button', { name: 'Copy Server address' }).click();
+      await expect(page.getByRole('button', { name: 'Copied Server address' })).toHaveText('Copied');
+      expect(await page.evaluate(() => (window as unknown as { copied: string }).copied), id).toBe('https://acme.example/mcp');
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
     }
+  });
+
+  test('Revoke on the last row moves focus to the row before it, and the last app of all to Setup Guide', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--own-agent-setup-in-settings&viewMode=story');
+    // Revokes one app from its row: 'Revoke', then the danger 'Revoke' of the confirm, which has the same name
+    const revoke = async (name: string) => {
+      await page.getByRole('button', { name: `Revoke ${name}` }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: `Cancel revoking ${name}` })).toBeFocused();
+      await page.getByRole('button', { name: `Revoke ${name}` }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: `Revoke ${name}` })).toHaveCount(0, { timeout: 4000 });
+    };
+    // The last row: no row is after it, so focus goes to the one before
+    await revoke('Reporting script');
+    await expect(page.getByRole('button', { name: 'Revoke Code editor' })).toBeFocused();
+    await revoke('Code editor');
+    await expect(page.getByRole('button', { name: 'Revoke Desktop assistant' })).toBeFocused();
+    // The last app of all: the list is empty, and focus is on 'Setup Guide' in the empty box
+    await revoke('Desktop assistant');
+    await expect(page.getByText('No connected apps')).toBeVisible();
+    const guide = page.getByRole('link', { name: 'Setup Guide' });
+    await expect(guide).toBeFocused();
+    await expect(guide).toHaveAttribute('href', '/docs/agents');
   });
 
   test('the section on a site copies the address and links to the guide, under one main action', async ({ page }) => {
     await takeCopies(page);
     await page.goto('/iframe.html?id=cases--own-agent-setup-on-a-site&viewMode=story');
     await expect(page.getByText('Your own agent can search and read your Acme workspace.')).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example');
+    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example/mcp');
     await page.getByRole('button', { name: 'Copy Server address' }).click();
     await expect(page.getByRole('button', { name: 'Copied Server address' })).toHaveText('Copied');
-    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example');
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example/mcp');
     // 'Setup Guide' is a link to a page of this site, in the same tab
     const guide = page.getByRole('link', { name: 'Setup Guide' });
     await expect(guide).toHaveAttribute('href', '/docs/agents');

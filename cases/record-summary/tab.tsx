@@ -18,6 +18,7 @@ import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import Skeleton from '../../components/skeleton';
 import SourceCard from '../../components/sourceCard';
+import VisuallyHidden from '../../components/visuallyHidden';
 import useReducedMotion from '../../components/useReducedMotion';
 import { Center, Cluster, Stack } from '../../components/layout';
 
@@ -26,7 +27,7 @@ const agentName = 'Acme Agent';
 type Comment = { id: string; from: string; at: string; text: string };
 // A claim that names a decision, and the comment it came from.
 type Decision = { text: string; comment: string };
-type Summary = { at: string; age: string; newer: number; overview: string; decisions: Decision[] };
+type Summary = { at: string; age: string; shownFrom: string; newer: number; overview: string; decisions: Decision[] };
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 // A real app reads these from the server. The last three are newer than the first summary.
@@ -46,6 +47,7 @@ const comments: Comment[] = [
 const firstSummary: Summary = {
   at: '2026-11-16T12:40:00Z',
   age: 'Summarized 2 hours ago. 3 comments are newer.',
+  shownFrom: '2 hours ago',
   newer: 3,
   overview: 'The team is closing the budget review. Design and Support have posted their numbers, and both are under plan.',
   decisions: [
@@ -58,6 +60,7 @@ const firstSummary: Summary = {
 const nextSummary: Summary = {
   at: '2026-11-16T14:40:00Z',
   age: 'Summarized just now.',
+  shownFrom: 'just now',
   newer: 0,
   overview: 'The team is closing the budget review. Design and Support are under plan, and Marketing went over its plan by 4 percent.',
   decisions: [...firstSummary.decisions, { text: 'Ben Carter adds a note about the launch event to the report today.', comment: 'c9' }],
@@ -70,8 +73,11 @@ const when = (at: string) => format.format(new Date(at)).replace(/ /g, ' ');
 export default function RecordSummaryTab() {
   const [tab, setTab] = useState<'comments' | 'summary'>('comments');
   const [summary, setSummary] = useState(firstSummary);
-  const [working, setWorking] = useState(false);
+  // Which Button asked for the summary that is being made. Only that one shows loading, and one runs at a time.
+  const [working, setWorking] = useState<'update' | 'try-again' | null>(null);
   const [failed, setFailed] = useState(false);
+  // What a screen reader hears when an update ends.
+  const [said, setSaid] = useState('');
   // The comment a source card pointed at. It is marked for 2 seconds, never for good.
   const [marked, setMarked] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
@@ -82,7 +88,6 @@ export default function RecordSummaryTab() {
   // The clipboard answers later; by then the example may be gone.
   const mounted = useRef(true);
   const heading = useRef<HTMLHeadingElement>(null);
-  const tryAgain = useRef<Focusable>(null);
   // Each comment's row and its first control, by comment id.
   const rows = useRef<Record<string, HTMLElement | null>>({});
   const linkButtons = useRef<Record<string, Focusable>>({});
@@ -108,23 +113,25 @@ export default function RecordSummaryTab() {
   }, []);
 
   // 'Update' and 'Try Again' both ask the agent for a new summary. Nothing asks without a press.
-  function update() {
+  function update(from: 'update' | 'try-again') {
     if (working) return;
-    setWorking(true);
+    setWorking(from);
+    setSaid('');
     // Stands in for the request to the server.
     request.current = setTimeout(() => {
-      setWorking(false);
-      // Stands in for a failure, once: the first request fails.
+      setWorking(null);
+      // Stands in for a failure, once: the first request fails. The old summary is back under a warning line.
+      // 'Update' stays where it is and keeps focus, and the line says what happened.
       if (!failedOnce.current) {
         failedOnce.current = true;
         setFailed(true);
-        // 'Update' is gone and 'Try Again' took its place, so focus goes there.
-        focusNext.current = () => tryAgain.current?.focus();
         return;
       }
       setFailed(false);
       setSummary(nextSummary);
-      // The Button that was pressed is gone, so focus goes to the panel's heading.
+      // The line above the summary says its new age. A screen reader also hears it here.
+      setSaid('Summary updated.');
+      // 'Update', the line and 'Try Again' are gone, so focus goes to the panel's heading.
       focusNext.current = () => heading.current?.focus();
     }, 1200);
   }
@@ -207,18 +214,41 @@ export default function RecordSummaryTab() {
         <TabPanel id="record-summary-panel-summary" labelledBy="record-summary-tab-summary" selected={tab === 'summary'}>
           <Stack gap="large">
             <Heading ref={heading} level={2} size="h6" tabIndex={-1}>Summary</Heading>
-            {/* A failed update keeps the old summary under the error. The Alert stays until a summary is made. */}
-            {failed && <Alert type="error" variant="inline" message="The summary could not be made." autoDismiss={false} />}
+            {/* A failed update keeps the old summary, so it is a warning that says how old the summary is. It stays until an update works. */}
+            {failed && (
+              <Alert
+                id="record-summary-alert"
+                type="warning"
+                variant="inline"
+                autoDismiss={false}
+                message={`Could not update. Showing the summary from ${summary.shownFrom}.`}
+                action={
+                  <Button
+                    size="small"
+                    type="secondary"
+                    state={working === 'update' ? 'disabled' : 'enabled'}
+                    label="Try Again"
+                    loading={working === 'try-again'}
+                    onClickButton={() => update('try-again')}
+                  />
+                }
+              />
+            )}
             <Cluster justify="between">
               {/* The age and what the summary misses. It is a polite status, so a screen reader hears each change. */}
               <Paragraph id="record-summary-age" role="status" size="body2" tone="secondary" measure="none">
                 {working ? 'Updating the summary.' : summary.age}
               </Paragraph>
-              {/* 'Update' shows only while comments are newer. After a failure 'Try Again' stands where it was. */}
-              {failed ? (
-                <Button key="try-again" ref={tryAgain} size="small" type="secondary" state="enabled" label="Try Again" loading={working} onClickButton={update} />
-              ) : (
-                summary.newer > 0 && <Button key="update" size="small" type="secondary" state="enabled" label="Update" loading={working} onClickButton={update} />
+              {/* 'Update' shows only while comments are newer. It stays through a failure, and waits while 'Try Again' works. */}
+              {summary.newer > 0 && (
+                <Button
+                  size="small"
+                  type="secondary"
+                  state={working === 'try-again' ? 'disabled' : 'enabled'}
+                  label="Update"
+                  loading={working === 'update'}
+                  onClickButton={() => update('update')}
+                />
               )}
             </Cluster>
             {/* The agent's marks, as the rule 'An agent says what it is' says. */}
@@ -270,6 +300,8 @@ export default function RecordSummaryTab() {
                 </Stack>
               )}
             </Message>
+            {/* A polite status, on the page before its text is set. */}
+            <VisuallyHidden id="record-summary-status" role="status">{said}</VisuallyHidden>
           </Stack>
         </TabPanel>
       </Stack>

@@ -12,7 +12,8 @@ For: an app
 - Make 'Update' `loading` while the document is written again. It keeps its label and stays focusable.
 - Show a `Skeleton` in place of the text while it works, and change the line to 'Updating the document.' Give the line `role="status"`, as the case 'Generated summary' does.
 - Show the new text when it is ready. The line then reads 'Written from this thread on Nov 16, 2026.' and 'Update' is gone, so move focus to the document's heading, which has `tabIndex={-1}`.
-- Keep the old text when an update fails, and say so above it as the case 'Refresh that failed' says: 'Could not update. Showing the document from Nov 12, 2026.' with 'Try Again'. 'Update' stays, and only one of the two runs at a time.
+- Keep the old text when an update fails, and say so in a warning `Alert` above it, as the case 'Refresh that failed' says: 'Could not update. Showing the document from Nov 12, 2026.' Pass 'Try Again' as its `action`.
+- Keep 'Update' where it is after a failure. Focus stays on it, and only one of 'Update' and 'Try Again' runs at a time.
 - Move focus to the document's heading when 'Try Again' worked, because the line's Button and the `Alert` are gone.
 - Name the tool for an imported document, with the date of the last sync: 'Imported from Notion on Nov 12, 2026.' Put 'Sync Again' beside it.
 - Keep 'Sync Again' on an imported document at all times, because the product cannot see what changed in the other tool. It is `loading` while it works and keeps its label.

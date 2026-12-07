@@ -22,7 +22,8 @@ module.exports = {
   ],
   do: [
     "Say in one sentence what the agent can do: 'Your own agent can search and read your Acme workspace.'",
-    "Show the address in a `CopyField` with `mono` and the `label` 'Server address'. The address is not a secret, so show it whole.",
+    "Show the address in a `CopyField` with `mono` and the `label` 'Server address'. The address is not a secret, so show it whole where it fits.",
+    "Let the field cut the end of a long address on a narrow phone. The 'Copy' Button always copies the whole address, and the field scrolls to the rest.",
     "Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.",
     "Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.",
     "Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.",
@@ -31,7 +32,7 @@ module.exports = {
     'List only the clients whose steps you ran yourself. Run them again when a client changes its settings.',
     "Say how the agent proves who it works for: the person logs in to the product when the agent connects. Draw that page as the case 'OAuth consent' says.",
     "Follow the case 'API keys' when a client can only use a key. The key is made there, shown once and never shown again.",
-    "List the agents that are connected in a section titled 'Connected apps', each with who connected it and when, and 'Revoke', as the case 'What an agent may do' says.",
+    "List the agents that are connected in its own section, titled 'Connected apps', under the section with the address. Each has who connected it and when, and 'Revoke', as the case 'What an agent may do' says.",
     "Confirm 'Revoke' in the row. Focus moves to 'Cancel' when the confirm opens, back to 'Revoke' on 'Cancel', and to the next row's 'Revoke' after the app is gone, or the one before it on the last row. A toast names it: 'Code editor revoked.'",
     "Show `EmptyBox` with 'No connected apps' when the last one is revoked, with 'Setup Guide' as its `action`. Focus goes to that Button.",
     "Follow the case 'Connect a tool server' for the other direction, where the product's own agent uses someone else's server.",
@@ -39,7 +40,7 @@ module.exports = {
   dont: [
     'Do not ask for a pasted password. The person logs in on a page of the product.',
     'Do not list a client the steps were not checked on.',
-    'Do not cut the address with an ellipsis, or hide it behind a Button. A person may need to read it or type it.',
+    "Do not shorten the address by hand, such as with dots in the middle, and do not hide a part of it behind a 'Show' Button. It is not a secret.",
     "Do not give the section a primary Button on a public page. The page's main action is 'Sign Up'.",
     "Do not use an icon-only Button to copy the address. `CopyField` has a Button with words.",
     'Do not revoke an app on the first press.',

@@ -17,7 +17,7 @@ module.exports = {
   do: [
     'Keep the rows that were on screen. A refresh that failed takes nothing away.',
     "Show a warning `Alert` above the rows: 'Could not refresh. Showing comments from 2:40 PM.' Make it `variant=\"inline\"` with `autoDismiss={false}` and no close button, so it stays until a refresh works.",
-    'Make it a warning, not an error, because the old rows are still good to read. An error is for a load or an update that leaves the person without what they asked for.',
+    'Make it a warning, not an error, because the old rows are still good to read. An error is for a load, or for an update with nothing old to show.',
     'Say in the line how old the rows are. Use the time of the last refresh that worked, written as the page writes its times.',
     "Pass 'Try Again' as the Alert's `action`. It is `loading` while it works and keeps its label, as the case 'Load failure' says.",
     "Keep the 'Refresh' `IconButton` on the page with one name, such as 'Refresh comments'. It shows `loading` while it works and stays focusable.",

@@ -16,8 +16,8 @@ import { Center, Cluster, Stack } from '../../components/layout';
 
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
-// The address is not a secret, so it is shown whole. The agent asks the person to log in to Acme when it connects.
-const address = 'https://acme.example';
+// The address is not a secret, so it is never shortened by hand. The agent asks the person to log in to Acme when it connects.
+const address = 'https://acme.example/mcp';
 
 // One set of steps per kind of client. Each set was run on that client before it was listed here.
 const guides = [
@@ -108,7 +108,7 @@ export default function OwnAgentSetupInSettings() {
         </Stack>
 
         <SettingsSection id="own-agent-setup-in-settings-address" title="Your own agent" description="Your agent can search and read this workspace as you. Add this address to it.">
-          {/* Shown whole and copied with one Button, which reads 'Copied' for 2 seconds. No password or key is asked for. */}
+          {/* Copied whole with one Button, even where a narrow phone cuts its end in the field. The Button reads 'Copied' for 2 seconds. No password or key is asked for. */}
           <CopyField id="own-agent-setup-in-settings-field" label="Server address" value={address} mono />
           <Paragraph tone="secondary" size="body2" measure="none">The address is not a secret. Your agent asks you to log in to Acme when it connects.</Paragraph>
           {/* The first client's steps are open, so one set of steps shows without a press. */}
