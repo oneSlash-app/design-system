@@ -1,0 +1,12 @@
+{
+  "name": "oneslash",
+  "description": "Claude plugins from oneSlash.",
+  "owner": { "name": "oneSlash" },
+  "plugins": [
+    {
+      "name": "oneslash-design-system",
+      "source": "./plugin",
+      "description": "Look up oneSlash Design System cases and parts while Claude builds UI."
+    }
+  ]
+}

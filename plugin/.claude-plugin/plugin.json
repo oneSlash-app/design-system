@@ -1,0 +1,8 @@
+{
+  "name": "oneslash-design-system",
+  "description": "Look up oneSlash Design System cases and parts while Claude builds UI.",
+  "author": { "name": "oneSlash" },
+  "homepage": "https://oneslash-design-system-docs.vercel.app",
+  "repository": "https://github.com/oneSlash-app/design-system",
+  "license": "MIT"
+}

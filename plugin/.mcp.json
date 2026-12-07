@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "oneslash-design-system": {
+      "type": "http",
+      "url": "https://oneslash-design-system-docs.vercel.app/api/mcp"
+    }
+  }
+}
