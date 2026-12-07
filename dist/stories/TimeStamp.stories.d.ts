@@ -16,3 +16,4 @@ export declare const LargeSize: Story;
 export declare const TwelveHour: Story;
 export declare const AllFormats: Story;
 export declare const Written: Story;
+export declare const InATimeZone: Story;

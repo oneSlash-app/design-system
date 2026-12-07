@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TimeStamp` `timeZone`: with `absolute` or `written`, prints the time on a named clock, such as `America/Los_Angeles`. Use it when the page says whose clock the times use. Without it, the time is the reader's own, as before.
+
+### Fixed
+
+- `audit-log`: the times read the same on every computer again. In 2.33.0 they followed the reader's clock, while the page said 'Times are in Pacific Time'. The example now passes `timeZone`, and the rule says to.
+
 ## [2.33.0] - 2026-12-06
 
 Part gaps found in batch 12. Web only.

@@ -78,8 +78,10 @@ var actions = [
     { who: 'Mia Park', kind: 'logins', what: 'Logged in from a new device' },
     { who: 'Dana Lee', kind: 'members', what: 'Removed Ana Silva from the workspace' },
 ];
-// 'Now' in the example is Nov 16, 2026, 2:40 PM.
-var NOW = Date.UTC(2026, 10, 16, 14, 40);
+// The zone the line under the count names. Every time in the table is printed in it.
+var TIME_ZONE = 'America/Los_Angeles';
+// 'Now' in the example is Nov 16, 2026, 2:40 PM Pacific Time, which is 8 hours behind UTC in November.
+var NOW = Date.UTC(2026, 10, 16, 22, 40);
 var HOUR = 60 * 60 * 1000;
 // A real app asks the server for one page. This makes the 312 events the server would hold, newest first.
 var firstEvents = Array.from({ length: 312 }, function (_, i) {
@@ -208,7 +210,7 @@ export default function AuditLogTable() {
             {rows.map(function (e) { return (<TableRow key={e.id}>
                 <TableCell width="200px">
                   {/* The exact time, with the year: 'Nov 16, 2026, 2:40 PM'. */}
-                  <TimeStamp createdAt={e.at} dateFormat="written" textSize="medium" textColor="primary"/>
+                  <TimeStamp createdAt={e.at} dateFormat="written" timeZone={TIME_ZONE} textSize="medium" textColor="primary"/>
                 </TableCell>
                 <TableCell width="170px">
                   {/* The agent shows its icon face and its own name, never a person's. */}

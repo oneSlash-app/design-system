@@ -1,20 +1,32 @@
 'use client';
 import React from 'react';
 export default function TimeStamp(_a) {
-    var createdAt = _a.createdAt, dateFormat = _a.dateFormat, _b = _a.textSize, textSize = _b === void 0 ? 'small' : _b, _c = _a.textColor, textColor = _c === void 0 ? 'secondary' : _c, _d = _a.data, data = _d === void 0 ? 'date-and-time' : _d, hourCycle = _a.hourCycle;
+    var createdAt = _a.createdAt, dateFormat = _a.dateFormat, _b = _a.textSize, textSize = _b === void 0 ? 'small' : _b, _c = _a.textColor, textColor = _c === void 0 ? 'secondary' : _c, _d = _a.data, data = _d === void 0 ? 'date-and-time' : _d, hourCycle = _a.hourCycle, timeZone = _a.timeZone;
     var cycle = hourCycle !== null && hourCycle !== void 0 ? hourCycle : (dateFormat === 'written' ? '12' : '24');
+    var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    // The date's parts on the reader's clock, or on the clock of `timeZone`
+    var partsOf = function (date) {
+        if (!timeZone) {
+            return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate(), weekday: date.getDay(), hours: date.getHours(), minutes: date.getMinutes() };
+        }
+        var parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: timeZone,
+            hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric',
+        }).formatToParts(date);
+        var part = function (type) { var _a, _b; return (_b = (_a = parts.find(function (p) { return p.type === type; })) === null || _a === void 0 ? void 0 : _a.value) !== null && _b !== void 0 ? _b : ''; };
+        return { year: Number(part('year')), month: Number(part('month')) - 1, day: Number(part('day')), weekday: daysOfWeek.indexOf(part('weekday')), hours: Number(part('hour')), minutes: Number(part('minute')) };
+    };
     // absolute timestamp
     var absoluteTimeStamp = function (createdAt) {
-        var date = new Date(createdAt);
-        var month = (date.getMonth() + 1).toString().padStart(2, '0');
-        var day = date.getDate().toString().padStart(2, '0');
-        var year = date.getFullYear();
-        var hours = date.getHours();
-        var minutes = date.getMinutes();
+        var date = partsOf(new Date(createdAt));
+        var month = (date.month + 1).toString().padStart(2, '0');
+        var day = date.day.toString().padStart(2, '0');
+        var year = date.year;
+        var hours = date.hours;
+        var minutes = date.minutes;
         var formattedHours = hours.toString().padStart(2, '0');
         var formattedMinutes = minutes.toString().padStart(2, '0');
-        var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        var dayOfWeek = daysOfWeek[date.getDay()];
+        var dayOfWeek = daysOfWeek[date.weekday];
         var dateString = "".concat(month, "/").concat(day, "/").concat(year, " ").concat(dayOfWeek);
         var timeString = cycle === '12'
             ? "".concat(hours % 12 || 12, ":").concat(formattedMinutes, " ").concat(hours < 12 ? 'AM' : 'PM')
@@ -31,11 +43,11 @@ export default function TimeStamp(_a) {
     };
     // written timestamp: Nov 16, 2026, 2:40 PM
     var writtenTimeStamp = function (createdAt) {
-        var date = new Date(createdAt);
+        var date = partsOf(new Date(createdAt));
         var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        var hours = date.getHours();
-        var minutes = date.getMinutes().toString().padStart(2, '0');
-        var dateString = "".concat(months[date.getMonth()], " ").concat(date.getDate(), ", ").concat(date.getFullYear());
+        var hours = date.hours;
+        var minutes = date.minutes.toString().padStart(2, '0');
+        var dateString = "".concat(months[date.month], " ").concat(date.day, ", ").concat(date.year);
         var timeString = cycle === '12'
             ? "".concat(hours % 12 || 12, ":").concat(minutes, " ").concat(hours < 12 ? 'AM' : 'PM')
             : "".concat(hours.toString().padStart(2, '0'), ":").concat(minutes);

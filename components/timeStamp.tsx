@@ -13,6 +13,11 @@ interface TimeStampProps{
     data?: 'date-and-time' | 'date' | 'time';
     /** With `absolute` or `written`: `'24'` prints 14:40 and `'12'` prints 2:40 PM. Default `'24'` with `absolute` and `'12'` with `written`. */
     hourCycle?: '24' | '12';
+    /**
+     * With `absolute` or `written`: the zone the time is printed in, as an IANA name such as `'America/Los_Angeles'`.
+     * Use it when the page says whose clock the times use, such as a log. Without it, the time is the reader's own.
+     */
+    timeZone?: string;
   }
   
 export default function TimeStamp({
@@ -22,21 +27,34 @@ export default function TimeStamp({
     textColor = 'secondary',
     data = 'date-and-time',
     hourCycle,
+    timeZone,
 }: TimeStampProps) {
     const cycle = hourCycle ?? (dateFormat === 'written' ? '12' : '24');
+    const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    // The date's parts on the reader's clock, or on the clock of `timeZone`
+    const partsOf = (date: Date) => {
+        if (!timeZone) {
+            return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate(), weekday: date.getDay(), hours: date.getHours(), minutes: date.getMinutes() };
+        }
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric',
+        }).formatToParts(date);
+        const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+        return { year: Number(part('year')), month: Number(part('month')) - 1, day: Number(part('day')), weekday: daysOfWeek.indexOf(part('weekday')), hours: Number(part('hour')), minutes: Number(part('minute')) };
+    };
 
     // absolute timestamp
     const absoluteTimeStamp = (createdAt: string | number | Date): string => {
-        const date = new Date(createdAt);
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        const day = date.getDate().toString().padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = date.getHours();
-        const minutes = date.getMinutes();
+        const date = partsOf(new Date(createdAt));
+        const month = (date.month + 1).toString().padStart(2, '0');
+        const day = date.day.toString().padStart(2, '0');
+        const year = date.year;
+        const hours = date.hours;
+        const minutes = date.minutes;
         const formattedHours = hours.toString().padStart(2, '0');
         const formattedMinutes = minutes.toString().padStart(2, '0');
-        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const dayOfWeek = daysOfWeek[date.getDay()];
+        const dayOfWeek = daysOfWeek[date.weekday];
 
         const dateString = `${month}/${day}/${year} ${dayOfWeek}`;
         const timeString = cycle === '12'
@@ -54,11 +72,11 @@ export default function TimeStamp({
 
     // written timestamp: Nov 16, 2026, 2:40 PM
     const writtenTimeStamp = (createdAt: string | number | Date): string => {
-        const date = new Date(createdAt);
+        const date = partsOf(new Date(createdAt));
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const hours = date.getHours();
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        const dateString = `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        const hours = date.hours;
+        const minutes = date.minutes.toString().padStart(2, '0');
+        const dateString = `${months[date.month]} ${date.day}, ${date.year}`;
         const timeString = cycle === '12'
             ? `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'AM' : 'PM'}`
             : `${hours.toString().padStart(2, '0')}:${minutes}`;

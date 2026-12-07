@@ -20,7 +20,7 @@ module.exports = {
     "Say once, under the count, how long events are kept, that they cannot be changed, and whose clock the times use: 'Times are in Pacific Time.'",
     "Name the table with `TableContainer aria-label=\"Audit log\"` and give it a `minWidth`. A phone scrolls the table inside its named region, never the page.",
     "Show three columns: Time, Done By and Event. Show the newest first, always.",
-    "Write each time in full, with the year, with `TimeStamp dateFormat=\"written\"`: 'Nov 16, 2026, 2:40 PM'.",
+    "Write each time in full, with the year, with `TimeStamp dateFormat=\"written\"`: 'Nov 16, 2026, 2:40 PM'. Pass the `timeZone` that the line names, so the times read the same on every computer.",
     "Write each event as what was done, with the names and values: 'Changed the role of Mia Park from member to admin'.",
     "Show who did it with a small `UserImage` and the name. Show the agent with its icon face and its own name, as the rule 'An agent says what it is' says.",
     "Say in an agent's event who asked for it or approved it: 'Merged pull request 42, approved by Dana Lee'.",

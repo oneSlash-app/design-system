@@ -7997,6 +7997,16 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
   });
 });
 
+test.describe('Audit log on a computer in another time zone', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' });
+  test('the times are Pacific times, as the line above the table says', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--audit-log-table&viewMode=story');
+    const table = page.getByRole('table', { name: 'Audit log' });
+    await expect(table.getByRole('row').nth(1)).toContainText('Nov 16, 2026, 12:40 PM');
+    await expect(table.getByRole('row').nth(2)).toContainText('Nov 16, 2026, 5:27 AM');
+  });
+});
+
 test.describe('Audit log (batch 12)', () => {
   test('each filter is a menu that gives focus back to its Button, and the count line follows', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--audit-log-table&viewMode=story');
