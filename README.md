@@ -110,6 +110,17 @@ claude mcp add oneslash-design-system -- npx -p oneslash-design-system oneslash-
 
 On Windows, a desktop client may need `"command": "cmd"` with `"args": ["/c", "npx", "-p", "oneslash-design-system", "oneslash-design-system-mcp"]`.
 
+### As a Claude Code plugin
+
+The plugin adds the hosted MCP server and a short skill that tells Claude to look up cases and parts before it writes UI. You need no package install. In Claude Code:
+
+```
+/plugin marketplace add oneSlash-app/design-system
+/plugin install oneslash-design-system@oneslash
+```
+
+The hosted server answers for the version the docs site runs, which may differ from the one in your project. For answers that match your project, add the server from the package as shown above.
+
 ## Use it in a page with no bundler
 
 A plain HTML page, such as a claude.ai artifact, cannot import from npm. `dist/browser/` holds the package as files a page loads with two tags, from a CDN copy of the npm package. Name the version you want in the address:
