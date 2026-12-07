@@ -52,11 +52,13 @@ interface ThreadProps {
   delay?: number;
   atEnd?: boolean;
   height?: number;
+  /** A newer message arrives at the bottom 100ms into each load */
+  append?: boolean;
 }
 
 // A thread in a box that scrolls. The older page comes `delay` ms after onLoad, as an app's fetch does.
 // onLoad is a new function on every render on purpose, and the timer is cleared on unmount.
-function Thread({ edge = "top", auto = false, fail = false, initial = 20, page = 10, pages = 99, delay = 500, atEnd = true, height = 240 }: ThreadProps) {
+function Thread({ edge = "top", auto = false, fail = false, initial = 20, page = 10, pages = 99, delay = 500, atEnd = true, height = 240, append = false }: ThreadProps) {
   const first = 1000;
   const [rows, setRows] = React.useState(() => Array.from({ length: initial }, (_, i) => first + i));
   const [loads, setLoads] = React.useState(0);
@@ -65,7 +67,11 @@ function Thread({ edge = "top", auto = false, fail = false, initial = 20, page =
   const [failed, setFailed] = React.useState(false);
   const box = React.useRef<HTMLDivElement>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout>>();
-  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const newer = React.useRef<ReturnType<typeof setTimeout>>();
+  React.useEffect(() => () => {
+    clearTimeout(timer.current);
+    clearTimeout(newer.current);
+  }, []);
   React.useLayoutEffect(() => {
     if (atEnd && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [atEnd]);
@@ -74,6 +80,7 @@ function Thread({ edge = "top", auto = false, fail = false, initial = 20, page =
     setLoads((n) => n + 1);
     setLoading(true);
     setFailed(false);
+    if (append) newer.current = setTimeout(() => setRows((now) => [...now, now[now.length - 1] + 1]), 100);
     timer.current = setTimeout(() => {
       if (fail) {
         setFailed(true);
@@ -152,4 +159,22 @@ export const BottomProbe: Story = {
 export const ShortProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <Thread auto atEnd={false} initial={2} page={2} pages={3} delay={400} height={600} />,
+};
+
+// Test-only: the last page. The app removes the part in the same update that adds the rows.
+export const LastPageProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Thread pages={1} delay={300} />,
+};
+
+// Test-only: a slow load, so a person can scroll while it runs.
+export const SlowProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Thread delay={800} />,
+};
+
+// Test-only: a newer message arrives at the bottom while the older page loads.
+export const AppendProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Thread delay={500} append />,
 };

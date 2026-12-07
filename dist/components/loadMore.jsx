@@ -3,14 +3,23 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import Button from './button';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-// The nearest ancestor that scrolls up and down, or the page
+// The nearest ancestor that really scrolls up and down, or the page
 var scrollParent = function (from) {
     var _a;
     for (var el = from === null || from === void 0 ? void 0 : from.parentElement; el; el = el.parentElement) {
-        if (/auto|scroll|overlay/.test(getComputedStyle(el).overflowY))
+        if (/auto|scroll|overlay/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight)
             return el;
     }
     return (_a = document.scrollingElement) !== null && _a !== void 0 ? _a : null;
+};
+// Moves the scroll by how far the row has moved on screen since `top`, so it is back where it was
+var holdRow = function (row, top) {
+    if (!row.isConnected)
+        return;
+    var moved = row.getBoundingClientRect().top - top;
+    var parent = moved ? scrollParent(row) : null;
+    if (parent)
+        parent.scrollTop += moved;
 };
 // One small Button at the end of a list that has more. The app unmounts it when nothing is left.
 export default function LoadMore(_a) {
@@ -62,29 +71,40 @@ export default function LoadMore(_a) {
             inView.current = false;
         };
     }, [auto]);
-    // At the top edge, a page added above pushes the rows down. Put the scroll back so they stay where they were:
-    // the same distance from the bottom as when the load began.
-    var anchor = useRef(null);
-    var wasAnchored = useRef(false);
+    // At the top edge, a page added above pushes the rows down. The first row below the part is the anchor: its place
+    // on screen is read just before the commit that adds the page (in render, where the DOM is still the old one,
+    // and when the part is removed with the page) and the scroll moves by how far it has been pushed. A person who
+    // scrolled during the load keeps their place, and rows added at the other end do not count.
+    var holding = useRef(false);
+    var held = useRef(null);
+    var snapshot = function () {
+        var _a;
+        var row = (_a = root.current) === null || _a === void 0 ? void 0 : _a.nextElementSibling;
+        held.current = row ? { row: row, top: row.getBoundingClientRect().top } : null;
+    };
+    if (holding.current)
+        snapshot();
     useIsomorphicLayoutEffect(function () {
-        if (edge !== 'top') {
-            anchor.current = null;
-            wasAnchored.current = false;
-            return;
-        }
-        if (loading && !wasAnchored.current) {
-            var parent_1 = scrollParent(root.current);
-            anchor.current = parent_1 && { parent: parent_1, fromBottom: parent_1.scrollHeight - parent_1.scrollTop };
-        }
-        else if (!loading && wasAnchored.current && anchor.current) {
-            var _a = anchor.current, parent_2 = _a.parent, fromBottom = _a.fromBottom;
-            parent_2.scrollTop = parent_2.scrollHeight - fromBottom;
-            anchor.current = null;
-        }
-        wasAnchored.current = loading;
+        var now = edge === 'top' && loading;
+        if (holding.current && !now && held.current)
+            holdRow(held.current.row, held.current.top);
+        holding.current = now;
+        if (now && !held.current)
+            snapshot();
+        if (!now)
+            held.current = null;
     }, [loading, edge]);
+    // Removed in the commit that adds the last page: the page is not in the DOM yet, so read the row now and
+    // move the scroll once the commit is done, before anything is painted.
+    useIsomorphicLayoutEffect(function () { return function () {
+        var at = held.current;
+        if (!holding.current || !at || !at.row.isConnected)
+            return;
+        var top = at.row.getBoundingClientRect().top;
+        queueMicrotask(function () { return holdRow(at.row, top); });
+    }; }, []);
     return (<div ref={root} className="flex justify-center py-1">
-      <Button id={id} size="small" type="tertiary" state="enabled" label={label} loading={loading} onClickButton={onLoad}/>
+      <Button id={id} size="small" type="tertiary" state="enabled" label={label} loading={loading} onClickButton={function () { return onLoad(); }}/>
     </div>);
 }
 export { LoadMore };

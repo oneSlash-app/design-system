@@ -43,16 +43,20 @@ var people = ["Ben Carter", "Omar Reyes", "Dana Lee"];
 // A thread in a box that scrolls. The older page comes `delay` ms after onLoad, as an app's fetch does.
 // onLoad is a new function on every render on purpose, and the timer is cleared on unmount.
 function Thread(_a) {
-    var _b = _a.edge, edge = _b === void 0 ? "top" : _b, _c = _a.auto, auto = _c === void 0 ? false : _c, _d = _a.fail, fail = _d === void 0 ? false : _d, _e = _a.initial, initial = _e === void 0 ? 20 : _e, _f = _a.page, page = _f === void 0 ? 10 : _f, _g = _a.pages, pages = _g === void 0 ? 99 : _g, _h = _a.delay, delay = _h === void 0 ? 500 : _h, _j = _a.atEnd, atEnd = _j === void 0 ? true : _j, _k = _a.height, height = _k === void 0 ? 240 : _k;
+    var _b = _a.edge, edge = _b === void 0 ? "top" : _b, _c = _a.auto, auto = _c === void 0 ? false : _c, _d = _a.fail, fail = _d === void 0 ? false : _d, _e = _a.initial, initial = _e === void 0 ? 20 : _e, _f = _a.page, page = _f === void 0 ? 10 : _f, _g = _a.pages, pages = _g === void 0 ? 99 : _g, _h = _a.delay, delay = _h === void 0 ? 500 : _h, _j = _a.atEnd, atEnd = _j === void 0 ? true : _j, _k = _a.height, height = _k === void 0 ? 240 : _k, _l = _a.append, append = _l === void 0 ? false : _l;
     var first = 1000;
-    var _l = React.useState(function () { return Array.from({ length: initial }, function (_, i) { return first + i; }); }), rows = _l[0], setRows = _l[1];
-    var _m = React.useState(0), loads = _m[0], setLoads = _m[1];
-    var _o = React.useState(0), loaded = _o[0], setLoaded = _o[1];
-    var _p = React.useState(false), loading = _p[0], setLoading = _p[1];
-    var _q = React.useState(false), failed = _q[0], setFailed = _q[1];
+    var _m = React.useState(function () { return Array.from({ length: initial }, function (_, i) { return first + i; }); }), rows = _m[0], setRows = _m[1];
+    var _o = React.useState(0), loads = _o[0], setLoads = _o[1];
+    var _p = React.useState(0), loaded = _p[0], setLoaded = _p[1];
+    var _q = React.useState(false), loading = _q[0], setLoading = _q[1];
+    var _r = React.useState(false), failed = _r[0], setFailed = _r[1];
     var box = React.useRef(null);
     var timer = React.useRef();
-    React.useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    var newer = React.useRef();
+    React.useEffect(function () { return function () {
+        clearTimeout(timer.current);
+        clearTimeout(newer.current);
+    }; }, []);
     React.useLayoutEffect(function () {
         if (atEnd && box.current)
             box.current.scrollTop = box.current.scrollHeight;
@@ -61,6 +65,8 @@ function Thread(_a) {
         setLoads(function (n) { return n + 1; });
         setLoading(true);
         setFailed(false);
+        if (append)
+            newer.current = setTimeout(function () { return setRows(function (now) { return __spreadArray(__spreadArray([], now, true), [now[now.length - 1] + 1], false); }); }, 100);
         timer.current = setTimeout(function () {
             if (fail) {
                 setFailed(true);
@@ -117,4 +123,19 @@ export var BottomProbe = {
 export var ShortProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <Thread auto atEnd={false} initial={2} page={2} pages={3} delay={400} height={600}/>; },
+};
+// Test-only: the last page. The app removes the part in the same update that adds the rows.
+export var LastPageProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread pages={1} delay={300}/>; },
+};
+// Test-only: a slow load, so a person can scroll while it runs.
+export var SlowProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread delay={800}/>; },
+};
+// Test-only: a newer message arrives at the bottom while the older page loads.
+export var AppendProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Thread delay={500} append/>; },
 };

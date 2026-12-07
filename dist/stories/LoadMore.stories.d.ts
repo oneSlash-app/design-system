@@ -12,3 +12,6 @@ export declare const FailProbe: Story;
 export declare const HandProbe: Story;
 export declare const BottomProbe: Story;
 export declare const ShortProbe: Story;
+export declare const LastPageProbe: Story;
+export declare const SlowProbe: Story;
+export declare const AppendProbe: Story;

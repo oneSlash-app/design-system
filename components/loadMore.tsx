@@ -23,12 +23,20 @@ interface LoadMoreProps {
 // useLayoutEffect warns during server rendering on React 18
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-// The nearest ancestor that scrolls up and down, or the page
-const scrollParent = (from: HTMLElement | null): HTMLElement | null => {
+// The nearest ancestor that really scrolls up and down, or the page
+const scrollParent = (from: Element | null): HTMLElement | null => {
   for (let el = from?.parentElement; el; el = el.parentElement) {
-    if (/auto|scroll|overlay/.test(getComputedStyle(el).overflowY)) return el;
+    if (/auto|scroll|overlay/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight) return el;
   }
   return (document.scrollingElement as HTMLElement | null) ?? null;
+};
+
+// Moves the scroll by how far the row has moved on screen since `top`, so it is back where it was
+const holdRow = (row: Element, top: number) => {
+  if (!row.isConnected) return;
+  const moved = row.getBoundingClientRect().top - top;
+  const parent = moved ? scrollParent(row) : null;
+  if (parent) parent.scrollTop += moved;
 };
 
 // One small Button at the end of a list that has more. The app unmounts it when nothing is left.
@@ -82,30 +90,39 @@ export default function LoadMore({ id, label, onLoad, loading = false, failed = 
     };
   }, [auto]);
 
-  // At the top edge, a page added above pushes the rows down. Put the scroll back so they stay where they were:
-  // the same distance from the bottom as when the load began.
-  const anchor = useRef<{ parent: HTMLElement; fromBottom: number } | null>(null);
-  const wasAnchored = useRef(false);
+  // At the top edge, a page added above pushes the rows down. The first row below the part is the anchor: its place
+  // on screen is read just before the commit that adds the page (in render, where the DOM is still the old one,
+  // and when the part is removed with the page) and the scroll moves by how far it has been pushed. A person who
+  // scrolled during the load keeps their place, and rows added at the other end do not count.
+  const holding = useRef(false);
+  const held = useRef<{ row: Element; top: number } | null>(null);
+  const snapshot = () => {
+    const row = root.current?.nextElementSibling;
+    held.current = row ? { row, top: row.getBoundingClientRect().top } : null;
+  };
+  if (holding.current) snapshot();
   useIsomorphicLayoutEffect(() => {
-    if (edge !== 'top') {
-      anchor.current = null;
-      wasAnchored.current = false;
-      return;
-    }
-    if (loading && !wasAnchored.current) {
-      const parent = scrollParent(root.current);
-      anchor.current = parent && { parent, fromBottom: parent.scrollHeight - parent.scrollTop };
-    } else if (!loading && wasAnchored.current && anchor.current) {
-      const { parent, fromBottom } = anchor.current;
-      parent.scrollTop = parent.scrollHeight - fromBottom;
-      anchor.current = null;
-    }
-    wasAnchored.current = loading;
+    const now = edge === 'top' && loading;
+    if (holding.current && !now && held.current) holdRow(held.current.row, held.current.top);
+    holding.current = now;
+    if (now && !held.current) snapshot();
+    if (!now) held.current = null;
   }, [loading, edge]);
+  // Removed in the commit that adds the last page: the page is not in the DOM yet, so read the row now and
+  // move the scroll once the commit is done, before anything is painted.
+  useIsomorphicLayoutEffect(
+    () => () => {
+      const at = held.current;
+      if (!holding.current || !at || !at.row.isConnected) return;
+      const top = at.row.getBoundingClientRect().top;
+      queueMicrotask(() => holdRow(at.row, top));
+    },
+    [],
+  );
 
   return (
     <div ref={root} className="flex justify-center py-1">
-      <Button id={id} size="small" type="tertiary" state="enabled" label={label} loading={loading} onClickButton={onLoad} />
+      <Button id={id} size="small" type="tertiary" state="enabled" label={label} loading={loading} onClickButton={() => onLoad()} />
     </div>
   );
 }

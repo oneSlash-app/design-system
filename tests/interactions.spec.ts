@@ -9006,6 +9006,48 @@ test.describe('LoadMore', () => {
     expect(await box(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
   });
 
+  test('the last page keeps rows in place when LoadMore is removed with it', async ({ page }) => {
+    await open(page, 'last-page-probe');
+    await scrollTo(page, 0);
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await more(page).click();
+    await expect(rows(page)).toHaveText('30');
+    // Nothing is left: the Button went with the page
+    await expect(page.getByRole('button', { name: 'Show Earlier Messages' })).toHaveCount(0);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('a person who scrolls during a load is not pulled back', async ({ page }) => {
+    await open(page, 'slow-probe');
+    await scrollTo(page, 0);
+    await more(page).click();
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await scrollTo(page, 90);
+    await page.waitForTimeout(100);
+    const row = page.getByRole('article', { name: 'Message 1002' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await expect(rows(page)).toHaveText('30');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('a row added at the bottom during a load does not move the rows in view', async ({ page }) => {
+    await open(page, 'append-probe');
+    await scrollTo(page, 0);
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await more(page).click();
+    await expect(rows(page)).toHaveText('31');
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
   test('LoadMore at the bottom edge leaves the scroll where it is', async ({ page }) => {
     await open(page, 'bottom-probe');
     await page.getByRole('button', { name: 'Show Later Messages' }).scrollIntoViewIfNeeded();
