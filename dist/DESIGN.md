@@ -503,6 +503,14 @@ Answer: A problem with one field shows under that field, through the field's `er
 
 File: cases/form-errors.md
 
+### Motion stops for a reader who asks, and anything that starts by itself can be paused
+
+A page or a screen has something that moves: a reveal on scroll, a slide, a tilt, a demo that plays on its own, or words that change by themselves.
+
+Answer: Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner is the one thing that keeps turning.
+
+File: cases/motion-can-stop.md
+
 ### A number shows its unit and never shows 0 for unknown
 
 A page shows counts, money, sizes, shares or changes.
