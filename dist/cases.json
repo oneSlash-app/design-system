@@ -2211,7 +2211,8 @@
         "Move focus to the header Checkbox after 'Clear Selection' and after a delete, because the bar and its Buttons are gone.",
         "Stay on the same page after a delete if it still has rows, or go to the last page that does.",
         "Show the case 'Empty list' in the table's place when a delete leaves no rows. Focus goes to its Button.",
-        "Say what happened in a toast that counts: '3 invoices deleted.'"
+        "Say what happened in a toast that counts: '3 invoices deleted.'",
+        "Follow the case 'Move to a folder' when the action moves the rows."
       ],
       "dont": [
         "Do not make Cmd-click or Shift-click the only way to pick rows. A Checkbox works for a keyboard, a screen reader and touch.",
@@ -3006,7 +3007,8 @@
         "Say so in one line when every source works: 'All 5 sources are working.'",
         "Move focus to the row's 'Disconnect' after 'Reconnect' or 'Try Again' works. On the card, the fixed source leaves the list, so focus goes to the next source's Button, or to the card's title when none is left.",
         "Say in a toast when a source on the dashboard card works again, since it leaves the list there. Name the source in the toast. On a row, the new status is enough.",
-        "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways."
+        "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
+        "Follow the case 'Copy that is behind its source' for one document."
       ],
       "dont": [
         "Do not blink or pulse the dot. Motion does not say what is wrong.",
@@ -4779,7 +4781,8 @@
         "Show `EmptyBox size=\"small\"` with the words searched for and a 'Clear Search' Button when nothing matches.",
         "Show `EmptyBox size=\"small\"` when there is nothing left to import.",
         "Show `loading` on the action while it imports, and keep the list on screen with the Checkboxes disabled.",
-        "Close the Modal when it works and show the new items where they live."
+        "Close the Modal when it works and show the new items where they live.",
+        "Follow the case 'Long job and its result' once the import starts."
       ],
       "dont": [
         "Do not use a master Checkbox for Select All. Checkbox has no state for some selected.",
@@ -4910,7 +4913,8 @@
         "Group the accounts under their provider, with 'Add Account' on the provider's row, for a provider that holds several. Each account has its own 'Reconnect' and 'Disconnect'.",
         "Name the account in each account's `aria-label`: 'Disconnect acme-labs'. Disconnecting one account leaves the others connected.",
         "Show a connection the person cannot change as read-only, with one line that says who can: 'Only admins can change this.'",
-        "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways."
+        "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
+        "Follow the case 'Option that is not ready yet' for a source that cannot be connected yet."
       ],
       "dont": [
         "Do not use an icon-only Button for Disconnect. It names no provider.",
@@ -5589,7 +5593,8 @@
         "Offer a 'Try Again' Button. It is `loading` while it loads, and keeps its label.",
         "Show the list as soon as it loads.",
         "Keep the rest of the page working when only one section failed.",
-        "Give the inline error Alert for a failed section no close button and `autoDismiss={false}`, so it stays until the section loads."
+        "Give the inline error Alert for a failed section no close button and `autoDismiss={false}`, so it stays until the section loads.",
+        "Follow the case 'Refresh that failed' when a list is already showing."
       ],
       "dont": [
         "Do not show the empty text, such as 'No projects yet', when the list failed to load.",
@@ -6029,7 +6034,8 @@
         "Title the page with a level 1 heading, such as 'Inbox'. The open item's title is a level 2 heading.",
         "Make each row of a list of long items a link to a page of its own. Put 'Back to Reports' in the page's `TitleBar` as `back`.",
         "Let 'Back to Reports' call the router's `back()` when the person came from the list, so the list keeps its scroll. Otherwise link to the list's address.",
-        "After the person acts on an item, such as Archive, open the next one."
+        "After the person acts on an item, such as Archive, open the next one.",
+        "Follow the case 'Arrival at a linked item' when a link opens one item."
       ],
       "dont": [
         "Do not show the list and the detail together on a phone.",
@@ -6429,7 +6435,8 @@
         "Move focus to the message box when Stop goes away.",
         "Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.",
         "Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. While the app is offline, a warning Alert sits above the message box.",
-        "Keep the draft when the person leaves the thread, and show it again when they come back."
+        "Keep the draft when the person leaves the thread, and show it again when they come back.",
+        "Follow the case 'Writing suggestion on a draft' for a rewrite of the draft."
       ],
       "dont": [
         "Do not clear the field before the message is in the thread.",
@@ -6721,7 +6728,8 @@
         "Pass an `aria-label` that names the sender on every row, compact ones too: 'Dana Lee', or 'Acme Agent, agent'. The time is in the row.",
         "Give the list that holds the rows `role=\"log\"`, so a screen reader reads new messages as they arrive.",
         "Write an agent's plain text as sentences in `Paragraph`.",
-        "Render an agent's markdown with `Markdown`, never as raw text with its marks."
+        "Render an agent's markdown with `Markdown`, never as raw text with its marks.",
+        "Follow the cases 'Older messages' and 'Long text in a thread'."
       ],
       "dont": [
         "Do not show a photo or an initial for an agent.",
@@ -10810,7 +10818,8 @@
         "List known servers one per row, as the case 'Integrations' lists providers: an icon, a name, one line on what its tools do, and 'Connect' named for the row: 'Connect Northwind CRM'.",
         "Offer 'Connect by Address' under a list of known servers, for a server the list does not have.",
         "Let only an admin connect a server, since everyone's agent gets its tools. Show other people the list with no 'Connect', and one line that says who can, as the case 'No access' says.",
-        "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways."
+        "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
+        "Follow the case 'Setup for your own agent' for the other direction."
       ],
       "dont": [
         "Do not connect a server before the person has seen its tools.",
@@ -11177,7 +11186,8 @@
         "Move focus to 'Undo', because the Button that had focus is gone. A screen reader then hears what happened and how to take it back.",
         "Move focus back to the thing's own Button after 'Undo': the row's 'Archive', or the row's 'Open' on the list.",
         "Show no toast for the action. The line already names the thing.",
-        "Put the thing back if the request fails, and say so in an error toast, which stays until the person closes it. Focus goes back to the Button of the row."
+        "Put the thing back if the request fails, and say so in an error toast, which stays until the person closes it. Focus goes back to the Button of the row.",
+        "Follow the case 'Archived item' for how an archived thing reads later."
       ],
       "dont": [
         "Do not offer 'Undo' for something that cannot be put back whole, such as a delete that is final or a message that was sent.",

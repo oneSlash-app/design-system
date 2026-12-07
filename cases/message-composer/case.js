@@ -36,6 +36,7 @@ module.exports = {
     'Announce the progress row politely to screen readers: the app wraps the changing part in a polite live region, since the row has none.',
     "Show a message that did not send in the thread with its reason under it, as the case 'Message that did not send' says. While the app is offline, a warning Alert sits above the message box.",
     'Keep the draft when the person leaves the thread, and show it again when they come back.',
+    "Follow the case 'Writing suggestion on a draft' for a rewrite of the draft.",
   ],
   dont: [
     'Do not clear the field before the message is in the thread.',

@@ -25,6 +25,7 @@ module.exports = {
     'Show `EmptyBox size="small"` when there is nothing left to import.',
     "Show `loading` on the action while it imports, and keep the list on screen with the Checkboxes disabled.",
     'Close the Modal when it works and show the new items where they live.',
+    "Follow the case 'Long job and its result' once the import starts.",
   ],
   dont: [
     'Do not use a master Checkbox for Select All. Checkbox has no state for some selected.',

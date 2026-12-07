@@ -35,6 +35,7 @@ module.exports = {
     'Stay on the same page after a delete if it still has rows, or go to the last page that does.',
     "Show the case 'Empty list' in the table's place when a delete leaves no rows. Focus goes to its Button.",
     "Say what happened in a toast that counts: '3 invoices deleted.'",
+    "Follow the case 'Move to a folder' when the action moves the rows.",
   ],
   dont: [
     'Do not make Cmd-click or Shift-click the only way to pick rows. A Checkbox works for a keyboard, a screen reader and touch.',

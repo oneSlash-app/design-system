@@ -26,6 +26,7 @@ For: an app, an agent
 - Offer 'Connect by Address' under a list of known servers, for a server the list does not have.
 - Let only an admin connect a server, since everyone's agent gets its tools. Show other people the list with no 'Connect', and one line that says who can, as the case 'No access' says.
 - Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
+- Follow the case 'Setup for your own agent' for the other direction.
 
 ## Don't
 

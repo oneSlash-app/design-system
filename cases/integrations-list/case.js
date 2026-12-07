@@ -33,6 +33,7 @@ module.exports = {
     "Name the account in each account's `aria-label`: 'Disconnect acme-labs'. Disconnecting one account leaves the others connected.",
     "Show a connection the person cannot change as read-only, with one line that says who can: 'Only admins can change this.'",
     "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
+    "Follow the case 'Option that is not ready yet' for a source that cannot be connected yet.",
   ],
   dont: [
     "Do not use an icon-only Button for Disconnect. It names no provider.",
