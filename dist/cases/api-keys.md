@@ -17,6 +17,8 @@ For: an app
 - Move focus with the confirm, since the button that had it goes away: to 'Cancel' when the confirm opens, back to the row's 'Revoke' on Cancel, and after a revoke to the next row's 'Revoke', or the one before it on the last row. With no key left, focus goes to 'Create Key'.
 - Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what will fill it' says.
 - Disable the name field while the key is made, and show `loading` on the Button without changing its label.
+- Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
+- Give each cell after the name a `label` that repeats its column's header, such as `label="Created"`. A stacked row shows it.
 
 ## Don't
 
@@ -184,7 +186,7 @@ export default function ApiKeysList() {
         </Stack>
 
         {keys.length > 0 ? (
-          <TableContainer>
+          <TableContainer stackOnPhone>
             <TableHeader>
               <TableRow>
                 <TableHeaderCell>Name</TableHeaderCell>
@@ -197,11 +199,11 @@ export default function ApiKeysList() {
             {keys.map((k) => (
               <TableRow key={k.id}>
                 <TableCell>{k.name}</TableCell>
-                <TableCell width="150px">
+                <TableCell width="150px" label="Key">
                   <Paragraph mono size="body2" measure="none">{k.prefix}…</Paragraph>
                 </TableCell>
-                <TableCell width="100px">{k.created}</TableCell>
-                <TableCell width="100px">{k.lastUsed}</TableCell>
+                <TableCell width="100px" label="Created">{k.created}</TableCell>
+                <TableCell width="100px" label="Last used">{k.lastUsed}</TableCell>
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="200px">
                   {confirming === k.id ? (

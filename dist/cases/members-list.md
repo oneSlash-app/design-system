@@ -22,6 +22,7 @@ For: an app
 - Say how many seats are used under the title: '7 of 8 seats used on the Free plan.'
 - Sort a table by a Button in the header cell. Set `sort` on the `TableHeaderCell` of the sorted column only, and leave it unset on the others. The Button is named by its label alone: 'Name'.
 - Use `state="selected"` and an arrow on the Button of the column that is sorted. The first press sorts A to Z and the next one reverses it.
+- Give the list of rows `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
 
 ## Don't
 
@@ -296,7 +297,7 @@ export default function MembersListRows() {
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
 
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map((m) => {
             const isYou = m.id === youId;
             return (
@@ -355,7 +356,7 @@ export default function MembersListRows() {
         {canManage && invites.length > 0 && (
           <Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
-            <TableContainer>
+            <TableContainer stackOnPhone>
               {invites.map((i) => (
                 <TableRow key={i.id}>
                   <TableCell>

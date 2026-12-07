@@ -9,3 +9,5 @@ export declare const CenteredContent: Story;
 export declare const Scrolls: Story;
 export declare const ScrollsWithLinks: Story;
 export declare const OnPanel: Story;
+export declare const StacksOnPhone: Story;
+export declare const StacksWithLead: Story;

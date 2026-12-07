@@ -84,7 +84,7 @@ export default function InviteMemberByLink() {
           <Heading level={1} size="h5">Members</Heading>
           <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={function () { return setOpen(true); }}/>
         </Cluster>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map(function (m) { return (<TableRow key={m.email}>
               <TableCell>{m.name}</TableCell>
               <TableCell>{m.email}</TableCell>
@@ -101,7 +101,7 @@ export default function InviteMemberByLink() {
         </Stack>
         <Stack gap="small">
           <Heading level={3} size="subtitle1">Other links that still work</Heading>
-          {links.length > 0 ? (<TableContainer>
+          {links.length > 0 ? (<TableContainer stackOnPhone>
               {links.map(function (l) { return (<TableRow key={l.id}>
                   <TableCell>Made by {l.createdBy}</TableCell>
                   <TableCell width="120px">{l.expires}</TableCell>

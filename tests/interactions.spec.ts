@@ -7696,32 +7696,59 @@ test.describe('Share dialog (batch 12)', () => {
     return dialog;
   };
 
-  test('focus starts in the field, and adding a person keeps it there and says the new count', async ({ page }) => {
+  test('focus starts in the picker, people are picked as chips, and Add adds them all and says the new count', async ({ page }) => {
     const dialog = await open(page);
-    const field = dialog.getByLabel('Name or email');
+    const field = dialog.getByRole('combobox', { name: 'Name or email' });
+    const add = dialog.getByRole('button', { name: 'Add' });
     await expect(field).toBeFocused();
-    await expect(dialog.getByRole('button', { name: 'Add' })).toBeDisabled();
-    // A person who is already there shows under the field, and the field keeps focus
-    await page.keyboard.type('ben carter');
+    await expect(add).toBeDisabled();
+    // A person who already has access shows in the list with the reason, and cannot be picked
+    await page.keyboard.type('ben');
+    const ben = page.getByRole('option', { name: /Ben Carter/ });
+    await expect(ben).toHaveAttribute('aria-disabled', 'true');
+    await expect(ben).toContainText('Has access');
     await page.keyboard.press('Enter');
-    await expect(field).toHaveAccessibleDescription('Ben Carter already has access.');
+    await expect(dialog.getByRole('list', { name: 'Picked people' })).toHaveCount(0);
+    await expect(add).toBeDisabled();
+    // Enter picks the highlighted name: it becomes a chip, and nobody is added yet
+    await field.fill('mia');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Remove Mia Park' })).toBeVisible();
+    await expect(field).toHaveValue('');
     await expect(field).toBeFocused();
-    // Enter adds. While it runs the field is read-only, not disabled, so focus stays in it
-    await field.fill('Mia Park');
+    await expect(dialog.getByRole('status').filter({ hasText: 'have access' })).toHaveText('3 people have access.');
+    // An address that is no one's is a row of its own, and a comma makes it a chip
+    await page.keyboard.type('sam@partner.example');
+    await expect(page.getByRole('option', { name: /sam@partner\.example/ })).toContainText('Not in Acme. They get an invite.');
+    await page.keyboard.type(',');
+    await expect(dialog.getByRole('button', { name: 'Remove sam@partner.example' })).toBeVisible();
+    await expect(field).toHaveValue('');
+    // Text left in the field is not a person: Add says so and adds no one
+    await page.keyboard.type('zed');
+    await expect(page.getByText('No one matches.').last()).toBeVisible();
+    await add.click();
+    await expect(field).toHaveAccessibleDescription('Enter the name of a person in Acme, or an email address.');
+    await expect(dialog.getByRole('status').filter({ hasText: 'have access' })).toHaveText('3 people have access.');
+    // With the list closed and the field empty, Enter adds. While it runs the field is read-only, not disabled, so focus stays in it
+    await field.fill('');
+    await field.focus();
     await page.keyboard.press('Enter');
     await expect(field).toHaveAttribute('readonly', '');
     await expect(field).toBeFocused();
     await expect(dialog.getByRole('combobox', { name: 'Access for Mia Park' })).toBeVisible({ timeout: 3000 });
-    await expect(field).toHaveValue('');
+    await expect(dialog.getByRole('combobox', { name: 'Access for sam@partner.example' })).toBeVisible();
+    await expect(dialog.getByRole('list', { name: 'Picked people' })).toHaveCount(0);
     await expect(field).toBeFocused();
-    await expect(dialog.getByRole('status').filter({ hasText: 'have access' })).toHaveText('4 people have access.');
-    // The list shows the new person, so there is no toast
-    await expect(page.getByText('Mia Park', { exact: true })).toHaveCount(1);
-    // Pressing 'Add' with a pointer puts focus back in the field too, because 'Add' is disabled again
-    await field.fill('sam@partner.example');
-    await dialog.getByRole('button', { name: 'Add' }).click();
-    await expect(dialog.getByRole('combobox', { name: 'Access for sam@partner.example' })).toBeVisible({ timeout: 3000 });
-    await expect(field).toBeFocused();
+    await expect(add).toBeDisabled();
+    await expect(dialog.getByRole('status').filter({ hasText: 'have access' })).toHaveText('5 people have access.');
+    // The list shows the new people, so there is no toast. Mia now has access, so she cannot be picked twice.
+    await expect(page.getByRole('alert')).toBeEmpty();
+    await page.keyboard.type('mia');
+    await expect(page.getByRole('option', { name: /Mia Park/ })).toHaveAttribute('aria-disabled', 'true');
+    // Escape closes the list and leaves the Modal open
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(dialog).toBeVisible();
   });
 
   test('remove is confirmed in the row and focus moves with the confirm', async ({ page }) => {
@@ -8418,3 +8445,232 @@ test.describe('Part gaps (2.33.0)', () => {
   });
 
 });
+
+test.describe('PeoplePicker (2.34.0)', () => {
+  const story = async (page: Page, name: string) => {
+    await page.goto(`/iframe.html?id=components-peoplepicker--${name}&viewMode=story`);
+    const field = page.getByRole('combobox', { name: 'Name or email' });
+    await expect(field).toBeVisible();
+    return field;
+  };
+  const status = (page: Page) => page.locator('#storybook-root [role="status"]');
+
+  test('the first letter opens the list, the arrows skip a person who cannot be picked, and Enter picks', async ({ page }) => {
+    const field = await story(page, 'default');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await field.focus();
+    await page.keyboard.type('le');
+    const list = page.getByRole('listbox', { name: 'Name or email' });
+    await expect(list.getByRole('option')).toHaveCount(2);
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    await expect(field).toHaveAttribute('aria-controls', (await list.getAttribute('id'))!);
+    // Dana Lee comes first but has access already, so the highlight starts on Leo Grant
+    const dana = list.getByRole('option', { name: /Dana Lee/ });
+    const leo = list.getByRole('option', { name: /Leo Grant/ });
+    await expect(dana).toHaveAttribute('aria-disabled', 'true');
+    await expect(dana).toContainText('Has access');
+    await expect(field).toHaveAttribute('aria-activedescendant', (await leo.getAttribute('id'))!);
+    await expect(leo).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(leo).toHaveAttribute('aria-selected', 'true');
+    // A click on the row that cannot be picked picks nothing
+    await dana.click({ force: true });
+    await expect(page.getByRole('list', { name: 'Picked people' })).toHaveCount(0);
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('list', { name: 'Picked people' }).locator('li > span.truncate')).toHaveText(['Leo Grant']);
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await expect(list).toHaveCount(0);
+    await expect(status(page)).toHaveText('Leo Grant added.');
+    // A picked person is left out of the list
+    await page.keyboard.type('le');
+    await expect(page.getByRole('option')).toHaveCount(1);
+    // The arrows move down and stop at the end; a click picks and keeps focus in the field
+    await field.fill('a');
+    await expect(page.getByRole('option')).toHaveCount(1);
+    await page.getByRole('option', { name: /Ana Silva/ }).click();
+    await expect(field).toBeFocused();
+    await expect(page.getByRole('list', { name: 'Picked people' }).locator('li > span.truncate')).toHaveText(['Leo Grant', 'Ana Silva']);
+  });
+
+  test('Tab moves on without picking, Escape closes only the list, and no match says so', async ({ page }) => {
+    const field = await story(page, 'default');
+    await field.focus();
+    await page.keyboard.type('mi');
+    await expect(page.getByRole('option', { name: /Mia Park/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(field).toHaveValue('mi');
+    await expect(field).toBeFocused();
+    // Typing opens it again
+    await page.keyboard.type('a');
+    await expect(page.getByRole('option', { name: /Mia Park/ })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Picked people' })).toHaveCount(0);
+    await expect(field).not.toBeFocused();
+    // Nothing matches: words in place of the list, and the status line says them
+    await field.fill('zed');
+    await expect(page.getByText('No one matches.').last()).toBeVisible();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await expect(status(page)).toHaveText('No one matches.');
+    // Without allowEmail an address is just text, and a comma is just a comma
+    await field.fill('sam@partner.example');
+    await expect(page.getByRole('option')).toHaveCount(0);
+    await page.keyboard.type(',');
+    await expect(field).toHaveValue('sam@partner.example,');
+  });
+
+  test('Backspace in an empty field moves to the last chip and a second press removes it; the arrows move along the chips', async ({ page }) => {
+    const field = await story(page, 'picked');
+    const mia = page.getByRole('button', { name: 'Remove Mia Park' });
+    const ada = page.getByRole('button', { name: 'Remove ada@example.com' });
+    // The chips are one Tab stop: the last one
+    await expect(ada).toHaveAttribute('tabindex', '0');
+    await expect(mia).toHaveAttribute('tabindex', '-1');
+    await field.focus();
+    await page.keyboard.press('Backspace');
+    await expect(ada).toBeFocused();
+    await expect(page.getByRole('listitem')).toHaveCount(2);
+    await page.keyboard.press('ArrowLeft');
+    await expect(mia).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(ada).toBeFocused();
+    // The second press removes the chip, and focus goes to the one before it
+    await page.keyboard.press('Backspace');
+    await expect(ada).toHaveCount(0);
+    await expect(mia).toBeFocused();
+    await expect(status(page)).toHaveText('ada@example.com removed.');
+    // A click on the last chip's button removes it and puts focus in the field
+    await mia.click();
+    await expect(page.getByRole('list', { name: 'Picked people' })).toHaveCount(0);
+    await expect(field).toBeFocused();
+    // With text in the field Backspace only deletes text
+    await page.keyboard.type('le');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('x');
+    await page.keyboard.press('Backspace');
+    await expect(field).toBeFocused();
+    await expect(page.getByRole('listitem')).toHaveCount(1);
+  });
+
+  test('with allowEmail an address becomes a chip, a known address becomes its person, and a paste makes a chip for each', async ({ page }) => {
+    const field = await story(page, 'picked');
+    await field.focus();
+    await page.keyboard.type('sam@partner.example');
+    const row = page.getByRole('option', { name: /sam@partner\.example/ });
+    await expect(row).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Remove sam@partner.example' })).toBeVisible();
+    // The address of someone in the workspace becomes that person's chip
+    await page.keyboard.type('leo@acme.example,');
+    await expect(page.getByRole('button', { name: 'Remove Leo Grant' })).toBeVisible();
+    await expect(field).toHaveValue('');
+    // An address already picked shows no row
+    await page.keyboard.type('ada@example.com');
+    await expect(page.getByRole('option')).toHaveCount(0);
+    await field.fill('');
+    // A paste of several addresses: one chip each, a repeat once, and the person who has access is left out
+    await field.evaluate((el) => {
+      const data = new DataTransfer();
+      data.setData('text', 'kim@partner.example, ben@acme.example\nkim@partner.example dana@acme.example');
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect(page.getByRole('list', { name: 'Picked people' }).locator('li > span.truncate')).toHaveText(['Mia Park', 'ada@example.com', 'sam@partner.example', 'Leo Grant', 'kim@partner.example', 'Ben Carter']);
+    await expect(field).toHaveValue('');
+    await expect(status(page)).toHaveText('2 people added.');
+  });
+
+  test('the field box is as tall as a TextField, and a read-only picker removes nothing', async ({ page }) => {
+    await story(page, 'beside-text-field');
+    const picker = (await page.getByRole('combobox', { name: 'Name or email' }).locator('..').boundingBox())!;
+    const text = (await page.getByRole('textbox', { name: 'Message' }).boundingBox())!;
+    expect(picker.height).toBe(text.height);
+    expect(picker.width).toBe(text.width);
+    const field = await story(page, 'read-only');
+    await page.getByRole('button', { name: 'Remove Leo Grant' }).click({ force: true });
+    await field.focus();
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await expect(page.getByRole('listitem')).toHaveCount(2);
+  });
+});
+
+test.describe('A table that stacks on a phone (2.34.0)', () => {
+  test('stackOnPhone: a desktop row is one line; under 640px the cells stack, labels show, and every role stays', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-table--stacks-on-phone&viewMode=story');
+    const name = page.getByRole('cell', { name: 'Deploy bot', exact: true });
+    const created = page.getByRole('cell', { name: 'Today' });
+    const revoke = page.getByRole('button', { name: 'Revoke Deploy bot' });
+    const header = page.getByRole('columnheader', { name: 'Created' });
+    const label = page.getByText('Created', { exact: true }).nth(1);
+    // 1024px: a plain table
+    await expect(header).toBeVisible();
+    await expect(label).toBeHidden();
+    const wide = { name: (await name.boundingBox())!, created: (await created.boundingBox())!, revoke: (await revoke.boundingBox())! };
+    expect(wide.created.y).toBe(wide.name.y);
+    expect(wide.created.x).toBeGreaterThan(wide.name.x + wide.name.width - 1);
+    expect(wide.revoke.x).toBeGreaterThan(900);
+    // 375px: stacked
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(label).toBeVisible();
+    const narrow = { name: (await name.boundingBox())!, created: (await created.boundingBox())!, revoke: (await revoke.boundingBox())! };
+    expect(narrow.created.y).toBeGreaterThan(narrow.name.y + narrow.name.height - 1);
+    expect(narrow.created.x).toBe(narrow.name.x);
+    // The Button comes last, at the start edge, at its own width
+    expect(narrow.revoke.y).toBeGreaterThan(narrow.created.y);
+    expect(narrow.revoke.x).toBe(narrow.name.x);
+    expect(narrow.revoke.width).toBeLessThan(120);
+    // The header row is hidden from the eye only: the roles a screen reader uses are all still there
+    await expect(page.getByRole('columnheader')).toHaveCount(5);
+    await expect(page.getByRole('row')).toHaveCount(3);
+    expect((await header.locator('xpath=ancestor::*[@role="rowgroup"][1]').boundingBox())!.width).toBeLessThanOrEqual(1);
+    // The drawn label is not read: the cell's name is its value alone
+    await expect(label).toHaveAttribute('aria-hidden', 'true');
+    const table = page.getByRole('table');
+    expect(await table.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+
+  test('a lead cell stays at the start of a stacked row, and the other cells stack beside it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-table--stacks-with-lead&viewMode=story');
+    const row = page.getByRole('row').first();
+    const cells = row.getByRole('cell');
+    const [lead, text, action] = [(await cells.nth(0).boundingBox())!, (await cells.nth(1).boundingBox())!, (await cells.nth(2).boundingBox())!];
+    expect(lead.y).toBe(text.y);
+    expect(text.x).toBeGreaterThan(lead.x + lead.width - 1);
+    expect(action.x).toBe(text.x);
+    expect(action.y).toBeGreaterThan(text.y + text.height - 1);
+    const button = (await row.getByRole('button', { name: 'Connect' }).boundingBox())!;
+    expect(button.x).toBe(text.x);
+  });
+
+  for (const id of ['api-keys-list', 'members-list-rows', 'integrations-list-rows', 'integrations-list-nested', 'confirm-destructive-action-inline', 'overflow-menu-on-a-row', 'invite-member-by-email', 'invite-member-by-link', 'tool-server-connect-from-list', 'tool-server-connect-by-address', 'connection-status-row']) {
+    test(`${id}: on a phone no table and no page scrolls sideways, and every Button in a row is on the screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      await expect(page.getByRole('table').first()).toBeAttached();
+      const sizes = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        tables: Array.from(document.querySelectorAll('[role="table"]')).map((t) => {
+          const box = t.closest('[role="region"]') ?? t;
+          return box.scrollWidth <= box.clientWidth;
+        }),
+        buttons: Array.from(document.querySelectorAll('[role="table"] button, [role="table"] a')).map((b) => {
+          const r = b.getBoundingClientRect();
+          return r.left >= 0 && r.right <= window.innerWidth;
+        }),
+      }));
+      expect(sizes.page).toBe(true);
+      expect(sizes.tables.length).toBeGreaterThan(0);
+      expect(sizes.tables).not.toContain(false);
+      expect(sizes.buttons).not.toContain(false);
+    });
+  }
+});
+

@@ -16,6 +16,11 @@ import TableCell from "../components/tableCell";
 import Button from "../components/button";
 import Link from "../components/link";
 import Surface from "../components/surface";
+import Icon from "../components/icon";
+import Heading from "../components/heading";
+import Paragraph from "../components/paragraph";
+import { Cluster, Stack } from "../components/layout";
+import { FileText, Users } from "lucide-react";
 var meta = {
     title: "Components/Table",
     component: TableContainer,
@@ -176,4 +181,58 @@ export var OnPanel = {
         </TableRow>
       </TableContainer>
     </Surface>); },
+};
+var keys = [
+    { name: "Deploy bot", key: "acme_live_4f9k…", created: "Today", lastUsed: "2 hours ago" },
+    { name: "CI pipeline", key: "acme_live_7Hd2…", created: "Oct 3, 2026", lastUsed: "Never" },
+];
+// `stackOnPhone`, shot at 1024px and at 375px (the "shell" tag). On a desktop it is a plain table. Under 640px each
+// row stacks: the header row is hidden from the eye only, each cell shows its `label`, and the Button comes last.
+export var StacksOnPhone = {
+    tags: ["shell"],
+    render: function () { return (<TableContainer stackOnPhone>
+      <TableHeader>
+        <TableRow>
+          <TableHeaderCell>Name</TableHeaderCell>
+          <TableHeaderCell width="150px">Key</TableHeaderCell>
+          <TableHeaderCell width="110px">Created</TableHeaderCell>
+          <TableHeaderCell width="110px">Last used</TableHeaderCell>
+          <TableHeaderCell width="100px" align="right">Actions</TableHeaderCell>
+        </TableRow>
+      </TableHeader>
+      {keys.map(function (k) { return (<TableRow key={k.name}>
+          <TableCell>{k.name}</TableCell>
+          <TableCell width="150px" label="Key">{k.key}</TableCell>
+          <TableCell width="110px" label="Created">{k.created}</TableCell>
+          <TableCell width="110px" label="Last used">{k.lastUsed}</TableCell>
+          <TableCell width="100px" align="right">
+            <Cluster justify="end">
+              <Button size="small" type="tertiary" state="enabled" label="Revoke" aria-label={"Revoke ".concat(k.name)}/>
+            </Cluster>
+          </TableCell>
+        </TableRow>); })}
+    </TableContainer>); },
+};
+// `lead` marks the picture cell. Stacked, it stays at the start and the other cells stack beside it.
+export var StacksWithLead = {
+    tags: ["shell"],
+    render: function () { return (<TableContainer stackOnPhone>
+      {[
+            { name: "Northwind CRM", does: "Search contacts and deals, and add notes to them.", icon: Users, label: "Connect" },
+            { name: "Harbor Docs", does: "Search and read your team's documents.", icon: FileText, label: "Manage Tools" },
+        ].map(function (s) { return (<TableRow key={s.name}>
+          <TableCell width="36px" lead><Icon icon={s.icon} size="small" color="secondary"/></TableCell>
+          <TableCell>
+            <Stack gap="small">
+              <Heading level={2} size="subtitle1">{s.name}</Heading>
+              <Paragraph tone="secondary" size="body2" measure="none">{s.does}</Paragraph>
+            </Stack>
+          </TableCell>
+          <TableCell width="140px" align="right">
+            <Cluster justify="end">
+              <Button size="small" type="secondary" state="enabled" label={s.label}/>
+            </Cluster>
+          </TableCell>
+        </TableRow>); })}
+    </TableContainer>); },
 };

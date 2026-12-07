@@ -25,6 +25,7 @@ For: an app, an agent
 - List known servers one per row, as the case 'Integrations' lists providers: an icon, a name, one line on what its tools do, and 'Connect' named for the row: 'Connect Northwind CRM'.
 - Offer 'Connect by Address' under a list of known servers, for a server the list does not have.
 - Let only an admin connect a server, since everyone's agent gets its tools. Show other people the list with no 'Connect', and one line that says who can, as the case 'No access' says.
+- Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
 
 ## Don't
 
@@ -205,10 +206,10 @@ export default function ToolServerConnectByAddress({ canAdd = true }: { canAdd?:
         </Stack>
         {/* One line says why there is no Button, and who can connect a server. */}
         {!canAdd && <Alert type="info" variant="inline" message="Only admins can connect a tool server. Your admin is Dana Lee." autoDismiss={false} />}
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {servers.map((s) => (
             <TableRow key={s.id}>
-              <TableCell width="36px"><Icon icon={Server} size="small" color="secondary" /></TableCell>
+              <TableCell width="36px" lead><Icon icon={Server} size="small" color="secondary" /></TableCell>
               <TableCell>
                 <Stack gap="small">
                   <Heading level={2} size="subtitle1">{s.name}</Heading>
@@ -454,13 +455,13 @@ export default function ToolServerConnectFromList({ canAdd = true }: { canAdd?: 
         </Stack>
         {/* One line says why there is no Connect, and who can connect a server. */}
         {!canAdd && <Alert type="info" variant="inline" message="Only admins can connect a tool server. Your admin is Dana Lee." autoDismiss={false} />}
-        {/* The fixed columns are narrow, so the rows fit a phone without scrolling sideways. */}
-        <TableContainer>
+        {/* On a phone each row stacks: the icon stays at the start, and the Button comes last. */}
+        <TableContainer stackOnPhone>
           {known.map((s) => {
             const isConnected = Boolean(connected[s.id]);
             return (
               <TableRow key={s.id}>
-                <TableCell width="36px"><Icon icon={s.icon} size="small" color="secondary" /></TableCell>
+                <TableCell width="36px" lead><Icon icon={s.icon} size="small" color="secondary" /></TableCell>
                 <TableCell>
                   <Stack gap="small">
                     <Cluster gap="small">

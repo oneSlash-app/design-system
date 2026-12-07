@@ -19,6 +19,7 @@ For: an app
 - Say so in one line when every source works: 'All 5 sources are working.'
 - Move focus to the row's 'Disconnect' after 'Reconnect' or 'Try Again' works. On the card, the fixed source leaves the list, so focus goes to the next source's Button, or to the card's title when none is left.
 - Say in a toast when a source on the dashboard card works again, since it leaves the list there. Name the source in the toast. On a row, the new status is enough.
+- Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
 
 ## Don't
 
@@ -132,13 +133,13 @@ export default function ConnectionStatusRow() {
           <Paragraph tone="secondary" size="body2" measure="none">Connect the tools your team already uses.</Paragraph>
         </Stack>
         {/* A named table scrolls inside its own region on a phone, never the page. */}
-        <TableContainer aria-label="Connected sources" minWidth="640px">
+        <TableContainer aria-label="Connected sources" minWidth="640px" stackOnPhone>
           {sources.map((s) => {
             const busy = working === s.id;
             const minutes = s.syncedMinutesAgo;
             return (
               <TableRow key={s.id}>
-                <TableCell width="56px">{renderLogo(s)}</TableCell>
+                <TableCell width="56px" lead>{renderLogo(s)}</TableCell>
                 <TableCell>
                   <Stack gap="small">
                     <Heading level={2} size="subtitle1">{s.name}</Heading>

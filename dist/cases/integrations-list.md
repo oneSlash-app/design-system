@@ -17,6 +17,7 @@ For: an app
 - Group the accounts under their provider, with 'Add Account' on the provider's row, for a provider that holds several. Each account has its own 'Reconnect' and 'Disconnect'.
 - Name the account in each account's `aria-label`: 'Disconnect acme-labs'. Disconnecting one account leaves the others connected.
 - Show a connection the person cannot change as read-only, with one line that says who can: 'Only admins can change this.'
+- Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
 
 ## Don't
 
@@ -148,7 +149,7 @@ export default function IntegrationsListRows() {
           <Heading level={1} size="h5">Integrations</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">Connect the tools your team already uses.</Paragraph>
         </Stack>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {providers.map((p) => {
             const isConnected = Boolean(connected[p.id]);
             const attention = isConnected && Boolean(needsAttention[p.id]);
@@ -159,7 +160,7 @@ export default function IntegrationsListRows() {
               : attention ? 'Access ran out. Reconnect to keep it working.' : p.does;
             return (
               <TableRow key={p.id}>
-                <TableCell width="56px">{renderLogo(p)}</TableCell>
+                <TableCell width="56px" lead>{renderLogo(p)}</TableCell>
                 <TableCell>
                   <Stack gap="small">
                     <Cluster gap="small">
@@ -352,11 +353,11 @@ export default function IntegrationsListNested() {
           <Heading level={1} size="h5">Integrations</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">A tool can hold several accounts. Each one connects and disconnects on its own.</Paragraph>
         </Stack>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {providers.map((p) => (
             <Fragment key={p.id}>
               <TableRow>
-                <TableCell width="56px">
+                <TableCell width="56px" lead>
                   {p.brand ? <BrandIcon name={p.brand} size={24} /> : <Icon icon={Slack} size="medium" color="secondary" />}
                 </TableCell>
                 <TableCell>
@@ -387,7 +388,7 @@ export default function IntegrationsListNested() {
                 const removing = working === `remove-${a.id}`;
                 return (
                 <TableRow key={a.id}>
-                  <TableCell width="56px">{''}</TableCell>
+                  <TableCell width="56px" lead>{''}</TableCell>
                   <TableCell>
                     <Stack gap="small">
                       <Cluster gap="small">

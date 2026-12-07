@@ -36,6 +36,7 @@ For: an app
 - Do not put `sort` on more than one header cell.
 - Do not number the pages as a row of buttons. A phone has no room, and 500 pages have no end.
 - Do not page a list of under 50 rows.
+- Do not stack a table whose columns are compared or sorted. Let it scroll in its region.
 
 ## Option: Pages from the server
 

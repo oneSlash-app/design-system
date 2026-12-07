@@ -34,6 +34,7 @@ module.exports = {
     'Go back to the list the thing was in after a delete from a header, and show a toast that names it.',
     "Show an error toast when Copy Link fails, because the clipboard is missing or refuses: 'Copying is blocked here. Select the link and copy it:' and the link. It stays until the person closes it.",
     'Check that the example is still mounted before the clipboard promise starts a toast, for success and failure.',
+    "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
   ],
   dont: [
     "Do not name the button only 'More'. Say what it acts on.",

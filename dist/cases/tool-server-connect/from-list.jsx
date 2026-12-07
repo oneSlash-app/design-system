@@ -146,12 +146,12 @@ export default function ToolServerConnectFromList(_a) {
         </Stack>
         {/* One line says why there is no Connect, and who can connect a server. */}
         {!canAdd && <Alert type="info" variant="inline" message="Only admins can connect a tool server. Your admin is Dana Lee." autoDismiss={false}/>}
-        {/* The fixed columns are narrow, so the rows fit a phone without scrolling sideways. */}
-        <TableContainer>
+        {/* On a phone each row stacks: the icon stays at the start, and the Button comes last. */}
+        <TableContainer stackOnPhone>
           {known.map(function (s) {
             var isConnected = Boolean(connected[s.id]);
             return (<TableRow key={s.id}>
-                <TableCell width="36px"><Icon icon={s.icon} size="small" color="secondary"/></TableCell>
+                <TableCell width="36px" lead><Icon icon={s.icon} size="small" color="secondary"/></TableCell>
                 <TableCell>
                   <Stack gap="small">
                     <Cluster gap="small">

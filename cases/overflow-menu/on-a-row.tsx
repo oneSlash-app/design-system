@@ -148,7 +148,7 @@ export default function OverflowMenuOnARow() {
       <Stack gap="large">
         <Heading level={1} size="h5">Reports</Heading>
         {reports.length > 0 ? (
-          <TableContainer>
+          <TableContainer stackOnPhone>
             {reports.map((r) => {
               const confirming = r.id === confirmingId;
               return (

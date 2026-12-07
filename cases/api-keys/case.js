@@ -26,6 +26,8 @@ module.exports = {
     "Move focus with the confirm, since the button that had it goes away: to 'Cancel' when the confirm opens, back to the row's 'Revoke' on Cancel, and after a revoke to the next row's 'Revoke', or the one before it on the last row. With no key left, focus goes to 'Create Key'.",
     "Show `EmptyBox` with 'No API keys' when the list is empty, as the rule 'An empty list says what will fill it' says.",
     'Disable the name field while the key is made, and show `loading` on the Button without changing its label.',
+    "Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
+    "Give each cell after the name a `label` that repeats its column's header, such as `label=\"Created\"`. A stacked row shows it.",
   ],
   dont: [
     'Do not show a whole key in the list, in a toast or in a URL.',

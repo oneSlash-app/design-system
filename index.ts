@@ -25,6 +25,7 @@ export * from './components/modal';
 export * from './components/navigation';
 export * from './components/onThisPage';
 export * from './components/pagination';
+export * from './components/peoplePicker';
 export * from './components/popover';
 export * from './components/progress';
 export * from './components/quote';
