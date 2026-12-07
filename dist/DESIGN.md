@@ -588,6 +588,7 @@ File: cases/success-feedback.md
 | Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
 | Breakdown of a total | A page shows how a total splits into parts, such as responses by model or comments by project. | cases/breakdown-list.md |
 | Bulk actions | A person picks several rows of a list or a table and does one thing to all of them at once. | cases/bulk-actions.md |
+| Category filter on an index | A visitor narrows an index, such as a site's articles or projects, to one of a fixed set of categories. | cases/category-filter.md |
 | Changelog | A visitor or a customer wants to know what changed in the product lately, and may be sent to one change from a message. | cases/changelog.md |
 | Chart | A dashboard shows how a count moved over its range, day by day or week by week. | cases/chart.md |
 | Check your email | A person signed up, and the product sent a link to confirm their email. | cases/check-your-email.md |
@@ -630,6 +631,7 @@ File: cases/success-feedback.md
 | Hero | A marketing page opens by saying what the product is and asking for one thing. | cases/landing-hero.md |
 | Leaderboard | A dashboard shows who did the most of something over its range, such as who left the most comments this week. | cases/leaderboard.md |
 | Legal page | A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree. | cases/legal-page.md |
+| List order | A person puts the rows of a list in the order they want, such as the folders in a sidebar or the reports they pinned. | cases/list-order.md |
 | Load failure | A list or a section could not load. | cases/load-failure.md |
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
@@ -646,6 +648,7 @@ File: cases/success-feedback.md
 | Message row | A thread shows messages from people, and sometimes from an agent. | cases/message-row.md |
 | Message that did not send | A person sent a message and it did not reach the people it was for, because the app is offline or because something needs fixing first. | cases/message-send-failure.md |
 | Menu on a phone | A site's links and actions do not fit in the bar on a phone, and the person still needs to reach every one. | cases/mobile-menu.md |
+| Move to a folder | A person moves a thing from one folder to another, such as a report from Finance to Design. | cases/move-to-folder.md |
 | Newsletter sign-up | A reader of the public site wants to hear about the product by email, without making an account. | cases/newsletter-signup.md |
 | No access | A person reaches a page or a setting that their role does not let them see or change, often by a link someone sent. | cases/no-access.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |

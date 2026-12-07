@@ -9086,3 +9086,262 @@ test.describe('Message ref', () => {
     await expect(target).toHaveAttribute('id', 'ref-target');
   });
 });
+
+test.describe('List cases (batch 13)', () => {
+  test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
+      // Measure once the fonts are in and nothing is moving, not after a fixed wait
+      await page.evaluate(() => document.fonts.ready);
+      await settled(page);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  // The rows of the list of pinned reports, top to bottom, by the names of their More buttons
+  const reportOrder = (page: Page) =>
+    page.getByRole('button', { name: /^More actions for / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.slice('More actions for '.length)));
+
+  test("Move Up keeps focus on the moved row's More button and says its new place", async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--list-order-menu&viewMode=story');
+    const more = (name: string) => page.getByRole('button', { name: `More actions for ${name}` });
+    const said = page.locator('#list-order-menu-status');
+    await expect(said).toHaveText('');
+    await more('Budget review').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    // The row moved up one place, its own More button has focus, and a polite status says the place
+    await expect.poll(() => reportOrder(page)).toEqual(['Q3 report', 'Budget review', 'Hiring plan', 'Roadmap', 'Pricing notes']);
+    await expect(more('Budget review')).toBeFocused();
+    await expect(said).toHaveText('Budget review, place 2 of 5');
+    await expect(said).toHaveAttribute('role', 'status');
+    // No toast for a move that worked
+    await expect(page.getByText(/Could not move/)).toHaveCount(0);
+    // Focus is still there after the menu has faded out and the Popover has given focus back
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(more('Budget review')).toBeFocused();
+
+    // Move Down from the same button
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Move Down' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(said).toHaveText('Budget review, place 3 of 5');
+    await expect(more('Budget review')).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+
+    // At an end the entry is disabled, not hidden, and the menu opens on the other one
+    await more('Q3 report').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('menuitem', { name: 'Move Down' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(more('Q3 report')).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await more('Pricing notes').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Down' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeFocused();
+  });
+
+  test('a move from the menu that fails to save puts the row back and says so in a toast that stays', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--list-order-menu&viewMode=story');
+    const start = ['Q3 report', 'Hiring plan', 'Budget review', 'Roadmap', 'Pricing notes'];
+    await expect.poll(() => reportOrder(page)).toEqual(start);
+    const more = page.getByRole('button', { name: 'More actions for Roadmap' });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => reportOrder(page)).toEqual(['Q3 report', 'Hiring plan', 'Roadmap', 'Budget review', 'Pricing notes']);
+    await expect.poll(() => reportOrder(page), { timeout: 3000 }).toEqual(start);
+    const message = page.getByText('Could not move Roadmap. It is back where it was.').first();
+    await expect(message).toBeVisible();
+    await expect(more).toBeFocused();
+    await page.waitForTimeout(5500);
+    await expect(message).toBeVisible();
+  });
+
+  // The folders, top to bottom, by the names of their handles
+  const folderOrder = (page: Page) =>
+    page.getByRole('button', { name: /^Reorder / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.slice('Reorder '.length)));
+
+  test('a move with the handle saves at once, Escape puts the row back, and a failed save puts it back with a toast', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--list-order-drag&viewMode=story');
+    const handle = (name: string) => page.getByRole('button', { name: `Reorder ${name}` });
+    await expect.poll(() => folderOrder(page)).toEqual(['Design', 'Marketing', 'Sales', 'Support', 'Legal']);
+    // A move that saves: no toast
+    await handle('Design').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Design', 'Sales', 'Support', 'Legal']);
+    await expect(handle('Design')).toBeFocused();
+    // Escape puts a moved row back where it started
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Sales', 'Support', 'Design', 'Legal']);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Design', 'Sales', 'Support', 'Legal']);
+    await page.waitForTimeout(1200);
+    await expect(page.getByText(/Could not move/)).toHaveCount(0);
+    // 'Legal' never saves: the row goes back, an error toast says so and stays, and focus is still on the handle
+    await handle('Legal').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => folderOrder(page)).toEqual(['Marketing', 'Design', 'Sales', 'Legal', 'Support']);
+    await expect.poll(() => folderOrder(page), { timeout: 3000 }).toEqual(['Marketing', 'Design', 'Sales', 'Support', 'Legal']);
+    const message = page.getByText('Could not move Legal. It is back where it was.').first();
+    await expect(message).toBeVisible();
+    await expect(handle('Legal')).toBeFocused();
+    await page.waitForTimeout(5500);
+    await expect(message).toBeVisible();
+  });
+
+  test('Undo after a move puts the row back in its folder and returns focus', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--move-to-folder-menu&viewMode=story');
+    const moveTo = (name: string) => page.getByRole('button', { name: `Move to a folder: ${name}` });
+    const rows = () => page.getByRole('button', { name: /^Move to a folder: / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.slice('Move to a folder: '.length)));
+    const start = ['Budget review', 'Q3 report', 'Hiring plan', 'Pricing notes'];
+    await expect.poll(rows).toEqual(start);
+
+    await moveTo('Budget review').focus();
+    await page.keyboard.press('Enter');
+    // A menu of choices: 'No Folder' first, and the folder the report is in is checked
+    const choices = page.getByRole('menuitemradio');
+    await expect(choices).toHaveText(['No Folder', 'Design', 'Finance', 'Marketing']);
+    await expect(choices.nth(0)).toBeFocused();
+    await expect(page.getByRole('menuitemradio', { name: 'Finance' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('menuitemradio', { name: 'Design' })).toHaveAttribute('aria-checked', 'false');
+    // The folder it is already in changes nothing and shows no line; focus is back on the Button
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio', { name: 'Finance' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(moveTo('Budget review')).toBeFocused();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    expect(await rows()).toEqual(start);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+
+    // A move: the row leaves, one line says where it went, and focus is on 'Undo'
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio', { name: 'Design' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const undo = page.getByRole('button', { name: 'Undo moving Budget review' });
+    await expect(undo).toBeFocused();
+    await expect(page.getByText('Budget review moved to Design.')).toBeVisible();
+    expect(await rows()).toEqual(start.slice(1));
+    // Still on 'Undo' once the menu has gone and the Popover has tried to give focus back
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(undo).toBeFocused();
+
+    // Undo: the row is back in its old place, the line is gone, and focus is on the row's 'Move to'
+    await page.keyboard.press('Enter');
+    await expect(moveTo('Budget review')).toBeFocused();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    expect(await rows()).toEqual(start);
+
+    // Only the newest move has a line, and 'No Folder' names the folder the report left
+    await moveTo('Q3 report').click();
+    await page.getByRole('menuitemradio', { name: 'Marketing' }).click();
+    await expect(page.getByText('Q3 report moved to Marketing.')).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await moveTo('Hiring plan').click();
+    await page.getByRole('menuitemradio', { name: 'No Folder' }).click();
+    await expect(page.getByText('Hiring plan moved out of Finance.')).toBeVisible();
+    await expect(page.getByText(/ moved /)).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Undo moving Hiring plan' })).toBeFocused();
+  });
+
+  test('a row dropped on its own folder changes nothing and shows no line', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--move-to-folder-drop&viewMode=story');
+    const row = (id: string) => page.locator(`#move-to-folder-drop-${id}`);
+    const place = (id: string) => page.locator(`#move-to-folder-drop-place-${id}`);
+    const rows = page.getByRole('navigation', { name: 'Reports in Finance' }).getByRole('button');
+    await expect(rows).toHaveText([/Budget review/, /Q3 report/, /Hiring plan/]);
+
+    // Dropped on Finance, the folder it is in: nothing moves, nothing is said, and there is no 'Undo'
+    await row('budget').dragTo(place('finance'));
+    await expect(rows).toHaveText([/Budget review/, /Q3 report/, /Hiring plan/]);
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Undo/ })).toHaveCount(0);
+
+    // The same drag onto another folder does move it, so the check above is not empty
+    await row('budget').dragTo(place('design'));
+    await expect(page.getByText('Budget review moved to Design.')).toBeVisible();
+    await expect(rows).toHaveText([/Q3 report/, /Hiring plan/]);
+    const undo = page.getByRole('button', { name: 'Undo moving Budget review' });
+    await expect(undo).toBeFocused();
+    // The next row opened, as the open one moved away
+    await expect(page.getByRole('heading', { level: 3, name: 'Q3 report' })).toBeVisible();
+
+    // Undo puts it back in Finance and opens it, and focus goes to its 'Move to'
+    await page.keyboard.press('Enter');
+    await expect(rows).toHaveText([/Budget review/, /Q3 report/, /Hiring plan/]);
+    await expect(page.getByRole('button', { name: 'Move to a folder: Budget review' })).toBeFocused();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+
+    // The menu is there too, for a keyboard. The current folder is checked, and leaving the list ends the line
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitemradio', { name: 'Finance' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('menuitemradio', { name: 'No Folder' }).click();
+    await expect(page.getByText('Budget review moved out of Finance.')).toBeVisible();
+    await expect(undo).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await place('none').click();
+    await expect(page.getByText(/ moved /)).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Reports in No Folder' }).getByRole('button')).toHaveText([/Budget review/, /Meeting notes/]);
+  });
+
+  test('a category with nothing shows the empty wording and the count says 0', async ({ page }) => {
+    // A segmented control for a few choices
+    await page.goto('/iframe.html?id=cases--category-filter-few&viewMode=story');
+    const count = page.getByRole('status');
+    await expect(count).toHaveText('Showing 8 of 8');
+    await expect(page.getByRole('radio')).toHaveText(['All', 'Guides', 'Updates', 'Events']);
+    await page.getByRole('radio', { name: 'Guides' }).click();
+    await expect(count).toHaveText('Showing 5 of 8');
+    await expect(page.getByRole('link')).toHaveCount(5);
+    await page.getByRole('radio', { name: 'Events' }).click();
+    await expect(count).toHaveText('Showing 0 of 8');
+    await expect(page.getByText('No articles match "Events"')).toBeVisible();
+    await expect(page.getByText(/No articles yet/)).toHaveCount(0);
+    await expect(page.getByRole('link')).toHaveCount(0);
+    // 'Clear Filter' goes back to All, and focus goes to the heading of the list since the Button is gone
+    await page.getByRole('button', { name: 'Clear Filter' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 2, name: 'Articles' })).toBeFocused();
+    await expect(page.getByRole('radio', { name: 'All' })).toBeChecked();
+    await expect(count).toHaveText('Showing 8 of 8');
+    await expect(page.getByRole('button', { name: 'Clear Filter' })).toHaveCount(0);
+
+    // A row of tabs for more
+    await page.goto('/iframe.html?id=cases--category-filter-many&viewMode=story');
+    await expect(count).toHaveText('Showing 12 of 12');
+    await expect(page.getByRole('tab')).toHaveText(['All', 'Guides', 'Updates', 'Stories', 'Videos', 'Events']);
+    await expect(page.getByRole('tablist', { name: 'Articles' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Videos' }).click();
+    await expect(count).toHaveText('Showing 3 of 12');
+    await expect(page.getByRole('tabpanel', { name: 'Videos' }).getByRole('link')).toHaveCount(3);
+    await page.getByRole('tab', { name: 'Events' }).click();
+    await expect(count).toHaveText('Showing 0 of 12');
+    await expect(page.getByRole('tabpanel', { name: 'Events' }).getByText('No articles match "Events"')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear Filter' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 2, name: 'Articles' })).toBeFocused();
+    await expect(page.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await expect(count).toHaveText('Showing 12 of 12');
+    // On a phone the row of tabs scrolls inside itself and the page does not
+    await page.setViewportSize({ width: 375, height: 812 });
+    await settled(page);
+    const sizes = await page.getByRole('tablist').evaluate((el) => ({ row: el.scrollWidth > el.clientWidth, page: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+    expect(sizes).toEqual({ row: true, page: false });
+  });
+});
