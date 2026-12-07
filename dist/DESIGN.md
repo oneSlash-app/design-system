@@ -639,6 +639,7 @@ File: cases/success-feedback.md
 | Log-out confirm | A person chooses Log Out. | cases/log-out-confirm.md |
 | Login page | A person who already has an account opens the product and is not logged in. | cases/login-page.md |
 | Long-form page | A person reads one long piece, such as a post, a case study or a method, from the top down, and may come back to part of it. | cases/long-form-page.md |
+| Long text in a thread | A message in a thread is very long, or a person pastes a long text into the message box. Either one would push the rest of the thread out of view. | cases/long-text-in-a-thread.md |
 | List and detail | A person opens an item from a list, such as a message or a report, and reads or acts on it. | cases/master-detail.md |
 | Members | An admin sees who is in the workspace, changes their roles, removes people and invites more. | cases/members-list.md |
 | Mention list | A person types @ in the message box to name someone, or the agent. | cases/mention-list.md |
@@ -657,6 +658,7 @@ File: cases/success-feedback.md
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
 | Notification setting | A person chooses how much a channel or a thread notifies them. | cases/notification-menu.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
+| Older messages | A thread is longer than what it loads at first, and a person wants the messages before the first one they see. | cases/older-messages.md |
 | On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
 | On this page | A person reads a long page and wants to see its sections, jump to one and know which one they are in. | cases/on-this-page.md |
 | First-run setup | A person has just signed up, and the app needs a few things from them before it works or before it is fully set up. | cases/onboarding.md |

@@ -9090,7 +9090,7 @@ test.describe('Message ref', () => {
 test.describe('List cases (batch 13)', () => {
   test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab']) {
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab', 'older-messages-button', 'older-messages-auto', 'long-text-in-a-thread-long-message', 'long-text-in-a-thread-long-paste']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -9841,5 +9841,314 @@ test.describe('Chat cases (batch 13)', () => {
     // The mark comes off; focus stays in the row
     await expect(row).not.toHaveClass(/bg-background-accent100/, { timeout: 3000 });
     await expect(copyLink).toBeFocused();
+  });
+
+  // Older messages. The page scrolls, not a box, and the thread opens with its newest 12 of 36 messages.
+  const openOlder = async (page: Page, option: 'button' | 'auto') => {
+    await page.goto(`/iframe.html?id=cases--older-messages-${option}&viewMode=story`);
+    await page.getByRole('article').first().waitFor();
+  };
+  const olderMore = (page: Page) => page.locator('#older-messages-more');
+  const olderSaid = (page: Page) => page.locator('#older-messages-status');
+  const olderRow = (page: Page, text: string) => page.getByRole('article').filter({ hasText: text });
+  const topOf = (row: Locator) => row.evaluate((el) => el.getBoundingClientRect().top);
+  const dateLine = (page: Page, label: string) => page.getByText(label, { exact: true });
+  const failedLine = (page: Page) => page.locator('p').filter({ hasText: 'Earlier messages could not load.' });
+  const toTop = (page: Page) => page.evaluate(() => window.scrollTo(0, 0));
+  // What sits right before and right after LoadMore in the list
+  const aroundMore = (page: Page) =>
+    olderMore(page).evaluate((el) => [el.parentElement!.previousElementSibling!.textContent, el.parentElement!.nextElementSibling!.tagName]);
+
+  test('a press on Show Earlier Messages adds rows above and the first row in view stays where it is', async ({ page }) => {
+    await openOlder(page, 'button');
+    await expect(page.getByRole('article')).toHaveCount(12);
+    await expect(olderSaid(page)).toHaveAttribute('role', 'status');
+    await expect(olderSaid(page)).toHaveText('');
+    // LoadMore is the sibling right before the first message, and the first date line is above it
+    expect(await aroundMore(page)).toEqual(['Today', 'ARTICLE']);
+    const first = olderRow(page, 'What time is the review?');
+    const before = await topOf(first);
+    await olderMore(page).focus();
+    await page.keyboard.press('Enter');
+    // While it loads the Button is busy, keeps its label and keeps focus
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(olderMore(page)).toHaveText('Show Earlier Messages');
+    await expect(olderMore(page)).toBeFocused();
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
+    // The row that was first is where it was on screen: the page scrolled by the height of the new rows
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(first).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await expect(olderMore(page)).toBeFocused();
+    await expect(olderSaid(page)).toHaveText('8 earlier messages shown.');
+    // The page ended in the middle of today: still one 'Today' line, and one new line for Friday above the Button
+    await expect(dateLine(page, 'Today')).toHaveCount(1);
+    await expect(dateLine(page, 'Friday, November 13, 2026')).toHaveCount(1);
+    expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
+    // 'Today' sits right above the first message of today
+    expect(await dateLine(page, 'Today').evaluate((el) => el.parentElement!.nextElementSibling!.textContent)).toContain('Good morning. Sales sent its numbers last night.');
+  });
+
+  test('a failed load shows its line under the Button, and the Button stays and loads on the next press', async ({ page }) => {
+    await openOlder(page, 'button');
+    await olderMore(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await toTop(page);
+    // The example's second request fails
+    await page.keyboard.press('Enter');
+    await expect(failedLine(page)).toBeVisible();
+    expect(await olderMore(page).evaluate((el) => el.parentElement!.nextElementSibling!.textContent)).toBe('Earlier messages could not load.');
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
+    await expect(olderMore(page)).toBeFocused();
+    await expect(olderSaid(page)).toHaveText('Earlier messages could not load.');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    // Nothing loads by itself
+    await page.waitForTimeout(1200);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    // The next press: the line goes at once, and the page loads with the rows held in place
+    await page.keyboard.press('Enter');
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(failedLine(page)).toHaveCount(0);
+    await expect(olderMore(page)).toHaveText('Show Earlier Messages');
+    expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
+    const first = olderRow(page, 'Is there a limit for software this year?');
+    const before = await topOf(first);
+    await expect(page.getByRole('article')).toHaveCount(28);
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(olderMore(page)).toBeFocused();
+    // This page ended in the middle of Friday: one line for Friday, one for Thursday
+    await expect(dateLine(page, 'Friday, November 13, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Thursday, November 12, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Today')).toHaveCount(1);
+  });
+
+  test('when nothing is left the Button is gone, a line says where the thread begins, and focus goes to the heading', async ({ page }) => {
+    await openOlder(page, 'button');
+    await olderMore(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await page.keyboard.press('Enter');
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(28);
+    await toTop(page);
+    const first = olderRow(page, 'Then design needs one more day to add the conference trip.');
+    const before = await topOf(first);
+    await expect(olderMore(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(36);
+    await expect(olderMore(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Show Earlier Messages|Try Again/ })).toHaveCount(0);
+    // One line at the very top says where the thread begins, and each day has one date line
+    const begins = page.getByText('Ben Carter started this thread on Nov 12, 2026.');
+    await expect(begins).toHaveCount(1);
+    expect(await begins.evaluate((el) => [el.previousElementSibling, el.nextElementSibling!.textContent])).toEqual([null, 'Thursday, November 12, 2026']);
+    await expect(dateLine(page, 'Thursday, November 12, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Friday, November 13, 2026')).toHaveCount(1);
+    await expect(dateLine(page, 'Today')).toHaveCount(1);
+    // Focus was on the Button, so it goes to the heading, and the rows in view have not moved
+    await expect(page.getByRole('heading', { name: 'Budget review', level: 1 })).toBeFocused();
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(first).toBeInViewport();
+    await expect(olderSaid(page)).toHaveText('8 earlier messages shown. This is the start of the thread.');
+  });
+
+  test('the auto option loads when the top comes into view, once, and leaves focus in the message box', async ({ page }) => {
+    await openOlder(page, 'auto');
+    const field = page.getByRole('textbox', { name: 'Message' });
+    // The thread opens at its end, so the top is out of view and nothing loads
+    await expect(field).toBeFocused();
+    await expect(olderMore(page)).not.toBeInViewport();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('article')).toHaveCount(12);
+    const first = olderRow(page, 'What time is the review?');
+    const before = await first.evaluate((el) => {
+      window.scrollTo(0, 0);
+      return el.getBoundingClientRect().top;
+    });
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('article')).toHaveCount(20);
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    await expect(first).toBeInViewport();
+    // The new rows moved the Button out of view, so it does not load again
+    await expect(olderMore(page)).not.toBeInViewport();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(field).toBeFocused();
+    // The second request fails: the line shows, and it stops loading by itself while it is still in view
+    await toTop(page);
+    await expect(failedLine(page)).toBeVisible();
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await expect(olderMore(page)).toBeInViewport();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
+    // A press loads it
+    await olderMore(page).click();
+    await expect(page.getByRole('article')).toHaveCount(28);
+    await expect(failedLine(page)).toHaveCount(0);
+    // The last page loads by itself too. Focus is in the message box and stays there.
+    await field.focus({ preventScroll: true } as never);
+    await toTop(page);
+    await expect(page.getByRole('article')).toHaveCount(36);
+    await expect(olderMore(page)).toHaveCount(0);
+    await expect(page.getByText('Ben Carter started this thread on Nov 12, 2026.')).toHaveCount(1);
+    await expect(field).toBeFocused();
+  });
+
+  test('in a window taller than the thread, auto loads one page at a time and stops at the failure', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 3200 });
+    // Every count of rows the page has shown, so a page that comes between two checks is still seen
+    await page.addInitScript(() => {
+      const log: number[] = [];
+      (window as unknown as { __rows: number[] }).__rows = log;
+      new MutationObserver(() => {
+        const n = document.querySelectorAll('article').length;
+        if (n > 0 && log[log.length - 1] !== n) log.push(n);
+      }).observe(document, { subtree: true, childList: true });
+    });
+    await openOlder(page, 'auto');
+    // The Button is in view from the start: the first page loads, then the second request fails and it stops
+    await expect(page.getByRole('article')).toHaveCount(20);
+    await expect(failedLine(page)).toBeVisible();
+    await expect(olderMore(page)).toBeInViewport();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('article')).toHaveCount(20);
+    // After a press it goes on by itself to the start of the thread, one page per load
+    await olderMore(page).click();
+    await expect(page.getByRole('article')).toHaveCount(36);
+    await expect(olderMore(page)).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { __rows: number[] }).__rows)).toEqual([12, 20, 28, 36]);
+  });
+
+  // Long text in a thread
+  test('Show More opens the rest and Show Less keeps the message top in view', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 500 });
+    await page.goto('/iframe.html?id=cases--long-text-in-a-thread-long-message&viewMode=story');
+    const row = page.getByRole('article', { name: 'Ben Carter' });
+    const toggle = page.getByRole('button', { name: /Notes from the budget meeting/ });
+    const code = page.getByRole('region', { name: 'Code' });
+    // Cut: the Button is a link Button that says it is closed, and the cut is before the code block that line 15 opens
+    await expect(toggle).toHaveText('Show More');
+    await expect(toggle).toHaveAccessibleName('Show more: Notes from the budget meeting…');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(row.getByText('Finance works out the last two columns like this:')).toBeVisible();
+    await expect(code).toHaveCount(0);
+    await expect(row.getByText('Next steps:')).toHaveCount(0);
+    // The agent's newest reply is 20 lines and is shown whole, with no Button
+    await expect(page.getByRole('button', { name: /^Show (more|less)/i })).toHaveCount(1);
+    await expect(page.getByRole('article', { name: 'Acme Agent, agent' }).getByText('I read the numbers from the budget sheet as it was at 2:36 PM.')).toBeVisible();
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveText('Show Less');
+    await expect(toggle).toHaveAccessibleName('Show less: Notes from the budget meeting…');
+    await expect(toggle).toBeFocused();
+    await expect(code).toBeVisible();
+    await expect(code).toContainText('percent_of_plan = spent / planned * 100');
+    await expect(row.getByText('Omar adds the conference trip to the design numbers.')).toBeVisible();
+    // Scrolled down to the Button, the top of the message is above the window
+    await toggle.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    expect(await topOf(row)).toBeLessThan(0);
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveText('Show More');
+    await expect(toggle).toBeFocused();
+    await expect(code).toHaveCount(0);
+    // The top of the message is back in view, and so is the Button
+    await expect.poll(() => topOf(row)).toBeGreaterThanOrEqual(0);
+    expect(await topOf(row)).toBeLessThan(500);
+    await expect(toggle).toBeInViewport();
+  });
+
+  const openPaste = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--long-text-in-a-thread-long-paste&viewMode=story');
+    await expect(page.getByRole('button', { name: 'Pasted text, 40 lines', exact: true })).toBeVisible();
+  };
+  const linesOf = (n: number) => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join('\n');
+  // A real paste: the text goes on the clipboard and the paste key is pressed in the field
+  const pasteInto = async (page: Page, text: string) => {
+    await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+    await page.getByRole('textbox', { name: 'Message' }).focus();
+    await page.keyboard.press('ControlOrMeta+V');
+  };
+
+  test('a long paste becomes a chip and the field stays empty', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openPaste(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const said = page.locator('#long-text-in-a-thread-status');
+    await expect(said).toHaveAttribute('role', 'status');
+    await expect(said).toHaveText('');
+    // 15 lines is long: a second chip, with its own name and its own remove button
+    await pasteInto(page, linesOf(15));
+    await expect(page.getByRole('button', { name: 'Pasted text 2, 15 lines', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pasted text, 40 lines', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove Pasted text', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove Pasted text 2', exact: true })).toBeVisible();
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await expect(said).toHaveText('Pasted text 2 added, 15 lines.');
+    // A line break at the end is not a line: 14 lines and a line break go into the field as usual
+    await pasteInto(page, `${linesOf(14)}\n`);
+    await expect(field).toHaveValue(`${linesOf(14)}\n`);
+    await expect(page.getByRole('button', { name: /^Remove Pasted text/ })).toHaveCount(2);
+  });
+
+  test('a chip opens its text in a Modal that gives focus back, and removing a chip moves focus to the next one', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openPaste(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    const chip = page.getByRole('button', { name: 'Pasted text, 40 lines', exact: true });
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Pasted text' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('region', { name: '40 lines' })).toContainText('team,month,planned,spent');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(chip).toBeFocused();
+    await pasteInto(page, linesOf(20));
+    const second = page.getByRole('button', { name: 'Pasted text 2, 20 lines', exact: true });
+    await expect(second).toBeVisible();
+    // The first chip goes: focus is on the one that is left
+    await page.getByRole('button', { name: 'Remove Pasted text', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(chip).toHaveCount(0);
+    await expect(second).toBeFocused();
+    // The last chip goes: focus is in the message box
+    await page.getByRole('button', { name: 'Remove Pasted text 2', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: /Pasted text/ })).toHaveCount(0);
+    await expect(field).toBeFocused();
+    // With no chip waiting, the next one is 'Pasted text' again
+    await pasteInto(page, linesOf(16));
+    await expect(page.getByRole('button', { name: 'Pasted text, 16 lines', exact: true })).toBeVisible();
+  });
+
+  test('a pasted text alone can be sent, and the sent message carries it', async ({ page }) => {
+    await openPaste(page);
+    const field = page.getByRole('textbox', { name: 'Message' });
+    await expect(field).toHaveValue('');
+    await expect(page.getByRole('article')).toHaveCount(2);
+    await field.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(3);
+    const sent = page.getByRole('article', { name: 'Dana Lee' });
+    const chip = sent.getByRole('button', { name: 'Pasted text, 40 lines', exact: true });
+    await expect(chip).toBeVisible();
+    // Nothing waits in the composer any more, and the sent chip has no remove button
+    await expect(page.getByRole('button', { name: /^Remove Pasted text/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Pasted text/ })).toHaveCount(1);
+    await expect(field).toBeFocused();
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Pasted text' }).getByRole('region', { name: '40 lines' })).toContainText('Design,Aug,20000');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(chip).toBeFocused();
   });
 });
