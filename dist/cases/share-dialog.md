@@ -8,11 +8,13 @@ For: an app
 
 - Open a Modal from a 'Share' Button. Title it 'Share Report', with the name of the thing as `secondTitle`. Its one action is 'Done'.
 - Save each change as soon as it is made, as the rule 'A setting saves in place, or with one Save Button' says. The Modal has no Save Button.
-- Put a field 'Name or email' first, then a `Select` for the access level and an 'Add' Button. Put them in a `Form`, so Enter adds too.
-- Focus the field when the Modal opens, with `initialFocus="body"`. Put focus back in the field after each person is added.
+- Put a `PeoplePicker` labelled 'Name or email' first, with `allowEmail`, then a `Select` for the access level and an 'Add' Button. Put them in a `Form`, so Enter adds too.
+- Pass the people in the workspace as `people`. Give a person who already has access `unavailable="Has access"`, so the list shows them and they cannot be picked twice.
+- Add everyone picked with one press of 'Add', at the level in the Select. Clear the picker and put focus back in it.
+- Focus the field when the Modal opens, with `initialFocus="body"`. Put focus back in the field after people are added.
 - Say under the field what the person gets: 'They get an email with a link to this report.'
-- Show a problem under the field, such as 'Ben Carter already has access.'
-- Keep the field `readOnly` and show `loading` on 'Add' while a person is added. Do not disable the field, because it has focus.
+- Show a problem under the field, such as text left in it that is not a name or an address: 'Enter the name of a person in Acme, or an email address.'
+- Keep the picker `readOnly` and show `loading` on 'Add' while people are added. Do not disable it, because it has focus.
 - List everyone with access under the field: `UserImage` with `decorative`, the name, the email and the access level. Show the owner's level as text, and a 'You' Tag on the person's own row.
 - Say how many people have access in a line with `role="status"`, so a screen reader hears each change: '3 people have access.'
 - Give each row a `Select` for the level, named for the person: 'Access for Ben Carter'. A save that fails follows the case 'Members'.
@@ -29,6 +31,7 @@ For: an app
 
 - Do not hold the changes for a Save Button at the end. Each change saves when it is made.
 - Do not remove a person's access on the first press.
+- Do not add a person the moment they are picked. They get an email, and a wrong pick cannot be taken back.
 - Do not show a toast when a person is added or a level changes. The list shows it.
 - Do not offer 'Anyone with the link' without saying what a person with the link can do.
 - Do not hide who has access from a person who cannot share.
@@ -40,7 +43,7 @@ For: an app
 
 Use when: The person owns the thing, or may change who has access to it.
 
-Uses: `Button`, `Center`, `Cluster`, `CopyField`, `Form`, `Heading`, `List`, `Modal`, `Paragraph`, `Select`, `Stack`, `Tag`, `TextField`, `Toaster`, `UserImage`, `dismissToast`, `toast`
+Uses: `Button`, `Center`, `Cluster`, `CopyField`, `Form`, `Heading`, `List`, `Modal`, `Paragraph`, `PeoplePicker`, `Select`, `Stack`, `Tag`, `Toaster`, `UserImage`, `dismissToast`, `toast`
 
 ```tsx
 'use client';
@@ -50,7 +53,7 @@ import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Form from 'oneslash-design-system/components/form';
-import TextField from 'oneslash-design-system/components/textField';
+import PeoplePicker, { type PickerPerson } from 'oneslash-design-system/components/peoplePicker';
 import Select from 'oneslash-design-system/components/select';
 import CopyField from 'oneslash-design-system/components/copyField';
 import List from 'oneslash-design-system/components/list';
@@ -83,22 +86,19 @@ const firstPeople: Person[] = [
   { id: 'omar', name: 'Omar Reyes', email: 'omar@acme.example', level: 'view' },
 ];
 
-// The other people in the workspace, found by name or by email.
+// The other people in the workspace. The picker finds them by the start of a name or of an email.
 const workspace = [
   { id: 'mia', name: 'Mia Park', email: 'mia@acme.example' },
   { id: 'leo', name: 'Leo Grant', email: 'leo@acme.example' },
   { id: 'ana', name: 'Ana Silva', email: 'ana@acme.example' },
 ];
 
-// A small check: some text, an @, then some text.
-function looksLikeEmail(value: string) {
-  return /^[^@\s]+@[^@\s]+$/.test(value);
-}
-
 export default function ShareDialogPeopleAndLink() {
   // Opens on the Modal, as if the person just chose Share.
   const [open, setOpen] = useState(true);
   const [people, setPeople] = useState(firstPeople);
+  // The people picked and not added yet, and the text being typed.
+  const [picked, setPicked] = useState<PickerPerson[]>([]);
   const [who, setWho] = useState('');
   const [whoError, setWhoError] = useState('');
   const [newLevel, setNewLevel] = useState('view');
@@ -111,7 +111,7 @@ export default function ShareDialogPeopleAndLink() {
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const toastIds = useRef<string[]>([]);
-  const whoField = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const whoField = useRef<HTMLInputElement>(null);
   const cancelRemove = useRef<Focusable>(null);
   // Each row's Remove button by person id, so focus can move to one when the button that had it is gone.
   const removeButtons = useRef<Record<string, Focusable>>({});
@@ -147,33 +147,36 @@ export default function ShareDialogPeopleAndLink() {
   }
 
   function handleOpen() {
+    setPicked([]);
     setWho('');
     setWhoError('');
     setOpen(true);
   }
 
-  // A name from the workspace or any email address. The new person shows in the list, so there is no toast.
+  // Everyone the picker can find. A person who already has access shows in the list, with the reason, and cannot be picked twice.
+  const candidates: PickerPerson[] = [
+    ...people.map((p) => ({ id: p.id, name: p.name, email: p.email || p.name, unavailable: 'Has access' })),
+    ...workspace.filter((m) => !people.some((p) => p.id === m.id)),
+  ];
+
+  // Adds everyone picked, at the level in the Select. The new people show in the list, so there is no toast.
   function handleAdd() {
-    if (adding || typed === '') return;
+    if (adding) return;
     setWhoError('');
-    const key = typed.toLowerCase();
-    const has = people.find((p) => p.name.toLowerCase() === key || p.email === key);
-    if (has) {
-      setWhoError(`${has.name} already has access.`);
-      return;
-    }
-    const member = workspace.find((m) => m.name.toLowerCase() === key || m.email === key);
-    if (!member && !looksLikeEmail(typed)) {
+    // Text left in the field is not a person yet: say so, and add no one.
+    if (typed !== '') {
       setWhoError('Enter the name of a person in Acme, or an email address.');
       return;
     }
-    const added: Person = member ? { ...member, level: newLevel } : { id: key, name: key, email: '', level: newLevel };
+    if (picked.length === 0) return;
+    // An address that is not a member has no name yet, so the row shows the address.
+    const added: Person[] = picked.map((p) => ({ id: p.id, name: p.name, email: p.isAddress ? '' : p.email ?? '', level: newLevel }));
     setAdding(true);
     later(() => {
       setAdding(false);
-      setPeople((list) => [...list, added]);
-      setWho('');
-      // 'Add' is disabled again now the field is empty, so focus goes to the field, ready for the next person.
+      setPeople((list) => [...list, ...added]);
+      setPicked([]);
+      // 'Add' is disabled again now no one is picked, so focus goes to the field, ready for the next person.
       focusNext.current = () => whoField.current?.focus();
     }, 900);
   }
@@ -243,24 +246,29 @@ export default function ShareDialogPeopleAndLink() {
         onClose={handleClose}
         actions={<Button size="small" type="primary" state={removing ? 'disabled' : 'enabled'} label="Done" onClickButton={handleClose} />}
       >
-        {/* The Form lets Enter in the field add too. */}
+        {/* The Form lets Enter in the field add too, once the list of names is closed. */}
         <Form aria-label="Add a person" onSubmit={handleAdd}>
           <Stack gap="medium">
             {/* Read-only while it adds, not disabled: the field has focus and must keep it. */}
-            <TextField
+            <PeoplePicker
               ref={whoField}
               id="share-dialog-who"
               label="Name or email"
-              value={who}
+              people={candidates}
+              value={picked}
+              onChange={(next) => { setPicked(next); setWhoError(''); }}
+              query={who}
+              onQueryChange={(text) => { setWho(text); setWhoError(''); }}
+              allowEmail
+              emailNote="Not in Acme. They get an invite."
               readOnly={adding}
               error={Boolean(whoError)}
               errorText={whoError}
               helperText="They get an email with a link to this report."
-              onChange={(e) => { setWho(e.target.value); setWhoError(''); }}
             />
             <Cluster gap="small">
               <Select width={140} aria-label="Access for the new person" value={newLevel} options={levelOptions} disabled={adding} onChange={(v) => setNewLevel(typeof v === 'string' ? v : v[0])} />
-              <Button size="medium" type="secondary" state={typed === '' ? 'disabled' : 'enabled'} label="Add" htmlType="submit" loading={adding} />
+              <Button size="medium" type="secondary" state={picked.length === 0 ? 'disabled' : 'enabled'} label="Add" htmlType="submit" loading={adding} />
             </Cluster>
           </Stack>
         </Form>

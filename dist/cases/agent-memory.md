@@ -16,6 +16,7 @@ For: an app, an agent
 - Move focus to the next row's More button after a memory is forgotten, or to the one before it on the last row. With no row left, move it to the search field.
 - Put 'Forget Everything' in a danger zone, as the case 'Danger zone' says, under the memories. Say what is forgotten and what stays, and confirm it in the section, with 'Cancel' first.
 - Show an empty list as the rule 'An empty list says what will fill it' says: 'No memories'. A search that finds nothing offers 'Clear Search'.
+- Give the list `TableContainer stackOnPhone`. On a phone each memory keeps the full width, with its menu under it.
 
 ## Don't
 
@@ -242,7 +243,7 @@ export default function AgentMemoryList() {
         <SettingsSection title="What Acme Agent remembers" description="Each memory says where it came from and who else can see it.">
           <TextField ref={searchField} id="agent-memory-list-search" type="search" label="Search memories" value={query} autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
           {shown.length > 0 ? (
-            <TableContainer>
+            <TableContainer stackOnPhone>
               {shown.map((m) => {
                 const confirming = m.id === confirmingId;
                 const editing = m.id === editingId;

@@ -20,6 +20,7 @@ For: an app
 - Give each row's 'Revoke', and the confirm's 'Cancel' and 'Revoke', an `aria-label` that names the link: 'Revoke the link made by Dana Lee'.
 - Start each `aria-label` with the visible label, so voice control still finds the Button.
 - Disable 'Done', and ignore Escape and a click outside, while a revoke runs.
+- Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
 
 ## Don't
 
@@ -122,7 +123,7 @@ export default function InviteMemberByEmail() {
           <Heading level={1} size="h5">Members</Heading>
           <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleOpen} />
         </Cluster>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map((m) => (
             <TableRow key={m.email}>
               <TableCell>{m.name}</TableCell>
@@ -257,7 +258,7 @@ export default function InviteMemberByLink() {
           <Heading level={1} size="h5">Members</Heading>
           <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={() => setOpen(true)} />
         </Cluster>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map((m) => (
             <TableRow key={m.email}>
               <TableCell>{m.name}</TableCell>
@@ -283,7 +284,7 @@ export default function InviteMemberByLink() {
         <Stack gap="small">
           <Heading level={3} size="subtitle1">Other links that still work</Heading>
           {links.length > 0 ? (
-            <TableContainer>
+            <TableContainer stackOnPhone>
               {links.map((l) => (
                 <TableRow key={l.id}>
                   <TableCell>Made by {l.createdBy}</TableCell>

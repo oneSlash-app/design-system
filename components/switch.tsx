@@ -102,8 +102,9 @@ export default function Switch({
             }`}
           >
             {busy && (
+              // A spinner keeps turning under reduced motion, as LoadingSmall does: a still ring reads as stuck
               <span
-                className={`w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin motion-reduce:animate-none ${spinner}`}
+                className={`w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin ${spinner}`}
               />
             )}
           </span>

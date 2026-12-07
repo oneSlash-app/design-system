@@ -265,7 +265,7 @@ export default function MembersListRows() {
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}
         </Stack>
 
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map(function (m) {
             var isYou = m.id === youId;
             return (<TableRow key={m.id}>
@@ -303,7 +303,7 @@ export default function MembersListRows() {
 
         {canManage && invites.length > 0 && (<Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
-            <TableContainer>
+            <TableContainer stackOnPhone>
               {invites.map(function (i) { return (<TableRow key={i.id}>
                   <TableCell>
                     <Cluster gap="small">

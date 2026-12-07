@@ -229,6 +229,11 @@ test('a story of a shell case is tagged shell, so it is also shot at 375px, and 
   assert.match(out, /export const OtherCase_ProviderFirst: Story = \{ render:/);
 });
 
+test('a story whose example has a table that stacks on a phone is tagged shell too, whatever its area', () => {
+  const stacks = { ...design, id: 'other-case', area: 'menu', options: design.options.map((o) => ({ ...o, source: '<TableContainer stackOnPhone>' })) };
+  assert.match(emitCaseStories([stacks]), /export const OtherCase_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
+});
+
 test('a story of a dashboard case is tagged shell too, so it is also shot at 375px', () => {
   const out = emitCaseStories([{ ...design, area: 'dashboard' }]);
   assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);

@@ -25,7 +25,7 @@ import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Form from '../../components/form';
-import TextField from '../../components/textField';
+import PeoplePicker from '../../components/peoplePicker';
 import Select from '../../components/select';
 import CopyField from '../../components/copyField';
 import List from '../../components/list';
@@ -50,29 +50,27 @@ var firstPeople = [
     { id: 'ben', name: 'Ben Carter', email: 'ben@acme.example', level: 'edit' },
     { id: 'omar', name: 'Omar Reyes', email: 'omar@acme.example', level: 'view' },
 ];
-// The other people in the workspace, found by name or by email.
+// The other people in the workspace. The picker finds them by the start of a name or of an email.
 var workspace = [
     { id: 'mia', name: 'Mia Park', email: 'mia@acme.example' },
     { id: 'leo', name: 'Leo Grant', email: 'leo@acme.example' },
     { id: 'ana', name: 'Ana Silva', email: 'ana@acme.example' },
 ];
-// A small check: some text, an @, then some text.
-function looksLikeEmail(value) {
-    return /^[^@\s]+@[^@\s]+$/.test(value);
-}
 export default function ShareDialogPeopleAndLink() {
     // Opens on the Modal, as if the person just chose Share.
     var _a = useState(true), open = _a[0], setOpen = _a[1];
     var _b = useState(firstPeople), people = _b[0], setPeople = _b[1];
-    var _c = useState(''), who = _c[0], setWho = _c[1];
-    var _d = useState(''), whoError = _d[0], setWhoError = _d[1];
-    var _e = useState('view'), newLevel = _e[0], setNewLevel = _e[1];
-    var _f = useState(false), adding = _f[0], setAdding = _f[1];
-    var _g = useState(null), savingLevel = _g[0], setSavingLevel = _g[1];
-    var _h = useState(null), confirming = _h[0], setConfirming = _h[1];
-    var _j = useState(false), removing = _j[0], setRemoving = _j[1];
-    var _k = useState('added'), linkAccess = _k[0], setLinkAccess = _k[1];
-    var _l = useState(false), savingLink = _l[0], setSavingLink = _l[1];
+    // The people picked and not added yet, and the text being typed.
+    var _c = useState([]), picked = _c[0], setPicked = _c[1];
+    var _d = useState(''), who = _d[0], setWho = _d[1];
+    var _e = useState(''), whoError = _e[0], setWhoError = _e[1];
+    var _f = useState('view'), newLevel = _f[0], setNewLevel = _f[1];
+    var _g = useState(false), adding = _g[0], setAdding = _g[1];
+    var _h = useState(null), savingLevel = _h[0], setSavingLevel = _h[1];
+    var _j = useState(null), confirming = _j[0], setConfirming = _j[1];
+    var _k = useState(false), removing = _k[0], setRemoving = _k[1];
+    var _l = useState('added'), linkAccess = _l[0], setLinkAccess = _l[1];
+    var _m = useState(false), savingLink = _m[0], setSavingLink = _m[1];
     var timers = useRef([]);
     var toastIds = useRef([]);
     var whoField = useRef(null);
@@ -106,33 +104,33 @@ export default function ShareDialogPeopleAndLink() {
         setOpen(false);
     }
     function handleOpen() {
+        setPicked([]);
         setWho('');
         setWhoError('');
         setOpen(true);
     }
-    // A name from the workspace or any email address. The new person shows in the list, so there is no toast.
+    // Everyone the picker can find. A person who already has access shows in the list, with the reason, and cannot be picked twice.
+    var candidates = __spreadArray(__spreadArray([], people.map(function (p) { return ({ id: p.id, name: p.name, email: p.email || p.name, unavailable: 'Has access' }); }), true), workspace.filter(function (m) { return !people.some(function (p) { return p.id === m.id; }); }), true);
+    // Adds everyone picked, at the level in the Select. The new people show in the list, so there is no toast.
     function handleAdd() {
-        if (adding || typed === '')
+        if (adding)
             return;
         setWhoError('');
-        var key = typed.toLowerCase();
-        var has = people.find(function (p) { return p.name.toLowerCase() === key || p.email === key; });
-        if (has) {
-            setWhoError("".concat(has.name, " already has access."));
-            return;
-        }
-        var member = workspace.find(function (m) { return m.name.toLowerCase() === key || m.email === key; });
-        if (!member && !looksLikeEmail(typed)) {
+        // Text left in the field is not a person yet: say so, and add no one.
+        if (typed !== '') {
             setWhoError('Enter the name of a person in Acme, or an email address.');
             return;
         }
-        var added = member ? __assign(__assign({}, member), { level: newLevel }) : { id: key, name: key, email: '', level: newLevel };
+        if (picked.length === 0)
+            return;
+        // An address that is not a member has no name yet, so the row shows the address.
+        var added = picked.map(function (p) { var _a; return ({ id: p.id, name: p.name, email: p.isAddress ? '' : (_a = p.email) !== null && _a !== void 0 ? _a : '', level: newLevel }); });
         setAdding(true);
         later(function () {
             setAdding(false);
-            setPeople(function (list) { return __spreadArray(__spreadArray([], list, true), [added], false); });
-            setWho('');
-            // 'Add' is disabled again now the field is empty, so focus goes to the field, ready for the next person.
+            setPeople(function (list) { return __spreadArray(__spreadArray([], list, true), added, true); });
+            setPicked([]);
+            // 'Add' is disabled again now no one is picked, so focus goes to the field, ready for the next person.
             focusNext.current = function () { var _a; return (_a = whoField.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }, 900);
     }
@@ -192,14 +190,14 @@ export default function ShareDialogPeopleAndLink() {
         <Paragraph measure="none">Revenue, new accounts and churn for July to September.</Paragraph>
       </Stack>
       <Modal isOpen={open} size="medium" initialFocus="body" title="Share Report" secondTitle={reportName} onClose={handleClose} actions={<Button size="small" type="primary" state={removing ? 'disabled' : 'enabled'} label="Done" onClickButton={handleClose}/>}>
-        {/* The Form lets Enter in the field add too. */}
+        {/* The Form lets Enter in the field add too, once the list of names is closed. */}
         <Form aria-label="Add a person" onSubmit={handleAdd}>
           <Stack gap="medium">
             {/* Read-only while it adds, not disabled: the field has focus and must keep it. */}
-            <TextField ref={whoField} id="share-dialog-who" label="Name or email" value={who} readOnly={adding} error={Boolean(whoError)} errorText={whoError} helperText="They get an email with a link to this report." onChange={function (e) { setWho(e.target.value); setWhoError(''); }}/>
+            <PeoplePicker ref={whoField} id="share-dialog-who" label="Name or email" people={candidates} value={picked} onChange={function (next) { setPicked(next); setWhoError(''); }} query={who} onQueryChange={function (text) { setWho(text); setWhoError(''); }} allowEmail emailNote="Not in Acme. They get an invite." readOnly={adding} error={Boolean(whoError)} errorText={whoError} helperText="They get an email with a link to this report."/>
             <Cluster gap="small">
               <Select width={140} aria-label="Access for the new person" value={newLevel} options={levelOptions} disabled={adding} onChange={function (v) { return setNewLevel(typeof v === 'string' ? v : v[0]); }}/>
-              <Button size="medium" type="secondary" state={typed === '' ? 'disabled' : 'enabled'} label="Add" htmlType="submit" loading={adding}/>
+              <Button size="medium" type="secondary" state={picked.length === 0 ? 'disabled' : 'enabled'} label="Add" htmlType="submit" loading={adding}/>
             </Cluster>
           </Stack>
         </Form>

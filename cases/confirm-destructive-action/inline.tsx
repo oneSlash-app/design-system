@@ -53,7 +53,7 @@ export default function ConfirmDestructiveActionInline() {
           <Heading level={2} size="h5">Members</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">People who can open Acme Design.</Paragraph>
         </Stack>
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {members.map((m) => (
             <TableRow key={m.id}>
               <TableCell>{m.name}</TableCell>

@@ -37,6 +37,7 @@ module.exports = {
     "Say how many seats are used under the title: '7 of 8 seats used on the Free plan.'",
     "Sort a table by a Button in the header cell. Set `sort` on the `TableHeaderCell` of the sorted column only, and leave it unset on the others. The Button is named by its label alone: 'Name'.",
     "Use `state=\"selected\"` and an arrow on the Button of the column that is sorted. The first press sorts A to Z and the next one reverses it.",
+    "Give the list of rows `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.",
   ],
   dont: [
     "Do not show a role Select in a row of a person who cannot change roles, or in your own row.",

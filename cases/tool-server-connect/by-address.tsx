@@ -159,10 +159,10 @@ export default function ToolServerConnectByAddress({ canAdd = true }: { canAdd?:
         </Stack>
         {/* One line says why there is no Button, and who can connect a server. */}
         {!canAdd && <Alert type="info" variant="inline" message="Only admins can connect a tool server. Your admin is Dana Lee." autoDismiss={false} />}
-        <TableContainer>
+        <TableContainer stackOnPhone>
           {servers.map((s) => (
             <TableRow key={s.id}>
-              <TableCell width="36px"><Icon icon={Server} size="small" color="secondary" /></TableCell>
+              <TableCell width="36px" lead><Icon icon={Server} size="small" color="secondary" /></TableCell>
               <TableCell>
                 <Stack gap="small">
                   <Heading level={2} size="subtitle1">{s.name}</Heading>
