@@ -44,6 +44,11 @@ interface ItemListProps {
     onReorder?: (id: string, toIndex: number) => void;
     /** Words for the handle and for what a screen reader hears, when the defaults are not in your app's language */
     reorderLabels?: Partial<ReorderLabels>;
+    /**
+     * Makes the rows draggable, each carrying its id, so a row can be dropped on a `MenuItem` with `onDropItem`. No handles
+     * are shown and the list is not reordered. `onReorder` already does this, so it is only needed without it. Default false.
+     */
+    draggable?: boolean;
 }
-export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove, onReorder, reorderLabels }: ItemListProps): React.JSX.Element;
+export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove, onReorder, reorderLabels, draggable }: ItemListProps): React.JSX.Element;
 export { ItemList };

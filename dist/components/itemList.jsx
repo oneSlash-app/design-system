@@ -31,7 +31,7 @@ var MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 // only, so arrows typed in a field, or used to scroll the page, never move it.
 export default function ItemList(_a) {
     var _b;
-    var id = _a.id, items = _a.items, selectedId = _a.selectedId, onSelect = _a.onSelect, ariaLabel = _a["aria-label"], _c = _a.selectOnMove, selectOnMove = _c === void 0 ? 'md' : _c, onReorder = _a.onReorder, reorderLabels = _a.reorderLabels;
+    var id = _a.id, items = _a.items, selectedId = _a.selectedId, onSelect = _a.onSelect, ariaLabel = _a["aria-label"], _c = _a.selectOnMove, selectOnMove = _c === void 0 ? 'md' : _c, onReorder = _a.onReorder, reorderLabels = _a.reorderLabels, _d = _a.draggable, draggable = _d === void 0 ? false : _d;
     var rowId = function (itemId) { return "".concat(id, "-").concat(itemId); };
     // A link row's id is on the content inside its <a>, which is what takes focus
     var rowEl = function (itemId) {
@@ -61,9 +61,9 @@ export default function ItemList(_a) {
     // Reorder: a lifted row (and the place it came from), what the live region says, the line where a drag would land
     var reorder = onReorder && items.length > 1 ? onReorder : undefined;
     var words = __assign(__assign({}, defaultReorderLabels), reorderLabels);
-    var _d = useState(null), lifted = _d[0], setLifted = _d[1];
-    var _e = useState(''), said = _e[0], setSaid = _e[1];
-    var _f = useState(null), line = _f[0], setLine = _f[1];
+    var _e = useState(null), lifted = _e[0], setLifted = _e[1];
+    var _f = useState(''), said = _f[0], setSaid = _f[1];
+    var _g = useState(null), line = _g[0], setLine = _g[1];
     var dragId = useRef(null);
     // A blur with nowhere to go, taken for the user leaving the handle unless a render follows at once (see below)
     var blurred = useRef(null);
@@ -165,7 +165,7 @@ export default function ItemList(_a) {
       {items.map(function (item, index) {
             var selected = item.id === selectedId;
             var menuItem = (<MenuItem id={rowId(item.id)} href={item.href} role="button" label={item.label} secondLabel={item.secondLabel} tag={item.tag} userHandle={item.userHandle} userImgUrl={item.userImgUrl} isSelected={selected} aria-current={selected ? (item.href ? 'page' : true) : undefined} tabIndex={item.id === stop ? 0 : -1}/>);
-            return (<div key={item.id} className={reorder ? 'relative flex items-center gap-1' : undefined} draggable={reorder ? true : undefined} onDragStart={reorder
+            return (<div key={item.id} className={reorder ? 'relative flex items-center gap-1' : undefined} draggable={reorder || draggable ? true : undefined} onDragStart={reorder || draggable
                     ? function (e) {
                         dragId.current = item.id;
                         e.dataTransfer.effectAllowed = 'move';

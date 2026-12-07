@@ -65,13 +65,18 @@ interface ItemListProps {
   onReorder?: (id: string, toIndex: number) => void;
   /** Words for the handle and for what a screen reader hears, when the defaults are not in your app's language */
   reorderLabels?: Partial<ReorderLabels>;
+  /**
+   * Makes the rows draggable, each carrying its id, so a row can be dropped on a `MenuItem` with `onDropItem`. No handles
+   * are shown and the list is not reordered. `onReorder` already does this, so it is only needed without it. Default false.
+   */
+  draggable?: boolean;
 }
 
 const MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 // A list of rows beside their detail, moved with the keyboard. The keys are handled on the rows
 // only, so arrows typed in a field, or used to scroll the page, never move it.
-export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove = 'md', onReorder, reorderLabels }: ItemListProps) {
+export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove = 'md', onReorder, reorderLabels, draggable = false }: ItemListProps) {
   const rowId = (itemId: string) => `${id}-${itemId}`;
   // A link row's id is on the content inside its <a>, which is what takes focus
   const rowEl = (itemId: string) => {
@@ -213,9 +218,9 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
           <div
             key={item.id}
             className={reorder ? 'relative flex items-center gap-1' : undefined}
-            draggable={reorder ? true : undefined}
+            draggable={reorder || draggable ? true : undefined}
             onDragStart={
-              reorder
+              reorder || draggable
                 ? (e) => {
                     dragId.current = item.id;
                     e.dataTransfer.effectAllowed = 'move';

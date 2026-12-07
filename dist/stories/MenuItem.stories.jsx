@@ -9,10 +9,20 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 import React from "react";
 import MenuItem from "../components/menuItem";
 import Menu from "../components/menu";
 import IconButton from "../components/iconButton";
+import ItemList from "../components/itemList";
 var meta = {
     title: "Components/MenuItem",
     component: MenuItem,
@@ -166,4 +176,45 @@ export var NavigableDisabledProbe = {
       <MenuItem size="small" label="Rename" role="menuitem" disabled/>
       <MenuItem size="small" label="Delete" role="menuitem"/>
     </Menu>); },
+};
+var dropRows = [
+    { id: "budget", label: "Budget review" },
+    { id: "hiring", label: "Hiring plan" },
+    { id: "launch", label: "Launch checklist" },
+];
+function DropRows(_a) {
+    var _b = _a.probe, probe = _b === void 0 ? false : _b;
+    var _c = React.useState([]), moved = _c[0], setMoved = _c[1];
+    var _d = React.useState(0), calls = _d[0], setCalls = _d[1];
+    var _e = React.useState("none"), last = _e[0], setLast = _e[1];
+    var drop = function (folder) { return function (id) {
+        setCalls(function (n) { return n + 1; });
+        setLast("".concat(id, " to ").concat(folder));
+        setMoved(function (now) { return __spreadArray(__spreadArray([], now, true), [id], false); });
+    }; };
+    var rows = dropRows.filter(function (row) { return !moved.includes(row.id); });
+    return (<div className="flex gap-6 p-4">
+      <div style={{ width: 240 }}>
+        <ItemList id="tasks" aria-label="Tasks" items={rows} onSelect={function () { }} draggable/>
+      </div>
+      <div style={{ width: 240 }} className="flex flex-col gap-1">
+        <MenuItem id="folder-archive" size="small" iconName="Folder" label="Archive" role="button" onClick={function () { }} onDropItem={drop("Archive")}/>
+        <MenuItem id="folder-website" size="small" iconName="Folder" label="Website" role="button" onClick={function () { }} onDropItem={drop("Website")}/>
+        <MenuItem id="folder-locked" size="small" iconName="Folder" label="Locked" role="button" disabled onDropItem={drop("Locked")}/>
+        <MenuItem id="folder-plans" size="small" iconName="Folder" label="Plans" href="#plans" onDropItem={drop("Plans")}/>
+        {probe && (<>
+            <output>{"Calls: ".concat(calls)}</output>
+            <output>{"Last: ".concat(last)}</output>
+          </>)}
+      </div>
+    </div>);
+}
+// A row dragged out of a draggable ItemList can be dropped on a MenuItem with onDropItem. While it is over the row, the row takes the selected fill and a 2px outline.
+export var DropTarget = {
+    render: function () { return <DropRows />; },
+};
+// For tests/interactions.spec.ts only: counts the drops on four rows, one of them disabled and one a link.
+export var DropTargetProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <DropRows probe/>; },
 };

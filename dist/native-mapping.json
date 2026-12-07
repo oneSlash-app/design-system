@@ -173,7 +173,7 @@
       "ods": "itemList",
       "swiftui": "`List(selection:)` inside a `NavigationSplitView`",
       "compose": "A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows",
-      "note": "The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. Reordering rows is `.onMove` with `EditButton` (SwiftUI) or a drag handle with `ReorderableItem` (Compose); the system draws its own handle."
+      "note": "The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. Reordering rows is `.onMove` with `EditButton` (SwiftUI) or a drag handle with `ReorderableItem` (Compose); the system draws its own handle. A row dragged onto a `MenuItem` with `onDropItem` is `.draggable` on the row and `.dropDestination(for:)` on the target (SwiftUI), or `dragAndDropSource` and `dragAndDropTarget` (Compose)."
     },
     {
       "ods": "keyCap",
@@ -241,7 +241,7 @@
       "ods": "menuItem",
       "swiftui": "`Button` inside a `Menu`",
       "compose": "`DropdownMenuItem`",
-      "note": "In a sidebar: a `List` row / `NavigationDrawerItem`."
+      "note": "In a sidebar: a `List` row / `NavigationDrawerItem`. With `onDropItem`, the row takes a dragged list row: `.dropDestination(for:)` (SwiftUI) or `dragAndDropTarget` (Compose); the system draws the highlight."
     },
     {
       "ods": "message",

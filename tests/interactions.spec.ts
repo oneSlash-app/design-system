@@ -4215,6 +4215,82 @@ test.describe('ItemList reorder', () => {
   });
 });
 
+test.describe('MenuItem onDropItem', () => {
+  const probe = '/iframe.html?id=components-menuitem--drop-target-probe&viewMode=story';
+  test.beforeEach(async ({ page }) => {
+    await page.goto(probe);
+    await expect(page.locator('#folder-locked')).toBeVisible();
+  });
+  const calls = (page: Page) => page.getByText(/^Calls:/);
+  const last = (page: Page) => page.getByText(/^Last:/);
+  // A drag event with the given kind of data, sent to a row. Returns whether the row took the event (preventDefault).
+  const send = (page: Page, id: string, type: string, kind: 'row' | 'file' | 'text') =>
+    page.evaluate(
+      ([id, type, kind]) => {
+        const data = new DataTransfer();
+        if (kind === 'row') data.setData('application/x-ods-item', 'budget');
+        else if (kind === 'text') data.setData('text/plain', 'budget');
+        else data.items.add(new File(['x'], 'notes.txt'));
+        const event = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data });
+        document.getElementById(id)!.dispatchEvent(event);
+        return event.defaultPrevented;
+      },
+      [id, type, kind] as const,
+    );
+
+  test('a row dropped on a MenuItem calls onDropItem with the row id', async ({ page }) => {
+    await page.locator('#tasks-budget').dragTo(page.locator('#folder-archive'));
+    await expect(calls(page)).toHaveText('Calls: 1');
+    await expect(last(page)).toHaveText('Last: budget to Archive');
+    // A link row takes a drop too
+    await page.locator('#tasks-hiring').dragTo(page.locator('#folder-plans'));
+    await expect(last(page)).toHaveText('Last: hiring to Plans');
+    await expect(calls(page)).toHaveText('Calls: 2');
+  });
+
+  test('the row shows the drop state while a list row is over it, and clears it on leave and on drop', async ({ page }) => {
+    const folder = page.locator('#folder-website');
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    expect(await send(page, 'folder-website', 'dragenter', 'row')).toBe(true);
+    expect(await send(page, 'folder-website', 'dragover', 'row')).toBe(true);
+    await expect(folder).toHaveClass(/bg-primary-dark/);
+    await expect(folder).toHaveClass(/(^|\s)outline-2(\s|$)/);
+    await send(page, 'folder-website', 'dragleave', 'row');
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    await expect(folder).not.toHaveClass(/(^|\s)outline-2(\s|$)/);
+    await send(page, 'folder-website', 'dragover', 'row');
+    await expect(folder).toHaveClass(/bg-primary-dark/);
+    await send(page, 'folder-website', 'drop', 'row');
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    await expect(calls(page)).toHaveText('Calls: 1');
+    // A drag that ends somewhere else clears it too
+    await send(page, 'folder-website', 'dragover', 'row');
+    await expect(folder).toHaveClass(/bg-primary-dark/);
+    await page.evaluate(() => document.body.dispatchEvent(new DragEvent('dragend', { bubbles: true })));
+    await expect(folder).not.toHaveClass(/bg-primary-dark/);
+    await expect(calls(page)).toHaveText('Calls: 1');
+  });
+
+  test('a dragged file shows no drop state on a MenuItem', async ({ page }) => {
+    const folder = page.locator('#folder-archive');
+    for (const kind of ['file', 'text'] as const) {
+      expect(await send(page, 'folder-archive', 'dragenter', kind)).toBe(false);
+      expect(await send(page, 'folder-archive', 'dragover', kind)).toBe(false);
+      await expect(folder).not.toHaveClass(/bg-primary-dark/);
+      await expect(folder).not.toHaveClass(/(^|\s)outline-2(\s|$)/);
+      expect(await send(page, 'folder-archive', 'drop', kind)).toBe(false);
+    }
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+
+  test('a disabled MenuItem accepts no drop', async ({ page }) => {
+    expect(await send(page, 'folder-locked', 'dragover', 'row')).toBe(false);
+    await expect(page.locator('#folder-locked')).not.toHaveClass(/bg-primary-dark/);
+    await page.locator('#tasks-budget').dragTo(page.locator('#folder-locked'));
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+});
+
 test.describe('DateField and Calendar', () => {
   const probe = '/iframe.html?id=components-datefield--date-field-probe&viewMode=story';
   // "Today" is Nov 16, 2026 at noon on the test machine's own clock

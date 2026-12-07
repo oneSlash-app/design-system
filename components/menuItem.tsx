@@ -1,10 +1,11 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import IconSlot from './iconSlot';
 import NextLink from 'next/link';
 import UserImage from './userImage';
 import Tag from './tag';
 import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { ITEM_DRAG_TYPE } from '../internal/reorder';
 
 
 interface MenuItemProps {
@@ -75,9 +76,42 @@ interface MenuItemProps {
    * on press, or show the reason in text they can see.
    */
   disabled?: boolean;
+  /**
+   * Makes the row a place a list row can be dropped on: a row dragged out of an `ItemList` with `draggable` or
+   * `onReorder`. It gets the row's id, once, on the drop. While such a drag is over the row it shows the selected
+   * fill and a 2px outline, and clears them when the drag leaves, ends elsewhere or drops. A dragged file or text
+   * shows nothing and does nothing. Not called while `disabled`. A drop is a pointer action: give the same move
+   * a keyboard way, such as `onClick` opening a place to choose.
+   */
+  onDropItem?: (id: string) => void;
 }
 
-export default function MenuItem({
+// Hooks live only in DropMenuItem, so a MenuItem without onDropItem stays a plain function of its props
+type DropState = { over: boolean; setOver: (over: boolean) => void };
+
+export default function MenuItem(props: MenuItemProps) {
+  return props.onDropItem ? <DropMenuItem {...props} /> : renderMenuItem(props, null);
+}
+
+function DropMenuItem(props: MenuItemProps) {
+  // A list row is being dragged over this row
+  const [over, setOver] = useState(false);
+  const accepts = !props.disabled;
+  useEffect(() => {
+    if (!over) return;
+    // The drag can end anywhere without a leave on this row (Escape, a drop elsewhere)
+    const clear = () => setOver(false);
+    window.addEventListener('dragend', clear, true);
+    window.addEventListener('drop', clear, true);
+    return () => {
+      window.removeEventListener('dragend', clear, true);
+      window.removeEventListener('drop', clear, true);
+    };
+  }, [over]);
+  return renderMenuItem(props, { over: over && accepts, setOver });
+}
+
+function renderMenuItem({
   href,
   iconName,
   icon,
@@ -104,7 +138,8 @@ export default function MenuItem({
   'aria-keyshortcuts': ariaKeyShortcuts,
   level = 1,
   disabled = false,
-}: MenuItemProps) {
+  onDropItem,
+}: MenuItemProps, drop: DropState | null) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
   const labelClass = { tiny: 'text-caption', small: 'text-body2', medium: 'text-body1' }[size];
@@ -112,7 +147,12 @@ export default function MenuItem({
   // One step smaller than the row so a tag never makes its row taller
   const tagSize = { tiny: 'tiny', small: 'tiny', medium: 'small' }[size] as 'tiny' | 'small';
   const paddingClass = size === 'tiny' ? 'p-1' : 'p-2';
-  const danger = color === 'danger' && !isSelected;
+  // While a list row is over this row it looks selected, with an outline so the shape says it too
+  const over = !!drop?.over;
+  const accepts = !!drop && !disabled;
+  const isItemDrag = (e: React.DragEvent) => Array.from(e.dataTransfer.types).includes(ITEM_DRAG_TYPE);
+  const lit = !!isSelected || over;
+  const danger = color === 'danger' && !lit;
   // A disabled row is never a link, so everything a plain row carries stays on it
   const link = disabled ? undefined : href;
 
@@ -131,14 +171,35 @@ export default function MenuItem({
       aria-keyshortcuts={link ? undefined : ariaKeyShortcuts}
       className={`
         flex items-center ${paddingClass} rounded-control ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} justify-between text-left ${stateTransition} ${disabled ? '' : pressFeedbackAny} ${focusRing}
-        ${isSelected
+        ${lit
           ? 'bg-primary-dark text-primary-contrast'
           : disabled ? '' : `hover:bg-background-accent200 ${isActive ? 'bg-background-accent200' : ''}`}
-        ${className}
+        ${className}${over ? ' outline outline-2 -outline-offset-2 outline-fg-primary' : ''}
       `}
       style={{ width: '100%' }}
       // A link row's onClick is on the <a>: a click on the row bubbles to it, and Enter on the link reaches it
       onClick={disabled || link ? undefined : onClick}
+      onDragEnter={accepts ? (e) => {
+        if (!isItemDrag(e)) return;
+        e.preventDefault();
+        drop?.setOver(true);
+      } : undefined}
+      onDragOver={accepts ? (e) => {
+        if (!isItemDrag(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        drop?.setOver(true);
+      } : undefined}
+      onDragLeave={accepts ? (e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) drop?.setOver(false);
+      } : undefined}
+      onDrop={accepts ? (e) => {
+        if (!isItemDrag(e)) return;
+        e.preventDefault();
+        drop?.setOver(false);
+        const id = e.dataTransfer.getData(ITEM_DRAG_TYPE);
+        if (id) onDropItem?.(id);
+      } : undefined}
       onKeyDown={(e) => {
         if (!link && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
@@ -156,15 +217,15 @@ export default function MenuItem({
         ) : (
           <IconSlot
             icon={iconName}
-            className={`${iconSize} flex-shrink-0 ${isSelected ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}
+            className={`${iconSize} flex-shrink-0 ${lit ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}
           />
         )}
         <div className="flex flex-col min-w-0">
-          <span className={`truncate ${labelClass} ${isSelected ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-primary'}`}>
+          <span className={`truncate ${labelClass} ${lit ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-primary'}`}>
             {label}
           </span>
           {secondLabel && (
-            <span className={`truncate ${secondLabelClass} opacity-70 ${isSelected ? 'text-primary-contrast' : 'text-fg-primary'}`}>
+            <span className={`truncate ${secondLabelClass} opacity-70 ${lit ? 'text-primary-contrast' : 'text-fg-primary'}`}>
               {secondLabel}
             </span>
           )}
@@ -181,12 +242,12 @@ export default function MenuItem({
             iconName={tag.iconName as any}
             // 'default' has a fill that stays visible on the menu background
             color={tag.color ?? 'default'}
-            onSelectedRow={!!isSelected}
+            onSelectedRow={lit}
           />
         )}
         <IconSlot
           icon={iconRight}
-          className={`${iconSize} ${isSelected ? 'text-primary-contrast' : 'text-fg-secondary'} flex-shrink-0`}
+          className={`${iconSize} ${lit ? 'text-primary-contrast' : 'text-fg-secondary'} flex-shrink-0`}
         />
         {rightAction && (
           <div onClick={(e) => e.stopPropagation()}>
