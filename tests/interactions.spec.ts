@@ -9090,7 +9090,7 @@ test.describe('Message ref', () => {
 test.describe('List cases (batch 13)', () => {
   test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab', 'older-messages-button', 'older-messages-auto', 'long-text-in-a-thread-long-message', 'long-text-in-a-thread-long-paste']) {
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab', 'older-messages-button', 'older-messages-auto', 'long-text-in-a-thread-long-message', 'long-text-in-a-thread-long-paste', 'long-job-modal', 'long-job-line', 'refresh-failure-line', 'edit-conflict-keep-mine', 'edit-conflict-compare']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -10150,5 +10150,419 @@ test.describe('Chat cases (batch 13)', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(chip).toBeFocused();
+  });
+});
+
+test.describe('State cases (batch 13)', () => {
+  const openJob = async (page: Page, option: 'modal' | 'line') => {
+    await page.goto(`/iframe.html?id=cases--long-job-${option}&viewMode=story`);
+    await expect(page.getByRole('button', { name: 'Import Launch plans' })).toBeVisible();
+  };
+  // A toast is an Alert in a fixed layer at the top of the window
+  const toasts = (page: Page) => page.locator('.fixed.top-4');
+
+  test('closing the Modal keeps the job and shows the line', async ({ page }) => {
+    await openJob(page, 'modal');
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const line = page.locator('#long-job-modal-line');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    // The Modal: focus on 'Close', the phase as a polite status, a meter and the count line
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    await expect(page.locator('#long-job-modal-phase')).toHaveAttribute('role', 'status');
+    await expect(page.locator('#long-job-modal-phase')).toHaveText('Importing files.');
+    await expect(page.locator('#long-job-modal-count')).toHaveText(/^\d+ of 12 files$/);
+    await expect(dialog.getByRole('meter', { name: 'Import progress' })).toHaveAttribute('aria-valuetext', /^\d+ of 12 files$/);
+    await expect(dialog.getByRole('button', { name: 'Stop Import' })).toBeVisible();
+    await expect(line).toHaveCount(0);
+
+    // Escape closes it. The job goes on: the Button that started it has focus and is still busy, with its own label
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(start).toBeFocused();
+    await expect(start).toHaveAttribute('aria-busy', 'true');
+    await expect(start).toHaveText('Import');
+    await expect(line).toContainText(/Importing \d+ of 12 files\. You can keep working\./);
+    await expect(line.getByRole('button', { name: 'Stop Import' })).toBeVisible();
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Importing Launch plans. You can keep working.');
+
+    // It ends while the Modal is closed: the result is in the line, with each failed file and its reason
+    await expect(line).toContainText('Imported 10 of 12 files.', { timeout: 10000 });
+    await expect(page.getByText('2 files could not be imported:')).toBeVisible();
+    await expect(page.getByText('Q3 numbers.csv: The connection dropped.')).toBeVisible();
+    await expect(page.getByText('Launch video.mov: The file is larger than 25 MB.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try Failed Again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Imported 10 of 12 files. 2 files could not be imported.');
+    // Focus was not taken from where the person was, the Modal did not come back, and there is no toast
+    await expect(start).toBeFocused();
+    await expect(start).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test('Try Failed Again runs only the failed files', async ({ page }) => {
+    await openJob(page, 'modal');
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const phase = page.locator('#long-job-modal-phase');
+    const count = page.locator('#long-job-modal-count');
+    const retry = dialog.getByRole('button', { name: 'Try Failed Again' });
+    const done = dialog.getByRole('button', { name: 'Done' });
+    await start.click();
+    // The first run ends in the Modal: the result took the place of 'Close', so focus is on 'Done'
+    await expect(phase).toHaveText('Imported 10 of 12 files.', { timeout: 10000 });
+    await expect(done).toBeFocused();
+    await expect(dialog.getByText('2 files could not be imported:')).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveText(['Q3 numbers.csv: The connection dropped.', 'Launch video.mov: The file is larger than 25 MB.']);
+
+    // The second run counts the two failed files only, and focus is on 'Close'
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(phase).toHaveText('Trying the failed files again.');
+    await expect(count).toHaveText(/^[12] of 2 files$/);
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    // One of them came in. The result counts all twelve and says the other failed again
+    await expect(phase).toHaveText('Imported 11 of 12 files.');
+    await expect(done).toBeFocused();
+    await expect(dialog.getByText('1 file failed again:')).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveText(['Launch video.mov: The file is larger than 25 MB.']);
+
+    // A second 'Try Failed Again' fails again: one file runs, and the result reads the same
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(count).toHaveText('1 of 1 file');
+    await expect(phase).toHaveText('Imported 11 of 12 files.');
+    await expect(dialog.getByText('1 file failed again:')).toBeVisible();
+    await expect(dialog.getByRole('listitem')).toHaveText(['Launch video.mov: The file is larger than 25 MB.']);
+    await expect(done).toBeFocused();
+
+    // 'Done' closes the Modal, and focus is back on the Button that started the job
+    await page.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(start).toBeFocused();
+    await expect(start).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByText('12 files. 11 of 12 imported on Nov 16, 2026.')).toBeVisible();
+    await expect(page.locator('#long-job-modal-line')).toHaveCount(0);
+  });
+
+  test('a job where every file fails shows no success line', async ({ page }) => {
+    await openJob(page, 'line');
+    const start = page.getByRole('button', { name: 'Import Old scans' });
+    const line = page.locator('#long-job-line-line');
+    const said = page.locator('#long-job-line-status');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    await expect(line).toContainText('None of the 3 files could be imported.', { timeout: 10000 });
+    await expect(line).not.toContainText('Imported');
+    await expect(page.getByText(/could not be imported:/)).toHaveCount(0);
+    await expect(page.getByRole('listitem')).toHaveText(['Contract scan.tif: This kind of file cannot be read.', 'Receipt scan.tif: This kind of file cannot be read.', 'Old notes.doc: The file is empty.']);
+    await expect(said).toHaveText('None of the 3 files could be imported.');
+    await expect(start).toBeFocused();
+
+    // 'Try Failed Again' puts focus on 'Stop Import'. When all three fail again, the result says so and focus is on 'Done'
+    await page.getByRole('button', { name: 'Try Failed Again' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(line.getByRole('button', { name: 'Stop Import' })).toBeFocused();
+    await expect(line).toContainText(/Importing [123] of 3 files\. You can keep working\./);
+    await expect(page.getByText('3 files failed again:')).toBeVisible();
+    await expect(line).toContainText('None of the 3 files could be imported.');
+    await expect(line).not.toContainText('Imported');
+    await expect(said).toHaveText('None of the 3 files could be imported. 3 files failed again.');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test('Stop Import asks first, and a confirmed stop says what was and was not imported', async ({ page }) => {
+    await openJob(page, 'modal');
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const confirm = page.getByRole('dialog', { name: 'Stop Import' });
+    const stop = dialog.getByRole('button', { name: 'Stop Import' });
+    const phase = page.locator('#long-job-modal-phase');
+    await page.getByRole('button', { name: 'Import Launch plans' }).click();
+    await expect(page.locator('#long-job-modal-count')).toBeVisible();
+    await stop.focus();
+    await page.keyboard.press('Enter');
+    // The confirm: 'Cancel' first and focused, then 'Stop'. Nothing has stopped yet
+    await expect(confirm).toBeVisible();
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect(confirm).toContainText("This stops the import of 'Launch plans'.");
+    await expect(confirm).toContainText('Files that are already imported are kept.');
+    await expect(phase).toHaveText('Importing files.');
+    // Escape means Cancel: the job runs on and focus is back on 'Stop Import'
+    await page.keyboard.press('Escape');
+    await expect(confirm).toHaveCount(0);
+    await expect(stop).toBeFocused();
+    await expect(phase).toHaveText('Importing files.');
+
+    await page.keyboard.press('Enter');
+    await confirm.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(confirm).toHaveCount(0);
+    // What was imported and what was not, with focus on 'Done' since 'Stop Import' is gone
+    await expect(phase).toHaveText(/^Import stopped\. (Imported \d+ of 12 files|No files were imported)\. \d+ files? (was|were) not started\.$/);
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused();
+    await expect(stop).toHaveCount(0);
+    // It stays stopped
+    const text = await phase.textContent();
+    await page.waitForTimeout(700);
+    await expect(phase).toHaveText(text!);
+  });
+
+  test('the line leaves focus where it is, shows no toast, and Done gives focus back', async ({ page }) => {
+    await openJob(page, 'line');
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    const other = page.getByRole('button', { name: 'Import Old scans' });
+    const line = page.locator('#long-job-line-line');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    // No Modal: the Button is busy with its own label and keeps focus, and the line counts
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(start).toBeFocused();
+    await expect(start).toHaveAttribute('aria-busy', 'true');
+    await expect(start).toHaveText('Import');
+    await expect(page.locator('#long-job-line-status')).toHaveText('Importing Launch plans. You can keep working.');
+    await expect(line).toContainText(/Importing \d+ of 12 files\. You can keep working\./);
+    // The line is not a live region of its own, so a screen reader does not hear every file
+    await expect(line).not.toHaveAttribute('role', /.+/);
+    // The person works on: focus moves to another control and stays there when the job ends
+    await other.focus();
+    await expect(line).toContainText('Imported 10 of 12 files.', { timeout: 10000 });
+    await expect(other).toBeFocused();
+    await expect(page.locator('#long-job-line-status')).toHaveText('Imported 10 of 12 files. 2 files could not be imported.');
+    await expect(toasts(page)).toHaveCount(0);
+    // 'Done' takes the result away and focus goes to the Button that started the job
+    await page.getByRole('button', { name: 'Done' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(line).toHaveCount(0);
+    await expect(start).toBeFocused();
+  });
+
+  test('a job that ends while the stop confirm is open closes it and puts focus on Done', async ({ page }) => {
+    await openJob(page, 'line');
+    const confirm = page.getByRole('dialog', { name: 'Stop Import' });
+    await page.getByRole('button', { name: 'Import Old scans' }).click();
+    await page.locator('#long-job-line-line').getByRole('button', { name: 'Stop Import' }).click();
+    await expect(confirm).toBeVisible();
+    // The three files end by themselves: nothing is left to stop
+    await expect(confirm).toHaveCount(0, { timeout: 10000 });
+    await expect(page.locator('#long-job-line-line')).toContainText('None of the 3 files could be imported.');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+  });
+
+  const openRefresh = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--refresh-failure-line&viewMode=story');
+    await expect(page.locator('#refresh-failure-line')).toBeVisible();
+  };
+
+  test('a failed refresh keeps the old rows under a warning line, and Try Again that fails keeps both', async ({ page }) => {
+    await openRefresh(page);
+    const line = page.locator('#refresh-failure-line');
+    const tryAgain = line.getByRole('button', { name: 'Try Again' });
+    const refresh = page.getByRole('button', { name: 'Refresh comments' });
+    await expect(line).toContainText('Could not refresh. Showing comments from 2:40 PM.');
+    await expect(line).toHaveAttribute('role', 'status');
+    await expect(line).toHaveClass(/bg-warning-alertBg/);
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    // Busy with its own label and focus. One refresh at a time, so 'Refresh' waits
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toHaveText('Try Again');
+    await expect(tryAgain).toBeFocused();
+    await expect(refresh).toBeDisabled();
+    // The example's first try fails again: the rows, the line and its time stay, and a hidden status says so
+    await expect(page.locator('#refresh-failure-status')).toHaveText('Could not refresh again.');
+    await expect(page.locator('#refresh-failure-status')).toHaveAttribute('role', 'status');
+    await expect(line).toContainText('Could not refresh. Showing comments from 2:40 PM.');
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await expect(tryAgain).toBeFocused();
+    await expect(tryAgain).not.toHaveAttribute('aria-busy', 'true');
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test('Try Again that works removes the line with no toast and moves focus to Refresh, which keeps its name while it works', async ({ page }) => {
+    await openRefresh(page);
+    const line = page.locator('#refresh-failure-line');
+    const tryAgain = line.getByRole('button', { name: 'Try Again' });
+    const refresh = page.getByRole('button', { name: 'Refresh comments' });
+    const said = page.locator('#refresh-failure-status');
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    await expect(said).toHaveText('Could not refresh again.');
+    await page.keyboard.press('Enter');
+    // It works: the line and its Button are gone, the new rows are under the old ones, and focus is on 'Refresh'
+    await expect(line).toHaveCount(0);
+    await expect(page.getByRole('article')).toHaveCount(5);
+    await expect(refresh).toBeFocused();
+    await expect(said).toHaveText('Comments refreshed. 2 new comments.');
+    await expect(toasts(page)).toHaveCount(0);
+
+    // 'Refresh' is busy under the same name and keeps focus. This one fails: the line is back with the newer time
+    await page.keyboard.press('Enter');
+    await expect(refresh).toHaveAttribute('aria-busy', 'true');
+    await expect(refresh).toHaveAttribute('aria-label', 'Refresh comments');
+    await expect(refresh).toBeFocused();
+    await expect(line).toContainText('Could not refresh. Showing comments from 2:52 PM.');
+    await expect(page.getByRole('article')).toHaveCount(5);
+    await expect(refresh).toBeFocused();
+    // From 'Refresh' a refresh that works leaves focus where it is
+    await page.keyboard.press('Enter');
+    await expect(line).toHaveCount(0);
+    await expect(refresh).toBeFocused();
+    await expect(said).toHaveText('Comments refreshed. No new comments.');
+    await expect(page.getByRole('article')).toHaveCount(5);
+  });
+
+  const mineShort = 'Ship the new billing page to every customer by Dec 4, 2026.';
+  const theirsShort = 'Ship the new billing page to ten customers by Nov 30, 2026, then to everyone.';
+  const conflictText = 'Ben Carter changed this plan at 2:40 PM. Your changes are not saved.';
+
+  test("keep-mine keeps the person's text until they choose, and Copy My Text says Copied for 2 seconds", async ({ page }) => {
+    // A clipboard that takes the text, and keeps it for the test to read
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (t: string) => { (window as unknown as { copied: string }).copied = t; return Promise.resolve(); } },
+      });
+    });
+    await page.goto('/iframe.html?id=cases--edit-conflict-keep-mine&viewMode=story');
+    const field = page.getByRole('textbox', { name: 'Goal' });
+    const alert = page.getByRole('alert');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(alert).toHaveText(conflictText);
+    await expect(alert.getByRole('button')).toHaveCount(0);
+    await expect(field).toHaveValue(mineShort);
+    // Save waits while the conflict is open, can still take focus, and points at the Alert
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).toHaveAttribute('aria-describedby', 'edit-conflict-keep-mine-alert');
+    await save.focus();
+    await expect(save).toBeFocused();
+
+    const copy = page.getByRole('button', { name: 'Copy My Text' });
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    const copied = page.getByRole('button', { name: 'Copied' });
+    await expect(copied).toBeFocused();
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(mineShort);
+    // Nothing else changed, and the label comes back
+    await expect(field).toHaveValue(mineShort);
+    await expect(alert).toHaveText(conflictText);
+    await expect(copy).toBeFocused({ timeout: 4000 });
+    await expect(copied).toHaveCount(0);
+  });
+
+  test('Load Their Version replaces the field with no confirm, and Undo puts the text back', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--edit-conflict-keep-mine&viewMode=story');
+    const field = page.getByRole('textbox', { name: 'Goal' });
+    const alert = page.getByRole('alert');
+    const load = page.getByRole('button', { name: 'Load Their Version' });
+    const undo = page.getByRole('button', { name: "Undo loading Ben Carter's version" });
+    await expect(alert).toHaveText(conflictText);
+    await load.focus();
+    await page.keyboard.press('Enter');
+    // At once, with no Modal: their text is in the field, the conflict is over, and focus is on 'Undo'
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(field).toHaveValue(theirsShort);
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByText("Your text was replaced with Ben Carter's version.")).toBeVisible();
+    await expect(undo).toBeFocused();
+    await expect(undo).toHaveText('Undo');
+
+    // Undo: the person's text is back, the conflict is open again, and focus is on the Button that was pressed
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(mineShort);
+    await expect(alert).toHaveText(conflictText);
+    await expect(undo).toHaveCount(0);
+    await expect(load).toBeFocused();
+
+    // An edit after loading ends the line, and the text can be saved: 'Saved' for 2 seconds
+    await page.keyboard.press('Enter');
+    await expect(undo).toBeFocused();
+    await field.fill(`${theirsShort} Dana Lee owns it.`);
+    await expect(undo).toHaveCount(0);
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).not.toHaveAttribute('aria-disabled', 'true');
+    await save.focus();
+    await page.keyboard.press('Enter');
+    await expect(save).toHaveAttribute('aria-busy', 'true');
+    const saved = page.getByRole('button', { name: 'Saved' });
+    await expect(saved).toBeFocused();
+    await expect(save).toBeFocused({ timeout: 4000 });
+    await expect(alert).toHaveCount(0);
+  });
+
+  const openCompare = async (page: Page) => {
+    await page.goto('/iframe.html?id=cases--edit-conflict-compare&viewMode=story');
+    await expect(page.getByRole('alert')).toHaveText(conflictText);
+  };
+
+  test('compare shows their version against mine, and Discard Mine can be undone', async ({ page }) => {
+    await openCompare(page);
+    const field = page.getByRole('textbox', { name: 'Plan' });
+    const diff = page.getByRole('region', { name: "Ben Carter's version against yours" });
+    const discard = page.getByRole('button', { name: 'Discard Mine' });
+    const undo = page.getByRole('button', { name: 'Undo discarding your text' });
+    const mine = await field.inputValue();
+    expect(mine).toContain('2. Test with five customers.');
+    // Their lines are marked removed and mine added, in words as well as by the mark
+    await expect(diff).toContainText('Removed: 2. Test with ten customers.');
+    await expect(diff).toContainText('Added: 2. Test with five customers.');
+    await expect(diff).toContainText('Removed: 4. Email every account owner.');
+    // The Diff follows the field as the person types
+    await field.fill(mine.replace('five customers', 'ten customers'));
+    await expect(diff).not.toContainText('Added: 2. Test with five customers.');
+    await field.fill(mine);
+    await expect(diff).toContainText('Added: 2. Test with five customers.');
+
+    await discard.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(field).toHaveValue(/2\. Test with ten customers\./);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(diff).toHaveCount(0);
+    await expect(undo).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(mine);
+    await expect(page.getByRole('alert')).toHaveText(conflictText);
+    await expect(discard).toBeFocused();
+  });
+
+  test('Save Mine Over Theirs is confirmed, and when it works focus goes to the Save Button, which reads Saved', async ({ page }) => {
+    await openCompare(page);
+    const field = page.getByRole('textbox', { name: 'Plan' });
+    const mine = await field.inputValue();
+    const open = page.getByRole('button', { name: 'Save Mine Over Theirs' });
+    const confirm = page.getByRole('dialog', { name: 'Save Mine Over Theirs' });
+    const cancel = confirm.getByRole('button', { name: 'Cancel' });
+    const action = confirm.getByRole('button', { name: 'Save', exact: true });
+    await open.focus();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toBeVisible();
+    await expect(cancel).toBeFocused();
+    await expect(confirm).toContainText('This replaces the changes Ben Carter made at 2:40 PM with your text.');
+    await expect(confirm).toContainText("Ben Carter's version stays in the plan's history.");
+    // Escape means Cancel: nothing is saved and focus is back on the Button
+    await page.keyboard.press('Escape');
+    await expect(confirm).toHaveCount(0);
+    await expect(open).toBeFocused();
+    await expect(page.getByRole('alert')).toHaveText(conflictText);
+
+    await page.keyboard.press('Enter');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    // While it saves the action is busy with its label, 'Cancel' waits and Escape does nothing
+    await expect(action).toHaveAttribute('aria-busy', 'true');
+    await expect(action).toHaveText('Save');
+    await expect(cancel).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeVisible();
+    // Saved: the Modal closes, the conflict is over, the text is the person's, and focus is on 'Saved'
+    await expect(confirm).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(field).toHaveValue(mine);
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeFocused({ timeout: 4000 });
   });
 });
