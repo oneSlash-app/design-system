@@ -9435,9 +9435,16 @@ test.describe('List cases (batch 13)', () => {
     await expect(line).toHaveCount(0);
 
     await link.click();
-    // The status filter is cleared and the search, which the thread passes, stays on
-    await expect(line).toBeVisible();
+    // The status filter is cleared and the search, which the thread passes, stays on.
+    // Focus is on the heading of the opened thread, and a live region says the line
+    await expect(line.last()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: 'Filters cleared to show this thread.' })).toHaveCount(1);
+    // 'Undo' is the next stop a keyboard reaches above the list: Shift+Tab from the list goes to it
+    await threadRows(page).filter({ hasText: 'Budget review' }).focus();
+    await page.keyboard.press('Shift+Tab');
     await expect(page.getByRole('button', { name: 'Undo clearing the filters' })).toBeFocused();
+    await page.getByRole('heading', { level: 2, name: 'Budget review' }).focus();
     await expect(page.getByRole('button', { name: 'Filter by status', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
     await expect(count).toHaveText('3 of 5 threads match "review".');
@@ -9447,11 +9454,13 @@ test.describe('List cases (batch 13)', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
     // The line has no timer
     await page.waitForTimeout(5500);
-    await expect(line).toBeVisible();
+    await expect(line.last()).toBeVisible();
 
-    // No filter hides the thread now, so the same link clears nothing and shows no line
+    // No filter hides the thread now, so the same link clears nothing and shows no line. Focus still goes to the heading
     await link.click();
     await expect(line).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: 'Filters cleared' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Search: review' })).toBeVisible();
     await expect(count).toHaveText('3 of 5 threads match "review".');
 
@@ -9464,7 +9473,7 @@ test.describe('List cases (batch 13)', () => {
     await expect(count).toHaveText('1 of 5 threads match "plan", resolved.');
     await expect(page.getByRole('menu')).toHaveCount(0);
     await link.click();
-    await expect(line).toBeVisible();
+    await expect(line.last()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Filter by status: Resolved' })).toBeVisible();
     await expect(count).toHaveText('2 of 5 threads match resolved.');
@@ -9479,7 +9488,8 @@ test.describe('List cases (batch 13)', () => {
     const line = page.getByText('Filters cleared to show this thread.');
     await page.getByRole('button', { name: 'Open the Link to Budget Review' }).click();
     const undo = page.getByRole('button', { name: 'Undo clearing the filters' });
-    await expect(undo).toBeFocused();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await undo.focus();
     await page.keyboard.press('Enter');
     // The status filter is back, the line is gone, and focus is on the filter's Button, whose name says the filter
     await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeFocused();
@@ -9495,8 +9505,9 @@ test.describe('List cases (batch 13)', () => {
     await page.getByRole('button', { name: 'Open the Link to Budget Review' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Threads' })).toBeHidden();
-    await expect(line).toBeVisible();
-    await expect(undo).toBeFocused();
+    await expect(line.last()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Budget review' })).toBeFocused();
+    await undo.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Filter by status: Open' })).toBeFocused();
     await expect(line).toHaveCount(0);
@@ -9550,7 +9561,16 @@ test.describe('List cases (batch 13)', () => {
     const undo = page.getByRole('button', { name: 'Undo unarchiving Budget review' });
     await expect(undo).toBeFocused();
     await expect(undo).toHaveText('Undo');
-    await expect(page.getByRole('row').nth(1)).toHaveText(/^Budget review unarchived\.Undo$/);
+    // The row keeps its four cells, and 'Undo' is in the last one, under 'Actions'
+    const lineCells = page.getByRole('row').nth(1).getByRole('cell');
+    await expect(lineCells).toHaveText(['Budget review unarchived.', '', '', 'Undo']);
+    await expect(lineCells.last().getByRole('button', { name: 'Undo unarchiving Budget review' })).toBeVisible();
+    const underActions = await page.evaluate(() => {
+      const header = Array.from(document.querySelectorAll('[role="columnheader"]')).pop()!.getBoundingClientRect();
+      const undo = document.querySelector('[aria-label="Undo unarchiving Budget review"]')!.closest('[role="cell"]')!.getBoundingClientRect();
+      return Math.abs(header.left - undo.left) < 1;
+    });
+    expect(underActions).toBe(true);
     await expect(page.getByText('3 archived tasks')).toBeVisible();
     await expect(more('Budget review')).toHaveCount(0);
     // Still on 'Undo' once the menu has gone, and the line has no timer

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
+import VisuallyHidden from '../../components/visuallyHidden';
 import Paragraph from '../../components/paragraph';
 import Alert from '../../components/alert';
 import Button from '../../components/button';
@@ -42,7 +43,7 @@ export default function LinkedItemArrivalInAList() {
     var _h = useState(false), searchOpen = _h[0], setSearchOpen = _h[1];
     var _j = useState(null), filterAnchor = _j[0], setFilterAnchor = _j[1];
     var _k = useState(false), filterOpen = _k[0], setFilterOpen = _k[1];
-    var undoButton = useRef(null);
+    var openHeading = useRef(null);
     var searchButton = useRef(null);
     var filterButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
@@ -85,15 +86,10 @@ export default function LinkedItemArrivalInAList() {
         setGone(false);
         setOpenId(thread.id);
         setShowDetail(true);
-        if (took.status || took.query !== undefined) {
-            // The page says what it cleared, and focus goes to 'Undo', so a screen reader hears it too.
-            setCleared(took);
-            focusNext.current = function () { var _a; return (_a = undoButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
-        }
-        else {
-            // Nothing hid the thread, so nothing is cleared and no line shows.
-            setCleared(null);
-        }
+        // Focus goes to the thing the link pointed at: the heading of the open thread.
+        focusNext.current = function () { var _a; return (_a = openHeading.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        // The page says what it cleared. With no filter in the way, nothing is cleared and no line shows.
+        setCleared(took.status || took.query !== undefined ? took : null);
     }
     // The filters come back. The thread may leave the list, and it stays open beside it.
     // The line is gone, so focus goes to the Button of a filter that came back. Its name says the filter.
@@ -162,11 +158,13 @@ export default function LinkedItemArrivalInAList() {
             {/* What the list holds, and what the search and the filter leave. */}
             <Paragraph role="status" tone="secondary" size="body2" measure="none">{countLine}</Paragraph>
           </Stack>
+          {/* Focus is on the thread, so a live region says the line. It is on the page before its text is set. */}
+          <VisuallyHidden role="status">{cleared ? 'Filters cleared to show this thread.' : ''}</VisuallyHidden>
           {/* The line stays until the next action on the list or until the person leaves. It has no timer. */}
           {cleared && (<Surface tone="panel" padding="small" align="start">
               <Cluster justify="between">
                 <Paragraph size="body2" measure="none">Filters cleared to show this thread.</Paragraph>
-                <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo clearing the filters" onClickButton={function () { return undo(cleared); }}/>
+                <Button size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo clearing the filters" onClickButton={function () { return undo(cleared); }}/>
               </Cluster>
             </Surface>)}
           {/* A thread that is gone: one line, and the list as it is. */}
@@ -174,7 +172,7 @@ export default function LinkedItemArrivalInAList() {
           <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Threads" onClickButton={function () { return setShowDetail(false); }}/>}>
             {open && (<>
                 <Stack gap="small">
-                  <Heading level={2} size="h6">{open.title}</Heading>
+                  <Heading ref={openHeading} tabIndex={-1} level={2} size="h6">{open.title}</Heading>
                   <Paragraph tone="secondary" size="body2" measure="none">{open.from}, {open.status.toLowerCase()}</Paragraph>
                 </Stack>
                 <Stack gap="medium">

@@ -14,7 +14,7 @@ For: an app
 - Take the Alert away after 'Unarchive' on the item, make the fields editable, show the `Composer` and move focus to it.
 - Give archived items a page of their own, as the case 'Data table page' says: a `TitleBar`, the count with its unit, and a named table.
 - Show the name, who archived it and when in each row: 'Budget review', 'Ben Carter', 'Nov 12, 2026'.
-- Give the table `stackOnPhone`, as the case 'Delete confirm' says. Each row is read on its own and nothing is sorted, so nothing scrolls sideways on a phone.
+- Give the table `stackOnPhone`, as the case 'Delete confirm' says. Its columns are not compared or sorted, so it stacks on a phone. A table that is sorted scrolls in its named region instead, as the case 'Data table page' says.
 - Give each row one More menu, named for the row, with 'Unarchive' first, then a `Line` and a danger 'Delete'. Follow the case 'More menu'.
 - Turn the row into one line after 'Unarchive', as the case 'Undo' says: 'Budget review unarchived.' with 'Undo' where the More button was. Move focus to 'Undo'.
 - Keep that row until the person leaves the page. 'Undo' archives the item again, and focus goes back to the row's More button.
@@ -328,6 +328,9 @@ export default function ArchivedItemList() {
                     <TableCell>
                       <Paragraph size="body2" tone="secondary" measure="none">{t.name} unarchived.</Paragraph>
                     </TableCell>
+                    {/* The same four cells as every row, so 'Undo' sits under 'Actions', where the More button was. */}
+                    <TableCell width="150px">{null}</TableCell>
+                    <TableCell width="130px">{null}</TableCell>
                     <TableCell width="168px">
                       <Button ref={(el) => { undoButtons.current[t.id] = el; }} size="small" type="tertiary" state="enabled" label="Undo" aria-label={`Undo unarchiving ${t.name}`} onClickButton={() => undo(t)} />
                     </TableCell>

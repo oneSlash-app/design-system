@@ -154,6 +154,9 @@ export default function ArchivedItemList() {
                     <TableCell>
                       <Paragraph size="body2" tone="secondary" measure="none">{t.name} unarchived.</Paragraph>
                     </TableCell>
+                    {/* The same four cells as every row, so 'Undo' sits under 'Actions', where the More button was. */}
+                    <TableCell width="150px">{null}</TableCell>
+                    <TableCell width="130px">{null}</TableCell>
                     <TableCell width="168px">
                       <Button ref={function (el) { undoButtons.current[t.id] = el; }} size="small" type="tertiary" state="enabled" label="Undo" aria-label={"Undo unarchiving ".concat(t.name)} onClickButton={function () { return undo(t); }}/>
                     </TableCell>

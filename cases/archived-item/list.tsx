@@ -163,6 +163,9 @@ export default function ArchivedItemList() {
                     <TableCell>
                       <Paragraph size="body2" tone="secondary" measure="none">{t.name} unarchived.</Paragraph>
                     </TableCell>
+                    {/* The same four cells as every row, so 'Undo' sits under 'Actions', where the More button was. */}
+                    <TableCell width="150px">{null}</TableCell>
+                    <TableCell width="130px">{null}</TableCell>
                     <TableCell width="168px">
                       <Button ref={(el) => { undoButtons.current[t.id] = el; }} size="small" type="tertiary" state="enabled" label="Undo" aria-label={`Undo unarchiving ${t.name}`} onClickButton={() => undo(t)} />
                     </TableCell>

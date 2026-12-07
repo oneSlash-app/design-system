@@ -10,13 +10,14 @@ For: an app
 - Clear only a filter that would hide the item. A filter or a search that the item passes stays on.
 - Say what was cleared in one line above the list, 'Filters cleared to show this thread.', with an 'Undo' Button.
 - Show no line when no filter hid the item. Nothing was cleared.
-- Keep the line until the next action on the list or until the person leaves, as the case 'Undo' says. Move focus to 'Undo'.
-- Name the Button 'Undo clearing the filters'. It puts the filters back. The item may then leave the list, and it stays open.
-- Move focus after 'Undo' to the Button of a filter that came back. Its name says the filter, such as 'Filter by status: Open'.
-- Keep the search and filter Buttons beside the page heading, above the line, so they are on screen on a phone while the item is open.
+- Keep the line until the next action on the list or until the person leaves, as the case 'Undo' says.
+- Move focus to the heading of the open item on arrival, with `tabIndex={-1}`. Say the line in a `role="status"` part that is on the page before its text is set.
+- Name the Button 'Undo clearing the filters', and keep it the next stop above the list. It puts the filters back. The item may then leave the list, and it stays open.
+- Move focus after 'Undo' to the Button of a filter that came back, beside the page heading. Its name says the filter, such as 'Filter by status: Open'.
 - Scroll a linked message into view with the ref of its `Message`, and place it in the middle of the screen.
 - Mark the message with `tone="highlight"` for 2 seconds, then take the mark off. Keep the timer in a ref and clear it on unmount.
 - Move focus to the first control inside the message, such as its 'Copy link' button, with `preventScroll`. `Message` is not a tab stop, so the row itself cannot take focus.
+- Give a message with no control of its own a 'Copy link' `IconButton` in `actions`, so every message a link can point at has something to take focus.
 - Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused'. Read `useReducedMotion`, and do not animate the scroll when it is true.
 - Show one line in an info `Alert` when the item is gone: 'This message was deleted.', or 'This thread was deleted.' Leave the list or the thread as it is.
 - Follow the case 'No access' when the person may not see the item. Say it is there and who can open it.
@@ -35,7 +36,7 @@ For: an app
 
 Use when: The link opens one item in a list that may be filtered.
 
-Uses: `Alert`, `Button`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `ItemList`, `Line`, `Menu`, `MenuItem`, `PageShell`, `Paragraph`, `Popover`, `SettingsLayout`, `Stack`, `Surface`, `TextField`, `Tooltip`
+Uses: `Alert`, `Button`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `ItemList`, `Line`, `Menu`, `MenuItem`, `PageShell`, `Paragraph`, `Popover`, `SettingsLayout`, `Stack`, `Surface`, `TextField`, `Tooltip`, `VisuallyHidden`
 
 ```tsx
 'use client';
@@ -43,6 +44,7 @@ import { useEffect, useRef, useState } from 'react';
 import ItemList from 'oneslash-design-system/components/itemList';
 import { SettingsLayout } from 'oneslash-design-system/components/settingsSection';
 import Heading from 'oneslash-design-system/components/heading';
+import VisuallyHidden from 'oneslash-design-system/components/visuallyHidden';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Alert from 'oneslash-design-system/components/alert';
 import Button from 'oneslash-design-system/components/button';
@@ -94,7 +96,7 @@ export default function LinkedItemArrivalInAList() {
   const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
-  const undoButton = useRef<Focusable>(null);
+  const openHeading = useRef<HTMLHeadingElement>(null);
   const searchButton = useRef<Focusable>(null);
   const filterButton = useRef<Focusable>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
@@ -137,14 +139,10 @@ export default function LinkedItemArrivalInAList() {
     setGone(false);
     setOpenId(thread.id);
     setShowDetail(true);
-    if (took.status || took.query !== undefined) {
-      // The page says what it cleared, and focus goes to 'Undo', so a screen reader hears it too.
-      setCleared(took);
-      focusNext.current = () => undoButton.current?.focus();
-    } else {
-      // Nothing hid the thread, so nothing is cleared and no line shows.
-      setCleared(null);
-    }
+    // Focus goes to the thing the link pointed at: the heading of the open thread.
+    focusNext.current = () => openHeading.current?.focus();
+    // The page says what it cleared. With no filter in the way, nothing is cleared and no line shows.
+    setCleared(took.status || took.query !== undefined ? took : null);
   }
 
   // The filters come back. The thread may leave the list, and it stays open beside it.
@@ -251,12 +249,14 @@ export default function LinkedItemArrivalInAList() {
             {/* What the list holds, and what the search and the filter leave. */}
             <Paragraph role="status" tone="secondary" size="body2" measure="none">{countLine}</Paragraph>
           </Stack>
+          {/* Focus is on the thread, so a live region says the line. It is on the page before its text is set. */}
+          <VisuallyHidden role="status">{cleared ? 'Filters cleared to show this thread.' : ''}</VisuallyHidden>
           {/* The line stays until the next action on the list or until the person leaves. It has no timer. */}
           {cleared && (
             <Surface tone="panel" padding="small" align="start">
               <Cluster justify="between">
                 <Paragraph size="body2" measure="none">Filters cleared to show this thread.</Paragraph>
-                <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo clearing the filters" onClickButton={() => undo(cleared)} />
+                <Button size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo clearing the filters" onClickButton={() => undo(cleared)} />
               </Cluster>
             </Surface>
           )}
@@ -271,7 +271,7 @@ export default function LinkedItemArrivalInAList() {
             {open && (
               <>
                 <Stack gap="small">
-                  <Heading level={2} size="h6">{open.title}</Heading>
+                  <Heading ref={openHeading} tabIndex={-1} level={2} size="h6">{open.title}</Heading>
                   <Paragraph tone="secondary" size="body2" measure="none">{open.from}, {open.status.toLowerCase()}</Paragraph>
                 </Stack>
                 <Stack gap="medium">

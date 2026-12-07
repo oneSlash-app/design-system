@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
+import VisuallyHidden from '../../components/visuallyHidden';
 import Paragraph from '../../components/paragraph';
 import Alert from '../../components/alert';
 import Button from '../../components/button';
@@ -54,7 +55,7 @@ export default function LinkedItemArrivalInAList() {
   const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
-  const undoButton = useRef<Focusable>(null);
+  const openHeading = useRef<HTMLHeadingElement>(null);
   const searchButton = useRef<Focusable>(null);
   const filterButton = useRef<Focusable>(null);
   // Where focus goes after the next render, once the element it goes to is on screen.
@@ -97,14 +98,10 @@ export default function LinkedItemArrivalInAList() {
     setGone(false);
     setOpenId(thread.id);
     setShowDetail(true);
-    if (took.status || took.query !== undefined) {
-      // The page says what it cleared, and focus goes to 'Undo', so a screen reader hears it too.
-      setCleared(took);
-      focusNext.current = () => undoButton.current?.focus();
-    } else {
-      // Nothing hid the thread, so nothing is cleared and no line shows.
-      setCleared(null);
-    }
+    // Focus goes to the thing the link pointed at: the heading of the open thread.
+    focusNext.current = () => openHeading.current?.focus();
+    // The page says what it cleared. With no filter in the way, nothing is cleared and no line shows.
+    setCleared(took.status || took.query !== undefined ? took : null);
   }
 
   // The filters come back. The thread may leave the list, and it stays open beside it.
@@ -211,12 +208,14 @@ export default function LinkedItemArrivalInAList() {
             {/* What the list holds, and what the search and the filter leave. */}
             <Paragraph role="status" tone="secondary" size="body2" measure="none">{countLine}</Paragraph>
           </Stack>
+          {/* Focus is on the thread, so a live region says the line. It is on the page before its text is set. */}
+          <VisuallyHidden role="status">{cleared ? 'Filters cleared to show this thread.' : ''}</VisuallyHidden>
           {/* The line stays until the next action on the list or until the person leaves. It has no timer. */}
           {cleared && (
             <Surface tone="panel" padding="small" align="start">
               <Cluster justify="between">
                 <Paragraph size="body2" measure="none">Filters cleared to show this thread.</Paragraph>
-                <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo clearing the filters" onClickButton={() => undo(cleared)} />
+                <Button size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo clearing the filters" onClickButton={() => undo(cleared)} />
               </Cluster>
             </Surface>
           )}
@@ -231,7 +230,7 @@ export default function LinkedItemArrivalInAList() {
             {open && (
               <>
                 <Stack gap="small">
-                  <Heading level={2} size="h6">{open.title}</Heading>
+                  <Heading ref={openHeading} tabIndex={-1} level={2} size="h6">{open.title}</Heading>
                   <Paragraph tone="secondary" size="body2" measure="none">{open.from}, {open.status.toLowerCase()}</Paragraph>
                 </Stack>
                 <Stack gap="medium">
