@@ -70,9 +70,10 @@ interface MenuItemProps {
     /**
      * Makes the row a place a list row can be dropped on: a row dragged out of an `ItemList` with `draggable` or
      * `onReorder`. It gets the row's id, once, on the drop. While such a drag is over the row it shows the selected
-     * fill and a 2px outline, and clears them when the drag leaves, ends elsewhere or drops. A dragged file or text
-     * shows nothing and does nothing. Not called while `disabled`. A drop is a pointer action: give the same move
-     * a keyboard way, such as `onClick` opening a place to choose.
+     * fill and a 2px outline around it, like the focus ring, and clears them when the drag leaves, ends elsewhere or
+     * drops. A dragged file or text shows nothing and does nothing. Not called while `disabled`. A row dragged from
+     * another window of the same app is accepted too, so the id may be one this page does not know: check it. A drop
+     * is a pointer action: give the same move a keyboard way, such as `onClick` opening a place to choose.
      */
     onDropItem?: (id: string) => void;
 }

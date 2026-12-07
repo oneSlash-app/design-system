@@ -34,6 +34,10 @@ const probe = async (page: Page, args: Record<string, boolean> = {}) => {
 };
 const submits = (page: Page) => page.getByTestId('submits');
 
+// A toast is an Alert in a fixed layer at the top of the window. One helper for every test: the test that reads
+// the toast 'Code editor revoked.' through it proves the selector for the tests that expect no toast.
+const toasts = (page: Page) => page.locator('.fixed.top-4');
+
 // Waits until no CSS transition or animation is running. A Popover scales in from 0.85, so a click
 // aimed at an item mid-scale can hit the item above it; Playwright then scrolls the window to retry,
 // and a Popover inside a fixed Drawer lags one frame behind that scroll, so the retried click misses too.
@@ -4166,6 +4170,46 @@ test.describe('ItemList reorder', () => {
     await expect(handle(page, 'budget')).toBeFocused();
   });
 
+  test('a file dragged over the list after a row drag that never ended shows no line and takes no drop', async ({ page }) => {
+    await page.goto(probe);
+    await expect(order(page)).toHaveText(start);
+    // A row drag starts and its end never reaches the row (the row was dropped elsewhere and removed, say).
+    // Then a drag with other data comes over another row.
+    const over = (kind: 'row' | 'file') =>
+      page.evaluate((kind) => {
+        const data = new DataTransfer();
+        if (kind === 'row') data.setData('application/x-ods-item', 'budget');
+        else data.items.add(new File(['x'], 'notes.txt'));
+        const event = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data });
+        document.getElementById('tasks-hiring')!.dispatchEvent(event);
+        return event.defaultPrevented;
+      }, kind);
+    await page.evaluate(() => {
+      document.getElementById('tasks-budget')!.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }));
+    });
+    const line = page.locator('nav[aria-label="Tasks"] span[aria-hidden="true"].bg-fg-primary');
+    expect(await over('file')).toBe(false);
+    await expect(line).toHaveCount(0);
+    // The same drag with the row's own data is taken, so the check above can fail
+    expect(await over('row')).toBe(true);
+    await expect(line).toHaveCount(1);
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+
+  test('Arrow Down on the last row does nothing', async ({ page }) => {
+    await page.goto(probe);
+    const last = 'critique';
+    await handle(page, last).focus();
+    await page.keyboard.press('Space');
+    await expect(handle(page, last)).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+    await expect(handle(page, last)).toHaveAttribute('aria-pressed', 'true');
+    await expect(handle(page, last)).toBeFocused();
+  });
+
   test('leaving the handle drops the row where it is', async ({ page }) => {
     await page.goto(probe);
     await handle(page, 'budget').focus();
@@ -8173,6 +8217,9 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await item.click();
     await expect(dialog).toBeVisible();
     await expect(help).toHaveAttribute('aria-expanded', 'false');
+    // The menu fades out for a moment after the press. Escape waits until it is gone, as a person's would:
+    // while the item is still on the page, the Modal gives focus back to it, and then it is removed.
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(help).toBeFocused();
@@ -8246,6 +8293,8 @@ test.describe('Keyboard shortcuts help (batch 12)', () => {
     await page.getByRole('menuitem', { name: /Keyboard Shortcuts/ }).click();
     await expect(field).toBeFocused();
     await expect(field).toHaveValue('');
+    // The menu has faded out and is gone before Escape (see the first test)
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Help' })).toBeFocused();
   });
@@ -8987,23 +9036,38 @@ test.describe('LoadMore', () => {
     await expect(loads(page)).toHaveText('2');
   });
 
-  test('failedText shows under the Button, stays with Try Again while the next try loads, and no row in view moves', async ({ page }) => {
+  test('failedText shows under the Button and moves the rows down by its height, so Try Again stays in view; the retry and the rows that arrive move nothing', async ({ page }) => {
     await open(page, 'failed-text-probe');
     const line = box(page).locator('p').filter({ hasText: 'Could not load earlier messages.' });
     const row = page.getByRole('article', { name: 'Message 1000' });
     const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    const part = () => more(page).evaluate((el) => el.parentElement!.getBoundingClientRect().height);
+    const buttonTop = () => more(page).evaluate((el) => el.getBoundingClientRect().top);
     await expect(line).toHaveCount(0);
     const start = await top();
+    const partBefore = await part();
+    const buttonBefore = await buttonTop();
     await more(page).click();
     await expect(more(page)).toHaveText('Try Again');
     // The line is inside the part, right after the Button, and the first row still comes right after the part
     await expect(line).toBeVisible();
     expect(await more(page).evaluate((el) => [el.nextElementSibling!.textContent, el.parentElement!.nextElementSibling!.tagName])).toEqual(['Could not load earlier messages.', 'ARTICLE']);
-    // The line took room above the rows, and the rows are where they were
-    expect(Math.abs((await top()) - start)).toBeLessThanOrEqual(1);
+    // A failed load is not held: the box has not scrolled, the Button is where it was and wholly in view,
+    // and the rows are lower by what the line added to the part
+    expect(await box(page).evaluate((el) => el.scrollTop)).toBe(0);
+    expect(Math.abs((await buttonTop()) - buttonBefore)).toBeLessThanOrEqual(1);
+    await expect(more(page)).toBeInViewport({ ratio: 1 });
+    expect(await more(page).evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      const r = el.closest('[role=region]')!.getBoundingClientRect();
+      return b.top >= r.top && b.bottom <= r.bottom;
+    })).toBe(true);
+    const grew = (await part()) - partBefore;
+    expect(grew).toBeGreaterThan(10);
+    expect(Math.abs((await top()) - start - grew)).toBeLessThanOrEqual(1);
     const failed = await top();
-    // Pressed where it is: Playwright's own click would first scroll the Button fully into view
-    await more(page).evaluate((el: HTMLElement) => el.click());
+    // A real click: the Button is in view, so nothing has to scroll to reach it
+    await more(page).click();
     // The retry press itself moves nothing: the label and the line stay while it loads
     await expect(more(page)).toHaveAttribute('aria-busy', 'true');
     await expect(more(page)).toHaveText('Try Again');
@@ -9690,8 +9754,10 @@ test.describe('Chat cases (batch 13)', () => {
     await expect(proofread).not.toHaveAttribute('aria-busy', 'true');
     await expect(said).toHaveText('Suggestion ready.');
     // Removed and added words are marked by an element, a line and a hidden word, not by color alone
-    await expect(suggestion.locator('del').first()).toHaveText('Removed: i');
-    await expect(suggestion.locator('ins').first()).toHaveText('Added: I');
+    await expect(suggestion.locator('del').first()).toHaveText('Removed: i.');
+    await expect(suggestion.locator('ins').first()).toHaveText('Added: I.');
+    // A hidden '. ' ends each change, so a screen reader does not run 'i' and 'Added' together
+    await expect(suggestion).toContainText('Removed: i. Added: I.');
     await expect(suggestion.locator('del').first()).toHaveCSS('text-decoration-line', 'line-through');
     await expect(suggestion.locator('ins').first()).toHaveCSS('text-decoration-line', 'underline');
     // Nothing is replaced and nothing is sent until a press
@@ -9823,7 +9889,7 @@ test.describe('Chat cases (batch 13)', () => {
     await expect(page.getByRole('tabpanel', { name: 'Summary' })).toBeVisible();
   };
   // The source cards under the decisions: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open'
-  const cards = (page: Page) => page.getByRole('button', { name: /, Nov 16, 2026, .* [AP]M, Open$/ });
+  const cards = (page: Page) => page.getByRole('link', { name: /, Nov 16, 2026, .* [AP]M, Open$/ });
 
   test('the first Update shows the working state, then a warning over the old summary, and Update keeps focus', async ({ page }) => {
     await openSummary(page);
@@ -9888,7 +9954,10 @@ test.describe('Chat cases (batch 13)', () => {
 
   test("a decision's card opens its comment, marks it for 2 seconds and moves focus into it", async ({ page }) => {
     await openSummary(page);
-    await page.getByRole('button', { name: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open' }).focus();
+    // The card is a link to the comment's own address
+    const card = page.getByRole('link', { name: 'Dana Lee, Nov 16, 2026, 10:12 AM, Open' });
+    await expect(card).toHaveAttribute('href', '#record-summary-c4');
+    await card.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('tab', { name: 'Comments' })).toHaveAttribute('aria-selected', 'true');
     const row = page.locator('#record-summary-c4');
@@ -9955,9 +10024,20 @@ test.describe('Chat cases (batch 13)', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('article')).toHaveCount(20);
     await toTop(page);
+    const first = olderRow(page, 'Is there a limit for software this year?');
+    const partHeight = () => olderMore(page).evaluate((el) => el.parentElement!.getBoundingClientRect().height);
+    const start = await topOf(first);
+    const partBefore = await partHeight();
     // The example's second request fails
     await page.keyboard.press('Enter');
     await expect(failedLine(page)).toBeVisible();
+    // The failure is not held: the page has not scrolled, 'Try Again' is wholly in view, and the rows are lower
+    // by the height the line added
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(olderMore(page)).toBeInViewport({ ratio: 1 });
+    const grew = (await partHeight()) - partBefore;
+    expect(grew).toBeGreaterThan(10);
+    expect(Math.abs((await topOf(first)) - start - grew)).toBeLessThanOrEqual(1);
     // The line is under the Button, inside LoadMore, so the first message still comes right after LoadMore
     expect(await olderMore(page).evaluate((el) => el.nextElementSibling!.textContent)).toBe('Earlier messages could not load.');
     expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
@@ -9970,7 +10050,6 @@ test.describe('Chat cases (batch 13)', () => {
     await page.waitForTimeout(1200);
     await expect(page.getByRole('article')).toHaveCount(20);
     // The next press moves nothing: while it loads, the Button keeps 'Try Again' and the line stays
-    const first = olderRow(page, 'Is there a limit for software this year?');
     const before = await topOf(first);
     await page.keyboard.press('Enter');
     await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
@@ -10223,8 +10302,6 @@ test.describe('State cases (batch 13)', () => {
     await page.goto(`/iframe.html?id=cases--long-job-${option}&viewMode=story`);
     await expect(page.getByRole('button', { name: 'Import Launch plans' })).toBeVisible();
   };
-  // A toast is an Alert in a fixed layer at the top of the window
-  const toasts = (page: Page) => page.locator('.fixed.top-4');
 
   test('closing the Modal keeps the job and shows the line', async ({ page }) => {
     await openJob(page, 'modal');
@@ -10425,9 +10502,14 @@ test.describe('State cases (batch 13)', () => {
     await page.getByRole('button', { name: 'Import Launch plans' }).click();
     await page.clock.runFor(200);
     await expect(page.getByRole('dialog', { name: 'Import Files' })).toBeVisible();
-    // 500 ms to read the folder and 300 ms for each of eleven files, less the 200 ms above
-    await page.clock.runFor(300 + 11 * 300 + 50);
-    await expect(page.locator('#long-job-modal-count')).toHaveText('12 of 12 files');
+    // 500 ms to read the folder, less the 200 ms above, then 300 ms for each of eleven files. One step at a time:
+    // the job sets each timer from an effect, so the page shows a step before the clock runs to the next one.
+    await page.clock.runFor(300);
+    await expect(page.locator('#long-job-modal-count')).toHaveText('1 of 12 files');
+    for (let file = 2; file <= 12; file++) {
+      await page.clock.runFor(300);
+      await expect(page.locator('#long-job-modal-count')).toHaveText(`${file} of 12 files`);
+    }
   };
 
   test('a stop confirm opened while the last file runs closes when the job ends, with focus on Done', async ({ page }) => {
@@ -10693,8 +10775,6 @@ test.describe('State cases (batch 13)', () => {
 });
 
 test.describe('Source and setup cases (batch 13)', () => {
-  // A toast is an Alert in a fixed layer at the top of the window
-  const toasts = (page: Page) => page.locator('.fixed.top-4');
   // A clipboard that takes the text, and keeps it for the test to read
   const takeCopies = (page: Page) =>
     page.addInitScript(() => {

@@ -61,10 +61,17 @@ export default function ItemList(_a) {
     });
     // Reorder: a lifted row (and the place it came from), what the live region says, the line where a drag would land
     var reorder = onReorder && items.length > 1 ? onReorder : undefined;
-    var words = __assign(__assign({}, defaultReorderLabels), reorderLabels);
-    var _e = useState(null), lifted = _e[0], setLifted = _e[1];
-    var _f = useState(''), said = _f[0], setSaid = _f[1];
-    var _g = useState(null), line = _g[0], setLine = _g[1];
+    // A label given as undefined keeps its default
+    var words = __assign({}, defaultReorderLabels);
+    for (var _i = 0, _e = Object.keys(reorderLabels !== null && reorderLabels !== void 0 ? reorderLabels : {}); _i < _e.length; _i++) {
+        var key = _e[_i];
+        var given = reorderLabels === null || reorderLabels === void 0 ? void 0 : reorderLabels[key];
+        if (given)
+            words[key] = given;
+    }
+    var _f = useState(null), lifted = _f[0], setLifted = _f[1];
+    var _g = useState(''), said = _g[0], setSaid = _g[1];
+    var _h = useState(null), line = _h[0], setLine = _h[1];
     var dragId = useRef(null);
     // A blur with nowhere to go, taken for the user leaving the handle unless a render follows at once (see below)
     var blurred = useRef(null);
@@ -114,7 +121,9 @@ export default function ItemList(_a) {
     }; };
     // Where a drop on this row would land: before it, or after it when the pointer is in its lower half
     var onDragOver = function (item) { return function (e) {
-        if (!dragId.current)
+        // Only a row of this list, as it is now: a file, a row of another list, or an id left behind by a row that was
+        // dropped elsewhere and removed, shows no line and takes no drop
+        if (!dragId.current || !Array.from(e.dataTransfer.types).includes(ITEM_DRAG_TYPE) || !items.some(function (i) { return i.id === dragId.current; }))
             return;
         if (dragId.current === item.id)
             return setLine(null);

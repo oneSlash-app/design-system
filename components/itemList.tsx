@@ -104,7 +104,12 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
 
   // Reorder: a lifted row (and the place it came from), what the live region says, the line where a drag would land
   const reorder = onReorder && items.length > 1 ? onReorder : undefined;
-  const words = { ...defaultReorderLabels, ...reorderLabels };
+  // A label given as undefined keeps its default
+  const words = { ...defaultReorderLabels };
+  for (const key of Object.keys(reorderLabels ?? {}) as (keyof ReorderLabels)[]) {
+    const given = reorderLabels?.[key];
+    if (given) (words as Record<keyof ReorderLabels, unknown>)[key] = given;
+  }
   const [lifted, setLifted] = useState<{ id: string; start: number } | null>(null);
   const [said, setSaid] = useState('');
   const [line, setLine] = useState<{ id: string; after: boolean } | null>(null);
@@ -155,7 +160,9 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
 
   // Where a drop on this row would land: before it, or after it when the pointer is in its lower half
   const onDragOver = (item: ItemListItem) => (e: React.DragEvent<HTMLDivElement>) => {
-    if (!dragId.current) return;
+    // Only a row of this list, as it is now: a file, a row of another list, or an id left behind by a row that was
+    // dropped elsewhere and removed, shows no line and takes no drop
+    if (!dragId.current || !Array.from(e.dataTransfer.types).includes(ITEM_DRAG_TYPE) || !items.some((i) => i.id === dragId.current)) return;
     if (dragId.current === item.id) return setLine(null);
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';

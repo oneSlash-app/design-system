@@ -21,7 +21,10 @@ var holdRow = function (row, top) {
     if (parent)
         parent.scrollTop += moved;
 };
-// One small Button at the end of a list that has more. The app unmounts it when nothing is left.
+/**
+ * One small Button at the end of a list that has more. The app unmounts it when nothing is left. A load that
+ * returns no rows means nothing is left: the app should remove the part then, or `auto` asks again after every load.
+ */
 export default function LoadMore(_a) {
     var id = _a.id, label = _a.label, onLoad = _a.onLoad, _b = _a.loading, loading = _b === void 0 ? false : _b, _c = _a.failed, failed = _c === void 0 ? false : _c, failedText = _a.failedText, _d = _a.auto, auto = _d === void 0 ? false : _d, _e = _a.edge, edge = _e === void 0 ? 'bottom' : _e;
     var root = useRef(null);
@@ -74,7 +77,9 @@ export default function LoadMore(_a) {
     // At the top edge, a page added above pushes the rows down. The first row below the part is the anchor: its place
     // on screen is read just before the commit that adds the page (in render, where the DOM is still the old one,
     // and when the part is removed with the page) and the scroll moves by how far it has been pushed. A person who
-    // scrolled during the load keeps their place, and rows added at the other end do not count.
+    // scrolled during the load keeps their place, and rows added at the other end do not count. A load that ends with
+    // `failed` adds no page, only the line under the Button: holding then would scroll the Button out of view, so
+    // the rows move down by the line instead.
     var holding = useRef(false);
     var held = useRef(null);
     var snapshot = function () {
@@ -86,7 +91,7 @@ export default function LoadMore(_a) {
         snapshot();
     useIsomorphicLayoutEffect(function () {
         var now = edge === 'top' && loading;
-        if (holding.current && !now && held.current)
+        if (holding.current && !now && held.current && !failed)
             holdRow(held.current.row, held.current.top);
         holding.current = now;
         if (now && !held.current)

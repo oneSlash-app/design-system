@@ -4,6 +4,7 @@ import LoadMore from "../components/loadMore";
 import Message from "../components/message";
 import Paragraph from "../components/paragraph";
 import UserImage from "../components/userImage";
+import VisuallyHidden from "../components/visuallyHidden";
 
 const meta: Meta<typeof LoadMore> = {
   title: "Components/LoadMore",
@@ -34,6 +35,12 @@ export const Loading: Story = {
 // The page also says it in a live region, since the part announces nothing.
 export const Failed: Story = {
   args: { id: "failed-more", label: "Try Again", failed: true, failedText: "Could not load earlier messages.", onLoad: () => {} },
+  render: (args) => (
+    <>
+      <LoadMore {...args} />
+      <VisuallyHidden role="status">{args.failed ? args.failedText : ""}</VisuallyHidden>
+    </>
+  ),
 };
 
 const people = ["Ben Carter", "Omar Reyes", "Dana Lee"];

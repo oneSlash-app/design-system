@@ -79,9 +79,10 @@ interface MenuItemProps {
   /**
    * Makes the row a place a list row can be dropped on: a row dragged out of an `ItemList` with `draggable` or
    * `onReorder`. It gets the row's id, once, on the drop. While such a drag is over the row it shows the selected
-   * fill and a 2px outline, and clears them when the drag leaves, ends elsewhere or drops. A dragged file or text
-   * shows nothing and does nothing. Not called while `disabled`. A drop is a pointer action: give the same move
-   * a keyboard way, such as `onClick` opening a place to choose.
+   * fill and a 2px outline around it, like the focus ring, and clears them when the drag leaves, ends elsewhere or
+   * drops. A dragged file or text shows nothing and does nothing. Not called while `disabled`. A row dragged from
+   * another window of the same app is accepted too, so the id may be one this page does not know: check it. A drop
+   * is a pointer action: give the same move a keyboard way, such as `onClick` opening a place to choose.
    */
   onDropItem?: (id: string) => void;
 }
@@ -147,7 +148,8 @@ function renderMenuItem({
   // One step smaller than the row so a tag never makes its row taller
   const tagSize = { tiny: 'tiny', small: 'tiny', medium: 'small' }[size] as 'tiny' | 'small';
   const paddingClass = size === 'tiny' ? 'p-1' : 'p-2';
-  // While a list row is over this row it looks selected, with an outline so the shape says it too
+  // While a list row is over this row it looks selected, with an outline so the shape says it too. The outline sits
+  // outside the fill, as the focus ring does, so it shows against the page in every theme and mode.
   const over = !!drop?.over;
   const accepts = !!drop && !disabled;
   const isItemDrag = (e: React.DragEvent) => Array.from(e.dataTransfer.types).includes(ITEM_DRAG_TYPE);
@@ -174,7 +176,7 @@ function renderMenuItem({
         ${lit
           ? 'bg-primary-dark text-primary-contrast'
           : disabled ? '' : `hover:bg-background-accent200 ${isActive ? 'bg-background-accent200' : ''}`}
-        ${className}${over ? ' outline outline-2 -outline-offset-2 outline-fg-primary' : ''}
+        ${className}${over ? ' outline outline-2 outline-offset-2 outline-fg-primary' : ''}
       `}
       style={{ width: '100%' }}
       // A link row's onClick is on the <a>: a click on the row bubbles to it, and Enter on the link reaches it

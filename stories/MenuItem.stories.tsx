@@ -4,6 +4,7 @@ import MenuItem from "../components/menuItem";
 import Menu from "../components/menu";
 import IconButton from "../components/iconButton";
 import ItemList from "../components/itemList";
+import { ITEM_DRAG_TYPE } from "../internal/reorder";
 
 const meta: Meta<typeof MenuItem> = {
   title: "Components/MenuItem",
@@ -232,6 +233,17 @@ function DropRows({ probe = false }: { probe?: boolean }) {
 // A row dragged out of a draggable ItemList can be dropped on a MenuItem with onDropItem. While it is over the row, the row takes the selected fill and a 2px outline.
 export const DropTarget: Story = {
   render: () => <DropRows />,
+};
+
+// The drop state, held for the snapshot: a list row is over 'Website'. The row takes the selected fill, and a 2px
+// outline sits around it, off the fill, so it shows on the page in every theme. A real drag shows the same.
+export const DropTargetOver: Story = {
+  render: () => <DropRows />,
+  play: async ({ canvasElement }) => {
+    const data = new DataTransfer();
+    data.setData(ITEM_DRAG_TYPE, "budget");
+    canvasElement.querySelector("#folder-website")?.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer: data }));
+  },
 };
 
 // For tests/interactions.spec.ts only: counts the drops on four rows, one of them disabled and one a link.

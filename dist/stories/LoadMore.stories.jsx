@@ -12,6 +12,7 @@ import LoadMore from "../components/loadMore";
 import Message from "../components/message";
 import Paragraph from "../components/paragraph";
 import UserImage from "../components/userImage";
+import VisuallyHidden from "../components/visuallyHidden";
 var meta = {
     title: "Components/LoadMore",
     component: LoadMore,
@@ -36,6 +37,10 @@ export var Loading = {
 // The page also says it in a live region, since the part announces nothing.
 export var Failed = {
     args: { id: "failed-more", label: "Try Again", failed: true, failedText: "Could not load earlier messages.", onLoad: function () { } },
+    render: function (args) { return (<>
+      <LoadMore {...args}/>
+      <VisuallyHidden role="status">{args.failed ? args.failedText : ""}</VisuallyHidden>
+    </>); },
 };
 var people = ["Ben Carter", "Omar Reyes", "Dana Lee"];
 // A thread in a box that scrolls. The older page comes `delay` ms after onLoad, as an app's fetch does.

@@ -37,7 +37,8 @@ function renderMenuItem(_a, drop) {
     // One step smaller than the row so a tag never makes its row taller
     var tagSize = { tiny: 'tiny', small: 'tiny', medium: 'small' }[size];
     var paddingClass = size === 'tiny' ? 'p-1' : 'p-2';
-    // While a list row is over this row it looks selected, with an outline so the shape says it too
+    // While a list row is over this row it looks selected, with an outline so the shape says it too. The outline sits
+    // outside the fill, as the focus ring does, so it shows against the page in every theme and mode.
     var over = !!(drop === null || drop === void 0 ? void 0 : drop.over);
     var accepts = !!drop && !disabled;
     var isItemDrag = function (e) { return Array.from(e.dataTransfer.types).includes(ITEM_DRAG_TYPE); };
@@ -49,7 +50,7 @@ function renderMenuItem(_a, drop) {
     // A link wrapper is already focusable; otherwise the row itself takes focus
     tabIndex={disabled ? -1 : link ? undefined : tabIndex !== null && tabIndex !== void 0 ? tabIndex : 0} aria-disabled={disabled || undefined} aria-selected={role === 'option' ? ariaSelected !== null && ariaSelected !== void 0 ? ariaSelected : !!isSelected : undefined} aria-checked={!link && role === 'menuitemradio' ? !!isSelected : undefined} aria-current={link ? undefined : ariaCurrent} aria-label={link ? undefined : ariaLabel} aria-expanded={link ? undefined : ariaExpanded} aria-keyshortcuts={link ? undefined : ariaKeyShortcuts} className={"\n        flex items-center ".concat(paddingClass, " rounded-control ").concat(disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', " justify-between text-left ").concat(stateTransition, " ").concat(disabled ? '' : pressFeedbackAny, " ").concat(focusRing, "\n        ").concat(lit
             ? 'bg-primary-dark text-primary-contrast'
-            : disabled ? '' : "hover:bg-background-accent200 ".concat(isActive ? 'bg-background-accent200' : ''), "\n        ").concat(className).concat(over ? ' outline outline-2 -outline-offset-2 outline-fg-primary' : '', "\n      ")} style={{ width: '100%' }} 
+            : disabled ? '' : "hover:bg-background-accent200 ".concat(isActive ? 'bg-background-accent200' : ''), "\n        ").concat(className).concat(over ? ' outline outline-2 outline-offset-2 outline-fg-primary' : '', "\n      ")} style={{ width: '100%' }} 
     // A link row's onClick is on the <a>: a click on the row bubbles to it, and Enter on the link reaches it
     onClick={disabled || link ? undefined : onClick} onDragEnter={accepts ? function (e) {
             if (!isItemDrag(e))

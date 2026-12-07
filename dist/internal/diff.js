@@ -46,7 +46,10 @@ export function diffLines(before, after) {
     walk(a, b, function (i, j) { return out.push({ kind: 'same', text: a[i], oldNumber: i + 1, newNumber: j + 1 }); }, function (i) { return out.push({ kind: 'removed', text: a[i], oldNumber: i + 1 }); }, function (j) { return out.push({ kind: 'added', text: b[j], newNumber: j + 1 }); });
     return out;
 }
-/** Past this many tokens (words and the spaces between them) on either side nothing is matched, so the work stays small */
+/**
+ * Past this many tokens on either side nothing is matched, so the work stays small. The unit is tokens, not words:
+ * each word and each run of white space between two words is one token, so 2,000 tokens is about 1,000 words.
+ */
 export var MAX_DIFF_WORDS = 2000;
 // Spaces are tokens, so the pieces join back to the text. A text with no token gives none.
 var tokens = function (text) { return text.split(/(\s+)/).filter(function (token) { return token !== ''; }); };
@@ -54,7 +57,9 @@ var tokens = function (text) { return text.split(/(\s+)/).filter(function (token
  * A word-based diff by longest common subsequence. The texts are split at white space and the spaces are
  * tokens of their own, so joining the same and removed words gives `before` and joining the same and added
  * words gives `after`. Neighbours of one kind are joined, and a removed run comes before the added run that
- * replaces it. Past 2,000 tokens on either side all of `before` is removed and all of `after` is added.
+ * replaces it. Past 2,000 tokens on either side all of `before` is removed and all of `after` is added
+ * (`tooLongToDiff` says when). A text with no white space, such as Chinese or Japanese, is one token, so any
+ * change to it removes the whole text and adds the whole new one.
  */
 export function diffWords(before, after) {
     var a = tokens(before);
@@ -93,4 +98,12 @@ export function diffWords(before, after) {
     });
     flush();
     return out;
+}
+/**
+ * Whether `diffWords(before, after)` would give up and mark all of `before` removed and all of `after` added:
+ * true when either text has more than 2,000 tokens (words and the runs of white space between them, about
+ * 1,000 words). Show the new text plain then.
+ */
+export function tooLongToDiff(before, after) {
+    return tokens(before).length > MAX_DIFF_WORDS || tokens(after).length > MAX_DIFF_WORDS;
 }

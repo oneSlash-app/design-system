@@ -3930,6 +3930,12 @@ test('ItemList handle names come from reorderLabels', () => {
   assert.match(out, /aria-label="Move Budget review"/);
 });
 
+test('ItemList keeps the default for a reorder label given as undefined', () => {
+  const ItemList = load('itemList');
+  const out = html(h(ItemList, { id: 'tasks', items: budgetItems, onSelect: () => {}, 'aria-label': 'Tasks', onReorder: () => {}, reorderLabels: { handle: undefined, lifted: (label) => `${label} up` } }));
+  assert.match(out, /aria-label="Reorder Budget review"/);
+});
+
 test('MenuItem puts an explicit tabIndex on its link and adds nothing when none is given', () => {
   const MenuItem = load('menuItem');
   assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);
@@ -4597,9 +4603,15 @@ test('DiffText marks added and removed words with hidden text, a line and a fill
     { kind: 'same', text: 'the ' }, { kind: 'removed', text: 'quick' }, { kind: 'added', text: 'slow' }, { kind: 'same', text: ' fox' },
   ] }));
   assert.match(markup, /aria-label="Suggested text"/);
-  assert.match(markup, /<del class="[^"]*bg-error-alertBg[^"]*line-through[^"]*"><span class="sr-only">Removed: <\/span>quick<\/del>/);
-  assert.match(markup, /<ins class="[^"]*bg-success-alertBg[^"]*underline[^"]*"><span class="sr-only">Added: <\/span>slow<\/ins>/);
-  assert.equal((markup.match(/sr-only/g) || []).length, 2);
+  // The hidden '. ' at the end of each keeps 'Removed: quick' and 'Added: slow' from reading as one word
+  assert.match(markup, /<del class="[^"]*bg-error-alertBg[^"]*line-through[^"]*"><span class="sr-only">Removed: <\/span>quick<span class="sr-only">\. <\/span><\/del>/);
+  assert.match(markup, /<ins class="[^"]*bg-success-alertBg[^"]*underline[^"]*"><span class="sr-only">Added: <\/span>slow<span class="sr-only">\. <\/span><\/ins>/);
+  assert.equal((markup.match(/sr-only/g) || []).length, 4);
+  assert.equal(markup.replace(/<[^>]+>/g, ''), 'the Removed: quick. Added: slow.  fox');
+  // The corner is the token radius, which is the same in Tailwind v3 and v4
+  assert.match(markup, /<del class="rounded-inline /);
+  assert.match(markup, /<ins class="rounded-inline /);
+  assert.doesNotMatch(markup, /rounded-sm/);
 });
 
 test('DiffText with no added or removed word renders the text plain, and with no words renders nothing in it', () => {

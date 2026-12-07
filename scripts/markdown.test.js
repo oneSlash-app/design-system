@@ -207,8 +207,14 @@ test('20,000 lines take about twice as long as 10,000, and well under a second',
   const small = doc(10000);
   const large = doc(20000);
   parseMarkdown(large);
-  const smallMs = bestMs(small, 5);
-  const largeMs = bestMs(large, 5);
+  // The two sizes are timed in turn and the best of each is kept, so a busy moment (other test files run at the
+  // same time) lands on both sizes and not only on the large runs
+  let smallMs = Infinity;
+  let largeMs = Infinity;
+  for (let run = 0; run < 7; run += 1) {
+    smallMs = Math.min(smallMs, bestMs(small, 1));
+    largeMs = Math.min(largeMs, bestMs(large, 1));
+  }
   // Linear growth doubles the time and quadratic growth would make it four times; 3 leaves room for noise
   assert.ok(largeMs < 3 * smallMs, `10,000 lines ${smallMs} ms, 20,000 lines ${largeMs} ms`);
   // A quadratic parser takes seconds here; a slow runner takes a few hundred milliseconds at most

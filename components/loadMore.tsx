@@ -15,14 +15,18 @@ interface LoadMoreProps {
   failed?: boolean;
   /**
    * One line under the Button while `failed` is true, such as "Earlier messages could not load." Default none.
-   * It is inside the part, so at the top edge the first row still comes right after the part and the rows in view
-   * stay where they are when the line comes and goes. The part does not announce it: say it in a live region too.
+   * It is inside the part, so at the top edge the first row still comes right after the part. When the line appears
+   * the rows move down by its height, so the Button stays in view. Nothing moves on the next press, or when the rows
+   * arrive and the line goes. The part does not announce it: say it in a live region too.
    */
   failedText?: string;
   /** Calls `onLoad` when the part scrolls into view, and again only after `loading` has gone true and back to false.
    * It uses the part's own `IntersectionObserver`; where there is none, it is only a Button. */
   auto?: boolean;
-  /** Which end of the list the part sits at. With `top`, the rows in view stay where they are when a page is added above them. Default `bottom`. */
+  /**
+   * Which end of the list the part sits at. With `top`, the rows in view stay where they are when a page is added above
+   * them. A load that ends with `failed` true is not held, so "Try Again" stays in view. Default `bottom`.
+   */
   edge?: 'top' | 'bottom';
 }
 
@@ -45,7 +49,10 @@ const holdRow = (row: Element, top: number) => {
   if (parent) parent.scrollTop += moved;
 };
 
-// One small Button at the end of a list that has more. The app unmounts it when nothing is left.
+/**
+ * One small Button at the end of a list that has more. The app unmounts it when nothing is left. A load that
+ * returns no rows means nothing is left: the app should remove the part then, or `auto` asks again after every load.
+ */
 export default function LoadMore({ id, label, onLoad, loading = false, failed = false, failedText, auto = false, edge = 'bottom' }: LoadMoreProps) {
   const root = useRef<HTMLDivElement>(null);
   // What the observer needs to read when it fires, without restarting it on every render
@@ -99,7 +106,9 @@ export default function LoadMore({ id, label, onLoad, loading = false, failed = 
   // At the top edge, a page added above pushes the rows down. The first row below the part is the anchor: its place
   // on screen is read just before the commit that adds the page (in render, where the DOM is still the old one,
   // and when the part is removed with the page) and the scroll moves by how far it has been pushed. A person who
-  // scrolled during the load keeps their place, and rows added at the other end do not count.
+  // scrolled during the load keeps their place, and rows added at the other end do not count. A load that ends with
+  // `failed` adds no page, only the line under the Button: holding then would scroll the Button out of view, so
+  // the rows move down by the line instead.
   const holding = useRef(false);
   const held = useRef<{ row: Element; top: number } | null>(null);
   const snapshot = () => {
@@ -109,7 +118,7 @@ export default function LoadMore({ id, label, onLoad, loading = false, failed = 
   if (holding.current) snapshot();
   useIsomorphicLayoutEffect(() => {
     const now = edge === 'top' && loading;
-    if (holding.current && !now && held.current) holdRow(held.current.row, held.current.top);
+    if (holding.current && !now && held.current && !failed) holdRow(held.current.row, held.current.top);
     holding.current = now;
     if (now && !held.current) snapshot();
     if (!now) held.current = null;
