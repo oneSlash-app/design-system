@@ -9137,7 +9137,7 @@ test.describe('Message ref', () => {
 test.describe('List cases (batch 13)', () => {
   test('no case of batch 13 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab', 'older-messages-button', 'older-messages-auto', 'long-text-in-a-thread-long-message', 'long-text-in-a-thread-long-paste', 'long-job-modal', 'long-job-line', 'refresh-failure-line', 'edit-conflict-keep-mine', 'edit-conflict-compare']) {
+    for (const id of ['list-order-drag', 'list-order-menu', 'move-to-folder-menu', 'move-to-folder-drop', 'category-filter-few', 'category-filter-many', 'linked-item-arrival-in-a-list', 'linked-item-arrival-in-a-thread', 'archived-item-item', 'archived-item-list', 'draft-suggestion-above-the-field', 'record-summary-tab', 'older-messages-button', 'older-messages-auto', 'long-text-in-a-thread-long-message', 'long-text-in-a-thread-long-paste', 'long-job-modal', 'long-job-line', 'refresh-failure-line', 'edit-conflict-keep-mine', 'edit-conflict-compare', 'behind-its-source-made-here', 'behind-its-source-imported', 'not-ready-option-tile', 'not-ready-option-choice', 'own-agent-setup-on-a-site', 'own-agent-setup-in-settings']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });
@@ -10677,5 +10677,211 @@ test.describe('State cases (batch 13)', () => {
     await expect(field).toHaveValue(mine);
     await expect(page.getByRole('button', { name: 'Saved' })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeFocused({ timeout: 4000 });
+  });
+});
+
+test.describe('Source and setup cases (batch 13)', () => {
+  // A toast is an Alert in a fixed layer at the top of the window
+  const toasts = (page: Page) => page.locator('.fixed.top-4');
+  // A clipboard that takes the text, and keeps it for the test to read
+  const takeCopies = (page: Page) =>
+    page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (t: string) => { (window as unknown as { copied: string }).copied = t; return Promise.resolve(); } },
+      });
+    });
+
+  test('Update that fails keeps the old text, and when it works the Button goes and focus is on the heading', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--behind-its-source-made-here&viewMode=story');
+    const line = page.locator('#behind-its-source-made-here-line');
+    const update = page.getByRole('button', { name: 'Update' });
+    const tryAgain = page.getByRole('button', { name: 'Try Again' });
+    await expect(line).toHaveAttribute('role', 'status');
+    await expect(line).toHaveText('Written from this thread on Nov 12, 2026. 5 messages are newer.');
+    await expect(page.getByText('Test with ten customers.')).toBeVisible();
+
+    // The first update fails. While it works the Button is busy with its own label, and the line says so
+    await update.focus();
+    await page.keyboard.press('Enter');
+    await expect(update).toHaveAttribute('aria-busy', 'true');
+    await expect(update).toHaveText('Update');
+    await expect(line).toHaveText('Updating the document.');
+    // The old text is back under a warning that says how old it is. 'Update' is still there and kept focus
+    const alert = page.locator('#behind-its-source-made-here-alert');
+    await expect(alert).toContainText('Could not update. Showing the document from Nov 12, 2026.', { timeout: 4000 });
+    await expect(page.getByText('Test with ten customers.')).toBeVisible();
+    await expect(line).toHaveText('Written from this thread on Nov 12, 2026. 5 messages are newer.');
+    await expect(update).toBeFocused();
+
+    // 'Try Again' works: one of the two runs at a time, and it keeps its label
+    await tryAgain.focus();
+    await page.keyboard.press('Enter');
+    await expect(tryAgain).toHaveAttribute('aria-busy', 'true');
+    await expect(tryAgain).toHaveText('Try Again');
+    await expect(update).toBeDisabled();
+    // Nothing is newer now: the line says the new date, and there is no Button of any kind
+    await expect(line).toHaveText('Written from this thread on Nov 16, 2026.', { timeout: 4000 });
+    await expect(page.getByText('Test with five customers.')).toBeVisible();
+    await expect(alert).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(page.getByText('Up to date')).toHaveCount(0);
+    // The Buttons are gone, so focus is on the document's heading
+    await expect(page.getByRole('heading', { name: 'Launch plan' })).toBeFocused();
+  });
+
+  test('Sync Again syncs a copy nobody edited with no confirm, and asks before it replaces edits', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--behind-its-source-imported&viewMode=story');
+    const line = page.locator('#behind-its-source-imported-line');
+    const sync = page.getByRole('button', { name: 'Sync Again' });
+    const field = page.getByRole('textbox', { name: 'Document' });
+    const confirm = page.getByRole('dialog', { name: 'Sync Again' });
+    await expect(line).toHaveText('Imported from Notion on Nov 12, 2026.');
+    await expect(field).toHaveValue(/ten customers/);
+
+    // Not edited: it syncs at once. The Button is busy with its own label, and it keeps focus
+    await sync.focus();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toHaveCount(0);
+    await expect(sync).toHaveAttribute('aria-busy', 'true');
+    await expect(sync).toHaveText('Sync Again');
+    await expect(line).toHaveText('Imported from Notion on Nov 16, 2026.', { timeout: 4000 });
+    await expect(field).toHaveValue(/five customers/);
+    await expect(page.locator('#behind-its-source-imported-status')).toHaveText('Synced with Notion.');
+    await expect(sync).toBeFocused();
+    await expect(toasts(page)).toHaveCount(0);
+
+    // Edited: the confirm says the edits will be replaced, and focus is on 'Cancel'
+    await field.fill('Ship it to everyone on Dec 1, 2026.');
+    await sync.focus();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toBeVisible();
+    const cancel = confirm.getByRole('button', { name: 'Cancel' });
+    const action = confirm.getByRole('button', { name: 'Sync', exact: true });
+    await expect(cancel).toBeFocused();
+    await expect(confirm).toContainText("This replaces your edits to 'Launch plan' with the page from Notion. Your edits are not kept.");
+    await expect(confirm).toContainText('The page in Notion is not changed.');
+    // Cancel keeps the edits and puts focus back on 'Sync Again'
+    await page.keyboard.press('Enter');
+    await expect(confirm).toHaveCount(0);
+    await expect(field).toHaveValue('Ship it to everyone on Dec 1, 2026.');
+    await expect(sync).toBeFocused();
+
+    // Confirmed: the action is busy with its label, 'Cancel' waits, then the edits are replaced and focus is back
+    await page.keyboard.press('Enter');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(action).toHaveAttribute('aria-busy', 'true');
+    await expect(action).toHaveText('Sync');
+    await expect(cancel).toBeDisabled();
+    await expect(confirm).toHaveCount(0, { timeout: 4000 });
+    await expect(field).toHaveValue(/five customers/);
+    await expect(sync).toBeFocused();
+  });
+
+  test('a choice that is not ready cannot be picked by pointer or keyboard', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--not-ready-option-choice&viewMode=story');
+    const group = page.getByRole('radiogroup', { name: 'Keep conversations' });
+    const forever = group.getByRole('radio', { name: /^Forever/ });
+    const ninety = group.getByRole('radio', { name: /^90 days/ });
+    const notReady = group.getByRole('radio', { name: /^Until the task closes/ });
+    await expect(group.getByText('Coming Soon')).toBeVisible();
+    await expect(notReady).toBeDisabled();
+    await expect(forever).toBeChecked();
+    // A press on it picks nothing and starts no save: the group is not busy
+    await group.getByText('Until the task closes').click({ force: true });
+    await expect(notReady).not.toBeChecked();
+    await expect(forever).toBeChecked();
+    await expect(forever).toBeEnabled();
+    // The arrow keys skip it: Up from the first choice goes round to the last choice that works, and saves it
+    await forever.focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(ninety).toBeChecked();
+    await expect(notReady).not.toBeChecked();
+    // The save ends, and the choice that is not ready was never the one
+    await expect(ninety).toBeEnabled({ timeout: 4000 });
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(1);
+    await expect(notReady).not.toBeChecked();
+    await expect(notReady).toBeDisabled();
+  });
+
+  test('a tile that is not ready has the Tag Coming Soon and no Button', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--not-ready-option-tile&viewMode=story');
+    const row = page.getByRole('row').filter({ hasText: 'Figma' });
+    await expect(row.getByText('Coming Soon')).toBeVisible();
+    await expect(row.getByText('Will show a preview when someone pastes a Figma link.')).toBeVisible();
+    await expect(row.getByRole('button')).toHaveCount(0);
+    // The rows that work keep their Button
+    await expect(page.getByRole('button', { name: 'Connect Slack' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Figma/ })).toHaveCount(0);
+  });
+
+  test('settings show the address whole, the first steps open, and Revoke is confirmed in the row', async ({ page }) => {
+    await takeCopies(page);
+    await page.goto('/iframe.html?id=cases--own-agent-setup-in-settings&viewMode=story');
+    // The address, whole, and no password field anywhere
+    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example');
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    // Copy says 'Copied' for 2 seconds, once the clipboard took the address
+    const copy = page.getByRole('button', { name: 'Copy Server address' });
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    const copied = page.getByRole('button', { name: 'Copied Server address' });
+    await expect(copied).toHaveText('Copied');
+    await expect(copied).toBeFocused();
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example');
+    await expect(copy).toHaveText('Copy', { timeout: 4000 });
+
+    // The first client's steps are open, the second's are closed
+    await expect(page.getByRole('button', { name: 'A desktop assistant' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'A code editor' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('Choose Add server and paste the address.')).toBeVisible();
+
+    // Revoke asks in the row: focus on 'Cancel', and 'Cancel' gives it back
+    const revoke = page.getByRole('button', { name: 'Revoke Code editor' });
+    await revoke.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Revoke Code editor? It stops working until you connect it again.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cancel revoking Code editor' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(revoke).toBeFocused();
+    await expect(page.getByText('Connected by Dana Lee on Nov 2, 2026')).toBeVisible();
+    // Confirmed: the app leaves the list, a toast names it, and focus is on the next row's 'Revoke'
+    await page.keyboard.press('Enter');
+    await revoke.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Connected by Dana Lee on Nov 2, 2026')).toHaveCount(0, { timeout: 4000 });
+    await expect(toasts(page).getByText('Code editor revoked.').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Revoke Reporting script' })).toBeFocused();
+  });
+
+  test('the address is shown whole in its field at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['own-agent-setup-on-a-site', 'own-agent-setup-in-settings']) {
+      await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
+      const field = page.getByRole('textbox', { name: 'Server address' });
+      await expect(field).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      // Nothing of the address is cut: the text is no wider than the field
+      const cut = await field.evaluate((el: HTMLInputElement) => el.scrollWidth > el.clientWidth);
+      expect(cut, id).toBe(false);
+    }
+  });
+
+  test('the section on a site copies the address and links to the guide, under one main action', async ({ page }) => {
+    await takeCopies(page);
+    await page.goto('/iframe.html?id=cases--own-agent-setup-on-a-site&viewMode=story');
+    await expect(page.getByText('Your own agent can search and read your Acme workspace.')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Server address' })).toHaveValue('https://acme.example');
+    await page.getByRole('button', { name: 'Copy Server address' }).click();
+    await expect(page.getByRole('button', { name: 'Copied Server address' })).toHaveText('Copied');
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('https://acme.example');
+    // 'Setup Guide' is a link to a page of this site, in the same tab
+    const guide = page.getByRole('link', { name: 'Setup Guide' });
+    await expect(guide).toHaveAttribute('href', '/docs/agents');
+    await expect(guide).not.toHaveAttribute('target', '_blank');
+    // The page's main action is 'Sign Up'
+    await expect(page.getByRole('link', { name: 'Sign Up' })).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
   });
 });

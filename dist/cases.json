@@ -1819,6 +1819,82 @@
       ]
     },
     {
+      "id": "behind-its-source",
+      "title": "Copy that is behind its source",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "surface": [
+        "app"
+      ],
+      "situation": "A person reads a document that was made from something else, such as a thread or a page in another tool. The source may have changed since.",
+      "do": [
+        "Say under the title where the document came from and when: 'Written from this thread on Nov 12, 2026.'",
+        "Say how far behind it is when the product can count it: '5 messages are newer.' Write '1 message is newer.' for one.",
+        "Put a small 'Update' Button beside that line while messages are newer. Show no Button when nothing is newer. The line with its date is the status.",
+        "Make 'Update' `loading` while the document is written again. It keeps its label and stays focusable.",
+        "Show a `Skeleton` in place of the text while it works, and change the line to 'Updating the document.' Give the line `role=\"status\"`, as the case 'Generated summary' does.",
+        "Show the new text when it is ready. The line then reads 'Written from this thread on Nov 16, 2026.' and 'Update' is gone, so move focus to the document's heading, which has `tabIndex={-1}`.",
+        "Keep the old text when an update fails, and say so above it as the case 'Refresh that failed' says: 'Could not update. Showing the document from Nov 12, 2026.' with 'Try Again'. 'Update' stays, and only one of the two runs at a time.",
+        "Move focus to the document's heading when 'Try Again' worked, because the line's Button and the `Alert` are gone.",
+        "Name the tool for an imported document, with the date of the last sync: 'Imported from Notion on Nov 12, 2026.' Put 'Sync Again' beside it.",
+        "Keep 'Sync Again' on an imported document at all times, because the product cannot see what changed in the other tool. It is `loading` while it works and keeps its label.",
+        "Sync at once, with no confirm, when the copy was not edited. The line then shows the new date, and focus stays on 'Sync Again'. Show no toast.",
+        "Confirm 'Sync Again' when the person edited the copy, as the rule 'A confirm says exactly what will happen' says. Title it 'Sync Again', label the action 'Sync', and say that the edits will be replaced and what is kept.",
+        "Give that confirm's action `color=\"danger\"` when the edits are not kept anywhere. Leave it plain only when the product keeps them, such as in a history, and the body says so.",
+        "Put focus back on 'Sync Again' when the confirm closes, on 'Cancel' and after the sync.",
+        "Tell a screen reader that a sync worked in a hidden `role=\"status\"` part: 'Synced with Notion.' The date in the line may not change.",
+        "Ask in the same way before 'Update' replaces a document that a person edited by hand.",
+        "Follow the rule 'An agent says what it is' when an agent writes the document.",
+        "Follow the case 'Status of a connected source' for the state of the whole source. This case is for one document."
+      ],
+      "dont": [
+        "Do not update a document a person has edited without asking.",
+        "Do not show a disabled Button as a status, such as a disabled 'Up to date'.",
+        "Do not show a copy with no date. The date tells the person how old it is.",
+        "Do not replace the old text with the error when an update fails.",
+        "Do not change the label of a Button while it works, such as to 'Updating...' or 'Syncing...'.",
+        "Do not update or sync by itself while a person is reading or editing the document."
+      ],
+      "native": "On Apple put the line under the title as secondary `Text` with a bordered `Button`, and ask with a `confirmationDialog` before a sync replaces edits. On Android use a `Text` with a `TextButton`, and an `AlertDialog` for the confirm.",
+      "options": [
+        {
+          "id": "made-here",
+          "title": "Written from a thread",
+          "useWhen": "The document was written from a thread that has moved on.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Button from 'oneslash-design-system/components/button';\nimport Skeleton from 'oneslash-design-system/components/skeleton';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Version = { line: string; shownFrom: string; newer: number; goal: string; steps: string[] };\n\n// A real app reads these from the server. The document was written on Nov 12, 2026, and five messages\n// have come into the thread since. Nobody edited it by hand, so 'Update' needs no confirm.\nconst firstVersion: Version = {\n  line: 'Written from this thread on Nov 12, 2026. 5 messages are newer.',\n  shownFrom: 'Nov 12, 2026',\n  newer: 5,\n  goal: 'Ship the new billing page to ten customers by Nov 30, 2026.',\n  steps: ['Finish the invoice list.', 'Test with ten customers.', 'Write the help page.'],\n};\n\n// What is written when the person asks again: it has read the five newer messages. Today is Nov 16, 2026.\nconst nextVersion: Version = {\n  line: 'Written from this thread on Nov 16, 2026.',\n  shownFrom: 'Nov 16, 2026',\n  newer: 0,\n  goal: 'Ship the new billing page to every customer by Dec 4, 2026.',\n  steps: ['Finish the invoice list.', 'Test with five customers.', 'Write the help page.', 'Email every account owner.'],\n};\n\nexport default function BehindItsSourceMadeHere() {\n  const [version, setVersion] = useState(firstVersion);\n  // Which Button is working. Only one of the two runs at a time.\n  const [working, setWorking] = useState<'update' | 'try-again' | null>(null);\n  const [failed, setFailed] = useState(false);\n  const failedOnce = useRef(false);\n  const request = useRef<ReturnType<typeof setTimeout>>();\n  const heading = useRef<HTMLHeadingElement>(null);\n  // A focus move that waits for the next render, when its target is on the page.\n  const focusNext = useRef<() => void>();\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // Stops the request if the example goes away.\n  useEffect(() => () => clearTimeout(request.current), []);\n\n  // 'Update' and 'Try Again' both write the document again. Nothing updates without a press.\n  function update(from: 'update' | 'try-again') {\n    if (working) return;\n    setWorking(from);\n    // Stands in for the request to the server.\n    request.current = setTimeout(() => {\n      setWorking(null);\n      // Stands in for a failure, once: the first request fails. The old text comes back, and 'Update' keeps focus.\n      if (!failedOnce.current) {\n        failedOnce.current = true;\n        setFailed(true);\n        return;\n      }\n      setFailed(false);\n      setVersion(nextVersion);\n      // The Button that was pressed is gone, so focus goes to the document's heading.\n      focusNext.current = () => heading.current?.focus();\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading ref={heading} level={1} size=\"h5\" tabIndex={-1}>Launch plan</Heading>\n          <Cluster justify=\"between\">\n            {/* Where the document came from, when, and how far behind it is. A polite status, so a screen reader hears each change. */}\n            <Paragraph id=\"behind-its-source-made-here-line\" role=\"status\" size=\"body2\" tone=\"secondary\" measure=\"none\">\n              {working ? 'Updating the document.' : version.line}\n            </Paragraph>\n            {/* 'Update' shows only while messages are newer. With nothing newer there is no Button: the line is the status. */}\n            {version.newer > 0 && (\n              <Button\n                size=\"small\"\n                type=\"secondary\"\n                state={working === 'try-again' ? 'disabled' : 'enabled'}\n                label=\"Update\"\n                loading={working === 'update'}\n                onClickButton={() => update('update')}\n              />\n            )}\n          </Cluster>\n        </Stack>\n        {/* A failed update keeps the old text and says how old it is. The line stays until an update works. */}\n        {failed && (\n          <Alert\n            id=\"behind-its-source-made-here-alert\"\n            type=\"warning\"\n            variant=\"inline\"\n            autoDismiss={false}\n            message={`Could not update. Showing the document from ${version.shownFrom}.`}\n            action={\n              <Button\n                size=\"small\"\n                type=\"secondary\"\n                state={working === 'update' ? 'disabled' : 'enabled'}\n                label=\"Try Again\"\n                loading={working === 'try-again'}\n                onClickButton={() => update('try-again')}\n              />\n            }\n          />\n        )}\n        {working ? (\n          // The line above says what is happening, so the Skeleton needs no label of its own.\n          <Skeleton variant=\"text\" lines={5} />\n        ) : (\n          <Stack gap=\"medium\">\n            <Paragraph measure=\"none\">{version.goal}</Paragraph>\n            <Heading level={2} size=\"subtitle1\">Steps</Heading>\n            <List marker=\"number\" items={version.steps} />\n          </Stack>\n        )}\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "List",
+            "Paragraph",
+            "Skeleton",
+            "Stack"
+          ]
+        },
+        {
+          "id": "imported",
+          "title": "Imported from another tool",
+          "useWhen": "The document came from another tool.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Textarea from 'oneslash-design-system/components/textarea';\nimport Button from 'oneslash-design-system/components/button';\nimport Modal from 'oneslash-design-system/components/modal';\nimport VisuallyHidden from 'oneslash-design-system/components/visuallyHidden';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst tool = 'Notion';\n\n// A real app reads these from the server. The copy was imported on Nov 12, 2026.\nconst importedText = 'Ship the new billing page to ten customers by Nov 30, 2026.\\nThen ship it to everyone.';\n// What the page in the other tool says today, Nov 16, 2026. The product cannot see this until it syncs.\nconst sourceText = 'Ship the new billing page to five customers by Nov 30, 2026.\\nThen ship it to everyone by Dec 4, 2026.';\n\nexport default function BehindItsSourceImported() {\n  // The text in the field. A real app saves it as its editor does.\n  const [text, setText] = useState(importedText);\n  // The text the last sync brought. The copy is edited when the field differs from it.\n  const [syncedText, setSyncedText] = useState(importedText);\n  const [syncedOn, setSyncedOn] = useState('Nov 12, 2026');\n  const [confirming, setConfirming] = useState(false);\n  const [syncing, setSyncing] = useState(false);\n  const [said, setSaid] = useState('');\n  const request = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away.\n  useEffect(() => () => clearTimeout(request.current), []);\n\n  const edited = text !== syncedText;\n\n  function sync() {\n    if (syncing) return;\n    setSyncing(true);\n    setSaid('');\n    // Stands in for the request to the other tool.\n    request.current = setTimeout(() => {\n      setSyncing(false);\n      setText(sourceText);\n      setSyncedText(sourceText);\n      setSyncedOn('Nov 16, 2026');\n      // The Modal, when it was open, closes and puts focus back on 'Sync Again', which is still on the page.\n      setConfirming(false);\n      setSaid(`Synced with ${tool}.`);\n    }, 1200);\n  }\n\n  // A copy nobody edited syncs at once. An edited copy asks first, because the sync replaces the edits.\n  function syncAgain() {\n    if (syncing) return;\n    if (edited) setConfirming(true);\n    else sync();\n  }\n\n  // Escape, a click outside and Cancel all close the confirm, except while the sync runs.\n  function closeConfirm() {\n    if (syncing) return;\n    setConfirming(false);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Launch plan</Heading>\n          <Cluster justify=\"between\">\n            {/* The tool and the date of the last sync. The line is the status, so 'Sync Again' never changes its label. */}\n            <Paragraph id=\"behind-its-source-imported-line\" size=\"body2\" tone=\"secondary\" measure=\"none\">\n              Imported from {tool} on {syncedOn}.\n            </Paragraph>\n            {/* Always there: the product cannot see what changed in the other tool. Loading only for a sync with no confirm. */}\n            <Button\n              size=\"small\"\n              type=\"secondary\"\n              state=\"enabled\"\n              label=\"Sync Again\"\n              loading={syncing && !confirming}\n              aria-describedby=\"behind-its-source-imported-line\"\n              onClickButton={syncAgain}\n            />\n          </Cluster>\n        </Stack>\n        <Textarea id=\"behind-its-source-imported-text\" label=\"Document\" value={text} disabled={syncing} onChange={(e) => setText(e.target.value)} />\n        {/* A polite status, on the page before its text is set. */}\n        <VisuallyHidden id=\"behind-its-source-imported-status\" role=\"status\">{said}</VisuallyHidden>\n      </Stack>\n      <Modal\n        isOpen={confirming}\n        size=\"small\"\n        title=\"Sync Again\"\n        onClose={closeConfirm}\n        actions={\n          <>\n            <Button size=\"small\" type=\"tertiary\" state={syncing ? 'disabled' : 'enabled'} label=\"Cancel\" onClickButton={closeConfirm} />\n            {/* The edits are not kept anywhere, so the action is a danger Button. */}\n            <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Sync\" loading={syncing} onClickButton={sync} />\n          </>\n        }\n      >\n        <Paragraph measure=\"none\">This replaces your edits to &apos;Launch plan&apos; with the page from {tool}. Your edits are not kept.</Paragraph>\n        <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">The page in {tool} is not changed.</Paragraph>\n      </Modal>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Modal",
+            "Paragraph",
+            "Stack",
+            "Textarea",
+            "VisuallyHidden"
+          ]
+        }
+      ]
+    },
+    {
       "id": "billing-page",
       "title": "Billing page",
       "kind": "design",
@@ -7125,6 +7201,76 @@
       ]
     },
     {
+      "id": "not-ready-option",
+      "title": "Option that is not ready yet",
+      "kind": "design",
+      "level": "organism",
+      "area": "settings",
+      "surface": [
+        "app"
+      ],
+      "situation": "A set of options shows one that the product does not offer yet. Nobody can get it today, on any plan.",
+      "do": [
+        "Mark the option with a `Tag` that reads 'Coming Soon'. Use these words everywhere, with `variant=\"contained\"`, `size=\"small\"` and `color=\"info\"`.",
+        "Draw a thing to connect as the case 'Integrations' draws a provider: its logo, its name and one line. Put the `Tag` beside the name and show no Button on the row.",
+        "Let the one line say what the option will do: 'Will show a preview when someone pastes a Figma link.'",
+        "Give a choice in a list `disabled` in the `RadioGroup`, with `badge` set to 'Coming Soon'. Use `variant=\"card\"`, which shows the badge beside the label.",
+        "Let the disabled choice stay out of the way of the keyboard. The arrow keys skip it, and a press on it does nothing.",
+        "Save the other choices as the rule 'A setting saves in place, or with one Save Button' says. A choice that is not ready is never sent, and the server refuses it too.",
+        "Keep the choice that is in effect selected. A choice that is not ready is never the selected one.",
+        "Leave out a date unless it is certain. Then write it as the page writes its dates.",
+        "Tell this case from the case 'Upgrade prompt' by who can have the thing. Something a plan has stays enabled, and a press says which plan unlocks it. Something no plan has is disabled and reads 'Coming Soon'.",
+        "Show fewer options that are not ready than options that are. Leave the rest off the page until they work.",
+        "Take the `Tag` away and add the Button, or enable the choice, on the day the option works."
+      ],
+      "dont": [
+        "Do not save a choice the product does not act on.",
+        "Do not use the words of the case 'Upgrade prompt' for something no plan has, such as 'Upgrade' or the name of a plan.",
+        "Do not list more options that are not ready than options that are.",
+        "Do not show a Button on a tile that is not ready, such as a disabled 'Connect'.",
+        "Do not write other words for it, such as 'Soon', 'Beta' or 'In progress'.",
+        "Do not promise a date that is not certain."
+      ],
+      "native": "On Apple show the row with `.disabled(true)` and the words 'Coming Soon' as its trailing `Text`, in a `Picker` or a `Form`. On Android show a disabled row with the same words as its supporting text.",
+      "options": [
+        {
+          "id": "tile",
+          "title": "Tile with no Button",
+          "useWhen": "The option is one of a set of things to connect or turn on.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Figma, Slack } from 'lucide-react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport BrandIcon from 'oneslash-design-system/components/brandIcon';\nimport Icon from 'oneslash-design-system/components/icon';\nimport Tag from 'oneslash-design-system/components/tag';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Provider = {\n  id: string;\n  name: string;\n  /** One line on what connecting does, or will do. */\n  does: string;\n  /** What stops when it is disconnected, for the confirm. */\n  stops: string;\n  /** The account a person connects as, once connected. */\n  account: string;\n  brand?: 'google' | 'github';\n  /** The product does not offer it yet, on any plan. */\n  notReady?: boolean;\n};\n\n// Three providers work today and one does not, so fewer are not ready than are.\nconst providers: Provider[] = [\n  { id: 'slack', name: 'Slack', does: 'Post the weekly digest and link previews in your channels.', stops: 'The weekly digest and link previews stop.', account: 'Acme workspace' },\n  { id: 'github', name: 'GitHub', does: 'Link pull requests to tasks and close tasks when they merge.', stops: 'Pull requests stop linking to tasks.', account: 'acme', brand: 'github' },\n  { id: 'google', name: 'Google Calendar', does: 'Show your calendar events beside your tasks.', stops: 'Calendar events stop showing beside tasks.', account: 'dana@acme.example', brand: 'google' },\n  { id: 'figma', name: 'Figma', does: 'Will show a preview when someone pastes a Figma link.', stops: '', account: '', notReady: true },\n];\n\nfunction renderLogo(p: Provider) {\n  if (p.brand) return <BrandIcon name={p.brand} size={24} />;\n  return <Icon icon={p.id === 'slack' ? Slack : Figma} size=\"medium\" color=\"secondary\" />;\n}\n\nexport default function NotReadyOptionTile() {\n  const [connected, setConnected] = useState<Record<string, boolean>>({ github: true });\n  const [working, setWorking] = useState<string | null>(null);\n  // The provider whose row asks to confirm 'Disconnect'.\n  const [confirming, setConfirming] = useState<string | null>(null);\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n  // Each row's Buttons by name, such as 'disconnect-slack', so focus can move when a Button goes away.\n  const buttons = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});\n  // Where focus goes after the next render, once the Button it goes to is on screen.\n  const focusNext = useRef<string | null>(null);\n\n  // Stops every request if the example goes away before they end.\n  useEffect(() => () => timers.current.forEach(clearTimeout), []);\n\n  useEffect(() => {\n    const key = focusNext.current;\n    focusNext.current = null;\n    if (key) buttons.current[key]?.focus();\n  });\n\n  function keep(key: string) {\n    return (el: HTMLButtonElement | HTMLAnchorElement | null) => {\n      buttons.current[key] = el;\n    };\n  }\n\n  // Stands in for the sign-in a provider asks for, and the request that follows.\n  function later(callback: () => void, ms: number) {\n    timers.current.push(setTimeout(callback, ms));\n  }\n\n  // The rows that work follow the case 'Integrations'. 'Connect' goes away, so focus goes to the row's 'Disconnect'.\n  function handleConnect(p: Provider) {\n    if (working) return;\n    setWorking(p.id);\n    later(() => {\n      setWorking(null);\n      setConnected((current) => ({ ...current, [p.id]: true }));\n      focusNext.current = `disconnect-${p.id}`;\n    }, 1200);\n  }\n\n  // The confirm opens in the provider's row, with focus on 'Cancel'.\n  function askToDisconnect(p: Provider) {\n    if (working) return;\n    setConfirming(p.id);\n    focusNext.current = `cancel-${p.id}`;\n  }\n\n  // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.\n  function handleCancel(p: Provider) {\n    if (working) return;\n    setConfirming(null);\n    focusNext.current = `disconnect-${p.id}`;\n  }\n\n  // The row stays and now shows 'Connect', so focus goes there.\n  function handleDisconnect(p: Provider) {\n    if (working) return;\n    setWorking(p.id);\n    later(() => {\n      setWorking(null);\n      setConfirming(null);\n      setConnected((current) => ({ ...current, [p.id]: false }));\n      focusNext.current = `connect-${p.id}`;\n    }, 1200);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"large\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Integrations</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Connect the tools your team already uses.</Paragraph>\n        </Stack>\n        <TableContainer stackOnPhone>\n          {providers.map((p) => {\n            const isConnected = Boolean(connected[p.id]);\n            const busy = working === p.id;\n            const asking = confirming === p.id;\n            const line = asking ? `Disconnect ${p.name}? ${p.stops} You can connect it again any time.` : p.does;\n            return (\n              <TableRow key={p.id}>\n                <TableCell width=\"56px\" lead>{renderLogo(p)}</TableCell>\n                <TableCell>\n                  <Stack gap=\"small\">\n                    <Cluster gap=\"small\">\n                      <Heading level={2} size=\"subtitle1\">{p.name}</Heading>\n                      {/* The same words everywhere, beside the name. The row has no Button, not even a disabled one. */}\n                      {p.notReady && <Tag variant=\"contained\" size=\"small\" color=\"info\" label=\"Coming Soon\" />}\n                    </Cluster>\n                    <Paragraph tone={asking ? 'primary' : 'secondary'} size=\"body2\" measure=\"none\">{line}</Paragraph>\n                  </Stack>\n                </TableCell>\n                {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}\n                <TableCell width=\"280px\">\n                  {p.notReady ? null : isConnected && asking ? (\n                    <Cluster gap=\"small\" justify=\"end\">\n                      <Button ref={keep(`cancel-${p.id}`)} size=\"small\" type=\"tertiary\" state={working ? 'disabled' : 'enabled'} label=\"Cancel\" aria-label={`Cancel disconnecting ${p.name}`} onClickButton={() => handleCancel(p)} />\n                      <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Disconnect\" aria-label={`Disconnect ${p.name}`} loading={busy} onClickButton={() => handleDisconnect(p)} />\n                    </Cluster>\n                  ) : isConnected ? (\n                    <Cluster gap=\"small\" justify=\"end\">\n                      <Paragraph size=\"body2\" measure=\"none\">{p.account}</Paragraph>\n                      <Button ref={keep(`disconnect-${p.id}`)} size=\"small\" type=\"tertiary\" state={working ? 'disabled' : 'enabled'} label=\"Disconnect\" aria-label={`Disconnect ${p.name}`} onClickButton={() => askToDisconnect(p)} />\n                    </Cluster>\n                  ) : (\n                    <Cluster gap=\"small\" justify=\"end\">\n                      <Button ref={keep(`connect-${p.id}`)} size=\"small\" type=\"secondary\" state={working && !busy ? 'disabled' : 'enabled'} label=\"Connect\" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)} />\n                    </Cluster>\n                  )}\n                </TableCell>\n              </TableRow>\n            );\n          })}\n        </TableContainer>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "BrandIcon",
+            "Button",
+            "Center",
+            "Cluster",
+            "Heading",
+            "Icon",
+            "Paragraph",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableRow",
+            "Tag"
+          ]
+        },
+        {
+          "id": "choice",
+          "title": "Choice that cannot be picked",
+          "useWhen": "The option is one choice in a list of settings.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport FormField from 'oneslash-design-system/components/formField';\nimport RadioGroup from 'oneslash-design-system/components/radioGroup';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\n// Three choices work today and one does not. The one that is not ready is `disabled`, with the badge 'Coming Soon'\n// and one line on what it will do. It has no date, because none is certain.\nconst choices = [\n  { value: 'forever', label: 'Forever', secondLabel: 'Conversations stay until someone deletes them.' },\n  { value: '1y', label: '1 year', secondLabel: 'A conversation is deleted 1 year after its task closes.' },\n  { value: '90d', label: '90 days', secondLabel: 'A conversation is deleted 90 days after its task closes.' },\n  { value: 'on-close', label: 'Until the task closes', secondLabel: 'Will delete a conversation when its task closes.', badge: 'Coming Soon', disabled: true },\n];\n\nexport default function NotReadyOptionChoice() {\n  const [kept, setKept] = useState('forever');\n  const [saving, setSaving] = useState(false);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n\n  // Stops the request if the example goes away before it ends.\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  // The choice stands alone, so it saves as soon as it is made. Nothing shows when it works.\n  // A choice that is not ready is never sent. A real app's server refuses it too.\n  function choose(next: string) {\n    if (saving || next === kept || choices.find((c) => c.value === next)?.disabled) return;\n    setKept(next);\n    setSaving(true);\n    // Stands in for the request to the server.\n    timer.current = setTimeout(() => setSaving(false), 900);\n  }\n\n  return (\n    <Center width=\"page\">\n      <Stack gap=\"xlarge\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Data</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">How long Acme keeps the conversations of this workspace.</Paragraph>\n        </Stack>\n        <SettingsSection title=\"Conversations\" description=\"Your choice saves as soon as you make it.\">\n          <FormField id=\"not-ready-option-choice-keep\" label=\"Keep conversations\">\n            {(f) => (\n              <RadioGroup\n                id={f.id}\n                aria-describedby={f['aria-describedby']}\n                aria-label=\"Keep conversations\"\n                variant=\"card\"\n                options={choices}\n                selectedValue={kept}\n                disabled={saving}\n                onChange={choose}\n              />\n            )}\n          </FormField>\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "FormField",
+            "Heading",
+            "Paragraph",
+            "RadioGroup",
+            "SettingsSection",
+            "Stack"
+          ]
+        }
+      ]
+    },
+    {
       "id": "notification-menu",
       "title": "Notification setting",
       "kind": "design",
@@ -7656,6 +7802,86 @@
             "Surface",
             "Toaster",
             "Tooltip",
+            "dismissToast",
+            "toast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "own-agent-setup",
+      "title": "Setup for your own agent",
+      "kind": "design",
+      "level": "page",
+      "area": "settings",
+      "surface": [
+        "site",
+        "app"
+      ],
+      "situation": "The product is a tool server: an agent a person already uses can work with it. The person needs its address and the steps for their agent.",
+      "do": [
+        "Say in one sentence what the agent can do: 'Your own agent can search and read your Acme workspace.'",
+        "Show the address in a `CopyField` with `mono` and the `label` 'Server address'. The address is not a secret, so show it whole.",
+        "Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.",
+        "Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.",
+        "Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.",
+        "Put the address in a `SettingsSection` inside the app, with one line that says the agent acts as the person.",
+        "List the steps for each kind of client in an `Accordion` under the address, one item per client, with the first item open. Number the steps in a `List`.",
+        "List only the clients whose steps you ran yourself. Run them again when a client changes its settings.",
+        "Say how the agent proves who it works for: the person logs in to the product when the agent connects. Draw that page as the case 'OAuth consent' says.",
+        "Follow the case 'API keys' when a client can only use a key. The key is made there, shown once and never shown again.",
+        "List the agents that are connected in a section titled 'Connected apps', each with who connected it and when, and 'Revoke', as the case 'What an agent may do' says.",
+        "Confirm 'Revoke' in the row. Focus moves to 'Cancel' when the confirm opens, back to 'Revoke' on 'Cancel', and to the next row's 'Revoke' after the app is gone, or the one before it on the last row. A toast names it: 'Code editor revoked.'",
+        "Show `EmptyBox` with 'No connected apps' when the last one is revoked, with 'Setup Guide' as its `action`. Focus goes to that Button.",
+        "Follow the case 'Connect a tool server' for the other direction, where the product's own agent uses someone else's server."
+      ],
+      "dont": [
+        "Do not ask for a pasted password. The person logs in on a page of the product.",
+        "Do not list a client the steps were not checked on.",
+        "Do not cut the address with an ellipsis, or hide it behind a Button. A person may need to read it or type it.",
+        "Do not give the section a primary Button on a public page. The page's main action is 'Sign Up'.",
+        "Do not use an icon-only Button to copy the address. `CopyField` has a Button with words.",
+        "Do not revoke an app on the first press."
+      ],
+      "native": "On Apple show the address in a `LabeledContent` row with a 'Copy' `Button` that sets the pasteboard, and each client's steps in a `DisclosureGroup`. On Android show the address in a read-only `OutlinedTextField` with a copy `IconButton` that has a content description.",
+      "options": [
+        {
+          "id": "on-a-site",
+          "title": "Section on a public page",
+          "useWhen": "A public page tells a visitor that their agent can use the product.",
+          "source": "'use client';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport Link from 'oneslash-design-system/components/link';\nimport Button from 'oneslash-design-system/components/button';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Features', href: '#features' },\n  { label: 'Pricing', href: '#pricing' },\n  { label: 'Docs', href: '#docs' },\n];\n\nexport default function OwnAgentSetupOnASite() {\n  return (\n    <>\n      {/* The page's one main action is 'Sign Up', the only primary Button, as the rule for a marketing page says. */}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        phoneAction={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n        mainId=\"own-agent-setup-on-a-site-main\"\n      />\n      <PageShell id=\"own-agent-setup-on-a-site-main\" tabIndex={-1}>\n        {/* The section for a visitor's own agent. It is a second action of the page: a field to copy and a link that teaches. */}\n        <PageSection gap=\"xlarge\">\n          <SectionIntro id=\"own-agent-setup-on-a-site-intro\" name=\"For your agent\" statement=\"Your own agent can search and read your Acme workspace.\">\n            <Paragraph tone=\"secondary\">Add this address to an agent you already use. It asks you to log in to Acme when it connects.</Paragraph>\n          </SectionIntro>\n          {/* The address is not a secret, so it is shown whole. 'Copied' shows only once the clipboard took it. */}\n          <CopyField id=\"own-agent-setup-on-a-site-field\" label=\"Server address\" value=\"https://acme.example\" mono />\n          {/* A link to a page of this site, in the same tab. */}\n          <Paragraph measure=\"none\">\n            <Link href=\"/docs/agents\">Setup Guide</Link>\n          </Paragraph>\n        </PageSection>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "CopyField",
+            "Link",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SiteHeader"
+          ]
+        },
+        {
+          "id": "in-settings",
+          "title": "Section in settings",
+          "useWhen": "A person sets it up inside the app.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport SettingsSection from 'oneslash-design-system/components/settingsSection';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport Accordion from 'oneslash-design-system/components/accordion';\nimport List from 'oneslash-design-system/components/list';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport EmptyBox from 'oneslash-design-system/components/emptyBox';\nimport Button from 'oneslash-design-system/components/button';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\n\n// The address is not a secret, so it is shown whole. The agent asks the person to log in to Acme when it connects.\nconst address = 'https://acme.example';\n\n// One set of steps per kind of client. Each set was run on that client before it was listed here.\nconst guides = [\n  {\n    id: 'desktop',\n    title: 'A desktop assistant',\n    steps: ['Open the settings of the assistant and choose Tool servers.', 'Choose Add server and paste the address.', 'Log in to Acme when the assistant asks, and choose Allow.'],\n  },\n  {\n    id: 'editor',\n    title: 'A code editor',\n    steps: ['Open the settings of the editor and search for tool servers.', 'Add a server named Acme and paste the address.', 'Log in to Acme in the browser tab that opens, and choose Allow.'],\n  },\n];\n\ntype Client = { id: string; name: string; connected: string };\n\nconst firstClients: Client[] = [\n  { id: 'desktop', name: 'Desktop assistant', connected: 'Connected by Dana Lee on Oct 3, 2026' },\n  { id: 'editor', name: 'Code editor', connected: 'Connected by Dana Lee on Nov 2, 2026' },\n  { id: 'script', name: 'Reporting script', connected: 'Connected by Dana Lee on Nov 9, 2026' },\n];\n\nexport default function OwnAgentSetupInSettings() {\n  const [clients, setClients] = useState(firstClients);\n  const [confirming, setConfirming] = useState<string | null>(null);\n  const [revoking, setRevoking] = useState<string | null>(null);\n  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);\n  const toastIds = useRef<string[]>([]);\n  const cancelRevoke = useRef<Focusable>(null);\n  const guideButton = useRef<Focusable>(null);\n  // Each row's Revoke button by client id, so focus can move to one when the button that had it is gone.\n  const revokeButtons = useRef<Record<string, Focusable>>({});\n  // Where focus goes after the next render, once the element it goes to is on screen.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it stops every request and closes every toast it opened.\n  useEffect(() => () => {\n    timers.current.forEach(clearTimeout);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  // The confirm opens in the row, with focus on 'Cancel', as the case 'What an agent may do' says.\n  function askToRevoke(c: Client) {\n    setConfirming(c.id);\n    focusNext.current = () => cancelRevoke.current?.focus();\n  }\n\n  // 'Cancel' goes away with the confirm, so focus goes back to the row's Revoke button.\n  function keepClient(c: Client) {\n    if (revoking) return;\n    setConfirming(null);\n    focusNext.current = () => revokeButtons.current[c.id]?.focus();\n  }\n\n  function revoke(c: Client) {\n    if (revoking) return;\n    const at = clients.findIndex((x) => x.id === c.id);\n    const neighbor = clients[at + 1] ?? clients[at - 1];\n    setRevoking(c.id);\n    // Stands in for the request to the server.\n    timers.current.push(setTimeout(() => {\n      setRevoking(null);\n      setConfirming(null);\n      setClients((list) => list.filter((x) => x.id !== c.id));\n      // The row is gone: focus goes to the next row's Revoke, or the one before it when it was the last.\n      // With no app left, it goes to 'Setup Guide' in the empty list.\n      focusNext.current = () => (neighbor ? revokeButtons.current[neighbor.id] : guideButton.current)?.focus();\n      toastIds.current.push(toast({ type: 'success', message: `${c.name} revoked.` }));\n    }, 1200));\n  }\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"xlarge\">\n        <Stack gap=\"small\">\n          <Heading level={1} size=\"h5\">Agents</Heading>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Use Acme from an agent you already have.</Paragraph>\n        </Stack>\n\n        <SettingsSection id=\"own-agent-setup-in-settings-address\" title=\"Your own agent\" description=\"Your agent can search and read this workspace as you. Add this address to it.\">\n          {/* Shown whole and copied with one Button, which reads 'Copied' for 2 seconds. No password or key is asked for. */}\n          <CopyField id=\"own-agent-setup-in-settings-field\" label=\"Server address\" value={address} mono />\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">The address is not a secret. Your agent asks you to log in to Acme when it connects.</Paragraph>\n          {/* The first client's steps are open, so one set of steps shows without a press. */}\n          <Accordion\n            id=\"own-agent-setup-in-settings-steps\"\n            headingLevel={3}\n            defaultOpen={[guides[0].id]}\n            items={guides.map((g) => ({ id: g.id, title: g.title, content: <List marker=\"number\" size=\"body2\" tone=\"secondary\" items={g.steps} /> }))}\n          />\n        </SettingsSection>\n\n        <SettingsSection id=\"own-agent-setup-in-settings-apps\" title=\"Connected apps\" description=\"Agents that use Acme as you. Revoke one to end its access.\">\n          {clients.length > 0 ? (\n            <TableContainer stackOnPhone>\n              {clients.map((c) => (\n                <TableRow key={c.id}>\n                  <TableCell>\n                    <Stack gap=\"small\">\n                      {c.name}\n                      <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">{confirming === c.id ? `Revoke ${c.name}? It stops working until you connect it again.` : c.connected}</Paragraph>\n                    </Stack>\n                  </TableCell>\n                  {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}\n                  <TableCell width=\"168px\" align=\"right\">\n                    {confirming === c.id ? (\n                      <Cluster gap=\"small\" justify=\"end\">\n                        <Button ref={cancelRevoke} size=\"small\" type=\"tertiary\" state={revoking ? 'disabled' : 'enabled'} label=\"Cancel\" aria-label={`Cancel revoking ${c.name}`} onClickButton={() => keepClient(c)} />\n                        <Button size=\"small\" type=\"primary\" color=\"danger\" state=\"enabled\" label=\"Revoke\" aria-label={`Revoke ${c.name}`} loading={revoking === c.id} onClickButton={() => revoke(c)} />\n                      </Cluster>\n                    ) : (\n                      <Cluster justify=\"end\">\n                        <Button ref={(el) => { revokeButtons.current[c.id] = el; }} size=\"small\" type=\"tertiary\" state={revoking ? 'disabled' : 'enabled'} label=\"Revoke\" aria-label={`Revoke ${c.name}`} onClickButton={() => askToRevoke(c)} />\n                      </Cluster>\n                    )}\n                  </TableCell>\n                </TableRow>\n              ))}\n            </TableContainer>\n          ) : (\n            <EmptyBox\n              size=\"small\"\n              icon=\"Plug\"\n              text=\"No connected apps\"\n              secondText=\"An agent you connect with the address above appears here.\"\n              action={<Button ref={guideButton} size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Setup Guide\" href=\"/docs/agents\" />}\n            />\n          )}\n        </SettingsSection>\n      </Stack>\n    </Center>\n  );\n}\n",
+          "uses": [
+            "Accordion",
+            "Button",
+            "Center",
+            "Cluster",
+            "CopyField",
+            "EmptyBox",
+            "Heading",
+            "List",
+            "Paragraph",
+            "SettingsSection",
+            "Stack",
+            "TableCell",
+            "TableContainer",
+            "TableRow",
+            "Toaster",
             "dismissToast",
             "toast"
           ]

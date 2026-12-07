@@ -584,6 +584,7 @@ File: cases/success-feedback.md
 | Ask page | A page where a person asks the agent about their work across one or more workspaces, and reads the answers with their sources. | cases/ask-page.md |
 | Audit log | An admin reads who did what and when in the workspace, to check on security and on changes. | cases/audit-log.md |
 | Login check loading | The app is checking whether the person is logged in, or running a step such as checking an invite, before it knows what to show. | cases/auth-gate-loading.md |
+| Copy that is behind its source | A person reads a document that was made from something else, such as a thread or a page in another tool. The source may have changed since. | cases/behind-its-source.md |
 | Billing page | A workspace pays for a plan. One page says what it pays for, what it has used, how it pays and what it has paid. | cases/billing-page.md |
 | Blog index | A visitor opens the blog to see what was written lately and to pick a post to read. | cases/blog-index.md |
 | Breadcrumb | A page on a site sits under other pages, and the person needs to see where it is and go back up. | cases/breadcrumb.md |
@@ -658,6 +659,7 @@ File: cases/success-feedback.md
 | Newsletter sign-up | A reader of the public site wants to hear about the product by email, without making an account. | cases/newsletter-signup.md |
 | No access | A person reaches a page or a setting that their role does not let them see or change, often by a link someone sent. | cases/no-access.md |
 | Page not found | A person opens a link to a page that does not exist. | cases/not-found-page.md |
+| Option that is not ready yet | A set of options shows one that the product does not offer yet. Nobody can get it today, on any plan. | cases/not-ready-option.md |
 | Notification setting | A person chooses how much a channel or a thread notifies them. | cases/notification-menu.md |
 | OAuth consent | Another app, such as a CLI or an MCP client, asks to act for a person who is logged in, and the person must allow it. | cases/oauth-consent.md |
 | Older messages | A thread is longer than what it loads at first, and a person wants the messages before the first one they see. | cases/older-messages.md |
@@ -665,6 +667,7 @@ File: cases/success-feedback.md
 | On this page | A person reads a long page and wants to see its sections, jump to one and know which one they are in. | cases/on-this-page.md |
 | First-run setup | A person has just signed up, and the app needs a few things from them before it works or before it is fully set up. | cases/onboarding.md |
 | More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
+| Setup for your own agent | The product is a tool server: an agent a person already uses can work with it. The person needs its address and the steps for their agent. | cases/own-agent-setup.md |
 | Page end | A page has said what it had to say, and its last block decides what the visitor does next. | cases/page-end.md |
 | Page header with actions | A page names itself at the top and offers what the person can do with it. | cases/page-header.md |
 | Short list on a dashboard | A dashboard section lists things that wait on the person, such as questions or comments, and the list may be longer than the section. | cases/paged-card.md |
