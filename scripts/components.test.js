@@ -4574,6 +4574,32 @@ test('Diff handles 2,000 lines and a very long line without trouble', () => {
   assert.ok(markup.includes(`<span class="sr-only">Added: </span>${long}`));
 });
 
+test('DiffText marks added and removed words with hidden text, a line and a fill, never color alone', () => {
+  const DiffText = load('diffText');
+  const markup = html(h(DiffText, { label: 'Suggested text', words: [
+    { kind: 'same', text: 'the ' }, { kind: 'removed', text: 'quick' }, { kind: 'added', text: 'slow' }, { kind: 'same', text: ' fox' },
+  ] }));
+  assert.match(markup, /aria-label="Suggested text"/);
+  assert.match(markup, /<del class="[^"]*bg-error-alertBg[^"]*line-through[^"]*"><span class="sr-only">Removed: <\/span>quick<\/del>/);
+  assert.match(markup, /<ins class="[^"]*bg-success-alertBg[^"]*underline[^"]*"><span class="sr-only">Added: <\/span>slow<\/ins>/);
+  assert.equal((markup.match(/sr-only/g) || []).length, 2);
+});
+
+test('DiffText with no added or removed word renders the text plain, and with no words renders nothing in it', () => {
+  const DiffText = load('diffText');
+  const plain = html(h(DiffText, { label: 'x', words: [{ kind: 'same', text: 'all ' }, { kind: 'same', text: 'same' }] }));
+  assert.doesNotMatch(plain, /<ins|<del|sr-only/);
+  assert.match(plain, />all same</);
+  const none = html(h(DiffText, { label: 'x', words: [] }));
+  assert.doesNotMatch(none, /<ins|<del/);
+});
+
+test('DiffText wraps an unbroken word inside itself', () => {
+  const DiffText = load('diffText');
+  const markup = html(h(DiffText, { label: 'x', words: [{ kind: 'added', text: 'y'.repeat(80) }] }));
+  assert.match(markup, /min-w-0[^"]*break-words|break-words[^"]*min-w-0/);
+});
+
 // Output captured before Checkbox took indeterminate and aria-label (2.29.0). Without them the markup stays byte for byte the same.
 const checkbox228 = {
   unchecked: "<label class=\"group relative flex items-start cursor-pointer\"><input type=\"checkbox\" class=\"peer sr-only\"/><span class=\"relative flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-full transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-0 peer-focus-visible:outline-fg-primary\n          group-hover:bg-action-selected\"><span class=\"relative w-4 h-4 border-2 rounded transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none border-fg-secondary flex items-center justify-center\"><svg class=\"w-3 h-3 text-fg-contrast transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none scale-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 12 12\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path stroke-width=\"2\" d=\"M1 6l4 3 6-7\"></path></svg></span></span><span class=\"flex flex-col ml-2\"><span class=\"text-body1 text-fg-primary\">A</span></span></label>",

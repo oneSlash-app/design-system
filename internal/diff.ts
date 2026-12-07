@@ -53,3 +53,69 @@ export function diffLines(before: string, after: string): DiffLine[] {
   }
   return out;
 }
+
+export interface DiffWord {
+  kind: DiffKind;
+  text: string;
+}
+
+/** Past this many tokens (words and the spaces between them) on either side nothing is matched, so the work stays small */
+export const MAX_DIFF_WORDS = 2000;
+
+// Spaces are tokens, so the pieces join back to the text. A text with no token gives none.
+const tokens = (text: string) => text.split(/(\s+)/).filter((token) => token !== '');
+
+/**
+ * A word-based diff by longest common subsequence. The texts are split at white space and the spaces are
+ * tokens of their own, so joining the same and removed words gives `before` and joining the same and added
+ * words gives `after`. Neighbours of one kind are joined, and a removed run comes before the added run that
+ * replaces it. Past 2,000 tokens on either side all of `before` is removed and all of `after` is added.
+ */
+export function diffWords(before: string, after: string): DiffWord[] {
+  const a = tokens(before);
+  const b = tokens(after);
+  const out: DiffWord[] = [];
+  const push = (kind: DiffKind, text: string) => {
+    if (text === '') return;
+    const last = out[out.length - 1];
+    if (last && last.kind === kind) last.text += text;
+    else out.push({ kind, text });
+  };
+  if (a.length > MAX_DIFF_WORDS || b.length > MAX_DIFF_WORDS) {
+    push('removed', a.join(''));
+    push('added', b.join(''));
+    return out;
+  }
+  // lcs[i][j]: the longest common run of a[i..] and b[j..]
+  const lcs: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+    }
+  }
+  // Between two matches the removed and the added tokens are gathered, then the removed ones go first
+  let removed = '';
+  let added = '';
+  const flush = () => {
+    push('removed', removed);
+    push('added', added);
+    removed = '';
+    added = '';
+  };
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      flush();
+      push('same', a[i]);
+      i++;
+      j++;
+    } else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) {
+      removed += a[i++];
+    } else {
+      added += b[j++];
+    }
+  }
+  flush();
+  return out;
+}

@@ -8,6 +8,7 @@ export * from './components/checkBox';
 export * from './components/codeBlock';
 export * from './components/copyField';
 export * from './components/diff';
+export * from './components/diffText';
 export * from './components/drawer';
 export * from './components/emptyBox';
 export * from './components/formField';

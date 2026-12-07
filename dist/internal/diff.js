@@ -42,3 +42,66 @@ export function diffLines(before, after) {
     }
     return out;
 }
+/** Past this many tokens (words and the spaces between them) on either side nothing is matched, so the work stays small */
+export var MAX_DIFF_WORDS = 2000;
+// Spaces are tokens, so the pieces join back to the text. A text with no token gives none.
+var tokens = function (text) { return text.split(/(\s+)/).filter(function (token) { return token !== ''; }); };
+/**
+ * A word-based diff by longest common subsequence. The texts are split at white space and the spaces are
+ * tokens of their own, so joining the same and removed words gives `before` and joining the same and added
+ * words gives `after`. Neighbours of one kind are joined, and a removed run comes before the added run that
+ * replaces it. Past 2,000 tokens on either side all of `before` is removed and all of `after` is added.
+ */
+export function diffWords(before, after) {
+    var a = tokens(before);
+    var b = tokens(after);
+    var out = [];
+    var push = function (kind, text) {
+        if (text === '')
+            return;
+        var last = out[out.length - 1];
+        if (last && last.kind === kind)
+            last.text += text;
+        else
+            out.push({ kind: kind, text: text });
+    };
+    if (a.length > MAX_DIFF_WORDS || b.length > MAX_DIFF_WORDS) {
+        push('removed', a.join(''));
+        push('added', b.join(''));
+        return out;
+    }
+    // lcs[i][j]: the longest common run of a[i..] and b[j..]
+    var lcs = Array.from({ length: a.length + 1 }, function () { return new Array(b.length + 1).fill(0); });
+    for (var i_2 = a.length - 1; i_2 >= 0; i_2--) {
+        for (var j_2 = b.length - 1; j_2 >= 0; j_2--) {
+            lcs[i_2][j_2] = a[i_2] === b[j_2] ? lcs[i_2 + 1][j_2 + 1] + 1 : Math.max(lcs[i_2 + 1][j_2], lcs[i_2][j_2 + 1]);
+        }
+    }
+    // Between two matches the removed and the added tokens are gathered, then the removed ones go first
+    var removed = '';
+    var added = '';
+    var flush = function () {
+        push('removed', removed);
+        push('added', added);
+        removed = '';
+        added = '';
+    };
+    var i = 0;
+    var j = 0;
+    while (i < a.length || j < b.length) {
+        if (i < a.length && j < b.length && a[i] === b[j]) {
+            flush();
+            push('same', a[i]);
+            i++;
+            j++;
+        }
+        else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) {
+            removed += a[i++];
+        }
+        else {
+            added += b[j++];
+        }
+    }
+    flush();
+    return out;
+}

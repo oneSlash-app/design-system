@@ -6373,6 +6373,19 @@ test.describe('Diff', () => {
   });
 });
 
+test.describe('DiffText', () => {
+  test('a DiffText with one very long word wraps inside itself at 375px', async ({ page }) => {
+    await part(page, 'difftext--long-word', 375);
+    const block = page.getByRole('group', { name: 'Suggested text' });
+    const m = await block.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth, height: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }));
+    expect(m.scroll).toBeLessThanOrEqual(m.client);
+    expect(m.height).toBeGreaterThan(m.line * 2);
+    await noSideScroll(page);
+    await expect(block.getByText('Added: ')).toHaveCount(1);
+    await expect(block.getByText('Removed: ')).toHaveCount(1);
+  });
+});
+
 test.describe('TextField ref, Paragraph status and List', () => {
   test('a button clears the field and puts focus back in it', async ({ page }) => {
     await part(page, 'textfield--ref-focus');
