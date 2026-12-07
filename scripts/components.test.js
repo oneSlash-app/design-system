@@ -3875,6 +3875,44 @@ test('ItemList renders on the server without a console.error', async () => {
   assert.deepEqual(errors, []);
 });
 
+// Captured on 2.34.1, before onReorder. Without it the list renders byte for byte the same.
+const itemList2341 = {
+  buttons: "<nav aria-label=\"Messages\" class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        \n      \"><div><div id=\"inbox-launch\" role=\"button\" tabindex=\"-1\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Ben Carter</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Launch plan is ready</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div><div><div id=\"inbox-screens\" role=\"button\" tabindex=\"0\" aria-current=\"true\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        bg-primary-dark text-primary-contrast\n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-primary-contrast\">Omar Reyes</span><span class=\"truncate text-body2 opacity-70 text-primary-contrast\">New screens for Friday</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div><div><div id=\"inbox-invoice\" role=\"button\" tabindex=\"-1\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Mia Park</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Invoice for October</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></div></nav>",
+  links: "<nav aria-label=\"Messages\" class=\"\n        bg-background-default\n        border-r border-misc-divider\n        p-2 flex flex-col gap-0.5\n        \n      \"><div><a tabindex=\"0\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox/launch\"><div id=\"inbox-launch\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Ben Carter</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Launch plan is ready</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a></div><div><a tabindex=\"-1\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox/screens\"><div id=\"inbox-screens\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Omar Reyes</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">New screens for Friday</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a></div><div><a tabindex=\"-1\" class=\"block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\" href=\"/inbox/invoice\"><div id=\"inbox-invoice\" class=\"\n        flex items-center p-2 rounded-control cursor-pointer justify-between text-left transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary\n        hover:bg-background-accent200 \n        \n      \" style=\"width:100%\"><div class=\"flex items-center gap-2 min-w-0\"><div class=\"flex flex-col min-w-0\"><span class=\"truncate text-body1 text-fg-primary\">Mia Park</span><span class=\"truncate text-body2 opacity-70 text-fg-primary\">Invoice for October</span></div></div><div class=\"flex items-center gap-2 flex-shrink-0\"></div></div></a></div></nav>",
+};
+
+test('ItemList renders byte for byte as on 2.34.1 without onReorder', () => {
+  const ItemList = load('itemList');
+  assert.equal(html(h(ItemList, { id: 'inbox', items: inboxItems, selectedId: 'screens', onSelect: () => {}, 'aria-label': 'Messages' })), itemList2341.buttons);
+  assert.equal(html(h(ItemList, { id: 'inbox', items: inboxItems.map((i) => ({ ...i, href: `/inbox/${i.id}` })), onSelect: () => {}, 'aria-label': 'Messages' })), itemList2341.links);
+});
+
+const budgetItems = [
+  { id: 'budget', label: 'Budget review' },
+  { id: 'hiring', label: 'Hiring plan' },
+];
+
+test('ItemList shows a handle on each row only with onReorder and two or more items', () => {
+  const ItemList = load('itemList');
+  const base = { id: 'tasks', onSelect: () => {}, 'aria-label': 'Tasks' };
+  const on = html(h(ItemList, { ...base, items: budgetItems, onReorder: () => {} }));
+  assert.equal((on.match(/<button /g) || []).length, 2);
+  assert.match(on, /aria-label="Reorder Budget review"/);
+  assert.match(on, /aria-label="Reorder Hiring plan"/);
+  assert.equal((on.match(/aria-pressed="false"/g) || []).length, 2);
+  assert.equal((on.match(/draggable="true"/g) || []).length, 2);
+  assert.equal((on.match(/aria-live="polite"/g) || []).length, 1);
+  assert.doesNotMatch(html(h(ItemList, { ...base, items: budgetItems })), /<button |draggable|aria-live/);
+  const one = html(h(ItemList, { ...base, items: budgetItems.slice(0, 1), onReorder: () => {} }));
+  assert.doesNotMatch(one, /<button |draggable|aria-live/);
+});
+
+test('ItemList handle names come from reorderLabels', () => {
+  const ItemList = load('itemList');
+  const out = html(h(ItemList, { id: 'tasks', items: budgetItems, onSelect: () => {}, 'aria-label': 'Tasks', onReorder: () => {}, reorderLabels: { handle: (label) => `Move ${label}` } }));
+  assert.match(out, /aria-label="Move Budget review"/);
+});
+
 test('MenuItem puts an explicit tabIndex on its link and adds nothing when none is given', () => {
   const MenuItem = load('menuItem');
   assert.equal(html(h(MenuItem, { label: 'Docs', icon: h(Plus), size: 'small', href: '/docs' })), menuItem216.href);

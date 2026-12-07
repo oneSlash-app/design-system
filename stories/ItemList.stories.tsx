@@ -6,6 +6,7 @@ import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TitleBar from "../components/titleBar";
 import TextField from "../components/textField";
+import { moveItem } from "../internal/reorder";
 
 const meta: Meta<typeof ItemList> = {
   title: "Components/ItemList",
@@ -100,4 +101,51 @@ export const RemoveProbe: Story = {
 export const LinkProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <InboxBox rows={mail.slice(0, 5)} links />,
+};
+
+const tasks = [
+  { id: "budget", label: "Budget review" },
+  { id: "hiring", label: "Hiring plan" },
+  { id: "launch", label: "Launch checklist" },
+  { id: "critique", label: "Design critique" },
+];
+
+function ReorderBox({ order = false }: { order?: boolean }) {
+  const [list, setList] = React.useState(tasks);
+  const [current, setCurrent] = React.useState(tasks[0].id);
+  const [calls, setCalls] = React.useState(0);
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <div style={{ width: 288 }}>
+        <ItemList
+          id="tasks"
+          aria-label="Tasks"
+          items={list}
+          selectedId={current}
+          onSelect={(id) => setCurrent(id)}
+          onReorder={(id, to) => {
+            setCalls((n) => n + 1);
+            setList((now) => moveItem(now, now.findIndex((item) => item.id === id), to));
+          }}
+        />
+      </div>
+      {order && (
+        <>
+          <Paragraph>Order: {list.map((item) => item.label).join(", ")}</Paragraph>
+          <Paragraph>Calls: {calls}</Paragraph>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Each row has a handle. Space or Enter lifts a row, the arrow keys move it, Space or Enter drops it, Escape puts it back. A row can be dragged too.
+export const Reorder: Story = {
+  render: () => <ReorderBox />,
+};
+
+// Test-only: the order and the number of onReorder calls on screen, and a paragraph outside the list to drop on.
+export const ReorderProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <ReorderBox order />,
 };

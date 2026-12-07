@@ -96,7 +96,7 @@ const components = [
   { ods: 'image', swiftui: '`Image` / `AsyncImage`', compose: '`Image` with the app\'s image loader' },
   { ods: 'itemList', swiftui: '`List(selection:)` inside a `NavigationSplitView`',
     compose: 'A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows',
-    note: 'The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail.' },
+    note: 'The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. Reordering rows is `.onMove` with `EditButton` (SwiftUI) or a drag handle with `ReorderableItem` (Compose); the system draws its own handle.' },
   { ods: 'keyCap', swiftui: '`.keyboardShortcut` on the `Button` or menu `Button`; the system draws the keys in menus',
     compose: 'A `Text` in the mono style per key, inside a `Surface` with a border',
     note: 'An app screen shows a shortcut in its menu, where the system draws it. Draw caps only on a help screen.' },

@@ -16,6 +16,7 @@ import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TitleBar from "../components/titleBar";
 import TextField from "../components/textField";
+import { moveItem } from "../internal/reorder";
 var meta = {
     title: "Components/ItemList",
     component: ItemList,
@@ -83,4 +84,37 @@ export var RemoveProbe = {
 export var LinkProbe = {
     tags: ["!dev", "!autodocs", "test-only"],
     render: function () { return <InboxBox rows={mail.slice(0, 5)} links/>; },
+};
+var tasks = [
+    { id: "budget", label: "Budget review" },
+    { id: "hiring", label: "Hiring plan" },
+    { id: "launch", label: "Launch checklist" },
+    { id: "critique", label: "Design critique" },
+];
+function ReorderBox(_a) {
+    var _b = _a.order, order = _b === void 0 ? false : _b;
+    var _c = React.useState(tasks), list = _c[0], setList = _c[1];
+    var _d = React.useState(tasks[0].id), current = _d[0], setCurrent = _d[1];
+    var _e = React.useState(0), calls = _e[0], setCalls = _e[1];
+    return (<div className="flex flex-col gap-4 p-4">
+      <div style={{ width: 288 }}>
+        <ItemList id="tasks" aria-label="Tasks" items={list} selectedId={current} onSelect={function (id) { return setCurrent(id); }} onReorder={function (id, to) {
+            setCalls(function (n) { return n + 1; });
+            setList(function (now) { return moveItem(now, now.findIndex(function (item) { return item.id === id; }), to); });
+        }}/>
+      </div>
+      {order && (<>
+          <Paragraph>Order: {list.map(function (item) { return item.label; }).join(", ")}</Paragraph>
+          <Paragraph>Calls: {calls}</Paragraph>
+        </>)}
+    </div>);
+}
+// Each row has a handle. Space or Enter lifts a row, the arrow keys move it, Space or Enter drops it, Escape puts it back. A row can be dragged too.
+export var Reorder = {
+    render: function () { return <ReorderBox />; },
+};
+// Test-only: the order and the number of onReorder calls on screen, and a paragraph outside the list to drop on.
+export var ReorderProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <ReorderBox order/>; },
 };

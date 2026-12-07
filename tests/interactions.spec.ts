@@ -4065,6 +4065,110 @@ test.describe('ItemList', () => {
   });
 });
 
+test.describe('ItemList reorder', () => {
+  const probe = '/iframe.html?id=components-itemlist--reorder-probe&viewMode=story';
+  const handle = (page: Page, id: string) => page.locator(`#tasks-${id}-reorder`);
+  const order = (page: Page) => page.getByText(/^Order:/);
+  const calls = (page: Page) => page.getByText(/^Calls:/);
+  const live = (page: Page) => page.locator('nav[aria-label="Tasks"] [aria-live="polite"]');
+  const start = 'Order: Budget review, Hiring plan, Launch checklist, Design critique';
+
+  test('a lifted row moves with the arrow keys and focus stays on its handle', async ({ page }) => {
+    await page.goto(probe);
+    await expect(order(page)).toHaveText(start);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Launch checklist, Budget review, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await page.keyboard.press('Enter');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    // Dropped: the arrows no longer move it
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(handle(page, 'budget')).toBeFocused();
+  });
+
+  test('Escape puts a lifted row back where it started', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'hiring').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(order(page)).toHaveText('Order: Budget review, Launch checklist, Design critique, Hiring plan');
+    await page.keyboard.press('Escape');
+    await expect(order(page)).toHaveText(start);
+    await expect(handle(page, 'hiring')).toHaveAttribute('aria-pressed', 'false');
+    await expect(handle(page, 'hiring')).toBeFocused();
+    await expect(live(page)).toHaveText('Hiring plan put back');
+  });
+
+  test('Arrow Up on the first row does nothing', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'true');
+    await expect(handle(page, 'budget')).toBeFocused();
+  });
+
+  test('leaving the handle drops the row where it is', async ({ page }) => {
+    await page.goto(probe);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Tab');
+    await expect(handle(page, 'budget')).toHaveAttribute('aria-pressed', 'false');
+    await expect(order(page)).toHaveText('Order: Hiring plan, Budget review, Launch checklist, Design critique');
+    await expect(live(page)).toHaveText('Budget review dropped at place 2 of 4');
+  });
+
+  test('a row dragged below another lands after it', async ({ page }) => {
+    await page.goto(probe);
+    const target = page.locator('#tasks-launch');
+    const box = (await target.boundingBox())!;
+    await page.locator('#tasks-budget').dragTo(target, { targetPosition: { x: 40, y: box.height - 4 } });
+    await expect(order(page)).toHaveText('Order: Hiring plan, Launch checklist, Budget review, Design critique');
+    await expect(calls(page)).toHaveText('Calls: 1');
+    // Dropped on the upper half of a row it lands before it
+    await page.locator('#tasks-critique').dragTo(page.locator('#tasks-hiring'), { targetPosition: { x: 40, y: 4 } });
+    await expect(order(page)).toHaveText('Order: Design critique, Hiring plan, Launch checklist, Budget review');
+    await expect(calls(page)).toHaveText('Calls: 2');
+  });
+
+  test('a drop outside the list changes nothing', async ({ page }) => {
+    await page.goto(probe);
+    await page.locator('#tasks-budget').dragTo(order(page));
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+    // Dropped on itself it changes nothing either
+    await page.locator('#tasks-budget').dragTo(page.locator('#tasks-budget'));
+    await expect(order(page)).toHaveText(start);
+    await expect(calls(page)).toHaveText('Calls: 0');
+  });
+
+  test('a move is announced once with its new place', async ({ page }) => {
+    await page.goto(probe);
+    await expect(live(page)).toHaveCount(1);
+    await handle(page, 'budget').focus();
+    await page.keyboard.press('Space');
+    await expect(live(page)).toHaveText('Budget review lifted. Use the arrow keys to move it.');
+    await page.keyboard.press('ArrowDown');
+    await expect(live(page)).toHaveText('Budget review, place 2 of 4');
+    await page.keyboard.press('Space');
+    await expect(live(page)).toHaveText('Budget review dropped at place 2 of 4');
+    await expect(live(page)).toHaveCount(1);
+  });
+});
+
 test.describe('DateField and Calendar', () => {
   const probe = '/iframe.html?id=components-datefield--date-field-probe&viewMode=story';
   // "Today" is Nov 16, 2026 at noon on the test machine's own clock

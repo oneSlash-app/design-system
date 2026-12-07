@@ -11,6 +11,15 @@ interface ItemListItem {
     userHandle?: string;
     userImgUrl?: string;
 }
+/** The words a reorder speaks and names its handle with. Give the ones your app words differently, in its language. */
+export type ReorderLabels = {
+    /** The handle's name, for the row `label` */
+    handle: (label: string) => string;
+    lifted: (label: string) => string;
+    moved: (label: string, place: number, total: number) => string;
+    dropped: (label: string, place: number, total: number) => string;
+    cancelled: (label: string) => string;
+};
 interface ItemListProps {
     /** Prefix for the rows' ids: a row is `<id>-<item.id>`. */
     id: string;
@@ -26,6 +35,14 @@ interface ItemListProps {
     'aria-label': string;
     /** Whether a move with the arrows, Home, End or a letter also opens the row. `'md'` (default) does so from 768px up; below it Enter or Space opens. */
     selectOnMove?: boolean | 'md';
+    /**
+     * Makes the rows movable, when there are two or more. Each gets a handle: Space or Enter lifts the row, Arrow Up and Down
+     * move it, Space or Enter drops it and Escape puts it back. A row can also be dragged. `toIndex` is the row's new place
+     * in the list; reorder `items` with it (see `moveItem`). A keyboard move calls it at each step, so save when the row is dropped, not on every call.
+     */
+    onReorder?: (id: string, toIndex: number) => void;
+    /** Words for the handle and for what a screen reader hears, when the defaults are not in your app's language */
+    reorderLabels?: Partial<ReorderLabels>;
 }
-export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove }: ItemListProps): React.JSX.Element;
+export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove, onReorder, reorderLabels }: ItemListProps): React.JSX.Element;
 export { ItemList };

@@ -7,3 +7,5 @@ export declare const Inbox: Story;
 export declare const InboxProbe: Story;
 export declare const RemoveProbe: Story;
 export declare const LinkProbe: Story;
+export declare const Reorder: Story;
+export declare const ReorderProbe: Story;

@@ -1,16 +1,37 @@
 'use client';
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { GripVertical } from 'lucide-react';
 import Navigation from './navigation';
 import MenuItem from './menuItem';
+import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
+import { ITEM_DRAG_TYPE } from '../internal/reorder';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+var defaultReorderLabels = {
+    handle: function (label) { return "Reorder ".concat(label); },
+    lifted: function (label) { return "".concat(label, " lifted. Use the arrow keys to move it."); },
+    moved: function (label, place, total) { return "".concat(label, ", place ").concat(place, " of ").concat(total); },
+    dropped: function (label, place, total) { return "".concat(label, " dropped at place ").concat(place, " of ").concat(total); },
+    cancelled: function (label) { return "".concat(label, " put back"); },
+};
 var MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 // A list of rows beside their detail, moved with the keyboard. The keys are handled on the rows
 // only, so arrows typed in a field, or used to scroll the page, never move it.
 export default function ItemList(_a) {
     var _b;
-    var id = _a.id, items = _a.items, selectedId = _a.selectedId, onSelect = _a.onSelect, ariaLabel = _a["aria-label"], _c = _a.selectOnMove, selectOnMove = _c === void 0 ? 'md' : _c;
+    var id = _a.id, items = _a.items, selectedId = _a.selectedId, onSelect = _a.onSelect, ariaLabel = _a["aria-label"], _c = _a.selectOnMove, selectOnMove = _c === void 0 ? 'md' : _c, onReorder = _a.onReorder, reorderLabels = _a.reorderLabels;
     var rowId = function (itemId) { return "".concat(id, "-").concat(itemId); };
     // A link row's id is on the content inside its <a>, which is what takes focus
     var rowEl = function (itemId) {
@@ -37,6 +58,79 @@ export default function ItemList(_a) {
         if (next)
             (_a = rowEl(next.id)) === null || _a === void 0 ? void 0 : _a.focus();
     });
+    // Reorder: a lifted row (and the place it came from), what the live region says, the line where a drag would land
+    var reorder = onReorder && items.length > 1 ? onReorder : undefined;
+    var words = __assign(__assign({}, defaultReorderLabels), reorderLabels);
+    var _d = useState(null), lifted = _d[0], setLifted = _d[1];
+    var _e = useState(''), said = _e[0], setSaid = _e[1];
+    var _f = useState(null), line = _f[0], setLine = _f[1];
+    var dragId = useRef(null);
+    var moving = useRef(null);
+    var handleEl = function (itemId) { return document.getElementById("".concat(rowId(itemId), "-reorder")); };
+    // A moved row's handle can lose focus while the browser moves it in the page. Give it back, and do not
+    // take that blur for the user leaving the handle.
+    useIsomorphicLayoutEffect(function () {
+        var _a;
+        if (!moving.current)
+            return;
+        (_a = handleEl(moving.current)) === null || _a === void 0 ? void 0 : _a.focus();
+        moving.current = null;
+    });
+    var lift = function (item, index) {
+        setLifted({ id: item.id, start: index });
+        setSaid(words.lifted(item.label));
+    };
+    var drop = function (item, index) {
+        setLifted(null);
+        setSaid(words.dropped(item.label, index + 1, items.length));
+    };
+    var onHandleKeyDown = function (item, index) { return function (e) {
+        if ((lifted === null || lifted === void 0 ? void 0 : lifted.id) !== item.id || !reorder || e.altKey || e.ctrlKey || e.metaKey)
+            return;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            var to = e.key === 'ArrowUp' ? index - 1 : index + 1;
+            if (to < 0 || to >= items.length)
+                return;
+            moving.current = item.id;
+            reorder(item.id, to);
+            setSaid(words.moved(item.label, to + 1, items.length));
+        }
+        else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (index !== lifted.start) {
+                moving.current = item.id;
+                reorder(item.id, lifted.start);
+            }
+            setLifted(null);
+            setSaid(words.cancelled(item.label));
+        }
+    }; };
+    // Where a drop on this row would land: before it, or after it when the pointer is in its lower half
+    var onDragOver = function (item) { return function (e) {
+        if (!dragId.current)
+            return;
+        if (dragId.current === item.id)
+            return setLine(null);
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        var box = e.currentTarget.getBoundingClientRect();
+        var after = e.clientY > box.top + box.height / 2;
+        setLine(function (now) { return ((now === null || now === void 0 ? void 0 : now.id) === item.id && now.after === after ? now : { id: item.id, after: after }); });
+    }; };
+    var onDrop = function (index) { return function (e) {
+        var from = items.findIndex(function (item) { return item.id === dragId.current; });
+        if (!reorder || from < 0 || !line)
+            return;
+        e.preventDefault();
+        var slot = index + (line.after ? 1 : 0);
+        var to = slot > from ? slot - 1 : slot;
+        dragId.current = null;
+        setLine(null);
+        if (to !== from)
+            reorder(items[from].id, to);
+    }; };
     var onKeyDown = function (index) { return function (e) {
         var _a;
         var row = rowEl(items[index].id);
@@ -66,16 +160,43 @@ export default function ItemList(_a) {
     return (<Navigation aria-label={ariaLabel}>
       {items.map(function (item, index) {
             var selected = item.id === selectedId;
-            return (<div key={item.id} onKeyDown={onKeyDown(index)} onFocus={function () { return (focusedId.current = item.id); }} onBlur={function (e) {
+            var menuItem = (<MenuItem id={rowId(item.id)} href={item.href} role="button" label={item.label} secondLabel={item.secondLabel} tag={item.tag} userHandle={item.userHandle} userImgUrl={item.userImgUrl} isSelected={selected} aria-current={selected ? (item.href ? 'page' : true) : undefined} tabIndex={item.id === stop ? 0 : -1}/>);
+            return (<div key={item.id} className={reorder ? 'relative flex items-center gap-1' : undefined} draggable={reorder ? true : undefined} onDragStart={reorder
+                    ? function (e) {
+                        dragId.current = item.id;
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData(ITEM_DRAG_TYPE, item.id);
+                    }
+                    : undefined} onDragOver={reorder ? onDragOver(item) : undefined} onDragLeave={reorder ? function (e) { if (!e.currentTarget.contains(e.relatedTarget))
+                setLine(function (now) { return ((now === null || now === void 0 ? void 0 : now.id) === item.id ? null : now); }); } : undefined} onDrop={reorder ? onDrop(index) : undefined} onDragEnd={reorder ? function () { dragId.current = null; setLine(null); } : undefined} onKeyDown={onKeyDown(index)} onFocus={function () { return (focusedId.current = item.id); }} onBlur={function (e) {
                     // Focus that moves to another element leaves the row; a row removed from the page keeps its mark
                     if (e.relatedTarget)
                         focusedId.current = null;
                 }} 
             // Every activation is a click (Enter and Space too) and a link follows it, so it is never a 'keyboard' move
             onClick={function () { return onSelect(item.id, 'pointer'); }}>
-            <MenuItem id={rowId(item.id)} href={item.href} role="button" label={item.label} secondLabel={item.secondLabel} tag={item.tag} userHandle={item.userHandle} userImgUrl={item.userImgUrl} isSelected={selected} aria-current={selected ? (item.href ? 'page' : true) : undefined} tabIndex={item.id === stop ? 0 : -1}/>
+            {reorder ? <div className="min-w-0 flex-1">{menuItem}</div> : menuItem}
+            {reorder && (
+                // The click bubbles up to the row, which would open it; Space and Enter on the handle are clicks too
+                <div className="flex-shrink-0" onClick={function (e) { return e.stopPropagation(); }} onKeyDown={onHandleKeyDown(item, index)} onBlur={function () {
+                        if (!moving.current && (lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id)
+                            drop(item, index);
+                    }}>
+                <IconButton id={"".concat(rowId(item.id), "-reorder")} color="iconOnly" state={(lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id ? 'selected' : 'enabled'} size="small" icon={GripVertical} ariaLabel={words.handle(item.label)} aria-pressed={(lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id} onClick={function (e) {
+                        // Safari does not focus a button on a click, and the arrow keys go to the focused handle
+                        e.currentTarget.focus();
+                        if ((lifted === null || lifted === void 0 ? void 0 : lifted.id) === item.id)
+                            drop(item, index);
+                        else
+                            lift(item, index);
+                    }}/>
+              </div>)}
+            {reorder && (line === null || line === void 0 ? void 0 : line.id) === item.id && (<span aria-hidden="true" className={"pointer-events-none absolute inset-x-0 h-0.5 bg-fg-primary ".concat(line.after ? 'bottom-0' : 'top-0')}/>)}
           </div>);
         })}
+      {reorder && (<div aria-live="polite" aria-atomic="true" className="sr-only">
+          {said}
+        </div>)}
     </Navigation>);
 }
 export { ItemList };

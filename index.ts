@@ -57,6 +57,7 @@ export * from './components/titleBar';
 export * from './components/tooltip';
 export * from './components/userImage';
 export * from './components/visuallyHidden';
+export { moveItem } from './internal/reorder';
 export { default as useDarkMode, resolveDarkMode } from './components/useDarkMode';
 export { default as useHotkey } from './components/useHotkey';
 export { default as useReducedMotion } from './components/useReducedMotion';
