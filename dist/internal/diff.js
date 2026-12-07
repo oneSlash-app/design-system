@@ -3,6 +3,33 @@ export var MAX_DIFF_LINES = 2000;
 // One trailing newline ends the last line and adds none. Windows line ends count as one
 var split = function (text) { return (text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/)); };
 /**
+ * Walks two lists in order by longest common subsequence and reports each item once, by index: `same` for a
+ * match, `removed` for an item only in `a`, `added` for an item only in `b`. When both are possible the
+ * removal comes first. Both diffs use it, so they break ties the same way.
+ */
+function walk(a, b, same, removed, added) {
+    // lcs[i][j]: the longest common run of a[i..] and b[j..]
+    var lcs = Array.from({ length: a.length + 1 }, function () { return new Array(b.length + 1).fill(0); });
+    for (var i_1 = a.length - 1; i_1 >= 0; i_1--) {
+        for (var j_1 = b.length - 1; j_1 >= 0; j_1--) {
+            lcs[i_1][j_1] = a[i_1] === b[j_1] ? lcs[i_1 + 1][j_1 + 1] + 1 : Math.max(lcs[i_1 + 1][j_1], lcs[i_1][j_1 + 1]);
+        }
+    }
+    var i = 0;
+    var j = 0;
+    while (i < a.length || j < b.length) {
+        if (i < a.length && j < b.length && a[i] === b[j]) {
+            same(i++, j++);
+        }
+        else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) {
+            removed(i++);
+        }
+        else {
+            added(j++);
+        }
+    }
+}
+/**
  * A line-based diff by longest common subsequence. A removed line comes before the added line that replaces it.
  * A trailing newline adds no empty line, and `\r\n` and `\n` are the same line end.
  * Past 2,000 lines on either side every old line is removed and every new line is added.
@@ -16,30 +43,7 @@ export function diffLines(before, after) {
         b.forEach(function (text, i) { return out.push({ kind: 'added', text: text, newNumber: i + 1 }); });
         return out;
     }
-    // lcs[i][j]: the longest common run of a[i..] and b[j..]
-    var lcs = Array.from({ length: a.length + 1 }, function () { return new Array(b.length + 1).fill(0); });
-    for (var i_1 = a.length - 1; i_1 >= 0; i_1--) {
-        for (var j_1 = b.length - 1; j_1 >= 0; j_1--) {
-            lcs[i_1][j_1] = a[i_1] === b[j_1] ? lcs[i_1 + 1][j_1 + 1] + 1 : Math.max(lcs[i_1 + 1][j_1], lcs[i_1][j_1 + 1]);
-        }
-    }
-    var i = 0;
-    var j = 0;
-    while (i < a.length || j < b.length) {
-        if (i < a.length && j < b.length && a[i] === b[j]) {
-            out.push({ kind: 'same', text: a[i], oldNumber: i + 1, newNumber: j + 1 });
-            i++;
-            j++;
-        }
-        else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) {
-            out.push({ kind: 'removed', text: a[i], oldNumber: i + 1 });
-            i++;
-        }
-        else {
-            out.push({ kind: 'added', text: b[j], newNumber: j + 1 });
-            j++;
-        }
-    }
+    walk(a, b, function (i, j) { return out.push({ kind: 'same', text: a[i], oldNumber: i + 1, newNumber: j + 1 }); }, function (i) { return out.push({ kind: 'removed', text: a[i], oldNumber: i + 1 }); }, function (j) { return out.push({ kind: 'added', text: b[j], newNumber: j + 1 }); });
     return out;
 }
 /** Past this many tokens (words and the spaces between them) on either side nothing is matched, so the work stays small */
@@ -70,13 +74,6 @@ export function diffWords(before, after) {
         push('added', b.join(''));
         return out;
     }
-    // lcs[i][j]: the longest common run of a[i..] and b[j..]
-    var lcs = Array.from({ length: a.length + 1 }, function () { return new Array(b.length + 1).fill(0); });
-    for (var i_2 = a.length - 1; i_2 >= 0; i_2--) {
-        for (var j_2 = b.length - 1; j_2 >= 0; j_2--) {
-            lcs[i_2][j_2] = a[i_2] === b[j_2] ? lcs[i_2 + 1][j_2 + 1] + 1 : Math.max(lcs[i_2 + 1][j_2], lcs[i_2][j_2 + 1]);
-        }
-    }
     // Between two matches the removed and the added tokens are gathered, then the removed ones go first
     var removed = '';
     var added = '';
@@ -86,22 +83,14 @@ export function diffWords(before, after) {
         removed = '';
         added = '';
     };
-    var i = 0;
-    var j = 0;
-    while (i < a.length || j < b.length) {
-        if (i < a.length && j < b.length && a[i] === b[j]) {
-            flush();
-            push('same', a[i]);
-            i++;
-            j++;
-        }
-        else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) {
-            removed += a[i++];
-        }
-        else {
-            added += b[j++];
-        }
-    }
+    walk(a, b, function (i) {
+        flush();
+        push('same', a[i]);
+    }, function (i) {
+        removed += a[i];
+    }, function (j) {
+        added += b[j];
+    });
     flush();
     return out;
 }
