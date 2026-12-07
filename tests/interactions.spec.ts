@@ -10404,6 +10404,50 @@ test.describe('State cases (batch 13)', () => {
     await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
   });
 
+  // The job's timers run only when the test says so, so a press can land while the last file runs.
+  // Returns with the twelfth file running: 300 ms are left.
+  const toTheLastFile = async (page: Page) => {
+    await page.clock.install();
+    await openJob(page, 'modal');
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.getByRole('button', { name: 'Import Launch plans' }).click();
+    await page.clock.runFor(200);
+    await expect(page.getByRole('dialog', { name: 'Import Files' })).toBeVisible();
+    // 500 ms to read the folder and 300 ms for each of eleven files, less the 200 ms above
+    await page.clock.runFor(300 + 11 * 300 + 50);
+    await expect(page.locator('#long-job-modal-count')).toHaveText('12 of 12 files');
+  };
+
+  test('a stop confirm opened while the last file runs closes when the job ends, with focus on Done', async ({ page }) => {
+    await toTheLastFile(page);
+    const dialog = page.getByRole('dialog', { name: 'Import Files' });
+    const confirm = page.getByRole('dialog', { name: 'Stop Import' });
+    await dialog.getByRole('button', { name: 'Stop Import' }).click();
+    await page.clock.runFor(100);
+    await expect(confirm).toBeVisible();
+    await expect(page.locator('#long-job-modal-phase')).toHaveText('Importing files.');
+    // The last file ends: nothing is left to stop, so the confirm goes and the result shows in the Modal
+    await page.clock.runFor(1000);
+    await expect(confirm).toHaveCount(0);
+    await expect(page.locator('#long-job-modal-phase')).toHaveText('Imported 10 of 12 files.');
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Stop Import' })).toHaveCount(0);
+  });
+
+  test('a Modal closed while the last file runs still says the result in the line', async ({ page }) => {
+    await toTheLastFile(page);
+    const start = page.getByRole('button', { name: 'Import Launch plans' });
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(100);
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Importing Launch plans. You can keep working.');
+    await page.clock.runFor(1000);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('#long-job-modal-line')).toContainText('Imported 10 of 12 files.');
+    // The hidden status says the result, and focus is still on the Button that started the job
+    await expect(page.locator('#long-job-modal-status')).toHaveText('Imported 10 of 12 files. 2 files could not be imported.');
+    await expect(start).toBeFocused();
+  });
+
   const openRefresh = async (page: Page) => {
     await page.goto('/iframe.html?id=cases--refresh-failure-line&viewMode=story');
     await expect(page.locator('#refresh-failure-line')).toBeVisible();
@@ -10530,11 +10574,22 @@ test.describe('State cases (batch 13)', () => {
     await expect(undo).toHaveCount(0);
     await expect(load).toBeFocused();
 
-    // An edit after loading ends the line, and the text can be saved: 'Saved' for 2 seconds
+    // Typing after the load does not end the line: 'Undo' still puts the person's own text back, in place of what was typed
     await page.keyboard.press('Enter');
     await expect(undo).toBeFocused();
+    await expect(page.getByText('Undo puts your text back and replaces what is in the field.')).toBeVisible();
     await field.fill(`${theirsShort} Dana Lee owns it.`);
-    await expect(undo).toHaveCount(0);
+    await expect(undo).toBeVisible();
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue(mineShort);
+    await expect(alert).toHaveText(conflictText);
+    await expect(load).toBeFocused();
+
+    // Load, type and save: the line stays through the typing and goes on Save, which reads 'Saved' for 2 seconds
+    await page.keyboard.press('Enter');
+    await field.fill(`${theirsShort} Dana Lee owns it.`);
+    await expect(undo).toBeVisible();
     const save = page.getByRole('button', { name: 'Save', exact: true });
     await expect(save).not.toHaveAttribute('aria-disabled', 'true');
     await save.focus();
@@ -10542,6 +10597,7 @@ test.describe('State cases (batch 13)', () => {
     await expect(save).toHaveAttribute('aria-busy', 'true');
     const saved = page.getByRole('button', { name: 'Saved' });
     await expect(saved).toBeFocused();
+    await expect(undo).toHaveCount(0);
     await expect(save).toBeFocused({ timeout: 4000 });
     await expect(alert).toHaveCount(0);
   });
@@ -10576,6 +10632,10 @@ test.describe('State cases (batch 13)', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(diff).toHaveCount(0);
     await expect(undo).toBeFocused();
+    // Typing after 'Discard Mine' keeps the line, and 'Undo' still puts the person's own text back
+    await field.fill('Something else.');
+    await expect(undo).toBeVisible();
+    await undo.focus();
     await page.keyboard.press('Enter');
     await expect(field).toHaveValue(mine);
     await expect(page.getByRole('alert')).toHaveText(conflictText);

@@ -7,17 +7,18 @@ For: an app
 ## Do
 
 - Refuse the save when someone else saved first, and keep the person's text in the field until they choose.
-- Show an error `Alert` by the Save Button: 'Ben Carter changed this plan at 2:40 PM. Your changes are not saved.' Make it `variant="inline"` with `autoDismiss={false}` and no close button.
-- Name who changed it and when, and say that the person's changes are not saved.
+- Show an error `Alert` by the Save Button: 'Ben Carter changed this plan at 2:40 PM. Your changes are not saved.' Make it `variant="inline"` with `autoDismiss={false}` and no close button. It names who changed it and when, and says that the person's changes are not saved.
 - Keep the Save Button in its place while the conflict is open, `state="disabled"` with `focusableWhenDisabled`, so focus stays on it. Point it at the Alert with `aria-describedby`.
 - Offer 'Copy My Text' and 'Load Their Version' under the Alert for a short text. 'Copy My Text' reads 'Copied' for 2 seconds.
-- Show a `Diff` of their version against the person's text for a long document: `diffLines(theirs, mine)` with `wrap`. Say above it what the marks mean.
+- Let the person read the other version with 'Load Their Version' and come back to their own with 'Undo'. With a short text, going back and forth is quick.
+- Show a `Diff` of their version against the person's text for a long document: `diffLines(theirs, mine)` with `wrap`. Say above it what the marks mean. It compares line by line, so a paragraph with one changed word shows whole, once removed and once added.
 - Offer 'Save Mine Over Theirs' and 'Discard Mine' under the `Diff`.
 - Confirm 'Save Mine Over Theirs' as the rule 'A confirm says exactly what will happen' says. Title it 'Save Mine Over Theirs', label the action 'Save', name whose changes are replaced and say what is kept.
+- Give that confirm's action `color="danger"` when the other person's version is not kept anywhere. Leave it plain only when the product keeps that version, such as in a history, and the body says so.
 - Close the Modal when that save works. The Alert goes away, the Save Button reads 'Saved' for 2 seconds, and focus goes to it.
-- Replace the field at once on 'Load Their Version' or 'Discard Mine', with no confirm, and keep the person's text. Show one line, "Your text was replaced with Ben Carter's version.", with 'Undo', as the case 'Undo' says.
-- Move focus to 'Undo' after 'Load Their Version' or 'Discard Mine', because the Button that was pressed is gone. After 'Undo', focus goes back to that Button.
-- Keep the line with 'Undo' until the person changes the text, saves or leaves.
+- Replace the field at once on 'Load Their Version' or 'Discard Mine', with no confirm, and keep the person's text. Show one line, "Your text was replaced with Ben Carter's version.", with 'Undo', as the case 'Undo' says. Focus goes to 'Undo', because the Button that was pressed is gone. After 'Undo', focus goes back to that Button.
+- Keep the person's text, and the line with 'Undo', until they save or leave. Typing in the field does not take the line away.
+- Say in the line what 'Undo' costs: 'Undo puts your text back and replaces what is in the field.' Anything typed since the load is lost on 'Undo', and the person's own text is lost on Save.
 - Keep the person's text through a reload. Store the draft on the device until it is saved or discarded.
 
 ## Don't
@@ -93,11 +94,10 @@ export default function EditConflictKeepMine() {
     };
   }, []);
 
-  // An edit is the next action, so it ends the line with 'Undo'. A real app also keeps the draft on the device
-  // as the person types, so a reload does not lose it.
+  // An edit does not end the line with 'Undo': the person's text is kept until they save or leave.
+  // A real app also keeps the draft on the device as the person types, so a reload does not lose it.
   function change(value: string) {
     setText(value);
-    setSetAside(null);
     setSaved(false);
   }
 
@@ -128,7 +128,8 @@ export default function EditConflictKeepMine() {
     focusNext.current = () => undoButton.current?.focus();
   }
 
-  // The person's text is back in the field and the conflict is open again. Focus goes back to the Button that was pressed.
+  // The person's text is back in the field, in place of anything typed since, and the conflict is open again.
+  // Focus goes back to the Button that was pressed.
   function undo() {
     if (setAside === null) return;
     setText(setAside);
@@ -180,11 +181,14 @@ export default function EditConflictKeepMine() {
             )}
           </Stack>
         )}
-        {/* The line stays until the person changes the text, saves or leaves. It has no timer. */}
+        {/* The line stays until the person saves or leaves, through any typing. It has no timer, and it says what 'Undo' costs. */}
         {setAside !== null && (
           <Surface tone="panel" padding="small" align="start">
             <Cluster justify="between">
-              <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
+              <Stack gap="small">
+                <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
+                <Paragraph size="caption" tone="secondary" measure="none">Undo puts your text back and replaces what is in the field.</Paragraph>
+              </Stack>
               <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label={`Undo loading ${other}'s version`} onClickButton={undo} />
             </Cluster>
           </Surface>
@@ -210,7 +214,7 @@ export default function EditConflictKeepMine() {
 
 ## Option: Compare the two versions
 
-Use when: The text is a long document.
+Use when: The text is a long document, written in short lines or paragraphs.
 
 Uses: `Alert`, `Button`, `Center`, `Cluster`, `Diff`, `Heading`, `Modal`, `Paragraph`, `Stack`, `Surface`, `Textarea`, `diffLines`
 
@@ -287,11 +291,10 @@ export default function EditConflictCompare() {
     clearTimeout(savedTimer.current);
   }, []);
 
-  // An edit is the next action, so it ends the line with 'Undo'. A real app also keeps the draft on the device
-  // as the person types, so a reload does not lose it.
+  // An edit does not end the line with 'Undo': the person's text is kept until they save or leave.
+  // A real app also keeps the draft on the device as the person types, so a reload does not lose it.
   function change(value: string) {
     setText(value);
-    setSetAside(null);
     setSaved(false);
   }
 
@@ -339,7 +342,8 @@ export default function EditConflictCompare() {
     focusNext.current = () => undoButton.current?.focus();
   }
 
-  // The person's text is back in the field and the conflict is open again. Focus goes back to the Button that was pressed.
+  // The person's text is back in the field, in place of anything typed since, and the conflict is open again.
+  // Focus goes back to the Button that was pressed.
   function undo() {
     if (setAside === null) return;
     setText(setAside);
@@ -376,11 +380,14 @@ export default function EditConflictCompare() {
             </Cluster>
           </Stack>
         )}
-        {/* The line stays until the person changes the text, saves or leaves. It has no timer. */}
+        {/* The line stays until the person saves or leaves, through any typing. It has no timer, and it says what 'Undo' costs. */}
         {setAside !== null && (
           <Surface tone="panel" padding="small" align="start">
             <Cluster justify="between">
-              <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
+              <Stack gap="small">
+                <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
+                <Paragraph size="caption" tone="secondary" measure="none">Undo puts your text back and replaces what is in the field.</Paragraph>
+              </Stack>
               <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo discarding your text" onClickButton={undo} />
             </Cluster>
           </Surface>
@@ -414,6 +421,7 @@ export default function EditConflictCompare() {
         }
       >
         <Paragraph measure="none">This replaces the changes {other} made at 2:40 PM with your text.</Paragraph>
+        {/* Their version is kept, and the body says so. That is why 'Save' is not a danger Button here. */}
         <Paragraph tone="secondary" size="body2" measure="none">{other}&apos;s version stays in the plan&apos;s history.</Paragraph>
       </Modal>
     </Center>

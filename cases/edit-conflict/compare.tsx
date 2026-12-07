@@ -70,11 +70,10 @@ export default function EditConflictCompare() {
     clearTimeout(savedTimer.current);
   }, []);
 
-  // An edit is the next action, so it ends the line with 'Undo'. A real app also keeps the draft on the device
-  // as the person types, so a reload does not lose it.
+  // An edit does not end the line with 'Undo': the person's text is kept until they save or leave.
+  // A real app also keeps the draft on the device as the person types, so a reload does not lose it.
   function change(value: string) {
     setText(value);
-    setSetAside(null);
     setSaved(false);
   }
 
@@ -122,7 +121,8 @@ export default function EditConflictCompare() {
     focusNext.current = () => undoButton.current?.focus();
   }
 
-  // The person's text is back in the field and the conflict is open again. Focus goes back to the Button that was pressed.
+  // The person's text is back in the field, in place of anything typed since, and the conflict is open again.
+  // Focus goes back to the Button that was pressed.
   function undo() {
     if (setAside === null) return;
     setText(setAside);
@@ -159,11 +159,14 @@ export default function EditConflictCompare() {
             </Cluster>
           </Stack>
         )}
-        {/* The line stays until the person changes the text, saves or leaves. It has no timer. */}
+        {/* The line stays until the person saves or leaves, through any typing. It has no timer, and it says what 'Undo' costs. */}
         {setAside !== null && (
           <Surface tone="panel" padding="small" align="start">
             <Cluster justify="between">
-              <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
+              <Stack gap="small">
+                <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
+                <Paragraph size="caption" tone="secondary" measure="none">Undo puts your text back and replaces what is in the field.</Paragraph>
+              </Stack>
               <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label="Undo discarding your text" onClickButton={undo} />
             </Cluster>
           </Surface>
@@ -197,6 +200,7 @@ export default function EditConflictCompare() {
         }
       >
         <Paragraph measure="none">This replaces the changes {other} made at 2:40 PM with your text.</Paragraph>
+        {/* Their version is kept, and the body says so. That is why 'Save' is not a danger Button here. */}
         <Paragraph tone="secondary" size="body2" measure="none">{other}&apos;s version stays in the plan&apos;s history.</Paragraph>
       </Modal>
     </Center>

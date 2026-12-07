@@ -6,21 +6,19 @@ For: an app
 
 ## Do
 
-- Show a `Modal` with `size="small"` when the person is likely to wait: the phase in words, a `Progress` and a count line, '3 of 12 files'.
-- Give the phase line `role="status"`: 'Reading the folder.', then 'Importing files.' A screen reader hears each phase and the result, not each file.
+- Show a `Modal` with `size="small"` when the person is likely to wait: the phase in words, a `Progress` and a count line, '3 of 12 files'. Give the phase line `role="status"`: 'Reading the folder.', then 'Importing files.' A screen reader hears each phase and the result, not each file.
 - Let the person close the Modal at any time, with 'Close', Escape or a click outside. Closing does not stop the job. The line on the page takes over.
 - Show an info `Alert` on the page while the job runs with no Modal: 'Importing 3 of 12 files. You can keep working.' Make it `variant="inline"` with `autoDismiss={false}` and no close button.
 - Give 'Stop Import' its own Button, in the Modal and on the line. Confirm it as the rule 'A confirm says exactly what will happen' says, and say what is kept.
-- Keep the job running while that confirm is open. If the job ends first, close the confirm and show the result.
+- Keep the job running while that confirm is open. If the job ends first, close the confirm and show the result. Focus goes to 'Done'.
 - Keep the Button that started the job `loading` with its own label while the job runs. Focus goes back to it when the Modal closes, as `Modal` does.
-- Show the result where the progress was, in the Modal or in the line: 'Imported 10 of 12 files.', then each file that failed with its reason, then 'Try Failed Again' and 'Done'.
-- Write a reason the person can act on: 'Launch video.mov: The file is larger than 25 MB.'
+- Show the result where the progress was, in the Modal or in the line: 'Imported 10 of 12 files.', then each file that failed, then 'Try Failed Again' and 'Done'.
+- Give each failed file a reason the person can act on: 'Launch video.mov: The file is larger than 25 MB.'
 - Show no success line when every file failed. Say 'None of the 3 files could be imported.' and list them.
 - Run only the failed files on 'Try Failed Again', and count only those: '1 of 2 files'. The result still counts them all: 'Imported 11 of 12 files.'
-- Say '1 file failed again:' over a file that a second try did not fix, so the person can tell that the try ran.
+- Say '1 file failed again:' over the files a second try did not fix. It tells a second try from the first result.
 - Say after a stop what was and was not imported: 'Import stopped. Imported 5 of 12 files. 7 files were not started.'
-- Move focus to 'Done' when the result takes the place of the Button that had focus. After 'Try Failed Again', focus goes to 'Close' in the Modal, or to 'Stop Import' on the line. After 'Done', it goes back to the Button that started the job.
-- Leave focus alone when the job ends in the line while the person works elsewhere. Say the result in a hidden `role="status"` part.
+- Move focus to 'Done' when the result takes the place of the Button that had focus. After 'Try Failed Again', focus goes to 'Close' in the Modal, or to 'Stop Import' on the line. After 'Done', it goes back to the Button that started the job. Leave focus alone when the job ends in the line while the person works elsewhere, and say the result in a hidden `role="status"` part.
 - Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused'. Under reduced motion the bar steps to its new value, and the spinner on a Button keeps turning.
 
 ## Don't
@@ -170,6 +168,12 @@ export default function LongJobModal() {
   const stopOnLine = useRef<Focusable>(null);
   // A focus move that waits for the next render, when its target is on the page.
   const focusNext = useRef<() => void>();
+  // The job's timer was set a moment ago, so it reads these from refs: the person may have opened the
+  // confirm or closed the Modal since.
+  const confirmingNow = useRef(confirming);
+  confirmingNow.current = confirming;
+  const modalOpenNow = useRef(modalOpen);
+  modalOpenNow.current = modalOpen;
 
   useEffect(() => {
     const move = focusNext.current;
@@ -197,16 +201,17 @@ export default function LongJobModal() {
 
   // The result takes the place of the progress. Focus moves only if the Button that had it is gone.
   function finish(next: Job) {
-    if (confirming) {
+    const open = modalOpenNow.current;
+    if (confirmingNow.current) {
       // Nothing is left to stop. The confirm closes, and its `returnFocus` sends focus to 'Done'.
       setConfirming(false);
-    } else if (modalOpen) {
+    } else if (open) {
       focusNext.current = () => doneInModal.current?.focus();
     } else if (stopOnLine.current?.matches(':focus')) {
       focusNext.current = () => doneOnPage.current?.focus();
     }
     // With the Modal closed the person may be working elsewhere: focus stays, and a hidden status says the result.
-    if (!modalOpen) setSaid(spoken(next));
+    if (!open) setSaid(spoken(next));
   }
 
   function start(folder: Folder) {
@@ -527,6 +532,9 @@ export default function LongJobLine() {
   const stopOnLine = useRef<Focusable>(null);
   // A focus move that waits for the next render, when its target is on the page.
   const focusNext = useRef<() => void>();
+  // The job's timer was set a moment ago, so it reads this from a ref: the person may have opened the confirm since.
+  const confirmingNow = useRef(confirming);
+  confirmingNow.current = confirming;
 
   useEffect(() => {
     const move = focusNext.current;
@@ -554,7 +562,7 @@ export default function LongJobLine() {
 
   // The result takes the place of the progress. Focus moves only if the Button that had it is gone.
   function finish(next: Job) {
-    if (confirming) {
+    if (confirmingNow.current) {
       // Nothing is left to stop. The confirm closes, and its `returnFocus` sends focus to 'Done'.
       setConfirming(false);
     } else if (stopOnLine.current?.matches(':focus')) {

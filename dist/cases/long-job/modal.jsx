@@ -112,6 +112,12 @@ export default function LongJobModal() {
     var stopOnLine = useRef(null);
     // A focus move that waits for the next render, when its target is on the page.
     var focusNext = useRef();
+    // The job's timer was set a moment ago, so it reads these from refs: the person may have opened the
+    // confirm or closed the Modal since.
+    var confirmingNow = useRef(confirming);
+    confirmingNow.current = confirming;
+    var modalOpenNow = useRef(modalOpen);
+    modalOpenNow.current = modalOpen;
     useEffect(function () {
         var move = focusNext.current;
         focusNext.current = undefined;
@@ -137,18 +143,19 @@ export default function LongJobModal() {
     // The result takes the place of the progress. Focus moves only if the Button that had it is gone.
     function finish(next) {
         var _a;
-        if (confirming) {
+        var open = modalOpenNow.current;
+        if (confirmingNow.current) {
             // Nothing is left to stop. The confirm closes, and its `returnFocus` sends focus to 'Done'.
             setConfirming(false);
         }
-        else if (modalOpen) {
+        else if (open) {
             focusNext.current = function () { var _a; return (_a = doneInModal.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }
         else if ((_a = stopOnLine.current) === null || _a === void 0 ? void 0 : _a.matches(':focus')) {
             focusNext.current = function () { var _a; return (_a = doneOnPage.current) === null || _a === void 0 ? void 0 : _a.focus(); };
         }
         // With the Modal closed the person may be working elsewhere: focus stays, and a hidden status says the result.
-        if (!modalOpen)
+        if (!open)
             setSaid(spoken(next));
     }
     function start(folder) {

@@ -123,6 +123,9 @@ export default function LongJobLine() {
   const stopOnLine = useRef<Focusable>(null);
   // A focus move that waits for the next render, when its target is on the page.
   const focusNext = useRef<() => void>();
+  // The job's timer was set a moment ago, so it reads this from a ref: the person may have opened the confirm since.
+  const confirmingNow = useRef(confirming);
+  confirmingNow.current = confirming;
 
   useEffect(() => {
     const move = focusNext.current;
@@ -150,7 +153,7 @@ export default function LongJobLine() {
 
   // The result takes the place of the progress. Focus moves only if the Button that had it is gone.
   function finish(next: Job) {
-    if (confirming) {
+    if (confirmingNow.current) {
       // Nothing is left to stop. The confirm closes, and its `returnFocus` sends focus to 'Done'.
       setConfirming(false);
     } else if (stopOnLine.current?.matches(':focus')) {
