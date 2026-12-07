@@ -117,8 +117,8 @@ export default function LongTextInAThreadLongPaste() {
         <VisuallyHidden id="long-text-in-a-thread-status" role="status">{said}</VisuallyHidden>
       </Stack>
       {/* Closing the Modal gives focus back to the chip that opened it. */}
-      <Modal isOpen={viewing} size="small" title={viewed ? nameOf(viewed) : undefined} onClose={function () { return setViewing(false); }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setViewing(false); }}/>}>
-        {viewed && <CodeBlock id="long-text-in-a-thread-pasted" label={metaOf(viewed)} code={viewed.text} maxRows={12} framed/>}
+      <Modal isOpen={viewing} size="small" title={viewed ? nameOf(viewed) : undefined} secondTitle={viewed ? metaOf(viewed) : undefined} onClose={function () { return setViewing(false); }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setViewing(false); }}/>}>
+        {viewed && <CodeBlock id="long-text-in-a-thread-pasted" label={nameOf(viewed)} code={viewed.text} maxRows={12} framed/>}
       </Modal>
     </Center>);
 }

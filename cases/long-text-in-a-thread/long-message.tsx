@@ -87,7 +87,7 @@ function firstLines(text: string) {
   const lines = text.split('\n');
   if (lines.length <= MAX_LINES) return null;
   const kept = lines.slice(0, MAX_LINES);
-  // The cut never falls inside the first line of a code block: when line 15 opens a block, the cut moves to before it.
+  // The cut never ends on the line that opens a code block: when line 15 opens a block, the cut moves to before it.
   const open = kept.filter((line) => line.startsWith(FENCE)).length % 2 === 1;
   if (open && kept[kept.length - 1].startsWith(FENCE)) kept.pop();
   return kept.join('\n').trimEnd();

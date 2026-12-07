@@ -8987,6 +8987,53 @@ test.describe('LoadMore', () => {
     await expect(loads(page)).toHaveText('2');
   });
 
+  test('failedText shows under the Button, stays with Try Again while the next try loads, and no row in view moves', async ({ page }) => {
+    await open(page, 'failed-text-probe');
+    const line = box(page).locator('p').filter({ hasText: 'Could not load earlier messages.' });
+    const row = page.getByRole('article', { name: 'Message 1000' });
+    const top = () => row.evaluate((el) => el.getBoundingClientRect().top);
+    await expect(line).toHaveCount(0);
+    const start = await top();
+    await more(page).click();
+    await expect(more(page)).toHaveText('Try Again');
+    // The line is inside the part, right after the Button, and the first row still comes right after the part
+    await expect(line).toBeVisible();
+    expect(await more(page).evaluate((el) => [el.nextElementSibling!.textContent, el.parentElement!.nextElementSibling!.tagName])).toEqual(['Could not load earlier messages.', 'ARTICLE']);
+    // The line took room above the rows, and the rows are where they were
+    expect(Math.abs((await top()) - start)).toBeLessThanOrEqual(1);
+    const failed = await top();
+    // Pressed where it is: Playwright's own click would first scroll the Button fully into view
+    await more(page).evaluate((el: HTMLElement) => el.click());
+    // The retry press itself moves nothing: the label and the line stay while it loads
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(more(page)).toHaveText('Try Again');
+    await expect(line).toBeVisible();
+    expect(Math.abs((await top()) - failed)).toBeLessThanOrEqual(1);
+    // The rows arrive: the line and 'Try Again' go in the same update, and the row has not moved
+    await expect(rows(page)).toHaveText('30');
+    await expect(more(page)).toHaveText('Show Earlier Messages');
+    await expect(line).toHaveCount(0);
+    expect(Math.abs((await top()) - failed)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+  });
+
+  test('a retry that fails again keeps failedText and Try Again', async ({ page }) => {
+    await open(page, 'failed-text-again-probe');
+    const line = box(page).locator('p').filter({ hasText: 'Could not load earlier messages.' });
+    await more(page).click();
+    await expect(line).toBeVisible();
+    await expect(more(page)).toHaveText('Try Again');
+    await more(page).click();
+    await expect(more(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(more(page)).toHaveText('Try Again');
+    await expect(line).toBeVisible();
+    await expect(more(page)).not.toHaveAttribute('aria-busy', 'true');
+    await expect(loads(page)).toHaveText('2');
+    await expect(more(page)).toHaveText('Try Again');
+    await expect(line).toBeVisible();
+    await expect(rows(page)).toHaveText('20');
+  });
+
   test('rows in view stay in place when older rows are added above', async ({ page }) => {
     await open(page, 'hand-probe');
     await scrollTo(page, 0);
@@ -9899,7 +9946,9 @@ test.describe('Chat cases (batch 13)', () => {
     // The example's second request fails
     await page.keyboard.press('Enter');
     await expect(failedLine(page)).toBeVisible();
-    expect(await olderMore(page).evaluate((el) => el.parentElement!.nextElementSibling!.textContent)).toBe('Earlier messages could not load.');
+    // The line is under the Button, inside LoadMore, so the first message still comes right after LoadMore
+    expect(await olderMore(page).evaluate((el) => el.nextElementSibling!.textContent)).toBe('Earlier messages could not load.');
+    expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
     await expect(olderMore(page)).toHaveText('Try Again');
     await expect(olderMore(page)).not.toHaveAttribute('aria-busy', 'true');
     await expect(olderMore(page)).toBeFocused();
@@ -9908,15 +9957,19 @@ test.describe('Chat cases (batch 13)', () => {
     // Nothing loads by itself
     await page.waitForTimeout(1200);
     await expect(page.getByRole('article')).toHaveCount(20);
-    // The next press: the line goes at once, and the page loads with the rows held in place
-    await page.keyboard.press('Enter');
-    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
-    await expect(failedLine(page)).toHaveCount(0);
-    await expect(olderMore(page)).toHaveText('Show Earlier Messages');
-    expect(await aroundMore(page)).toEqual(['Friday, November 13, 2026', 'ARTICLE']);
+    // The next press moves nothing: while it loads, the Button keeps 'Try Again' and the line stays
     const first = olderRow(page, 'Is there a limit for software this year?');
     const before = await topOf(first);
+    await page.keyboard.press('Enter');
+    await expect(olderMore(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(olderMore(page)).toHaveText('Try Again');
+    await expect(failedLine(page)).toBeVisible();
+    await expect(olderMore(page)).toBeFocused();
+    expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
+    // The rows arrive: the line and 'Try Again' go with them, and the first row has not moved
     await expect(page.getByRole('article')).toHaveCount(28);
+    await expect(olderMore(page)).toHaveText('Show Earlier Messages');
+    await expect(failedLine(page)).toHaveCount(0);
     expect(Math.abs((await topOf(first)) - before)).toBeLessThanOrEqual(1);
     await expect(olderMore(page)).toBeFocused();
     // This page ended in the middle of Friday: one line for Friday, one for Thursday
@@ -10107,7 +10160,7 @@ test.describe('Chat cases (batch 13)', () => {
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Pasted text' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('region', { name: '40 lines' })).toContainText('team,month,planned,spent');
+    await expect(dialog.getByRole('region', { name: 'Pasted text' })).toContainText('team,month,planned,spent');
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(chip).toBeFocused();
@@ -10146,7 +10199,7 @@ test.describe('Chat cases (batch 13)', () => {
     await expect(field).toBeFocused();
     await chip.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('dialog', { name: 'Pasted text' }).getByRole('region', { name: '40 lines' })).toContainText('Design,Aug,20000');
+    await expect(page.getByRole('dialog', { name: 'Pasted text' }).getByRole('region', { name: 'Pasted text' })).toContainText('Design,Aug,20000');
     await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(chip).toBeFocused();

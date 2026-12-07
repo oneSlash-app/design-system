@@ -128,8 +128,7 @@ export default function OlderMessagesAuto() {
         requests.current += 1;
         // Stands in for a failure, once: the second request fails.
         var fails = requests.current === 2;
-        // The line under the Button goes away here, so the first message is again the row right after the Button.
-        setFailed(false);
+        // After a failure the line and the label 'Try Again' stay while this try loads, so nothing in view moves.
         setLoading(true);
         setSaid('');
         // Stands in for the request to the server.
@@ -149,7 +148,9 @@ export default function OlderMessagesAuto() {
             if (next === 0 && focusOnButton)
                 (_c = title.current) === null || _c === void 0 ? void 0 : _c.focus({ preventScroll: true });
             // The rows are added in the same update that ends `loading`, so LoadMore can hold the rows in view.
+            // A failure line and the label 'Try Again' go in this same update.
             setStart(next);
+            setFailed(false);
             setLoading(false);
             setSaid("".concat(start - next, " earlier messages shown.").concat(next === 0 ? ' This is the start of the thread.' : ''));
         }, 900);
@@ -175,8 +176,7 @@ export default function OlderMessagesAuto() {
             (i === 0 || day(shown[i - 1].at) !== day(m.at)) && <Line key={"day-".concat(day(m.at))} label={dayLabel(day(m.at))}/>,
             // LoadMore sits directly before the first message, with no wrapper, so the first date line is above it.
             // With `auto` it loads when it scrolls into view. After a failure it waits for a press.
-            i === 0 && more && (<LoadMore key="more" id={moreId} edge="top" auto label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} onLoad={loadEarlier}/>),
-            i === 0 && more && failed && <Paragraph key="failed" size="body2" measure="none">{couldNotLoad}</Paragraph>,
+            i === 0 && more && (<LoadMore key="more" id={moreId} edge="top" auto label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} failedText={couldNotLoad} onLoad={loadEarlier}/>),
             <Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>}>
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>,

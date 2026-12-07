@@ -7,6 +7,7 @@ For: an app, an agent
 ## Do
 
 - Show the first 15 lines of a message that runs past 15, with a link Button 'Show More' under them: `type="textOnly"`, with `aria-expanded`.
+- Count lines as line breaks in the text, not lines on screen.
 - Change its label to 'Show Less' while the message is open. It is the same Button, so focus stays on it both ways.
 - Name the Button for its message with `aria-label`: 'Show more: Notes from the budget meeting…'.
 - Put the message back on 'Show Less', and keep its top in view. `Message` takes a ref: call `scrollIntoView({ block: 'nearest' })` on the row.
@@ -15,16 +16,17 @@ For: an app, an agent
 - Take a paste of 15 lines or more in the `Composer`'s `onPaste`: call `preventDefault()`, and show the text as a `FileChip` in `above`. The field stays as it was, and focus stays in it.
 - Name the chip 'Pasted text', with the line count in `meta`: '40 lines'. A second paste makes a second chip, 'Pasted text 2'.
 - Pass `onRemove`. The remove button is named for its chip: 'Remove Pasted text 2'.
-- Open the text in a small `Modal` when the chip is pressed. Closing the `Modal` gives focus back to the chip.
+- Open the text in a small `Modal` when the chip is pressed, in a `CodeBlock` with the chip's name as its `label`. Focus goes into the `Modal`, and back to the chip when it closes.
 - Say what the paste added in a `role="status"` part that is on the page before its text is set: 'Pasted text added, 40 lines.'
 - Move focus to the next chip when a chip is removed, or to the message box when none is left, as the case 'Attachments' says.
 - Pass `canSubmit`, so a pasted text alone can be sent. Send the message with the text attached, and show it as a chip under the sent message that opens the same `Modal`.
-- Keep the pasted text when a send fails. It stays with the message that waits in the thread, as the case 'Message that did not send' says.
+- Keep focus in the message box after a send. The chips that waited there are gone.
+- Keep the pasted text when a send fails. It stays with the message, wherever the cases 'Attachments' and 'Message that did not send' keep that message.
 - Leave a paste of fewer than 15 lines to the browser. It goes into the field.
 
 ## Don't
 
-- Do not cut inside a code block's first line.
+- Do not end the cut on the line that opens a code block.
 - Do not drop pasted text when a send fails.
 - Do not cut the agent's newest reply.
 - Do not show 'Show More' on a message of 15 lines or fewer.
@@ -128,7 +130,7 @@ function firstLines(text: string) {
   const lines = text.split('\n');
   if (lines.length <= MAX_LINES) return null;
   const kept = lines.slice(0, MAX_LINES);
-  // The cut never falls inside the first line of a code block: when line 15 opens a block, the cut moves to before it.
+  // The cut never ends on the line that opens a code block: when line 15 opens a block, the cut moves to before it.
   const open = kept.filter((line) => line.startsWith(FENCE)).length % 2 === 1;
   if (open && kept[kept.length - 1].startsWith(FENCE)) kept.pop();
   return kept.join('\n').trimEnd();
@@ -385,10 +387,11 @@ export default function LongTextInAThreadLongPaste() {
         isOpen={viewing}
         size="small"
         title={viewed ? nameOf(viewed) : undefined}
+        secondTitle={viewed ? metaOf(viewed) : undefined}
         onClose={() => setViewing(false)}
         actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setViewing(false)} />}
       >
-        {viewed && <CodeBlock id="long-text-in-a-thread-pasted" label={metaOf(viewed)} code={viewed.text} maxRows={12} framed />}
+        {viewed && <CodeBlock id="long-text-in-a-thread-pasted" label={nameOf(viewed)} code={viewed.text} maxRows={12} framed />}
       </Modal>
     </Center>
   );
@@ -397,4 +400,4 @@ export default function LongTextInAThreadLongPaste() {
 
 ## Native
 
-On Apple cut a long message with `lineLimit(15)` and put a 'Show More' `Button` under it. Show a long paste as a chip above the `TextField`, and open it in a `sheet`. On Android use `maxLines = 15` on the `Text`, with `onTextLayout` to learn that it overflows, and an `InputChip` for the paste.
+On Apple `lineLimit(15)` and on Android `maxLines = 15` count lines on screen, so a native app cuts a long message by lines on screen, with a 'Show More' `Button` under it. Show a long paste as a chip above the text field: an `InputChip` on Android, opened in a `sheet` on Apple.

@@ -11,8 +11,14 @@ interface LoadMoreProps {
   onLoad: () => void;
   /** The page is on its way. The Button keeps its label, shows a spinner and stays focusable, and ignores presses. */
   loading?: boolean;
-  /** The last load failed. With `auto`, the part stops loading by itself and leaves it to a press. Say what went wrong in text next to it, and change the label to "Try Again". */
+  /** The last load failed. With `auto`, the part stops loading by itself and leaves it to a press. Say what went wrong in `failedText`, and change the label to "Try Again". Keep both while the next try loads. */
   failed?: boolean;
+  /**
+   * One line under the Button while `failed` is true, such as "Earlier messages could not load." Default none.
+   * It is inside the part, so at the top edge the first row still comes right after the part and the rows in view
+   * stay where they are when the line comes and goes. The part does not announce it: say it in a live region too.
+   */
+  failedText?: string;
   /** Calls `onLoad` when the part scrolls into view, and again only after `loading` has gone true and back to false.
    * It uses the part's own `IntersectionObserver`; where there is none, it is only a Button. */
   auto?: boolean;
@@ -40,7 +46,7 @@ const holdRow = (row: Element, top: number) => {
 };
 
 // One small Button at the end of a list that has more. The app unmounts it when nothing is left.
-export default function LoadMore({ id, label, onLoad, loading = false, failed = false, auto = false, edge = 'bottom' }: LoadMoreProps) {
+export default function LoadMore({ id, label, onLoad, loading = false, failed = false, failedText, auto = false, edge = 'bottom' }: LoadMoreProps) {
   const root = useRef<HTMLDivElement>(null);
   // What the observer needs to read when it fires, without restarting it on every render
   const latest = useRef({ auto, loading, failed, onLoad });
@@ -120,9 +126,11 @@ export default function LoadMore({ id, label, onLoad, loading = false, failed = 
     [],
   );
 
+  const line = failed && failedText ? failedText : null;
   return (
-    <div ref={root} className="flex justify-center py-1">
+    <div ref={root} className={line ? 'flex flex-col items-center gap-1 py-1' : 'flex justify-center py-1'}>
       <Button id={id} size="small" type="tertiary" state="enabled" label={label} loading={loading} onClickButton={() => onLoad()} />
+      {line && <p className="text-center text-body2 text-fg-primary">{line}</p>}
     </div>
   );
 }

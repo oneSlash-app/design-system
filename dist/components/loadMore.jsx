@@ -23,7 +23,7 @@ var holdRow = function (row, top) {
 };
 // One small Button at the end of a list that has more. The app unmounts it when nothing is left.
 export default function LoadMore(_a) {
-    var id = _a.id, label = _a.label, onLoad = _a.onLoad, _b = _a.loading, loading = _b === void 0 ? false : _b, _c = _a.failed, failed = _c === void 0 ? false : _c, _d = _a.auto, auto = _d === void 0 ? false : _d, _e = _a.edge, edge = _e === void 0 ? 'bottom' : _e;
+    var id = _a.id, label = _a.label, onLoad = _a.onLoad, _b = _a.loading, loading = _b === void 0 ? false : _b, _c = _a.failed, failed = _c === void 0 ? false : _c, failedText = _a.failedText, _d = _a.auto, auto = _d === void 0 ? false : _d, _e = _a.edge, edge = _e === void 0 ? 'bottom' : _e;
     var root = useRef(null);
     // What the observer needs to read when it fires, without restarting it on every render
     var latest = useRef({ auto: auto, loading: loading, failed: failed, onLoad: onLoad });
@@ -103,8 +103,10 @@ export default function LoadMore(_a) {
         var top = at.row.getBoundingClientRect().top;
         queueMicrotask(function () { return holdRow(at.row, top); });
     }; }, []);
-    return (<div ref={root} className="flex justify-center py-1">
+    var line = failed && failedText ? failedText : null;
+    return (<div ref={root} className={line ? 'flex flex-col items-center gap-1 py-1' : 'flex justify-center py-1'}>
       <Button id={id} size="small" type="tertiary" state="enabled" label={label} loading={loading} onClickButton={function () { return onLoad(); }}/>
+      {line && <p className="text-center text-body2 text-fg-primary">{line}</p>}
     </div>);
 }
 export { LoadMore };

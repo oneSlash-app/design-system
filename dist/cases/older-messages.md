@@ -10,15 +10,16 @@ For: an app, an agent
 - Put `LoadMore` with `edge="top"` above the first `Message`, with the label 'Show Earlier Messages'.
 - Make `LoadMore` the sibling directly before the first `Message`, with no wrapper around it. It keeps the rows in view by the row right after it.
 - Add the rows in the same update that ends `loading`, so the rows in view stay where they are on screen.
-- Keep the label while it loads. The Button stays focusable, and focus stays on it when the rows are added.
+- Keep the label while it loads: 'Show Earlier Messages' on a first try, 'Try Again' on a try after a failure. The Button stays focusable, and focus stays on it when the rows are added.
 - Add `auto` in a busy thread. A page then loads when the Button scrolls into view, and a press still works.
 - Keep one date line for each day, built from the rows that are loaded. A page that ends in the middle of a day adds its rows under the line that is already there.
 - Put the date line of the first row above `LoadMore`, since nothing sits between `LoadMore` and the first row.
-- Show a line under the Button when a load fails: 'Earlier messages could not load.' The Button stays, and its label reads 'Try Again', as the case 'Load failure' says.
+- Show a line under the Button when a load fails: pass it to `LoadMore` as `failedText`, such as 'Earlier messages could not load.' The Button stays, and its label reads 'Try Again', as the case 'Load failure' says.
+- Keep focus on the Button after a failed load. It is the same Button, with the label 'Try Again'.
 - Pass `failed`, so `auto` stops loading by itself after a failure. The next load waits for a press.
-- Take the failure line away when the next load starts.
+- Keep the failure line and 'Try Again' while the next try loads. Both go in the same update that adds the rows, and both stay when the try fails again.
 - Remove `LoadMore` when nothing is left, and show one line at the top that says where the thread begins: 'Ben Carter started this thread on Nov 12, 2026.'
-- Move focus to the thread's heading when the last page takes the Button away and focus was on it. Pass `preventScroll`, so the rows in view do not move.
+- Leave focus where it is when a page loads, with one exception: when the last page takes the Button away and focus was on it, move focus to the thread's heading. Pass `preventScroll`, so the rows in view do not move.
 - Say what was added in a `role="status"` part that is on the page before its text is set: '8 earlier messages shown.'
 
 ## Don't
@@ -28,8 +29,9 @@ For: an app, an agent
 - Do not repeat a date line where two pages meet, and do not leave one out.
 - Do not wrap `LoadMore`, and do not leave anything between it and the first row while a load runs.
 - Do not load again by itself after a failure. A press tries again.
-- Do not show a toast for a load that failed. The line stays under the Button until the next load starts.
-- Do not move focus when a page loads by itself. The person may be typing a message.
+- Do not show a toast for a load that failed. The line stays under the Button until the rows load.
+- Do not change the label or take the failure line away when 'Try Again' is pressed. The rows in view would move.
+- Do not move focus that is somewhere else when a page loads. The person may be typing a message.
 - Do not keep the Button when nothing is left to load.
 
 ## Option: Button at the top
@@ -155,8 +157,7 @@ export default function OlderMessagesButton() {
     requests.current += 1;
     // Stands in for a failure, once: the second request fails.
     const fails = requests.current === 2;
-    // The line under the Button goes away here, so the first message is again the row right after the Button.
-    setFailed(false);
+    // After a failure the line and the label 'Try Again' stay while this try loads, so nothing in view moves.
     setLoading(true);
     setSaid('');
     // Stands in for the request to the server.
@@ -173,7 +174,9 @@ export default function OlderMessagesButton() {
       const focusOnButton = !!title.current?.parentElement?.querySelector(`#${moreId}:focus`);
       if (next === 0 && focusOnButton) title.current?.focus({ preventScroll: true });
       // The rows are added in the same update that ends `loading`, so LoadMore can hold the rows in view.
+      // A failure line and the label 'Try Again' go in this same update.
       setStart(next);
+      setFailed(false);
       setLoading(false);
       setSaid(`${start - next} earlier messages shown.${next === 0 ? ' This is the start of the thread.' : ''}`);
     }, 900);
@@ -205,9 +208,8 @@ export default function OlderMessagesButton() {
             (i === 0 || day(shown[i - 1].at) !== day(m.at)) && <Line key={`day-${day(m.at)}`} label={dayLabel(day(m.at))} />,
             // LoadMore sits directly before the first message, with no wrapper, so the first date line is above it.
             i === 0 && more && (
-              <LoadMore key="more" id={moreId} edge="top" label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} onLoad={loadEarlier} />
+              <LoadMore key="more" id={moreId} edge="top" label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} failedText={couldNotLoad} onLoad={loadEarlier} />
             ),
-            i === 0 && more && failed && <Paragraph key="failed" size="body2" measure="none">{couldNotLoad}</Paragraph>,
             <Message
               key={m.id}
               aria-label={m.from}
@@ -351,8 +353,7 @@ export default function OlderMessagesAuto() {
     requests.current += 1;
     // Stands in for a failure, once: the second request fails.
     const fails = requests.current === 2;
-    // The line under the Button goes away here, so the first message is again the row right after the Button.
-    setFailed(false);
+    // After a failure the line and the label 'Try Again' stay while this try loads, so nothing in view moves.
     setLoading(true);
     setSaid('');
     // Stands in for the request to the server.
@@ -370,7 +371,9 @@ export default function OlderMessagesAuto() {
       const focusOnButton = !!title.current?.parentElement?.querySelector(`#${moreId}:focus`);
       if (next === 0 && focusOnButton) title.current?.focus({ preventScroll: true });
       // The rows are added in the same update that ends `loading`, so LoadMore can hold the rows in view.
+      // A failure line and the label 'Try Again' go in this same update.
       setStart(next);
+      setFailed(false);
       setLoading(false);
       setSaid(`${start - next} earlier messages shown.${next === 0 ? ' This is the start of the thread.' : ''}`);
     }, 900);
@@ -403,9 +406,8 @@ export default function OlderMessagesAuto() {
             // LoadMore sits directly before the first message, with no wrapper, so the first date line is above it.
             // With `auto` it loads when it scrolls into view. After a failure it waits for a press.
             i === 0 && more && (
-              <LoadMore key="more" id={moreId} edge="top" auto label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} onLoad={loadEarlier} />
+              <LoadMore key="more" id={moreId} edge="top" auto label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} failedText={couldNotLoad} onLoad={loadEarlier} />
             ),
-            i === 0 && more && failed && <Paragraph key="failed" size="body2" measure="none">{couldNotLoad}</Paragraph>,
             <Message
               key={m.id}
               aria-label={m.from}

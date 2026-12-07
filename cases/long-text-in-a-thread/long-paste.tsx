@@ -159,10 +159,11 @@ export default function LongTextInAThreadLongPaste() {
         isOpen={viewing}
         size="small"
         title={viewed ? nameOf(viewed) : undefined}
+        secondTitle={viewed ? metaOf(viewed) : undefined}
         onClose={() => setViewing(false)}
         actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setViewing(false)} />}
       >
-        {viewed && <CodeBlock id="long-text-in-a-thread-pasted" label={metaOf(viewed)} code={viewed.text} maxRows={12} framed />}
+        {viewed && <CodeBlock id="long-text-in-a-thread-pasted" label={nameOf(viewed)} code={viewed.text} maxRows={12} framed />}
       </Modal>
     </Center>
   );

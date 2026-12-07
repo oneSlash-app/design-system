@@ -4635,6 +4635,26 @@ test('LoadMore is one small tertiary Button; while loading it keeps its label an
   assert.doesNotMatch(html(h(LoadMore, { id: 'a', label: 'Try Again', onLoad() {}, failed: true })), /aria-disabled|disabled=/);
 });
 
+test('LoadMore shows failedText under the Button only while failed, and renders as before without it', () => {
+  const LoadMore = load('loadMore');
+  const props = { id: 'a', label: 'Try Again', onLoad() {} };
+  const plain = html(h(LoadMore, { ...props, failed: true }));
+  assert.doesNotMatch(plain, /<p/);
+  // Not failed: the text is not shown and the markup is the same as without the prop
+  assert.equal(html(h(LoadMore, { ...props, failedText: 'Could not load.' })), html(h(LoadMore, props)));
+  assert.equal(html(h(LoadMore, { ...props, failed: true, failedText: '' })), plain);
+  const failed = html(h(LoadMore, { ...props, failed: true, failedText: 'Could not load.' }));
+  // One line, after the Button, inside the part's own root
+  assert.match(failed, /^<div class="[^"]*"><button [^>]*>.*<\/button><p class="[^"]*">Could not load\.<\/p><\/div>$/);
+  const root = failed.match(/^<div class="([^"]*)"/)[1].split(/\s+/);
+  for (const k of ['flex', 'flex-col', 'items-center']) assert.ok(root.includes(k), k);
+  // It stays while the next try loads, and the Button keeps its label
+  const retrying = html(h(LoadMore, { ...props, failed: true, failedText: 'Could not load.', loading: true }));
+  assert.match(retrying, /aria-busy="true"/);
+  assert.match(retrying, />Try Again</);
+  assert.match(retrying, />Could not load\.<\/p>/);
+});
+
 test('LoadMore with auto, at either edge, renders on the server as the same Button and logs no error', () => {
   const LoadMore = load('loadMore');
   const plain = html(h(LoadMore, { id: 'a', label: 'More', onLoad() {} }));

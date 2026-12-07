@@ -30,14 +30,10 @@ export const Loading: Story = {
   args: { id: "loading-more", label: "Show Earlier Messages", loading: true, onLoad: () => {} },
 };
 
-// A failed load is not a state of the part: the page says what went wrong, and the Button's label asks to try again
+// A failed load: the Button's label asks to try again, and `failedText` says what went wrong in a line under it.
+// The page also says it in a live region, since the part announces nothing.
 export const Failed: Story = {
-  render: () => (
-    <div className="flex flex-col gap-1">
-      <Paragraph size="body2" role="status">Could not load earlier messages.</Paragraph>
-      <LoadMore id="failed-more" label="Try Again" failed onLoad={() => {}} />
-    </div>
-  ),
+  args: { id: "failed-more", label: "Try Again", failed: true, failedText: "Could not load earlier messages.", onLoad: () => {} },
 };
 
 const people = ["Ben Carter", "Omar Reyes", "Dana Lee"];
@@ -54,11 +50,15 @@ interface ThreadProps {
   height?: number;
   /** A newer message arrives at the bottom 100ms into each load */
   append?: boolean;
+  /** Only the first load fails */
+  failOnce?: boolean;
+  /** The line under the Button after a failure. With it, the line and 'Try Again' stay while the next try loads. */
+  failedText?: string;
 }
 
 // A thread in a box that scrolls. The older page comes `delay` ms after onLoad, as an app's fetch does.
 // onLoad is a new function on every render on purpose, and the timer is cleared on unmount.
-function Thread({ edge = "top", auto = false, fail = false, initial = 20, page = 10, pages = 99, delay = 500, atEnd = true, height = 240, append = false }: ThreadProps) {
+function Thread({ edge = "top", auto = false, fail = false, initial = 20, page = 10, pages = 99, delay = 500, atEnd = true, height = 240, append = false, failOnce = false, failedText }: ThreadProps) {
   const first = 1000;
   const [rows, setRows] = React.useState(() => Array.from({ length: initial }, (_, i) => first + i));
   const [loads, setLoads] = React.useState(0);
@@ -68,6 +68,7 @@ function Thread({ edge = "top", auto = false, fail = false, initial = 20, page =
   const box = React.useRef<HTMLDivElement>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout>>();
   const newer = React.useRef<ReturnType<typeof setTimeout>>();
+  const calls = React.useRef(0);
   React.useEffect(() => () => {
     clearTimeout(timer.current);
     clearTimeout(newer.current);
@@ -78,13 +79,16 @@ function Thread({ edge = "top", auto = false, fail = false, initial = 20, page =
 
   const onLoad = () => {
     setLoads((n) => n + 1);
+    calls.current += 1;
+    const fails = fail || (failOnce && calls.current === 1);
     setLoading(true);
-    setFailed(false);
+    if (!failedText) setFailed(false);
     if (append) newer.current = setTimeout(() => setRows((now) => [...now, now[now.length - 1] + 1]), 100);
     timer.current = setTimeout(() => {
-      if (fail) {
+      if (fails) {
         setFailed(true);
       } else {
+        setFailed(false);
         setRows((now) =>
           edge === "top"
             ? [...Array.from({ length: page }, (_, i) => now[0] - page + i), ...now]
@@ -104,6 +108,7 @@ function Thread({ edge = "top", auto = false, fail = false, initial = 20, page =
       auto={auto}
       loading={loading}
       failed={failed}
+      failedText={failedText}
       onLoad={() => onLoad()}
     />
   );
@@ -141,6 +146,18 @@ export const AutoProbe: Story = {
 export const FailProbe: Story = {
   tags: ["!dev", "!autodocs", "test-only"],
   render: () => <Thread auto fail atEnd={false} delay={150} />,
+};
+
+// Test-only: the first load fails, with a line under the Button. The line and 'Try Again' stay while the next try loads.
+export const FailedTextProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Thread failOnce failedText="Could not load earlier messages." atEnd={false} delay={300} />,
+};
+
+// Test-only: every load fails, with a line under the Button.
+export const FailedTextAgainProbe: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Thread fail failedText="Could not load earlier messages." atEnd={false} delay={300} />,
 };
 
 // Test-only: pressed by hand at the top edge, scrolled to the end first.
