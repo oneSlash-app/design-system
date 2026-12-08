@@ -193,7 +193,7 @@ const bestMs = (md, runs = 3) =>
     return performance.now() - s;
   }));
 
-test('20,000 lines take about twice as long as 10,000, and well under a second', () => {
+test('one document of 40,000 lines takes about as long as eight of 5,000', () => {
   const doc = (count) => {
     const lines = [];
     for (let i = 0; i < count; i += 1) {
@@ -204,22 +204,27 @@ test('20,000 lines take about twice as long as 10,000, and well under a second',
     }
     return lines.join('\n');
   };
-  const small = doc(10000);
-  const large = doc(20000);
+  const small = doc(5000);
+  const large = doc(40000);
+  const timeMs = (md, times) => {
+    const s = performance.now();
+    for (let i = 0; i < times; i += 1) parseMarkdown(md);
+    return performance.now() - s;
+  };
   parseMarkdown(large);
-  // The two sizes are timed in turn and the best of each is kept, so a busy moment (other test files run at the
-  // same time) lands on both sizes and not only on the large runs
+  // Both timings read 40,000 lines, so a busy runner slows them alike. A short timing against a long one does not:
+  // the short one can finish between interruptions. The two are timed in turn and the best of each is kept.
   let smallMs = Infinity;
   let largeMs = Infinity;
-  for (let run = 0; run < 7; run += 1) {
-    smallMs = Math.min(smallMs, bestMs(small, 1));
-    largeMs = Math.min(largeMs, bestMs(large, 1));
+  for (let run = 0; run < 5; run += 1) {
+    smallMs = Math.min(smallMs, timeMs(small, 8));
+    largeMs = Math.min(largeMs, timeMs(large, 1));
   }
-  // Linear growth doubles the time and quadratic growth would make it four times; 3 leaves room for noise
-  assert.ok(largeMs < 3 * smallMs, `10,000 lines ${smallMs} ms, 20,000 lines ${largeMs} ms`);
-  // A quadratic parser takes seconds here; a slow runner takes a few hundred milliseconds at most
-  assert.ok(largeMs < 1000, `${largeMs} ms`);
-  assert.ok(parseMarkdown(large).length > 5000);
+  // Linear time makes the two about equal and quadratic time makes the large one eight times as long
+  assert.ok(largeMs < 3 * smallMs, `8 x 5,000 lines ${smallMs} ms, 1 x 40,000 lines ${largeMs} ms`);
+  // A far slower parser fails here even when its time grows in a straight line
+  assert.ok(largeMs < 2000, `${largeMs} ms`);
+  assert.ok(parseMarkdown(large).length > 10000);
 });
 
 // Hostile input: each case is a quarter of a million characters or more, and must finish fast and shallow
