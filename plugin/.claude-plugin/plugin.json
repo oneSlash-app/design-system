@@ -1,8 +1,11 @@
 {
   "name": "oneslash-design-system",
+  "displayName": "oneSlash Design System",
+  "version": "1.0.0",
   "description": "Look up oneSlash Design System cases and parts while Claude builds UI.",
   "author": { "name": "oneSlash" },
   "homepage": "https://oneslash-design-system-docs.vercel.app",
   "repository": "https://github.com/oneSlash-app/design-system",
-  "license": "MIT"
+  "license": "MIT",
+  "privacyPolicyUrl": "https://oneslash-design-system-docs.vercel.app/privacy"
 }
