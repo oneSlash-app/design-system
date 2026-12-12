@@ -330,7 +330,7 @@ const PeoplePicker = React.forwardRef<HTMLInputElement, PeoplePickerProps>(funct
           ref={setInput}
           id={id}
           type="text"
-          className={`min-w-[4rem] flex-1 bg-transparent py-[3px] text-body1 leading-[22px] outline-none placeholder:text-fg-disabled ${disabled ? 'cursor-not-allowed text-fg-disabled' : 'text-fg-primary'}`}
+          className={`min-w-[4rem] flex-1 bg-transparent py-[3px] text-body1 leading-[1.375rem] outline-none placeholder:text-fg-disabled ${disabled ? 'cursor-not-allowed text-fg-disabled' : 'text-fg-primary'}`}
           value={query}
           placeholder={value.length === 0 ? placeholder : undefined}
           disabled={disabled}

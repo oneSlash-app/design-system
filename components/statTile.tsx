@@ -56,7 +56,7 @@ export default function StatTile({
   // The default number is h5 at every width, so four tiles across keep '2 h 24 min' on one line
   const valueSize = size === 'large' ? 'text-h4 md:text-h3' : 'text-h5';
   // A line keeps its height while it loads, so the tile does not jump
-  const valueLine = size === 'large' ? 'min-h-[41px] md:min-h-[58px]' : 'min-h-[29px]';
+  const valueLine = size === 'large' ? 'min-h-[2.5625rem] md:min-h-[3.625rem]' : 'min-h-[1.8125rem]';
 
   let shown: string | null = null;
   let exact: string | null = null;

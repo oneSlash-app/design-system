@@ -265,7 +265,7 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
         ref={textareaRef}
         id={id}
         rows={1}
-        className={`block w-full px-1 bg-transparent outline-none resize-none [&::-webkit-scrollbar]:hidden text-body1 leading-[22px] placeholder:text-fg-disabled ${textClasses}`}
+        className={`block w-full px-1 bg-transparent outline-none resize-none [&::-webkit-scrollbar]:hidden text-body1 leading-[1.375rem] placeholder:text-fg-disabled ${textClasses}`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onInput={adjustHeight}

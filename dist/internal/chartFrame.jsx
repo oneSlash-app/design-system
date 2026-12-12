@@ -13,7 +13,7 @@ import TableCell from '../components/tableCell';
 // room above for the top tick, which hangs half a line over its gridline, and the x label row below,
 // clear of the 0 tick that hangs half a line under the plot.
 export var plotTop = 'pt-3';
-export var labelRow = 'relative mt-3 h-[18px]';
+export var labelRow = 'relative mt-3 h-[1.125rem]';
 // The frame both charts share: the title, the summary, the legend, a polite readout line, the plot,
 // and 'Show Table' with the exact values. Not exported from the package; BarChart and LineChart use it.
 export default function ChartFrame(_a) {
@@ -27,7 +27,7 @@ export default function ChartFrame(_a) {
       <p id={"".concat(id, "-summary")} className="text-body2 text-fg-secondary">{summary}</p>
       {legend}
       {/* Kept mounted so each change is announced; it holds a line's height so the plot does not move */}
-      <p role="status" aria-live="polite" className="min-h-[21px] break-words text-body2 text-fg-primary">{ready ? readout : ''}</p>
+      <p role="status" aria-live="polite" className="min-h-[1.3125rem] break-words text-body2 text-fg-primary">{ready ? readout : ''}</p>
       {loading ? (
         // The plot's frame with the Skeleton in the drawing's place, so nothing moves when it loads
         <div className={plotTop}>

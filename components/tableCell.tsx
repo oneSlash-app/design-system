@@ -44,7 +44,7 @@ export default function TableCell({children, width, minWidth, align = 'left', ro
 						>
 								{label && !lead ? (
 										<>
-												<span aria-hidden="true" className="hidden w-[84px] shrink-0 text-fg-secondary max-sm:block">{label}</span>
+												<span aria-hidden="true" className="hidden w-[5.25rem] shrink-0 text-fg-secondary max-sm:block">{label}</span>
 												<div className="min-w-0 max-sm:flex-1">{children}</div>
 										</>
 								) : children}

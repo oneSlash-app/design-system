@@ -18,10 +18,10 @@ var TextField = React.forwardRef(function TextField(_a, ref) {
     };
     // Define classes for size: text size and padding
     var sizeClasses = {
-        large: 'text-body1 p-3 leading-[22px]', // body1 (16px), padding 12px
-        medium: 'text-body1 p-2 leading-[22px]', // body1 (16px), padding 8px
-        small: 'text-body2 p-2 leading-[18px]', // body2 (14px), padding 8px
-        tiny: 'text-caption p-1 leading-[16px]', // caption (12px), padding 4px
+        large: 'text-body1 p-3 leading-[1.375rem]', // body1 (16px), padding 12px
+        medium: 'text-body1 p-2 leading-[1.375rem]', // body1 (16px), padding 8px
+        small: 'text-body2 p-2 leading-[1.125rem]', // body2 (14px), padding 8px
+        tiny: 'text-caption p-1 leading-[1rem]', // caption (12px), padding 4px
     }[size];
     var baseClasses = "w-full border rounded-control outline-none ".concat(stateTransition, "\n    placeholder:text-fg-disabled");
     // One background and text color per state, so disabled can't be overridden by the enabled ones

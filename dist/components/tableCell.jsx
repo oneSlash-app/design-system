@@ -16,7 +16,7 @@ export default function TableCell(_a) {
             : "max-sm:col-[-2/-1] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 max-sm:px-0 max-sm:py-1 max-sm:text-left max-sm:[&>*]:justify-start max-sm:[&>button]:w-fit max-sm:[&>a]:w-fit".concat(label ? ' max-sm:flex max-sm:items-baseline max-sm:gap-2' : '');
         return (<div role={rowHeader ? 'rowheader' : 'cell'} className={"".concat(flexClass, " p-2 text-body2 text-fg-primary border-t border-misc-divider ").concat(alignClass, " ").concat(stacked)} style={widthStyle}>
 								{label && !lead ? (<>
-												<span aria-hidden="true" className="hidden w-[84px] shrink-0 text-fg-secondary max-sm:block">{label}</span>
+												<span aria-hidden="true" className="hidden w-[5.25rem] shrink-0 text-fg-secondary max-sm:block">{label}</span>
 												<div className="min-w-0 max-sm:flex-1">{children}</div>
 										</>) : children}
 						</div>);
