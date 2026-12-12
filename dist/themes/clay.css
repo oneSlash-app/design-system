@@ -69,19 +69,19 @@
   --os-color-background-row: 247 240 230;
   --os-color-background-paper: 255 255 255;
   --os-color-action-active: 136 136 136;
-  --os-color-action-hover: 243 243 243;
-  --os-color-action-selected: 227 227 227;
+  --os-color-action-hover: 248 235 214;
+  --os-color-action-selected: 232 219 200;
   --os-color-action-disabledBackground: 209 209 209;
   --os-color-action-disabled: 176 176 176;
   --os-color-actionBackground-enabled: 255 255 255;
   --os-color-actionBackground-hovered: 255 255 255;
   --os-color-actionBackground-selected: 255 255 255;
   --os-color-actionBackground-disabled: 238 238 238;
-  --os-color-actionOutlinedBorder-enabled: 136 136 136;
-  --os-color-actionOutlinedBorder-hovered: 205 205 205;
-  --os-color-actionOutlinedBorder-selected: 232 232 232;
-  --os-color-actionOutlinedBorder-disabled: 176 176 176;
-  --os-color-misc-divider: 209 209 209;
+  --os-color-actionOutlinedBorder-enabled: 142 130 111;
+  --os-color-actionOutlinedBorder-hovered: 210 197 178;
+  --os-color-actionOutlinedBorder-selected: 237 224 204;
+  --os-color-actionOutlinedBorder-disabled: 182 169 150;
+  --os-color-misc-divider: 214 201 182;
   --os-color-misc-scrim: 0 0 0;
   --os-color-misc-tooltipBg: 81 64 52;
   --os-color-misc-tooltipText: 242 226 206;
@@ -154,19 +154,19 @@
   --os-color-background-row: 54 42 31;
   --os-color-background-paper: 255 255 255;
   --os-color-action-active: 23 23 23;
-  --os-color-action-hover: 61 61 61;
-  --os-color-action-selected: 78 78 78;
+  --os-color-action-hover: 66 57 48;
+  --os-color-action-selected: 84 74 65;
   --os-color-action-disabledBackground: 60 60 60;
   --os-color-action-disabled: 56 56 56;
   --os-color-actionBackground-enabled: 255 255 255;
   --os-color-actionBackground-hovered: 255 255 255;
   --os-color-actionBackground-selected: 255 255 255;
   --os-color-actionBackground-disabled: 56 56 56;
-  --os-color-actionOutlinedBorder-enabled: 123 123 123;
-  --os-color-actionOutlinedBorder-hovered: 47 47 47;
-  --os-color-actionOutlinedBorder-selected: 64 64 64;
-  --os-color-actionOutlinedBorder-disabled: 56 56 56;
-  --os-color-misc-divider: 64 64 64;
+  --os-color-actionOutlinedBorder-enabled: 130 118 109;
+  --os-color-actionOutlinedBorder-hovered: 52 43 34;
+  --os-color-actionOutlinedBorder-selected: 69 60 51;
+  --os-color-actionOutlinedBorder-disabled: 61 52 43;
+  --os-color-misc-divider: 69 60 51;
   --os-color-misc-scrim: 0 0 0;
   --os-color-misc-tooltipBg: 252 248 242;
   --os-color-misc-tooltipText: 43 31 18;
@@ -188,8 +188,8 @@
     --os-color-success-fill: 36 101 40;
     --os-color-success-text: 15 84 22;
     --os-color-success-textHover: 15 84 22;
-    --os-color-actionOutlinedBorder-enabled: 128 128 128;
-    --os-color-misc-divider: 128 128 128;
+    --os-color-actionOutlinedBorder-enabled: 139 127 109;
+    --os-color-misc-divider: 139 127 110;
   }
   .dark {
     --os-color-text-primary: 243 227 206;
@@ -210,7 +210,7 @@
     --os-color-success-fill: 70 169 74;
     --os-color-success-text: 96 194 99;
     --os-color-success-textHover: 103 193 107;
-    --os-color-actionOutlinedBorder-enabled: 123 123 123;
-    --os-color-misc-divider: 108 108 108;
+    --os-color-actionOutlinedBorder-enabled: 130 118 109;
+    --os-color-misc-divider: 116 107 97;
   }
 }

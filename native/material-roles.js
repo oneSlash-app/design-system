@@ -28,8 +28,7 @@ const roles = {
   secondary: 'text.primary',
   onSecondary: 'background.default',
   // Selection: the navigation indicator, tonal buttons, selected chips. The theme's lightest
-  // surface, not action.selected: that is one neutral gray in every theme and looks foreign on a
-  // themed page.
+  // surface, not action.selected: on a light page that is 1.05:1, too faint to mark a selection.
   secondaryContainer: 'background.accent300',
   onSecondaryContainer: 'text.primary',
   // ODS "primary" is the neutral strong color; Material's third slot carries it.

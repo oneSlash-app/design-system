@@ -168,3 +168,33 @@ test('no row of the native mapping says planned any more', () => {
   assert.match(row('userImage').compose, /`OdsAvatar`/);
   assert.match(row('emptyBox').compose, /`OdsEmptyState`/);
 });
+
+const NEUTRALS = [
+  'misc.divider', 'action.hover', 'action.selected', 'actionOutlinedBorder.enabled',
+  'actionOutlinedBorder.hovered', 'actionOutlinedBorder.selected', 'actionOutlinedBorder.disabled',
+];
+
+test('brand themes tint dividers, outlined borders and hover fills, at the contrast they have in default', () => {
+  const { contrastRatio, parseHex } = require('./color');
+  const at = (set, role) => { const [g, k] = role.split('.'); return set[g][k]; };
+  for (const [name, modes] of Object.entries(tokens.themes)) {
+    for (const mode of ['light', 'dark']) {
+      for (const role of NEUTRALS) {
+        const hex = at(modes[mode], role);
+        const [r, g, b] = parseHex(hex);
+        assert.ok(!(r === g && g === b), `${name} ${mode} ${role} is still gray: ${hex}`);
+        const ratio = contrastRatio(hex, modes[mode].background.default);
+        const wanted = contrastRatio(at(tokens.colors[mode], role), tokens.colors[mode].background.default);
+        // One step of an 8-bit channel moves the ratio by a few hundredths.
+        assert.ok(Math.abs(ratio - wanted) < 0.05, `${name} ${mode} ${role}: ${ratio} is not ${wanted}`);
+      }
+    }
+  }
+});
+
+test('the default theme keeps its gray neutrals', () => {
+  assert.equal(tokens.colors.light.misc.divider, '#D1D1D1');
+  assert.equal(tokens.colors.dark.misc.divider, '#404040');
+  assert.equal(tokens.colors.light.actionOutlinedBorder.enabled, '#888888');
+  assert.equal(tokens.colors.light.action.hover, '#F3F3F3');
+});

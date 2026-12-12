@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Brand themes tint their lines, borders and hover fills.
+
+### Changed
+
+- Forest, Clay, Indigo and Wine: `misc.divider`, `actionOutlinedBorder.*`, `action.hover` and `action.selected` take the hue of the theme's page. They were the same gray in every theme. Each keeps the contrast with the page that the gray has in the default theme. The build works them out, so a new theme gets them with nothing to pick. The same colors change in the Swift package, the Android library and `tokens.json`.
+- The default theme does not change.
+
 ## [2.35.0] - 2026-12-07
 
 Design cases, batch 13: order, moves, long jobs and things that fall behind. Web only.

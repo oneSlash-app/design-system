@@ -463,8 +463,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xF3F3F3, dark: 0x3D3D3D, lightIncreased: 0xF3F3F3, darkIncreased: 0x3D3D3D),
-        selected: Color(odsLight: 0xE3E3E3, dark: 0x4E4E4E, lightIncreased: 0xE3E3E3, darkIncreased: 0x4E4E4E),
+        hover: Color(odsLight: 0xE3F0D1, dark: 0x343B2A, lightIncreased: 0xE3F0D1, darkIncreased: 0x343B2A),
+        selected: Color(odsLight: 0xD4E0C3, dark: 0x454C3B, lightIncreased: 0xD4E0C3, darkIncreased: 0x454C3B),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -475,13 +475,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x888888, dark: 0x7B7B7B, lightIncreased: 0x808080, darkIncreased: 0x7B7B7B),
-        hovered: Color(odsLight: 0xCDCDCD, dark: 0x2F2F2F, lightIncreased: 0xCDCDCD, darkIncreased: 0x2F2F2F),
-        selected: Color(odsLight: 0xE8E8E8, dark: 0x404040, lightIncreased: 0xE8E8E8, darkIncreased: 0x404040),
-        disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
+        enabled: Color(odsLight: 0x7C866B, dark: 0x717967, lightIncreased: 0x7A8369, darkIncreased: 0x717967),
+        hovered: Color(odsLight: 0xBFCAAD, dark: 0x252C1C, lightIncreased: 0xBFCAAD, darkIncreased: 0x252C1C),
+        selected: Color(odsLight: 0xD9E5C7, dark: 0x373E2D, lightIncreased: 0xD9E5C7, darkIncreased: 0x373E2D),
+        disabled: Color(odsLight: 0xA3AE92, dark: 0x2F3626, lightIncreased: 0xA3AE92, darkIncreased: 0x2F3626)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xD1D1D1, dark: 0x404040, lightIncreased: 0x808080, darkIncreased: 0x6A6A6A),
+        divider: Color(odsLight: 0xC3CEB1, dark: 0x373E2D, lightIncreased: 0x7A8369, darkIncreased: 0x656D5A),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x424F34, dark: 0xF4F7EC, lightIncreased: 0x424F34, darkIncreased: 0xF4F7EC),
         tooltipText: Color(odsLight: 0xD9E5C7, dark: 0x1C2213, lightIncreased: 0xD9E5C7, darkIncreased: 0x1C2213)
@@ -575,8 +575,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xF3F3F3, dark: 0x3D3D3D, lightIncreased: 0xF3F3F3, darkIncreased: 0x3D3D3D),
-        selected: Color(odsLight: 0xE3E3E3, dark: 0x4E4E4E, lightIncreased: 0xE3E3E3, darkIncreased: 0x4E4E4E),
+        hover: Color(odsLight: 0xF8EBD6, dark: 0x423930, lightIncreased: 0xF8EBD6, darkIncreased: 0x423930),
+        selected: Color(odsLight: 0xE8DBC8, dark: 0x544A41, lightIncreased: 0xE8DBC8, darkIncreased: 0x544A41),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -587,13 +587,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x888888, dark: 0x7B7B7B, lightIncreased: 0x808080, darkIncreased: 0x7B7B7B),
-        hovered: Color(odsLight: 0xCDCDCD, dark: 0x2F2F2F, lightIncreased: 0xCDCDCD, darkIncreased: 0x2F2F2F),
-        selected: Color(odsLight: 0xE8E8E8, dark: 0x404040, lightIncreased: 0xE8E8E8, darkIncreased: 0x404040),
-        disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
+        enabled: Color(odsLight: 0x8E826F, dark: 0x82766D, lightIncreased: 0x8B7F6D, darkIncreased: 0x82766D),
+        hovered: Color(odsLight: 0xD2C5B2, dark: 0x342B22, lightIncreased: 0xD2C5B2, darkIncreased: 0x342B22),
+        selected: Color(odsLight: 0xEDE0CC, dark: 0x453C33, lightIncreased: 0xEDE0CC, darkIncreased: 0x453C33),
+        disabled: Color(odsLight: 0xB6A996, dark: 0x3D342B, lightIncreased: 0xB6A996, darkIncreased: 0x3D342B)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xD1D1D1, dark: 0x404040, lightIncreased: 0x808080, darkIncreased: 0x6C6C6C),
+        divider: Color(odsLight: 0xD6C9B6, dark: 0x453C33, lightIncreased: 0x8B7F6E, darkIncreased: 0x746B61),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x514034, dark: 0xFCF8F2, lightIncreased: 0x514034, darkIncreased: 0xFCF8F2),
         tooltipText: Color(odsLight: 0xF2E2CE, dark: 0x2B1F12, lightIncreased: 0xF2E2CE, darkIncreased: 0x2B1F12)
@@ -687,8 +687,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xF3F3F3, dark: 0x3D3D3D, lightIncreased: 0xF3F3F3, darkIncreased: 0x3D3D3D),
-        selected: Color(odsLight: 0xE3E3E3, dark: 0x4E4E4E, lightIncreased: 0xE3E3E3, darkIncreased: 0x4E4E4E),
+        hover: Color(odsLight: 0xE8F1FB, dark: 0x2C3649, lightIncreased: 0xE8F1FB, darkIncreased: 0x2C3649),
+        selected: Color(odsLight: 0xD8E1EB, dark: 0x3D475B, lightIncreased: 0xD8E1EB, darkIncreased: 0x3D475B),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -699,13 +699,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x888888, dark: 0x7B7B7B, lightIncreased: 0x838383, darkIncreased: 0x7B7B7B),
-        hovered: Color(odsLight: 0xCDCDCD, dark: 0x2F2F2F, lightIncreased: 0xCDCDCD, darkIncreased: 0x2F2F2F),
-        selected: Color(odsLight: 0xE8E8E8, dark: 0x404040, lightIncreased: 0xE8E8E8, darkIncreased: 0x404040),
-        disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
+        enabled: Color(odsLight: 0x7E8790, dark: 0x69738A, lightIncreased: 0x7C848D, darkIncreased: 0x69738A),
+        hovered: Color(odsLight: 0xC3CBD5, dark: 0x1E2739, lightIncreased: 0xC3CBD5, darkIncreased: 0x1E2739),
+        selected: Color(odsLight: 0xDDE6F0, dark: 0x2F394C, lightIncreased: 0xDDE6F0, darkIncreased: 0x2F394C),
+        disabled: Color(odsLight: 0xA6AEB8, dark: 0x283044, lightIncreased: 0xA6AEB8, darkIncreased: 0x283044)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xD1D1D1, dark: 0x404040, lightIncreased: 0x838383, darkIncreased: 0x676767),
+        divider: Color(odsLight: 0xC7CFD9, dark: 0x2F394C, lightIncreased: 0x7C848D, darkIncreased: 0x5C687D),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x33405A, dark: 0xF7F9FC, lightIncreased: 0x33405A, darkIncreased: 0xF7F9FC),
         tooltipText: Color(odsLight: 0xE3ECF5, dark: 0x111A2E, lightIncreased: 0xE3ECF5, darkIncreased: 0x111A2E)
@@ -799,8 +799,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xF3F3F3, dark: 0x3D3D3D, lightIncreased: 0xF3F3F3, darkIncreased: 0x3D3D3D),
-        selected: Color(odsLight: 0xE3E3E3, dark: 0x4E4E4E, lightIncreased: 0xE3E3E3, darkIncreased: 0x4E4E4E),
+        hover: Color(odsLight: 0xF9EFEF, dark: 0x423740, lightIncreased: 0xF9EFEF, darkIncreased: 0x423740),
+        selected: Color(odsLight: 0xE9DFDF, dark: 0x544852, lightIncreased: 0xE9DFDF, darkIncreased: 0x544852),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -811,13 +811,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x888888, dark: 0x7B7B7B, lightIncreased: 0x848484, darkIncreased: 0x7B7B7B),
-        hovered: Color(odsLight: 0xCDCDCD, dark: 0x2F2F2F, lightIncreased: 0xCDCDCD, darkIncreased: 0x2F2F2F),
-        selected: Color(odsLight: 0xE8E8E8, dark: 0x404040, lightIncreased: 0xE8E8E8, darkIncreased: 0x404040),
-        disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
+        enabled: Color(odsLight: 0x8E8485, dark: 0x81747F, lightIncreased: 0x8B8282, darkIncreased: 0x81747F),
+        hovered: Color(odsLight: 0xD3C9CA, dark: 0x342932, lightIncreased: 0xD3C9CA, darkIncreased: 0x342932),
+        selected: Color(odsLight: 0xEEE4E4, dark: 0x463A43, lightIncreased: 0xEEE4E4, darkIncreased: 0x463A43),
+        disabled: Color(odsLight: 0xB6ACAD, dark: 0x3D323B, lightIncreased: 0xB6ACAD, darkIncreased: 0x3D323B)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xD1D1D1, dark: 0x404040, lightIncreased: 0x848484, darkIncreased: 0x6C6C6C),
+        divider: Color(odsLight: 0xD7CDCE, dark: 0x463A43, lightIncreased: 0x8B8282, darkIncreased: 0x756872),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x51404D, dark: 0xFCF9F7, lightIncreased: 0x51404D, darkIncreased: 0xFCF9F7),
         tooltipText: Color(odsLight: 0xF2EDE4, dark: 0x2A1622, lightIncreased: 0xF2EDE4, darkIncreased: 0x2A1622)
