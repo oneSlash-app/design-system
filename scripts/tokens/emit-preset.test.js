@@ -40,15 +40,15 @@ test('preset maps non-color tokens and typography', () => {
   assert.equal(e.boxShadow.overlay, 'var(--os-shadow-overlay)');
   assert.equal(e.transitionTimingFunction.spring, 'var(--os-ease-spring)');
   assert.equal(e.spacing.large, 'var(--os-spacing-large)');
-  assert.deepEqual(e.fontSize.h5, ['24px', { lineHeight: '29px', letterSpacing: '0px', fontWeight: '400' }]);
+  assert.deepEqual(e.fontSize.h5, ['1.5rem', { lineHeight: '1.8125rem', letterSpacing: '0px', fontWeight: '400' }]);
   assert.deepEqual(e.fontFamily.inter, tokens.typography.family);
   assert.deepEqual(e.fontFamily.mono, tokens.typography.monoFamily);
   const h1 = tokens.typography.h1;
   assert.equal(e.fontWeight.h1, h1.weight);
-  assert.equal(e.letterSpacing.h1, h1.letterSpacing);
-  assert.equal(e.lineHeight.h1, h1.lineHeight);
+  assert.equal(e.letterSpacing.h1, '-0.09375rem');
+  assert.equal(e.lineHeight.h1, '7.1875rem');
   assert.equal(Object.keys(e.fontSize).length, 12);
-  assert.deepEqual(e.fontSize.code, ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '300' }]);
+  assert.deepEqual(e.fontSize.code, ['0.875rem', { lineHeight: '1.3125rem', letterSpacing: '0px', fontWeight: '300' }]);
 });
 
 test('preset maps page spacing, text measures and the page column', () => {

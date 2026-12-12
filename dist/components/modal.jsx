@@ -73,9 +73,9 @@ export default function Modal(_a) {
     }, [isOpen, mounted]);
     // Determine width based on size prop
     var sizeConfig = {
-        small: { width: 'w-[480px]', maxWidth: '480px' },
-        medium: { width: 'w-[600px]', maxWidth: '600px' },
-        large: { width: 'w-[1024px]', maxWidth: '1024px' },
+        small: { width: 'w-[30rem]', maxWidth: '30rem' },
+        medium: { width: 'w-[37.5rem]', maxWidth: '37.5rem' },
+        large: { width: 'w-[64rem]', maxWidth: '64rem' },
     };
     var fill = size === 'fill';
     var _f = fill

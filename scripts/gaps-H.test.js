@@ -71,7 +71,7 @@ test('stackOnPhone stacks each row under 640px and keeps every table role', () =
 
 test('a cell label is drawn before the value while stacked, and hidden from a screen reader', () => {
   const markup = stacked(h(TableRow, null, h(TableCell, null, 'Deploy bot'), h(TableCell, { label: 'Created' }, 'Today')));
-  assert.match(markup, /<span aria-hidden="true" class="hidden w-\[84px\] shrink-0 text-fg-secondary max-sm:block">Created<\/span><div class="min-w-0 max-sm:flex-1">Today<\/div>/);
+  assert.match(markup, /<span aria-hidden="true" class="hidden w-\[5\.25rem\] shrink-0 text-fg-secondary max-sm:block">Created<\/span><div class="min-w-0 max-sm:flex-1">Today<\/div>/);
   // A cell with no label holds its children alone
   assert.match(markup, /max-sm:\[&amp;&gt;a\]:w-fit">Deploy bot<\/div>/);
 });

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Web text follows the font size a reader sets in the browser. Web only.
+
+### Changed
+
+- The Tailwind presets and `typography.css` carry text sizes, line heights and letter spacing in rem. They were in px, so a larger browser font size changed the padding and the icons and left the text as it was. At the default size nothing moves. `designTokens.js` and `tokens.json` keep px.
+- `TextField`, `Textarea`, `Composer`, `PeoplePicker`, `StatTile`, the charts and the label of a stacked table cell size their lines in rem, so a field grows with its text.
+- `Modal` widths are in rem (30, 37.5 and 64), so the actions in its header stay in view with larger text.
+
+### Notes
+
+- An app that sets its own `font-size` on `html` in px, or as a percentage other than 100%, now changes the size of ODS text.
+
 ## [2.35.0] - 2026-12-07
 
 Design cases, batch 13: order, moves, long jobs and things that fall behind. Web only.

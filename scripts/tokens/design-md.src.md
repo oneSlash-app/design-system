@@ -54,6 +54,8 @@ An Apple app's `AccentColor` asset is the one color the package cannot supply. T
 
 On the web, type roles use Inter (`font-inter`) and Fira Code (`font-mono`, with the `code` role for code, identifiers and type names).
 
+On the web these sizes ship in rem (16px is 1rem), so text follows the font size a reader sets in the browser. Do not set a text size or a line height in px in an app.
+
 <!-- tokens:typography -->
 
 ## Native platforms

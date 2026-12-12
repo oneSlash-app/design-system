@@ -289,97 +289,97 @@ module.exports = {
       },
       "fontSize": {
         "h1": [
-          "96px",
+          "6rem",
           {
-            "lineHeight": "115px",
-            "letterSpacing": "-1.5px",
+            "lineHeight": "7.1875rem",
+            "letterSpacing": "-0.09375rem",
             "fontWeight": "400"
           }
         ],
         "h2": [
-          "60px",
+          "3.75rem",
           {
-            "lineHeight": "72px",
-            "letterSpacing": "-0.5px",
+            "lineHeight": "4.5rem",
+            "letterSpacing": "-0.03125rem",
             "fontWeight": "400"
           }
         ],
         "h3": [
-          "48px",
+          "3rem",
           {
-            "lineHeight": "58px",
+            "lineHeight": "3.625rem",
             "letterSpacing": "0px",
             "fontWeight": "400"
           }
         ],
         "h4": [
-          "34px",
+          "2.125rem",
           {
-            "lineHeight": "41px",
-            "letterSpacing": "0.3px",
+            "lineHeight": "2.5625rem",
+            "letterSpacing": "0.01875rem",
             "fontWeight": "400"
           }
         ],
         "h5": [
-          "24px",
+          "1.5rem",
           {
-            "lineHeight": "29px",
+            "lineHeight": "1.8125rem",
             "letterSpacing": "0px",
             "fontWeight": "400"
           }
         ],
         "h6": [
-          "20px",
+          "1.25rem",
           {
-            "lineHeight": "30px",
-            "letterSpacing": "0.2px",
+            "lineHeight": "1.875rem",
+            "letterSpacing": "0.0125rem",
             "fontWeight": "400"
           }
         ],
         "subtitle1": [
-          "16px",
+          "1rem",
           {
-            "lineHeight": "24px",
-            "letterSpacing": "0.2px",
+            "lineHeight": "1.5rem",
+            "letterSpacing": "0.0125rem",
             "fontWeight": "400"
           }
         ],
         "subtitle2": [
-          "14px",
+          "0.875rem",
           {
-            "lineHeight": "21px",
-            "letterSpacing": "0.1px",
+            "lineHeight": "1.3125rem",
+            "letterSpacing": "0.00625rem",
             "fontWeight": "400"
           }
         ],
         "body1": [
-          "16px",
+          "1rem",
           {
-            "lineHeight": "24px",
-            "letterSpacing": "0.2px",
+            "lineHeight": "1.5rem",
+            "letterSpacing": "0.0125rem",
             "fontWeight": "400"
           }
         ],
         "body2": [
-          "14px",
+          "0.875rem",
           {
-            "lineHeight": "21px",
-            "letterSpacing": "0.2px",
+            "lineHeight": "1.3125rem",
+            "letterSpacing": "0.0125rem",
             "fontWeight": "400"
           }
         ],
         "caption": [
-          "12px",
+          "0.75rem",
           {
-            "lineHeight": "18px",
-            "letterSpacing": "0.5px",
+            "lineHeight": "1.125rem",
+            "letterSpacing": "0.03125rem",
             "fontWeight": "400"
           }
         ],
         "code": [
-          "14px",
+          "0.875rem",
           {
-            "lineHeight": "21px",
+            "lineHeight": "1.3125rem",
             "letterSpacing": "0px",
             "fontWeight": "300"
           }
@@ -404,32 +404,32 @@ module.exports = {
         "code": "300"
       },
       "letterSpacing": {
-        "h1": "-1.5px",
-        "h2": "-0.5px",
+        "h1": "-0.09375rem",
+        "h2": "-0.03125rem",
         "h3": "0px",
-        "h4": "0.3px",
+        "h4": "0.01875rem",
         "h5": "0px",
-        "h6": "0.2px",
-        "subtitle1": "0.2px",
-        "subtitle2": "0.1px",
-        "body1": "0.2px",
-        "body2": "0.2px",
-        "caption": "0.5px",
+        "h6": "0.0125rem",
+        "subtitle1": "0.0125rem",
+        "subtitle2": "0.00625rem",
+        "body1": "0.0125rem",
+        "body2": "0.0125rem",
+        "caption": "0.03125rem",
         "code": "0px"
       },
       "lineHeight": {
-        "h1": "115px",
-        "h2": "72px",
-        "h3": "58px",
-        "h4": "41px",
-        "h5": "29px",
-        "h6": "30px",
-        "subtitle1": "24px",
-        "subtitle2": "21px",
-        "body1": "24px",
-        "body2": "21px",
-        "caption": "18px",
-        "code": "21px"
+        "h1": "7.1875rem",
+        "h2": "4.5rem",
+        "h3": "3.625rem",
+        "h4": "2.5625rem",
+        "h5": "1.8125rem",
+        "h6": "1.875rem",
+        "subtitle1": "1.5rem",
+        "subtitle2": "1.3125rem",
+        "body1": "1.5rem",
+        "body2": "1.3125rem",
+        "caption": "1.125rem",
+        "code": "1.3125rem"
       }
     }
   }

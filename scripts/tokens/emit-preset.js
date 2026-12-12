@@ -1,9 +1,10 @@
 const { HEADER } = require('./emit-theme');
+const { textInRem } = require('./rem');
 
 const ugroup = (group) => (group === 'text' ? 'fg' : group);
 
 function styles(typography) {
-  return Object.entries(typography).filter(([, t]) => t && t.size);
+  return Object.entries(typography).filter(([, t]) => t && t.size).map(([name, t]) => [name, textInRem(t)]);
 }
 
 const DARK_MODE_NOTE = {
