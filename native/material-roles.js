@@ -11,7 +11,7 @@
 //
 // Material draws `primary` both as a fill (a filled button) and as text on a surface (a text
 // button, a focused field's label, a selected tab). An ODS accent is a fill: in default light and
-// clay light it is 1.5 to 1.6:1 as text. So `primary` is the accent only in a set where the accent
+// clay light it is 1.6 and 2.3:1 as text. So `primary` is the accent only in a set where the accent
 // reads as text (accentReadsAsText); elsewhere it is the neutral strong color. The accent stays
 // available as a fill everywhere through `tertiaryContainer` and the extended colors.
 // `secondary` is drawn as text too (a selected navigation label), so it is the primary text color.
@@ -22,8 +22,8 @@ const roles = {
   // onPrimaryContainer icon on an onPrimary switch thumb, so the two "on" colors must differ.
   primaryContainer: 'background.accent300',
   onPrimaryContainer: 'text.primary',
-  // The action of a snackbar, drawn on inverseSurface. The other mode's accent is 1.9:1 there in
-  // default and clay dark, so it is the tooltip text color.
+  // The action of a snackbar, drawn on inverseSurface. The other mode's accent is 2.0:1 there in
+  // default dark and 2.8:1 in clay dark, so it is the tooltip text color.
   inversePrimary: 'misc.tooltipText',
   secondary: 'text.primary',
   onSecondary: 'background.default',

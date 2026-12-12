@@ -59,7 +59,7 @@ test('forest is a full set with the same keys as default', () => {
   const keys = o => Object.entries(o).flatMap(([g, v]) => Object.keys(v).map(k => `${g}.${k}`)).sort();
   assert.deepEqual(keys(tokens.themes.forest.light), keys(tokens.colors.light));
   assert.deepEqual(keys(tokens.themes.forest.dark), keys(tokens.colors.dark));
-  assert.equal(tokens.themes.forest.light.accent.main, '#1C2213');
+  assert.equal(tokens.themes.forest.light.accent.main, '#3A5018');
   assert.equal(tokens.themes.forest.dark.background.accent300, '#424F34');
   assert.equal(tokens.themes.forest.light.warning.dark, '#A84600');
   assert.equal(tokens.themes.forest.light.error.main, tokens.colors.light.error.main);
@@ -80,7 +80,7 @@ test('forest overrides and derived keys follow forest groups', () => {
   assert.equal(f.light.text.primary, '#1C2213');
   assert.equal(f.light.text.secondary, '#515E3C');
   assert.equal(f.light.text.disabled, '#8A9670');
-  assert.deepEqual(f.light.accent, { main: '#1C2213', dark: '#2A331E', light: '#3A472B', contrast: '#E7ECDA' });
+  assert.deepEqual(f.light.accent, { main: '#3A5018', dark: '#2F4213', light: '#4F6B28', contrast: '#E7ECDA' });
   assert.deepEqual(f.light.secondary, { main: '#5D6849', dark: '#3B4628', light: '#6E7A5A', contrast: '#FFFFFF' });
   assert.deepEqual(
     { ...f.light.background },
@@ -89,7 +89,7 @@ test('forest overrides and derived keys follow forest groups', () => {
   assert.equal(f.dark.text.primary, '#D9E5C7');
   assert.equal(f.dark.text.secondary, '#9DAA85');
   assert.equal(f.dark.text.disabled, '#6D7956');
-  assert.deepEqual(f.dark.accent, { main: '#E7ECDA', dark: '#D6DEC3', light: '#F2F5EA', contrast: '#1C2213' });
+  assert.deepEqual(f.dark.accent, { main: '#B9D283', dark: '#A3BE6B', light: '#CFE3A3', contrast: '#1C2213' });
   assert.deepEqual(f.dark.secondary, { main: '#5D6849', dark: '#3B4628', light: '#6E7A5A', contrast: '#FFFFFF' });
   assert.deepEqual(
     { ...f.dark.background },
@@ -172,22 +172,47 @@ test('no row of the native mapping says planned any more', () => {
 const NEUTRALS = [
   'misc.divider', 'action.hover', 'action.selected', 'actionOutlinedBorder.enabled',
   'actionOutlinedBorder.hovered', 'actionOutlinedBorder.selected', 'actionOutlinedBorder.disabled',
+  'primary.main', 'primary.dark', 'primary.light',
 ];
+const at = (set, role) => { const [g, k] = role.split('.'); return set[g][k]; };
 
-test('brand themes tint dividers, outlined borders and hover fills, at the contrast they have in default', () => {
+test('brand themes tint every neutral, and none is fainter on the page than the gray it replaces', () => {
   const { contrastRatio, parseHex } = require('./color');
-  const at = (set, role) => { const [g, k] = role.split('.'); return set[g][k]; };
   for (const [name, modes] of Object.entries(tokens.themes)) {
     for (const mode of ['light', 'dark']) {
+      const page = modes[mode].background.default;
       for (const role of NEUTRALS) {
         const hex = at(modes[mode], role);
+        const gray = at(tokens.colors[mode], role);
         const [r, g, b] = parseHex(hex);
         assert.ok(!(r === g && g === b), `${name} ${mode} ${role} is still gray: ${hex}`);
-        const ratio = contrastRatio(hex, modes[mode].background.default);
-        const wanted = contrastRatio(at(tokens.colors[mode], role), tokens.colors[mode].background.default);
-        // One step of an 8-bit channel moves the ratio by a few hundredths.
-        assert.ok(Math.abs(ratio - wanted) < 0.05, `${name} ${mode} ${role}: ${ratio} is not ${wanted}`);
+        const ratio = contrastRatio(hex, page);
+        // One step of an 8-bit channel moves the ratio by a few hundredths, more at the ends of the scale.
+        const least = contrastRatio(gray, tokens.colors[mode].background.default);
+        assert.ok(ratio > least * 0.98, `${name} ${mode} ${role}: ${ratio} is under default's ${least}`);
+        if (!role.startsWith('primary.')) {
+          const before = contrastRatio(gray, page);
+          assert.ok(ratio > before * 0.98, `${name} ${mode} ${role}: ${ratio} is under the gray's ${before}`);
+        }
       }
+    }
+  }
+});
+
+test('in light mode a selected item is darker than the primary button in every theme', () => {
+  const { contrastRatio } = require('./color');
+  for (const [name, { light }] of Object.entries({ default: tokens.colors, ...tokens.themes })) {
+    const onPage = (hex) => contrastRatio(hex, light.background.default);
+    assert.ok(onPage(light.primary.dark) > onPage(light.accent.main) * 1.4, name);
+  }
+});
+
+test('a primary button keeps its label readable while hovered', () => {
+  const { contrastRatio } = require('./color');
+  for (const [name, modes] of Object.entries(tokens.themes)) {
+    for (const mode of ['light', 'dark']) {
+      const { accent } = modes[mode];
+      assert.ok(contrastRatio(accent.contrast, accent.dark) >= 4.5, `${name} ${mode}`);
     }
   }
 });
@@ -197,4 +222,6 @@ test('the default theme keeps its gray neutrals', () => {
   assert.equal(tokens.colors.dark.misc.divider, '#404040');
   assert.equal(tokens.colors.light.actionOutlinedBorder.enabled, '#888888');
   assert.equal(tokens.colors.light.action.hover, '#F3F3F3');
+  assert.equal(tokens.colors.light.primary.dark, '#333333');
+  assert.equal(tokens.colors.dark.primary.dark, '#DFDFDF');
 });

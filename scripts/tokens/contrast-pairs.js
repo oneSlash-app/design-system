@@ -59,6 +59,8 @@ function pairsFor(set, { increased = false } = {}) {
   // Chart marks (bars, series 1) are non-text: 3:1 on the page and on the lightest surface.
   add('primary.main', 'background.default', 3, true);
   add('primary.main', 'background.accent100', 3, true);
+  // A selected item (tab, menu row, day) is a shape on whatever surface holds it.
+  for (const bg of BACKGROUNDS) add('primary.dark', `background.${bg}`, 3, true);
   // The Progress warning bar is a non-text mark: 3:1 on the page.
   add('warning.fill', 'background.default', 3, true);
   if (increased) {

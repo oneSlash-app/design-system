@@ -11,7 +11,7 @@ var __assign = (this && this.__assign) || function () {
     return __assign.apply(this, arguments);
 };
 // design tokens definitions
-var tintLike = require('./internal/color').tintLike;
+var _a = require('./internal/color'), contrastRatio = _a.contrastRatio, tintLike = _a.tintLike;
 var base = {
     colors: {
         // light
@@ -30,7 +30,7 @@ var base = {
             },
             primary: {
                 main: '#454545',
-                dark: '#262626',
+                dark: '#333333',
                 light: '#888888',
             },
             secondary: {
@@ -114,7 +114,7 @@ var base = {
             },
             primary: {
                 main: '#D5D5D5',
-                dark: '#E9E9E9',
+                dark: '#DFDFDF',
                 light: '#9A9A9A',
             },
             secondary: {
@@ -363,9 +363,10 @@ function override(set, changes) {
     return out;
 }
 var baseColors = base.colors;
-// The grays a brand theme tints: lines, borders and hover fills. Not picked by hand: each takes the hue
-// of the theme's page and keeps the contrast with the page that the gray has in default.
+// The grays a brand theme tints. Not picked by hand: each takes the hue of the theme's page at the
+// contrast with the page that the gray has in default.
 var TINTED = {
+    primary: ['main', 'light'],
     misc: ['divider'],
     action: ['hover', 'selected'],
     actionOutlinedBorder: ['enabled', 'hovered', 'selected', 'disabled'],
@@ -379,28 +380,34 @@ function brandSet(mode, changes) {
     var gray = baseColors[mode];
     var set = override(gray, changes);
     var page = set.background.default;
-    /** @param {string} hex */
-    var tint = function (hex) { return tintLike(page, page, hex, gray.background.default); };
+    var grayPage = gray.background.default;
+    // Lines, borders and hover fills are faint, so they also never drop below what the plain gray gives on this page.
+    /** @param {string} hex @param {boolean} faint */
+    var tint = function (hex, faint) {
+        return tintLike(page, page, hex, faint && contrastRatio(hex, page) > contrastRatio(hex, grayPage) ? page : grayPage);
+    };
     /** @type {any} */
     var tinted = {};
     var _loop_1 = function (group, keys) {
-        tinted[group] = Object.fromEntries(keys.map(function (key) { return [key, tint(/** @type {any} */ (gray)[group][key])]; }));
+        tinted[group] = Object.fromEntries(keys.map(function (key) { return [key, tint(/** @type {any} */ (gray)[group][key], group !== 'primary')]; }));
     };
     for (var _i = 0, _a = Object.entries(TINTED); _i < _a.length; _i++) {
         var _b = _a[_i], group = _b[0], keys = _b[1];
         _loop_1(group, keys);
     }
+    // A selected item takes the hue of the theme's text.
+    tinted.primary.dark = tintLike(set.text.primary, page, gray.primary.dark, grayPage);
     return override(set, tinted);
 }
 var forestLight = brandSet('light', {
     text: { primary: '#1C2213', secondary: '#515E3C', disabled: '#8A9670' },
-    accent: { main: '#1C2213', dark: '#2A331E', light: '#3A472B', contrast: '#E7ECDA' },
+    accent: { main: '#3A5018', dark: '#2F4213', light: '#4F6B28', contrast: '#E7ECDA' },
     secondary: { main: '#5D6849', dark: '#3B4628', light: '#6E7A5A' },
     background: { default: '#D9E5C7', accent100: '#E2ECD4', accent200: '#EBF1E0', accent300: '#F4F7EC' },
 });
 var forestDark = brandSet('dark', {
     text: { primary: '#D9E5C7', secondary: '#9DAA85', disabled: '#6D7956' },
-    accent: { main: '#E7ECDA', dark: '#D6DEC3', light: '#F2F5EA', contrast: '#1C2213' },
+    accent: { main: '#B9D283', dark: '#A3BE6B', light: '#CFE3A3', contrast: '#1C2213' },
     secondary: { main: '#5D6849', dark: '#3B4628', light: '#6E7A5A' },
     background: { default: '#1C2213', accent100: '#27301B', accent200: '#364228', accent300: '#424F34' },
 });
@@ -408,7 +415,7 @@ var forestDark = brandSet('dark', {
 // text.primary label) with the brand hue in text, accent, secondary and background.
 var clayLight = brandSet('light', {
     text: { primary: '#2B1F12', secondary: '#6B5640', disabled: '#A8957C' },
-    accent: { main: '#D9B26A', dark: '#B8904A', light: '#F2D57E', contrast: '#2B1F12' },
+    accent: { main: '#C8873A', dark: '#B97A30', light: '#DDA661', contrast: '#1C130A' },
     secondary: { main: '#CDB49A', dark: '#B89A7C', light: '#E2D1BE' },
     background: { default: '#EDE0CC', accent100: '#F2E8D9', accent200: '#F7F0E6', accent300: '#FCF8F2' },
 });
@@ -432,7 +439,7 @@ var indigoDark = brandSet('dark', {
 });
 var wineLight = brandSet('light', {
     text: { primary: '#2A1622', secondary: '#6A4A5C', disabled: '#A68B99' },
-    accent: { main: '#8C2668', dark: '#6E1D52', light: '#A66086', contrast: '#F2EDE4' },
+    accent: { main: '#834463', dark: '#6B3550', light: '#A0657F', contrast: '#F2EDE4' },
     secondary: { main: '#D5BCC8', dark: '#BF93A8', light: '#E6D4DC' },
     background: { default: '#EEE4E4', accent100: '#F3EBEA', accent200: '#F7F2F0', accent300: '#FCF9F7' },
 });

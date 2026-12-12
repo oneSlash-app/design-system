@@ -280,7 +280,7 @@ public extension ODSTheme {
       ),
       primary: ODSPrimaryColors(
         main: Color(odsLight: 0x454545, dark: 0xD5D5D5, lightIncreased: 0x454545, darkIncreased: 0xD5D5D5),
-        dark: Color(odsLight: 0x262626, dark: 0xE9E9E9, lightIncreased: 0x262626, darkIncreased: 0xE9E9E9),
+        dark: Color(odsLight: 0x333333, dark: 0xDFDFDF, lightIncreased: 0x333333, darkIncreased: 0xDFDFDF),
         light: Color(odsLight: 0x888888, dark: 0x9A9A9A, lightIncreased: 0x888888, darkIncreased: 0x9A9A9A),
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
@@ -385,15 +385,15 @@ public extension ODSTheme {
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       accent: ODSAccentColors(
-        main: Color(odsLight: 0x1C2213, dark: 0xE7ECDA, lightIncreased: 0x1C2213, darkIncreased: 0xE7ECDA),
-        dark: Color(odsLight: 0x2A331E, dark: 0xD6DEC3, lightIncreased: 0x2A331E, darkIncreased: 0xD6DEC3),
-        light: Color(odsLight: 0x3A472B, dark: 0xF2F5EA, lightIncreased: 0x3A472B, darkIncreased: 0xF2F5EA),
+        main: Color(odsLight: 0x3A5018, dark: 0xB9D283, lightIncreased: 0x3A5018, darkIncreased: 0xB9D283),
+        dark: Color(odsLight: 0x2F4213, dark: 0xA3BE6B, lightIncreased: 0x2F4213, darkIncreased: 0xA3BE6B),
+        light: Color(odsLight: 0x4F6B28, dark: 0xCFE3A3, lightIncreased: 0x4F6B28, darkIncreased: 0xCFE3A3),
         contrast: Color(odsLight: 0xE7ECDA, dark: 0x1C2213, lightIncreased: 0xE7ECDA, darkIncreased: 0x1C2213)
       ),
       primary: ODSPrimaryColors(
-        main: Color(odsLight: 0x454545, dark: 0xD5D5D5, lightIncreased: 0x454545, darkIncreased: 0xD5D5D5),
-        dark: Color(odsLight: 0x262626, dark: 0xE9E9E9, lightIncreased: 0x262626, darkIncreased: 0xE9E9E9),
-        light: Color(odsLight: 0x888888, dark: 0x9A9A9A, lightIncreased: 0x888888, darkIncreased: 0x9A9A9A),
+        main: Color(odsLight: 0x3A442B, dark: 0xC8D1BD, lightIncreased: 0x3A442B, darkIncreased: 0xC8D1BD),
+        dark: Color(odsLight: 0x2A3021, dark: 0xD0DCBE, lightIncreased: 0x2A3021, darkIncreased: 0xD0DCBE),
+        light: Color(odsLight: 0x7C866B, dark: 0x8F9784, lightIncreased: 0x7C866B, darkIncreased: 0x8F9784),
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       secondary: ODSSecondaryColors(
@@ -463,8 +463,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xE3F0D1, dark: 0x343B2A, lightIncreased: 0xE3F0D1, darkIncreased: 0x343B2A),
-        selected: Color(odsLight: 0xD4E0C3, dark: 0x454C3B, lightIncreased: 0xD4E0C3, darkIncreased: 0x454C3B),
+        hover: Color(odsLight: 0xEBF8D9, dark: 0x39402F, lightIncreased: 0xEBF8D9, darkIncreased: 0x39402F),
+        selected: Color(odsLight: 0xD4E0C3, dark: 0x495140, lightIncreased: 0xD4E0C3, darkIncreased: 0x495140),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -475,13 +475,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x7C866B, dark: 0x717967, lightIncreased: 0x7A8369, darkIncreased: 0x717967),
-        hovered: Color(odsLight: 0xBFCAAD, dark: 0x252C1C, lightIncreased: 0xBFCAAD, darkIncreased: 0x252C1C),
-        selected: Color(odsLight: 0xD9E5C7, dark: 0x373E2D, lightIncreased: 0xD9E5C7, darkIncreased: 0x373E2D),
-        disabled: Color(odsLight: 0xA3AE92, dark: 0x2F3626, lightIncreased: 0xA3AE92, darkIncreased: 0x2F3626)
+        enabled: Color(odsLight: 0x7C866B, dark: 0x767E6B, lightIncreased: 0x7A8369, darkIncreased: 0x767E6B),
+        hovered: Color(odsLight: 0xBFCAAD, dark: 0x2B3222, lightIncreased: 0xBFCAAD, darkIncreased: 0x2B3222),
+        selected: Color(odsLight: 0xE0EDCE, dark: 0x3C4332, lightIncreased: 0xE0EDCE, darkIncreased: 0x3C4332),
+        disabled: Color(odsLight: 0xA3AE92, dark: 0x343B2A, lightIncreased: 0xA3AE92, darkIncreased: 0x343B2A)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xC3CEB1, dark: 0x373E2D, lightIncreased: 0x7A8369, darkIncreased: 0x656D5A),
+        divider: Color(odsLight: 0xC3CEB1, dark: 0x3C4332, lightIncreased: 0x7A8369, darkIncreased: 0x656D5A),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x424F34, dark: 0xF4F7EC, lightIncreased: 0x424F34, darkIncreased: 0xF4F7EC),
         tooltipText: Color(odsLight: 0xD9E5C7, dark: 0x1C2213, lightIncreased: 0xD9E5C7, darkIncreased: 0x1C2213)
@@ -497,15 +497,15 @@ public extension ODSTheme {
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       accent: ODSAccentColors(
-        main: Color(odsLight: 0xD9B26A, dark: 0xF2D57E, lightIncreased: 0xD9B26A, darkIncreased: 0xF2D57E),
-        dark: Color(odsLight: 0xB8904A, dark: 0xD9B26A, lightIncreased: 0xB8904A, darkIncreased: 0xD9B26A),
-        light: Color(odsLight: 0xF2D57E, dark: 0xF7E4A8, lightIncreased: 0xF2D57E, darkIncreased: 0xF7E4A8),
-        contrast: Color(odsLight: 0x2B1F12, dark: 0x2B1F12, lightIncreased: 0x070200, darkIncreased: 0x2B1F12)
+        main: Color(odsLight: 0xC8873A, dark: 0xF2D57E, lightIncreased: 0xC9873B, darkIncreased: 0xF2D57E),
+        dark: Color(odsLight: 0xB97A30, dark: 0xD9B26A, lightIncreased: 0xC7883F, darkIncreased: 0xD9B26A),
+        light: Color(odsLight: 0xDDA661, dark: 0xF7E4A8, lightIncreased: 0xDDA661, darkIncreased: 0xF7E4A8),
+        contrast: Color(odsLight: 0x1C130A, dark: 0x2B1F12, lightIncreased: 0x000000, darkIncreased: 0x2B1F12)
       ),
       primary: ODSPrimaryColors(
-        main: Color(odsLight: 0x454545, dark: 0xD5D5D5, lightIncreased: 0x454545, darkIncreased: 0xD5D5D5),
-        dark: Color(odsLight: 0x262626, dark: 0xE9E9E9, lightIncreased: 0x262626, darkIncreased: 0xE9E9E9),
-        light: Color(odsLight: 0x888888, dark: 0x9A9A9A, lightIncreased: 0x888888, darkIncreased: 0x9A9A9A),
+        main: Color(odsLight: 0x4A3F2F, dark: 0xDBCFC4, lightIncreased: 0x4A3F2F, darkIncreased: 0xDBCFC4),
+        dark: Color(odsLight: 0x392C1F, dark: 0xE8D9C5, lightIncreased: 0x392C1F, darkIncreased: 0xE8D9C5),
+        light: Color(odsLight: 0x8E826F, dark: 0xA0958A, lightIncreased: 0x8E826F, darkIncreased: 0xA0958A),
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       secondary: ODSSecondaryColors(
@@ -575,8 +575,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xF8EBD6, dark: 0x423930, lightIncreased: 0xF8EBD6, darkIncreased: 0x423930),
-        selected: Color(odsLight: 0xE8DBC8, dark: 0x544A41, lightIncreased: 0xE8DBC8, darkIncreased: 0x544A41),
+        hover: Color(odsLight: 0xFFF2DD, dark: 0x453C33, lightIncreased: 0xFFF2DD, darkIncreased: 0x453C33),
+        selected: Color(odsLight: 0xE8DBC8, dark: 0x574D44, lightIncreased: 0xE8DBC8, darkIncreased: 0x574D44),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -587,13 +587,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x8E826F, dark: 0x82766D, lightIncreased: 0x8B7F6D, darkIncreased: 0x82766D),
-        hovered: Color(odsLight: 0xD2C5B2, dark: 0x342B22, lightIncreased: 0xD2C5B2, darkIncreased: 0x342B22),
-        selected: Color(odsLight: 0xEDE0CC, dark: 0x453C33, lightIncreased: 0xEDE0CC, darkIncreased: 0x453C33),
-        disabled: Color(odsLight: 0xB6A996, dark: 0x3D342B, lightIncreased: 0xB6A996, darkIncreased: 0x3D342B)
+        enabled: Color(odsLight: 0x8E826F, dark: 0x857970, lightIncreased: 0x8B7F6D, darkIncreased: 0x857970),
+        hovered: Color(odsLight: 0xD2C5B2, dark: 0x372E25, lightIncreased: 0xD2C5B2, darkIncreased: 0x372E25),
+        selected: Color(odsLight: 0xF4E7D2, dark: 0x483F36, lightIncreased: 0xF4E7D2, darkIncreased: 0x483F36),
+        disabled: Color(odsLight: 0xB6A996, dark: 0x40372E, lightIncreased: 0xB6A996, darkIncreased: 0x40372E)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xD6C9B6, dark: 0x453C33, lightIncreased: 0x8B7F6E, darkIncreased: 0x746B61),
+        divider: Color(odsLight: 0xD6C9B6, dark: 0x483F36, lightIncreased: 0x8B7F6E, darkIncreased: 0x746B61),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x514034, dark: 0xFCF8F2, lightIncreased: 0x514034, darkIncreased: 0xFCF8F2),
         tooltipText: Color(odsLight: 0xF2E2CE, dark: 0x2B1F12, lightIncreased: 0xF2E2CE, darkIncreased: 0x2B1F12)
@@ -615,9 +615,9 @@ public extension ODSTheme {
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x162D59, lightIncreased: 0xFFFFFF, darkIncreased: 0x162D59)
       ),
       primary: ODSPrimaryColors(
-        main: Color(odsLight: 0x454545, dark: 0xD5D5D5, lightIncreased: 0x454545, darkIncreased: 0xD5D5D5),
-        dark: Color(odsLight: 0x262626, dark: 0xE9E9E9, lightIncreased: 0x262626, darkIncreased: 0xE9E9E9),
-        light: Color(odsLight: 0x888888, dark: 0x9A9A9A, lightIncreased: 0x888888, darkIncreased: 0x9A9A9A),
+        main: Color(odsLight: 0x3C444C, dark: 0xBECAE3, lightIncreased: 0x3C444C, darkIncreased: 0xBECAE3),
+        dark: Color(odsLight: 0x273146, dark: 0xCCD4DD, lightIncreased: 0x273146, darkIncreased: 0xCCD4DD),
+        light: Color(odsLight: 0x7E8790, dark: 0x8692A9, lightIncreased: 0x7E8790, darkIncreased: 0x8692A9),
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       secondary: ODSSecondaryColors(
@@ -687,8 +687,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xE8F1FB, dark: 0x2C3649, lightIncreased: 0xE8F1FB, darkIncreased: 0x2C3649),
-        selected: Color(odsLight: 0xD8E1EB, dark: 0x3D475B, lightIncreased: 0xD8E1EB, darkIncreased: 0x3D475B),
+        hover: Color(odsLight: 0xEBF5FF, dark: 0x343D52, lightIncreased: 0xEBF5FF, darkIncreased: 0x343D52),
+        selected: Color(odsLight: 0xD8E1EB, dark: 0x454F63, lightIncreased: 0xD8E1EB, darkIncreased: 0x454F63),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -699,13 +699,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x7E8790, dark: 0x69738A, lightIncreased: 0x7C848D, darkIncreased: 0x69738A),
-        hovered: Color(odsLight: 0xC3CBD5, dark: 0x1E2739, lightIncreased: 0xC3CBD5, darkIncreased: 0x1E2739),
-        selected: Color(odsLight: 0xDDE6F0, dark: 0x2F394C, lightIncreased: 0xDDE6F0, darkIncreased: 0x2F394C),
-        disabled: Color(odsLight: 0xA6AEB8, dark: 0x283044, lightIncreased: 0xA6AEB8, darkIncreased: 0x283044)
+        enabled: Color(odsLight: 0x7E8790, dark: 0x717C92, lightIncreased: 0x7C848D, darkIncreased: 0x717C92),
+        hovered: Color(odsLight: 0xC3CBD5, dark: 0x262F43, lightIncreased: 0xC3CBD5, darkIncreased: 0x262F43),
+        selected: Color(odsLight: 0xE0EAF4, dark: 0x374055, lightIncreased: 0xE0EAF4, darkIncreased: 0x374055),
+        disabled: Color(odsLight: 0xA6AEB8, dark: 0x2F394C, lightIncreased: 0xA6AEB8, darkIncreased: 0x2F394C)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xC7CFD9, dark: 0x2F394C, lightIncreased: 0x7C848D, darkIncreased: 0x5C687D),
+        divider: Color(odsLight: 0xC7CFD9, dark: 0x374055, lightIncreased: 0x7C848D, darkIncreased: 0x5D677E),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x33405A, dark: 0xF7F9FC, lightIncreased: 0x33405A, darkIncreased: 0xF7F9FC),
         tooltipText: Color(odsLight: 0xE3ECF5, dark: 0x111A2E, lightIncreased: 0xE3ECF5, darkIncreased: 0x111A2E)
@@ -721,15 +721,15 @@ public extension ODSTheme {
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       accent: ODSAccentColors(
-        main: Color(odsLight: 0x8C2668, dark: 0xE2B4CC, lightIncreased: 0x8C2668, darkIncreased: 0xE2B4CC),
-        dark: Color(odsLight: 0x6E1D52, dark: 0xBF93A8, lightIncreased: 0x6E1D52, darkIncreased: 0xBF93A8),
-        light: Color(odsLight: 0xA66086, dark: 0xF0D2E1, lightIncreased: 0xA66086, darkIncreased: 0xF0D2E1),
-        contrast: Color(odsLight: 0xF2EDE4, dark: 0x2C1A26, lightIncreased: 0xF3EEE4, darkIncreased: 0x1F0E1A)
+        main: Color(odsLight: 0x834463, dark: 0xE2B4CC, lightIncreased: 0x834463, darkIncreased: 0xE2B4CC),
+        dark: Color(odsLight: 0x6B3550, dark: 0xBF93A8, lightIncreased: 0x6B3550, darkIncreased: 0xBF93A8),
+        light: Color(odsLight: 0xA0657F, dark: 0xF0D2E1, lightIncreased: 0xA0657F, darkIncreased: 0xF0D2E1),
+        contrast: Color(odsLight: 0xF2EDE4, dark: 0x2C1A26, lightIncreased: 0xFFFEFB, darkIncreased: 0x1F0E1A)
       ),
       primary: ODSPrimaryColors(
-        main: Color(odsLight: 0x454545, dark: 0xD5D5D5, lightIncreased: 0x454545, darkIncreased: 0xD5D5D5),
-        dark: Color(odsLight: 0x262626, dark: 0xE9E9E9, lightIncreased: 0x262626, darkIncreased: 0xE9E9E9),
-        light: Color(odsLight: 0x888888, dark: 0x9A9A9A, lightIncreased: 0x888888, darkIncreased: 0x9A9A9A),
+        main: Color(odsLight: 0x4A4243, dark: 0xDCCCD8, lightIncreased: 0x4A4243, darkIncreased: 0xDCCCD8),
+        dark: Color(odsLight: 0x412B38, dark: 0xDEDAD1, lightIncreased: 0x412B38, darkIncreased: 0xDEDAD1),
+        light: Color(odsLight: 0x8E8485, dark: 0xA1939E, lightIncreased: 0x8E8485, darkIncreased: 0xA1939E),
         contrast: Color(odsLight: 0xFFFFFF, dark: 0x000000, lightIncreased: 0xFFFFFF, darkIncreased: 0x000000)
       ),
       secondary: ODSSecondaryColors(
@@ -799,8 +799,8 @@ public extension ODSTheme {
       ),
       action: ODSActionColors(
         active: Color(odsLight: 0x888888, dark: 0x171717, lightIncreased: 0x888888, darkIncreased: 0x171717),
-        hover: Color(odsLight: 0xF9EFEF, dark: 0x423740, lightIncreased: 0xF9EFEF, darkIncreased: 0x423740),
-        selected: Color(odsLight: 0xE9DFDF, dark: 0x544852, lightIncreased: 0xE9DFDF, darkIncreased: 0x544852),
+        hover: Color(odsLight: 0xFBF1F0, dark: 0x463A43, lightIncreased: 0xFBF1F0, darkIncreased: 0x463A43),
+        selected: Color(odsLight: 0xE9DFDF, dark: 0x574B55, lightIncreased: 0xE9DFDF, darkIncreased: 0x574B55),
         disabledBackground: Color(odsLight: 0xD1D1D1, dark: 0x3C3C3C, lightIncreased: 0xD1D1D1, darkIncreased: 0x3C3C3C),
         disabled: Color(odsLight: 0xB0B0B0, dark: 0x383838, lightIncreased: 0xB0B0B0, darkIncreased: 0x383838)
       ),
@@ -811,13 +811,13 @@ public extension ODSTheme {
         disabled: Color(odsLight: 0xEEEEEE, dark: 0x383838, lightIncreased: 0xEEEEEE, darkIncreased: 0x383838)
       ),
       actionOutlinedBorder: ODSActionOutlinedBorderColors(
-        enabled: Color(odsLight: 0x8E8485, dark: 0x81747F, lightIncreased: 0x8B8282, darkIncreased: 0x81747F),
-        hovered: Color(odsLight: 0xD3C9CA, dark: 0x342932, lightIncreased: 0xD3C9CA, darkIncreased: 0x342932),
-        selected: Color(odsLight: 0xEEE4E4, dark: 0x463A43, lightIncreased: 0xEEE4E4, darkIncreased: 0x463A43),
-        disabled: Color(odsLight: 0xB6ACAD, dark: 0x3D323B, lightIncreased: 0xB6ACAD, darkIncreased: 0x3D323B)
+        enabled: Color(odsLight: 0x8E8485, dark: 0x857882, lightIncreased: 0x8B8282, darkIncreased: 0x857882),
+        hovered: Color(odsLight: 0xD3C9CA, dark: 0x372C35, lightIncreased: 0xD3C9CA, darkIncreased: 0x372C35),
+        selected: Color(odsLight: 0xF0E6E5, dark: 0x493D46, lightIncreased: 0xF0E6E5, darkIncreased: 0x493D46),
+        disabled: Color(odsLight: 0xB6ACAD, dark: 0x40353E, lightIncreased: 0xB6ACAD, darkIncreased: 0x40353E)
       ),
       misc: ODSMiscColors(
-        divider: Color(odsLight: 0xD7CDCE, dark: 0x463A43, lightIncreased: 0x8B8282, darkIncreased: 0x756872),
+        divider: Color(odsLight: 0xD7CDCE, dark: 0x493D46, lightIncreased: 0x8B8282, darkIncreased: 0x756872),
         scrim: Color(odsLight: 0x000000, dark: 0x000000, lightIncreased: 0x000000, darkIncreased: 0x000000),
         tooltipBg: Color(odsLight: 0x51404D, dark: 0xFCF9F7, lightIncreased: 0x51404D, darkIncreased: 0xFCF9F7),
         tooltipText: Color(odsLight: 0xF2EDE4, dark: 0x2A1622, lightIncreased: 0xF2EDE4, darkIncreased: 0x2A1622)
