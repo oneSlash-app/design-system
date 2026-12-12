@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [2.36.0] - 2026-12-12
 
 Every theme now follows one rule: the primary button carries the brand color, and a selected item is the quiet one.
 
