@@ -7,12 +7,16 @@ const { components } = require('../../native/mapping');
 test('the note names every theme and mode where the themed label fails on the accent', () => {
   const note = prominentLabelNote(tokens);
   assert.match(note, /`\.odsProminentButton\(\)`/);
-  // text.primary on accent.main is 10.69 in default light and 8.05 in clay light; every other set is below 4.5.
+  // text.primary on accent.main is 10.69 in default light and 5.34 in clay light; every other set is below 4.5.
   assert.match(note, /default dark, forest light, forest dark, clay dark, indigo light, indigo dark, wine light, wine dark/);
   assert.doesNotMatch(note, /default light|clay light/);
-  // 1.00:1 in forest light only; forest dark is 1.09.
-  assert.match(note, /In forest light it is the same color as the fill, so the label cannot be seen\./);
-  assert.doesNotMatch(note, /In forest light, forest dark|In forest it is/);
+  assert.doesNotMatch(note, /same color/);
+});
+
+test('a theme whose label is the same color as the accent is called out', () => {
+  const t = structuredClone(tokens);
+  t.themes.forest.light.accent.main = t.themes.forest.light.text.primary;
+  assert.match(prominentLabelNote(t), /In forest light it is the same color as the fill, so the label cannot be seen\./);
 });
 
 test('a theme whose label passes everywhere is not named', () => {

@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Every theme now follows one rule: the primary button carries the brand color, and a selected item is the quiet one.
+
+### Changed
+
+- **Forest: new primary button color.** `accent.main` is `#3A5018` in light (was `#1C2213`, which read as black) and `#B9D283` in dark (was `#E7ECDA`, nearly the same as a selected item). `accent.dark` and `accent.light` match.
+- **Clay: stronger primary button in light.** `accent.main` is `#C8873A` (was `#D9B26A`, as light as the secondary button). Its label, `accent.contrast`, is `#1C130A`.
+- **Wine: calmer primary button in light.** `accent.main` is `#834463` (was `#8C2668`).
+- **Selected items are a little softer in every theme.** In default, `primary.dark` is `#333333` in light (was `#262626`) and `#DFDFDF` in dark (was `#E9E9E9`). In Forest, Clay, Indigo and Wine it also takes the hue of the theme's text.
+- **Brand themes tint their grays.** In Forest, Clay, Indigo and Wine, `primary.main`, `primary.light`, `misc.divider`, `actionOutlinedBorder.*`, `action.hover` and `action.selected` take the hue of the theme's page. They were the same gray in every theme. Lines, borders and hover fills are never fainter on the page than before. The build works them out, so a new theme gets them with nothing to pick.
+- The same colors change in the Swift package, the Android library and `tokens.json`.
+
+### Added
+
+- The contrast check now covers selected items on every surface, at 3:1.
+
+### To do in your app
+
+- Apple apps on Forest, Clay or Wine: update the `AccentColor` asset to the new `accent.main`. The package cannot set it.
+
 ## [2.35.0] - 2026-12-07
 
 Design cases, batch 13: order, moves, long jobs and things that fall behind. Web only.

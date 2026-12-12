@@ -34,7 +34,7 @@ test('build-tokens writes the Swift files into --native-out', () => {
 test('build-tokens --check exits 1 when a generated Swift file differs', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tree-'));
   const repo = path.resolve(__dirname, '..');
-  for (const f of ['scripts', 'designTokens.js', 'dist', 'native', 'stories', 'cases']) {
+  for (const f of ['scripts', 'internal', 'designTokens.js', 'dist', 'native', 'stories', 'cases']) {
     // Leave build output out of the copy (Gradle and SwiftPM directories).
     fs.cpSync(path.join(repo, f), path.join(root, f), { recursive: true, filter: (src) => !/\/(build|\.gradle|\.build|\.kotlin)$/.test(src) });
   }
