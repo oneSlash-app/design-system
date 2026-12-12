@@ -38,7 +38,7 @@ export default function DropZone(_a) {
             e.target.value = '';
             handle(list);
         }}/>);
-    // The drag border is the primary text color: the accent is 1.6:1 on the default and clay light pages
+    // The drag border is the primary text color: the accent is 1.6:1 on the default light page and 2.3:1 on clay
     var live = (<span role="status" aria-live="polite" className="sr-only">
       {status !== null && status !== void 0 ? status : said}
     </span>);
