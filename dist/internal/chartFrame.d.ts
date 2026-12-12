@@ -1,6 +1,6 @@
 import React from 'react';
 export declare const plotTop = "pt-3";
-export declare const labelRow = "relative mt-3 h-[18px]";
+export declare const labelRow = "relative mt-3 h-[1.125rem]";
 export interface ChartTable {
     /** The first column names the labels; the rest name the values and are right-aligned */
     columns: string[];

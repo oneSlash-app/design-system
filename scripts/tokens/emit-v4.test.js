@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { textInRem } = require('./rem');
 const { emitThemeV4, emitTypographyV4 } = require('./emit-v4');
 const tokens = require('../../designTokens.js');
 
@@ -31,12 +32,12 @@ test('v4 theme.css', () => {
   assert.ok(!css.includes('--text-h1'));
 });
 
-test('v4 typography.css matches designTokens.typography', () => {
+test('v4 typography.css matches designTokens.typography, in rem', () => {
   const css = emitTypographyV4(tokens);
   assert.ok(css.includes(`--font-inter: ${tokens.typography.family};`));
   assert.ok(css.includes(`--font-mono: ${tokens.typography.monoFamily};`));
   for (const s of ['h1','h2','h3','h4','h5','h6','subtitle1','subtitle2','body1','body2','caption','code']) {
-    const t = tokens.typography[s];
+    const t = textInRem(tokens.typography[s]);
     assert.ok(css.includes(`--text-${s}: ${t.size};`), s);
     assert.ok(css.includes(`--text-${s}--line-height: ${t.lineHeight};`), s);
     assert.ok(css.includes(`--text-${s}--letter-spacing: ${t.letterSpacing};`), s);

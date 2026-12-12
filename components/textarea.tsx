@@ -84,9 +84,9 @@ export default function Textarea({
 
   // Define classes for size: text size and padding
   const sizeClasses = {
-    medium: 'text-body1 p-2 leading-[22px]', // body1 (16px), padding 8px
-    small: 'text-body2 p-2 leading-[18px]', // body2 (14px), padding 8px
-    tiny: 'text-caption p-1 leading-[16px]', // caption (12px), padding 4px
+    medium: 'text-body1 p-2 leading-[1.375rem]', // body1 (16px), padding 8px
+    small: 'text-body2 p-2 leading-[1.125rem]', // body2 (14px), padding 8px
+    tiny: 'text-caption p-1 leading-[1rem]', // caption (12px), padding 4px
   }[size];
 
   const baseClasses = `block w-full border rounded-control outline-none resize-none [&::-webkit-scrollbar]:hidden ${stateTransition}

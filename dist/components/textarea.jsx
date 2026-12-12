@@ -24,9 +24,9 @@ export default function Textarea(_a) {
     }, [adjustHeight, value]);
     // Define classes for size: text size and padding
     var sizeClasses = {
-        medium: 'text-body1 p-2 leading-[22px]', // body1 (16px), padding 8px
-        small: 'text-body2 p-2 leading-[18px]', // body2 (14px), padding 8px
-        tiny: 'text-caption p-1 leading-[16px]', // caption (12px), padding 4px
+        medium: 'text-body1 p-2 leading-[1.375rem]', // body1 (16px), padding 8px
+        small: 'text-body2 p-2 leading-[1.125rem]', // body2 (14px), padding 8px
+        tiny: 'text-caption p-1 leading-[1rem]', // caption (12px), padding 4px
     }[size];
     var baseClasses = "block w-full border rounded-control outline-none resize-none [&::-webkit-scrollbar]:hidden ".concat(stateTransition, "\n    placeholder:text-fg-disabled");
     // One background and text color per state, so disabled can't be overridden by the enabled ones

@@ -1,4 +1,5 @@
 const { HEADER } = require('./emit-theme');
+const { textInRem } = require('./rem');
 
 const DARK_CLASS = `/* dark: .dark class only; pair with themes/default.css or forest.css */
 @custom-variant dark (&:where(.dark, .dark *));`;
@@ -38,8 +39,9 @@ function emitThemeV4(tokens, { auto = false } = {}) {
 
 function emitTypographyV4(tokens) {
   const lines = [`  --font-inter: ${tokens.typography.family};`, `  --font-mono: ${tokens.typography.monoFamily};`];
-  for (const [name, t] of Object.entries(tokens.typography)) {
-    if (!t || !t.size) continue; // skips family, monoFamily and alignments
+  for (const [name, style] of Object.entries(tokens.typography)) {
+    if (!style || !style.size) continue; // skips family, monoFamily and alignments
+    const t = textInRem(style);
     lines.push(
       `  --text-${name}: ${t.size};`,
       `  --text-${name}--line-height: ${t.lineHeight};`,
