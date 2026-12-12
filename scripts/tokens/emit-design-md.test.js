@@ -53,7 +53,7 @@ test('the increased-contrast section lists accent.main for every theme', () => {
   const section = md.slice(md.indexOf('## Increased contrast'));
   assert.match(section, /\| Theme \| Light \| Light, increased \| Dark \| Dark, increased \| AccentColor asset \|/);
   for (const name of ['default', 'forest', 'clay', 'indigo', 'wine']) assert.match(section, new RegExp(`^\\| ${name} \\|`, 'm'));
-  assert.match(section, /^\| forest \| #1C2213 \| #1C2213 \| #E7ECDA \| #E7ECDA \| same \|$/m);
+  assert.match(section, /^\| forest \| #3A5018 \| #3A5018 \| #B9D283 \| #B9D283 \| same \|$/m);
   assert.doesNotMatch(md, /<!-- (tokens|native):/);
 });
 

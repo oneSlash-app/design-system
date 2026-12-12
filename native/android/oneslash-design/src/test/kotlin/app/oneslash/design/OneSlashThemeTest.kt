@@ -51,7 +51,7 @@ class OneSlashThemeTest {
             }
         }
         rule.waitForIdle()
-        assertEquals(Color(0xFF1C2213), scheme!!.primary)
+        assertEquals(Color(0xFF3A5018), scheme!!.primary)
         assertEquals(Color(0xFFE7ECDA), scheme!!.onPrimary)
         assertEquals(Color(0xFFD9E5C7), scheme!!.surface)
         assertEquals(Color(0xFFE2ECD4), scheme!!.surfaceContainerHigh)
@@ -69,7 +69,7 @@ class OneSlashThemeTest {
             OneSlashTheme(theme = OdsTheme.Default, darkTheme = true) { dark = MaterialTheme.colorScheme }
         }
         rule.waitForIdle()
-        assertEquals(Color(0xFF262626), light!!.primary)
+        assertEquals(Color(0xFF333333), light!!.primary)
         assertEquals(Color(0xFFFFFFFF), light!!.onPrimary)
         // The accent is still there as a fill.
         assertEquals(Color(0xFFEEAE03), light!!.tertiaryContainer)

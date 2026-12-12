@@ -9,17 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Web text follows the font size a reader sets in the browser. Web only.
+Every theme now follows one rule: the primary button carries the brand color, and a selected item is the quiet one. Web text follows the font size a reader sets in the browser.
 
 ### Changed
 
+- **Forest: new primary button color.** `accent.main` is `#3A5018` in light (was `#1C2213`, which read as black) and `#B9D283` in dark (was `#E7ECDA`, nearly the same as a selected item). `accent.dark` and `accent.light` match.
+- **Clay: stronger primary button in light.** `accent.main` is `#C8873A` (was `#D9B26A`, as light as the secondary button). Its label, `accent.contrast`, is `#1C130A`.
+- **Wine: calmer primary button in light.** `accent.main` is `#834463` (was `#8C2668`).
+- **Selected items are a little softer in every theme.** In default, `primary.dark` is `#333333` in light (was `#262626`) and `#DFDFDF` in dark (was `#E9E9E9`). In Forest, Clay, Indigo and Wine it also takes the hue of the theme's text.
+- **Brand themes tint their grays.** In Forest, Clay, Indigo and Wine, `primary.main`, `primary.light`, `misc.divider`, `actionOutlinedBorder.*`, `action.hover` and `action.selected` take the hue of the theme's page. They were the same gray in every theme. Lines, borders and hover fills are never fainter on the page than before. The build works them out, so a new theme gets them with nothing to pick.
+- The same colors change in the Swift package, the Android library and `tokens.json`.
 - The Tailwind presets and `typography.css` carry text sizes, line heights and letter spacing in rem. They were in px, so a larger browser font size changed the padding and the icons and left the text as it was. At the default size nothing moves. `designTokens.js` and `tokens.json` keep px.
 - `TextField`, `Textarea`, `Composer`, `PeoplePicker`, `StatTile`, the charts and the label of a stacked table cell size their lines in rem, so a field grows with its text.
 - `Modal` widths are in rem (30, 37.5 and 64), so the actions in its header stay in view with larger text.
 
+### Added
+
+- The contrast check now covers selected items on every surface, at 3:1.
+
 ### Notes
 
 - An app that sets its own `font-size` on `html` in px, or as a percentage other than 100%, now changes the size of ODS text.
+
+### To do in your app
+
+- Apple apps on Forest, Clay or Wine: update the `AccentColor` asset to the new `accent.main`. The package cannot set it.
 
 ## [2.35.0] - 2026-12-07
 
