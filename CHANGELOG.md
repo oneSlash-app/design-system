@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.37.1] - 2026-12-12
+
+A correction to the docs. No part, color or size changes.
+
+### Fixed
+
+- `DESIGN.md` gives the right contrast for the clay accent as text in light mode: about 2.3:1, not 1.6:1. The accent changed in 2.36.0. Default is still about 1.6:1. The comment in `DropZone` says the same.
+
 ## [2.37.0] - 2026-12-12
 
 Web text follows the font size a reader sets in the browser. Web only.
