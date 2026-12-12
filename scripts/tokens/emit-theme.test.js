@@ -24,7 +24,7 @@ test('auto variant adds the media block scoped to :root:not(.light)', () => {
 
 test('forest uses forest values', () => {
   const f = emitThemeCss('forest', tokens.themes.forest, { auto: false });
-  assert.match(f, /:root \{[^}]*--os-color-accent-main: 28 34 19;/);
+  assert.match(f, /:root \{[^}]*--os-color-accent-main: 58 80 24;/);
   assert.match(f, /^\/\* Theme "forest"\./m);
 });
 

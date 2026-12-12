@@ -31,13 +31,13 @@ Use one semantic name, never a hex value. Each name resolves to a light and a da
 | text.secondary | #686868 | #B0B0B0 | #515E3C | #9DAA85 | #6B5640 | #C2AD93 | #4A5670 | #A3B2C8 | #6A4A5C | #C2AAB6 |
 | text.disabled | #9E9E9E | #6D6D6D | #8A9670 | #6D7956 | #A8957C | #7A6A57 | #8F99AD | #637089 | #A68B99 | #7D6672 |
 | text.contrast | #ffffff | #000000 | #ffffff | #000000 | #ffffff | #000000 | #ffffff | #000000 | #ffffff | #000000 |
-| accent.main | #EEAE03 | #FFCD29 | #1C2213 | #E7ECDA | #D9B26A | #F2D57E | #204F8C | #C2E0F2 | #8C2668 | #E2B4CC |
-| accent.dark | #CE8602 | #CE8602 | #2A331E | #D6DEC3 | #B8904A | #D9B26A | #162D59 | #9FC6E3 | #6E1D52 | #BF93A8 |
-| accent.light | #FFDD43 | #FFDD43 | #3A472B | #F2F5EA | #F2D57E | #F7E4A8 | #548DBF | #DCEEF8 | #A66086 | #F0D2E1 |
-| accent.contrast | #000000 | #000000 | #E7ECDA | #1C2213 | #2B1F12 | #2B1F12 | #FFFFFF | #162D59 | #F2EDE4 | #2C1A26 |
-| primary.main | #454545 | #D5D5D5 | #454545 | #D5D5D5 | #454545 | #D5D5D5 | #454545 | #D5D5D5 | #454545 | #D5D5D5 |
-| primary.dark | #262626 | #E9E9E9 | #262626 | #E9E9E9 | #262626 | #E9E9E9 | #262626 | #E9E9E9 | #262626 | #E9E9E9 |
-| primary.light | #888888 | #9A9A9A | #888888 | #9A9A9A | #888888 | #9A9A9A | #888888 | #9A9A9A | #888888 | #9A9A9A |
+| accent.main | #EEAE03 | #FFCD29 | #3A5018 | #B9D283 | #C8873A | #F2D57E | #204F8C | #C2E0F2 | #834463 | #E2B4CC |
+| accent.dark | #CE8602 | #CE8602 | #2F4213 | #A3BE6B | #B97A30 | #D9B26A | #162D59 | #9FC6E3 | #6B3550 | #BF93A8 |
+| accent.light | #FFDD43 | #FFDD43 | #4F6B28 | #CFE3A3 | #DDA661 | #F7E4A8 | #548DBF | #DCEEF8 | #A0657F | #F0D2E1 |
+| accent.contrast | #000000 | #000000 | #E7ECDA | #1C2213 | #1C130A | #2B1F12 | #FFFFFF | #162D59 | #F2EDE4 | #2C1A26 |
+| primary.main | #454545 | #D5D5D5 | #3A442B | #C8D1BD | #4A3F2F | #DBCFC4 | #3C444C | #BECAE3 | #4A4243 | #DCCCD8 |
+| primary.dark | #333333 | #DFDFDF | #2A3021 | #D0DCBE | #392C1F | #E8D9C5 | #273146 | #CCD4DD | #412B38 | #DEDAD1 |
+| primary.light | #888888 | #9A9A9A | #7C866B | #8F9784 | #8E826F | #A0958A | #7E8790 | #8692A9 | #8E8485 | #A1939E |
 | primary.contrast | #ffffff | #000000 | #ffffff | #000000 | #ffffff | #000000 | #ffffff | #000000 | #ffffff | #000000 |
 | secondary.main | #B0B0B0 | #4F4F4F | #5D6849 | #5D6849 | #CDB49A | #5C4630 | #B4C6DC | #344566 | #D5BCC8 | #4E3346 |
 | secondary.dark | #888888 | #454545 | #3B4628 | #3B4628 | #B89A7C | #4D3A27 | #8EA6C4 | #2B3A57 | #BF93A8 | #43293C |
@@ -93,19 +93,19 @@ Use one semantic name, never a hex value. Each name resolves to a light and a da
 | background.row | #f7f7f7 | #333333 | #EBF1E0 | #27301B | #F7F0E6 | #362A1F | #EEF3F9 | #1C263B | #F7F2F0 | #352833 |
 | background.paper | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF |
 | action.active | #888888 | #171717 | #888888 | #171717 | #888888 | #171717 | #888888 | #171717 | #888888 | #171717 |
-| action.hover | #F3F3F3 | #3D3D3D | #F3F3F3 | #3D3D3D | #F3F3F3 | #3D3D3D | #F3F3F3 | #3D3D3D | #F3F3F3 | #3D3D3D |
-| action.selected | #E3E3E3 | #4E4E4E | #E3E3E3 | #4E4E4E | #E3E3E3 | #4E4E4E | #E3E3E3 | #4E4E4E | #E3E3E3 | #4E4E4E |
+| action.hover | #F3F3F3 | #3D3D3D | #EBF8D9 | #39402F | #FFF2DD | #453C33 | #EBF5FF | #343D52 | #FBF1F0 | #463A43 |
+| action.selected | #E3E3E3 | #4E4E4E | #D4E0C3 | #495140 | #E8DBC8 | #574D44 | #D8E1EB | #454F63 | #E9DFDF | #574B55 |
 | action.disabledBackground | #D1D1D1 | #3C3C3C | #D1D1D1 | #3C3C3C | #D1D1D1 | #3C3C3C | #D1D1D1 | #3C3C3C | #D1D1D1 | #3C3C3C |
 | action.disabled | #B0B0B0 | #383838 | #B0B0B0 | #383838 | #B0B0B0 | #383838 | #B0B0B0 | #383838 | #B0B0B0 | #383838 |
 | actionBackground.enabled | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF |
 | actionBackground.hovered | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF |
 | actionBackground.selected | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF | #FFFFFF |
 | actionBackground.disabled | #EEEEEE | #383838 | #EEEEEE | #383838 | #EEEEEE | #383838 | #EEEEEE | #383838 | #EEEEEE | #383838 |
-| actionOutlinedBorder.enabled | #888888 | #7B7B7B | #888888 | #7B7B7B | #888888 | #7B7B7B | #888888 | #7B7B7B | #888888 | #7B7B7B |
-| actionOutlinedBorder.hovered | #CDCDCD | #2F2F2F | #CDCDCD | #2F2F2F | #CDCDCD | #2F2F2F | #CDCDCD | #2F2F2F | #CDCDCD | #2F2F2F |
-| actionOutlinedBorder.selected | #E8E8E8 | #404040 | #E8E8E8 | #404040 | #E8E8E8 | #404040 | #E8E8E8 | #404040 | #E8E8E8 | #404040 |
-| actionOutlinedBorder.disabled | #B0B0B0 | #383838 | #B0B0B0 | #383838 | #B0B0B0 | #383838 | #B0B0B0 | #383838 | #B0B0B0 | #383838 |
-| misc.divider | #D1D1D1 | #404040 | #D1D1D1 | #404040 | #D1D1D1 | #404040 | #D1D1D1 | #404040 | #D1D1D1 | #404040 |
+| actionOutlinedBorder.enabled | #888888 | #7B7B7B | #7C866B | #767E6B | #8E826F | #857970 | #7E8790 | #717C92 | #8E8485 | #857882 |
+| actionOutlinedBorder.hovered | #CDCDCD | #2F2F2F | #BFCAAD | #2B3222 | #D2C5B2 | #372E25 | #C3CBD5 | #262F43 | #D3C9CA | #372C35 |
+| actionOutlinedBorder.selected | #E8E8E8 | #404040 | #E0EDCE | #3C4332 | #F4E7D2 | #483F36 | #E0EAF4 | #374055 | #F0E6E5 | #493D46 |
+| actionOutlinedBorder.disabled | #B0B0B0 | #383838 | #A3AE92 | #343B2A | #B6A996 | #40372E | #A6AEB8 | #2F394C | #B6ACAD | #40353E |
+| misc.divider | #D1D1D1 | #404040 | #C3CEB1 | #3C4332 | #D6C9B6 | #483F36 | #C7CFD9 | #374055 | #D7CDCE | #493D46 |
 | misc.scrim | #000000 | #000000 | #000000 | #000000 | #000000 | #000000 | #000000 | #000000 | #000000 | #000000 |
 | misc.tooltipBg | #4F4F4F | #FFFFFF | #424F34 | #F4F7EC | #514034 | #FCF8F2 | #33405A | #F7F9FC | #51404D | #FCF9F7 |
 | misc.tooltipText | #eeeeee | #000000 | #D9E5C7 | #1C2213 | #F2E2CE | #2B1F12 | #E3ECF5 | #111A2E | #F2EDE4 | #2A1622 |
@@ -127,10 +127,10 @@ An Apple app's `AccentColor` asset is the one color the package cannot supply. T
 | Theme | Light | Light, increased | Dark | Dark, increased | AccentColor asset |
 | --- | --- | --- | --- | --- | --- |
 | default | #EEAE03 | #EEAE03 | #FFCD29 | #FFCD29 | same |
-| forest | #1C2213 | #1C2213 | #E7ECDA | #E7ECDA | same |
-| clay | #D9B26A | #D9B26A | #F2D57E | #F2D57E | same |
+| forest | #3A5018 | #3A5018 | #B9D283 | #B9D283 | same |
+| clay | #C8873A | #C9873B | #F2D57E | #F2D57E | add high-contrast variants |
 | indigo | #204F8C | #204F8C | #C2E0F2 | #C2E0F2 | same |
-| wine | #8C2668 | #8C2668 | #E2B4CC | #E2B4CC | same |
+| wine | #834463 | #834463 | #E2B4CC | #E2B4CC | same |
 
 ## Spacing
 
@@ -296,7 +296,7 @@ For each web component, the table gives the native control to use. System contro
 | appShell | `NavigationSplitView` with the sidebar, the content and an `.inspector`; on iPhone a `NavigationStack`, or a `TabView` of five places or fewer | `NavigationSuiteScaffold`; on a phone a `ModalNavigationDrawer` around a `Scaffold` | The split view collapses to a stack on iPhone and shows and hides the sidebar itself. The skip link is web only. |
 | avatarStack | An `HStack(spacing: -8)` of avatars, each with a ring in the background color and a count `Text` in a circle past the limit, with `.accessibilityElement(children: .combine)` and a label naming the people | A `Row` with `Arrangement.spacedBy((-8).dp)` of avatars and a count circle, with `semantics(mergeDescendants = true)` and a label naming the people | To list everyone, make the stack a `Button` that opens a popover (iPad, Mac) or a sheet (iPhone) / a `DropdownMenu` or `ModalBottomSheet`. |
 | barChart | Swift Charts `Chart` of `BarMark`s with `.accessibilityLabel` and `.accessibilityValue` per mark | No system chart: draw the bars on a `Canvas` with `semantics` per bar, or show the table | Bars in `primary.main`, the highlighted one in `text.primary`, gridlines in `misc.divider`. The y axis starts at 0; ticks are short (`.compact`), the value and the table exact. A missing day draws no bar and reads "No data". Keep a way to show the values as a table. |
-| button | `Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary | `Button`, `OutlinedButton` | Tertiary and text-only: `.borderless` / `TextButton`. On Apple, apply `.odsProminentButton()` to every prominent button. Under `odsTheme` the label of a `.borderedProminent` or `.glassProminent` button takes `text.primary`, not the system white, which is below 4.5:1 on the accent in default dark, forest light, forest dark, clay dark, indigo light, indigo dark, wine light, wine dark. In forest light it is the same color as the fill, so the label cannot be seen. The modifier keeps the system style and sets the label to `accent.contrast`. Compose needs nothing: `onPrimary` is `accent.contrast`. |
+| button | `Button` with `.odsProminentButton()` for accent (`.odsProminentButton(.glass)` for the glass style), `.bordered` for primary | `Button`, `OutlinedButton` | Tertiary and text-only: `.borderless` / `TextButton`. On Apple, apply `.odsProminentButton()` to every prominent button. Under `odsTheme` the label of a `.borderedProminent` or `.glassProminent` button takes `text.primary`, not the system white, which is below 4.5:1 on the accent in default dark, forest light, forest dark, clay dark, indigo light, indigo dark, wine light, wine dark. The modifier keeps the system style and sets the label to `accent.contrast`. Compose needs nothing: `onPrimary` is `accent.contrast`. |
 | brandIcon | the provider's own button where one exists (`SignInWithAppleButton`), else an asset in the app | an asset in the app |  |
 | breadcrumb | Not applicable: web page pattern | Not applicable: web page pattern | The system back button and the navigation title say where the person is. |
 | calendar | `DatePicker` with `.datePickerStyle(.graphical)` and `in:` for the range | `DatePicker` with a `DatePickerState` whose `selectableDates` holds the range | The system calendar draws the month, today and the chosen day, and moves with the keyboard. Inside a field, use `dateField`. |

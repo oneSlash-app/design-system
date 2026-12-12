@@ -7,13 +7,13 @@
   --os-color-text-secondary: 107 86 64;
   --os-color-text-disabled: 168 149 124;
   --os-color-text-contrast: 255 255 255;
-  --os-color-accent-main: 217 178 106;
-  --os-color-accent-dark: 184 144 74;
-  --os-color-accent-light: 242 213 126;
-  --os-color-accent-contrast: 43 31 18;
-  --os-color-primary-main: 69 69 69;
-  --os-color-primary-dark: 38 38 38;
-  --os-color-primary-light: 136 136 136;
+  --os-color-accent-main: 200 135 58;
+  --os-color-accent-dark: 185 122 48;
+  --os-color-accent-light: 221 166 97;
+  --os-color-accent-contrast: 28 19 10;
+  --os-color-primary-main: 74 63 47;
+  --os-color-primary-dark: 57 44 31;
+  --os-color-primary-light: 142 130 111;
   --os-color-primary-contrast: 255 255 255;
   --os-color-secondary-main: 205 180 154;
   --os-color-secondary-dark: 184 154 124;
@@ -69,19 +69,19 @@
   --os-color-background-row: 247 240 230;
   --os-color-background-paper: 255 255 255;
   --os-color-action-active: 136 136 136;
-  --os-color-action-hover: 243 243 243;
-  --os-color-action-selected: 227 227 227;
+  --os-color-action-hover: 255 242 221;
+  --os-color-action-selected: 232 219 200;
   --os-color-action-disabledBackground: 209 209 209;
   --os-color-action-disabled: 176 176 176;
   --os-color-actionBackground-enabled: 255 255 255;
   --os-color-actionBackground-hovered: 255 255 255;
   --os-color-actionBackground-selected: 255 255 255;
   --os-color-actionBackground-disabled: 238 238 238;
-  --os-color-actionOutlinedBorder-enabled: 136 136 136;
-  --os-color-actionOutlinedBorder-hovered: 205 205 205;
-  --os-color-actionOutlinedBorder-selected: 232 232 232;
-  --os-color-actionOutlinedBorder-disabled: 176 176 176;
-  --os-color-misc-divider: 209 209 209;
+  --os-color-actionOutlinedBorder-enabled: 142 130 111;
+  --os-color-actionOutlinedBorder-hovered: 210 197 178;
+  --os-color-actionOutlinedBorder-selected: 244 231 210;
+  --os-color-actionOutlinedBorder-disabled: 182 169 150;
+  --os-color-misc-divider: 214 201 182;
   --os-color-misc-scrim: 0 0 0;
   --os-color-misc-tooltipBg: 81 64 52;
   --os-color-misc-tooltipText: 242 226 206;
@@ -96,9 +96,9 @@
   --os-color-accent-dark: 217 178 106;
   --os-color-accent-light: 247 228 168;
   --os-color-accent-contrast: 43 31 18;
-  --os-color-primary-main: 213 213 213;
-  --os-color-primary-dark: 233 233 233;
-  --os-color-primary-light: 154 154 154;
+  --os-color-primary-main: 219 207 196;
+  --os-color-primary-dark: 232 217 197;
+  --os-color-primary-light: 160 149 138;
   --os-color-primary-contrast: 0 0 0;
   --os-color-secondary-main: 92 70 48;
   --os-color-secondary-dark: 77 58 39;
@@ -154,19 +154,19 @@
   --os-color-background-row: 54 42 31;
   --os-color-background-paper: 255 255 255;
   --os-color-action-active: 23 23 23;
-  --os-color-action-hover: 61 61 61;
-  --os-color-action-selected: 78 78 78;
+  --os-color-action-hover: 69 60 51;
+  --os-color-action-selected: 87 77 68;
   --os-color-action-disabledBackground: 60 60 60;
   --os-color-action-disabled: 56 56 56;
   --os-color-actionBackground-enabled: 255 255 255;
   --os-color-actionBackground-hovered: 255 255 255;
   --os-color-actionBackground-selected: 255 255 255;
   --os-color-actionBackground-disabled: 56 56 56;
-  --os-color-actionOutlinedBorder-enabled: 123 123 123;
-  --os-color-actionOutlinedBorder-hovered: 47 47 47;
-  --os-color-actionOutlinedBorder-selected: 64 64 64;
-  --os-color-actionOutlinedBorder-disabled: 56 56 56;
-  --os-color-misc-divider: 64 64 64;
+  --os-color-actionOutlinedBorder-enabled: 133 121 112;
+  --os-color-actionOutlinedBorder-hovered: 55 46 37;
+  --os-color-actionOutlinedBorder-selected: 72 63 54;
+  --os-color-actionOutlinedBorder-disabled: 64 55 46;
+  --os-color-misc-divider: 72 63 54;
   --os-color-misc-scrim: 0 0 0;
   --os-color-misc-tooltipBg: 252 248 242;
   --os-color-misc-tooltipText: 43 31 18;
@@ -174,7 +174,9 @@
 @media (prefers-contrast: more) {
   :root {
     --os-color-text-secondary: 88 68 48;
-    --os-color-accent-contrast: 7 2 0;
+    --os-color-accent-main: 201 135 59;
+    --os-color-accent-dark: 199 136 63;
+    --os-color-accent-contrast: 0 0 0;
     --os-color-secondary-contrast: 29 17 5;
     --os-color-error-main: 182 0 21;
     --os-color-error-text: 128 0 10;
@@ -188,12 +190,14 @@
     --os-color-success-fill: 36 101 40;
     --os-color-success-text: 15 84 22;
     --os-color-success-textHover: 15 84 22;
-    --os-color-actionOutlinedBorder-enabled: 128 128 128;
-    --os-color-misc-divider: 128 128 128;
+    --os-color-actionOutlinedBorder-enabled: 139 127 109;
+    --os-color-misc-divider: 139 127 110;
   }
   .dark {
     --os-color-text-primary: 243 227 206;
     --os-color-text-secondary: 202 181 154;
+    --os-color-accent-main: 242 213 126;
+    --os-color-accent-dark: 217 178 106;
     --os-color-accent-contrast: 43 31 18;
     --os-color-secondary-contrast: 243 227 206;
     --os-color-error-main: 253 96 94;
@@ -210,7 +214,7 @@
     --os-color-success-fill: 70 169 74;
     --os-color-success-text: 96 194 99;
     --os-color-success-textHover: 103 193 107;
-    --os-color-actionOutlinedBorder-enabled: 123 123 123;
-    --os-color-misc-divider: 108 108 108;
+    --os-color-actionOutlinedBorder-enabled: 133 121 112;
+    --os-color-misc-divider: 116 107 97;
   }
 }
