@@ -12,15 +12,22 @@ public extension EnvironmentValues {
     }
 }
 
-/// The theme's three text levels, resolved where the modifier sits, as fixed colors.
+/// The theme's text levels, resolved where the modifier sits, as fixed colors.
+///
+/// macOS fills a bordered button with the third level. `text.disabled` is opaque and leaves the
+/// label as low as 3.3:1, so there the third level is the system's tertiary step of `text.primary`.
 private struct ODSTextLevels: ViewModifier {
     let theme: ODSTheme
     @Environment(\.self) private var environment
 
     func body(content: Content) -> some View {
-        content.foregroundStyle(Color(theme.text.primary.resolve(in: environment)),
-                                Color(theme.text.secondary.resolve(in: environment)),
-                                Color(theme.text.disabled.resolve(in: environment)))
+        let primary = Color(theme.text.primary.resolve(in: environment))
+        let secondary = Color(theme.text.secondary.resolve(in: environment))
+        #if os(macOS)
+        content.foregroundStyle(primary, secondary, primary.tertiary)
+        #else
+        content.foregroundStyle(primary, secondary, Color(theme.text.disabled.resolve(in: environment)))
+        #endif
     }
 }
 
@@ -28,8 +35,12 @@ public extension View {
     /// Applies a oneSlash theme to this view and its descendants.
     ///
     /// Sets the `odsTheme` environment value and the primary, secondary and tertiary foreground
-    /// styles, so `.foregroundStyle(.secondary)` and `.tertiary` resolve to the theme's text colors.
+    /// styles, so `.foregroundStyle(.secondary)` resolves to the theme's secondary text color.
     /// It sets no tint and no background.
+    ///
+    /// For disabled text use `theme.text.disabled`, not `.tertiary`. On macOS the third level fills
+    /// bordered buttons, so it is a translucent step of `text.primary` that keeps their labels
+    /// at 4.5:1 or more on `background.default` and `accent100`. On iOS it is `text.disabled`.
     ///
     /// The accent comes from the app's `AccentColor` asset, which the app must define with the
     /// theme's `accent.main` light and dark values. That asset tints controls, alerts and selection;

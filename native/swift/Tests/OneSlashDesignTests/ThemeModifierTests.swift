@@ -50,9 +50,46 @@ private func centerHex(of view: some View) -> UInt32? {
 
 @Test @MainActor func themeTextLevelsRenderInLightAndDark() {
     #expect(renderedHex(.primary, theme: .forest, scheme: .light) == 0x1C2213)
-    #expect(renderedHex(.tertiary, theme: .forest, scheme: .light) == 0x8A9670)
     #expect(renderedHex(.secondary, theme: .forest, scheme: .dark) == 0x9DAA85)
+    #if !os(macOS)
+    // On the Mac the third level is a button fill, not a text color.
+    #expect(renderedHex(.tertiary, theme: .forest, scheme: .light) == 0x8A9670)
+    #endif
 }
+
+#if os(macOS)
+/// WCAG contrast of two 0xRRGGBB colors.
+private func contrast(_ a: UInt32, _ b: UInt32) -> Double {
+    func luminance(_ hex: UInt32) -> Double {
+        func linear(_ shift: UInt32) -> Double {
+            let c = Double((hex >> shift) & 0xFF) / 255
+            return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0)
+    }
+    let (x, y) = (luminance(a), luminance(b))
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+}
+
+@Test(arguments: [ODSTheme.default, .forest, .clay, .indigo, .wine], [ColorScheme.light, .dark])
+@MainActor func macBorderedButtonLabelIsReadable(theme: ODSTheme, scheme: ColorScheme) throws {
+    // macOS fills a bordered button with the third foreground level, which is translucent, so the
+    // fill depends on the surface behind it. The label is clear: the center pixel is the fill.
+    let background = theme.background
+    let label = try #require(renderedHex(.primary, theme: theme, scheme: scheme))
+    for (name, surface) in [("default", background.default), ("accent100", background.accent100)] {
+        let fill = try #require(centerHex(of: Button {} label: { Color.clear.frame(width: 40, height: 20) }
+            .buttonStyle(.bordered)
+            .padding(8)
+            .background(surface)
+            .odsTheme(theme)
+            .environment(\.colorScheme, scheme)))
+        let page = try #require(renderedHex(surface, theme: theme, scheme: scheme))
+        #expect(fill != page, "The button drew no fill")
+        #expect(contrast(label, fill) >= 4.5, "\(theme.name) \(scheme) on \(name): \(contrast(label, fill))")
+    }
+}
+#endif
 
 @Test @MainActor func themeSetsNoTint() {
     // The accent comes from the app's AccentColor asset, not from the modifier. The system
