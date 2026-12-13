@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.37.1] - 2026-12-12
+
+Bordered buttons on the Mac are easier to read, and a correction to the docs. The web, iOS and Android look the same.
+
+### Fixed
+
+- **Swift package, Mac only:** the label of a `.bordered` or default button under `odsTheme` is at 4.5:1 or more on `background.default` and `background.accent100`, in every theme. It was as low as 3.3:1 in dark (Forest). The button fill is lighter in light mode, darker in dark mode, and grayer.
+- `DESIGN.md` gives the right contrast for the clay accent as text in light mode: about 2.3:1, not 1.6:1. The accent changed in 2.36.0. Default is still about 1.6:1. The comment in `DropZone` says the same.
+
+### Notes
+
+- On the Mac, `.foregroundStyle(.tertiary)` is no longer `text.disabled`: macOS fills bordered buttons with that level. For disabled text use `theme.text.disabled`. Shapes filled with `.quaternary` are fainter. iOS is unchanged.
+- In dark mode on `background.accent200` and `accent300`, some themes still leave the label below 4.5:1.
+
 ## [2.37.0] - 2026-12-12
 
 Web text follows the font size a reader sets in the browser. Web only.
