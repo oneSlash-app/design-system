@@ -383,7 +383,7 @@ For each web component, the table gives the native control to use. System contro
 | titleBar | `.navigationTitle` with `.toolbar` items | `TopAppBar` with `navigationIcon` and `actions` | The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`. The `meta` line is a `.navigationSubtitle` on Mac and a toolbar `principal` item on iPhone; on Android a second `Text` in the top bar's `title` slot. |
 | toaster | `ODSBanner` for an inline message; a system banner (a local notification) when the app is not in front | `Snackbar` in a `SnackbarHost` | SwiftUI has no toast, so ODS adds none: show the message in the screen. SwiftUI posts `AccessibilityNotification.Announcement`; Compose sets `liveRegion` on the snackbar host. |
 | tooltip | `.help` | `TooltipBox` | `.help` shows on pointer hover only. `TooltipBox` needs `@OptIn(ExperimentalMaterial3Api::class)`. |
-| userImage | `ODSAvatar` | `OdsAvatar` | Load the picture yourself and pass it as an `Image` / a `Painter`. In a message row keep the default size of 24. |
+| userImage | `ODSAvatar` | `OdsAvatar` | Load the picture yourself and pass it as an `Image` / a `Painter`. In a message row keep the default size of 24, and on a Mac use 20. |
 | visuallyHidden | `.accessibilityLabel` or `.accessibilityValue` on the view it describes; `AccessibilityNotification.Announcement` for a change | `Modifier.semantics { contentDescription }` on the view it describes; `liveRegion = LiveRegionMode.Polite` for a change | An app has no hidden text: it puts the words on the view they describe. |
 
 ### Parts

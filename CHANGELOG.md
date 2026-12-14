@@ -21,7 +21,7 @@ Rules learned from the Mac and iPhone apps. Text only: no part changes.
 
 - Case 'Writing suggestion on a draft': an Apple app may offer its own Proofread. Writing Tools are only on devices with Apple Intelligence.
 - Radio options on iPhone outside a `Form`: a `Button` row per option, not an inline `Picker`.
-- Case 'Message row': the avatar is 24 points in Apple apps too.
+- Case 'Message row': the avatar is 24 points on iPhone and iPad too, and 20 on a Mac, where the text is smaller.
 - Removed notes about gaps in the Scindo Apple app that are now closed (question, options and plan cards, and the composer placeholder).
 
 ## [2.37.1] - 2026-12-12
