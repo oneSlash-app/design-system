@@ -48,11 +48,12 @@ module.exports = {
     "Do not hide 'Skip'.",
     "Do not change a Button's label while it is loading, such as to 'Submitting...'.",
   ],
-  notBuiltYet: "A waiting question in Scindo never times out: it stays open until someone answers or skips it. Its answer button reads 'Submit', and its buttons read 'Submitting...' and 'Skipping...' while they load. With no recommended answer it preselects the first one. Scindo's Apple app shows no question card.",
+  native: "On a Mac show the choices as a `Picker` with `.pickerStyle(.radioGroup)`. On an iPhone the card is not a `Form`, so show a plain `Button` row per choice, at least 44 points high, with `checkmark.circle.fill` when picked or `circle`, and the `.isSelected` trait on the picked row. Take a free answer in a `TextField` with `axis: .vertical`. 'Answer' is `.odsProminentButton()` and 'Skip' is `.bordered`. On Android use `RadioButton`s in a `Column` with `Modifier.selectableGroup()`.",
+  notBuiltYet: "A waiting question in Scindo never times out: it stays open until someone answers or skips it. Its answer button reads 'Submit', and its buttons read 'Submitting...' and 'Skipping...' while they load. With no recommended answer it preselects the first one.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/UserQuestion.tsx' },
     { product: 'Scindo', path: 'apps/web/src/app/api/agent/action/route.ts' },
     { product: 'Scindo', path: 'apps/web/src/lib/plan-clarification.ts' },
-    { product: 'Scindo', path: 'apps/apple/Shared/Views/InlineActionsView.swift' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/AgentPromptCard.swift' },
   ],
 };

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+Rules learned from the Mac and iPhone apps. Text only: no part changes.
+
+### Added
+
+- `DESIGN.md`: under a title, toolbar buttons or pinned rows on Apple, use the hard scroll edge effect, with pinned rows in `.safeAreaBar`.
+- Case 'Sidebar with sections and counts': show a status icon only when the state needs a look, and say the status in words. On a Mac, leave 24 points free at the right of a section header that closes, for the system's arrow.
+- Case 'Agent question': how to build it on Apple and Android.
+
+### Changed
+
+- Case 'Writing suggestion on a draft': an Apple app may offer its own Proofread. Writing Tools are only on devices with Apple Intelligence.
+- Radio options on iPhone outside a `Form`: a `Button` row per option, not an inline `Picker`.
+- Case 'Message row': the avatar is 24 points in Apple apps too.
+- Removed notes about gaps in the Scindo Apple app that are now closed (question, options and plan cards, and the composer placeholder).
+
 ## [2.37.1] - 2026-12-12
 
 Bordered buttons on the Mac are easier to read, and a correction to the docs. The web, iOS and Android look the same.

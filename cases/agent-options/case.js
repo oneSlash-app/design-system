@@ -40,9 +40,9 @@ module.exports = {
     'Do not act on an option before the person presses Choose.',
     "Do not change a Button's label while it is loading, such as to 'Confirming...'.",
   ],
-  notBuiltYet: "Scindo's options card labels its button 'Confirm Selection', which reads 'Confirming...' while it loads, and marks a decided card 'Selected'. With no recommended option it preselects the first one. Scindo's Apple app shows no options card.",
+  notBuiltYet: "Scindo's options card labels its button 'Confirm Selection', which reads 'Confirming...' while it loads, and marks a decided card 'Selected'. With no recommended option it preselects the first one.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/OptionsPreview.tsx' },
-    { product: 'Scindo', path: 'apps/apple/Shared/Views/InlineActionsView.swift' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/AgentPromptCard.swift' },
   ],
 };

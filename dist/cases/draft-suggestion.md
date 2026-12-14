@@ -238,4 +238,4 @@ export default function DraftSuggestionAboveTheField() {
 
 ## Native
 
-On Apple a `TextEditor` gets Writing Tools from the system on devices that have it. Leave proofreading to it and do not build a second one. On Android there is no system control, so show the rewrite in a `Card` above the field and mark the words with `TextDecoration.Underline` and `TextDecoration.LineThrough`.
+On Apple a text field gets Writing Tools from the system, but only on devices with Apple Intelligence. An app may offer its own 'Proofread' so that everyone has it. Leave Writing Tools on as well. Put 'Proofread' as a text button with the composer's tools. Show the rewrite above the field, inside the composer's box, as a `Text` with added words underlined and removed words struck through, then 'Use Suggestion' as `.odsProminentButton()` and 'Dismiss'. Say the result with `AccessibilityNotification.Announcement`. On Android show the rewrite in a `Card` above the field and mark the words with `TextDecoration.Underline` and `TextDecoration.LineThrough`.

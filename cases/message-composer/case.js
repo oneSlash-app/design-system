@@ -46,7 +46,6 @@ module.exports = {
     'Do not turn Send into Stop in a thread that people also write in.',
   ],
   native: 'On Apple use a `TextField` with `axis: .vertical`. On a Mac, Return sends and Shift-Return adds a line. On an iPhone, Return adds a line. While the agent works, Send becomes Stop.',
-  notBuiltYet: "Scindo's Apple app shows only 'Message' as its placeholder when the agent is not called, so it does not say who will read the message.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageInput.tsx' },
     { product: 'Scindo', path: 'apps/web/src/lib/input-placeholder.ts' },

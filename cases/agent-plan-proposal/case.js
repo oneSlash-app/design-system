@@ -62,10 +62,10 @@ module.exports = {
     'Do not treat no answer as approval.',
     "Do not show the run's steps as running on the card. The run has its own row.",
   ],
-  notBuiltYet: "Scindo's plan button reads 'Proceed' and comes first, and its buttons change label while loading, such as 'Proceeding...' and 'Cancelling...'. Its plan card has no View Changes button and shows no waiting time. Scindo's Apple app shows no plan card.",
+  notBuiltYet: "Scindo's plan button reads 'Proceed' and comes first, and its buttons change label while loading, such as 'Proceeding...' and 'Cancelling...'. Its plan card has no View Changes button and shows no waiting time.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/IntentPreview.tsx' },
     { product: 'Scindo', path: 'apps/web/src/app/api/agent/action/route.ts' },
-    { product: 'Scindo', path: 'apps/apple/Shared/Views/InlineActionsView.swift' },
+    { product: 'Scindo', path: 'apps/apple/Shared/Views/AgentPromptCard.swift' },
   ],
 };

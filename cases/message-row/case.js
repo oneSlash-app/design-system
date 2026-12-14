@@ -41,7 +41,7 @@ module.exports = {
     'Do not leave the `aria-label` off a compact row. It shows no name.',
     "Do not put the agent's model in its name. It goes on the model line.",
   ],
-  native: "On Apple a row shows the avatar, the name and the time, with an 'Agent' label next to an agent's name.",
+  native: "On Apple a row shows the avatar, the name and the time. The avatar is an `ODSAvatar` at its default size of 24 points, the same as on the web, and the agent's icon avatar is the same size. The row has an 'Agent' label next to an agent's name.",
   notBuiltYet: "Scindo on the web shows no 'Agent' tag on an agent's row, and its message list is not a log for screen readers. Scindo's Apple app shows no model name and does not group messages.",
   seenIn: [
     { product: 'Scindo', path: 'apps/web/src/components/chat/MessageItem.tsx' },
