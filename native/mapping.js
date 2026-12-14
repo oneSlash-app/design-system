@@ -224,7 +224,7 @@ const components = [
   { ods: 'tooltip', swiftui: '`.help`', compose: '`TooltipBox`',
     note: '`.help` shows on pointer hover only. `TooltipBox` needs `@OptIn(ExperimentalMaterial3Api::class)`.' },
   { ods: 'userImage', swiftui: '`ODSAvatar`', compose: '`OdsAvatar`',
-    note: 'Load the picture yourself and pass it as an `Image` / a `Painter`. In a message row keep the default size of 24.' },
+    note: 'Load the picture yourself and pass it as an `Image` / a `Painter`. In a message row keep the default size of 24, and on a Mac use 20.' },
   { ods: 'visuallyHidden', swiftui: '`.accessibilityLabel` or `.accessibilityValue` on the view it describes; `AccessibilityNotification.Announcement` for a change',
     compose: '`Modifier.semantics { contentDescription }` on the view it describes; `liveRegion = LiveRegionMode.Polite` for a change',
     note: 'An app has no hidden text: it puts the words on the view they describe.' },
