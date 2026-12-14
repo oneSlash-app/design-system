@@ -17,6 +17,8 @@ For: an app
 - Keep a place the person closed closed when they return. Save it for the person, such as in local storage or their profile.
 - Show the sum of what is unread under a closed place on its own row, so nothing unread is out of sight.
 - Show a place inside another with `level={2}` on its `MenuItem`, and keep its own icon.
+- Show a status icon on a row only when its state needs a look, such as 'Needs approval' or 'Failed'. An icon on every row tells the person little.
+- Say the status in words as well: in a `Tooltip` and in the row's name, such as `aria-label="Pricing page, needs approval"`, or on a second line where there is no pointer.
 - Give each 'New Task' a name that says where it goes: `aria-label="New task in Acme"`. In a phone menu, close the menu in its `onClick`, since a button row does not close it.
 
 ## Don't
@@ -24,6 +26,7 @@ For: an app
 - Do not show a total of everything, such as every task. A count is what needs the person.
 - Do not show '0'. Leave the count out.
 - Do not color a count red, even for a mention. A count is quiet text.
+- Do not show a status by its icon alone.
 - Do not close a place with no sign of what is inside it. A closed place keeps its count.
 - Do not close a place without `aria-expanded` on its row.
 
@@ -260,4 +263,4 @@ export default function SidebarNavNested() {
 
 ## Native
 
-On Apple use a sidebar `List` with `Section`s, a `.badge(count)` on each row, and a `DisclosureGroup` for places that hold places. On Android use a navigation drawer with a `Badge`.
+On Apple use a sidebar `List` with `Section`s, a `.badge(count)` on each row, and a `DisclosureGroup` for places that hold places. On a Mac, a section header that closes gets the system's arrow at its right end while the pointer is over it. Leave `ODSSpacing.xlarge` (24 points) free there, so the arrow does not cover a button such as 'New Task'. Say a row's status with `.help` on a Mac and as a line under the title on an iPhone. On Android use a navigation drawer with a `Badge`.

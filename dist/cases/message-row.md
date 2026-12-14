@@ -186,4 +186,4 @@ export default function MessageRowGrouped() {
 
 ## Native
 
-On Apple a row shows the avatar, the name and the time, with an 'Agent' label next to an agent's name.
+On Apple a row shows the avatar, the name and the time. The avatar is an `ODSAvatar` at its default size of 24 points, the same as on the web, and the agent's icon avatar is the same size. The row has an 'Agent' label next to an agent's name.

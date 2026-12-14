@@ -215,6 +215,8 @@ Where a rule and the theme's look conflict, the rule wins and the conflict is re
 | Bars, toolbars, tab bar, sidebar material, menus, alerts, keyboard | untouched |
 | Sheets and popovers | system presentation material; their content may use the theme's text and status colors |
 
+Where content scrolls under a window title, toolbar buttons or rows pinned to an edge, use `.scrollEdgeEffectStyle(.hard, for:)` on that edge. With the soft style, text still shows through on the Mac. Put pinned rows in `.safeAreaBar(edge:)`, not in an overlay or a plain `safeAreaInset`, so the effect covers them too.
+
 Spacing and radius tokens apply to our own content views. System containers (lists, forms, grouped sections) keep system metrics.
 
 ### Adopting the Swift package
@@ -350,7 +352,7 @@ For each web component, the table gives the native control to use. System contro
 | popover | `.popover` | `DropdownMenu` | Larger anchored content on Android: `ModalBottomSheet`. |
 | progress | `Gauge(value:in:)` with `.gaugeStyle(.accessoryLinearCapacity)`, or `ProgressView(value:)` with a `currentValueLabel` | `LinearProgressIndicator(progress = { … })` with `semantics { progressBarRangeInfo; stateDescription }` | A meter of use against a limit, not a task progress bar. Say "Almost at the limit" and "Limit reached" in words, not by color alone. With no limit show the text only. Numbers: `.number.notation(.compactName)` / `.currency(code:)` / `ByteCountFormatStyle(style: .memory)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` / `Formatter.formatShortFileSize` on Android. |
 | quote | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: the words in a `Text` with quotation marks, and the person in a caption `Text` under it. |
-| radioGroup | `Picker` (`.inline` on iOS, `.radioGroup` on macOS) | `RadioButton`s in a `Column` with `Modifier.selectableGroup()` | `variant="card"`: each option is a bordered card with the radio in it, a `Picker` with custom rows on iOS / selectable `Card`s with a `RadioButton` in a `selectableGroup` on Android. |
+| radioGroup | `Picker` (`.inline` in a `Form` or `List` on iOS, `.radioGroup` on macOS). On iOS outside a `Form`, such as in a card, a `Button` row per option | `RadioButton`s in a `Column` with `Modifier.selectableGroup()` | `variant="card"`: on iOS outside a `Form`, each option is a `Button` with `.buttonStyle(.plain)`, at least 44 points high, with `checkmark.circle.fill` in the tint when picked or `circle` in secondary, then the label. Give the picked row `.accessibilityAddTraits(.isSelected)` and hide the circle from VoiceOver. On macOS it stays the `.radioGroup` `Picker` / selectable `Card`s with a `RadioButton` in a `selectableGroup` on Android. |
 | searchDialog | `.searchable` on the screen that lists the results, with `.searchSuggestions` for recent items | `SearchBar` with its results in the expanded content | The system places the field and moves focus. Say the count, "Searching" and a failure as text, not color alone. |
 | sectionIntro | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: a `Section` header in a `List` or `Form` / a heading `Text`. |
 | segmentedControl | `Picker` with `.pickerStyle(.segmented)` | `SingleChoiceSegmentedButtonRow` with `SegmentedButton` | It sets a value on the same screen. To switch panels use `TabView` / `PrimaryTabRow`. Give the picker an accessibility label. |
@@ -381,7 +383,7 @@ For each web component, the table gives the native control to use. System contro
 | titleBar | `.navigationTitle` with `.toolbar` items | `TopAppBar` with `navigationIcon` and `actions` | The main action stays in the toolbar; the rest go in a `Menu` / an overflow `DropdownMenu`. The `meta` line is a `.navigationSubtitle` on Mac and a toolbar `principal` item on iPhone; on Android a second `Text` in the top bar's `title` slot. |
 | toaster | `ODSBanner` for an inline message; a system banner (a local notification) when the app is not in front | `Snackbar` in a `SnackbarHost` | SwiftUI has no toast, so ODS adds none: show the message in the screen. SwiftUI posts `AccessibilityNotification.Announcement`; Compose sets `liveRegion` on the snackbar host. |
 | tooltip | `.help` | `TooltipBox` | `.help` shows on pointer hover only. `TooltipBox` needs `@OptIn(ExperimentalMaterial3Api::class)`. |
-| userImage | `ODSAvatar` | `OdsAvatar` | Load the picture yourself and pass it as an `Image` / a `Painter`. |
+| userImage | `ODSAvatar` | `OdsAvatar` | Load the picture yourself and pass it as an `Image` / a `Painter`. In a message row keep the default size of 24. |
 | visuallyHidden | `.accessibilityLabel` or `.accessibilityValue` on the view it describes; `AccessibilityNotification.Announcement` for a change | `Modifier.semantics { contentDescription }` on the view it describes; `liveRegion = LiveRegionMode.Polite` for a change | An app has no hidden text: it puts the words on the view they describe. |
 
 ### Parts

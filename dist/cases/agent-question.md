@@ -334,3 +334,7 @@ export default function AgentQuestionFreeText() {
   );
 }
 ```
+
+## Native
+
+On a Mac show the choices as a `Picker` with `.pickerStyle(.radioGroup)`. On an iPhone the card is not a `Form`, so show a plain `Button` row per choice, at least 44 points high, with `checkmark.circle.fill` when picked or `circle`, and the `.isSelected` trait on the picked row. Take a free answer in a `TextField` with `axis: .vertical`. 'Answer' is `.odsProminentButton()` and 'Skip' is `.bordered`. On Android use `RadioButton`s in a `Column` with `Modifier.selectableGroup()`.

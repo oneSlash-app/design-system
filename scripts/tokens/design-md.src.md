@@ -97,6 +97,8 @@ Where a rule and the theme's look conflict, the rule wins and the conflict is re
 | Bars, toolbars, tab bar, sidebar material, menus, alerts, keyboard | untouched |
 | Sheets and popovers | system presentation material; their content may use the theme's text and status colors |
 
+Where content scrolls under a window title, toolbar buttons or rows pinned to an edge, use `.scrollEdgeEffectStyle(.hard, for:)` on that edge. With the soft style, text still shows through on the Mac. Put pinned rows in `.safeAreaBar(edge:)`, not in an overlay or a plain `safeAreaInset`, so the effect covers them too.
+
 Spacing and radius tokens apply to our own content views. System containers (lists, forms, grouped sections) keep system metrics.
 
 ### Adopting the Swift package
