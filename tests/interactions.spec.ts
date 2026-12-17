@@ -2001,6 +2001,19 @@ test.describe('SiteHeader surfaces', () => {
     await expect(page.getByRole('banner')).toHaveAttribute('data-scrolled', 'true');
   });
 
+  test('linksAlign center: at 1280px the brand link is as wide as its content and the links sit in the middle', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url('clear-until-scrolled;linksAlign:center'));
+    const bar = page.getByRole('banner');
+    const brandLink = bar.getByRole('link', { name: 'Acme' });
+    const wrapper = (await brandLink.evaluate((el) => el.parentElement!.getBoundingClientRect().width));
+    const link = (await brandLink.boundingBox())!;
+    expect(link.width).toBeLessThan(150);
+    expect(wrapper).toBeGreaterThan(link.width * 2);
+    const nav = (await bar.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+    expect(Math.abs(nav.x + nav.width / 2 - 640)).toBeLessThan(2);
+  });
+
   test('reduced motion: the bar changes at once, with no transition', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(url('clear-until-scrolled'));

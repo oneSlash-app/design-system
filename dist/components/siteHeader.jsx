@@ -133,7 +133,7 @@ export default function SiteHeader(_a) {
             </div>)}
           {linksAlign === 'center' ? (
         // The brand and the actions share the free space equally from md, so the links sit in the true middle
-        <div className="min-w-0 md:flex-1">
+        <div className="flex shrink-0 md:flex-1">
               <SiteBrandLink brand={brand}/>
             </div>) : (<SiteBrandLink brand={brand}/>)}
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}

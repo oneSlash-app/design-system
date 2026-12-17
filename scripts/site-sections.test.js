@@ -67,7 +67,12 @@ test('SiteHeader linksAlign center puts the Main nav in the middle from md', () 
   assert.match(html(h(SiteHeader, { ...headerFull, linksAlign: 'center' })), /<nav aria-label="Main" class="[^"]*md:flex[^"]*justify-center/);
 });
 
-test('SiteHeader linkMotion roll rolls the bar links but not the menu links', () => {
+test('SiteHeader linksAlign center wraps the brand in a flex box that does not shrink', () => {
+  const out = html(h(SiteHeader, { ...headerFull, linksAlign: 'center' }));
+  assert.match(out, /<div class="flex shrink-0 md:flex-1"><a href="#top"/);
+});
+
+test('SiteHeader linkMotion roll rolls the links in the Main nav and none without it', () => {
   const out = html(h(SiteHeader, { ...headerFull, linkMotion: 'roll' }));
   assert.match(out, /<nav aria-label="Main"[^>]*>.*data-roll-letter/s);
   assert.doesNotMatch(html(h(SiteHeader, headerFull)), /data-roll-letter/);

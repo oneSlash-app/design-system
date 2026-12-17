@@ -26,7 +26,8 @@ export interface SiteHeaderSection {
  * How the bar looks over the page:
  * - `solid`: the page color, with a hairline under it (default)
  * - `glass`: the page color at 80% with the page blurred behind it, and a hairline
- * - `clear-until-scrolled`: no bar at the top of the page; glass once the page is scrolled more than 8px, and glass at once when the page opens scrolled
+ * - `clear-until-scrolled`: no bar at the top of the page; glass once the page is scrolled more than 8px, and glass at once when the page opens scrolled.
+ *   Keep what is under the top of the page dark or light enough for the links to read.
  * - `clear`: no bar color and no hairline; the page shows through. Keep what is under it dark or light enough for the links.
  */
 export type SiteHeaderSurface = 'solid' | 'glass' | 'clear-until-scrolled' | 'clear';
