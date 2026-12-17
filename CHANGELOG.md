@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.39.0] - 2026-12-17
+
+Site sections, batch 1: the top and bottom of every page. A glass header, sections with a frame, tone, glow and fade-in, a closing that can sit in the footer, and footer links whose letters roll. Released markup is unchanged when the new props are not used.
+
+### Added
+
+- `SiteSection`: one wrapper for every section of a site page. `frame` (`open`, `panel`, `rails`), `tone` (`page`, `inverse`), `glow` (`none`, `soft`, `rings`) and `reveal`, which fades in children marked `data-reveal` a few at a time. Nothing is hidden before the script runs, when printed, or for a reader who asks for less motion.
+- `Closing`: the last words and actions of a page. `layout` `band` (the `page-end` band) or `centered`, with `title`, `lede`, `actions`, `note`, `mark` and `headingLevel`.
+- `SiteHeader`: `surface` (`solid`, `glass`, `clear-until-scrolled`, `clear`), `linksAlign` (`start`, `center`) and `linkMotion="roll"`, where the letters of a link roll on hover and focus. A page opened partway down shows the glass bar at once.
+- `SiteFooter`: `closing`, `largeName` (the brand name very large across the foot), `brandBeside`, `linkMotion="roll"` and `badge`.
+- Motion tokens `--os-duration-section` (600ms) and `--os-ease-section`, and the keyframes `os-glow-drift` and `os-rings-turn`.
+- New case options: 'Site header' `glass` and `clear-until-scrolled`, 'Site footer' `closing` and `brand-beside`, 'Page end' `centered`.
+
+### Changed
+
+- Case 'Site footer': a footer may hold the page's closing words and one Button, in `closing`. It still holds no other heading.
+- Case 'Site header': says when to use each surface, and to keep the top of the page light or dark enough for clear links to read.
+
 ## [2.38.0] - 2026-12-16
 
 The MCP server can advise how to design a page or a screen, and show the options of a case in a view. Also rules learned from the Mac and iPhone apps. No part changes.
