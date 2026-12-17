@@ -25,6 +25,9 @@ const headerCases = [
   ['nav', () => ({ brand, links, nav: tabs() })],
   ['sectionLinks', () => ({ brand, links, actions: h('button', null, 'Log In'), phoneAction: h('button', null, 'Sign Up'), sectionLinks })],
   ['noLinks', () => ({ brand, links: [], phoneAction: h('button', null, 'Search') })],
+  ['logoBrand', () => ({ brand: { ...brand, src: '/logo.svg', width: 96, height: 28 }, links, actions: h('button', null, 'Log In') })],
+  ['labels', () => ({ brand, links, menuLabel: 'Open menu', skipLabel: 'Skip to the page', mainId: 'page' })],
+  ['actionsOnly', () => ({ brand, links: [], actions: h('button', null, 'Log In') })],
 ];
 
 const footerCases = [
@@ -42,6 +45,13 @@ const footerCases = [
   ],
   ['linksOnly', () => ({ links: [{ label: 'Privacy', href: '#privacy' }, { label: 'Terms', href: '#terms', external: true }] })],
   ['empty', () => ({})],
+  [
+    'fiveColumns',
+    () => ({
+      brand,
+      columns: ['A', 'B', 'C', 'D', 'E'].map((t) => ({ title: t, links: [{ label: `${t} one`, href: `#${t}` }] })),
+    }),
+  ],
 ];
 
 module.exports = { headerCases, footerCases };
