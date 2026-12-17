@@ -22,7 +22,7 @@ module.exports = {
     {
       id: 'closing',
       title: 'The page closes in the footer',
-      useWhen: 'The closing words and the footer read as one last block, with a large logo.',
+      useWhen: 'The closing words and the footer read as one last block, with the brand name large at the foot.',
       example: 'closing.tsx',
     },
     {
@@ -41,7 +41,6 @@ module.exports = {
     'Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.',
     "Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link.",
     'Pass `Closing` as `closing` to end the page inside the footer. Use the same action labels as the header and the hero.',
-    'Use `linkMotion="roll"` and `largeLogo` together or not at all. They are one look.',
   ],
   dont: [
     "Do not put a heading or a Button in the footer, except the page's closing words and one Button in `closing`.",

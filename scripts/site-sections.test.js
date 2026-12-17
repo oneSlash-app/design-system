@@ -183,7 +183,7 @@ test('Closing centered sets its title larger than the band, with the type styles
   assert.match(html(h(Closing, { title: 'T', actions: 'a' })), /<h2 class="text-h4 [^"]*">T<\/h2>/);
 });
 
-// SiteFooter: closing, largeLogo, brandBeside, linkMotion, badge
+// SiteFooter: closing, largeName, brandBeside, linkMotion, badge
 const fullFooter = footerCases.find(([name]) => name === 'full')[1]();
 
 test('SiteFooter without the new props matches 2.38.0 byte for byte', async () => {
@@ -199,14 +199,14 @@ test('SiteFooter closing comes before the brand and the Footer nav', () => {
   assert.ok(out.indexOf('END') < out.indexOf('>Acme<'));
 });
 
-test('SiteFooter largeLogo draws the name large and hidden, after the legal line', () => {
-  const out = html(h(SiteFooter, { ...fullFooter, largeLogo: true }));
+test('SiteFooter largeName draws the name large and hidden, after the legal line', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, largeName: true }));
   assert.match(out, /<p aria-hidden="true" class="[^"]*text-\[clamp\([^"]*">Acme<\/p>/);
   assert.ok(out.indexOf('© 2026') < out.lastIndexOf('>Acme<'));
 });
 
-test('SiteFooter largeLogo breaks a long one-word name so the page does not scroll sideways', () => {
-  assert.match(html(h(SiteFooter, { ...fullFooter, largeLogo: true })), /<p aria-hidden="true" class="[^"]*\[overflow-wrap:anywhere\][^"]*">Acme<\/p>/);
+test('SiteFooter largeName breaks a long one-word name so the page does not scroll sideways', () => {
+  assert.match(html(h(SiteFooter, { ...fullFooter, largeName: true })), /<p aria-hidden="true" class="[^"]*\[overflow-wrap:anywhere\][^"]*">Acme<\/p>/);
 });
 
 test('SiteFooter brandBeside falls back to the stacked layout without a nav or without a brand column', () => {
@@ -216,13 +216,13 @@ test('SiteFooter brandBeside falls back to the stacked layout without a nav or w
   assert.match(html(h(SiteFooter, { links: fullFooter.links, brandBeside: true })), /aria-label="Footer"/);
 });
 
-test('SiteFooter largeLogo draws nothing without a brand', () => {
+test('SiteFooter largeName draws nothing without a brand', () => {
   const { brand, ...rest } = fullFooter;
-  assert.doesNotMatch(html(h(SiteFooter, { ...rest, largeLogo: true })), /text-\[clamp/);
+  assert.doesNotMatch(html(h(SiteFooter, { ...rest, largeName: true })), /text-\[clamp/);
 });
 
-test('SiteFooter largeLogo uses the brand name even when the brand is a picture', () => {
-  const out = html(h(SiteFooter, { ...fullFooter, brand: { ...fullFooter.brand, src: '/logo.svg', width: 96 }, largeLogo: true }));
+test('SiteFooter largeName uses the brand name even when the brand is a picture', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, brand: { ...fullFooter.brand, src: '/logo.svg', width: 96 }, largeName: true }));
   assert.match(out, /<p aria-hidden="true" class="[^"]*text-\[clamp\([^"]*">Acme<\/p>/);
 });
 

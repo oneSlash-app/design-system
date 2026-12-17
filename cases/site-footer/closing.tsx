@@ -42,7 +42,7 @@ export default function SiteFooterClosing() {
           <Paragraph tone="secondary" measure="none">Acme helps small teams share files and decide together.</Paragraph>
         </Stack>
       </Center>
-      {/* The closing words come first, then the brand and links. The large logo ends the page. */}
+      {/* The closing words come first, then the brand and links. The large name ends the page. */}
       <SiteFooter
         closing={
           <Closing
@@ -56,7 +56,7 @@ export default function SiteFooterClosing() {
         columns={columns}
         legal="© 2026 Acme. All rights reserved."
         linkMotion="roll"
-        largeLogo
+        largeName
       />
     </>
   );

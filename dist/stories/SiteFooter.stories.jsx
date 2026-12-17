@@ -67,7 +67,7 @@ export var Simple = {
 // The words and actions that end the page, then the brand drawn large across the foot, links that roll
 export var Closing = {
     render: function () { return (<Bleed>
-      <SiteFooter closing={<ClosingBlock layout="centered" title="Bring your team and its agent together" lede="Start on Free with 3 members, and add people when you need them." actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>}/>} brand={brand} largeLogo linkMotion="roll" columns={columns} legal="© 2026 Acme"/>
+      <SiteFooter closing={<ClosingBlock layout="centered" title="Bring your team and its agent together" lede="Start on Free with 3 members, and add people when you need them." actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>}/>} brand={brand} largeName linkMotion="roll" columns={columns} legal="© 2026 Acme"/>
     </Bleed>); },
 };
 // The brand, a badge and the legal line in a column beside the links from md

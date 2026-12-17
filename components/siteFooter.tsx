@@ -28,7 +28,7 @@ interface SiteFooterProps {
   /** Drawn first, before the brand: a `Closing` (layout `centered`) or any last words and actions */
   closing?: React.ReactNode;
   /** The brand name very large across the foot, after everything else. Hidden from readers, since the brand link names the site. Needs `brand`; it draws the name even when the brand is a picture. */
-  largeLogo?: boolean;
+  largeName?: boolean;
   /** From md, the brand, `badge` and `legal` sit in a column beside the link columns. On a phone everything stacks as usual. */
   brandBeside?: boolean;
   /** `roll` rolls the letters of each footer link on hover and focus, and keeps them still for a reader who asks for less motion. A rolled link has no underline. Default 'none'. */
@@ -59,7 +59,7 @@ export default function SiteFooter({
   links,
   legal,
   closing,
-  largeLogo,
+  largeName,
   brandBeside,
   linkMotion = 'none',
   badge,
@@ -97,7 +97,7 @@ export default function SiteFooter({
   );
   // The two-column grid needs both a brand-or-legal column and a nav; otherwise the stacked layout, with no empty cell
   const beside = !!brandBeside && !!(brandLink || legalLine) && !!nav;
-  const largeName = largeLogo && brand && (
+  const bigName = largeName && brand && (
     <p
       aria-hidden="true"
       className="m-0 text-fg-primary font-semibold leading-none tracking-tight text-[clamp(4rem,18vw,14rem)] [overflow-wrap:anywhere]"
@@ -118,7 +118,7 @@ export default function SiteFooter({
   ) : (
     nav
   );
-  const last = largeName ? <>{!beside && legalLine}{largeName}</> : beside ? null : legalLine;
+  const last = bigName ? <>{!beside && legalLine}{bigName}</> : beside ? null : legalLine;
   return (
     <footer className="border-t border-misc-divider bg-background-default">
       <div className="mx-auto flex w-full max-w-page-wide flex-col gap-xlarge px-xlarge py-xxlarge md:px-xxlarge">

@@ -74,7 +74,7 @@ These held for every earlier batch and hold here:
     </SectionIntro>
   </SiteSection>
 </main>
-<SiteFooter closing={<Closing ... />} largeLogo linkMotion="roll" ... />
+<SiteFooter closing={<Closing ... />} largeName linkMotion="roll" ... />
 ```
 
 Every section sits in a `SiteSection`. The section part inside it chooses the layout. `SiteSection` chooses the frame, tone, glow and motion.
@@ -116,6 +116,7 @@ Content: `pill` (a short news line, can be a link), `mark` (a large logo or app 
 | `mediaPlacement` | `below` (default for `centered` and `left`), `beside` (only `split`). A `CardGrid` of tiles can be the `media`, as on jinhwankim.com |
 | `height` | `content` (default), `window` |
 | `titleMotion` | `none` (default), `rise` |
+| `overlay` | boolean. The hero starts under the header, so its color, glow or picture shows behind a `clear` or `clear-until-scrolled` bar. Owner's call at the batch 1 review. Uses `--os-header-offset`, which the bar already publishes |
 
 `frame`, `glow` and `tone` come from the `SiteSection` around it. `titleMotion="rise"` takes `title` as an array of lines, and each line rises from behind a mask (motion 4). Lines are the author's, not measured, so no text splitting is needed. Store badges are `actions` content, not a prop.
 
@@ -223,7 +224,7 @@ Each plan: name, price, period, `tag` (such as 'Save 33%'), features, action. Th
 | New prop | Covers |
 |---|---|
 | `closing` | Closing words and a Button inside the footer |
-| `largeLogo` | A very large logo and name across the foot |
+| `largeName` | The brand name very large across the foot. Named `largeLogo` in the first draft; renamed by the owner before release, since it draws the name, not the logo |
 | `brandBeside` | Brand, one line and legal links in a column beside the link columns |
 | `linkMotion="roll"` | Letters roll on hover (motion 7) |
 | `badge` | A small badge next to the brand |
@@ -274,7 +275,7 @@ Each says when to use it.
 Each batch is its own minor release, after the owner's review.
 
 1. **Top and bottom of every page.** `SiteSection` (frame, tone, glow, reveal), `SiteHeader` (`surface` with all four values, `linksAlign`, `linkMotion`), `SiteFooter` extensions, `Closing`. Header and footer share one letter-roll helper. Builder's call. Cases: `site-header`, `site-footer`, `page-end`.
-2. **Openers.** `Hero` with `titleMotion`, `SectionIntro` layouts, `NumberedRow hoverFill`. Cases: `landing-hero`, a new `section-statement` case.
+2. **Openers.** `Heading` gains h3 and h2 sizes from the existing type scale, with no new token (owner's call at the batch 1 review). `Hero` with `titleMotion` and `overlay`, `SectionIntro` layouts, `NumberedRow hoverFill`. Cases: `landing-hero`, a new `section-statement` case.
 3. **Middles.** `Card` first, then `CardGrid` (with `masonry`), `MediaRow`, `LogoRow`, `PlanGrid`, `Accordion` extensions, `NumberedRow as="item"`. Cases: `feature-grid`, new `works-with`, `pricing-section`, `faq`, `product-cards`, `own-agent-setup`, new `work-index`, `long-form-page` `case-study`.
 4. **Moving parts and pages.** `CardStrip` (of `Card`s), `useAutoAdvance`, `product-demo` options, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the `site-home-page` recipes, `portfolio` included.
 

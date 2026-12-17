@@ -39,7 +39,7 @@ export default function SiteFooterClosing() {
           <Paragraph tone="secondary" measure="none">Acme helps small teams share files and decide together.</Paragraph>
         </Stack>
       </Center>
-      {/* The closing words come first, then the brand and links. The large logo ends the page. */}
-      <SiteFooter closing={<Closing layout="centered" title="Bring your team and its agent together" lede="Start on Free with 3 members, and add people when you need them." actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>}/>} brand={{ href: '#top', name: 'Acme' }} columns={columns} legal="© 2026 Acme. All rights reserved." linkMotion="roll" largeLogo/>
+      {/* The closing words come first, then the brand and links. The large name ends the page. */}
+      <SiteFooter closing={<Closing layout="centered" title="Bring your team and its agent together" lede="Start on Free with 3 members, and add people when you need them." actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>}/>} brand={{ href: '#top', name: 'Acme' }} columns={columns} legal="© 2026 Acme. All rights reserved." linkMotion="roll" largeName/>
     </>);
 }

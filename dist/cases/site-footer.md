@@ -14,7 +14,6 @@ For: a marketing site, an app
 - Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.
 - Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link.
 - Pass `Closing` as `closing` to end the page inside the footer. Use the same action labels as the header and the hero.
-- Use `linkMotion="roll"` and `largeLogo` together or not at all. They are one look.
 
 ## Don't
 
@@ -136,7 +135,7 @@ export default function SiteFooterColumns() {
 
 ## Option: The page closes in the footer
 
-Use when: The closing words and the footer read as one last block, with a large logo.
+Use when: The closing words and the footer read as one last block, with the brand name large at the foot.
 
 Uses: `Button`, `Center`, `Closing`, `Heading`, `Paragraph`, `SiteFooter`, `Stack`
 
@@ -185,7 +184,7 @@ export default function SiteFooterClosing() {
           <Paragraph tone="secondary" measure="none">Acme helps small teams share files and decide together.</Paragraph>
         </Stack>
       </Center>
-      {/* The closing words come first, then the brand and links. The large logo ends the page. */}
+      {/* The closing words come first, then the brand and links. The large name ends the page. */}
       <SiteFooter
         closing={
           <Closing
@@ -199,7 +198,7 @@ export default function SiteFooterClosing() {
         columns={columns}
         legal="© 2026 Acme. All rights reserved."
         linkMotion="roll"
-        largeLogo
+        largeName
       />
     </>
   );

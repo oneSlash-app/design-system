@@ -93,7 +93,7 @@ export const Closing: Story = {
           />
         }
         brand={brand}
-        largeLogo
+        largeName
         linkMotion="roll"
         columns={columns}
         legal="© 2026 Acme"
