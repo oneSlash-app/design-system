@@ -2,6 +2,7 @@ import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Hero from "../components/hero";
 import SiteSection from "../components/siteSection";
+import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Figure from "../components/figure";
 import Image from "../components/image";
@@ -92,11 +93,13 @@ export const Split: Story = {
   ),
 };
 
+// A clear bar over a panel that fills the window: the words in the middle, the foot row at the bottom
 export const WindowInAPanel: Story = {
   name: "Window in a panel",
   render: () => (
     <Bleed>
-      <SiteSection frame="panel" glow="soft">
+      <SiteHeader surface="clear" brand={{ href: "/", name: "Acme" }} links={[{ label: "Apps", href: "#apps" }]} />
+      <SiteSection id="top" frame="panel" glow="soft" underHeader spacing="none">
         <Hero
           height="window"
           titleSize="display"
@@ -157,7 +160,7 @@ export const LongTitleOnAPhone: Story = {
   tags: ["phone"],
   render: () => (
     <Bleed>
-      <SiteSection frame="panel" glow="soft">
+      <SiteSection frame="panel" glow="soft" spacing="none">
         <Hero
           id="hero"
           height="window"

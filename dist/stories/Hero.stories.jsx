@@ -1,6 +1,7 @@
 import React from "react";
 import Hero from "../components/hero";
 import SiteSection from "../components/siteSection";
+import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Figure from "../components/figure";
 import Image from "../components/image";
@@ -64,10 +65,12 @@ export var Split = {
       </SiteSection>
     </Bleed>); },
 };
+// A clear bar over a panel that fills the window: the words in the middle, the foot row at the bottom
 export var WindowInAPanel = {
     name: "Window in a panel",
     render: function () { return (<Bleed>
-      <SiteSection frame="panel" glow="soft">
+      <SiteHeader surface="clear" brand={{ href: "/", name: "Acme" }} links={[{ label: "Apps", href: "#apps" }]}/>
+      <SiteSection id="top" frame="panel" glow="soft" underHeader spacing="none">
         <Hero height="window" titleSize="display" title={["Less noise.", "More done."]} pill={{ label: "New: shared plans", href: "#news" }} lede="Acme builds apps and agents that cut the busywork, so Dana Lee's team spends its day on what matters." actions={<Button size="large" type="primary" state="enabled" label="See the Apps" href="#apps"/>} foot={foot}/>
       </SiteSection>
     </Bleed>); },
@@ -103,7 +106,7 @@ export var LongTitleOnAPhone = {
     name: "Long title on a phone",
     tags: ["phone"],
     render: function () { return (<Bleed>
-      <SiteSection frame="panel" glow="soft">
+      <SiteSection frame="panel" glow="soft" spacing="none">
         <Hero id="hero" height="window" titleSize="display" title={[
             "Less noise in every thread.",
             "More time for the work.",

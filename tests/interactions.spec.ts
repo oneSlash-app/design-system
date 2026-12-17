@@ -11513,6 +11513,25 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
 });
 
 test.describe('Hero', () => {
+  for (const size of [{ width: 1024, height: 768 }, { width: 375, height: 812 }]) {
+    test(`window height in a panel under a clear bar fills the window exactly, foot in view, at ${size.width}px`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/iframe.html?id=components-hero--window-in-a-panel&viewMode=story');
+      const bar = page.locator('header');
+      await expect(bar).toBeVisible();
+      const barHeight = (await bar.boundingBox())!.height;
+      await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${barHeight}px`);
+      const section = (await page.locator('section#top').boundingBox())!;
+      expect(Math.abs(section.y + section.height - size.height)).toBeLessThanOrEqual(2);
+      const foot = (await page.getByText('3 apps live today').boundingBox())!;
+      expect(foot.y).toBeGreaterThanOrEqual(0);
+      expect(foot.y + foot.height).toBeLessThanOrEqual(size.height);
+      // The words start below the bar
+      const title = (await page.locator('section#top h1').boundingBox())!;
+      expect(title.y).toBeGreaterThanOrEqual(barHeight);
+    });
+  }
+
   test('window height: a long title on a phone grows the hero and cuts nothing', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/iframe.html?id=components-hero--long-title-on-a-phone&viewMode=story');

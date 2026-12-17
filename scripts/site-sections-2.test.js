@@ -79,12 +79,46 @@ test('SiteSection underHeader pulls the section under the header and pads its co
   assert.match(panel, /<div class="rounded-container bg-background-panel[^"]*"><div class="[^"]*pt-\[calc/);
 });
 
-test('SiteSection underHeader sets --os-hero-offset to 0px, or 1rem in a panel', () => {
-  assert.match(html(h(SiteSection, { underHeader: true }, 'c')), /^<section class="[^"]*\[--os-hero-offset:0px\]/);
-  assert.match(html(h(SiteSection, { frame: 'rails', underHeader: true }, 'c')), /^<section class="[^"]*\[--os-hero-offset:0px\]/);
-  assert.match(html(h(SiteSection, { frame: 'panel', underHeader: true }, 'c')), /^<section class="[^"]*\[--os-hero-offset:1rem\]/);
-  assert.doesNotMatch(html(h(SiteSection, { frame: 'panel' }, 'c')), /--os-hero-offset/);
+test('SiteSection underHeader sets no hero variable', () => {
+  for (const frame of ['open', 'panel', 'rails']) {
+    assert.doesNotMatch(html(h(SiteSection, { frame, underHeader: true }, 'c')), /--os-hero-/, frame);
+  }
   assert.doesNotMatch(html(h(SiteSection, { underHeader: true }, 'c')), /\sstyle=/);
+});
+
+test('SiteSection spacing none drops the vertical padding and keeps the horizontal', () => {
+  for (const frame of ['open', 'panel', 'rails']) {
+    const out = html(h(SiteSection, { frame, spacing: 'none' }, 'c'));
+    assert.doesNotMatch(out, /py-section|pt-\[|pb-/, frame);
+    assert.match(out, /<div class="mx-auto w-full max-w-page-wide px-xlarge md:px-xxlarge[^"]*">c<\/div>/, frame);
+  }
+  assert.match(html(h(SiteSection, { frame: 'rails', spacing: 'none' }, 'c')), /border-x border-misc-divider border-t/);
+  assert.match(html(h(SiteSection, { frame: 'panel', spacing: 'none' }, 'c')), /<div class="rounded-container bg-background-panel/);
+});
+
+test('SiteSection spacing none sets --os-hero-inset: 0px, or 1rem in a panel with its 8px inset above and below', () => {
+  assert.match(html(h(SiteSection, { spacing: 'none' }, 'c')), /^<section class="\[--os-hero-inset:0px\]"/);
+  assert.match(html(h(SiteSection, { frame: 'rails', spacing: 'none' }, 'c')), /^<section class="\[--os-hero-inset:0px\]"/);
+  assert.match(html(h(SiteSection, { frame: 'panel', spacing: 'none' }, 'c')), /^<section class="px-2 py-2 \[--os-hero-inset:1rem\]"/);
+  assert.doesNotMatch(html(h(SiteSection, { frame: 'panel' }, 'c')), /--os-hero-inset|py-2/);
+  assert.doesNotMatch(html(h(SiteSection, { spacing: 'section' }, 'c')), /--os-hero-inset/);
+});
+
+test('SiteSection spacing none under the header keeps only the bar as top padding', () => {
+  for (const frame of ['open', 'panel', 'rails']) {
+    const out = html(h(SiteSection, { frame, spacing: 'none', underHeader: true }, 'c'));
+    assert.match(out, /^<section class="[^"]*mt-\[calc\(-1\*var\(--os-header-offset,0px\)\)\]/, frame);
+    assert.match(out, /<div class="mx-auto w-full max-w-page-wide px-xlarge md:px-xxlarge pt-\[var\(--os-header-offset,0px\)\]/, frame);
+    assert.doesNotMatch(out, /os-spacing-section|py-section/, frame);
+  }
+});
+
+test('SiteSection spacing section is the default and draws the same markup', () => {
+  for (const frame of ['open', 'panel', 'rails']) {
+    for (const underHeader of [false, true]) {
+      assert.equal(html(h(SiteSection, { frame, underHeader, spacing: 'section' }, 'c')), html(h(SiteSection, { frame, underHeader }, 'c')));
+    }
+  }
 });
 
 test('RiseLines server markup rises each line on first paint with no script, in place at the end', () => {
@@ -179,13 +213,14 @@ test('Hero keeps the order: lede, actions, note, then media', () => {
   assert.match(out, /gap-xxlarge/);
 });
 
-const windowClass = 'min-h-[calc(100svh-var(--os-hero-offset,var(--os-header-offset,0px)))]';
+const windowClass = 'min-h-[calc(100svh-var(--os-header-offset,0px)-var(--os-hero-inset,0px))]';
 
 test('Hero height window uses min-height, not height', () => {
   const out = html(h(Hero, { ...heroBase, height: 'window' }));
   assert.ok(out.includes(windowClass), 'the window min-height class');
   assert.doesNotMatch(out, /(^|[\s"])h-\[|(^|[\s"])h-screen|(^|[\s"])h-svh/);
   assert.ok(!html(h(Hero, heroBase)).includes('min-h-'), 'content height sets no min-height');
+  assert.doesNotMatch(out, /--os-hero-offset/);
 });
 
 test('Hero foot sits at the bottom of a window hero and is ignored without height window', () => {

@@ -4,6 +4,8 @@ import useReducedMotion from './useReducedMotion';
 // A layout effect does not run on the server and warns there
 var useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 var width = 'mx-auto w-full max-w-page-wide px-xlarge py-section md:px-xxlarge';
+// The same without the section space above and below
+var widthTight = 'mx-auto w-full max-w-page-wide px-xlarge md:px-xxlarge';
 // Clips the glow without breaking `position: sticky` in the content (overflow-hidden would)
 var glowHost = 'relative isolate overflow-clip';
 // Only a child the effect has claimed (data-reveal-pending) is hidden, so one that mounts later is always visible.
@@ -28,7 +30,7 @@ var Rings = function () { return (<div aria-hidden="true" className="pointer-eve
     </div>
   </div>); };
 export default function SiteSection(_a) {
-    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, underHeader = _a.underHeader, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
+    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, underHeader = _a.underHeader, _e = _a.spacing, spacing = _e === void 0 ? 'section' : _e, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
     var ref = useRef(null);
     var reduced = useReducedMotion();
     var armReveal = !!revealOn && !reduced;
@@ -82,18 +84,22 @@ export default function SiteSection(_a) {
     var glowLayer = glow === 'soft' ? <SoftGlow /> : glow === 'rings' ? <Rings /> : null;
     // In a panel the glow lives inside the panel, or the panel color would cover it
     var onSection = frame !== 'panel' && glow !== 'none';
+    var tight = spacing === 'none';
+    // Under the header the content starts below the bar: the section space plus the bar, or the bar alone without the space
+    var headerPad = tight ? ' pt-[var(--os-header-offset,0px)]' : ' pt-[calc(var(--os-spacing-section)+var(--os-header-offset,0px))]';
     var sectionClasses = [
         frame === 'panel' ? 'px-2' : '',
         tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
         onSection ? glowHost : '',
         revealOn ? reveal : '',
-        // The panel's 8px inset above and below is the hero offset in a panel
-        underHeader ? "mt-[calc(-1*var(--os-header-offset,0px))] ".concat(frame === 'panel' ? '[--os-hero-offset:1rem]' : '[--os-hero-offset:0px]') : '',
+        underHeader ? 'mt-[calc(-1*var(--os-header-offset,0px))]' : '',
+        // Without the section space a panel keeps its 8px inset above and below too, which a window Hero takes off its height
+        tight ? (frame === 'panel' ? 'py-2 [--os-hero-inset:1rem]' : '[--os-hero-inset:0px]') : '',
     ]
         .filter(Boolean)
         .join(' ');
     // Content sits above the glow
-    var inner = (<div className={"".concat(width).concat(underHeader ? ' pt-[calc(var(--os-spacing-section)+var(--os-header-offset,0px))]' : '').concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
+    var inner = (<div className={"".concat(tight ? widthTight : width).concat(underHeader ? headerPad : '').concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
       {children}
     </div>);
     return (<section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined} data-os-reveal-section={revealOn ? '' : undefined}>

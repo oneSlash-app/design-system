@@ -27,7 +27,7 @@ export interface HeroProps {
   media?: React.ReactNode;
   /** `below` puts the media under the words. `beside` puts it in the second column, and only works with `split`. Default `below`, or `beside` for `split`. */
   mediaPlacement?: 'below' | 'beside';
-  /** `window` makes the hero at least as tall as the window, less the header, with the words in the middle. It grows with a long title. Default `content`. */
+  /** `window` makes the hero at least as tall as the window, less the header, with the words in the middle. It grows with a long title. Put it in a `SiteSection` with `spacing="none"`, so the section adds no space above and below. Default `content`. */
   height?: 'content' | 'window';
   /** A row at the bottom of a `window` hero, such as a fact and a link down the page. Ignored with `content`. */
   foot?: React.ReactNode;
@@ -36,8 +36,9 @@ export interface HeroProps {
 
 // Full class names so Tailwind sees them
 const sizes = { page: 'text-h3 md:text-h2', display: 'text-h3 md:text-h1' };
-// The window less the panel inset under the header (--os-hero-offset from SiteSection), or less the header itself
-const windowHeight = 'min-h-[calc(100svh-var(--os-hero-offset,var(--os-header-offset,0px)))]';
+// The window less the header and less the panel's inset (--os-hero-inset from SiteSection spacing="none"). Under the
+// header the section pads its content by the bar's height, which adds the bar back, so the hero ends at the window's foot.
+const windowHeight = 'min-h-[calc(100svh-var(--os-header-offset,0px)-var(--os-hero-inset,0px))]';
 
 export default function Hero({
   layout = 'centered',
@@ -104,9 +105,9 @@ export default function Hero({
   if (!tall) return <div id={id}>{content}</div>;
   // min-h, never h: a long title grows the hero. The words sit in the middle of the free space, the foot at the bottom.
   return (
-    <div id={id} className={`flex flex-col gap-xxlarge ${windowHeight}`}>
-      <div className="flex flex-1 flex-col justify-center">{content}</div>
-      {foot && <div>{foot}</div>}
+    <div id={id} className={`flex flex-col ${windowHeight}`}>
+      <div className="flex flex-1 flex-col justify-center py-giant">{content}</div>
+      {foot && <div className="pb-large">{foot}</div>}
     </div>
   );
 }

@@ -24,7 +24,7 @@ export interface HeroProps {
     media?: React.ReactNode;
     /** `below` puts the media under the words. `beside` puts it in the second column, and only works with `split`. Default `below`, or `beside` for `split`. */
     mediaPlacement?: 'below' | 'beside';
-    /** `window` makes the hero at least as tall as the window, less the header, with the words in the middle. It grows with a long title. Default `content`. */
+    /** `window` makes the hero at least as tall as the window, less the header, with the words in the middle. It grows with a long title. Put it in a `SiteSection` with `spacing="none"`, so the section adds no space above and below. Default `content`. */
     height?: 'content' | 'window';
     /** A row at the bottom of a `window` hero, such as a fact and a link down the page. Ignored with `content`. */
     foot?: React.ReactNode;
