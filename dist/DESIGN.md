@@ -323,6 +323,7 @@ For each web component, the table gives the native control to use. System contro
 | formField | A `Section` in a `Form`: the control carries its own label, `footer:` holds the help or error text | The field's `label`, `supportingText` and `isError` on an `OutlinedTextField`; a `Column` with a supporting `Text` for other controls | On Apple the system ties the label to the control; do not add one. Say the error in the VoiceOver / TalkBack text, not color alone. |
 | form | `Form` | A `Column` of fields; submit from the keyboard action | On Apple the system lays the fields out; do not add spacing. |
 | heading | `Text` with the type role's text style and `.accessibilityAddTraits(.isHeader)` | `Text` with the type role's `MaterialTheme.typography` style and `Modifier.semantics { heading() }` |  |
+| hero | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. An app screen opens on its content, under the navigation title. |
 | icon | `Image(systemName:)` (SF Symbols) | Material Symbols |  |
 | iconButton | `Button` with a `Label` and `.labelStyle(.iconOnly)` | `IconButton` |  |
 | image | `Image` / `AsyncImage` | `Image` with the app's image loader |  |
@@ -334,6 +335,7 @@ For each web component, the table gives the native control to use. System contro
 | lineChart | Swift Charts `Chart` of `LineMark`s, the second series told apart by `.lineStyle(StrokeStyle(dash:))` in place of `.foregroundStyle(by:)`, with an `AXChartDescriptor` | No system chart: draw each line as a `Path` on a `Canvas` with `semantics` per point, or show the table | One or two series: the first solid in `primary.main`, the second dashed in `text.secondary`, with a legend. A missing day breaks the line and reads "No data"; never draw it as 0. The y axis starts at 0; ticks are short (`.compact`), the readout and the table exact. Keep a way to show the values as a table. |
 | link | `Link` | `Text` with a `LinkAnnotation.Url` in its `AnnotatedString` |  |
 | linkCard | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`. |
+| linkRows | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`; the system draws the press state. |
 | list | `List` | `LazyColumn` of `ListItem` | A short bulleted passage inside text stays `Text` lines. |
 | loadingScreen | `ProgressView` | `CircularProgressIndicator` |  |
 | loadMore | A small `Button` with `.buttonStyle(.bordered)` at the end of the `List` or `LazyVStack`. While it loads, a `ProgressView` sits beside the label, which stays; a press is ignored. With `auto`, `.onAppear` on the row calls the load | A small `FilledTonalButton` at the end of the `LazyColumn`, with a `CircularProgressIndicator` beside the label while it loads; a press is ignored. With `auto`, a `LaunchedEffect` on the last visible item calls the load | The system list tells a row when it appears, so `auto` needs no observer of its own: call the load once per page, and not again until it has finished. A failed load stops the automatic call and leaves it to a press. At the top of a list, keep the rows in view where they are when rows are added above. |
@@ -698,6 +700,7 @@ File: cases/success-feedback.md
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Scope picker | A person chooses where a search or a question looks, such as one workspace or all of them. | cases/scope-picker.md |
 | Section index | A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one. | cases/section-index.md |
+| Section statement | A section on a site opens by naming itself and making its point in one large line. | cases/section-statement.md |
 | Session that ended | A person is using the app when their login ends, such as after a long break or a password change somewhere else. | cases/session-expired.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |

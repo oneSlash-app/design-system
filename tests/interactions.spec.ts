@@ -4,6 +4,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { offline } from './offline';
 
 // These tests run against storybook-static, so a build older than the sources would test old code
@@ -2360,7 +2361,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -11158,6 +11159,142 @@ test.describe('Source and setup cases (batch 13)', () => {
   });
 });
 
+test.describe('RiseLines', () => {
+  const url = '/iframe.html?id=riselinesprobe--rise&viewMode=story';
+  const lines = (page: Page, id: string) => page.locator(`#${id} > span > span`);
+  // The CSS animation ends on translateY(0), the transition on none: both are in place
+  const inPlace = (t: string) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
+  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
+
+  test('rise: lines end in place and the heading is read once', async ({ page }) => {
+    await page.goto(url);
+    const top = lines(page, 'top');
+    await expect(top).toHaveCount(2);
+    for (const i of [0, 1]) {
+      await expect(top.nth(i)).not.toHaveAttribute('data-rise-pending', '');
+      await expect.poll(async () => inPlace(await top.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+    }
+    await expect(page.getByRole('heading', { level: 1, name: 'Less noise. More living.', exact: true })).toBeVisible();
+    await expect(page.locator('#top')).toHaveText('Less noise. More living.');
+  });
+
+  test('rise: a title in view at load moves, then ends in place', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      (window as unknown as { seen: string[] }).seen = seen;
+      const tick = () => {
+        const el = document.querySelector('#top > span > span');
+        if (el) {
+          const cs = getComputedStyle(el);
+          const v = `${cs.transform}|${cs.translate}`;
+          if (seen[seen.length - 1] !== v) seen.push(v);
+        }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    await page.goto(url);
+    await expect.poll(async () => inPlace(await lines(page, 'top').first().evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+    const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+    expect(seen.length).toBeGreaterThan(1);
+    expect(inPlace(seen[seen.length - 1].split('|')[0])).toBe(true);
+  });
+
+  test('rise: a title below the fold stays down until scrolled to, then ends in place', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    const far = lines(page, 'far');
+    await page.waitForTimeout(1200);
+    for (const i of [0, 1]) {
+      await expect(far.nth(i)).toHaveAttribute('data-rise-pending', '');
+      expect(await far.nth(i).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    }
+    await scrollTo(page, await page.locator('#far').evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 200));
+    for (const i of [0, 1]) {
+      await expect(far.nth(i)).not.toHaveAttribute('data-rise-pending', '');
+      await expect.poll(async () => inPlace(await far.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+      await expect(far.nth(i)).toBeVisible();
+    }
+  });
+
+  test('rise: a heading below the fold waits down, then rises one line after another', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    const far = lines(page, 'far');
+    for (const i of [0, 1]) await expect(far.nth(i)).toHaveAttribute('data-rise-pending', '');
+    expect(await far.nth(0).evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+    await scrollTo(page, await page.locator('#far').evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 200));
+    for (const i of [0, 1]) await expect(far.nth(i)).not.toHaveAttribute('data-rise-pending', '');
+    expect(await far.nth(0).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0s');
+    expect(await far.nth(1).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0.08s');
+    for (const i of [0, 1]) await expect.poll(async () => inPlace(await far.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+  });
+
+  test('rise: reduced motion shows the lines at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      (window as unknown as { marked: number }).marked = 0;
+      new MutationObserver((records) => {
+        for (const r of records) if (r.attributeName === 'data-rise-pending') (window as unknown as { marked: number }).marked++;
+      }).observe(document, { attributes: true, subtree: true });
+    });
+    await page.goto(url);
+    await expect(page.locator('#far')).toBeAttached();
+    for (const i of [0, 1]) {
+      await expect(lines(page, 'far').nth(i)).not.toHaveAttribute('data-rise-pending', '');
+      expect(inPlace(await lines(page, 'far').nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+    }
+    expect(await page.evaluate(() => (window as unknown as { marked: number }).marked)).toBe(0);
+  });
+
+  test('rise: scripts off shows every line', async ({ browser }) => {
+    // The markup a server sends, with the CSS the package ships, and no script to run
+    const markup = execFileSync(
+      'node',
+      [
+        '-e',
+        `require('./scripts/compile-dist');
+const React = require('react');
+const { RiseLines } = require('./dist/internal/riseLines.jsx');
+const h = React.createElement;
+process.stdout.write(require('react-dom/server').renderToStaticMarkup(
+  h('h1', null, h(RiseLines, { lines: ['Less noise.', 'More living.'], motion: 'rise' }))));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    const css = fs.readFileSync(path.join(root, 'dist', 'browser', 'ods-default.css'), 'utf8');
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><style>${css}</style><div style="height:2000px"></div>${markup}`);
+    const spans = page.locator('h1 > span > span');
+    await expect(spans).toHaveCount(2);
+    const box = await page.locator('h1').boundingBox();
+    for (const i of [0, 1]) {
+      await expect(spans.nth(i)).toBeVisible();
+      await expect.poll(async () => inPlace(await spans.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+      await expect(spans.nth(i)).toHaveCSS('translate', 'none');
+      const lineBox = (await spans.nth(i).boundingBox())!;
+      expect(lineBox.width).toBeGreaterThan(0);
+      expect(lineBox.height).toBeGreaterThan(0);
+      expect(lineBox.y).toBeGreaterThanOrEqual(box!.y - 1);
+      expect(lineBox.y + lineBox.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+    }
+    await context.close();
+  });
+});
+
+// The first pixel of a 1x1 PNG from page.screenshot: inflate the IDAT chunks, skip the filter byte, read RGB
+const pixelOf = (png: Buffer) => {
+  const chunks: Buffer[] = [];
+  for (let at = 8; at < png.length; ) {
+    const size = png.readUInt32BE(at);
+    if (png.toString('ascii', at + 4, at + 8) === 'IDAT') chunks.push(png.subarray(at + 8, at + 8 + size));
+    at += 12 + size;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  return [raw[1], raw[2], raw[3]];
+};
+
 test.describe('SiteSection', () => {
   test('reveal: a section inside a reveal section claims its own children, so none is watched twice', async ({ page }) => {
     await page.addInitScript(() => {
@@ -11176,6 +11313,31 @@ test.describe('SiteSection', () => {
     expect(watched.filter((id) => id === 'inner-1')).toHaveLength(1);
     expect(watched.filter((id) => id === 'inner-2')).toHaveLength(1);
     expect(watched.filter((id) => id === 'outer-1')).toHaveLength(1);
+  });
+
+  test('underHeader: a clear bar shows the section\'s panel behind it at the top of the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-sitesection--under-the-header&viewMode=story');
+    const bar = page.locator('header');
+    await expect(bar).toBeVisible();
+    const box = (await bar.boundingBox())!;
+    // The offset is on <html> once the bar has mounted
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${box.height}px`);
+    const panel = page.locator('section > div').first();
+    const panelBox = (await panel.boundingBox())!;
+    expect(panelBox.y).toBeLessThanOrEqual(box.y);
+    // The first child of the panel (the content) starts below the bar
+    const first = (await page.locator('section > div > div').first().locator('> *').first().boundingBox())!;
+    expect(first.y).toBeGreaterThanOrEqual(box.y + box.height);
+    // The pixel under the bar's middle is the panel color, not the page color
+    const shot = await page.screenshot({ clip: { x: Math.floor(box.x + box.width / 2), y: Math.floor(box.y + box.height / 2), width: 1, height: 1 } });
+    const [r, g, b] = pixelOf(shot);
+    const panelColor = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(panelColor).toBe(`rgb(${r}, ${g}, ${b})`);
+    const pageColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(panelColor).not.toBe(pageColor);
+    const barColor = await bar.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(barColor).toBe('rgba(0, 0, 0, 0)');
   });
 
   const url = (args = '') => `/iframe.html?id=components-sitesection--scrolling&viewMode=story${args ? `&args=${args}` : ''}`;
@@ -11347,5 +11509,209 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect((await names('soft')).filter((n) => n !== 'none')).toEqual([]);
     expect((await names('rings')).filter((n) => n !== 'none')).toEqual([]);
+  });
+});
+
+test.describe('Hero', () => {
+  for (const size of [{ width: 1024, height: 768 }, { width: 375, height: 812 }]) {
+    test(`window height in a panel under a clear bar fills the window exactly, foot in view, at ${size.width}px`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/iframe.html?id=components-hero--window-in-a-panel&viewMode=story');
+      const bar = page.locator('header');
+      await expect(bar).toBeVisible();
+      const barHeight = (await bar.boundingBox())!.height;
+      await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${barHeight}px`);
+      const section = (await page.locator('section#top').boundingBox())!;
+      expect(Math.abs(section.y + section.height - size.height)).toBeLessThanOrEqual(2);
+      const foot = (await page.getByText('3 apps live today').boundingBox())!;
+      expect(foot.y).toBeGreaterThanOrEqual(0);
+      expect(foot.y + foot.height).toBeLessThanOrEqual(size.height);
+      // The words start below the bar
+      const title = (await page.locator('section#top h1').boundingBox())!;
+      expect(title.y).toBeGreaterThanOrEqual(barHeight);
+    });
+  }
+
+  test('window height: a long title on a phone grows the hero and cuts nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-hero--long-title-on-a-phone&viewMode=story');
+    const hero = page.locator('#hero');
+    const title = hero.locator('h1');
+    await expect(title).toBeVisible();
+    // Six lines, each its own line box
+    expect(await title.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))).toBeGreaterThanOrEqual(6);
+    const heroBox = (await hero.boundingBox())!;
+    const titleBox = (await title.boundingBox())!;
+    expect(titleBox.y + titleBox.height).toBeLessThan(heroBox.y + heroBox.height);
+    expect(heroBox.height).toBeGreaterThan(812);
+    // Nothing inside is clipped: the hero's content fits its box, and the foot is inside it
+    expect(await hero.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+    const footBox = (await hero.getByText('3 apps live today').boundingBox())!;
+    expect(footBox.y + footBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
+  });
+
+  for (const size of [{ width: 1024, height: 768 }, { width: 375, height: 812 }]) {
+    test(`landing-hero window case: the panel starts behind the bar and the hero fills the window, foot in view, at ${size.width}px`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/iframe.html?id=cases--landing-hero-window&viewMode=story');
+      const bar = page.locator('header');
+      await expect(bar).toBeVisible();
+      const barHeight = (await bar.boundingBox())!.height;
+      await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${barHeight}px`);
+      // Storybook pads the page by 1rem. Scroll past it, so the top of the page is the top of the window.
+      const frame = await bar.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      await page.evaluate((y) => window.scrollTo(0, y), frame);
+      await expect.poll(async () => Math.round((await bar.boundingBox())!.y)).toBe(0);
+      const section = page.locator('#window-main > section').first();
+      const sectionBox = (await section.boundingBox())!;
+      // The section starts at the top of the page, behind the bar, and its panel 8px in
+      expect(Math.abs(sectionBox.y)).toBeLessThanOrEqual(1);
+      const panel = (await section.locator('> div').boundingBox())!;
+      expect(panel.y).toBeLessThan(barHeight);
+      // 8px in from the section's side (the frame's 1rem side padding stays)
+      expect(Math.round(panel.x - sectionBox.x)).toBe(8);
+      expect(Math.abs(sectionBox.y + sectionBox.height - size.height)).toBeLessThanOrEqual(2);
+      const foot = (await page.getByText('Made by Dana Lee and the Acme team').boundingBox())!;
+      expect(foot.y).toBeGreaterThanOrEqual(barHeight);
+      expect(foot.y + foot.height).toBeLessThanOrEqual(size.height);
+      const scrollLink = (await page.getByRole('link', { name: 'Scroll to features' }).boundingBox())!;
+      expect(scrollLink.y + scrollLink.height).toBeLessThanOrEqual(size.height);
+    });
+  }
+
+  test('a window hero under the bar: the bar sets its height before the first paint', async ({ page }) => {
+    // The story reads the offset and the hero's height in a layout effect of a sibling after the bar, which runs before
+    // the first paint. A passive effect in the bar would only set the offset after it.
+    await page.goto('/iframe.html?id=components-hero--read-before-first-paint&viewMode=story');
+    const bar = page.locator('header');
+    await expect(bar).toBeVisible();
+    const barHeight = (await bar.boundingBox())!.height;
+    const seen = await page.evaluate(() => (window as unknown as { beforePaint: { offset: string; hero: number } }).beforePaint);
+    expect(seen.offset).toBe(`${barHeight}px`);
+    // The section is already its final height, so nothing moves after the first paint
+    const final = (await page.locator('section#top').boundingBox())!.height;
+    expect(Math.abs(seen.hero - final)).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe('SectionIntro', () => {
+  const story = '/iframe.html?id=components-sectionintro--beside-in-a-glowing-section&viewMode=story';
+
+  test('beside: the name sticks below the header inside a glowing section, and not on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(story);
+    const bar = page.locator('header');
+    await expect(bar).toBeVisible();
+    const barHeight = (await bar.boundingBox())!.height;
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${barHeight}px`);
+    const name = page.locator('h2#about-us');
+    const startTop = (await name.boundingBox())!.y;
+    // Scroll past the name's first place, but not past the section's end
+    await page.evaluate((y) => window.scrollTo(0, y), startTop + 150);
+    await expect.poll(async () => Math.round((await name.boundingBox())!.y)).toBe(Math.round(barHeight + 32));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(startTop);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(story);
+    await expect(page.locator('h2#about-us')).toBeVisible();
+    const phoneTop = (await page.locator('h2#about-us').boundingBox())!.y;
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(async () => (await page.locator('h2#about-us').boundingBox())!.y).toBeLessThan(phoneTop - 300);
+  });
+});
+
+test.describe('LinkRows', () => {
+  const story = '/iframe.html?id=components-linkrows--numbered&viewMode=story';
+  const tileOf = (page: import('@playwright/test').Page, n: number) => page.locator('nav ul li').nth(n).locator('[data-link-rows-tile]');
+  // The tile's vertical offset against its row: -1 is one row height above, 1 one row height below, 0 filling the row
+  const offset = (page: import('@playwright/test').Page, n: number) =>
+    page.evaluate((i) => {
+      const li = document.querySelectorAll('nav ul li')[i];
+      const row = li.querySelector('a')!.getBoundingClientRect();
+      const tile = li.querySelector('[data-link-rows-tile]')!.getBoundingClientRect();
+      return (tile.top - row.top) / row.height;
+    }, n);
+
+  test('fill enters from the edge the pointer came in by', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story);
+    const row = page.locator('nav ul li').nth(1).locator('a');
+    await expect(row).toBeVisible();
+    // Slow the slide so the start can be read before it moves
+    await page.addStyleTag({ content: '[data-link-rows-tile]{transition-duration:60s !important}' });
+    const box = (await row.boundingBox())!;
+    // From above: the tile starts at the top and is still near it a moment later
+    await page.mouse.move(box.x + 50, box.y - 30);
+    await page.mouse.move(box.x + 50, box.y + 4);
+    await expect.poll(() => offset(page, 1)).toBeLessThan(-0.9);
+    await page.mouse.move(box.x + 50, box.y - 30);
+    await page.mouse.move(box.x + 50, box.y + box.height + 30);
+    // From below: the tile starts at the bottom
+    await page.mouse.move(box.x + 50, box.y + box.height - 4);
+    await expect.poll(() => offset(page, 1)).toBeGreaterThan(0.9);
+    // And the transform it set says the same
+    expect(await tileOf(page, 1).evaluate((el) => (el as HTMLElement).style.transform)).toBe('translateY(0px)');
+  });
+
+  test('fill goes out by the edge the pointer leaves by, and fills the row at rest', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story);
+    const row = page.locator('nav ul li').nth(1).locator('a');
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + 50, box.y + 4);
+    await expect.poll(() => offset(page, 1)).toBe(0);
+    await page.mouse.move(box.x + 50, box.y + box.height - 2);
+    await page.mouse.move(box.x + 50, box.y + box.height + 40);
+    await expect.poll(() => offset(page, 1)).toBeGreaterThan(0.95);
+    expect(await tileOf(page, 1).evaluate((el) => (el as HTMLElement).style.transform)).toBe('translateY(100%)');
+  });
+
+  test('focus fills from the top and shows the focus ring', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story);
+    await expect(page.locator('nav ul li').first().locator('a')).toBeVisible();
+    // Keyboard order is list order
+    await page.keyboard.press('Tab');
+    const first = page.locator('nav ul li').nth(0).locator('a');
+    await expect(first).toBeFocused();
+    await expect.poll(() => offset(page, 0)).toBe(0);
+    const outline = await first.evaluate((el) => ({ style: getComputedStyle(el).outlineStyle, width: getComputedStyle(el).outlineWidth }));
+    expect(outline.style).toBe('solid');
+    expect(outline.width).toBe('2px');
+    // The tile came from the top: leaving by Tab sends it back up, and the next row fills
+    await page.keyboard.press('Tab');
+    await expect(page.locator('nav ul li').nth(1).locator('a')).toBeFocused();
+    await expect.poll(() => offset(page, 0)).toBeLessThan(-0.95);
+    await expect.poll(() => offset(page, 1)).toBe(0);
+    // The arrow shows with the fill
+    await expect(page.locator('nav ul li').nth(1).locator('a > span[aria-hidden]').last()).toHaveCSS('opacity', '1');
+  });
+
+  test('reduced motion: no slide', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(story);
+    const row = page.locator('nav ul li').nth(1).locator('a');
+    await expect(row).toBeVisible();
+    const arrow = row.locator('> span[aria-hidden]').last();
+    expect(await tileOf(page, 1).evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    expect(await arrow.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + 50, box.y + 4);
+    // It is there at once, with no frame in between, and the arrow does not move sideways
+    expect(await offset(page, 1)).toBe(0);
+    await expect(arrow).toHaveCSS('opacity', '1');
+    expect(await arrow.evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    expect(await arrow.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px)( 0px)?$/);
+    await page.mouse.move(box.x + 50, box.y + box.height + 40);
+    expect(await offset(page, 1)).toBeGreaterThan(0.95);
+    await expect(arrow).toHaveCSS('opacity', '0');
+  });
+
+  test('numbers show by default and an external link says it opens in a new tab', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-linkrows--with-an-external-link&viewMode=story');
+    const link = page.getByRole('link', { name: /Dana Lee on GitHub/ });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAccessibleName(/\(02\)\s*Dana Lee on GitHub \(opens in a new tab\)/);
+    await expect(page.getByRole('navigation', { name: 'Find Acme' })).toBeVisible();
   });
 });

@@ -13,7 +13,12 @@ import React from 'react';
 // The frame of a page: the column, its side space, and the space between sections.
 // Anything else given (data-* attributes, an id) goes to the <main>. So does a ref, so a page can move focus there (with tabIndex -1).
 var PageShell = React.forwardRef(function PageShell(_a, ref) {
-    var children = _a.children, _b = _a.wide, wide = _b === void 0 ? false : _b, _c = _a.fluid, fluid = _c === void 0 ? false : _c, aside = _a.aside, _d = _a.className, className = _d === void 0 ? '' : _d, rest = __rest(_a, ["children", "wide", "fluid", "aside", "className"]);
+    var children = _a.children, _b = _a.wide, wide = _b === void 0 ? false : _b, _c = _a.fluid, fluid = _c === void 0 ? false : _c, aside = _a.aside, _d = _a.sections, sections = _d === void 0 ? false : _d, _e = _a.className, className = _e === void 0 ? '' : _e, rest = __rest(_a, ["children", "wide", "fluid", "aside", "sections", "className"]);
+    if (sections) {
+        return (<main ref={ref} className={"min-h-screen ".concat(className)} {...rest}>
+        {children}
+      </main>);
+    }
     if (aside) {
         // The page column and the aside sit side by side from xl, centered together
         return (<main ref={ref} className={"min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ".concat(className)} {...rest}>

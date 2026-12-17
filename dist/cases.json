@@ -5241,23 +5241,29 @@
         "Put the main action first, a primary `Button` labeled 'Sign Up', then one secondary action such as 'See How It Works'. Use `size=\"large\"`.",
         "Put a short line under the actions that removes a doubt: 'Start on Free with 3 members. No card needed.'",
         "Put the two actions in a `Cluster`. On a phone they sit side by side, and the second moves to its own line when they do not fit.",
-        "Keep the words left aligned, also in `centered`. A centered block of text is hard to read past two lines.",
+        "Center the words only when the heading is two lines or less and the lede three lines or less. Keep longer words left aligned.",
         "Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.",
         "Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.",
         "Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them.",
+        "Build `centered-words` and `window` with `Hero`. Build `centered` and `split` with `PageHeader`.",
+        "Use `mark` for one large mark, the brand's, above the words.",
+        "Use `pill` for one short news line above the title.",
+        "Use `foot` for facts and a link down the page, and nothing else.",
+        "Put a `Hero` with `height=\"window\"` in a `SiteSection` with `spacing=\"none\"`, so the section adds no space above and below. The hero sets its own height.",
+        "Give that section `underHeader` and make it the first thing under the `SiteHeader`. Put it in a `PageShell` with `sections`, not inside the padding of a plain `PageShell`, or it sits below the bar.",
         "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves."
       ],
       "dont": [
         "Do not add a second primary Button to the hero, or a third action.",
         "Do not put a second h1 on the page.",
-        "Do not move the title or swap its words with a timer.",
+        "Do not swap the title's words with a timer. A title may rise in once, with `titleMotion`.",
         "Do not hide the main action under the picture on a phone."
       ],
       "native": "On Apple and Android an app has no hero. The first screen is the product, or a short sign-in.",
       "options": [
         {
           "id": "centered",
-          "title": "Words in one column",
+          "title": "Words in one column, left",
           "useWhen": "The words carry the page: the product is easy to say and a picture would add little.",
           "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Button from 'oneslash-design-system/components/button';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function LandingHeroCentered() {\n  return (\n    <PageShell>\n      <Stack gap=\"xxlarge\">\n        {/* The only h1 on the page: level 1 is the default. */}\n        <PageHeader\n          level={1}\n          eyebrow=\"Team workspace with an AI agent\"\n          title=\"A shared workspace for your team and its agent\"\n          lede=\"Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer.\"\n        />\n        {/* The rule's one main action first, then one secondary. They wrap on a phone. */}\n        <Stack gap=\"medium\">\n          <Cluster>\n            <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n            <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n          </Cluster>\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Start on Free with 3 members. No card needed.</Paragraph>\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
           "uses": [
@@ -5283,6 +5289,37 @@
             "PageHeader",
             "PageShell",
             "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "centered-words",
+          "title": "Centered words, the product below",
+          "useWhen": "The heading fits in two lines and the lede in three, and a picture of the product should follow the words.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport Hero from 'oneslash-design-system/components/hero';\nimport Button from 'oneslash-design-system/components/button';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\n\n// A stand-in for a picture of the product. A real page passes a screenshot.\nconst appPicture =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 480'%3E%3Crect width='640' height='480' fill='%23eef2f6'/%3E%3Crect width='170' height='480' fill='%23dfe7ef'/%3E%3Crect x='20' y='28' width='90' height='12' rx='6' fill='%23aab8c6'/%3E%3Crect x='20' y='72' width='120' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='20' y='100' width='100' height='10' rx='5' fill='%23c2cfdb'/%3E%3Crect x='200' y='28' width='180' height='14' rx='7' fill='%23aab8c6'/%3E%3Crect x='200' y='80' width='300' height='44' rx='10' fill='%23ffffff'/%3E%3Crect x='260' y='148' width='340' height='44' rx='10' fill='%232f6b4f'/%3E%3Crect x='200' y='216' width='260' height='44' rx='10' fill='%23ffffff'/%3E%3C/svg%3E\";\n\nexport default function LandingHeroCenteredWords() {\n  return (\n    <PageShell wide>\n      {/* The words are short enough to center. The picture follows them, under the rings. */}\n      <SiteSection glow=\"rings\">\n        <Hero\n          layout=\"centered\"\n          pill={{ label: 'New: task threads', href: '#task-threads' }}\n          title=\"Your team and its agent, together\"\n          lede=\"Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer.\"\n          actions={\n            <>\n              <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n              <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n            </>\n          }\n          note=\"Start on Free with 3 members. No card needed.\"\n          media={\n            <Figure crop={4 / 3}>\n              <Image src={appPicture} alt=\"The Acme workspace: a list of channels beside a conversation with the agent\" width={640} height={480} />\n            </Figure>\n          }\n        />\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Figure",
+            "Hero",
+            "Image",
+            "PageShell",
+            "SiteSection"
+          ]
+        },
+        {
+          "id": "window",
+          "title": "A window-tall hero in a panel",
+          "useWhen": "The page opens on one short line, with the rest of the page below the fold.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport Hero from 'oneslash-design-system/components/hero';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function LandingHeroWindow() {\n  return (\n    <>\n      <SiteHeader brand={{ href: '/', name: 'Acme' }} links={[{ label: 'Features', href: '#features' }, { label: 'Pricing', href: '/pricing' }]} surface=\"glass\" mainId=\"window-main\" />\n      {/* PageShell with sections adds no padding, so the hero section is the first thing under the bar. */}\n      <PageShell sections id=\"window-main\" tabIndex={-1}>\n        {/* A window hero sits in a section with spacing=\"none\": the hero sets its own height, and the panel keeps its 8px inset. */}\n        <SiteSection frame=\"panel\" glow=\"soft\" underHeader spacing=\"none\">\n          <Hero\n            layout=\"left\"\n            height=\"window\"\n            titleSize=\"display\"\n            titleMotion=\"rise\"\n            pill={{ label: 'New: task threads', href: '/changelog/task-threads' }}\n            title={['Your team and', 'its agent, together']}\n            actions={<Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"/sign-up\" />}\n            foot={\n              <Cluster>\n                <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Made by Dana Lee and the Acme team</Paragraph>\n                <Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Scroll to features\" href=\"#features\" />\n              </Cluster>\n            }\n          />\n        </SiteSection>\n        <SiteSection id=\"features\" aria-labelledby=\"window-features\">\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"window-features\">Everything in one place</Heading>\n            <Paragraph tone=\"secondary\" measure=\"lede\">Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer.</Paragraph>\n          </Stack>\n        </SiteSection>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "Hero",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "SiteSection",
             "Stack"
           ]
         }
@@ -9465,6 +9502,72 @@
             "Paragraph",
             "SectionIntro",
             "Stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-statement",
+      "title": "Section statement",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "surface": [
+        "site"
+      ],
+      "situation": "A section on a site opens by naming itself and making its point in one large line.",
+      "do": [
+        "Use `SectionIntro` with a `name` and a `statement`. The name is the section's h2, so a contents list shows it.",
+        "Write one statement for each section. It makes one point.",
+        "Put the words that carry on from the statement in `children`: paragraphs, then links.",
+        "Use `LinkRows` for two to five links to other parts of the page or the site. Give it an `aria-label`.",
+        "Use `quiet` for a second line in the quiet text color, when the statement has two halves.",
+        "Use `titleMotion=\"rise\"` on one statement, with the statement written as an array of lines."
+      ],
+      "dont": [
+        "Do not give a section two statements.",
+        "Do not use a statement for a section with nothing to say. Use a plain `Heading`.",
+        "Do not let the statement rise in every section. Use it once on a page.",
+        "Do not use `LinkRows` for more than five links."
+      ],
+      "native": "On Apple a screen names itself with its navigation title, and a group with a section header in a `List`. On Android use a top app bar title and a list section header.",
+      "options": [
+        {
+          "id": "stacked",
+          "title": "Name over the statement",
+          "useWhen": "Most sections: the statement reads best right under its name.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\n\nexport default function SectionStatementStacked() {\n  return (\n    <PageShell>\n      {/* The name is the section's h2. The statement sits right under it. */}\n      <SiteSection>\n        <SectionIntro\n          name=\"How Acme works\"\n          statement=\"Your team and its agent share one place to plan, write and decide.\"\n        >\n          <Paragraph tone=\"secondary\" measure=\"lede\">\n            Plan the work in threads, keep notes the whole team can search, and ask the agent when you need an answer.\n          </Paragraph>\n        </SectionIntro>\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SiteSection"
+          ]
+        },
+        {
+          "id": "beside",
+          "title": "Name beside the statement",
+          "useWhen": "A long section, where the name should stay in view while the words beside it scroll.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport LinkRows from 'oneslash-design-system/components/linkRows';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Grid, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function SectionStatementBeside() {\n  return (\n    <PageShell wide>\n      {/* The name stays in view from md while the words beside it scroll. On a phone it stacks. */}\n      <SiteSection>\n        <SectionIntro\n          layout=\"beside\"\n          name=\"About Acme\"\n          statement=\"Dana Lee started Acme to keep a team's work and choices together.\"\n        >\n          <Stack gap=\"xxlarge\">\n            <Grid columns={2} gap=\"xlarge\">\n              <Paragraph tone=\"secondary\" measure=\"none\">\n                Acme began in 2020 as a shared notebook for a team of four. People kept asking for the same thing: one place where the plan, the notes and the choices lived together.\n              </Paragraph>\n              <Paragraph tone=\"secondary\" measure=\"none\">\n                Today teams of every size use Acme. The agent reads what the team has written and answers from it, and it says where each answer came from.\n              </Paragraph>\n            </Grid>\n            <LinkRows\n              aria-label=\"More about Acme\"\n              items={[\n                { label: 'How the agent works', href: '#agent' },\n                { label: 'Pricing', href: '#pricing' },\n                { label: 'Read the changelog', href: '#changelog' },\n              ]}\n            />\n          </Stack>\n        </SectionIntro>\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "LinkRows",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SiteSection",
+            "Stack"
+          ]
+        },
+        {
+          "id": "centered",
+          "title": "Centered, with a quiet second line",
+          "useWhen": "A short section that opens a group of cards, and the statement fits in two lines.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\n\nexport default function SectionStatementCentered() {\n  return (\n    <PageShell>\n      {/* A short opener over a group of cards. The quiet line is the second half of the thought. */}\n      <SiteSection>\n        <SectionIntro\n          layout=\"centered\"\n          nameStyle=\"pill\"\n          name=\"Features\"\n          statement=\"Everything your team needs to decide together.\"\n          quiet=\"Nothing it does not.\"\n        />\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "PageShell",
+            "SectionIntro",
+            "SiteSection"
           ]
         }
       ]

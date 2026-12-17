@@ -25,6 +25,11 @@ function emitTokensCss(tokens) {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+@keyframes os-line-rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
 `;
   return `${HEADER}\n:root {\n${lines.join('\n')}\n}\n\n${keyframes}`;
 }

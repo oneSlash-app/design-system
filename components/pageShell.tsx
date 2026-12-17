@@ -12,11 +12,24 @@ export interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
    * Not for content a phone needs.
    */
   aside?: React.ReactNode;
+  /**
+   * The page is a stack of `SiteSection`s, which bring their own width and space. The `<main>` adds no column and no padding,
+   * so the first section can start right under a `SiteHeader` (with `underHeader`). `wide`, `fluid` and `aside` do nothing with it.
+   */
+  sections?: boolean;
 }
 
 // The frame of a page: the column, its side space, and the space between sections.
 // Anything else given (data-* attributes, an id) goes to the <main>. So does a ref, so a page can move focus there (with tabIndex -1).
-const PageShell = React.forwardRef<HTMLElement, PageShellProps>(function PageShell({ children, wide = false, fluid = false, aside, className = '', ...rest }, ref) {
+const PageShell = React.forwardRef<HTMLElement, PageShellProps>(function PageShell({ children, wide = false, fluid = false, aside, sections = false, className = '', ...rest }, ref) {
+  if (sections) {
+    return (
+      <main ref={ref} className={`min-h-screen ${className}`} {...rest}>
+        {children}
+      </main>
+    );
+  }
+
   if (aside) {
     // The page column and the aside sit side by side from xl, centered together
     return (

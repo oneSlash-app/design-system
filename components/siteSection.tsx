@@ -11,6 +11,10 @@ export interface SiteSectionProps {
   glow?: 'none' | 'soft' | 'rings';
   /** Children marked `data-reveal` fade in one after another when the section scrolls into view. Nothing is hidden without a script or with reduced motion. */
   reveal?: boolean;
+  /** The section starts under a sticky `SiteHeader`: it pulls up by the bar's height (`--os-header-offset`) and pads its content down by the same amount, so its background, glow and panel show behind the bar. Make it the first thing under the `SiteHeader`, in a `PageShell` with `sections`. Inside a plain `PageShell` the top padding keeps it below the bar. */
+  underHeader?: boolean;
+  /** `section` pads the content above and below by the section space. `none` drops that padding, for a `Hero` with `height="window"` that fills the window itself: a panel then keeps an 8px inset on every side, and the section sets `--os-hero-inset` (the panel's inset above and below) for the hero. Default `section`. */
+  spacing?: 'section' | 'none';
   id?: string;
   'aria-labelledby'?: string;
   children: React.ReactNode;
@@ -20,6 +24,8 @@ export interface SiteSectionProps {
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const width = 'mx-auto w-full max-w-page-wide px-xlarge py-section md:px-xxlarge';
+// The same without the section space above and below
+const widthTight = 'mx-auto w-full max-w-page-wide px-xlarge md:px-xxlarge';
 // Clips the glow without breaking `position: sticky` in the content (overflow-hidden would)
 const glowHost = 'relative isolate overflow-clip';
 // Only a child the effect has claimed (data-reveal-pending) is hidden, so one that mounts later is always visible.
@@ -58,6 +64,8 @@ export default function SiteSection({
   tone = 'page',
   glow = 'none',
   reveal: revealOn,
+  underHeader,
+  spacing = 'section',
   id,
   'aria-labelledby': labelledBy,
   children,
@@ -119,17 +127,23 @@ export default function SiteSection({
   const glowLayer = glow === 'soft' ? <SoftGlow /> : glow === 'rings' ? <Rings /> : null;
   // In a panel the glow lives inside the panel, or the panel color would cover it
   const onSection = frame !== 'panel' && glow !== 'none';
+  const tight = spacing === 'none';
+  // Under the header the content starts below the bar: the section space plus the bar, or the bar alone without the space
+  const headerPad = tight ? ' pt-[var(--os-header-offset,0px)]' : ' pt-[calc(var(--os-spacing-section)+var(--os-header-offset,0px))]';
   const sectionClasses = [
     frame === 'panel' ? 'px-2' : '',
     tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
     onSection ? glowHost : '',
     revealOn ? reveal : '',
+    underHeader ? 'mt-[calc(-1*var(--os-header-offset,0px))]' : '',
+    // Without the section space a panel keeps its 8px inset above and below too, which a window Hero takes off its height
+    tight ? (frame === 'panel' ? 'py-2 [--os-hero-inset:1rem]' : '[--os-hero-inset:0px]') : '',
   ]
     .filter(Boolean)
     .join(' ');
   // Content sits above the glow
   const inner = (
-    <div className={`${width}${glow !== 'none' ? ' relative' : ''}${frame === 'rails' ? ' border-x border-misc-divider border-t' : ''}`}>
+    <div className={`${tight ? widthTight : width}${underHeader ? headerPad : ''}${glow !== 'none' ? ' relative' : ''}${frame === 'rails' ? ' border-x border-misc-divider border-t' : ''}`}>
       {children}
     </div>
   );

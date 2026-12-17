@@ -1,6 +1,6 @@
 # Site sections design
 
-Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Built from [the inventory](2026-12-17-site-sections-inventory.md).
+Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Updated again while building batch 2 (see the notes under `Hero`, `SectionIntro` and `LinkRows`). Built from [the inventory](2026-12-17-site-sections-inventory.md).
 
 ## Why
 
@@ -91,6 +91,8 @@ One wrapper for every section. Props:
 | `glow` | `none`, `soft`, `rings` | A slow drifting glow in the theme accent, or dashed rings (motion 10) |
 | `reveal` | boolean | Children marked with `data-reveal` fade and rise in, one after another (motion 6) |
 | `fadeUnderHeader` | boolean | Content blurs and fades as it rises under the header (motion 3) |
+| `underHeader` | boolean | The section starts under the header, so its color, glow or panel shows behind a `clear` or `clear-until-scrolled` bar. It pulls the section up by the header's height and adds the same height as top padding. It must sit directly under the bar: put it first in a `PageShell` with `sections`, not inside the padding of a plain `PageShell`. Added in batch 2, in place of `Hero overlay` |
+| `spacing` | `section` (default), `none` | `none` drops the section's own top and bottom padding, for a section that is one window-height `Hero`. It also sets `--os-hero-inset` (0px, or 1rem in a panel) so the hero can fill the window exactly. In a panel, `none` adds `py-2` so the 8px inset shows on every side, as on oneSlash. Added in batch 2 |
 | `id`, `aria-labelledby` | | Anchor links and a landmark name |
 
 `reveal` uses one `IntersectionObserver` per section. `fadeUnderHeader` uses CSS scroll-driven animation where the browser has it, and does nothing where it does not. Both are off with reduced motion.
@@ -108,17 +110,26 @@ Links on a phone always go in the menu, as today. Glass is 80% page color with `
 
 ### Hero: `Hero` (new)
 
-Content: `pill` (a short news line, can be a link), `mark` (a large logo or app icon), `title`, `lead`, `actions`, `note` (the line that removes a doubt), `media`.
+Content: `pill` (a short news line, can be a link), `mark` (a large logo or app icon), `title`, `lede`, `actions`, `note` (the line that removes a doubt), `media`, `foot` (the row at the bottom of a window-height hero, such as an app count and 'Scroll down').
 
 | Prop | Values |
 |---|---|
 | `layout` | `centered`, `left`, `split` |
-| `mediaPlacement` | `below` (default for `centered` and `left`), `beside` (only `split`). A `CardGrid` of tiles can be the `media`, as on jinhwankim.com |
+| `mediaPlacement` | `below` (default for `centered` and `left`), `beside` (the default for `split`, which keeps its media beside the words). A `CardGrid` of tiles can be the `media`, as on jinhwankim.com |
 | `height` | `content` (default), `window` |
+| `titleSize` | `page` (default, `text-h3 md:text-h2`, as `PageHeader level={1}`), `display` (`text-h3 md:text-h1`, as oneSlash). Weight stays the theme's 400 |
 | `titleMotion` | `none` (default), `rise` |
-| `overlay` | boolean. The hero starts under the header, so its color, glow or picture shows behind a `clear` or `clear-until-scrolled` bar. Owner's call at the batch 1 review. Uses `--os-header-offset`, which the bar already publishes |
 
-`frame`, `glow` and `tone` come from the `SiteSection` around it. `titleMotion="rise"` takes `title` as an array of lines, and each line rises from behind a mask (motion 4). Lines are the author's, not measured, so no text splitting is needed. Store badges are `actions` content, not a prop.
+`Hero` always renders the page's one h1.
+
+Changes made in batch 2, against the first draft of this table:
+
+- **The overlay is `SiteSection underHeader`, not `Hero overlay`.** The section draws the color, glow and panel that show behind the bar, so the section moves under it. The owner's call (a hero that runs under the header) is kept.
+- **The lead is `lede`**, as in `Closing` and `PageHeader`.
+- **`foot` and `titleSize` are new props.** oneSlash has the foot row and both title sizes.
+- **A window-height hero lives in a `SiteSection spacing="none"`.** Its minimum height is `calc(100svh - var(--os-header-offset, 0px) - var(--os-hero-inset, 0px))`. The header offset is the bar's height, which `SiteHeader` publishes. The hero inset comes from the section (0px, or 1rem in a panel). The hero has its own inner padding. The same formula holds with or without `underHeader`. The first draft used a `--os-hero-offset` variable set to 0 under the header. That counted the bar twice and made the hero taller than the window, so it is dropped. On a phone with a long title the hero grows past the window and nothing is cut off.
+- **`rise` on first paint.** The server markup puts a CSS keyframe, `os-line-rise` in `tokens.css`, on each line. A title in view rises on first paint with no script and no blink. It runs only with `prefers-reduced-motion: no-preference` and on screen. After hydration, only lines below the fold are marked pending and hidden. They rise when they come into view, as in `SiteSection reveal`. With scripts off, or with reduced motion, every line is shown.
+- **A screen reader reads one heading.** Each line is its own mask span with a space between lines, so the h1 reads as one sentence, once. `titleMotion="rise"` takes `title` as an array of lines, and each line rises from behind a mask (motion 4). Lines are the author's, not measured, so no text splitting is needed. Store badges are `actions` content, not a prop.
 
 Released option ids keep their look (owner's call). The released `landing-hero/centered` keeps its id and its left-aligned words, and is retitled 'Words in one column, left'. The new layouts come in as new options, such as `centered-words`, built on `Hero`. The same holds for every released case below: new parts appear in new options, and released examples are not rewritten.
 
@@ -130,9 +141,14 @@ The `landing-hero` rule changes: centered words are allowed when the heading is 
 |---|---|---|
 | `layout` | `stacked` (today, default), `beside`, `centered` | Label in a left column that stays while you scroll, centered intro. In `beside`, `children` go in the right column, so a list or `Accordion` sits beside the label. `SiteSection` makes no columns |
 | `quiet` | string | A second line in the quiet text color (Commentify) |
-| `titleMotion` | `none`, `rise` | As in `Hero` |
+| `titleMotion` | `none`, `rise` | As in `Hero`, with the same first-paint rule. Use it once on a page |
+| `nameStyle` | `plain` (default), `pill` | The label as a pill |
 
-The numbered link rows under the oneSlash statement are `NumberedRow`, which gets a `hoverFill` prop: the row fills from the edge the pointer came in by (motion 8). From the keyboard, focus fills it from the top.
+### Numbered link rows: `LinkRows` (new)
+
+The numbered rows under the oneSlash statement are a new part, `LinkRows`, not a prop on `NumberedRow`. The oneSlash rows are one line each, a number such as '(01)' and a label with an arrow, in a ruled list. `NumberedRow` is a large article with a heading and body text, so a prop would make one part do two jobs. `NumberedRow` stays as released.
+
+Props: `items` (`label`, `href`, `external`) and `numbered`. The row fills from the edge the pointer came in by (motion 8). From the keyboard, focus fills it from the top. With reduced motion the fill does not slide and the row shows its final state. When the list has an `aria-label`, it is wrapped in a `<nav>` with that name, since a named list of site links is navigation. Without it, the list is a plain `ul`.
 
 ### Cards: `Card` (new)
 
@@ -233,7 +249,7 @@ The `site-footer` rule changes: a footer may hold the page's closing words and o
 
 ### Project page: `long-form-page` option (case only)
 
-`case-study`: a category label, a large title and a lead, `FactsRow`, one wide `Figure`, then sections that open with `SectionIntro` (a small label over a large statement) and hold one wide `Figure`, two `Figure`s side by side, or two-across demo `Card`s. Decisions are `NumberedRow`s with a new `as="item"` that makes a row plain, not a link. It ends with outside links and a `LinkCard` to the next project.
+`case-study`: a category label, a large title and a lead, `FactsRow`, one wide `Figure`, then sections that open with `SectionIntro` (a small label over a large statement) and hold one wide `Figure`, two `Figure`s side by side, or two-across demo `Card`s. Decisions are `NumberedRow`s, which are already plain items. It ends with outside links and a `LinkCard` to the next project.
 
 ### Work list: `work-index` (new case)
 
@@ -275,8 +291,8 @@ Each says when to use it.
 Each batch is its own minor release, after the owner's review.
 
 1. **Top and bottom of every page.** `SiteSection` (frame, tone, glow, reveal), `SiteHeader` (`surface` with all four values, `linksAlign`, `linkMotion`), `SiteFooter` extensions, `Closing`. Header and footer share one letter-roll helper. Builder's call. Cases: `site-header`, `site-footer`, `page-end`.
-2. **Openers.** `Heading` gains h3 and h2 sizes from the existing type scale, with no new token (owner's call at the batch 1 review). `Hero` with `titleMotion` and `overlay`, `SectionIntro` layouts, `NumberedRow hoverFill`. Cases: `landing-hero`, a new `section-statement` case.
-3. **Middles.** `Card` first, then `CardGrid` (with `masonry`), `MediaRow`, `LogoRow`, `PlanGrid`, `Accordion` extensions, `NumberedRow as="item"`. Cases: `feature-grid`, new `works-with`, `pricing-section`, `faq`, `product-cards`, `own-agent-setup`, new `work-index`, `long-form-page` `case-study`.
+2. **Openers.** `Heading` gains h1, h2 and h3 sizes from the existing type scale, with no new token (owner's call at the batch 1 review). `Hero` with `titleMotion`, `SiteSection underHeader` and `spacing`, `SectionIntro` layouts, and `LinkRows`. Cases: `landing-hero`, a new `section-statement` case.
+3. **Middles.** `Card` first, then `CardGrid` (with `masonry`), `MediaRow`, `LogoRow`, `PlanGrid`, `Accordion` extensions. Cases: `feature-grid`, new `works-with`, `pricing-section`, `faq`, `product-cards`, `own-agent-setup`, new `work-index`, `long-form-page` `case-study`.
 4. **Moving parts and pages.** `CardStrip` (of `Card`s), `useAutoAdvance`, `product-demo` options, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the `site-home-page` recipes, `portfolio` included.
 
 ## Left to the builder
