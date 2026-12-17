@@ -11,3 +11,4 @@ export declare const LargeMark: Story;
 export declare const ProductBelow: Story;
 export declare const RisingTitle: Story;
 export declare const LongTitleOnAPhone: Story;
+export declare const ReadBeforeFirstPaint: Story;

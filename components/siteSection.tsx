@@ -11,7 +11,7 @@ export interface SiteSectionProps {
   glow?: 'none' | 'soft' | 'rings';
   /** Children marked `data-reveal` fade in one after another when the section scrolls into view. Nothing is hidden without a script or with reduced motion. */
   reveal?: boolean;
-  /** The section starts under a sticky `SiteHeader`: it pulls up by the bar's height (`--os-header-offset`) and pads its content down by the same amount, so its background, glow and panel show behind the bar. */
+  /** The section starts under a sticky `SiteHeader`: it pulls up by the bar's height (`--os-header-offset`) and pads its content down by the same amount, so its background, glow and panel show behind the bar. Make it the first thing under the `SiteHeader`, in a `PageShell` with `sections`. Inside a plain `PageShell` the top padding keeps it below the bar. */
   underHeader?: boolean;
   /** `section` pads the content above and below by the section space. `none` drops that padding, for a `Hero` with `height="window"` that fills the window itself: a panel then keeps an 8px inset on every side, and the section sets `--os-hero-inset` (the panel's inset above and below) for the hero. Default `section`. */
   spacing?: 'section' | 'none';

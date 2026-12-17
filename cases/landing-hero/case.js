@@ -42,11 +42,12 @@ module.exports = {
     'Let the title wrap. A long word breaks inside the column and nothing scrolls sideways.',
     'Name the picture for a screen reader: say what is in it. Use `Figure` with `crop`, so the picture keeps its shape at every width.',
     "Show the words first and the picture under them on a phone. `Grid columns={2}` stacks the two parts in the order you write them.",
-    'Use `Hero` for `centered-words` and `window`. The released options keep `PageHeader`.',
+    'Build `centered-words` and `window` with `Hero`. Build `centered` and `split` with `PageHeader`.',
     'Use `mark` for one large mark, the brand\'s, above the words.',
     'Use `pill` for one short news line above the title.',
     'Use `foot` for facts and a link down the page, and nothing else.',
     'Put a `Hero` with `height="window"` in a `SiteSection` with `spacing="none"`, so the section adds no space above and below. The hero sets its own height.',
+    'Give that section `underHeader` and make it the first thing under the `SiteHeader`. Put it in a `PageShell` with `sections`, not inside the padding of a plain `PageShell`, or it sits below the bar.',
     "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves.",
   ],
   dont: [

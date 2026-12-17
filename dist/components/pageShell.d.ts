@@ -11,6 +11,11 @@ export interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
      * Not for content a phone needs.
      */
     aside?: React.ReactNode;
+    /**
+     * The page is a stack of `SiteSection`s, which bring their own width and space. The `<main>` adds no column and no padding,
+     * so the first section can start right under a `SiteHeader` (with `underHeader`). `wide`, `fluid` and `aside` do nothing with it.
+     */
+    sections?: boolean;
 }
 declare const PageShell: React.ForwardRefExoticComponent<PageShellProps & React.RefAttributes<HTMLElement>>;
 export default PageShell;

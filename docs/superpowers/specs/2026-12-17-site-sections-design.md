@@ -91,7 +91,7 @@ One wrapper for every section. Props:
 | `glow` | `none`, `soft`, `rings` | A slow drifting glow in the theme accent, or dashed rings (motion 10) |
 | `reveal` | boolean | Children marked with `data-reveal` fade and rise in, one after another (motion 6) |
 | `fadeUnderHeader` | boolean | Content blurs and fades as it rises under the header (motion 3) |
-| `underHeader` | boolean | The section starts under the header, so its color, glow or panel shows behind a `clear` or `clear-until-scrolled` bar. It adds the header's height as top padding. Added in batch 2, in place of `Hero overlay` |
+| `underHeader` | boolean | The section starts under the header, so its color, glow or panel shows behind a `clear` or `clear-until-scrolled` bar. It pulls the section up by the header's height and adds the same height as top padding. It must sit directly under the bar: put it first in a `PageShell` with `sections`, not inside the padding of a plain `PageShell`. Added in batch 2, in place of `Hero overlay` |
 | `spacing` | `section` (default), `none` | `none` drops the section's own top and bottom padding, for a section that is one window-height `Hero`. It also sets `--os-hero-inset` (0px, or 1rem in a panel) so the hero can fill the window exactly. In a panel, `none` adds `py-2` so the 8px inset shows on every side, as on oneSlash. Added in batch 2 |
 | `id`, `aria-labelledby` | | Anchor links and a landmark name |
 

@@ -43,8 +43,9 @@ export default function SiteHeader(_a) {
     var _k = useState(true), firstRead = _k[0], setFirstRead = _k[1];
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
-    // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin)
-    useEffect(function () {
+    // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin,
+    // a SiteSection with underHeader). A layout effect sets it before the first client paint, so a window Hero does not shrink after it.
+    useIsomorphicLayoutEffect(function () {
         var bar = barRef.current;
         if (!bar)
             return;

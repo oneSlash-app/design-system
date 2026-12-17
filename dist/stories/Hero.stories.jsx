@@ -118,3 +118,25 @@ export var LongTitleOnAPhone = {
       </SiteSection>
     </Bleed>); },
 };
+// For tests/interactions.spec.ts only: a sibling after the bar reads `--os-header-offset` and the hero's height in its own
+// layout effect. Layout effects run in order and before the first paint, so what it sees is what the first paint shows.
+var ReadBeforePaint = function () {
+    React.useLayoutEffect(function () {
+        var hero = document.querySelector("section#top");
+        window.beforePaint = {
+            offset: document.documentElement.style.getPropertyValue("--os-header-offset"),
+            hero: hero ? hero.getBoundingClientRect().height : -1,
+        };
+    }, []);
+    return null;
+};
+export var ReadBeforeFirstPaint = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      <SiteHeader surface="clear" brand={{ href: "/", name: "Acme" }} links={[{ label: "Apps", href: "#apps" }]}/>
+      <SiteSection id="top" frame="panel" glow="soft" underHeader spacing="none">
+        <Hero height="window" titleSize="display" title={["Less noise.", "More done."]} foot={foot}/>
+      </SiteSection>
+      <ReadBeforePaint />
+    </Bleed>); },
+};

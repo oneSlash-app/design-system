@@ -11549,6 +11549,49 @@ test.describe('Hero', () => {
     const footBox = (await hero.getByText('3 apps live today').boundingBox())!;
     expect(footBox.y + footBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
   });
+
+  for (const size of [{ width: 1024, height: 768 }, { width: 375, height: 812 }]) {
+    test(`landing-hero window case: the panel starts behind the bar and the hero fills the window, foot in view, at ${size.width}px`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/iframe.html?id=cases--landing-hero-window&viewMode=story');
+      const bar = page.locator('header');
+      await expect(bar).toBeVisible();
+      const barHeight = (await bar.boundingBox())!.height;
+      await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${barHeight}px`);
+      // Storybook pads the page by 1rem. Scroll past it, so the top of the page is the top of the window.
+      const frame = await bar.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      await page.evaluate((y) => window.scrollTo(0, y), frame);
+      await expect.poll(async () => Math.round((await bar.boundingBox())!.y)).toBe(0);
+      const section = page.locator('#window-main > section').first();
+      const sectionBox = (await section.boundingBox())!;
+      // The section starts at the top of the page, behind the bar, and its panel 8px in
+      expect(Math.abs(sectionBox.y)).toBeLessThanOrEqual(1);
+      const panel = (await section.locator('> div').boundingBox())!;
+      expect(panel.y).toBeLessThan(barHeight);
+      // 8px in from the section's side (the frame's 1rem side padding stays)
+      expect(Math.round(panel.x - sectionBox.x)).toBe(8);
+      expect(Math.abs(sectionBox.y + sectionBox.height - size.height)).toBeLessThanOrEqual(2);
+      const foot = (await page.getByText('Made by Dana Lee and the Acme team').boundingBox())!;
+      expect(foot.y).toBeGreaterThanOrEqual(barHeight);
+      expect(foot.y + foot.height).toBeLessThanOrEqual(size.height);
+      const scrollLink = (await page.getByRole('link', { name: 'Scroll to features' }).boundingBox())!;
+      expect(scrollLink.y + scrollLink.height).toBeLessThanOrEqual(size.height);
+    });
+  }
+
+  test('a window hero under the bar: the bar sets its height before the first paint', async ({ page }) => {
+    // The story reads the offset and the hero's height in a layout effect of a sibling after the bar, which runs before
+    // the first paint. A passive effect in the bar would only set the offset after it.
+    await page.goto('/iframe.html?id=components-hero--read-before-first-paint&viewMode=story');
+    const bar = page.locator('header');
+    await expect(bar).toBeVisible();
+    const barHeight = (await bar.boundingBox())!.height;
+    const seen = await page.evaluate(() => (window as unknown as { beforePaint: { offset: string; hero: number } }).beforePaint);
+    expect(seen.offset).toBe(`${barHeight}px`);
+    // The section is already its final height, so nothing moves after the first paint
+    const final = (await page.locator('section#top').boundingBox())!.height;
+    expect(Math.abs(seen.hero - final)).toBeLessThanOrEqual(1);
+  });
 });
 
 test.describe('SectionIntro', () => {

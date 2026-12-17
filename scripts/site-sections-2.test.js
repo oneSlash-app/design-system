@@ -361,3 +361,21 @@ test('LinkRows rows move only with motion-safe transitions', () => {
   assert.match(out, /data-link-rows-tile="" class="[^"]*motion-reduce:transition-none" style="transform:translateY\(-100%\)"/);
   assert.match(out, /group-focus-visible:opacity-100[^"]*motion-reduce:translate-x-0 motion-reduce:transition-none/);
 });
+
+// PageShell sections: a page of SiteSections, so a window hero can start right under the bar
+const PageShell = require(path.join(dist, 'components', 'pageShell.jsx')).default;
+
+test('PageShell sections is a bare main: no column and no padding', () => {
+  assert.equal(html(h(PageShell, { sections: true, id: 'm', tabIndex: -1 }, 'x')), '<main class="min-h-screen " id="m" tabindex="-1">x</main>');
+});
+
+test('the landing-hero window case puts its window hero first in a PageShell with sections', () => {
+  const fs = require('node:fs');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'cases', 'landing-hero', 'window.tsx'), 'utf8');
+  assert.match(src, /<PageShell sections id="window-main" tabIndex=\{-1\}>\s*(\{\/\*[^]*?\*\/\}\s*)?<SiteSection frame="panel" glow="soft" underHeader spacing="none">/);
+  // Every #link goes to an id on the page, and the second section is named by its heading
+  const ids = new Set([...src.matchAll(/\bid[=:]\s*["'{]?["']?([\w-]+)/g)].map((m) => m[1]));
+  for (const [, target] of src.matchAll(/href[=:]\s*["'{]?["']?#([\w-]+)/g)) assert.ok(ids.has(target), `#${target} is on the page`);
+  const label = src.match(/aria-labelledby="([\w-]+)"/)[1];
+  assert.match(src, new RegExp(`<Heading [^>]*id="${label}"`));
+});
