@@ -19,6 +19,12 @@ module.exports = {
       useWhen: 'A reading page leads to the next thing to read.',
       example: 'next-link.tsx',
     },
+    {
+      id: 'centered',
+      title: 'Centered closing words',
+      useWhen: 'A short closing line and its actions should stand alone at the end, over a soft glow.',
+      example: 'centered.tsx',
+    },
   ],
   do: [
     "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.",
@@ -26,6 +32,7 @@ module.exports = {
     'Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.',
     "Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.",
     'Put the block after the last section and before the `SiteFooter`.',
+    'Use `Closing layout="centered"` inside `SiteSection glow="soft"` for `centered`.',
   ],
   dont: [
     'Do not use both blocks on one page. A page ends one way.',

@@ -7917,7 +7917,8 @@
         "Use a `Surface` for `cta-band`, with a level 2 `Heading`, one line of lede and the page's actions: a primary 'Sign Up' and one secondary.",
         "Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.",
         "Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.",
-        "Put the block after the last section and before the `SiteFooter`."
+        "Put the block after the last section and before the `SiteFooter`.",
+        "Use `Closing layout=\"centered\"` inside `SiteSection glow=\"soft\"` for `centered`."
       ],
       "dont": [
         "Do not use both blocks on one page. A page ends one way.",
@@ -7953,6 +7954,18 @@
             "PageShell",
             "Paragraph",
             "Stack"
+          ]
+        },
+        {
+          "id": "centered",
+          "title": "Centered closing words",
+          "useWhen": "A short closing line and its actions should stand alone at the end, over a soft glow.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport Closing from 'oneslash-design-system/components/closing';\nimport Button from 'oneslash-design-system/components/button';\n\nexport default function PageEndCentered() {\n  return (\n    <PageShell>\n      {/* The last block of the page: short words and the same actions as the header and the hero, over a soft glow. */}\n      <SiteSection glow=\"soft\">\n        <Closing\n          layout=\"centered\"\n          title=\"Bring your team and its agent together\"\n          lead=\"Start on Free with 3 members, and add people when you need them.\"\n          actions={\n            <>\n              <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n              <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n            </>\n          }\n          note=\"No card needed.\"\n        />\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Closing",
+            "PageShell",
+            "SiteSection"
           ]
         }
       ]
@@ -10131,10 +10144,12 @@
         "Put the legal line last, in `legal`: the year and the name, and the license if there is one, such as '© 2026 Acme. Released under the MIT License.'",
         "Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words '(opens in a new tab)' say so.",
         "Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.",
-        "Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link."
+        "Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link.",
+        "Pass `Closing` as `closing` to end the page inside the footer. Use the same action labels as the header and the hero.",
+        "Use `linkMotion=\"roll\"` and `largeLogo` together or not at all. They are one look."
       ],
       "dont": [
-        "Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.",
+        "Do not put a heading or a Button in the footer, except the page's closing words and one Button in `closing`.",
         "Do not open an external link in a new tab without saying so.",
         "Do not repeat a long sentence of the page in the footer.",
         "Do not hide a link on a phone. The columns sit two across.",
@@ -10167,6 +10182,35 @@
             "SiteFooter",
             "Stack"
           ]
+        },
+        {
+          "id": "closing",
+          "title": "The page closes in the footer",
+          "useWhen": "The closing words and the footer read as one last block, with a large logo.",
+          "source": "'use client';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport Closing from 'oneslash-design-system/components/closing';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst columns = [\n  {\n    title: 'Product',\n    links: [\n      { label: 'Features', href: '#features' },\n      { label: 'Pricing', href: '#pricing' },\n      { label: 'Docs', href: '#docs' },\n    ],\n  },\n  {\n    title: 'Company',\n    links: [\n      { label: 'About', href: '#about' },\n      { label: 'Blog', href: '#blog' },\n      { label: 'Contact', href: '#contact' },\n    ],\n  },\n  {\n    title: 'Legal',\n    links: [\n      { label: 'Terms', href: '#terms' },\n      { label: 'Privacy', href: '#privacy' },\n    ],\n  },\n];\n\nexport default function SiteFooterClosing() {\n  return (\n    <>\n      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}\n      <Center width=\"page\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">About Acme</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme helps small teams share files and decide together.</Paragraph>\n        </Stack>\n      </Center>\n      {/* The closing words come first, then the brand and links. The large logo ends the page. */}\n      <SiteFooter\n        closing={\n          <Closing\n            layout=\"centered\"\n            title=\"Bring your team and its agent together\"\n            lead=\"Start on Free with 3 members, and add people when you need them.\"\n            actions={<Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n          />\n        }\n        brand={{ href: '#top', name: 'Acme' }}\n        columns={columns}\n        legal=\"© 2026 Acme. All rights reserved.\"\n        linkMotion=\"roll\"\n        largeLogo\n      />\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Center",
+            "Closing",
+            "Heading",
+            "Paragraph",
+            "SiteFooter",
+            "Stack"
+          ]
+        },
+        {
+          "id": "brand-beside",
+          "title": "Brand beside the links",
+          "useWhen": "The brand needs a line of its own, such as what the site is, next to many link columns.",
+          "source": "'use client';\nimport SiteFooter from 'oneslash-design-system/components/siteFooter';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport { Center, Stack } from 'oneslash-design-system/components/layout';\n\nconst columns = [\n  {\n    title: 'Product',\n    links: [\n      { label: 'Features', href: '#features' },\n      { label: 'Pricing', href: '#pricing' },\n      { label: 'Changelog', href: '#changelog' },\n      { label: 'Docs', href: '#docs' },\n    ],\n  },\n  {\n    title: 'Company',\n    links: [\n      { label: 'About', href: '#about' },\n      { label: 'Blog', href: '#blog' },\n      { label: 'Contact', href: '#contact' },\n    ],\n  },\n  {\n    title: 'Follow',\n    links: [\n      { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },\n      { label: 'Newsletter', href: '#newsletter' },\n    ],\n  },\n  {\n    title: 'Legal',\n    links: [\n      { label: 'Terms', href: '#terms' },\n      { label: 'Privacy', href: '#privacy' },\n    ],\n  },\n];\n\nexport default function SiteFooterBrandBeside() {\n  return (\n    <>\n      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}\n      <Center width=\"page\">\n        <Stack gap=\"large\">\n          <Heading level={1} size=\"h5\">About Acme</Heading>\n          <Paragraph tone=\"secondary\" measure=\"none\">Acme helps small teams share files and decide together.</Paragraph>\n        </Stack>\n      </Center>\n      {/* From md the brand, the badge and the legal line stand in a column beside the link columns. */}\n      <SiteFooter\n        brand={{ href: '#top', name: 'Acme' }}\n        badge={<Tag variant=\"dot\" size=\"small\" color=\"success\" label=\"All systems normal\" />}\n        columns={columns}\n        legal=\"© 2026 Acme. All rights reserved.\"\n        brandBeside\n      />\n    </>\n  );\n}\n",
+          "uses": [
+            "Center",
+            "Heading",
+            "Paragraph",
+            "SiteFooter",
+            "Stack",
+            "Tag"
+          ]
         }
       ]
     },
@@ -10191,7 +10235,9 @@
         "Pass search and the theme menu as `phoneAction`, so they stay at the end of the bar on a phone. With no `links` and no `actions` there is no menu.",
         "Keep the section tabs in the bar, so no section is hidden. On a phone, put the pages of the open section in a menu, as the case 'Menu on a phone' shows in 'Sections with their pages'.",
         "Open the theme menu as the case 'Theme switcher' says, and open search as the case 'Site search' says.",
-        "Show a logged-in visitor one Button, 'Open App', in place of 'Log In' and 'Sign Up'."
+        "Show a logged-in visitor one Button, 'Open App', in place of 'Log In' and 'Sign Up'.",
+        "Use `surface=\"glass\"` when the page scrolls under the bar. Use `surface=\"clear-until-scrolled\"` when the hero should reach the top of the window. With `clear-until-scrolled`, keep what is under the top of the page dark or light enough for the links to read.",
+        "Use `linksAlign=\"center\"` with three to five links. With fewer, keep them at the start."
       ],
       "dont": [
         "Do not show more than five links in the bar.",
@@ -10234,6 +10280,38 @@
             "Tab",
             "TabsContainer",
             "Tooltip"
+          ]
+        },
+        {
+          "id": "glass",
+          "title": "Glass bar over the page",
+          "useWhen": "The page scrolls under the bar and should stay faintly in view.",
+          "source": "'use client';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Features', href: '#features', current: true },\n  { label: 'Pricing', href: '#pricing' },\n  { label: 'Changelog', href: '#changelog' },\n  { label: 'Docs', href: '#docs' },\n];\n\nexport default function SiteHeaderGlass() {\n  return (\n    <>\n      {/* The bar is the page color at 80%, with the page blurred behind it. */}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        surface=\"glass\"\n        actions={<Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Log In\" href=\"#log-in\" />}\n        phoneAction={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n        mainId=\"glass-main\"\n      />\n      <PageShell id=\"glass-main\" tabIndex={-1}>\n        {/* The hero sits under the bar, so the bar has something to show over. */}\n        <SiteSection glow=\"soft\" aria-labelledby=\"glass-hero\">\n          <Stack gap=\"xlarge\">\n            <Heading level={1} size=\"h4\" id=\"glass-hero\">Share files and decide together</Heading>\n            <Paragraph tone=\"secondary\" measure=\"lede\">Acme keeps your files, your notes and your team's choices in one place.</Paragraph>\n            <Cluster>\n              <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n              <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n            </Cluster>\n          </Stack>\n        </SiteSection>\n        {/* More content, so the page scrolls under the bar. */}\n        <SiteSection aria-labelledby=\"glass-more\">\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"glass-more\">Everything in one place</Heading>\n            <Paragraph tone=\"secondary\" measure=\"none\">Add a file and your team sees it at once. Leave a note on it. Mark the choice when you have made it.</Paragraph>\n            <Paragraph tone=\"secondary\" measure=\"none\">Acme works on a phone, a tablet and a laptop. Your files are the same on all of them.</Paragraph>\n            <Paragraph tone=\"secondary\" measure=\"none\">Start on Free with 3 members, and add people when you need them.</Paragraph>\n          </Stack>\n        </SiteSection>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "SiteSection",
+            "Stack"
+          ]
+        },
+        {
+          "id": "clear-until-scrolled",
+          "title": "Clear until the page scrolls",
+          "useWhen": "The hero's color or picture should reach the top of the window.",
+          "source": "'use client';\nimport SiteHeader from 'oneslash-design-system/components/siteHeader';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Button from 'oneslash-design-system/components/button';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst links = [\n  { label: 'Features', href: '#features', current: true },\n  { label: 'Pricing', href: '#pricing' },\n  { label: 'Changelog', href: '#changelog' },\n  { label: 'Docs', href: '#docs' },\n];\n\nexport default function SiteHeaderClearUntilScrolled() {\n  return (\n    <>\n      {/* No bar at the top of the page. It turns to glass once the page scrolls. */}\n      <SiteHeader\n        brand={{ href: '#top', name: 'Acme' }}\n        links={links}\n        surface=\"clear-until-scrolled\"\n        linksAlign=\"center\"\n        actions={<Button size=\"medium\" type=\"tertiary\" state=\"enabled\" label=\"Log In\" href=\"#log-in\" />}\n        phoneAction={<Button size=\"medium\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />}\n        mainId=\"clear-until-scrolled-main\"\n      />\n      <PageShell id=\"clear-until-scrolled-main\" tabIndex={-1}>\n        {/* The hero sits under the bar, so the bar has something to show over. */}\n        <SiteSection glow=\"soft\" aria-labelledby=\"clear-until-scrolled-hero\">\n          <Stack gap=\"xlarge\">\n            <Heading level={1} size=\"h4\" id=\"clear-until-scrolled-hero\">Share files and decide together</Heading>\n            <Paragraph tone=\"secondary\" measure=\"lede\">Acme keeps your files, your notes and your team's choices in one place.</Paragraph>\n            <Cluster>\n              <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"#sign-up\" />\n              <Button size=\"large\" type=\"secondary\" state=\"enabled\" label=\"See How It Works\" href=\"#how-it-works\" />\n            </Cluster>\n          </Stack>\n        </SiteSection>\n        {/* More content, so the page scrolls under the bar. */}\n        <SiteSection aria-labelledby=\"clear-until-scrolled-more\">\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"clear-until-scrolled-more\">Everything in one place</Heading>\n            <Paragraph tone=\"secondary\" measure=\"none\">Add a file and your team sees it at once. Leave a note on it. Mark the choice when you have made it.</Paragraph>\n            <Paragraph tone=\"secondary\" measure=\"none\">Acme works on a phone, a tablet and a laptop. Your files are the same on all of them.</Paragraph>\n            <Paragraph tone=\"secondary\" measure=\"none\">Start on Free with 3 members, and add people when you need them.</Paragraph>\n          </Stack>\n        </SiteSection>\n      </PageShell>\n    </>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "PageShell",
+            "Paragraph",
+            "SiteHeader",
+            "SiteSection",
+            "Stack"
           ]
         }
       ]
