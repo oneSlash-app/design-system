@@ -18,7 +18,8 @@ var STEPS = [0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, SHOWN];
 var inView = function (visible, height, windowHeight) {
     return height > 0 && (visible / height >= SHOWN || visible >= SHOWN * windowHeight);
 };
-var SoftGlow = function () { return (<div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-24 mx-auto h-72 w-[min(60rem,100%)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--os-color-accent-main)/0.25),transparent)] blur-3xl [animation:os-glow-drift_24s_ease-in-out_infinite_alternate] motion-reduce:[animation:none]"/>); };
+// The glow stays inside the section and fades out at its top and bottom edges, so overflow-clip never shows a hard line
+var SoftGlow = function () { return (<div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-72 w-[min(60rem,100%)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--os-color-accent-main)/0.25),transparent)] blur-3xl [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_60%,transparent)] [animation:os-glow-drift_24s_ease-in-out_infinite_alternate] motion-reduce:[animation:none]"/>); };
 var Rings = function () { return (<div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
     <div className="relative size-[56rem] shrink-0 [animation:os-rings-turn_120s_linear_infinite] motion-reduce:[animation:none]">
       <div className="absolute inset-0 rounded-full border border-dashed border-misc-divider"/>
@@ -39,7 +40,8 @@ export default function SiteSection(_a) {
         var section = ref.current;
         if (!armReveal || !section || typeof IntersectionObserver === 'undefined')
             return;
-        var items = Array.from(section.querySelectorAll('[data-reveal]'));
+        // A nested reveal section claims its own children, so this one leaves them
+        var items = Array.from(section.querySelectorAll('[data-reveal]')).filter(function (el) { return el.closest('[data-os-reveal-section]') === section; });
         var windowHeight = window.innerHeight;
         var pending = items.filter(function (el) {
             var rect = el.getBoundingClientRect();
@@ -92,7 +94,7 @@ export default function SiteSection(_a) {
     var inner = (<div className={"".concat(width).concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
       {children}
     </div>);
-    return (<section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined}>
+    return (<section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined} data-os-reveal-section={revealOn ? '' : undefined}>
       {onSection && glowLayer}
       {frame === 'panel' ? (<div className={"rounded-container bg-background-panel ".concat(glow !== 'none' ? glowHost : '')}>
           {glowLayer}
@@ -100,3 +102,4 @@ export default function SiteSection(_a) {
         </div>) : (inner)}
     </section>);
 }
+export { SiteSection };

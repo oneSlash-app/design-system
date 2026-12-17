@@ -13,3 +13,4 @@ export interface SiteSectionProps {
     children: React.ReactNode;
 }
 export default function SiteSection({ frame, tone, glow, reveal: revealOn, id, 'aria-labelledby': labelledBy, children, }: SiteSectionProps): React.JSX.Element;
+export { SiteSection };

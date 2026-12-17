@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
@@ -12,8 +12,10 @@ var SURFACE_CLASS = {
     glass: 'sticky top-0 z-10 bg-background-default/80 backdrop-blur-md border-b border-misc-divider',
     clear: 'sticky top-0 z-10',
     // The hairline is there but transparent, so the bar does not change height when it fills in
-    'clear-until-scrolled': 'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
+    'clear-until-scrolled': 'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[first-read=true]:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
 };
+// A layout effect does not run on the server and warns there
+var useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 // How far the page scrolls before a 'clear-until-scrolled' bar turns to glass
 var SCROLLED_AFTER = 8;
 // Tailwind's md breakpoint: the links are a row in the bar from here up
@@ -37,6 +39,8 @@ export default function SiteHeader(_a) {
     var barRef = useRef(null);
     // Only read for 'clear-until-scrolled'. The server renders false; the first client effect reads the real scroll.
     var _j = useState(false), scrolled = _j[0], setScrolled = _j[1];
+    // True until the first read has painted, so a page that opens scrolled shows glass at once and does not fade it in
+    var _k = useState(true), firstRead = _k[0], setFirstRead = _k[1];
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
     // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin)
@@ -68,13 +72,23 @@ export default function SiteHeader(_a) {
             root.style.removeProperty('--os-header-offset');
         };
     }, []);
-    useEffect(function () {
+    // A layout effect reads the scroll before the first paint, so the bar never paints clear and then runs the transition
+    useIsomorphicLayoutEffect(function () {
         if (surface !== 'clear-until-scrolled')
             return;
         var read = function () { return setScrolled(window.scrollY > SCROLLED_AFTER); };
         read();
+        // The transition is switched on after two frames: the first has painted the bar in its real state
+        var second = 0;
+        var first = requestAnimationFrame(function () {
+            second = requestAnimationFrame(function () { return setFirstRead(false); });
+        });
         window.addEventListener('scroll', read, { passive: true });
-        return function () { return window.removeEventListener('scroll', read); };
+        return function () {
+            cancelAnimationFrame(first);
+            cancelAnimationFrame(second);
+            window.removeEventListener('scroll', read);
+        };
     }, [surface]);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
@@ -112,7 +126,7 @@ export default function SiteHeader(_a) {
         if (roll === void 0) { roll = false; }
         return (<ul className={"m-0 flex list-none p-0 ".concat(vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5')}>
       {items.map(function (link) { return (<li key={link.href + link.label}>
-          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(roll ? 'group ' : '').concat(focusRing)}>
+          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(roll ? 'group/roll ' : '').concat(focusRing)}>
             {roll ? <RollText text={link.label}/> : link.label}
           </a>
         </li>); })}
@@ -123,7 +137,7 @@ export default function SiteHeader(_a) {
     </nav>); };
     // The Drawer is a sibling of the header: a sticky header is a stacking context, and the panel must sit above the page
     return (<>
-      <header ref={barRef} className={SURFACE_CLASS[surface]} data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined}>
+      <header ref={barRef} className={SURFACE_CLASS[surface]} data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined} data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}>
         <a href={"#".concat(mainId)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing)}>
           {skipLabel}
         </a>

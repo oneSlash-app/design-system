@@ -7,7 +7,7 @@ import { RollText } from '../internal/rollText';
 var columnCount = ['md:grid-cols-1', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-4'];
 var FooterLink = function (_a) {
     var link = _a.link, roll = _a.roll;
-    return (<Link href={link.href} size="body2" openInNewTab={link.external} announceNewTab={link.external} className={roll ? 'group' : undefined}>
+    return (<Link href={link.href} size="body2" openInNewTab={link.external} announceNewTab={link.external} className={roll ? 'group/roll' : undefined}>
     {roll ? <RollText text={link.label}/> : link.label}
   </Link>);
 };

@@ -16,7 +16,7 @@ For: a marketing site, an app
 - Keep the section tabs in the bar, so no section is hidden. On a phone, put the pages of the open section in a menu, as the case 'Menu on a phone' shows in 'Sections with their pages'.
 - Open the theme menu as the case 'Theme switcher' says, and open search as the case 'Site search' says.
 - Show a logged-in visitor one Button, 'Open App', in place of 'Log In' and 'Sign Up'.
-- Use `surface="glass"` when the page scrolls under the bar. Use `surface="clear-until-scrolled"` when the hero should reach the top of the window. With `clear-until-scrolled`, keep what is under the top of the page dark or light enough for the links to read.
+- Use `surface="glass"` when the page scrolls under the bar. Use `surface="clear-until-scrolled"` when the bar should have no line at the top of the page and turn to glass once the page scrolls. With `clear-until-scrolled`, keep what is under the top of the page dark or light enough for the links to read.
 - Use `linksAlign="center"` with three to five links. With fewer, keep them at the start.
 
 ## Don't
@@ -252,7 +252,7 @@ export default function SiteHeaderGlass() {
 
 ## Option: Clear until the page scrolls
 
-Use when: The hero's color or picture should reach the top of the window.
+Use when: The bar should have no line at the top of the page and turn to glass once the page scrolls.
 
 Uses: `Button`, `Cluster`, `Heading`, `PageShell`, `Paragraph`, `SiteHeader`, `SiteSection`, `Stack`
 
