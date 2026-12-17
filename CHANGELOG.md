@@ -9,12 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Rules learned from the Mac and iPhone apps. Text only: no part changes. The MCP server can show the options of a case.
+## [2.38.0] - 2026-12-16
+
+The MCP server can advise how to design a page or a screen, and show the options of a case in a view. Also rules learned from the Mac and iPhone apps. No part changes.
 
 ### Added
 
 - The MCP server has a seventh tool, `show_options`. It takes a case, the option you recommend and why, and shows every option's live example in a view, the recommended one first, in light and dark. The view is an MCP App (`ui://oneslash-design-system/options`), so claude.ai and Claude Desktop show it. Other clients get the options as text.
-
+- The MCP server's instructions and the Claude Code skill can advise someone how to design something: pick the surface, find the cases, recommend one option and say why, then show every option. Where no view shows, the skill builds a page with each example in a frame. Plugin 1.2.0.
 - `DESIGN.md`: under a title, toolbar buttons or pinned rows on Apple, use the hard scroll edge effect, with pinned rows in `.safeAreaBar`.
 - Case 'Sidebar with sections and counts': show a status icon only when the state needs a look, and say the status in words. On a Mac, leave 24 points free at the right of a section header that closes, for the system's arrow.
 - Case 'Agent question': how to build it on Apple and Android.
