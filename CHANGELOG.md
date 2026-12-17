@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.40.0] - 2026-12-17
+
+Site sections, batch 2: the openers. A hero for the top of a page, three ways to open a section, and link rows whose fill follows the pointer. Released markup is unchanged when the new props are not used.
+
+### Added
+
+- `Hero`: the opening words of a page. `layout` (`centered`, `left`, `split`), `title` as a string or lines, `titleSize` (`page`, `display`), `titleMotion="rise"`, `pill`, `mark`, `lede`, `actions`, `note`, `media` with `mediaPlacement`, `height` (`content`, `window`) and `foot`. A rising title is drawn by CSS on the first paint, so a server-rendered title never blinks.
+- `LinkRows`: full-width link rows, numbered or not. On hover the fill slides in from the edge the pointer came in by. With an `aria-label` the list is a named `nav`.
+- `SectionIntro`: `layout` (`stacked`, `beside`, `centered`), `nameStyle="pill"`, `statement` as lines, `quiet` and `titleMotion`.
+- `SiteSection`: `underHeader`, so the first section runs under a glass or clear bar, and `spacing="none"` for a window-tall hero.
+- `PageShell`: `sections`, a bare `main` with no column or padding, for pages built from `SiteSection`s.
+- `Heading`: sizes `h1`, `h2` and `h3`.
+- The keyframe `os-line-rise`.
+- New case options: 'Landing hero' `centered-words` and `window`. New case 'Section statement' with `stacked`, `beside` and `centered`.
+
+### Changed
+
+- `SiteHeader` sets `--os-header-offset` before the first paint.
+- Case 'Landing hero': `centered` is titled 'Words in one column, left'. Words may be centered when the heading is two lines or less and the lede three or less. A title may rise in once.
+
 ## [2.39.0] - 2026-12-17
 
 Site sections, batch 1: the top and bottom of every page. A glass header, sections with a frame, tone, glow and fade-in, a closing that can sit in the footer, and footer links whose letters roll. Released markup is unchanged when the new props are not used.
