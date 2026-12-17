@@ -1983,6 +1983,32 @@ test.describe('OnThisPage with history="replace" and keepInView', () => {
   });
 });
 
+test.describe('SiteFooter rolling links', () => {
+  const url = '/iframe.html?id=components-sitefooter--closing&viewMode=story';
+  const letterTransform = async (page: Page) => {
+    const link = page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Features' });
+    const letter = link.locator('[data-roll-letter]').first();
+    await letter.hover();
+    await page.waitForTimeout(700);
+    return letter.evaluate((el) => getComputedStyle(el).transform);
+  };
+
+  test('the letters of a hovered link move up', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    const transform = await letterTransform(page);
+    expect(transform).not.toBe('none');
+    expect(transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  });
+
+  test('with reduced motion the letters stay where they are', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(await letterTransform(page));
+  });
+});
+
 test.describe('SiteHeader surfaces', () => {
   const url = (surface: string, hash = '') => `/iframe.html?id=components-siteheader--surfaces&viewMode=story&args=surface:${surface}${hash}`;
   const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);

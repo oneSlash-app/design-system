@@ -10,7 +10,8 @@ const { dist, htmlWhenReady } = require('./compile-dist');
 const { RollText } = require(path.join(dist, 'internal', 'rollText.jsx'));
 const SiteSection = require(path.join(dist, 'components', 'siteSection.jsx')).default;
 const SiteHeader = require(path.join(dist, 'components', 'siteHeader.jsx')).default;
-const { headerCases } = require('./fixtures/site-parts-props');
+const SiteFooter = require(path.join(dist, 'components', 'siteFooter.jsx')).default;
+const { headerCases, footerCases } = require('./fixtures/site-parts-props');
 const fixture = require('./fixtures/site-parts-2.38.0.json');
 const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
@@ -172,4 +173,63 @@ test('Closing centered sets its title larger than the band, with the type styles
   const centered = html(h(Closing, { layout: 'centered', title: 'T', actions: 'a' }));
   assert.match(centered, /<h2 class="text-h4 md:text-h3[^"]*">T<\/h2>/);
   assert.match(html(h(Closing, { title: 'T', actions: 'a' })), /<h2 class="text-h4 [^"]*">T<\/h2>/);
+});
+
+// SiteFooter: closing, largeLogo, brandBeside, linkMotion, badge
+const fullFooter = footerCases.find(([name]) => name === 'full')[1]();
+
+test('SiteFooter without the new props matches 2.38.0 byte for byte', async () => {
+  for (const [name, props] of footerCases) {
+    assert.equal(await htmlWhenReady(h(SiteFooter, props())), fixture.siteFooter[name], name);
+  }
+});
+
+test('SiteFooter closing comes before the brand and the Footer nav', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, closing: h('div', { id: 'end' }, 'END') }));
+  assert.ok(out.includes('END'));
+  assert.ok(out.indexOf('END') < out.indexOf('aria-label="Footer"'));
+  assert.ok(out.indexOf('END') < out.indexOf('>Acme<'));
+});
+
+test('SiteFooter largeLogo draws the name large and hidden, after the legal line', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, largeLogo: true }));
+  assert.match(out, /<p aria-hidden="true" class="[^"]*text-\[clamp\([^"]*">Acme<\/p>/);
+  assert.ok(out.indexOf('© 2026') < out.lastIndexOf('>Acme<'));
+});
+
+test('SiteFooter largeLogo draws nothing without a brand', () => {
+  const { brand, ...rest } = fullFooter;
+  assert.doesNotMatch(html(h(SiteFooter, { ...rest, largeLogo: true })), /text-\[clamp/);
+});
+
+test('SiteFooter largeLogo uses the brand name even when the brand is a picture', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, brand: { ...fullFooter.brand, src: '/logo.svg', width: 96 }, largeLogo: true }));
+  assert.match(out, /<p aria-hidden="true" class="[^"]*text-\[clamp\([^"]*">Acme<\/p>/);
+});
+
+test('SiteFooter brandBeside puts brand and legal in their own column from md', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, brandBeside: true }));
+  assert.match(out, /md:grid-cols-\[minmax\(0,1fr\)_minmax\(0,2fr\)\]/);
+  assert.ok(out.indexOf('>Acme<') < out.indexOf('© 2026'));
+  assert.ok(out.indexOf('© 2026') < out.indexOf('aria-label="Footer"'));
+});
+
+test('SiteFooter brandBeside with only links keeps the brand column beside the row of links', () => {
+  const out = html(h(SiteFooter, { brand: fullFooter.brand, links: fullFooter.links, legal: 'L', brandBeside: true }));
+  assert.match(out, /md:grid-cols-\[minmax\(0,1fr\)_minmax\(0,2fr\)\]/);
+  assert.match(out, /aria-label="Footer"/);
+});
+
+test('SiteFooter badge sits right after the brand link', () => {
+  const props = { ...fullFooter, badge: h('span', { id: 'b' }, 'BADGE') };
+  assert.match(html(h(SiteFooter, props)), /<a href="#top"[^>]*>Acme<\/a><span id="b">BADGE<\/span>/);
+  assert.match(html(h(SiteFooter, { ...props, brandBeside: true })), /<a href="#top"[^>]*>Acme<\/a><span id="b">BADGE<\/span>/);
+});
+
+test('SiteFooter roll rolls the footer links and keeps the new-tab words', () => {
+  const out = html(h(SiteFooter, { ...fullFooter, linkMotion: 'roll' }));
+  assert.match(out, /data-roll-letter/);
+  assert.match(out, /\(opens in a new tab\)/);
+  assert.match(out, /<a [^>]*class="[^"]*\bgroup\b[^"]*"/);
+  assert.doesNotMatch(html(h(SiteFooter, fullFooter)), /data-roll-letter/);
 });
