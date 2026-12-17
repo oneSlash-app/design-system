@@ -96,6 +96,8 @@ const components = [
     note: 'On Apple the system lays the fields out; do not add spacing.' },
   { ods: 'heading', swiftui: '`Text` with the type role\'s text style and `.accessibilityAddTraits(.isHeader)`',
     compose: '`Text` with the type role\'s `MaterialTheme.typography` style and `Modifier.semantics { heading() }`' },
+  { ods: 'hero', swiftui: NA, compose: NA,
+    note: 'A site is web only. An app screen opens on its content, under the navigation title.' },
   { ods: 'icon', swiftui: '`Image(systemName:)` (SF Symbols)', compose: 'Material Symbols' },
   { ods: 'iconButton', swiftui: '`Button` with a `Label` and `.labelStyle(.iconOnly)`', compose: '`IconButton`' },
   { ods: 'image', swiftui: '`Image` / `AsyncImage`', compose: '`Image` with the app\'s image loader' },

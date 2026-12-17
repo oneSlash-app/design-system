@@ -323,6 +323,7 @@ For each web component, the table gives the native control to use. System contro
 | formField | A `Section` in a `Form`: the control carries its own label, `footer:` holds the help or error text | The field's `label`, `supportingText` and `isError` on an `OutlinedTextField`; a `Column` with a supporting `Text` for other controls | On Apple the system ties the label to the control; do not add one. Say the error in the VoiceOver / TalkBack text, not color alone. |
 | form | `Form` | A `Column` of fields; submit from the keyboard action | On Apple the system lays the fields out; do not add spacing. |
 | heading | `Text` with the type role's text style and `.accessibilityAddTraits(.isHeader)` | `Text` with the type role's `MaterialTheme.typography` style and `Modifier.semantics { heading() }` |  |
+| hero | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. An app screen opens on its content, under the navigation title. |
 | icon | `Image(systemName:)` (SF Symbols) | Material Symbols |  |
 | iconButton | `Button` with a `Label` and `.labelStyle(.iconOnly)` | `IconButton` |  |
 | image | `Image` / `AsyncImage` | `Image` with the app's image loader |  |

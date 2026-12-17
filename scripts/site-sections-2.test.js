@@ -102,3 +102,107 @@ test('Pill with an outside address opens in a new tab and says so', () => {
   assert.match(link, /hover:bg-background-accent100/);
   assert.doesNotMatch(html(h(Pill, { href: '/docs' }, 'New')), /target=|opens in a new tab/);
 });
+
+// Hero
+const heroModule = require(path.join(dist, 'components', 'hero.jsx'));
+const Hero = heroModule.default;
+const heroBase = { title: 'Plans that grow with Acme' };
+const heroPicture = h('img', { alt: 'The Acme workspace', src: 'data:,', 'data-testid': 'media' });
+
+test('Hero exports Hero as default and by name', () => {
+  assert.equal(heroModule.Hero, Hero);
+});
+
+test('Hero renders one h1 with the title', () => {
+  const out = html(h(Hero, heroBase));
+  assert.equal((out.match(/<h1[\s>]/g) || []).length, 1);
+  assert.match(out, /<h1 class="[^"]*break-words text-fg-primary[^"]*">Plans that grow with Acme<\/h1>/);
+});
+
+test('Hero with an array title and no motion puts a <br> between lines', () => {
+  const out = html(h(Hero, { title: ['Less noise.', 'More living.'] }));
+  assert.match(out, /<h1 class="[^"]*">Less noise\.<br\/>More living\.<\/h1>/);
+});
+
+test('Hero centered centers the words', () => {
+  const out = html(h(Hero, { ...heroBase, lede: 'Dana Lee sets it up once.', actions: h('a', { href: '#a' }, 'Go') }));
+  assert.match(out, /class="[^"]*items-center text-center/);
+  assert.match(out, /<p class="[^"]*max-w-measure-lede[^"]*mx-auto/);
+  assert.match(out, /class="flex flex-wrap[^"]*justify-center/);
+});
+
+test('Hero left does not center the words', () => {
+  const out = html(h(Hero, { ...heroBase, layout: 'left', lede: 'Dana Lee sets it up once.', actions: h('a', { href: '#a' }, 'Go') }));
+  assert.doesNotMatch(out, /text-center|items-center text-center|mx-auto|justify-center/);
+  assert.match(out, /<h1 class="text-h3 md:text-h2 break-words text-fg-primary">/);
+});
+
+test('Hero split puts media beside the words from md', () => {
+  const out = html(h(Hero, { ...heroBase, layout: 'split', media: heroPicture }));
+  // One grid of two columns from md: the words first, then the media
+  assert.match(out, /<div class="grid grid-cols-1 md:grid-cols-2[^"]*"><div[^>]*>.*<h1.*<\/div><img[^>]*data-testid="media"\/><\/div>/);
+  assert.doesNotMatch(out, /text-center/);
+  // centered and left keep the media below, outside any grid
+  for (const layout of ['centered', 'left']) {
+    const below = html(h(Hero, { ...heroBase, layout, media: heroPicture, mediaPlacement: 'beside' }));
+    assert.doesNotMatch(below, /grid-cols/, layout);
+    assert.ok(below.indexOf('<h1') < below.indexOf('data-testid="media"'), layout);
+  }
+});
+
+test('Hero titleSize display sets text-h3 md:text-h1; page sets text-h3 md:text-h2', () => {
+  assert.match(html(h(Hero, { ...heroBase, titleSize: 'display' })), /<h1 class="text-h3 md:text-h1 /);
+  assert.match(html(h(Hero, heroBase)), /<h1 class="text-h3 md:text-h2 /);
+  assert.match(html(h(Hero, { ...heroBase, titleSize: 'page' })), /<h1 class="text-h3 md:text-h2 /);
+});
+
+test('Hero pill with href is a link, without href a label', () => {
+  const link = html(h(Hero, { ...heroBase, pill: { label: 'New: shared plans', href: '/news' } }));
+  assert.match(link, /<a class="inline-flex items-center rounded-full[^"]*" href="\/news">New: shared plans/);
+  const label = html(h(Hero, { ...heroBase, pill: { label: 'New: shared plans' } }));
+  assert.match(label, /<span class="inline-flex items-center rounded-full[^"]*">New: shared plans<\/span>/);
+});
+
+test('Hero mark comes before the pill and the title', () => {
+  const out = html(h(Hero, { ...heroBase, pill: { label: 'News' }, mark: h('svg', { 'data-testid': 'mark' }) }));
+  const mark = out.indexOf('data-testid="mark"');
+  assert.ok(mark >= 0);
+  assert.ok(mark < out.indexOf('News'));
+  assert.ok(out.indexOf('News') < out.indexOf('<h1'));
+});
+
+test('Hero keeps the order: lede, actions, note, then media', () => {
+  const out = html(h(Hero, { ...heroBase, lede: 'LEDE', actions: h('a', { href: '#a' }, 'ACTION'), note: 'NOTE', media: heroPicture }));
+  const at = ['<h1', 'LEDE', 'ACTION', 'NOTE', 'data-testid="media"'].map((s) => out.indexOf(s));
+  assert.deepEqual([...at].sort((a, b) => a - b), at);
+  assert.match(out, /<p class="text-body2 text-fg-secondary\s*">NOTE<\/p>/);
+  assert.match(out, /gap-xxlarge/);
+});
+
+const windowClass = 'min-h-[calc(100svh-var(--os-hero-offset,var(--os-header-offset,0px)))]';
+
+test('Hero height window uses min-height, not height', () => {
+  const out = html(h(Hero, { ...heroBase, height: 'window' }));
+  assert.ok(out.includes(windowClass), 'the window min-height class');
+  assert.doesNotMatch(out, /(^|[\s"])h-\[|(^|[\s"])h-screen|(^|[\s"])h-svh/);
+  assert.ok(!html(h(Hero, heroBase)).includes('min-h-'), 'content height sets no min-height');
+});
+
+test('Hero foot sits at the bottom of a window hero and is ignored without height window', () => {
+  const foot = h('span', { 'data-testid': 'foot' }, '3 apps live today');
+  const tall = html(h(Hero, { ...heroBase, height: 'window', foot }));
+  assert.match(tall, /data-testid="foot"/);
+  assert.ok(tall.indexOf('<h1') < tall.indexOf('data-testid="foot"'));
+  assert.doesNotMatch(html(h(Hero, { ...heroBase, foot })), /data-testid="foot"/);
+});
+
+test('Hero titleMotion rise uses RiseLines', () => {
+  const lines = ['Less noise.', 'More living.'];
+  const out = html(h(Hero, { title: lines, titleMotion: 'rise' }));
+  assert.ok(out.includes(html(h(RiseLines, { lines, motion: 'rise' }))));
+  assert.equal((out.match(/<span class="block overflow-clip">/g) || []).length, 2);
+});
+
+test('Hero id lands on its root', () => {
+  assert.match(html(h(Hero, { ...heroBase, id: 'top' })), /^<div id="top"/);
+});

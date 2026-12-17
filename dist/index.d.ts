@@ -13,6 +13,7 @@ export * from './components/drawer';
 export * from './components/emptyBox';
 export * from './components/formField';
 export * from './components/formatNumber';
+export * from './components/hero';
 export * from './components/iconButton';
 export * from './components/keyCap';
 export * from './components/layout';

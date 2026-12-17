@@ -11511,3 +11511,23 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     expect((await names('rings')).filter((n) => n !== 'none')).toEqual([]);
   });
 });
+
+test.describe('Hero', () => {
+  test('window height: a long title on a phone grows the hero and cuts nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-hero--long-title-on-a-phone&viewMode=story');
+    const hero = page.locator('#hero');
+    const title = hero.locator('h1');
+    await expect(title).toBeVisible();
+    // Six lines, each its own line box
+    expect(await title.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))).toBeGreaterThanOrEqual(6);
+    const heroBox = (await hero.boundingBox())!;
+    const titleBox = (await title.boundingBox())!;
+    expect(titleBox.y + titleBox.height).toBeLessThan(heroBox.y + heroBox.height);
+    expect(heroBox.height).toBeGreaterThan(812);
+    // Nothing inside is clipped: the hero's content fits its box, and the foot is inside it
+    expect(await hero.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+    const footBox = (await hero.getByText('3 apps live today').boundingBox())!;
+    expect(footBox.y + footBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
+  });
+});
