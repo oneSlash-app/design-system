@@ -176,6 +176,8 @@ const components = [
     note: 'A site is web only. An app has no footer: its links live in Settings, as rows.' },
   { ods: 'siteHeader', swiftui: NA, compose: NA,
     note: 'A site is web only. In an app: `NavigationStack` with a toolbar, and a `TabView` or `NavigationSuiteScaffold` for the places.' },
+  { ods: 'siteSection', swiftui: NA, compose: NA,
+    note: 'A site is web only. In an app a screen groups content in a List `Section`.' },
   { ods: 'skeleton', swiftui: '`.redacted(reason: .placeholder)` on the real view',
     compose: 'A `Box` shape filled with `surfaceVariant`',
     note: 'Compose has no stock part. No shimmer: keep it still, or a slow pulse that stops with reduced motion. Hide it from TalkBack and announce the loading once for the region.' },

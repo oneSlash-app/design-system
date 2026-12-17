@@ -39,6 +39,7 @@ export * from './components/settingsSection';
 export * from './components/sidePane';
 export * from './components/siteFooter';
 export * from './components/siteHeader';
+export * from './components/siteSection';
 export * from './components/skeleton';
 export * from './components/statTile';
 export * from './components/switch';

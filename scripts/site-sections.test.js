@@ -8,6 +8,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const { dist, htmlWhenReady } = require('./compile-dist');
 
 const { RollText } = require(path.join(dist, 'internal', 'rollText.jsx'));
+const SiteSection = require(path.join(dist, 'components', 'siteSection.jsx')).default;
 const SiteHeader = require(path.join(dist, 'components', 'siteHeader.jsx')).default;
 const { headerCases } = require('./fixtures/site-parts-props');
 const fixture = require('./fixtures/site-parts-2.38.0.json');
@@ -76,4 +77,64 @@ test('SiteHeader linkMotion roll rolls the links in the Main nav and none withou
   const out = html(h(SiteHeader, { ...headerFull, linkMotion: 'roll' }));
   assert.match(out, /<nav aria-label="Main"[^>]*>.*data-roll-letter/s);
   assert.doesNotMatch(html(h(SiteHeader, headerFull)), /data-roll-letter/);
+});
+
+// SiteSection
+test('SiteSection is a <section> with the page width and section padding', () => {
+  const out = html(h(SiteSection, { id: 'about' }, 'c'));
+  assert.match(out, /^<section id="about"[^>]*>/);
+  assert.match(out, /max-w-page-wide/);
+  assert.match(out, /py-section/);
+});
+
+test('SiteSection puts id, then aria-labelledby on the section', () => {
+  const out = html(h(SiteSection, { id: 'about', 'aria-labelledby': 'about-title', frame: 'panel' }, 'c'));
+  assert.match(out, /^<section id="about" aria-labelledby="about-title" class="/);
+});
+
+test('SiteSection panel is a rounded panel 8px from the window edge', () => {
+  const out = html(h(SiteSection, { frame: 'panel' }, 'c'));
+  assert.match(out, /class="[^"]*px-2[^"]*".*class="[^"]*rounded-container[^"]*bg-background-panel/s);
+});
+
+test('SiteSection rails draws a hairline on each side and on top', () => {
+  assert.match(html(h(SiteSection, { frame: 'rails' }, 'c')), /border-x border-misc-divider border-t/);
+});
+
+test('SiteSection inverse puts .dark on the section and paints its own background', () => {
+  assert.match(html(h(SiteSection, { tone: 'inverse' }, 'c')), /^<section class="[^"]*\bdark\b[^"]*bg-background-default[^"]*text-fg-primary/);
+});
+
+test('SiteSection glow is hidden from readers, clips without breaking sticky, and stops with reduced motion', () => {
+  for (const glow of ['soft', 'rings']) {
+    const out = html(h(SiteSection, { glow }, 'c'));
+    assert.match(out, /aria-hidden="true"/, glow);
+    assert.match(out, /overflow-clip/, glow);
+    assert.doesNotMatch(out, /overflow-hidden/, glow);
+    assert.match(out, /motion-reduce:\[animation:none\]/, glow);
+  }
+  assert.match(html(h(SiteSection, { glow: 'soft' }, 'c')), /os-glow-drift_24s/);
+  assert.match(html(h(SiteSection, { glow: 'rings' }, 'c')), /os-rings-turn_120s/);
+});
+
+test('SiteSection without glow draws no glow and does not clip', () => {
+  const out = html(h(SiteSection, {}, 'c'));
+  assert.doesNotMatch(out, /aria-hidden|overflow-clip|isolate/);
+});
+
+test('SiteSection panel with glow keeps the glow inside the panel', () => {
+  const out = html(h(SiteSection, { frame: 'panel', glow: 'soft' }, 'c'));
+  assert.match(out, /rounded-container[^"]*overflow-clip[^"]*"[^>]*><div aria-hidden="true"/);
+});
+
+test('SiteSection reveal hides nothing in the server markup', () => {
+  const out = html(h(SiteSection, { reveal: true }, h('p', { 'data-reveal': '' }, 'Hello')));
+  assert.doesNotMatch(out, /<section[^>]*\sdata-reveal-armed[=\s>]/);
+  assert.doesNotMatch(out, /data-revealed=/);
+  assert.match(out, /<p data-reveal="">Hello<\/p>/);
+  assert.match(out, /\[&amp;\[data-reveal-armed\]_\[data-reveal\]:not\(\[data-revealed\]\)\]:opacity-0/);
+});
+
+test('SiteSection without reveal carries no reveal classes', () => {
+  assert.doesNotMatch(html(h(SiteSection, {}, 'c')), /data-reveal/);
 });

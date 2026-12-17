@@ -1,0 +1,13 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import SiteSection from "../components/siteSection";
+declare const meta: Meta<typeof SiteSection>;
+export default meta;
+type Story = StoryObj<typeof SiteSection>;
+export declare const Open: Story;
+export declare const Panel: Story;
+export declare const Rails: Story;
+export declare const Inverse: Story;
+export declare const GlowSoft: Story;
+export declare const Rings: Story;
+export declare const Reveal: Story;
+export declare const Scrolling: Story;

@@ -1,0 +1,143 @@
+import React from "react";
+import type { Meta, StoryObj } from "@storybook/react";
+import SiteSection from "../components/siteSection";
+import Heading from "../components/heading";
+import Paragraph from "../components/paragraph";
+
+const meta: Meta<typeof SiteSection> = {
+  title: "Components/SiteSection",
+  component: SiteSection,
+  parameters: { layout: "fullscreen" },
+};
+
+export default meta;
+
+// The story frame pads its content; a section runs edge to edge, so it takes the padding back
+const Bleed = ({ children }: { children: React.ReactNode }) => <div style={{ margin: "-1rem" }}>{children}</div>;
+
+const Copy = () => (
+  <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <Heading level={2}>Plans that grow with Acme</Heading>
+    <Paragraph tone="secondary">Dana Lee sets up the workspace once. Every team gets the same shared plan.</Paragraph>
+  </div>
+);
+
+type Story = StoryObj<typeof SiteSection>;
+
+export const Open: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection id="plans">
+        <Copy />
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+export const Panel: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection frame="panel">
+        <Copy />
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+// Two stacked sections share one rail
+export const Rails: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection frame="rails">
+        <Copy />
+      </SiteSection>
+      <SiteSection frame="rails">
+        <Copy />
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+export const Inverse: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection>
+        <Copy />
+      </SiteSection>
+      <SiteSection tone="inverse">
+        <Copy />
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+export const GlowSoft: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection glow="soft">
+        <Copy />
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+export const Rings: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection glow="rings">
+        <Copy />
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+// The shot is taken before the section scrolls into view, so the children show as the server drew them: all visible
+export const Reveal: Story = {
+  render: () => (
+    <Bleed>
+      <SiteSection reveal>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div data-reveal="">
+            <Heading level={2}>Plans that grow with Acme</Heading>
+          </div>
+          <div data-reveal="">
+            <Paragraph tone="secondary">Dana Lee sets up the workspace once.</Paragraph>
+          </div>
+          <div data-reveal="">
+            <Paragraph tone="secondary">Every team gets the same shared plan.</Paragraph>
+          </div>
+        </div>
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+const tall = { height: 1600 };
+
+// For tests/interactions.spec.ts only: a tall page with the section far down, four children to reveal,
+// and a sticky child. Pick the props with `&args=glow:soft;reveal:!true` in the story URL.
+export const Scrolling: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  args: { reveal: true, glow: "soft" },
+  render: (args) => (
+    <Bleed>
+      <div style={tall} />
+      <SiteSection {...args} id="far">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+          <div id="stuck" style={{ position: "sticky", top: 40, alignSelf: "start" }}>
+            <Heading level={2}>Sticks</Heading>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} data-reveal="" data-testid={`item-${n}`} style={{ height: 160 }}>
+                <Paragraph>Step {n}</Paragraph>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ height: 900 }} />
+      </SiteSection>
+      <div style={tall} />
+    </Bleed>
+  ),
+};

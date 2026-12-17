@@ -1,6 +1,7 @@
 // Keyboard, pointer and focus checks on the built Storybook, in Chromium. Same config as stories.spec.ts.
 // Run: npm run build-storybook, then npm run test:interactions
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { offline } from './offline';
@@ -11057,5 +11058,114 @@ test.describe('Source and setup cases (batch 13)', () => {
     // The page's main action is 'Sign Up'
     await expect(page.getByRole('link', { name: 'Sign Up' })).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  });
+});
+
+test.describe('SiteSection', () => {
+  const url = (args = '') => `/iframe.html?id=components-sitesection--scrolling&viewMode=story${args ? `&args=${args}` : ''}`;
+  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
+  const item = (page: Page, n: number) => page.getByTestId(`item-${n}`);
+  // Scroll so that the top `visible` px of the item is at the foot of the window
+  const showTop = async (page: Page, n: number, visible: number) => {
+    const top = await item(page, n).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await scrollTo(page, top - (page.viewportSize()!.height - visible));
+  };
+
+  test('reveal: children fade in one after another once 15% of each is in view', async ({ page }) => {
+    await page.goto(url());
+    const section = page.locator('#far');
+    await expect(section).toHaveAttribute('data-reveal-armed', '');
+    await expect(item(page, 1)).toHaveCSS('opacity', '0');
+    // 10% of the first child (16 of 160px) is in view: not yet
+    await showTop(page, 1, 16);
+    await page.waitForTimeout(300);
+    await expect(item(page, 1)).not.toHaveAttribute('data-revealed', '');
+    // 25% (40px): now
+    await showTop(page, 1, 40);
+    await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
+    await expect(item(page, 1)).toHaveCSS('opacity', '1');
+    // Bring all four in: every one reveals, and each waits 80ms longer than the one before
+    await scrollTo(page, await item(page, 1).evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 100));
+    for (const n of [1, 2, 3, 4]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    const delays = await Promise.all([1, 2, 3, 4].map((n) => item(page, n).evaluate((el) => getComputedStyle(el).transitionDelay)));
+    expect(delays).toEqual(['0s', '0.08s', '0.16s', '0.24s']);
+  });
+
+  test('reveal: a child that was shown stays shown when it scrolls away', async ({ page }) => {
+    await page.goto(url());
+    await showTop(page, 1, 100);
+    await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
+    await scrollTo(page, 0);
+    await page.waitForTimeout(200);
+    await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
+    await expect(item(page, 1)).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal with reduced motion: never armed, children visible at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url());
+    await expect(page.locator('#far')).toBeVisible();
+    await expect(page.locator('#far')).not.toHaveAttribute('data-reveal-armed', '');
+    for (const n of [1, 2, 3, 4]) await expect(item(page, n)).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal with scripts off: every child is visible', async ({ browser }) => {
+    // The markup a server sends, with the CSS the package ships, and no script to run
+    const markup = execFileSync(
+      'node',
+      [
+        '-e',
+        `require('./scripts/compile-dist');
+const React = require('react');
+const S = require('./dist/components/siteSection.jsx').default;
+const h = React.createElement;
+process.stdout.write(require('react-dom/server').renderToStaticMarkup(
+  h(S, { reveal: true, id: 'far' }, h('p', { 'data-reveal': '' }, 'One'), h('p', { 'data-reveal': '' }, 'Two'))));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    const css = fs.readFileSync(path.join(root, 'dist', 'browser', 'ods-default.css'), 'utf8');
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><style>${css}</style><div style="height:2000px"></div>${markup}`);
+    const items = page.locator('[data-reveal]');
+    await expect(items).toHaveCount(2);
+    for (let i = 0; i < 2; i++) await expect(items.nth(i)).toHaveCSS('opacity', '1');
+    await context.close();
+  });
+
+  test('inverse on a dark page looks like the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-sitesection--inverse&viewMode=story');
+    const sections = page.locator('section');
+    await expect(sections).toHaveCount(2);
+    const bg = (sel: Locator) => sel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const body = page.locator('body');
+    // On a light page the inverse section is dark: not the page's color
+    expect(await bg(sections.nth(1))).not.toBe(await bg(body));
+    await page.goto('/iframe.html?id=components-sitesection--inverse&viewMode=story&globals=theme:dark');
+    await expect(sections).toHaveCount(2);
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    expect(await bg(sections.nth(1))).toBe(await bg(body));
+  });
+
+  test('a sticky child inside a glow section still sticks', async ({ page }) => {
+    await page.goto(url('glow:soft;reveal:!false'));
+    await expect(page.locator('#far')).toHaveCSS('overflow', 'clip');
+    const gridTop = await page.locator('#stuck').evaluate((el) => el.parentElement!.getBoundingClientRect().top + window.scrollY);
+    await scrollTo(page, gridTop + 150);
+    await expect.poll(async () => Math.round((await page.locator('#stuck').boundingBox())!.y)).toBe(40);
+  });
+
+  test('glow and rings do not move with reduced motion', async ({ page }) => {
+    const names = (glow: string) =>
+      page.goto(url(`glow:${glow};reveal:!false`)).then(async () => {
+        await page.locator('#far [aria-hidden="true"]').first().waitFor({ state: 'attached' });
+        return page.locator('#far [aria-hidden="true"], #far [aria-hidden="true"] *').evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+      });
+    expect(await names('soft')).toContain('os-glow-drift');
+    expect(await names('rings')).toContain('os-rings-turn');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect((await names('soft')).filter((n) => n !== 'none')).toEqual([]);
+    expect((await names('rings')).filter((n) => n !== 'none')).toEqual([]);
   });
 });
