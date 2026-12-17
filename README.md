@@ -88,6 +88,7 @@ The package ships a small MCP server. An agent in a project that installs the pa
 - `list_parts` lists the parts you can import: components, hooks and helpers such as `toast`, each with its import line.
 - `get_part` returns one part's props or signature and the cases whose examples use it.
 - `get_browser_setup` returns the tags and a starter page for a page with no bundler.
+- `show_options` shows the options of a design case in a view the person can try, the recommended one first. The view is an MCP App: claude.ai and Claude Desktop show it, and it loads the browser bundle of the installed version from jsDelivr. Other clients get the options as text.
 
 The server must start in the project folder, so it answers for the version installed there. Add it to the project's MCP config, such as `.mcp.json`:
 

@@ -1,4 +1,4 @@
-// The five read-only tools. They read only what the build puts in dist/, next to this file,
+// The read-only tools and the options view. They read only what the build puts in dist/, next to this file,
 // so they always answer for the installed version.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,11 +9,15 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const PKG = pkg.name;
 const VERSION_LINE = `${PKG} ${pkg.version}.`;
 
+const VIEW_URI = 'ui://oneslash-design-system/options';
 const SURFACES = ['site', 'app', 'agent'];
 const KINDS = ['rule', 'design'];
 const THEMES = ['default', 'forest', 'clay', 'indigo', 'wine'];
 const MAX_INPUT = 200;
+const MAX_REASON = 600;
 const MAX_ECHO = 80;
+// The browser bundle of this version, which get_browser_setup and the options view load.
+const BUNDLE = `https://cdn.jsdelivr.net/npm/${PKG}@${pkg.version}/dist/browser`;
 
 // A data file that is missing or cannot be read. The tool answers with a plain sentence.
 class DataError extends Error {}
@@ -139,7 +143,8 @@ function badArgs(tool, args) {
   for (const [key, value] of Object.entries(args)) {
     if (value === undefined) continue;
     if (typeof value !== 'string') return `The argument "${key}" must be a string.`;
-    if (value.length > MAX_INPUT) return `The argument "${key}" is longer than ${MAX_INPUT} characters.`;
+    const max = properties[key].maxLength || MAX_INPUT;
+    if (value.length > max) return `The argument "${key}" is longer than ${max} characters.`;
   }
   return null;
 }
@@ -346,6 +351,69 @@ const tools = [
       );
     },
   },
+  {
+    name: 'show_options',
+    title: 'Show the options of a design case',
+    description: 'Shows the options of a design case side by side in a view the person can try: each live example in a frame, the recommended one first and tagged, in light and dark. Use it when advising someone how to design a page or a screen, after you pick the case and the option. The view shows in clients that support MCP Apps, such as claude.ai and Claude Desktop. Elsewhere the result is text, and you build the options page yourself.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        case: str('The id of a design case, such as login-page. Rules have no options.'),
+        recommended: str('The id of the option you recommend. It is shown first and tagged.'),
+        reason: { type: 'string', maxLength: MAX_REASON, description: 'Why you recommend that option, in one or two sentences, from its "Use when" line and what the person told you.' },
+        theme: str('The colour theme. Default: default.', { enum: THEMES }),
+      },
+      required: ['case'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Show the options of a design case', ...readOnly },
+    _meta: { ui: { resourceUri: VIEW_URI }, 'ui/resourceUri': VIEW_URI },
+    run(args) {
+      const theme = args.theme === undefined ? 'default' : args.theme;
+      if (!THEMES.includes(theme)) return fail(`Unknown theme "${quote(theme)}". Use one of: ${THEMES.join(', ')}.`);
+      const { caseById } = load();
+      const c = caseById.get(args.case);
+      if (!c) return fail(`No case has the id "${quote(args.case)}". Closest ids: ${closest(args.case, [...caseById.keys()]).join(', ')}.`);
+      if (c.kind === 'rule') return fail(`"${c.id}" is a rule. Rules have no options. Give its rule and why from get_case.`);
+      const all = (c.options || []).map((o) => ({ id: o.id, title: o.title, useWhen: o.useWhen }));
+      const pick = args.recommended === undefined ? null : all.find((o) => o.id === args.recommended);
+      if (pick === undefined) return fail(`The case "${c.id}" has no option "${quote(args.recommended)}". Its options: ${all.map((o) => o.id).join(', ')}.`);
+      const options = pick ? [pick, ...all.filter((o) => o !== pick)] : all;
+      const reason = (args.reason || '').trim();
+      const lines = [`Case ${c.id}: ${c.title}. ${count(options.length, 'option')}.`];
+      if (pick) lines.push(`Recommended: ${pick.title} (${pick.id}).${reason ? ` ${reason}` : ''}`);
+      for (const o of options) lines.push(`- ${o.id}: ${o.title}. Use when: ${o.useWhen}`);
+      lines.push('', 'A client that supports MCP Apps shows these options in a view. If you see no view, show them in a page as your instructions say.');
+      const result = ok(lines.join('\n'));
+      result.structuredContent = {
+        case: { id: c.id, title: c.title, situation: c.situation },
+        recommended: pick ? pick.id : null,
+        reason,
+        theme,
+        version: pkg.version,
+        options,
+      };
+      return result;
+    },
+  },
 ];
 
-module.exports = { tools, badArgs, fail, pkg, DataError };
+// The options view. A host fetches it with resources/read and shows it with the result of show_options.
+const VIEW_MIME = 'text/html;profile=mcp-app';
+const viewResource = { uri: VIEW_URI, name: 'options', title: 'Design options', description: 'Shows the options of a design case with their live examples.', mimeType: VIEW_MIME };
+let viewHtml;
+const resources = [viewResource];
+function readResource(uri) {
+  if (uri !== VIEW_URI) return null;
+  viewHtml ??= fs.readFileSync(path.join(__dirname, 'view.html'), 'utf8').replaceAll('__BASE__', BUNDLE).replaceAll('__VERSION__', pkg.version);
+  return {
+    contents: [{
+      uri: VIEW_URI,
+      mimeType: VIEW_MIME,
+      text: viewHtml,
+      _meta: { ui: { csp: { resourceDomains: ['https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'] }, prefersBorder: true } },
+    }],
+  };
+}
+
+module.exports = { tools, resources, readResource, badArgs, fail, pkg, DataError };

@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Rules learned from the Mac and iPhone apps. Text only: no part changes.
+Rules learned from the Mac and iPhone apps. Text only: no part changes. The MCP server can show the options of a case.
 
 ### Added
+
+- The MCP server has a seventh tool, `show_options`. It takes a case, the option you recommend and why, and shows every option's live example in a view, the recommended one first, in light and dark. The view is an MCP App (`ui://oneslash-design-system/options`), so claude.ai and Claude Desktop show it. Other clients get the options as text.
 
 - `DESIGN.md`: under a title, toolbar buttons or pinned rows on Apple, use the hard scroll edge effect, with pinned rows in `.safeAreaBar`.
 - Case 'Sidebar with sections and counts': show a status icon only when the state needs a look, and say the status in words. On a Mac, leave 24 points free at the right of a section header that closes, for the system's arrow.

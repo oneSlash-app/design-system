@@ -132,11 +132,11 @@ test('ping answers with an empty result', async () => {
   assert.deepEqual(r.result, {});
 });
 
-test('tools/list returns the six read-only tools with input schemas', async () => {
+test('tools/list returns the seven read-only tools with input schemas', async () => {
   const s = await shared();
   const r = await s.request('tools/list', {});
   const names = r.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['get_browser_setup', 'get_case', 'get_example', 'get_part', 'list_cases', 'list_parts']);
+  assert.deepEqual(names, ['get_browser_setup', 'get_case', 'get_example', 'get_part', 'list_cases', 'list_parts', 'show_options']);
   for (const t of r.result.tools) {
     assert.equal(t.inputSchema.type, 'object', t.name);
     assert.equal(t.inputSchema.additionalProperties, false, t.name);
@@ -146,6 +146,108 @@ test('tools/list returns the six read-only tools with input schemas', async () =
   }
   for (const n of ['list_parts', 'get_part']) {
     assert.match(r.result.tools.find((t) => t.name === n).description, /helpers/, n);
+  }
+});
+
+// --- The options view (an MCP App) ---
+
+const VIEW = 'ui://oneslash-design-system/options';
+const optionsOf = (id) => cases.find((c) => c.id === id).options;
+
+test('show_options links to the view in both _meta forms', async () => {
+  const s = await shared();
+  const r = await s.request('tools/list', {});
+  const t = r.result.tools.find((x) => x.name === 'show_options');
+  assert.equal(t._meta.ui.resourceUri, VIEW);
+  assert.equal(t._meta['ui/resourceUri'], VIEW);
+  assert.deepEqual(t.inputSchema.required, ['case']);
+  assert.equal(t.inputSchema.properties.reason.maxLength, 600);
+});
+
+test('initialize and server/discover declare a resources capability', () => withServer(async (s) => {
+  const init = await s.request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 't', version: '0' } });
+  assert.ok(init.result.capabilities.resources);
+  const d = await s.request('server/discover', { _meta: meta() });
+  assert.ok(d.result.capabilities.resources);
+}));
+
+test('resources/list names the view as an MCP App', async () => {
+  const s = await shared();
+  const r = await s.request('resources/list', {});
+  assert.equal(r.result.resources.length, 1);
+  const [v] = r.result.resources;
+  assert.equal(v.uri, VIEW);
+  assert.equal(v.mimeType, 'text/html;profile=mcp-app');
+  assert.ok(v.name);
+});
+
+test('resources/read returns the view, which loads the pinned browser bundle', () => withServer(async (s) => {
+  for (const params of [{ uri: VIEW }, { uri: VIEW, _meta: meta() }]) {
+    const r = await s.request('resources/read', params);
+    const [c] = r.result.contents;
+    assert.equal(c.uri, VIEW);
+    assert.equal(c.mimeType, 'text/html;profile=mcp-app');
+    const base = `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/browser`;
+    assert.match(c.text, /^<!DOCTYPE html>/);
+    for (const file of ['ods.js', 'ods-cases.js', 'ods-default.css']) assert.ok(c.text.includes(`${base}/${file}`), file);
+    assert.match(c.text, /ui\/initialize/);
+    assert.ok(c._meta.ui.csp.resourceDomains.includes('https://cdn.jsdelivr.net'));
+    assert.doesNotMatch(c.text, /—/);
+  }
+}));
+
+test('resources/read for an unknown uri is resource not found', async () => {
+  const s = await shared();
+  const r = await s.request('resources/read', { uri: 'ui://oneslash-design-system/nope' });
+  assert.equal(r.error.code, -32002);
+  const missing = await s.request('resources/read', {});
+  assert.equal(missing.error.code, -32602);
+});
+
+test('show_options puts the recommended option first and tells the model the same', async () => {
+  const r = await call('show_options', { case: 'login-page', recommended: 'split', reason: 'The brand has a strong image.' });
+  assert.equal(r.isError, undefined);
+  const sc = r.structuredContent;
+  assert.equal(sc.case.id, 'login-page');
+  assert.equal(sc.recommended, 'split');
+  assert.equal(sc.reason, 'The brand has a strong image.');
+  assert.equal(sc.theme, 'default');
+  assert.equal(sc.version, pkg.version);
+  const ids = optionsOf('login-page').map((o) => o.id);
+  assert.deepEqual(sc.options.map((o) => o.id), ['split', ...ids.filter((id) => id !== 'split')]);
+  for (const o of sc.options) assert.equal(typeof o.useWhen, 'string');
+  const t = textOf(r);
+  assert.match(t, /Recommended: .*split/);
+  assert.match(t, /The brand has a strong image\./);
+  for (const o of optionsOf('login-page')) assert.ok(t.includes(o.useWhen), o.id);
+});
+
+test('show_options with no pick keeps the case order and takes a theme', async () => {
+  const r = await call('show_options', { case: 'password-gate', theme: 'forest' });
+  assert.equal(r.structuredContent.recommended, null);
+  assert.deepEqual(r.structuredContent.options.map((o) => o.id), optionsOf('password-gate').map((o) => o.id));
+  assert.equal(r.structuredContent.theme, 'forest');
+});
+
+test('show_options takes a reason up to 600 characters', async () => {
+  assert.equal((await call('show_options', { case: 'login-page', reason: 'r'.repeat(600) })).isError, undefined);
+  const r = await call('show_options', { case: 'login-page', reason: 'r'.repeat(601) });
+  assert.equal(r.isError, true);
+  assert.match(textOf(r), /600 characters/);
+});
+
+test('show_options refuses a rule, an unknown case, option or theme', async () => {
+  const rule = cases.find((c) => c.kind === 'rule').id;
+  for (const [args, re] of [
+    [{ case: rule }, /is a rule/],
+    [{ case: 'login-pag' }, /Closest ids: login-page/],
+    [{ case: 'login-page', recommended: 'nope' }, /Its options: centered/],
+    [{ case: 'login-page', theme: 'pink' }, /Unknown theme/],
+    [{}, /"case" is required/],
+  ]) {
+    const r = await call('show_options', args);
+    assert.equal(r.isError, true, JSON.stringify(args));
+    assert.match(textOf(r), re);
   }
 });
 
@@ -164,7 +266,7 @@ test('server/discover returns versions, capabilities and server info', () => wit
 test('a modern tools/list and tools/call work without initialize', () => withServer(async (s) => {
   const list = await s.request('tools/list', { _meta: meta() });
   assert.equal(list.result.resultType, 'complete');
-  assert.equal(list.result.tools.length, 6);
+  assert.equal(list.result.tools.length, 7);
   assert.equal(typeof list.result.ttlMs, 'number');
   assert.ok(list.result.cacheScope);
   assert.equal(list.result._meta['io.modelcontextprotocol/serverInfo'].version, pkg.version);
@@ -446,7 +548,7 @@ test('an unknown tool is a JSON-RPC error', async () => {
 
 test('an unknown method gives -32601', async () => {
   const s = await shared();
-  const r = await s.request('resources/list', {});
+  const r = await s.request('prompts/list', {});
   assert.equal(r.error.code, -32601);
 });
 

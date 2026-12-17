@@ -23,14 +23,14 @@ When someone asks how to design something, such as "how should I design my prici
 1. Pick the surface: `site` for a marketing or public page, `app` for a screen inside the product, `agent` for what an AI agent shows in a conversation. Ask only if you cannot tell.
 2. Call `list_cases` with that surface and a few words from the question. Read the best one to three cases with `get_case`.
 3. Recommend one option. Give the reason in one or two sentences, from its "Use when" line and what the person told you. Say what would make another option the better pick. A rule case has no options: give its rule and why.
-4. Show the options in a page (see below), the recommended one first.
+4. Show the options. Call `show_options` with the case, the option you recommend and the reason. In claude.ai and Claude Desktop it shows a view with every option, the recommended one first. If you see no view, as in Claude Code, build the options page (see below).
 5. Ask which one they want. Then build it as in Build, from its `get_example`.
 
 Only offer options the cases have. If no case fits, say so and suggest a layout from the parts, without calling it an ODS option.
 
 ### The options page
 
-Build one page: a claude.ai artifact where you can publish one, otherwise an HTML file the person can open.
+When `show_options` shows no view, build one page: a claude.ai artifact where you can publish one, otherwise an HTML file the person can open.
 
 - Load the design system with the tags from `get_browser_setup`, then add `ods-cases.js` as it says.
 - At the top: the question in a few words, and the recommendation with its reason.
