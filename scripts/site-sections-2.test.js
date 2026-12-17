@@ -241,3 +241,67 @@ test('Hero titleMotion rise uses RiseLines', () => {
 test('Hero id lands on its root', () => {
   assert.match(html(h(Hero, { ...heroBase, id: 'top' })), /^<div id="top"/);
 });
+
+// SectionIntro
+const SectionIntro = require(path.join(dist, 'components', 'sectionIntro.jsx')).default;
+const { sectionIntroCases } = require('./fixtures/opener-parts-props');
+const introBase = { name: 'Our approach', statement: 'Acme builds tools that stay out of the way.' };
+
+test('SectionIntro released markup is unchanged when the new props are not used', () => {
+  for (const [name, props] of sectionIntroCases) {
+    assert.equal(html(h(SectionIntro, props())), fixture.sectionIntro[name], name);
+  }
+});
+
+test('SectionIntro beside is a 12-column grid from md: the name in 3 columns and sticky below the header, the rest in 9', () => {
+  const out = html(h(SectionIntro, { ...introBase, layout: 'beside' }, h('p', { 'data-testid': 'more' }, 'Dana Lee started Acme in 2020.')));
+  assert.match(out, /^<div class="[^"]*\bgrid\b[^"]*\bmd:grid-cols-12\b/);
+  assert.match(out, /<div class="md:col-span-3"><h2 id="our-approach" class="[^"]*\bmd:sticky\b[^"]*md:top-\[calc\(var\(--os-header-offset,0px\)\+2rem\)\]/);
+  const body = out.slice(out.indexOf('md:col-span-9'));
+  assert.ok(body.includes('Acme builds tools') && body.includes('data-testid="more"'), 'statement and children are in the 9 columns');
+  assert.doesNotMatch(out, /md:col-span-3[^]*Acme builds tools[^]*<h2/);
+});
+
+test('SectionIntro stacked is not sticky and has no grid', () => {
+  assert.doesNotMatch(html(h(SectionIntro, introBase)), /sticky|grid/);
+});
+
+test('SectionIntro centered centers the name, statement and quiet line, mx-auto', () => {
+  const out = html(h(SectionIntro, { ...introBase, layout: 'centered', quiet: 'No card needed.' }));
+  assert.match(out, /^<div class="mx-auto [^"]*\bitems-center\b[^"]*\btext-center\b/);
+});
+
+test('SectionIntro quiet is inside the statement element, on its own line, in the quiet color', () => {
+  const out = html(h(SectionIntro, { ...introBase, quiet: 'The team is small on purpose.' }));
+  assert.match(out, /<p class="text-h4 text-fg-primary md:text-h3">Acme builds tools that stay out of the way\.<span class="block text-fg-secondary">The team is small on purpose\.<\/span><\/p>/);
+});
+
+test('SectionIntro keeps the name as the h2 with its id in every layout', () => {
+  for (const layout of ['stacked', 'beside', 'centered']) {
+    for (const nameStyle of ['plain', 'pill']) {
+      assert.match(html(h(SectionIntro, { ...introBase, layout, nameStyle })), /<h2 id="our-approach" class="[^"]*">/, `${layout} ${nameStyle}`);
+    }
+  }
+  assert.match(html(h(SectionIntro, { ...introBase, layout: 'beside', id: 'approach' })), /<h2 id="approach"/);
+});
+
+test('SectionIntro nameStyle pill wraps the name text in the pill, inside the h2', () => {
+  const out = html(h(SectionIntro, { ...introBase, nameStyle: 'pill' }));
+  assert.ok(out.includes(html(h(Pill, null, 'Our approach'))));
+  assert.match(out, /<h2 [^>]*><span class="inline-flex [^"]*rounded-full[^"]*">Our approach<\/span><\/h2>/);
+  assert.doesNotMatch(html(h(SectionIntro, introBase)), /rounded-full/);
+});
+
+test('SectionIntro statement array with no motion puts a <br> between lines', () => {
+  const out = html(h(SectionIntro, { name: 'Our approach', statement: twoLines }));
+  assert.match(out, /Less noise\.<br\/>More living\./);
+});
+
+test('SectionIntro statement array with titleMotion rise uses RiseLines', () => {
+  const out = html(h(SectionIntro, { name: 'Our approach', statement: twoLines, titleMotion: 'rise' }));
+  assert.ok(out.includes(html(h(RiseLines, { lines: twoLines, motion: 'rise' }))));
+  assert.equal((out.match(/<span class="block overflow-clip">/g) || []).length, 2);
+  // A single string is one plain line, even with rise
+  const one = html(h(SectionIntro, { ...introBase, titleMotion: 'rise' }));
+  assert.equal(one, fixture.sectionIntro.statement);
+});

@@ -1,0 +1,10 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import SectionIntro from "../components/sectionIntro";
+declare const meta: Meta<typeof SectionIntro>;
+export default meta;
+type Story = StoryObj<typeof SectionIntro>;
+export declare const Beside: Story;
+export declare const CenteredWithAQuietLine: Story;
+export declare const PillName: Story;
+export declare const RisingStatement: Story;
+export declare const BesideInAGlowingSection: Story;

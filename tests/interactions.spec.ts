@@ -11550,3 +11550,29 @@ test.describe('Hero', () => {
     expect(footBox.y + footBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
   });
 });
+
+test.describe('SectionIntro', () => {
+  const story = '/iframe.html?id=components-sectionintro--beside-in-a-glowing-section&viewMode=story';
+
+  test('beside: the name sticks below the header inside a glowing section, and not on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(story);
+    const bar = page.locator('header');
+    await expect(bar).toBeVisible();
+    const barHeight = (await bar.boundingBox())!.height;
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${barHeight}px`);
+    const name = page.locator('h2#about-us');
+    const startTop = (await name.boundingBox())!.y;
+    // Scroll past the name's first place, but not past the section's end
+    await page.evaluate((y) => window.scrollTo(0, y), startTop + 150);
+    await expect.poll(async () => Math.round((await name.boundingBox())!.y)).toBe(Math.round(barHeight + 32));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(startTop);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(story);
+    await expect(page.locator('h2#about-us')).toBeVisible();
+    const phoneTop = (await page.locator('h2#about-us').boundingBox())!.y;
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(async () => (await page.locator('h2#about-us').boundingBox())!.y).toBeLessThan(phoneTop - 300);
+  });
+});
