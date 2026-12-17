@@ -4,6 +4,7 @@ export * from './components/alert';
 export * from './components/appShell';
 export * from './components/button';
 export * from './components/checkBox';
+export * from './components/closing';
 export * from './components/codeBlock';
 export * from './components/copyField';
 export * from './components/diff';

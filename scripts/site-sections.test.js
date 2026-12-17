@@ -140,3 +140,30 @@ test('SiteSection reveal hides nothing in the server markup', () => {
 test('SiteSection without reveal carries no reveal classes', () => {
   assert.doesNotMatch(html(h(SiteSection, {}, 'c')), /data-reveal/);
 });
+
+// Closing
+const Closing = require(path.join(dist, 'components', 'closing.jsx')).default;
+
+test('Closing band is today\'s cta-band: a Surface, an h2, a lede and the actions', () => {
+  const out = html(h(Closing, { title: 'Bring your team', lead: 'Start on Free.', actions: h('a', { href: '#s' }, 'Sign Up') }));
+  assert.match(out, /<h2[^>]*>Bring your team<\/h2>/);
+  assert.match(out, /Start on Free\./);
+  assert.match(out, /<a href="#s">Sign Up<\/a>/);
+});
+
+test('Closing centered centers its words, and the mark comes first, hidden when it is a picture', () => {
+  const out = html(h(Closing, { layout: 'centered', title: 'T', actions: 'a', mark: h('img', { alt: '' }) }));
+  assert.match(out, /text-center/);
+  assert.ok(out.indexOf('<img') < out.indexOf('<h2'));
+});
+
+test('Closing note sits under the actions', () => {
+  const out = html(h(Closing, { title: 'T', actions: h('span', null, 'ACT'), note: 'No card needed.' }));
+  assert.ok(out.indexOf('ACT') < out.indexOf('No card needed.'));
+});
+
+test('Closing headingLevel sets the element and draws no section', () => {
+  const out = html(h(Closing, { headingLevel: 3, title: 'T', actions: 'a' }));
+  assert.match(out, /<h3[^>]*>T<\/h3>/);
+  assert.doesNotMatch(out, /<section/);
+});

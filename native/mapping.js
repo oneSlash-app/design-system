@@ -48,6 +48,8 @@ const components = [
     note: 'The system calendar draws the month, today and the chosen day, and moves with the keyboard. Inside a field, use `dateField`.' },
   { ods: 'checkBox', swiftui: '`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS); `Toggle(sources:isOn:)` over the rows for a mixed header', compose: '`Checkbox`; `TriStateCheckbox` with `ToggleableState.Indeterminate` for a mixed header',
     note: 'The mixed state (`indeterminate`) is for a header over a partly selected list. A press selects every row. The iOS switch draws no mixed state, so say the count beside it, such as \'2 of 3 selected\'.' },
+  { ods: 'closing', swiftui: NA, compose: NA,
+    note: 'A site is web only. An app screen ends with its content.' },
   { ods: 'codeBlock', swiftui: '`ScrollView(.horizontal)` with `Text(code).monospaced().textSelection(.enabled)` and a Copy `Button`',
     compose: '`SelectionContainer` around a `Text` in the code family with `horizontalScroll`, and a Copy `TextButton`',
     note: 'Show "Copied" for 2 seconds only after the write succeeds. No highlighting and no line numbers. One line to paste is a `copyField`.' },
