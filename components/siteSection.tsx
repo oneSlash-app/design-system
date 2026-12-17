@@ -22,8 +22,18 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 const width = 'mx-auto w-full max-w-page-wide px-xlarge py-section md:px-xxlarge';
 // Clips the glow without breaking `position: sticky` in the content (overflow-hidden would)
 const glowHost = 'relative isolate overflow-clip';
-const reveal =
-  '[&_[data-reveal]]:transition-[opacity,transform,translate] [&_[data-reveal]]:duration-[var(--os-duration-section)] [&_[data-reveal]]:ease-section [&_[data-reveal]]:[transition-delay:calc(var(--os-reveal-i,0)*80ms)] [&[data-reveal-armed]_[data-reveal]:not([data-revealed])]:opacity-0 [&[data-reveal-armed]_[data-reveal]:not([data-revealed])]:translate-y-[18px]';
+// Only a child the effect has claimed (data-reveal-pending) is hidden, so one that mounts later is always visible.
+// The hiding applies on screen only: a printed page shows everything.
+const hide = '[@media_screen]:[&_[data-reveal-pending]]:opacity-0 [@media_screen]:[&_[data-reveal-pending]]:translate-y-[18px]';
+const reveal = `[&_[data-reveal]]:transition-[opacity,transform,translate] [&_[data-reveal]]:duration-[var(--os-duration-section)] [&_[data-reveal]]:ease-section [&_[data-reveal]]:[transition-delay:calc(var(--os-reveal-i,0)*80ms)] ${hide}`;
+
+// A child counts as in view at 15% of it, or 15% of the window when it is taller than the window allows for that
+const SHOWN = 0.15;
+// A callback fires only when a ratio crosses one of these. A child far taller than the window needs a ratio under
+// 15% to cover 15% of the window, so the ladder has small steps too
+const STEPS = [0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, SHOWN];
+const inView = (visible: number, height: number, windowHeight: number) =>
+  height > 0 && (visible / height >= SHOWN || visible >= SHOWN * windowHeight);
 
 const SoftGlow = () => (
   <div
@@ -55,31 +65,49 @@ export default function SiteSection({
   const reduced = useReducedMotion();
   const armReveal = !!revealOn && !reduced;
 
-  // Hide the children and show each one as it comes into view. A layout effect arms before the first paint,
-  // so a child that starts in view does not flash. The server markup hides nothing.
+  // Claim each [data-reveal] child that is not in view yet: hide it (data-reveal-pending) and show it, with a delay by its
+  // place in the batch, when it comes into view. A child already in view is shown at once, never hidden, so nothing
+  // blinks above the fold. A child that mounts later is not claimed and stays visible. A layout effect arms before
+  // the first paint. The server markup hides nothing.
   useIsomorphicLayoutEffect(() => {
     const section = ref.current;
     if (!armReveal || !section || typeof IntersectionObserver === 'undefined') return;
     const items = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]'));
-    items.forEach((el, i) => el.style.setProperty('--os-reveal-i', String(i)));
+    const windowHeight = window.innerHeight;
+    const pending = items.filter((el) => {
+      const rect = el.getBoundingClientRect();
+      const visible = Math.max(0, Math.min(rect.bottom, windowHeight) - Math.max(rect.top, 0));
+      if (inView(visible, rect.height, windowHeight)) {
+        el.setAttribute('data-revealed', '');
+        return false;
+      }
+      el.setAttribute('data-reveal-pending', '');
+      return true;
+    });
     const observer = new IntersectionObserver(
       (entries) => {
+        let batch = 0;
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          (entry.target as HTMLElement).setAttribute('data-revealed', '');
-          observer.unobserve(entry.target);
+          const height = entry.rootBounds?.height ?? window.innerHeight;
+          if (!entry.isIntersecting || !inView(entry.intersectionRect.height, entry.boundingClientRect.height, height)) return;
+          const el = entry.target as HTMLElement;
+          el.style.setProperty('--os-reveal-i', String(Math.min(batch++, 5)));
+          el.setAttribute('data-revealed', '');
+          el.removeAttribute('data-reveal-pending');
+          observer.unobserve(el);
         });
       },
-      { threshold: 0.15 },
+      { threshold: STEPS },
     );
     section.setAttribute('data-reveal-armed', '');
-    items.forEach((el) => observer.observe(el));
+    pending.forEach((el) => observer.observe(el));
     return () => {
       observer.disconnect();
       section.removeAttribute('data-reveal-armed');
       items.forEach((el) => {
         el.style.removeProperty('--os-reveal-i');
         el.removeAttribute('data-revealed');
+        el.removeAttribute('data-reveal-pending');
       });
     };
   }, [armReveal]);

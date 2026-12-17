@@ -11,3 +11,4 @@ export declare const GlowSoft: Story;
 export declare const Rings: Story;
 export declare const Reveal: Story;
 export declare const Scrolling: Story;
+export declare const InView: Story;

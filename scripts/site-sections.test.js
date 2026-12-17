@@ -132,7 +132,9 @@ test('SiteSection reveal hides nothing in the server markup', () => {
   assert.doesNotMatch(out, /<section[^>]*\sdata-reveal-armed[=\s>]/);
   assert.doesNotMatch(out, /data-revealed=/);
   assert.match(out, /<p data-reveal="">Hello<\/p>/);
-  assert.match(out, /\[&amp;\[data-reveal-armed\]_\[data-reveal\]:not\(\[data-revealed\]\)\]:opacity-0/);
+  // Hides only what a script has claimed, and only on screen
+  assert.match(out, /\[@media_screen\]:\[&amp;_\[data-reveal-pending\]\]:opacity-0/);
+  assert.doesNotMatch(out, /data-reveal-pending=|data-revealed=/);
 });
 
 test('SiteSection without reveal carries no reveal classes', () => {

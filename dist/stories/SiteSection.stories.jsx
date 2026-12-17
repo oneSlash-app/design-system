@@ -85,8 +85,8 @@ export var Reveal = {
     </Bleed>); },
 };
 var tall = { height: 1600 };
-// For tests/interactions.spec.ts only: a tall page with the section far down, four children to reveal,
-// and a sticky child. Pick the props with `&args=glow:soft;reveal:!true` in the story URL.
+// For tests/interactions.spec.ts only: a tall page with the section far down, eight children to reveal,
+// a child taller than seven windows, and a sticky child. Pick the props with `&args=glow:soft;reveal:!true` in the story URL.
 export var Scrolling = {
     tags: ["!dev", "!autodocs", "test-only"],
     args: { reveal: true, glow: "soft" },
@@ -98,13 +98,24 @@ export var Scrolling = {
             <Heading level={2}>Sticks</Heading>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            {[1, 2, 3, 4].map(function (n) { return (<div key={n} data-reveal="" data-testid={"item-".concat(n)} style={{ height: 160 }}>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return (<div key={n} data-reveal="" data-testid={"item-".concat(n)} id={n === 1 ? "list" : undefined} style={{ height: 80 }}>
                 <Paragraph>Step {n}</Paragraph>
               </div>); })}
           </div>
         </div>
-        <div style={{ height: 900 }}/>
+        <div data-reveal="" data-testid="tall" style={{ height: 6000 }}/>
       </SiteSection>
       <div style={tall}/>
+    </Bleed>); },
+};
+// For tests/interactions.spec.ts only: a reveal section at the top of the page, so its children are in view on load
+export var InView = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      <SiteSection reveal id="top">
+        {[1, 2, 3].map(function (n) { return (<div key={n} data-reveal="" data-testid={"item-".concat(n)} style={{ height: 80 }}>
+            <Paragraph>Step {n}</Paragraph>
+          </div>); })}
+      </SiteSection>
     </Bleed>); },
 };

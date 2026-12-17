@@ -11071,29 +11071,93 @@ test.describe('SiteSection', () => {
     await scrollTo(page, top - (page.viewportSize()!.height - visible));
   };
 
-  test('reveal: children fade in one after another once 15% of each is in view', async ({ page }) => {
+  test('reveal: children fade in once 15% of each is in view, with a delay by place in the batch, at most 5 steps', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto(url());
-    const section = page.locator('#far');
-    await expect(section).toHaveAttribute('data-reveal-armed', '');
+    await expect(page.locator('#far')).toHaveAttribute('data-reveal-armed', '');
     await expect(item(page, 1)).toHaveCSS('opacity', '0');
-    // 10% of the first child (16 of 160px) is in view: not yet
-    await showTop(page, 1, 16);
+    // 10% of the first child (8 of 80px) is in view: not yet
+    await showTop(page, 1, 8);
     await page.waitForTimeout(300);
     await expect(item(page, 1)).not.toHaveAttribute('data-revealed', '');
-    // 25% (40px): now
-    await showTop(page, 1, 40);
+    // 25% (20px): now, alone in its batch, so no delay
+    await showTop(page, 1, 20);
     await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
     await expect(item(page, 1)).toHaveCSS('opacity', '1');
-    // Bring all four in: every one reveals, and each waits 80ms longer than the one before
+    // The next batch counts from 0 again: the second child comes in first of its batch
     await scrollTo(page, await item(page, 1).evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 100));
-    for (const n of [1, 2, 3, 4]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
-    const delays = await Promise.all([1, 2, 3, 4].map((n) => item(page, n).evaluate((el) => getComputedStyle(el).transitionDelay)));
-    expect(delays).toEqual(['0s', '0.08s', '0.16s', '0.24s']);
+    for (const n of [2, 3]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    expect(await item(page, 2).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0s');
+    expect(await item(page, 3).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0.08s');
+    // A fresh page: all eight come in at once, one batch. 80ms steps, the sixth and later wait the same 400ms
+    await page.goto(url());
+    await expect(item(page, 1)).toHaveCSS('opacity', '0');
+    await scrollTo(page, await item(page, 1).evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 100));
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    const delays = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((n) => item(page, n).evaluate((el) => getComputedStyle(el).transitionDelay)));
+    expect(delays).toEqual(['0s', '0.08s', '0.16s', '0.24s', '0.32s', '0.4s', '0.4s', '0.4s']);
+  });
+
+  test('reveal: a child taller than the window shows once 15% of the window is covered by it', async ({ page }) => {
+    await page.goto(url());
+    const tall = page.getByTestId('tall');
+    await expect(tall).toHaveCSS('opacity', '0');
+    // 60px of a 6000px child is 1%, and 15% of the 720px window is 108px: not yet. At 200px it is.
+    await scrollTo(page, await tall.evaluate((el, shown) => el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - shown), 60));
+    await page.waitForTimeout(300);
+    await expect(tall).not.toHaveAttribute('data-revealed', '');
+    await scrollTo(page, await tall.evaluate((el, shown) => el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - shown), 200));
+    await expect(tall).toHaveAttribute('data-revealed', '');
+    await expect(tall).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal: a child that mounts after the section armed is visible', async ({ page }) => {
+    await page.goto(url());
+    await expect(page.locator('#far')).toHaveAttribute('data-reveal-armed', '');
+    await page.evaluate(() => {
+      const el = document.createElement('div');
+      el.setAttribute('data-reveal', '');
+      el.setAttribute('data-testid', 'late');
+      el.style.height = '80px';
+      el.textContent = 'Late';
+      document.getElementById('list')!.parentElement!.appendChild(el);
+    });
+    const late = page.getByTestId('late');
+    await expect(late).toHaveCSS('opacity', '1');
+    await late.scrollIntoViewIfNeeded();
+    await expect(late).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal: a child in view on load is never hidden', async ({ page }) => {
+    // Sample the lowest opacity of any child on every frame from the first one
+    await page.addInitScript(() => {
+      const w = window as unknown as { lowest: number };
+      w.lowest = 1;
+      const tick = () => {
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+          w.lowest = Math.min(w.lowest, Number(getComputedStyle(el).opacity));
+        });
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto('/iframe.html?id=components-sitesection--in-view&viewMode=story');
+    await expect(page.locator('#top')).toHaveAttribute('data-reveal-armed', '');
+    for (const n of [1, 2, 3]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as unknown as { lowest: number }).lowest)).toBe(1);
+  });
+
+  test('reveal: a printed page shows every child', async ({ page }) => {
+    await page.goto(url());
+    await expect(item(page, 1)).toHaveCSS('opacity', '0');
+    await page.emulateMedia({ media: 'print' });
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(item(page, n)).toHaveCSS('opacity', '1');
   });
 
   test('reveal: a child that was shown stays shown when it scrolls away', async ({ page }) => {
     await page.goto(url());
-    await showTop(page, 1, 100);
+    await showTop(page, 1, 60);
     await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
     await scrollTo(page, 0);
     await page.waitForTimeout(200);
@@ -11106,7 +11170,7 @@ test.describe('SiteSection', () => {
     await page.goto(url());
     await expect(page.locator('#far')).toBeVisible();
     await expect(page.locator('#far')).not.toHaveAttribute('data-reveal-armed', '');
-    for (const n of [1, 2, 3, 4]) await expect(item(page, n)).toHaveCSS('opacity', '1');
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(item(page, n)).toHaveCSS('opacity', '1');
   });
 
   test('reveal with scripts off: every child is visible', async ({ browser }) => {
