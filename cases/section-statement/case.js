@@ -41,8 +41,11 @@ module.exports = {
     'Do not use `LinkRows` for more than five links.',
   ],
   native: 'On Apple a screen names itself with its navigation title, and a group with a section header in a `List`. On Android use a top app bar title and a list section header.',
-  notBuiltYet: 'Verified at the released package. No product builds this yet: the section openers on jinhwankim.com are plain headings with a paragraph under them.',
+  notBuiltYet: "Verified at origin/main. The oneSlash homepage builds its About section by hand in page.tsx: a sticky `Pill` in the left three columns, an h2 statement, two text columns and three numbered link rows, all with its own classes, so it is `beside` without `SectionIntro` or `LinkRows`. Scindo's marketing page builds its Problem and Knowledge sections by hand in page.tsx: a caption, a large h2 and a paragraph, left aligned, with the caption in a `p` and not the heading. Commentify's website builds a centered h2 with a line under it in its own `SectionHeading` (Landing/ui.tsx), which is `centered` except that the second line is a paragraph and not part of the statement. jinhwankim.com already opens its case-study sections with `SectionIntro` (app/design-agent/scindo/page.js), in the released stacked layout only.",
   seenIn: [
-    { product: 'jinhwankim.com', path: 'app/page.js' },
+    { product: 'oneSlash homepage', path: 'src/app/page.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/page.tsx' },
+    { product: 'Commentify website', path: 'src/components/Landing/ui.tsx' },
+    { product: 'jinhwankim.com', path: 'app/design-agent/scindo/page.js' },
   ],
 };
