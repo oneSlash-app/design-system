@@ -119,6 +119,8 @@ const components = [
   { ods: 'link', swiftui: '`Link`', compose: '`Text` with a `LinkAnnotation.Url` in its `AnnotatedString`' },
   { ods: 'linkCard', swiftui: NA, compose: NA,
     note: 'In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`.' },
+  { ods: 'linkRows', swiftui: NA, compose: NA,
+    note: 'A site is web only. In an app screen: a `NavigationLink` row in a `List` / a clickable `ListItem`; the system draws the press state.' },
   { ods: 'list', swiftui: '`List`', compose: '`LazyColumn` of `ListItem`',
     note: 'A short bulleted passage inside text stays `Text` lines.' },
   { ods: 'loadingScreen', swiftui: '`ProgressView`', compose: '`CircularProgressIndicator`' },

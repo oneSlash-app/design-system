@@ -305,3 +305,59 @@ test('SectionIntro statement array with titleMotion rise uses RiseLines', () => 
   const one = html(h(SectionIntro, { ...introBase, titleMotion: 'rise' }));
   assert.equal(one, fixture.sectionIntro.statement);
 });
+
+// LinkRows
+const linkRowsModule = require(path.join(dist, 'components', 'linkRows.jsx'));
+const LinkRows = linkRowsModule.default;
+const rowItems = [
+  { label: 'See our products', href: '/products' },
+  { label: 'How we build', href: '/approach' },
+  { label: 'Dana Lee on GitHub', href: 'https://example.com/dana', external: true },
+];
+
+test('LinkRows exports LinkRows as default and by name', () => {
+  assert.equal(linkRowsModule.LinkRows, LinkRows);
+});
+
+test('LinkRows renders one link per item, in list order, in a list', () => {
+  const out = html(h(LinkRows, { items: rowItems }));
+  assert.match(out, /^<ul class="[^"]*border-t[^"]*">/);
+  assert.equal((out.match(/<li>/g) || []).length, 3);
+  const hrefs = [...out.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs, ['/products', '/approach', 'https://example.com/dana']);
+  const at = rowItems.map((i) => out.indexOf(i.label));
+  assert.deepEqual([...at].sort((a, b) => a - b), at);
+});
+
+test('LinkRows numbers the rows (01) to (03), and numbered false drops them', () => {
+  const out = html(h(LinkRows, { items: rowItems }));
+  for (const n of ['(01)', '(02)', '(03)']) assert.ok(out.includes(`>${n}<`), n);
+  assert.match(out, /<span class="text-caption text-fg-secondary">\(01\)<\/span>/);
+  assert.doesNotMatch(html(h(LinkRows, { items: rowItems, numbered: false })), /\(0\d\)/);
+});
+
+test('LinkRows external links open in a new tab and say so; internal ones do not', () => {
+  const out = html(h(LinkRows, { items: rowItems }));
+  const rows = out.split('<li>').slice(1);
+  assert.doesNotMatch(rows[0], /target=|opens in a new tab/);
+  assert.match(rows[2], /target="_blank"/);
+  assert.match(rows[2], /rel="noopener noreferrer"/);
+  assert.match(rows[2], /<span class="sr-only"> \(opens in a new tab\)<\/span>/);
+});
+
+test('LinkRows fill tile and arrow are hidden from assistive tech', () => {
+  const out = html(h(LinkRows, { items: rowItems }));
+  assert.equal((out.match(/<span aria-hidden="true" data-link-rows-tile=""/g) || []).length, 3);
+  assert.equal((out.match(/<span aria-hidden="true" class="relative shrink-0 /g) || []).length, 3);
+});
+
+test('LinkRows aria-label makes the list a named nav; without it there is no nav', () => {
+  assert.match(html(h(LinkRows, { items: rowItems, 'aria-label': 'Page sections' })), /^<nav aria-label="Page sections"><ul /);
+  assert.doesNotMatch(html(h(LinkRows, { items: rowItems })), /<nav/);
+});
+
+test('LinkRows rows move only with motion-safe transitions', () => {
+  const out = html(h(LinkRows, { items: rowItems }));
+  assert.match(out, /data-link-rows-tile="" class="[^"]*motion-reduce:transition-none" style="transform:translateY\(-100%\)"/);
+  assert.match(out, /group-focus-visible:opacity-100[^"]*motion-reduce:translate-x-0 motion-reduce:transition-none/);
+});

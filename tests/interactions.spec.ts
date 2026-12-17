@@ -11576,3 +11576,99 @@ test.describe('SectionIntro', () => {
     await expect.poll(async () => (await page.locator('h2#about-us').boundingBox())!.y).toBeLessThan(phoneTop - 300);
   });
 });
+
+test.describe('LinkRows', () => {
+  const story = '/iframe.html?id=components-linkrows--numbered&viewMode=story';
+  const tileOf = (page: import('@playwright/test').Page, n: number) => page.locator('nav ul li').nth(n).locator('[data-link-rows-tile]');
+  // The tile's vertical offset against its row: -1 is one row height above, 1 one row height below, 0 filling the row
+  const offset = (page: import('@playwright/test').Page, n: number) =>
+    page.evaluate((i) => {
+      const li = document.querySelectorAll('nav ul li')[i];
+      const row = li.querySelector('a')!.getBoundingClientRect();
+      const tile = li.querySelector('[data-link-rows-tile]')!.getBoundingClientRect();
+      return (tile.top - row.top) / row.height;
+    }, n);
+
+  test('fill enters from the edge the pointer came in by', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story);
+    const row = page.locator('nav ul li').nth(1).locator('a');
+    await expect(row).toBeVisible();
+    // Slow the slide so the start can be read before it moves
+    await page.addStyleTag({ content: '[data-link-rows-tile]{transition-duration:60s !important}' });
+    const box = (await row.boundingBox())!;
+    // From above: the tile starts at the top and is still near it a moment later
+    await page.mouse.move(box.x + 50, box.y - 30);
+    await page.mouse.move(box.x + 50, box.y + 4);
+    await expect.poll(() => offset(page, 1)).toBeLessThan(-0.9);
+    await page.mouse.move(box.x + 50, box.y - 30);
+    await page.mouse.move(box.x + 50, box.y + box.height + 30);
+    // From below: the tile starts at the bottom
+    await page.mouse.move(box.x + 50, box.y + box.height - 4);
+    await expect.poll(() => offset(page, 1)).toBeGreaterThan(0.9);
+    // And the transform it set says the same
+    expect(await tileOf(page, 1).evaluate((el) => (el as HTMLElement).style.transform)).toBe('translateY(0px)');
+  });
+
+  test('fill goes out by the edge the pointer leaves by, and fills the row at rest', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story);
+    const row = page.locator('nav ul li').nth(1).locator('a');
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + 50, box.y + 4);
+    await expect.poll(() => offset(page, 1)).toBe(0);
+    await page.mouse.move(box.x + 50, box.y + box.height - 2);
+    await page.mouse.move(box.x + 50, box.y + box.height + 40);
+    await expect.poll(() => offset(page, 1)).toBeGreaterThan(0.95);
+    expect(await tileOf(page, 1).evaluate((el) => (el as HTMLElement).style.transform)).toBe('translateY(100%)');
+  });
+
+  test('focus fills from the top and shows the focus ring', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story);
+    await expect(page.locator('nav ul li').first().locator('a')).toBeVisible();
+    // Keyboard order is list order
+    await page.keyboard.press('Tab');
+    const first = page.locator('nav ul li').nth(0).locator('a');
+    await expect(first).toBeFocused();
+    await expect.poll(() => offset(page, 0)).toBe(0);
+    const outline = await first.evaluate((el) => ({ style: getComputedStyle(el).outlineStyle, width: getComputedStyle(el).outlineWidth }));
+    expect(outline.style).toBe('solid');
+    expect(outline.width).toBe('2px');
+    // The tile came from the top: leaving by Tab sends it back up, and the next row fills
+    await page.keyboard.press('Tab');
+    await expect(page.locator('nav ul li').nth(1).locator('a')).toBeFocused();
+    await expect.poll(() => offset(page, 0)).toBeLessThan(-0.95);
+    await expect.poll(() => offset(page, 1)).toBe(0);
+    // The arrow shows with the fill
+    await expect(page.locator('nav ul li').nth(1).locator('a > span[aria-hidden]').last()).toHaveCSS('opacity', '1');
+  });
+
+  test('reduced motion: no slide', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(story);
+    const row = page.locator('nav ul li').nth(1).locator('a');
+    await expect(row).toBeVisible();
+    const arrow = row.locator('> span[aria-hidden]').last();
+    expect(await tileOf(page, 1).evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    expect(await arrow.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + 50, box.y + 4);
+    // It is there at once, with no frame in between, and the arrow does not move sideways
+    expect(await offset(page, 1)).toBe(0);
+    await expect(arrow).toHaveCSS('opacity', '1');
+    expect(await arrow.evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    expect(await arrow.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px)( 0px)?$/);
+    await page.mouse.move(box.x + 50, box.y + box.height + 40);
+    expect(await offset(page, 1)).toBeGreaterThan(0.95);
+    await expect(arrow).toHaveCSS('opacity', '0');
+  });
+
+  test('numbers show by default and an external link says it opens in a new tab', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-linkrows--with-an-external-link&viewMode=story');
+    const link = page.getByRole('link', { name: /Dana Lee on GitHub/ });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAccessibleName(/\(02\)\s*Dana Lee on GitHub \(opens in a new tab\)/);
+    await expect(page.getByRole('navigation', { name: 'Find Acme' })).toBeVisible();
+  });
+});
