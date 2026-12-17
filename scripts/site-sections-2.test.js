@@ -25,3 +25,37 @@ test('Heading released sizes are unchanged', () => {
     assert.equal(html(h(Heading, props())), fixture.heading[name], name);
   }
 });
+
+// RiseLines and Pill (internal helpers)
+const { RiseLines } = require(path.join(dist, 'internal', 'riseLines.jsx'));
+const { Pill } = require(path.join(dist, 'internal', 'pill.jsx'));
+const twoLines = ['Less noise.', 'More living.'];
+
+test('RiseLines joins lines with a space so the heading reads as one sentence', () => {
+  const markup = html(h('h1', null, h(RiseLines, { lines: twoLines, motion: 'rise' })));
+  assert.equal(markup.replace(/<[^>]*>/g, ''), 'Less noise. More living.');
+  assert.equal((markup.match(/<span class="block overflow-clip">/g) || []).length, 2);
+});
+
+test('RiseLines server markup hides nothing', () => {
+  const markup = html(h(RiseLines, { lines: twoLines, motion: 'rise' }));
+  assert.doesNotMatch(markup, /(^|[\s"])opacity-0|\sdata-rise-pending/);
+  assert.doesNotMatch(markup, /(^|[\s"])translate-y-full/);
+});
+
+test('RiseLines with motion none keeps the author\'s line breaks', () => {
+  const markup = html(h('h1', null, h(RiseLines, { lines: twoLines, motion: 'none' })));
+  assert.equal(markup, '<h1>Less noise.<br/>More living.</h1>');
+});
+
+test('RiseLines with a plain string renders the text as given', () => {
+  assert.equal(html(h('h1', null, h(RiseLines, { lines: 'Less noise.', motion: 'rise' }))), '<h1>Less noise.</h1>');
+});
+
+test('Pill with href is a link with the focus ring and an arrow, without href a span', () => {
+  const link = html(h(Pill, { href: '/docs' }, 'New'));
+  assert.match(link, /^<a class="[^"]*focus-visible:outline-2[^"]*" href="\/docs">/);
+  assert.match(link, /<svg/);
+  const span = html(h(Pill, null, 'New'));
+  assert.match(span, /^<span class="inline-flex items-center rounded-full border border-misc-divider px-3 py-1 text-caption text-fg-primary">New<\/span>$/);
+});

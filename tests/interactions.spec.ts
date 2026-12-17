@@ -11158,6 +11158,79 @@ test.describe('Source and setup cases (batch 13)', () => {
   });
 });
 
+test.describe('RiseLines', () => {
+  const url = '/iframe.html?id=riselinesprobe--rise&viewMode=story';
+  const lines = (page: Page, id: string) => page.locator(`#${id} > span > span`);
+  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
+
+  test('rise: lines end in place and the heading is read once', async ({ page }) => {
+    await page.goto(url);
+    const top = lines(page, 'top');
+    await expect(top).toHaveCount(2);
+    for (const i of [0, 1]) {
+      await expect(top.nth(i)).not.toHaveAttribute('data-rise-pending', '');
+      await expect.poll(() => top.nth(i).evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+    }
+    await expect(page.getByRole('heading', { level: 1, name: 'Less noise. More living.', exact: true })).toBeVisible();
+    await expect(page.locator('#top')).toHaveText('Less noise. More living.');
+  });
+
+  test('rise: a heading below the fold waits down, then rises one line after another', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    const far = lines(page, 'far');
+    for (const i of [0, 1]) await expect(far.nth(i)).toHaveAttribute('data-rise-pending', '');
+    expect(await far.nth(0).evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+    await scrollTo(page, await page.locator('#far').evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 200));
+    for (const i of [0, 1]) await expect(far.nth(i)).not.toHaveAttribute('data-rise-pending', '');
+    expect(await far.nth(0).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0s');
+    expect(await far.nth(1).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0.08s');
+    for (const i of [0, 1]) await expect.poll(() => far.nth(i).evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+  });
+
+  test('rise: reduced motion shows the lines at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      (window as unknown as { marked: number }).marked = 0;
+      new MutationObserver((records) => {
+        for (const r of records) if (r.attributeName === 'data-rise-pending') (window as unknown as { marked: number }).marked++;
+      }).observe(document, { attributes: true, subtree: true });
+    });
+    await page.goto(url);
+    await expect(page.locator('#far')).toBeAttached();
+    for (const i of [0, 1]) {
+      await expect(lines(page, 'far').nth(i)).not.toHaveAttribute('data-rise-pending', '');
+      await expect(lines(page, 'far').nth(i)).toHaveCSS('transform', 'none');
+    }
+    expect(await page.evaluate(() => (window as unknown as { marked: number }).marked)).toBe(0);
+  });
+
+  test('rise: scripts off shows every line', async ({ browser }) => {
+    // The markup a server sends, with the CSS the package ships, and no script to run
+    const markup = execFileSync(
+      'node',
+      [
+        '-e',
+        `require('./scripts/compile-dist');
+const React = require('react');
+const { RiseLines } = require('./dist/internal/riseLines.jsx');
+const h = React.createElement;
+process.stdout.write(require('react-dom/server').renderToStaticMarkup(
+  h('h1', null, h(RiseLines, { lines: ['Less noise.', 'More living.'], motion: 'rise' }))));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    const css = fs.readFileSync(path.join(root, 'dist', 'browser', 'ods-default.css'), 'utf8');
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><style>${css}</style><div style="height:2000px"></div>${markup}`);
+    const spans = page.locator('h1 > span > span');
+    await expect(spans).toHaveCount(2);
+    for (const i of [0, 1]) await expect(spans.nth(i)).toHaveCSS('transform', 'none');
+    await context.close();
+  });
+});
+
 test.describe('SiteSection', () => {
   test('reveal: a section inside a reveal section claims its own children, so none is watched twice', async ({ page }) => {
     await page.addInitScript(() => {
