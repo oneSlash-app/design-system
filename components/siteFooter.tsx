@@ -46,7 +46,7 @@ const FooterLink = ({ link, roll }: { link: SiteFooterLink; roll?: boolean }) =>
     size="body2"
     openInNewTab={link.external}
     announceNewTab={link.external}
-    className={roll ? 'group' : undefined}
+    className={roll ? 'group/roll' : undefined}
   >
     {roll ? <RollText text={link.label} /> : link.label}
   </Link>

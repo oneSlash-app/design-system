@@ -157,3 +157,26 @@ export const InView: Story = {
     </Bleed>
   ),
 };
+
+// For tests/interactions.spec.ts only: a reveal section with a reveal section inside it, both below the first screen
+export const NestedReveal: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Bleed>
+      <div style={tall} />
+      <SiteSection reveal id="outer">
+        <div data-reveal="" data-testid="outer-1" style={{ height: 80 }}>
+          <Paragraph>Outer</Paragraph>
+        </div>
+        <SiteSection reveal id="inner">
+          {[1, 2].map((n) => (
+            <div key={n} data-reveal="" data-testid={`inner-${n}`} style={{ height: 80 }}>
+              <Paragraph>Inner {n}</Paragraph>
+            </div>
+          ))}
+        </SiteSection>
+      </SiteSection>
+      <div style={tall} />
+    </Bleed>
+  ),
+};

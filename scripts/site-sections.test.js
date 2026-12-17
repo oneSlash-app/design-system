@@ -17,7 +17,7 @@ const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
 
 test('RollText says its words once and draws each letter hidden', () => {
-  const out = html(h('a', { href: '/a', className: 'group' }, h(RollText, { text: 'Pricing' })));
+  const out = html(h('a', { href: '/a', className: 'group/roll' }, h(RollText, { text: 'Pricing' })));
   assert.match(out, /<span class="sr-only">Pricing<\/span>/);
   assert.equal((out.match(/data-roll-letter/g) || []).length, 7);
   assert.match(out, /<span aria-hidden="true"[^>]*>/);
@@ -26,11 +26,13 @@ test('RollText says its words once and draws each letter hidden', () => {
 test('RollText keeps spaces and moves only without reduced motion', () => {
   const out = html(h(RollText, { text: 'Log in' }));
   assert.match(out, /<span data-roll-letter="" style="[^"]*" class="[^"]*whitespace-pre[^"]*"> <\/span>/);
-  assert.match(out, /group-hover:-translate-y-\[1\.3em\]/);
-  assert.match(out, /group-focus-visible:-translate-y-\[1\.3em\]/);
+  assert.match(out, /group-hover\/roll:-translate-y-\[1\.3em\]/);
+  assert.match(out, /group-focus-visible\/roll:-translate-y-\[1\.3em\]/);
   assert.match(out, /motion-reduce:transition-none/);
-  assert.match(out, /motion-reduce:group-hover:translate-y-0/);
-  assert.match(out, /motion-reduce:group-focus-visible:translate-y-0/);
+  assert.match(out, /motion-reduce:group-hover\/roll:translate-y-0/);
+  assert.match(out, /motion-reduce:group-focus-visible\/roll:translate-y-0/);
+  // Only the named group moves the letters, so another `group` around the link does not
+  assert.doesNotMatch(out, /(?<![\w/-])group-(hover|focus-visible):|motion-reduce:group-(hover|focus-visible):/);
 });
 
 // SiteHeader: surface, linksAlign, linkMotion
@@ -55,13 +57,15 @@ test('SiteHeader clear has no bar color and no hairline', () => {
 test('SiteHeader clear-until-scrolled is clear on the server and says so', () => {
   const header = html(h(SiteHeader, { ...headerFull, surface: 'clear-until-scrolled' })).match(/<header[^>]*>/)[0];
   assert.match(header, /data-scrolled="false"/);
+  assert.match(header, /data-first-read="true"/);
+  assert.match(header, /data-\[first-read=true\]:transition-none/);
   assert.match(header, /data-\[scrolled=true\]:bg-background-default\/80/);
   assert.match(header, /motion-reduce:transition-none/);
 });
 
 test('SiteHeader sets data-scrolled only for clear-until-scrolled', () => {
   for (const surface of [undefined, 'solid', 'glass', 'clear']) {
-    assert.doesNotMatch(html(h(SiteHeader, { ...headerFull, surface })), /data-scrolled/);
+    assert.doesNotMatch(html(h(SiteHeader, { ...headerFull, surface })), /data-scrolled|data-first-read/);
   }
 });
 
@@ -146,15 +150,19 @@ test('SiteSection without reveal carries no reveal classes', () => {
 const Closing = require(path.join(dist, 'components', 'closing.jsx')).default;
 
 test('Closing band is today\'s cta-band: a Surface, an h2, a lede and the actions', () => {
-  const out = html(h(Closing, { title: 'Bring your team', lead: 'Start on Free.', actions: h('a', { href: '#s' }, 'Sign Up') }));
+  const out = html(h(Closing, { title: 'Bring your team', lede: 'Start on Free.', actions: h('a', { href: '#s' }, 'Sign Up') }));
+  assert.match(out, /^<div class="[^"]*\brounded-container\b[^"]*\bbg-background-panel\b/);
   assert.match(out, /<h2[^>]*>Bring your team<\/h2>/);
   assert.match(out, /Start on Free\./);
   assert.match(out, /<a href="#s">Sign Up<\/a>/);
 });
 
-test('Closing centered centers its words, and the mark comes first, hidden when it is a picture', () => {
+test('Closing centered centers its words, and the mark comes first', () => {
   const out = html(h(Closing, { layout: 'centered', title: 'T', actions: 'a', mark: h('img', { alt: '' }) }));
   assert.match(out, /text-center/);
+  assert.match(out, /items-center/);
+  assert.match(out, /justify-center/);
+  assert.doesNotMatch(out, /bg-background-panel/);
   assert.ok(out.indexOf('<img') < out.indexOf('<h2'));
 });
 
@@ -241,6 +249,18 @@ test('SiteFooter roll rolls the footer links and keeps the new-tab words', () =>
   const out = html(h(SiteFooter, { ...fullFooter, linkMotion: 'roll' }));
   assert.match(out, /data-roll-letter/);
   assert.match(out, /\(opens in a new tab\)/);
-  assert.match(out, /<a [^>]*class="[^"]*\bgroup\b[^"]*"/);
+  assert.match(out, /<a [^>]*class="[^"]*\bgroup\/roll\b[^"]*"/);
   assert.doesNotMatch(html(h(SiteFooter, fullFooter)), /data-roll-letter/);
+});
+
+test('SiteSection names a reveal section so a nested one can claim its own children, and hides nothing on the server', () => {
+  const out = html(h(SiteSection, { reveal: true }, h('div', { 'data-reveal': '' }, 'x')));
+  assert.match(out, /<section [^>]*data-os-reveal-section=""/);
+  assert.doesNotMatch(out, /data-reveal-pending=/);
+  assert.doesNotMatch(html(h(SiteSection, null, 'x')), /data-os-reveal-section/);
+});
+
+test('SiteSection and Closing are also named exports', () => {
+  assert.equal(require(path.join(dist, 'components', 'siteSection.jsx')).SiteSection, SiteSection);
+  assert.equal(require(path.join(dist, 'components', 'closing.jsx')).Closing, Closing);
 });

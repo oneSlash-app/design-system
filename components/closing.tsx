@@ -9,7 +9,7 @@ export interface ClosingProps {
   /** `band` is a Surface with the words and actions at the start. `centered` draws no Surface: everything is centered, for use inside a SiteSection. Default `band`. */
   layout?: 'band' | 'centered';
   title: string;
-  lead?: string;
+  lede?: string;
   /** The buttons or links, the same as in the header and the hero. */
   actions: React.ReactNode;
   /** A small line under the actions, such as "No card needed." */
@@ -20,7 +20,7 @@ export interface ClosingProps {
   headingLevel?: 2 | 3;
 }
 
-export default function Closing({ layout = 'band', title, lead, actions, note, mark, headingLevel = 2 }: ClosingProps) {
+export default function Closing({ layout = 'band', title, lede, actions, note, mark, headingLevel = 2 }: ClosingProps) {
   const centered = layout === 'centered';
   // Centered words are larger, as PageHeader sets level 2, with the same type styles. Heading has no size for it.
   const Tag = `h${headingLevel}` as 'h2' | 'h3';
@@ -29,7 +29,7 @@ export default function Closing({ layout = 'band', title, lead, actions, note, m
       {mark}
       <Stack gap="medium" className={centered ? 'items-center' : ''}>
         {centered ? <Tag className="text-h4 md:text-h3 break-words text-fg-primary">{title}</Tag> : <Heading level={headingLevel} size="h4">{title}</Heading>}
-        {lead && <Paragraph tone="secondary" measure="lede">{lead}</Paragraph>}
+        {lede && <Paragraph tone="secondary" measure="lede">{lede}</Paragraph>}
       </Stack>
       <Cluster className={centered ? 'justify-center' : ''}>{actions}</Cluster>
       {note && <Paragraph size="caption" tone="secondary">{note}</Paragraph>}
@@ -37,3 +37,5 @@ export default function Closing({ layout = 'band', title, lead, actions, note, m
   );
   return centered ? body : <Surface padding="xlarge">{body}</Surface>;
 }
+
+export { Closing };

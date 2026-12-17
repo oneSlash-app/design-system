@@ -2069,6 +2069,36 @@ test.describe('SiteHeader surfaces', () => {
     await expect(page.getByRole('banner')).toHaveAttribute('data-scrolled', 'true');
   });
 
+  test('clear-until-scrolled opened scrolled paints glass in its first frame, with no fade', async ({ page }) => {
+    // Sample the bar on every frame from the page's start. The first frame it exists, it must already be glass.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __frames: { scrolled: string | null; bg: string; transition: string }[] };
+      w.__frames = [];
+      const sample = () => {
+        const bar = document.querySelector('header');
+        if (bar) {
+          const style = getComputedStyle(bar);
+          w.__frames.push({ scrolled: bar.getAttribute('data-scrolled'), bg: style.backgroundColor, transition: style.transitionProperty });
+        }
+        if (w.__frames.length < 40) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await page.goto(url('clear-until-scrolled', '#far-heading'));
+    await expect(page.getByRole('banner')).toHaveAttribute('data-first-read', 'false');
+    const frames = await page.evaluate(() => (window as unknown as { __frames: { scrolled: string | null; bg: string; transition: string }[] }).__frames);
+    expect(frames.length).toBeGreaterThan(0);
+    // Every frame the bar was on screen shows it scrolled and already glass (alpha 0.8), never clear and fading in
+    for (const frame of frames) {
+      expect(frame.scrolled).toBe('true');
+      expect(frame.bg).toMatch(/^(rgba\(.+, 0\.8\)|color\(.+ \/ 0\.8\))$/);
+    }
+    // After the first frames the transition is on again: scrolling back up fades
+    await scrollTo(page, 0);
+    await expect(page.getByRole('banner')).toHaveAttribute('data-scrolled', 'false');
+    expect(await page.getByRole('banner').evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('background-color');
+  });
+
   test('linksAlign center: at 1280px the brand link is as wide as its content and the links sit in the middle', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(url('clear-until-scrolled;linksAlign:center'));
@@ -11129,6 +11159,25 @@ test.describe('Source and setup cases (batch 13)', () => {
 });
 
 test.describe('SiteSection', () => {
+  test('reveal: a section inside a reveal section claims its own children, so none is watched twice', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __watched: Element[] };
+      w.__watched = [];
+      const observe = IntersectionObserver.prototype.observe;
+      IntersectionObserver.prototype.observe = function (target: Element) {
+        w.__watched.push(target);
+        return observe.call(this, target);
+      };
+    });
+    await page.goto('/iframe.html?id=components-sitesection--nested-reveal&viewMode=story');
+    await expect(page.locator('#inner')).toHaveAttribute('data-reveal-armed', '');
+    await expect(page.locator('#outer')).toHaveAttribute('data-reveal-armed', '');
+    const watched = await page.evaluate(() => (window as unknown as { __watched: Element[] }).__watched.map((el) => el.getAttribute('data-testid')));
+    expect(watched.filter((id) => id === 'inner-1')).toHaveLength(1);
+    expect(watched.filter((id) => id === 'inner-2')).toHaveLength(1);
+    expect(watched.filter((id) => id === 'outer-1')).toHaveLength(1);
+  });
+
   const url = (args = '') => `/iframe.html?id=components-sitesection--scrolling&viewMode=story${args ? `&args=${args}` : ''}`;
   const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
   const item = (page: Page, n: number) => page.getByTestId(`item-${n}`);

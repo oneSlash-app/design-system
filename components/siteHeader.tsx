@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
@@ -88,8 +88,11 @@ const SURFACE_CLASS: Record<SiteHeaderSurface, string> = {
   clear: 'sticky top-0 z-10',
   // The hairline is there but transparent, so the bar does not change height when it fills in
   'clear-until-scrolled':
-    'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
+    'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[first-read=true]:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
 };
+
+// A layout effect does not run on the server and warns there
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // How far the page scrolls before a 'clear-until-scrolled' bar turns to glass
 const SCROLLED_AFTER = 8;
@@ -128,6 +131,8 @@ export default function SiteHeader({
   const barRef = useRef<HTMLElement>(null);
   // Only read for 'clear-until-scrolled'. The server renders false; the first client effect reads the real scroll.
   const [scrolled, setScrolled] = useState(false);
+  // True until the first read has painted, so a page that opens scrolled shows glass at once and does not fade it in
+  const [firstRead, setFirstRead] = useState(true);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
   const refocusAfterWiden = useRef(false);
 
@@ -159,12 +164,22 @@ export default function SiteHeader({
     };
   }, []);
 
-  useEffect(() => {
+  // A layout effect reads the scroll before the first paint, so the bar never paints clear and then runs the transition
+  useIsomorphicLayoutEffect(() => {
     if (surface !== 'clear-until-scrolled') return;
     const read = () => setScrolled(window.scrollY > SCROLLED_AFTER);
     read();
+    // The transition is switched on after two frames: the first has painted the bar in its real state
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setFirstRead(false));
+    });
     window.addEventListener('scroll', read, { passive: true });
-    return () => window.removeEventListener('scroll', read);
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      window.removeEventListener('scroll', read);
+    };
   }, [surface]);
 
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
@@ -204,7 +219,7 @@ export default function SiteHeader({
             aria-current={link.current ? 'page' : undefined}
             className={`block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ${
               vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2'
-            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${roll ? 'group ' : ''}${focusRing}`}
+            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${roll ? 'group/roll ' : ''}${focusRing}`}
           >
             {roll ? <RollText text={link.label} /> : link.label}
           </a>
@@ -229,6 +244,7 @@ export default function SiteHeader({
         ref={barRef}
         className={SURFACE_CLASS[surface]}
         data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined}
+        data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}
       >
         <a
           href={`#${mainId}`}

@@ -23,7 +23,7 @@ const actions = (
 
 const base = {
   title: "Bring your team and its agent together",
-  lead: "Start on Free with 3 members, and add people when you need them.",
+  lede: "Start on Free with 3 members, and add people when you need them.",
   actions,
 };
 

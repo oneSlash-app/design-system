@@ -35,10 +35,11 @@ const STEPS = [0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, SHOWN];
 const inView = (visible: number, height: number, windowHeight: number) =>
   height > 0 && (visible / height >= SHOWN || visible >= SHOWN * windowHeight);
 
+// The glow stays inside the section and fades out at its top and bottom edges, so overflow-clip never shows a hard line
 const SoftGlow = () => (
   <div
     aria-hidden="true"
-    className="pointer-events-none absolute inset-x-0 -bottom-24 mx-auto h-72 w-[min(60rem,100%)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--os-color-accent-main)/0.25),transparent)] blur-3xl [animation:os-glow-drift_24s_ease-in-out_infinite_alternate] motion-reduce:[animation:none]"
+    className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-72 w-[min(60rem,100%)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--os-color-accent-main)/0.25),transparent)] blur-3xl [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_60%,transparent)] [animation:os-glow-drift_24s_ease-in-out_infinite_alternate] motion-reduce:[animation:none]"
   />
 );
 
@@ -72,7 +73,10 @@ export default function SiteSection({
   useIsomorphicLayoutEffect(() => {
     const section = ref.current;
     if (!armReveal || !section || typeof IntersectionObserver === 'undefined') return;
-    const items = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]'));
+    // A nested reveal section claims its own children, so this one leaves them
+    const items = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
+      (el) => el.closest('[data-os-reveal-section]') === section,
+    );
     const windowHeight = window.innerHeight;
     const pending = items.filter((el) => {
       const rect = el.getBoundingClientRect();
@@ -131,7 +135,7 @@ export default function SiteSection({
   );
 
   return (
-    <section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined}>
+    <section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined} data-os-reveal-section={revealOn ? '' : undefined}>
       {onSection && glowLayer}
       {frame === 'panel' ? (
         <div className={`rounded-container bg-background-panel ${glow !== 'none' ? glowHost : ''}`}>
@@ -144,3 +148,5 @@ export default function SiteSection({
     </section>
   );
 }
+
+export { SiteSection };
