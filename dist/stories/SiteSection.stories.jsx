@@ -1,5 +1,6 @@
 import React from "react";
 import SiteSection from "../components/siteSection";
+import SiteHeader from "../components/siteHeader";
 import Heading from "../components/heading";
 import Paragraph from "../components/paragraph";
 var meta = {
@@ -81,6 +82,16 @@ export var Reveal = {
             <Paragraph tone="secondary">Every team gets the same shared plan.</Paragraph>
           </div>
         </div>
+      </SiteSection>
+    </Bleed>); },
+};
+// A clear bar over a panel: the panel color shows behind the bar and the copy starts below it
+export var UnderTheHeader = {
+    name: "Under the header",
+    render: function () { return (<Bleed>
+      <SiteHeader surface="clear" brand={{ href: "/", name: "Acme" }} links={[{ label: "Plans", href: "#plans" }]}/>
+      <SiteSection frame="panel" underHeader>
+        <Copy />
       </SiteSection>
     </Bleed>); },
 };

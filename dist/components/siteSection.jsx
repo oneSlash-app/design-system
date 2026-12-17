@@ -28,7 +28,7 @@ var Rings = function () { return (<div aria-hidden="true" className="pointer-eve
     </div>
   </div>); };
 export default function SiteSection(_a) {
-    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
+    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, underHeader = _a.underHeader, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
     var ref = useRef(null);
     var reduced = useReducedMotion();
     var armReveal = !!revealOn && !reduced;
@@ -87,11 +87,13 @@ export default function SiteSection(_a) {
         tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
         onSection ? glowHost : '',
         revealOn ? reveal : '',
+        // The panel's 8px inset above and below is the hero offset in a panel
+        underHeader ? "mt-[calc(-1*var(--os-header-offset,0px))] ".concat(frame === 'panel' ? '[--os-hero-offset:1rem]' : '[--os-hero-offset:0px]') : '',
     ]
         .filter(Boolean)
         .join(' ');
     // Content sits above the glow
-    var inner = (<div className={"".concat(width).concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
+    var inner = (<div className={"".concat(width).concat(underHeader ? ' pt-[calc(var(--os-spacing-section)+var(--os-header-offset,0px))]' : '').concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
       {children}
     </div>);
     return (<section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined} data-os-reveal-section={revealOn ? '' : undefined}>

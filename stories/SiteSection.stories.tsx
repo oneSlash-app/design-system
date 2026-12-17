@@ -1,6 +1,7 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import SiteSection from "../components/siteSection";
+import SiteHeader from "../components/siteHeader";
 import Heading from "../components/heading";
 import Paragraph from "../components/paragraph";
 
@@ -107,6 +108,19 @@ export const Reveal: Story = {
             <Paragraph tone="secondary">Every team gets the same shared plan.</Paragraph>
           </div>
         </div>
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+// A clear bar over a panel: the panel color shows behind the bar and the copy starts below it
+export const UnderTheHeader: Story = {
+  name: "Under the header",
+  render: () => (
+    <Bleed>
+      <SiteHeader surface="clear" brand={{ href: "/", name: "Acme" }} links={[{ label: "Plans", href: "#plans" }]} />
+      <SiteSection frame="panel" underHeader>
+        <Copy />
       </SiteSection>
     </Bleed>
   ),

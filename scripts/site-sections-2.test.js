@@ -8,7 +8,8 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const { dist } = require('./compile-dist');
 
 const Heading = require(path.join(dist, 'components', 'heading.jsx')).default;
-const { headingCases } = require('./fixtures/opener-parts-props');
+const SiteSection = require(path.join(dist, 'components', 'siteSection.jsx')).default;
+const { headingCases, siteSectionCases } = require('./fixtures/opener-parts-props');
 const fixture = require('./fixtures/opener-parts-2.39.0.json');
 const h = React.createElement;
 const html = (element) => renderToStaticMarkup(element);
@@ -58,4 +59,30 @@ test('Pill with href is a link with the focus ring and an arrow, without href a 
   assert.match(link, /<svg/);
   const span = html(h(Pill, null, 'New'));
   assert.match(span, /^<span class="inline-flex items-center rounded-full border border-misc-divider px-3 py-1 text-caption text-fg-primary">New<\/span>$/);
+});
+
+// SiteSection: underHeader
+test('SiteSection without new props matches 2.39.0', () => {
+  for (const [name, props] of siteSectionCases) {
+    assert.equal(html(h(SiteSection, props())), fixture.siteSection[name], name);
+  }
+});
+
+test('SiteSection underHeader pulls the section under the header and pads its content back', () => {
+  for (const frame of ['open', 'panel', 'rails']) {
+    const out = html(h(SiteSection, { frame, underHeader: true }, 'c'));
+    assert.match(out, /^<section class="[^"]*mt-\[calc\(-1\*var\(--os-header-offset,0px\)\)\]/, frame);
+    assert.match(out, /pt-\[calc\(var\(--os-spacing-section\)\+var\(--os-header-offset,0px\)\)\]/, frame);
+  }
+  // In a panel the panel's own box starts at the section top, so its color shows behind the bar
+  const panel = html(h(SiteSection, { frame: 'panel', underHeader: true }, 'c'));
+  assert.match(panel, /<div class="rounded-container bg-background-panel[^"]*"><div class="[^"]*pt-\[calc/);
+});
+
+test('SiteSection underHeader sets --os-hero-offset to 0px, or 1rem in a panel', () => {
+  assert.match(html(h(SiteSection, { underHeader: true }, 'c')), /^<section class="[^"]*\[--os-hero-offset:0px\]/);
+  assert.match(html(h(SiteSection, { frame: 'rails', underHeader: true }, 'c')), /^<section class="[^"]*\[--os-hero-offset:0px\]/);
+  assert.match(html(h(SiteSection, { frame: 'panel', underHeader: true }, 'c')), /^<section class="[^"]*\[--os-hero-offset:1rem\]/);
+  assert.doesNotMatch(html(h(SiteSection, { frame: 'panel' }, 'c')), /--os-hero-offset/);
+  assert.doesNotMatch(html(h(SiteSection, { underHeader: true }, 'c')), /\sstyle=/);
 });

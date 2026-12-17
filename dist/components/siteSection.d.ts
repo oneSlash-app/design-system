@@ -8,9 +8,11 @@ export interface SiteSectionProps {
     glow?: 'none' | 'soft' | 'rings';
     /** Children marked `data-reveal` fade in one after another when the section scrolls into view. Nothing is hidden without a script or with reduced motion. */
     reveal?: boolean;
+    /** The section starts under a sticky `SiteHeader`: it pulls up by the bar's height (`--os-header-offset`) and pads its content down by the same amount, so its background, glow and panel show behind the bar. Sets `--os-hero-offset` for a `Hero` with `height="window"`. */
+    underHeader?: boolean;
     id?: string;
     'aria-labelledby'?: string;
     children: React.ReactNode;
 }
-export default function SiteSection({ frame, tone, glow, reveal: revealOn, id, 'aria-labelledby': labelledBy, children, }: SiteSectionProps): React.JSX.Element;
+export default function SiteSection({ frame, tone, glow, reveal: revealOn, underHeader, id, 'aria-labelledby': labelledBy, children, }: SiteSectionProps): React.JSX.Element;
 export { SiteSection };

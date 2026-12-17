@@ -11,6 +11,8 @@ export interface SiteSectionProps {
   glow?: 'none' | 'soft' | 'rings';
   /** Children marked `data-reveal` fade in one after another when the section scrolls into view. Nothing is hidden without a script or with reduced motion. */
   reveal?: boolean;
+  /** The section starts under a sticky `SiteHeader`: it pulls up by the bar's height (`--os-header-offset`) and pads its content down by the same amount, so its background, glow and panel show behind the bar. Sets `--os-hero-offset` for a `Hero` with `height="window"`. */
+  underHeader?: boolean;
   id?: string;
   'aria-labelledby'?: string;
   children: React.ReactNode;
@@ -58,6 +60,7 @@ export default function SiteSection({
   tone = 'page',
   glow = 'none',
   reveal: revealOn,
+  underHeader,
   id,
   'aria-labelledby': labelledBy,
   children,
@@ -124,12 +127,14 @@ export default function SiteSection({
     tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
     onSection ? glowHost : '',
     revealOn ? reveal : '',
+    // The panel's 8px inset above and below is the hero offset in a panel
+    underHeader ? `mt-[calc(-1*var(--os-header-offset,0px))] ${frame === 'panel' ? '[--os-hero-offset:1rem]' : '[--os-hero-offset:0px]'}` : '',
   ]
     .filter(Boolean)
     .join(' ');
   // Content sits above the glow
   const inner = (
-    <div className={`${width}${glow !== 'none' ? ' relative' : ''}${frame === 'rails' ? ' border-x border-misc-divider border-t' : ''}`}>
+    <div className={`${width}${underHeader ? ' pt-[calc(var(--os-spacing-section)+var(--os-header-offset,0px))]' : ''}${glow !== 'none' ? ' relative' : ''}${frame === 'rails' ? ' border-x border-misc-divider border-t' : ''}`}>
       {children}
     </div>
   );

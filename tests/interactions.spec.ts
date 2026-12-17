@@ -4,6 +4,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { offline } from './offline';
 
 // These tests run against storybook-static, so a build older than the sources would test old code
@@ -11231,6 +11232,18 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
   });
 });
 
+// The first pixel of a 1x1 PNG from page.screenshot: inflate the IDAT chunks, skip the filter byte, read RGB
+const pixelOf = (png: Buffer) => {
+  const chunks: Buffer[] = [];
+  for (let at = 8; at < png.length; ) {
+    const size = png.readUInt32BE(at);
+    if (png.toString('ascii', at + 4, at + 8) === 'IDAT') chunks.push(png.subarray(at + 8, at + 8 + size));
+    at += 12 + size;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  return [raw[1], raw[2], raw[3]];
+};
+
 test.describe('SiteSection', () => {
   test('reveal: a section inside a reveal section claims its own children, so none is watched twice', async ({ page }) => {
     await page.addInitScript(() => {
@@ -11249,6 +11262,31 @@ test.describe('SiteSection', () => {
     expect(watched.filter((id) => id === 'inner-1')).toHaveLength(1);
     expect(watched.filter((id) => id === 'inner-2')).toHaveLength(1);
     expect(watched.filter((id) => id === 'outer-1')).toHaveLength(1);
+  });
+
+  test('underHeader: a clear bar shows the section\'s panel behind it at the top of the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-sitesection--under-the-header&viewMode=story');
+    const bar = page.locator('header');
+    await expect(bar).toBeVisible();
+    const box = (await bar.boundingBox())!;
+    // The offset is on <html> once the bar has mounted
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--os-header-offset'))).toBe(`${box.height}px`);
+    const panel = page.locator('section > div').first();
+    const panelBox = (await panel.boundingBox())!;
+    expect(panelBox.y).toBeLessThanOrEqual(box.y);
+    // The first child of the panel (the content) starts below the bar
+    const first = (await page.locator('section > div > div').first().locator('> *').first().boundingBox())!;
+    expect(first.y).toBeGreaterThanOrEqual(box.y + box.height);
+    // The pixel under the bar's middle is the panel color, not the page color
+    const shot = await page.screenshot({ clip: { x: Math.floor(box.x + box.width / 2), y: Math.floor(box.y + box.height / 2), width: 1, height: 1 } });
+    const [r, g, b] = pixelOf(shot);
+    const panelColor = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(panelColor).toBe(`rgb(${r}, ${g}, ${b})`);
+    const pageColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(panelColor).not.toBe(pageColor);
+    const barColor = await bar.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(barColor).toBe('rgba(0, 0, 0, 0)');
   });
 
   const url = (args = '') => `/iframe.html?id=components-sitesection--scrolling&viewMode=story${args ? `&args=${args}` : ''}`;
