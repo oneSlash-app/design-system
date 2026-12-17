@@ -8,7 +8,7 @@
 //   params._meta["io.modelcontextprotocol/protocolVersion"], and each result has a resultType.
 // - 2025-11-25 and earlier: an initialize handshake, then plain requests.
 const readline = require('node:readline');
-const { tools, badArgs, fail, pkg, DataError } = require('./tools');
+const { tools, resources, readResource, badArgs, fail, pkg, DataError } = require('./tools');
 
 const MODERN_VERSIONS = ['2026-07-28'];
 // Protocol versions that open with an initialize handshake, newest first.
@@ -18,8 +18,8 @@ const META = 'io.modelcontextprotocol/';
 const CACHE = { ttlMs: 3600000, cacheScope: 'public' };
 
 const serverInfo = { name: pkg.name, title: 'oneSlash Design System', version: pkg.version };
-const instructions = `Read-only lookup of the design cases and parts of ${pkg.name} ${pkg.version}, the version installed in this project. To build UI: find a case with list_cases, read it with get_case, start from its option's get_example, and check each part with get_part. For a page with no bundler, such as a claude.ai artifact, call get_browser_setup. To advise someone on how to design something: pick the surface (site for a marketing or public page, app for a screen in the product, agent for what an AI agent shows), find its cases with list_cases, recommend one option with the reason from its "Use when" line, and say what would make another option the better pick. Then show every option in one page, the recommended one first: load the tags from get_browser_setup and ods-cases.js, and render each example with OneSlash.cases["<case id>/<option id>"] in its own framed box. Only offer options the cases have. If no case fits, say so.`;
-const capabilities = { tools: { listChanged: false } };
+const instructions = `Read-only lookup of the design cases and parts of ${pkg.name} ${pkg.version}, the version installed in this project. To build UI: find a case with list_cases, read it with get_case, start from its option's get_example, and check each part with get_part. For a page with no bundler, such as a claude.ai artifact, call get_browser_setup. To advise someone on how to design something: pick the surface (site for a marketing or public page, app for a screen in the product, agent for what an AI agent shows), find its cases with list_cases, recommend one option with the reason from its "Use when" line, and say what would make another option the better pick. Then show the options with show_options, which draws them in a view in clients that support MCP Apps. If no view shows, build one page with every option, the recommended one first: load the tags from get_browser_setup and ods-cases.js, and render each example with OneSlash.cases["<case id>/<option id>"] in its own framed box. Only offer options the cases have. If no case fits, say so.`;
+const capabilities = { tools: { listChanged: false }, resources: { listChanged: false } };
 
 const toolByName = new Map(tools.map((t) => [t.name, t]));
 const listed = tools.map(({ run, ...t }) => t);
@@ -54,6 +54,14 @@ function callTool(params) {
   }
 }
 
+// The options view of show_options is the one resource.
+function readOne(params) {
+  if (typeof params.uri !== 'string') throw new RpcError(-32602, 'The uri must be a string.');
+  const result = readResource(params.uri);
+  if (!result) throw new RpcError(-32002, 'Resource not found', { uri: params.uri.slice(0, 80) });
+  return result;
+}
+
 const legacy = {
   initialize(params) {
     const asked = params.protocolVersion;
@@ -67,12 +75,16 @@ const legacy = {
   ping: () => ({}),
   'tools/list': () => ({ tools: listed }),
   'tools/call': callTool,
+  'resources/list': () => ({ resources }),
+  'resources/read': readOne,
 };
 
 const modern = {
   'server/discover': () => ({ supportedVersions: MODERN_VERSIONS, capabilities, instructions, ...CACHE }),
   'tools/list': () => ({ tools: listed, ...CACHE }),
   'tools/call': callTool,
+  'resources/list': () => ({ resources, ...CACHE }),
+  'resources/read': readOne,
 };
 
 // Picks the era from the request's _meta and returns its method table.

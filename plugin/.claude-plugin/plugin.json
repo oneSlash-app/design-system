@@ -1,7 +1,7 @@
 {
   "name": "oneslash-design-system",
   "displayName": "oneSlash Design System",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Look up oneSlash Design System cases and parts while Claude builds UI.",
   "author": { "name": "oneSlash" },
   "homepage": "https://oneslash-design-system-docs.vercel.app",

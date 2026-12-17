@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design options</title>
+<!-- The options view of the MCP server: an MCP App that a host such as claude.ai shows with the result of
+     show_options. The server fills in __BASE__, the browser bundle of the version it serves. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap">
+<link id="ods-theme" rel="stylesheet" href="__BASE__/ods-default.css">
+<script src="__BASE__/ods.js"></script>
+<script src="__BASE__/ods-cases.js"></script>
+<style>
+  body { background: rgb(var(--os-color-background-default)); color: rgb(var(--os-color-text-primary)); }
+  html.dark { color-scheme: dark; }
+  html.light { color-scheme: light; }
+  #root { padding: 16px; }
+  /* Each example in a box of its own. The transform keeps a dialog or a sticky bar inside the box. */
+  .frame {
+    height: 520px; overflow: auto; position: relative; transform: translateZ(0);
+    border: 1px solid rgb(var(--os-color-misc-divider)); border-radius: 8px;
+    background: rgb(var(--os-color-background-default));
+  }
+  /* Full screen gives the example the height of the window and the width its breakpoints need. */
+  .fullscreen .frame { height: calc(100vh - 330px); min-height: 520px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const { React, createRoot, html, Stack, Cluster, Heading, Paragraph, Tag, Button, SegmentedControl, TabsContainer, Tab, TabPanel } = OneSlash;
+  const BASE = '__BASE__';
+
+  // --- Talking to the host: JSON-RPC 2.0 over postMessage ---
+  let nextId = 1;
+  const pending = new Map();
+  const post = (msg) => window.parent.postMessage({ jsonrpc: '2.0', ...msg }, '*');
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    post({ id, method, params });
+  });
+  const notify = (method, params) => post(params ? { method, params } : { method });
+
+  // What the view shows, kept outside React so host messages can change it before the first render.
+  let state = { result: null, host: {}, mode: null };
+  const listeners = new Set();
+  const set = (patch) => { state = { ...state, ...patch }; listeners.forEach((l) => l()); };
+  const useStore = () => React.useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state);
+
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data;
+    if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id !== undefined && !m.method) {
+      const p = pending.get(m.id);
+      if (!p) return;
+      pending.delete(m.id);
+      if (m.error) p.reject(m.error); else p.resolve(m.result);
+      return;
+    }
+    if (m.method === 'ui/notifications/tool-result') set({ result: m.params });
+    else if (m.method === 'ui/notifications/host-context-changed') set({ host: { ...state.host, ...m.params } });
+    else if (m.id !== undefined) post({ id: m.id, result: {} }); // ui/resource-teardown and ping
+  });
+
+  // --- Light and dark ---
+  // The bundle follows the system setting. The view follows its own control, which starts from the host's theme.
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const modeOf = (s) => s.mode || s.host.theme || (systemDark.matches ? 'dark' : 'light');
+  const applyMode = () => {
+    const dark = modeOf(state) === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.classList.toggle('light', !dark);
+  };
+  listeners.add(applyMode);
+  systemDark.addEventListener('change', applyMode);
+  applyMode();
+
+  // --- The view ---
+  function Example({ caseId, optionId }) {
+    const Shown = OneSlash.cases && OneSlash.cases[`${caseId}/${optionId}`];
+    if (!Shown) return html`<${Paragraph} tone="secondary" size="body2">This example is not in the browser bundle.<//>`;
+    return html`<${Shown} />`;
+  }
+
+  function Option({ caseId, option, recommended }) {
+    const [sent, setSent] = React.useState(false);
+    const use = () => request('ui/message', {
+      role: 'user',
+      content: [{ type: 'text', text: `Build the "${option.title}" option (${caseId}/${option.id}) of the oneSlash Design System.` }],
+    }).then(() => setSent(true), () => {});
+    return html`
+      <${Stack} gap="small">
+        <${Cluster} gap="small" align="center">
+          <${Heading} level=${2} size="h6">${option.title}<//>
+          ${recommended && html`<${Tag} variant="contained" size="small" color="success" label="Recommended" />`}
+        <//>
+        <${Paragraph} tone="secondary" size="body2">Use when: ${option.useWhen}<//>
+        <div class="frame"><${Example} caseId=${caseId} optionId=${option.id} /></div>
+        <${Cluster} justify="end">
+          <${Button} size="medium" type=${recommended ? 'primary' : 'secondary'} state=${sent ? 'disabled' : 'enabled'}
+            label=${sent ? 'Sent to the chat' : 'Use this one'} onClickButton=${use} />
+        <//>
+      <//>`;
+  }
+
+  function View() {
+    const s = useStore();
+    const [tab, setTab] = React.useState(0);
+    const data = s.result && s.result.structuredContent;
+    React.useEffect(() => {
+      // Some examples open a dialog on load and move focus into it, which scrolls the view.
+      const t = setTimeout(() => window.scrollTo(0, 0), 300);
+      return () => clearTimeout(t);
+    }, [data, tab]);
+    if (!s.result) return html`<${Paragraph} tone="secondary" size="body2">Loading the options...<//>`;
+    if (!data) {
+      const text = (s.result.content || []).map((c) => c.text).join('\n');
+      return html`<${Paragraph} tone="secondary" size="body2">${text || 'No options to show.'}<//>`;
+    }
+    const mode = modeOf(s);
+    const full = s.host.displayMode === 'fullscreen';
+    const canFull = (s.host.availableDisplayModes || []).includes('fullscreen');
+    const toggleFull = () => request('ui/request-display-mode', { mode: full ? 'inline' : 'fullscreen' })
+      .then((r) => set({ host: { ...state.host, displayMode: r.mode } }), () => {});
+    const picked = data.options.find((o) => o.id === data.recommended);
+    return html`
+      <div class=${full ? 'fullscreen' : ''}><${Stack} gap="medium">
+        <${Cluster} justify="between" align="center">
+          <${Heading} level=${1} size="h5">${data.case.title}<//>
+          <${Cluster} gap="small" align="center">
+            ${canFull && html`<${Button} size="small" type="tertiary" state="enabled"
+              label=${full ? 'Exit full screen' : 'Full screen'} onClickButton=${toggleFull} />`}
+            <${SegmentedControl} aria-label="Color mode" size="small" width="fit" value=${mode}
+              options=${[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+              onChange=${(v) => set({ mode: v })} />
+          <//>
+        <//>
+        ${picked
+          ? html`<${Paragraph} size="body2"><strong>Recommended: ${picked.title}.</strong> ${data.reason || ''}<//>`
+          : html`<${Paragraph} tone="secondary" size="body2">${data.case.situation}<//>`}
+        <${TabsContainer} aria-label="Options">
+          ${data.options.map((o, i) => html`
+            <${Tab} key=${o.id} id=${`tab-${o.id}`} controls=${`panel-${o.id}`} size="small"
+              label=${o.title}
+              isSelected=${i === tab} onClickTab=${() => setTab(i)} />`)}
+        <//>
+        ${data.options.map((o, i) => html`
+          <${TabPanel} key=${o.id} id=${`panel-${o.id}`} labelledBy=${`tab-${o.id}`} selected=${i === tab}>
+            ${i === tab && html`<${Option} caseId=${data.case.id} option=${o} recommended=${o.id === data.recommended} />`}
+          <//>`)}
+        <${Paragraph} tone="secondary" size="caption" mono>oneslash-design-system ${data.version}<//>
+      <//></div>`;
+  }
+
+  // The brand theme comes with the result, so its stylesheet is swapped in then.
+  listeners.add(() => {
+    const theme = state.result && state.result.structuredContent && state.result.structuredContent.theme;
+    const link = document.getElementById('ods-theme');
+    if (theme && !link.href.endsWith(`/ods-${theme}.css`)) link.href = `${BASE}/ods-${theme}.css`;
+  });
+
+  createRoot(document.getElementById('root')).render(html`<${View} />`);
+
+  // Tell the host how tall the view is.
+  let lastHeight = 0;
+  new ResizeObserver(() => {
+    const height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if (height !== lastHeight) { lastHeight = height; notify('ui/notifications/size-changed', { height }); }
+  }).observe(document.documentElement);
+
+  request('ui/initialize', {
+    protocolVersion: '2026-01-26',
+    appInfo: { name: 'oneslash-design-system-options', version: '__VERSION__' },
+    appCapabilities: {},
+  }).then((r) => {
+    if (r && r.hostContext) set({ host: r.hostContext });
+    notify('ui/notifications/initialized');
+  }, () => {});
+</script>
+</body>
+</html>
