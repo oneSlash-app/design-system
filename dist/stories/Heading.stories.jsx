@@ -29,3 +29,13 @@ export var RefProbe = {
 export var Subtitle2 = {
     args: { level: 4, size: "subtitle2", children: "Notification rules" },
 };
+// `size` runs from h1 (96px) down to subtitle2. A size does not step down on a phone: use the part that owns the heading (`Hero`, `PageHeader`) for that.
+export var SizeH1 = {
+    args: { level: 2, size: "h1", children: "Acme" },
+};
+export var SizeH2 = {
+    args: { level: 2, size: "h2", children: "Acme" },
+};
+export var SizeH3 = {
+    args: { level: 2, size: "h3", children: "Acme" },
+};
