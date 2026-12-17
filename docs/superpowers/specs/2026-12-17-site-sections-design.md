@@ -1,24 +1,24 @@
 # Site sections design
 
-Date: 2026-12-17. Status: draft for the owner's approval. Built from [the inventory](2026-12-17-site-sections-inventory.md).
+Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Built from [the inventory](2026-12-17-site-sections-inventory.md).
 
 ## Why
 
-The owner runs six marketing sites: oneslash.io, scindo.one, designsystem.oneslash.io, commentify.one, aaside.space and qt-translator.xyz. Each one built its sections by hand. The owner wants every section layout and every motion they use kept in ODS, so that anyone using ODS, the owner first, can stack sections in a new order for another site. Because the sections are made of ODS parts, every site built from them looks like ODS.
+The owner runs seven sites: oneslash.io, scindo.one, designsystem.oneslash.io, commentify.one, aaside.space, qt-translator.xyz and the portfolio jinhwankim.com. Each one built its sections by hand. The owner wants every section layout and every motion they use kept in ODS, so that anyone using ODS, the owner first, can stack sections in a new order for another site. Because the sections are made of ODS parts, every site built from them looks like ODS.
 
 Success: a new marketing page is a list of ODS section parts, each with a layout word and a frame word. Changing a layout is a one-word change, and the content stays the same. Every layout and motion in the inventory is either built, or listed below with the reason it is left out.
 
 ## Goals
 
-- Cover the 15 section types in the inventory with parts or case options, in every layout the six sites use.
+- Cover the section types in the inventory with parts or case options, in every layout the six sites use.
 - Cover the 17 motions, except the ones left out on purpose (see "Left out").
 - Let sections stack in any order: frame, tone and motion work on any section.
 - A case per section type, each option with a "use when" line, so agents and people pick the right layout.
-- Page recipes that show whole pages, including stackings like the six sites, without naming them.
+- Page recipes that show whole pages, including stackings like the seven sites, without naming them.
 
 ## Non-goals
 
-- Changing the six live sites. Moving them onto these parts is later work, one site at a time.
+- Changing the seven live sites. Moving them onto these parts is later work, one site at a time.
 - A page builder fed by data. Pages are written as parts.
 - Native versions. These are web parts. Native rows say there is no native match, as `SiteHeader` and `SiteFooter` do today.
 - App screens. This is the `site` surface only.
@@ -64,7 +64,9 @@ These held for every earlier batch and hold here:
     <SectionIntro layout="beside" name="About" statement="..." />
   </SiteSection>
   <SiteSection>
-    <CardGrid columns={3} cardStyle="box" cards={[...]} />
+    <CardGrid columns={3}>
+      <Card look="box" title="..." body="..." />
+    </CardGrid>
   </SiteSection>
   <SiteSection>
     <SectionIntro layout="beside" name="Questions">
@@ -111,7 +113,7 @@ Content: `pill` (a short news line, can be a link), `mark` (a large logo or app 
 | Prop | Values |
 |---|---|
 | `layout` | `centered`, `left`, `split` |
-| `mediaPlacement` | `below` (default for `centered`), `beside` (only `split`) |
+| `mediaPlacement` | `below` (default for `centered` and `left`), `beside` (only `split`). A `CardGrid` of tiles can be the `media`, as on jinhwankim.com |
 | `height` | `content` (default), `window` |
 | `titleMotion` | `none` (default), `rise` |
 
@@ -131,19 +133,37 @@ The `landing-hero` rule changes: centered words are allowed when the heading is 
 
 The numbered link rows under the oneSlash statement are `NumberedRow`, which gets a `hoverFill` prop: the row fills from the edge the pointer came in by (motion 8). From the keyboard, focus fills it from the top.
 
-### Cards: `CardGrid` (new)
+### Cards: `Card` (new)
 
-One part for point cards, feature cards and plain grids.
+One card for every layout: a grid, the masonry grid, hero tiles and the moving strip. Before this, each case built its plain cards by hand from `Surface`, `Heading` and `Paragraph`.
 
 | Prop | Values |
 |---|---|
-| `columns` | 2, 3, 4. One column on a phone, two on a tablet |
-| `cardStyle` | `box` (Surface), `ruled` (hairlines between, no card color), `open` |
+| `look` | `box` (panel color), `open` (no card color) |
 | `wordsAt` | `top` (default), `foot` |
+| `picturePlacement` | `top` (default), `foot` |
 
-Each card: `icon` or `number`, `title`, `body`, `picture`, `picturePlacement` (`top`, `foot`), `tag` (such as 'Pro'), `accent` (one card in the accent color), `href`, `checks` (a list with checks, for compare cards). One `accent` card per grid at most. The `feature-grid` limit of six cards stays.
+Content: `icon` or `number`, `picture`, `label` (a small line above the title), `title`, `meta` (a quiet line under the title, such as the client), `body`, `tag` (such as 'Pro'), `locked` (a lock tag with words the author gives, such as 'Password'), `accent` (the card in the accent color), `checks` (a list with checks, for compare cards), `href`.
 
-A grid of two large then four small cards (Q/T bento) is two `CardGrid`s in a row with `cardStyle="ruled"`.
+- `picture` is an image, which keeps its own shape unless `pictureRatio` is set, or a panel of real UI (the demo card).
+- With `href`, the whole card is one link named by its title. The picture is not a separate link.
+- Hover is ODS's picture grow (motion 14), the same on every site. jinhwankim.com's fade to half is not kept, so all cards behave the same.
+
+`LinkCard` stays as released. Its row with an arrow is a different shape, and released cases use it, including the next card at the end of a project page.
+
+### Card layouts: `CardGrid` (new)
+
+Layout only. The cards inside are `Card`s.
+
+| Prop | Values |
+|---|---|
+| `columns` | 2, 3, 4. One column on a phone, two on a tablet. In `masonry`, two on a phone |
+| `ruled` | boolean. Hairlines between cards, for cards with `look="open"` |
+| `arrangement` | `grid` (default), `masonry` |
+
+- One `accent` card per grid at most. The `feature-grid` limit of six cards stays.
+- `masonry` lets each card keep its own height. Cards stay in list order in the page, placed with grid rows that span their height, so a screen reader and the Tab key read across the rows, as the eye does. The spans are measured with `ResizeObserver`. Before the script runs, or without it, the cards sit in a plain grid. No `grid-auto-flow: dense`, which would change the order.
+- A grid of two large then four small cards (Q/T bento) is two `CardGrid`s in a row with `ruled`.
 
 ### Words beside a picture: `MediaRow` (new)
 
@@ -210,9 +230,17 @@ Each plan: name, price, period, `tag` (such as 'Save 33%'), features, action. Th
 
 The `site-footer` rule changes: a footer may hold the page's closing words and one Button. It still holds no other heading.
 
+### Project page: `long-form-page` option (case only)
+
+`case-study`: a category label, a large title and a lead, `FactsRow`, one wide `Figure`, then sections that open with `SectionIntro` (a small label over a large statement) and hold one wide `Figure`, two `Figure`s side by side, or two-across demo `Card`s. Decisions are `NumberedRow`s with a new `as="item"` that makes a row plain, not a link. It ends with outside links and a `LinkCard` to the next project.
+
+### Work list: `work-index` (new case)
+
+Options: `grid` (`CardGrid` of open `Card`s) and `masonry` (`CardGrid arrangement="masonry"`). Both can sit under `category-filter` tabs and use `locked` for work behind a password.
+
 ### Hover motion
 
-Card lift, arrow nudge, underline draw and picture grow (motion 14) are already in `LinkCard` and `Link`. No new work.
+Card lift, arrow nudge, underline draw and picture grow (motion 14) are already in `LinkCard` and `Link`. `Card` uses the same picture grow.
 
 ### Page recipes
 
@@ -225,6 +253,7 @@ A new case, `site-home-page`, with whole pages as options, each made only of the
 | `features` | Centered hero with a pill and the app, feature cards with pictures, setup card, pricing boxes, centered closing, brand-beside footer |
 | `rails` | Rails frame, centered hero with glow, ruled logo row, ruled bento grids, media rows, pricing boxes, closing with glow, one-row footer |
 | `docs` | Hero with a large mark, media rows, section links, one-row footer |
+| `portfolio` | Hero in a panel with words left and four open `Card` tiles under them, filter tabs, a masonry grid of project cards, no footer |
 
 Each says when to use it.
 
@@ -237,6 +266,8 @@ Each says when to use it.
 | Arrow keys jump between sections (motion 16) | Stops the keyboard from scrolling in small steps |
 | Floating window, tilting icon (motion 17) | Moves without end for decoration. `Hero media` can still hold a still window |
 | Gradients of Aaside and Q/T | Become `glow` in theme colors. No new color token |
+| jinhwankim.com's picture fade on hover | ODS keeps one picture hover, the grow, so cards behave the same on every site |
+| Masonry columns in the page one after another (jinhwankim.com) | Reading order would go down a column, not across the rows |
 
 ## Batches
 
@@ -244,8 +275,8 @@ Each batch is its own minor release, after the owner's review.
 
 1. **Top and bottom of every page.** `SiteSection` (frame, tone, glow, reveal), `SiteHeader` (`surface` with all four values, `linksAlign`, `linkMotion`), `SiteFooter` extensions, `Closing`. Header and footer share one letter-roll helper. Builder's call. Cases: `site-header`, `site-footer`, `page-end`.
 2. **Openers.** `Hero` with `titleMotion`, `SectionIntro` layouts, `NumberedRow hoverFill`. Cases: `landing-hero`, a new `section-statement` case.
-3. **Middles.** `CardGrid`, `MediaRow`, `LogoRow`, `PlanGrid`, `Accordion` extensions. Cases: `feature-grid`, new `works-with`, `pricing-section`, `faq`, `product-cards`, `own-agent-setup`.
-4. **Moving parts and pages.** `CardStrip`, `useAutoAdvance`, `product-demo` options, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the `site-home-page` recipes.
+3. **Middles.** `Card` first, then `CardGrid` (with `masonry`), `MediaRow`, `LogoRow`, `PlanGrid`, `Accordion` extensions, `NumberedRow as="item"`. Cases: `feature-grid`, new `works-with`, `pricing-section`, `faq`, `product-cards`, `own-agent-setup`, new `work-index`, `long-form-page` `case-study`.
+4. **Moving parts and pages.** `CardStrip` (of `Card`s), `useAutoAdvance`, `product-demo` options, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the `site-home-page` recipes, `portfolio` included.
 
 ## Left to the builder
 

@@ -1,10 +1,10 @@
 # Site sections inventory
 
-Date: 2026-12-17. Status: a record of what the six sites do today. Nothing is built from it yet.
+Date: 2026-12-17. Status: a record of what the seven sites do today. Nothing is built from it yet.
 
-Read from the source at `origin/main` of each site and checked against the live sites at 1280px wide. The six home pages were also checked at 390px. The oneSlash homepage has an unpublished 'For teams' section in a local draft. It is listed but not counted.
+Read from the source at `origin/main` of each site and checked against the live sites at 1280px wide. jinhwankim.com was added on 2026-12-17 and read from the live site at 1024px, with its classes read from the page. The six home pages were also checked at 390px. The oneSlash homepage has an unpublished 'For teams' section in a local draft. It is listed but not counted.
 
-Counts: 46 home page sections (footers included) and 6 headers.
+Counts: 46 home page sections (footers included) and 6 headers for the first six sites. jinhwankim.com adds 2 home page sections, 1 header and 1 project page.
 
 ## Page order, top to bottom
 
@@ -16,12 +16,14 @@ Counts: 46 home page sections (footers included) and 6 headers.
 | commentify.one (6) | Hero with app, Features, Agents (picture, setup, tools), Pricing, Closing, Footer |
 | aaside.space (7) | Hero with window, Problem, Live dashboard, Features, Pricing, Closing, Footer |
 | qt-translator.xyz (11) | Hero with app, Strip of places, Translation, Proofreading, Mac, iPhone, Sync, Privacy, Pricing, Closing, Footer |
+| jinhwankim.com (2) | Hero panel with four category tiles, filter tabs over a masonry grid of project cards. No footer |
 
 How a page is framed also differs:
 
 - **Inset panels**: rounded panels 8px from the window edge, taking turns with plain sections (oneSlash).
 - **Open**: one flat page color with wide space between sections (Scindo, Commentify, Aaside, ODS docs).
 - **Rails**: a centered column with a hairline on each side and between sections (Q/T).
+- **Panel, then open**: the hero in a panel, the rest open on the page color (jinhwankim.com).
 
 ## Sections by type
 
@@ -37,6 +39,7 @@ How a page is framed also differs:
 | Commentify | Logo left, links centered, 'Sign in' and a Button right | Clear at the top, glass with a hairline after 8px | Links and 'Sign in' are hidden, with no menu |
 | Aaside | Name left, links centered, store badge and theme Button right | Fades from clear to 80% color over the first 400px | Links are hidden, with no menu |
 | Q/T | Logo left, links centered, language link and a Button right | Glass, hairline below | Links are hidden, with no menu |
+| jinhwankim.com | Name left, two links right | Solid, fixed to the top, no hairline. The name scrolls back to the top | The same two links |
 
 ODS today: `site-header`. Gap: glass, clear until scrolled, centered links, language link.
 
@@ -51,8 +54,9 @@ ODS today: `site-header`. Gap: glass, clear until scrolled, centered links, lang
 | Aaside | App icon, centered words, store badge, then a small floating window | Color wash behind, the icon tilts on hover, an arrow points down |
 | Q/T | Pill, centered words with a gradient on the last line, two store badges, then the app | Glow behind, a line with the shortcut keys |
 | Scindo inner pages | Left words: caption, heading, one line, optional Buttons | Dashed rings behind |
+| jinhwankim.com | Left words in a panel: name as the heading, one paragraph, then four category tiles, four across (two on a phone) | Each tile is a picture, a name and a 'Password' tag, and leads to the category page |
 
-ODS today: `landing-hero` (one column, left; split). Gap: centered words, panel, large mark, product below the words, glow, pill with news, store badges.
+ODS today: `landing-hero` (one column, left; split). Gap: centered words, panel, large mark, product below the words, glow, pill with news, store badges, tiles under the words.
 
 ### Statement
 
@@ -115,6 +119,22 @@ ODS today: none. `feature-grid` says not to fill its grid with logos.
 - oneSlash: two columns at different heights, tall and wide tiles take turns, tag and one line under each.
 
 ODS today: `product-cards` (grid). Gap: staggered grid.
+
+### Project grid
+
+- jinhwankim.com: filter tabs (All and four categories), then 47 project cards in three columns, two on a phone. Each picture keeps its own shape, so cards end at different heights (masonry). A card goes to the shortest column, so the columns hold 15, 15 and 17. Columns are 16px apart and cards in a column 24px apart. The tabs filter in place.
+
+ODS today: `category-filter` (many) covers the tabs. `blog-index` (cards) is a plain grid. Gap: masonry.
+
+### Cards
+
+The card kinds the seven sites use, apart from the point and feature cards above:
+
+- **Project card** (jinhwankim.com grid and hero tiles): no card color. Picture with rounded corners in its own shape, then the title (body2), the client (caption, quiet color) and a 'Password' tag with a lock. 12px from the picture to the title, 8px between the lines. On hover the picture fades to half. Only the picture is a link, named by its alt text.
+- **Demo card** (jinhwankim.com project page): a panel holding a small live mock of the product (a status tag, a line, a mono line with date and name). Under the panel: a small mono label, an h6 heading and body text. Two across.
+- **Next card** (jinhwankim.com project page): a full-width panel with the next page's name and an arrow, that fills on hover.
+
+ODS today: `LinkCard` is the next card, class for class. Point and feature cards are built by hand from `Surface`, `Heading` and `Paragraph`. Gap: a picture card with a client line and a lock tag, a demo card.
 
 ### Quotes
 
@@ -183,6 +203,8 @@ ODS today: `site-footer` (row; columns). Gap: closing words inside, very large l
 | Legal | Commentify, Aaside, Q/T | One plain column | Gap: a legal page with no list |
 | Contact | Aaside | Back link, short text, form in a box | `contact-page` covers it |
 | Support | Q/T | Note with an address, then questions in boxes | Gap: support page |
+| Project page | jinhwankim.com | Category label, large title, lead. A five-across row of facts (company, product, role, period, key metric). One wide picture with a caption. Then sections that each open with a small label over a large statement and body text, followed by one wide picture, two pictures side by side, or two-across demo cards. Numbered decisions ('01', h4, body), not links. A closing with outside links and a next card | `long-form-page` (article), `FactsRow`, `Figure`, `LinkCard`. Gap: statement sections (batch 2), numbered rows that are not links, demo cards |
+| Category page | jinhwankim.com | Reached from a hero tile | Not read |
 
 ## Motion
 
@@ -213,6 +235,9 @@ ODS today: `site-footer` (row; columns). Gap: closing words inside, very large l
 - Aaside and Q/T do not use ODS at all. Their colors, type and Buttons are their own.
 - oneSlash gets its motion from GSAP and Lenis, and Aaside from Framer Motion. ODS has neither as a dependency.
 - Scindo's arrow keys stop the keyboard from scrolling the home page in small steps.
+- jinhwankim.com puts its masonry columns in the page one after another, so a screen reader and the Tab key go down the first column before the second card in the top row.
+- jinhwankim.com's header links are Buttons that change the page, so they cannot be opened in a new tab.
+- jinhwankim.com already uses ODS parts and tokens throughout.
 
 ## Where the sites and released ODS rules disagree
 
