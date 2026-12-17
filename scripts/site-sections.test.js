@@ -20,9 +20,10 @@ test('RollText says its words once and draws each letter hidden', () => {
 
 test('RollText keeps spaces and moves only without reduced motion', () => {
   const out = html(h(RollText, { text: 'Log in' }));
-  assert.match(out, / /);
+  assert.match(out, /<span data-roll-letter="" style="[^"]*" class="[^"]*whitespace-pre[^"]*"> <\/span>/);
   assert.match(out, /group-hover:-translate-y-\[1\.3em\]/);
   assert.match(out, /group-focus-visible:-translate-y-\[1\.3em\]/);
   assert.match(out, /motion-reduce:transition-none/);
-  assert.match(out, /motion-reduce:!translate-y-0|motion-reduce:group-hover:translate-y-0/);
+  assert.match(out, /motion-reduce:group-hover:translate-y-0/);
+  assert.match(out, /motion-reduce:group-focus-visible:translate-y-0/);
 });
