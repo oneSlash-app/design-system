@@ -86,3 +86,19 @@ test('SiteSection underHeader sets --os-hero-offset to 0px, or 1rem in a panel',
   assert.doesNotMatch(html(h(SiteSection, { frame: 'panel' }, 'c')), /--os-hero-offset/);
   assert.doesNotMatch(html(h(SiteSection, { underHeader: true }, 'c')), /\sstyle=/);
 });
+
+test('RiseLines server markup rises each line on first paint with no script, in place at the end', () => {
+  const markup = html(h(RiseLines, { lines: twoLines, motion: 'rise' }));
+  assert.equal((markup.match(/os-line-rise/g) || []).length, 2);
+  assert.match(markup, /style="animation-delay:0ms"/);
+  assert.match(markup, /style="animation-delay:80ms"/);
+});
+
+test('Pill with an outside address opens in a new tab and says so', () => {
+  const link = html(h(Pill, { href: 'https://acme.example' }, 'New'));
+  assert.match(link, /target="_blank"/);
+  assert.match(link, /rel="noopener noreferrer"/);
+  assert.match(link, /\(opens in a new tab\)/);
+  assert.match(link, /hover:bg-background-accent100/);
+  assert.doesNotMatch(html(h(Pill, { href: '/docs' }, 'New')), /target=|opens in a new tab/);
+});

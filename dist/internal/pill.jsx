@@ -9,12 +9,15 @@ export function Pill(_a) {
     var children = _a.children, href = _a.href;
     if (!href)
         return <span className={pill}>{children}</span>;
-    var className = "".concat(pill, " gap-1 ").concat(focusRing);
+    var className = "".concat(pill, " gap-1 transition-colors duration-[var(--os-duration-fast)] hover:bg-background-accent100 motion-reduce:transition-none ").concat(focusRing);
+    // An outside address opens in a new tab and says so, as Link does
+    var external = /^https?:\/\//.test(href);
     var content = (<>
       {children}
       <Icon icon={ArrowRight} size="small" color="inherit"/>
+      {external && <span className="sr-only"> (opens in a new tab)</span>}
     </>);
-    return /^https?:\/\//.test(href) ? (<a href={href} className={className}>
+    return external ? (<a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {content}
     </a>) : (<NextLink href={href} className={className}>
       {content}

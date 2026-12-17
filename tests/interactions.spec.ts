@@ -11162,6 +11162,8 @@ test.describe('Source and setup cases (batch 13)', () => {
 test.describe('RiseLines', () => {
   const url = '/iframe.html?id=riselinesprobe--rise&viewMode=story';
   const lines = (page: Page, id: string) => page.locator(`#${id} > span > span`);
+  // The CSS animation ends on translateY(0), the transition on none: both are in place
+  const inPlace = (t: string) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
   const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
 
   test('rise: lines end in place and the heading is read once', async ({ page }) => {
@@ -11170,10 +11172,49 @@ test.describe('RiseLines', () => {
     await expect(top).toHaveCount(2);
     for (const i of [0, 1]) {
       await expect(top.nth(i)).not.toHaveAttribute('data-rise-pending', '');
-      await expect.poll(() => top.nth(i).evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+      await expect.poll(async () => inPlace(await top.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
     }
     await expect(page.getByRole('heading', { level: 1, name: 'Less noise. More living.', exact: true })).toBeVisible();
     await expect(page.locator('#top')).toHaveText('Less noise. More living.');
+  });
+
+  test('rise: a title in view at load moves, then ends in place', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      (window as unknown as { seen: string[] }).seen = seen;
+      const tick = () => {
+        const el = document.querySelector('#top > span > span');
+        if (el) {
+          const cs = getComputedStyle(el);
+          const v = `${cs.transform}|${cs.translate}`;
+          if (seen[seen.length - 1] !== v) seen.push(v);
+        }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    await page.goto(url);
+    await expect.poll(async () => inPlace(await lines(page, 'top').first().evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+    const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+    expect(seen.length).toBeGreaterThan(1);
+    expect(inPlace(seen[seen.length - 1].split('|')[0])).toBe(true);
+  });
+
+  test('rise: a title below the fold stays down until scrolled to, then ends in place', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    const far = lines(page, 'far');
+    await page.waitForTimeout(1200);
+    for (const i of [0, 1]) {
+      await expect(far.nth(i)).toHaveAttribute('data-rise-pending', '');
+      expect(await far.nth(i).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    }
+    await scrollTo(page, await page.locator('#far').evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 200));
+    for (const i of [0, 1]) {
+      await expect(far.nth(i)).not.toHaveAttribute('data-rise-pending', '');
+      await expect.poll(async () => inPlace(await far.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+      await expect(far.nth(i)).toBeVisible();
+    }
   });
 
   test('rise: a heading below the fold waits down, then rises one line after another', async ({ page }) => {
@@ -11186,7 +11227,7 @@ test.describe('RiseLines', () => {
     for (const i of [0, 1]) await expect(far.nth(i)).not.toHaveAttribute('data-rise-pending', '');
     expect(await far.nth(0).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0s');
     expect(await far.nth(1).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0.08s');
-    for (const i of [0, 1]) await expect.poll(() => far.nth(i).evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+    for (const i of [0, 1]) await expect.poll(async () => inPlace(await far.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
   });
 
   test('rise: reduced motion shows the lines at once', async ({ page }) => {
@@ -11201,7 +11242,7 @@ test.describe('RiseLines', () => {
     await expect(page.locator('#far')).toBeAttached();
     for (const i of [0, 1]) {
       await expect(lines(page, 'far').nth(i)).not.toHaveAttribute('data-rise-pending', '');
-      await expect(lines(page, 'far').nth(i)).toHaveCSS('transform', 'none');
+      expect(inPlace(await lines(page, 'far').nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
     }
     expect(await page.evaluate(() => (window as unknown as { marked: number }).marked)).toBe(0);
   });
@@ -11227,7 +11268,17 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     await page.setContent(`<!doctype html><style>${css}</style><div style="height:2000px"></div>${markup}`);
     const spans = page.locator('h1 > span > span');
     await expect(spans).toHaveCount(2);
-    for (const i of [0, 1]) await expect(spans.nth(i)).toHaveCSS('transform', 'none');
+    const box = await page.locator('h1').boundingBox();
+    for (const i of [0, 1]) {
+      await expect(spans.nth(i)).toBeVisible();
+      await expect.poll(async () => inPlace(await spans.nth(i).evaluate((el) => getComputedStyle(el).transform))).toBe(true);
+      await expect(spans.nth(i)).toHaveCSS('translate', 'none');
+      const lineBox = (await spans.nth(i).boundingBox())!;
+      expect(lineBox.width).toBeGreaterThan(0);
+      expect(lineBox.height).toBeGreaterThan(0);
+      expect(lineBox.y).toBeGreaterThanOrEqual(box!.y - 1);
+      expect(lineBox.y + lineBox.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+    }
     await context.close();
   });
 });
