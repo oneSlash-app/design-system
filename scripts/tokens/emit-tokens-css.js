@@ -16,7 +16,17 @@ function emitTokensCss(tokens) {
   for (const [prefix, values] of groups) {
     for (const [key, value] of Object.entries(values)) lines.push(`  --os-${prefix}-${key}: ${value};`);
   }
-  return `${HEADER}\n:root {\n${lines.join('\n')}\n}\n`;
+  const keyframes = `@keyframes os-glow-drift {
+  from { transform: translate(-4%, 0) scale(1); }
+  to { transform: translate(4%, -3%) scale(1.08); }
+}
+
+@keyframes os-rings-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+`;
+  return `${HEADER}\n:root {\n${lines.join('\n')}\n}\n\n${keyframes}`;
 }
 
 module.exports = { emitTokensCss };

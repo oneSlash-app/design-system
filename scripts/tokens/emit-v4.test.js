@@ -54,3 +54,7 @@ test('v4 typography.css emits only real text styles', () => {
   assert.ok(!css.includes('alignments'));
   assert.equal(css.match(/^ {2}--text-\w+: /gm).length, 12);
 });
+
+test('v4 theme exposes ease-section', () => {
+  assert.match(emitThemeV4(tokens), /--ease-section: var\(--os-ease-section\);/);
+});

@@ -1732,13 +1732,17 @@ export declare namespace zIndex {
 }
 export declare namespace motion {
     namespace duration {
-        let fast: string;
-        let slide: string;
-        let pop: string;
+        export let fast: string;
+        export let slide: string;
+        export let pop: string;
+        let section_1: string;
+        export { section_1 as section };
     }
     namespace easing {
-        let out: string;
-        let emphasized: string;
-        let spring: string;
+        export let out: string;
+        export let emphasized: string;
+        export let spring: string;
+        let section_2: string;
+        export { section_2 as section };
     }
 }

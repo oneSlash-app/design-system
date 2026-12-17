@@ -262,6 +262,7 @@
   --ease-out: var(--os-ease-out);
   --ease-emphasized: var(--os-ease-emphasized);
   --ease-spring: var(--os-ease-spring);
+  --ease-section: var(--os-ease-section);
   --spacing-small: var(--os-spacing-small);
   --spacing-medium: var(--os-spacing-medium);
   --spacing-large: var(--os-spacing-large);

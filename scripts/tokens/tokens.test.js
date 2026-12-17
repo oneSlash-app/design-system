@@ -106,11 +106,12 @@ test('non-color groups', () => {
   assert.deepEqual(tokens.radius, { inline: '2px', control: '8px', container: '12px', full: '9999px' });
   assert.deepEqual(tokens.shadow, { overlay: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)' });
   assert.deepEqual(tokens.zIndex, { overlay: '50', tooltip: '1000' });
-  assert.deepEqual(tokens.motion.duration, { fast: '150ms', slide: '200ms', pop: '220ms' });
+  assert.deepEqual(tokens.motion.duration, { fast: '150ms', slide: '200ms', pop: '220ms', section: '600ms' });
   assert.deepEqual(tokens.motion.easing, {
     out: 'cubic-bezier(0, 0, 0.2, 1)',
     emphasized: 'cubic-bezier(0.16, 1, 0.3, 1)',
     spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    section: 'cubic-bezier(0.625, 0.05, 0, 1)',
   });
 });
 

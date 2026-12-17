@@ -317,11 +317,13 @@ const base = {
       fast: '150ms',
       slide: '200ms',
       pop: '220ms',
+      section: '600ms',
     },
     easing: {
       out: 'cubic-bezier(0, 0, 0.2, 1)',
       emphasized: 'cubic-bezier(0.16, 1, 0.3, 1)',
       spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      section: 'cubic-bezier(0.625, 0.05, 0, 1)',
     },
   },
 };
