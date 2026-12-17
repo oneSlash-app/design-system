@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
@@ -188,4 +188,35 @@ export const UnmountProbe: Story = {
       </Bleed>
     );
   },
+};
+
+// Stands in for a browser that opens a page already scrolled to its #hash: the story draws after the page loads, so the
+// browser's own jump has passed. Placed before the header, its layout effect runs before the header's mount effect.
+const OpenAtHash = () => {
+  useLayoutEffect(() => {
+    if (location.hash === "#far-heading") document.getElementById("far-heading")?.scrollIntoView({ behavior: "instant" });
+  }, []);
+  return null;
+};
+
+// For tests/interactions.spec.ts only: a page tall enough to scroll, with stripes for the glass to blur and a heading far down.
+// Pick the surface with `&args=surface:glass` in the story URL.
+export const Surfaces: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  args: { surface: "clear-until-scrolled" },
+  render: (args) => (
+    <Bleed>
+      <OpenAtHash />
+      <SiteHeader {...args} brand={brand} links={links} actions={actions} phoneAction={phoneAction} />
+      <main
+        id="main"
+        tabIndex={-1}
+        style={{ height: 3000, backgroundImage: "repeating-linear-gradient(90deg, #888 0 40px, #ccc 40px 80px)" }}
+      >
+        <h2 id="far-heading" style={{ paddingTop: 1500 }}>
+          Far down the page
+        </h2>
+      </main>
+    </Bleed>
+  ),
 };

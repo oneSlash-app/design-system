@@ -1982,6 +1982,44 @@ test.describe('OnThisPage with history="replace" and keepInView', () => {
   });
 });
 
+test.describe('SiteHeader surfaces', () => {
+  const url = (surface: string, hash = '') => `/iframe.html?id=components-siteheader--surfaces&viewMode=story&args=surface:${surface}${hash}`;
+  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
+
+  test('clear-until-scrolled turns to glass after 8px and back', async ({ page }) => {
+    await page.goto(url('clear-until-scrolled'));
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveAttribute('data-scrolled', 'false');
+    await scrollTo(page, 20);
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await scrollTo(page, 0);
+    await expect(bar).toHaveAttribute('data-scrolled', 'false');
+  });
+
+  test('clear-until-scrolled is glass at once when the page opens scrolled', async ({ page }) => {
+    await page.goto(url('clear-until-scrolled', '#far-heading'));
+    await expect(page.getByRole('banner')).toHaveAttribute('data-scrolled', 'true');
+  });
+
+  test('reduced motion: the bar changes at once, with no transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url('clear-until-scrolled'));
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveCSS('transition-property', 'none');
+    await scrollTo(page, 20);
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+  });
+
+  test('glass: the page shows through blurred', async ({ page }) => {
+    await page.goto(url('glass'));
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+    const color = await bar.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(color).toMatch(/0\.8\)|\/ 0\.8/);
+  });
+});
+
 test.describe('SiteHeader with a page and OnThisPage', () => {
   test('the header publishes its height; the aside and a clicked heading sit below it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });

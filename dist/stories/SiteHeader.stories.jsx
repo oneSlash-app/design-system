@@ -34,7 +34,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
@@ -180,4 +180,29 @@ export var UnmountProbe = {
         <Button size="medium" type="secondary" state="enabled" label="Remove Header" onClickButton={function () { return setShown(false); }}/>
       </Bleed>);
     },
+};
+// Stands in for a browser that opens a page already scrolled to its #hash: the story draws after the page loads, so the
+// browser's own jump has passed. Placed before the header, its layout effect runs before the header's mount effect.
+var OpenAtHash = function () {
+    useLayoutEffect(function () {
+        var _a;
+        if (location.hash === "#far-heading")
+            (_a = document.getElementById("far-heading")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "instant" });
+    }, []);
+    return null;
+};
+// For tests/interactions.spec.ts only: a page tall enough to scroll, with stripes for the glass to blur and a heading far down.
+// Pick the surface with `&args=surface:glass` in the story URL.
+export var Surfaces = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { surface: "clear-until-scrolled" },
+    render: function (args) { return (<Bleed>
+      <OpenAtHash />
+      <SiteHeader {...args} brand={brand} links={links} actions={actions} phoneAction={phoneAction}/>
+      <main id="main" tabIndex={-1} style={{ height: 3000, backgroundImage: "repeating-linear-gradient(90deg, #888 0 40px, #ccc 40px 80px)" }}>
+        <h2 id="far-heading" style={{ paddingTop: 1500 }}>
+          Far down the page
+        </h2>
+      </main>
+    </Bleed>); },
 };

@@ -22,6 +22,14 @@ export interface SiteHeaderSection {
     title: string;
     links: SiteHeaderLink[];
 }
+/**
+ * How the bar looks over the page:
+ * - `solid`: the page color, with a hairline under it (default)
+ * - `glass`: the page color at 80% with the page blurred behind it, and a hairline
+ * - `clear-until-scrolled`: no bar at the top of the page; glass once the page is scrolled more than 8px, and glass at once when the page opens scrolled
+ * - `clear`: no bar color and no hairline; the page shows through. Keep what is under it dark or light enough for the links.
+ */
+export type SiteHeaderSurface = 'solid' | 'glass' | 'clear-until-scrolled' | 'clear';
 interface SiteHeaderProps {
     brand: SiteBrand;
     /** The main places, in order. From md a row in the bar; below md in the menu. */
@@ -52,6 +60,12 @@ interface SiteHeaderProps {
     skipLabel?: string;
     /** The id the skip link goes to. Default 'main'. Give `PageShell` (or your `<main>`) `id={mainId}` and `tabIndex={-1}`, so focus can move into it. */
     mainId?: string;
+    /** How the bar looks over the page. Default 'solid'. */
+    surface?: SiteHeaderSurface;
+    /** Where the main links sit from md: `start` after the brand (default), or `center` in the true middle of the bar. */
+    linksAlign?: 'start' | 'center';
+    /** `roll` rolls the letters of each link in the bar on hover and focus; reduced motion keeps them still. The menu's links stay plain. Default 'none'. */
+    linkMotion?: 'none' | 'roll';
 }
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
@@ -62,5 +76,5 @@ interface SiteHeaderProps {
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
-export default function SiteHeader({ brand, links, actions, phoneAction, nav, sectionLinks, menuLabel, skipLabel, mainId, }: SiteHeaderProps): React.JSX.Element;
+export default function SiteHeader({ brand, links, actions, phoneAction, nav, sectionLinks, menuLabel, skipLabel, mainId, surface, linksAlign, linkMotion, }: SiteHeaderProps): React.JSX.Element;
 export { SiteHeader };

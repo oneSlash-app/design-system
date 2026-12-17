@@ -12,3 +12,4 @@ export declare const SectionsOnlyProbe: Story;
 export declare const EmptySectionProbe: Story;
 export declare const Probe: Story;
 export declare const UnmountProbe: Story;
+export declare const Surfaces: Story;
