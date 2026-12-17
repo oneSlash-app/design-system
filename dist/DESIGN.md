@@ -700,6 +700,7 @@ File: cases/success-feedback.md
 | Page loading | A page or a pane is loading, and there is nothing to show yet. | cases/route-loading.md |
 | Scope picker | A person chooses where a search or a question looks, such as one workspace or all of them. | cases/scope-picker.md |
 | Section index | A section of a site, such as the guides, has its own first page that shows the places inside it, so a person can pick one. | cases/section-index.md |
+| Section statement | A section on a site opens by naming itself and making its point in one large line. | cases/section-statement.md |
 | Session that ended | A person is using the app when their login ends, such as after a long break or a password change somewhere else. | cases/session-expired.md |
 | Set new password | A person opened the link to reset their password and now chooses a new one. | cases/set-new-password.md |
 | Settings page | A person opens the settings of the product and looks for one area, such as Profile or Billing. | cases/settings-page.md |
