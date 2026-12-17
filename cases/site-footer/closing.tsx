@@ -48,7 +48,7 @@ export default function SiteFooterClosing() {
           <Closing
             layout="centered"
             title="Bring your team and its agent together"
-            lead="Start on Free with 3 members, and add people when you need them."
+            lede="Start on Free with 3 members, and add people when you need them."
             actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
           />
         }
