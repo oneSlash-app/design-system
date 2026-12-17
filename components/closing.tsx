@@ -22,11 +22,13 @@ export interface ClosingProps {
 
 export default function Closing({ layout = 'band', title, lead, actions, note, mark, headingLevel = 2 }: ClosingProps) {
   const centered = layout === 'centered';
+  // Centered words are larger, as PageHeader sets level 2, with the same type styles. Heading has no size for it.
+  const Tag = `h${headingLevel}` as 'h2' | 'h3';
   const body = (
     <Stack gap="xlarge" className={centered ? 'items-center text-center' : ''}>
       {mark}
       <Stack gap="medium" className={centered ? 'items-center' : ''}>
-        <Heading level={headingLevel} size="h4">{title}</Heading>
+        {centered ? <Tag className="text-h4 md:text-h3 break-words text-fg-primary">{title}</Tag> : <Heading level={headingLevel} size="h4">{title}</Heading>}
         {lead && <Paragraph tone="secondary" measure="lede">{lead}</Paragraph>}
       </Stack>
       <Cluster className={centered ? 'justify-center' : ''}>{actions}</Cluster>

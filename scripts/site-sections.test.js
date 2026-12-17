@@ -167,3 +167,9 @@ test('Closing headingLevel sets the element and draws no section', () => {
   assert.match(out, /<h3[^>]*>T<\/h3>/);
   assert.doesNotMatch(out, /<section/);
 });
+
+test('Closing centered sets its title larger than the band, with the type styles PageHeader uses', () => {
+  const centered = html(h(Closing, { layout: 'centered', title: 'T', actions: 'a' }));
+  assert.match(centered, /<h2 class="text-h4 md:text-h3[^"]*">T<\/h2>/);
+  assert.match(html(h(Closing, { title: 'T', actions: 'a' })), /<h2 class="text-h4 [^"]*">T<\/h2>/);
+});
