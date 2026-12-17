@@ -18,7 +18,7 @@ const META = 'io.modelcontextprotocol/';
 const CACHE = { ttlMs: 3600000, cacheScope: 'public' };
 
 const serverInfo = { name: pkg.name, title: 'oneSlash Design System', version: pkg.version };
-const instructions = `Read-only lookup of the design cases and parts of ${pkg.name} ${pkg.version}, the version installed in this project. Find a case with list_cases, read it with get_case, and look up the parts it uses with get_part.`;
+const instructions = `Read-only lookup of the design cases and parts of ${pkg.name} ${pkg.version}, the version installed in this project. To build UI: find a case with list_cases, read it with get_case, start from its option's get_example, and check each part with get_part. For a page with no bundler, such as a claude.ai artifact, call get_browser_setup. To advise someone on how to design something: pick the surface (site for a marketing or public page, app for a screen in the product, agent for what an AI agent shows), find its cases with list_cases, recommend one option with the reason from its "Use when" line, and say what would make another option the better pick. Then show every option in one page, the recommended one first: load the tags from get_browser_setup and ods-cases.js, and render each example with OneSlash.cases["<case id>/<option id>"] in its own framed box. Only offer options the cases have. If no case fits, say so.`;
 const capabilities = { tools: { listChanged: false } };
 
 const toolByName = new Map(tools.map((t) => [t.name, t]));
