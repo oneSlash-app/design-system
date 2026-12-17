@@ -197,6 +197,17 @@ test('SiteFooter largeLogo draws the name large and hidden, after the legal line
   assert.ok(out.indexOf('© 2026') < out.lastIndexOf('>Acme<'));
 });
 
+test('SiteFooter largeLogo breaks a long one-word name so the page does not scroll sideways', () => {
+  assert.match(html(h(SiteFooter, { ...fullFooter, largeLogo: true })), /<p aria-hidden="true" class="[^"]*\[overflow-wrap:anywhere\][^"]*">Acme<\/p>/);
+});
+
+test('SiteFooter brandBeside falls back to the stacked layout without a nav or without a brand column', () => {
+  const grid = /md:grid-cols-\[minmax\(0,1fr\)_minmax\(0,2fr\)\]/;
+  assert.doesNotMatch(html(h(SiteFooter, { brand: fullFooter.brand, legal: 'L', brandBeside: true })), grid);
+  assert.doesNotMatch(html(h(SiteFooter, { links: fullFooter.links, brandBeside: true })), grid);
+  assert.match(html(h(SiteFooter, { links: fullFooter.links, brandBeside: true })), /aria-label="Footer"/);
+});
+
 test('SiteFooter largeLogo draws nothing without a brand', () => {
   const { brand, ...rest } = fullFooter;
   assert.doesNotMatch(html(h(SiteFooter, { ...rest, largeLogo: true })), /text-\[clamp/);

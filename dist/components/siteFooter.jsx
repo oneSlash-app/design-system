@@ -31,19 +31,21 @@ export default function SiteFooter(_a) {
             </li>); })}
         </ul>)}
     </nav>);
-    var largeName = largeLogo && brand && (<p aria-hidden="true" className="m-0 text-fg-primary font-semibold leading-none tracking-tight text-[clamp(4rem,18vw,14rem)]">
+    // The two-column grid needs both a brand-or-legal column and a nav; otherwise the stacked layout, with no empty cell
+    var beside = !!brandBeside && !!(brandLink || legalLine) && !!nav;
+    var largeName = largeLogo && brand && (<p aria-hidden="true" className="m-0 text-fg-primary font-semibold leading-none tracking-tight text-[clamp(4rem,18vw,14rem)] [overflow-wrap:anywhere]">
       {brand.name}
     </p>);
     // Three slots, always, so the ids React makes for the column titles stay as they were in 2.38.0
-    var first = brandBeside ? closing : closing ? <>{closing}{brandLink}</> : brandLink;
-    var middle = brandBeside ? (<div className="grid grid-cols-1 gap-xlarge md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    var first = beside ? closing : closing ? <>{closing}{brandLink}</> : brandLink;
+    var middle = beside ? (<div className="grid grid-cols-1 gap-xlarge md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="flex min-w-0 flex-col gap-xlarge">
         {brandLink}
         {legalLine}
       </div>
       {nav}
     </div>) : (nav);
-    var last = largeName ? <>{!brandBeside && legalLine}{largeName}</> : brandBeside ? null : legalLine;
+    var last = largeName ? <>{!beside && legalLine}{largeName}</> : beside ? null : legalLine;
     return (<footer className="border-t border-misc-divider bg-background-default">
       <div className="mx-auto flex w-full max-w-page-wide flex-col gap-xlarge px-xlarge py-xxlarge md:px-xxlarge">
         {first}

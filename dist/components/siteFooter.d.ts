@@ -26,7 +26,7 @@ interface SiteFooterProps {
     brandBeside?: boolean;
     /** `roll` rolls the letters of each footer link on hover and focus, and keeps them still for a reader who asks for less motion. A rolled link has no underline. Default 'none'. */
     linkMotion?: 'none' | 'roll';
-    /** Drawn right after the brand link, such as a status or a version tag */
+    /** Drawn right after the brand link, such as a status or a version tag. Needs `brand`. */
     badge?: React.ReactNode;
 }
 /** A site's footer: the brand, a `<nav aria-label="Footer">` of linked columns and a row of links, and a legal line */

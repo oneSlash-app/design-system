@@ -33,7 +33,7 @@ interface SiteFooterProps {
   brandBeside?: boolean;
   /** `roll` rolls the letters of each footer link on hover and focus, and keeps them still for a reader who asks for less motion. A rolled link has no underline. Default 'none'. */
   linkMotion?: 'none' | 'roll';
-  /** Drawn right after the brand link, such as a status or a version tag */
+  /** Drawn right after the brand link, such as a status or a version tag. Needs `brand`. */
   badge?: React.ReactNode;
 }
 
@@ -95,17 +95,19 @@ export default function SiteFooter({
       )}
     </nav>
   );
+  // The two-column grid needs both a brand-or-legal column and a nav; otherwise the stacked layout, with no empty cell
+  const beside = !!brandBeside && !!(brandLink || legalLine) && !!nav;
   const largeName = largeLogo && brand && (
     <p
       aria-hidden="true"
-      className="m-0 text-fg-primary font-semibold leading-none tracking-tight text-[clamp(4rem,18vw,14rem)]"
+      className="m-0 text-fg-primary font-semibold leading-none tracking-tight text-[clamp(4rem,18vw,14rem)] [overflow-wrap:anywhere]"
     >
       {brand.name}
     </p>
   );
   // Three slots, always, so the ids React makes for the column titles stay as they were in 2.38.0
-  const first = brandBeside ? closing : closing ? <>{closing}{brandLink}</> : brandLink;
-  const middle = brandBeside ? (
+  const first = beside ? closing : closing ? <>{closing}{brandLink}</> : brandLink;
+  const middle = beside ? (
     <div className="grid grid-cols-1 gap-xlarge md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="flex min-w-0 flex-col gap-xlarge">
         {brandLink}
@@ -116,7 +118,7 @@ export default function SiteFooter({
   ) : (
     nav
   );
-  const last = largeName ? <>{!brandBeside && legalLine}{largeName}</> : brandBeside ? null : legalLine;
+  const last = largeName ? <>{!beside && legalLine}{largeName}</> : beside ? null : legalLine;
   return (
     <footer className="border-t border-misc-divider bg-background-default">
       <div className="mx-auto flex w-full max-w-page-wide flex-col gap-xlarge px-xlarge py-xxlarge md:px-xxlarge">

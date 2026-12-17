@@ -1985,6 +1985,9 @@ test.describe('OnThisPage with history="replace" and keepInView', () => {
 
 test.describe('SiteFooter rolling links', () => {
   const url = '/iframe.html?id=components-sitefooter--closing&viewMode=story';
+  // Hovers a letter, not the link: Playwright's actionability check times out on the inline <a> whose only in-flow
+  // child is inline-flex (plus an absolute sr-only child), though real pointer events do hit the link (checked with
+  // elementFromPoint and a real click). Do not change this back to link.hover().
   const letterTransform = async (page: Page) => {
     const link = page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Features' });
     const letter = link.locator('[data-roll-letter]').first();
@@ -2006,6 +2009,44 @@ test.describe('SiteFooter rolling links', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(url);
     expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(await letterTransform(page));
+  });
+
+  // Tabs from the top of the page to the Features link, then reads its first letter
+  const tabbedTransform = async (page: Page) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    await page.getByRole('navigation', { name: 'Footer' }).waitFor();
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement?.textContent?.includes('Features'))) break;
+    }
+    const link = page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Features' });
+    await expect(link).toBeFocused();
+    await page.waitForTimeout(700);
+    return link.locator('[data-roll-letter]').first().evaluate((el) => getComputedStyle(el).transform);
+  };
+
+  test('tabbing to a link rolls its letters', async ({ page }) => {
+    const transform = await tabbedTransform(page);
+    expect(transform).not.toBe('none');
+    expect(transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  });
+
+  test('with reduced motion tabbing to a link leaves the letters still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(await tabbedTransform(page));
+  });
+
+  test('a long one-word brand name does not make the page scroll sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(url);
+    await page.getByRole('navigation', { name: 'Footer' }).waitFor();
+    await page.locator('p[class*="clamp"]').evaluate((el) => (el.textContent = 'Mountainviewss'));
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(client);
   });
 });
 
