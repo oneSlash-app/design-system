@@ -1,0 +1,105 @@
+'use client';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import useReducedMotion from './useReducedMotion';
+// A layout effect does not run on the server and warns there
+var useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+var width = 'mx-auto w-full max-w-page-wide px-xlarge py-section md:px-xxlarge';
+// Clips the glow without breaking `position: sticky` in the content (overflow-hidden would)
+var glowHost = 'relative isolate overflow-clip';
+// Only a child the effect has claimed (data-reveal-pending) is hidden, so one that mounts later is always visible.
+// The hiding applies on screen only: a printed page shows everything.
+var hide = '[@media_screen]:[&_[data-reveal-pending]]:opacity-0 [@media_screen]:[&_[data-reveal-pending]]:translate-y-[18px]';
+var reveal = "[&_[data-reveal]]:transition-[opacity,transform,translate] [&_[data-reveal]]:duration-[var(--os-duration-section)] [&_[data-reveal]]:ease-section [&_[data-reveal]]:[transition-delay:calc(var(--os-reveal-i,0)*80ms)] ".concat(hide);
+// A child counts as in view at 15% of it, or 15% of the window when it is taller than the window allows for that
+var SHOWN = 0.15;
+// A callback fires only when a ratio crosses one of these. A child far taller than the window needs a ratio under
+// 15% to cover 15% of the window, so the ladder has small steps too
+var STEPS = [0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, SHOWN];
+var inView = function (visible, height, windowHeight) {
+    return height > 0 && (visible / height >= SHOWN || visible >= SHOWN * windowHeight);
+};
+// The glow stays inside the section and fades out at its top and bottom edges, so overflow-clip never shows a hard line
+var SoftGlow = function () { return (<div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-72 w-[min(60rem,100%)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--os-color-accent-main)/0.25),transparent)] blur-3xl [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_60%,transparent)] [animation:os-glow-drift_24s_ease-in-out_infinite_alternate] motion-reduce:[animation:none]"/>); };
+var Rings = function () { return (<div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+    <div className="relative size-[56rem] shrink-0 [animation:os-rings-turn_120s_linear_infinite] motion-reduce:[animation:none]">
+      <div className="absolute inset-0 rounded-full border border-dashed border-misc-divider"/>
+      <div className="absolute inset-[12%] rounded-full border border-dashed border-misc-divider"/>
+      <div className="absolute inset-[26%] rounded-full border border-dashed border-misc-divider"/>
+    </div>
+  </div>); };
+export default function SiteSection(_a) {
+    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
+    var ref = useRef(null);
+    var reduced = useReducedMotion();
+    var armReveal = !!revealOn && !reduced;
+    // Claim each [data-reveal] child that is not in view yet: hide it (data-reveal-pending) and show it, with a delay by its
+    // place in the batch, when it comes into view. A child already in view is shown at once, never hidden, so nothing
+    // blinks above the fold. A child that mounts later is not claimed and stays visible. A layout effect arms before
+    // the first paint. The server markup hides nothing.
+    useIsomorphicLayoutEffect(function () {
+        var section = ref.current;
+        if (!armReveal || !section || typeof IntersectionObserver === 'undefined')
+            return;
+        // A nested reveal section claims its own children, so this one leaves them
+        var items = Array.from(section.querySelectorAll('[data-reveal]')).filter(function (el) { return el.closest('[data-os-reveal-section]') === section; });
+        var windowHeight = window.innerHeight;
+        var pending = items.filter(function (el) {
+            var rect = el.getBoundingClientRect();
+            var visible = Math.max(0, Math.min(rect.bottom, windowHeight) - Math.max(rect.top, 0));
+            if (inView(visible, rect.height, windowHeight)) {
+                el.setAttribute('data-revealed', '');
+                return false;
+            }
+            el.setAttribute('data-reveal-pending', '');
+            return true;
+        });
+        var observer = new IntersectionObserver(function (entries) {
+            var batch = 0;
+            entries.forEach(function (entry) {
+                var _a, _b;
+                var height = (_b = (_a = entry.rootBounds) === null || _a === void 0 ? void 0 : _a.height) !== null && _b !== void 0 ? _b : window.innerHeight;
+                if (!entry.isIntersecting || !inView(entry.intersectionRect.height, entry.boundingClientRect.height, height))
+                    return;
+                var el = entry.target;
+                el.style.setProperty('--os-reveal-i', String(Math.min(batch++, 5)));
+                el.setAttribute('data-revealed', '');
+                el.removeAttribute('data-reveal-pending');
+                observer.unobserve(el);
+            });
+        }, { threshold: STEPS });
+        section.setAttribute('data-reveal-armed', '');
+        pending.forEach(function (el) { return observer.observe(el); });
+        return function () {
+            observer.disconnect();
+            section.removeAttribute('data-reveal-armed');
+            items.forEach(function (el) {
+                el.style.removeProperty('--os-reveal-i');
+                el.removeAttribute('data-revealed');
+                el.removeAttribute('data-reveal-pending');
+            });
+        };
+    }, [armReveal]);
+    var glowLayer = glow === 'soft' ? <SoftGlow /> : glow === 'rings' ? <Rings /> : null;
+    // In a panel the glow lives inside the panel, or the panel color would cover it
+    var onSection = frame !== 'panel' && glow !== 'none';
+    var sectionClasses = [
+        frame === 'panel' ? 'px-2' : '',
+        tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
+        onSection ? glowHost : '',
+        revealOn ? reveal : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+    // Content sits above the glow
+    var inner = (<div className={"".concat(width).concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
+      {children}
+    </div>);
+    return (<section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined} data-os-reveal-section={revealOn ? '' : undefined}>
+      {onSection && glowLayer}
+      {frame === 'panel' ? (<div className={"rounded-container bg-background-panel ".concat(glow !== 'none' ? glowHost : '')}>
+          {glowLayer}
+          {inner}
+        </div>) : (inner)}
+    </section>);
+}
+export { SiteSection };

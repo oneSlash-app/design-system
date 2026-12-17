@@ -270,7 +270,8 @@ module.exports = {
       "transitionTimingFunction": {
         "out": "var(--os-ease-out)",
         "emphasized": "var(--os-ease-emphasized)",
-        "spring": "var(--os-ease-spring)"
+        "spring": "var(--os-ease-spring)",
+        "section": "var(--os-ease-section)"
       },
       "spacing": {
         "small": "var(--os-spacing-small)",

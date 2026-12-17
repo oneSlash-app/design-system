@@ -29,4 +29,5 @@ object OdsDuration {
     const val fast = 150
     const val slide = 200
     const val pop = 220
+    const val section = 600
 }

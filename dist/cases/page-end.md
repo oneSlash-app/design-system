@@ -11,6 +11,7 @@ For: a marketing site
 - Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.
 - Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.
 - Put the block after the last section and before the `SiteFooter`.
+- Use `Closing layout="centered"` inside `SiteSection glow="soft"` for `centered`.
 
 ## Don't
 
@@ -80,6 +81,42 @@ export default function PageEndNextLink() {
         {/* A reading page ends by pointing to the next page to read, and not to a sign-up. */}
         <LinkCard href="#task-threads" title="Task threads" caption="Next: Task threads" />
       </Stack>
+    </PageShell>
+  );
+}
+```
+
+## Option: Centered closing words
+
+Use when: A short closing line and its actions should stand alone at the end, over a soft glow.
+
+Uses: `Button`, `Closing`, `PageShell`, `SiteSection`
+
+```tsx
+'use client';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import SiteSection from 'oneslash-design-system/components/siteSection';
+import Closing from 'oneslash-design-system/components/closing';
+import Button from 'oneslash-design-system/components/button';
+
+export default function PageEndCentered() {
+  return (
+    <PageShell>
+      {/* The last block of the page: short words and the same actions as the header and the hero, over a soft glow. */}
+      <SiteSection glow="soft">
+        <Closing
+          layout="centered"
+          title="Bring your team and its agent together"
+          lede="Start on Free with 3 members, and add people when you need them."
+          actions={
+            <>
+              <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
+              <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
+            </>
+          }
+          note="No card needed."
+        />
+      </SiteSection>
     </PageShell>
   );
 }

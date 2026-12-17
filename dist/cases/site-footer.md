@@ -13,10 +13,11 @@ For: a marketing site, an app
 - Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words '(opens in a new tab)' say so.
 - Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.
 - Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link.
+- Pass `Closing` as `closing` to end the page inside the footer. Use the same action labels as the header and the hero.
 
 ## Don't
 
-- Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.
+- Do not put a heading or a Button in the footer, except the page's closing words and one Button in `closing`.
 - Do not open an external link in a new tab without saying so.
 - Do not repeat a long sentence of the page in the footer.
 - Do not hide a link on a phone. The columns sit two across.
@@ -126,6 +127,149 @@ export default function SiteFooterColumns() {
         brand={{ href: '#top', name: 'Acme' }}
         columns={columns}
         legal="© 2026 Acme. All rights reserved."
+      />
+    </>
+  );
+}
+```
+
+## Option: The page closes in the footer
+
+Use when: The closing words and the footer read as one last block, with the brand name large at the foot.
+
+Uses: `Button`, `Center`, `Closing`, `Heading`, `Paragraph`, `SiteFooter`, `Stack`
+
+```tsx
+'use client';
+import SiteFooter from 'oneslash-design-system/components/siteFooter';
+import Closing from 'oneslash-design-system/components/closing';
+import Button from 'oneslash-design-system/components/button';
+import Heading from 'oneslash-design-system/components/heading';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import { Center, Stack } from 'oneslash-design-system/components/layout';
+
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: '#features' },
+      { label: 'Pricing', href: '#pricing' },
+      { label: 'Docs', href: '#docs' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About', href: '#about' },
+      { label: 'Blog', href: '#blog' },
+      { label: 'Contact', href: '#contact' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Terms', href: '#terms' },
+      { label: 'Privacy', href: '#privacy' },
+    ],
+  },
+];
+
+export default function SiteFooterClosing() {
+  return (
+    <>
+      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}
+      <Center width="page">
+        <Stack gap="large">
+          <Heading level={1} size="h5">About Acme</Heading>
+          <Paragraph tone="secondary" measure="none">Acme helps small teams share files and decide together.</Paragraph>
+        </Stack>
+      </Center>
+      {/* The closing words come first, then the brand and links. The large name ends the page. */}
+      <SiteFooter
+        closing={
+          <Closing
+            layout="centered"
+            title="Bring your team and its agent together"
+            lede="Start on Free with 3 members, and add people when you need them."
+            actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
+          />
+        }
+        brand={{ href: '#top', name: 'Acme' }}
+        columns={columns}
+        legal="© 2026 Acme. All rights reserved."
+        linkMotion="roll"
+        largeName
+      />
+    </>
+  );
+}
+```
+
+## Option: Brand beside the links
+
+Use when: The brand needs a line of its own, such as what the site is, next to many link columns.
+
+Uses: `Center`, `Heading`, `Paragraph`, `SiteFooter`, `Stack`, `Tag`
+
+```tsx
+'use client';
+import SiteFooter from 'oneslash-design-system/components/siteFooter';
+import Heading from 'oneslash-design-system/components/heading';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import Tag from 'oneslash-design-system/components/tag';
+import { Center, Stack } from 'oneslash-design-system/components/layout';
+
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: '#features' },
+      { label: 'Pricing', href: '#pricing' },
+      { label: 'Changelog', href: '#changelog' },
+      { label: 'Docs', href: '#docs' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About', href: '#about' },
+      { label: 'Blog', href: '#blog' },
+      { label: 'Contact', href: '#contact' },
+    ],
+  },
+  {
+    title: 'Follow',
+    links: [
+      { label: 'GitHub', href: 'https://github.com/acme/acme', external: true },
+      { label: 'Newsletter', href: '#newsletter' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Terms', href: '#terms' },
+      { label: 'Privacy', href: '#privacy' },
+    ],
+  },
+];
+
+export default function SiteFooterBrandBeside() {
+  return (
+    <>
+      {/* A real page puts its content in PageShell, then SiteFooter. Center keeps the footer in view here. */}
+      <Center width="page">
+        <Stack gap="large">
+          <Heading level={1} size="h5">About Acme</Heading>
+          <Paragraph tone="secondary" measure="none">Acme helps small teams share files and decide together.</Paragraph>
+        </Stack>
+      </Center>
+      {/* From md the brand, the badge and the legal line stand in a column beside the link columns. */}
+      <SiteFooter
+        brand={{ href: '#top', name: 'Acme' }}
+        badge={<Tag variant="dot" size="small" color="success" label="All systems normal" />}
+        columns={columns}
+        legal="© 2026 Acme. All rights reserved."
+        brandBeside
       />
     </>
   );

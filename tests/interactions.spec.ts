@@ -1,6 +1,7 @@
 // Keyboard, pointer and focus checks on the built Storybook, in Chromium. Same config as stories.spec.ts.
 // Run: npm run build-storybook, then npm run test:interactions
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { offline } from './offline';
@@ -1979,6 +1980,154 @@ test.describe('OnThisPage with history="replace" and keepInView', () => {
     await growAbove(page);
     await page.waitForTimeout(500);
     expect(await top(page)).toBeGreaterThan(250);
+  });
+});
+
+test.describe('SiteFooter rolling links', () => {
+  const url = '/iframe.html?id=components-sitefooter--closing&viewMode=story';
+  // Hovers a letter, not the link: Playwright's actionability check times out on the inline <a> whose only in-flow
+  // child is inline-flex (plus an absolute sr-only child), though real pointer events do hit the link (checked with
+  // elementFromPoint and a real click). Do not change this back to link.hover().
+  const letterTransform = async (page: Page) => {
+    const link = page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Features' });
+    const letter = link.locator('[data-roll-letter]').first();
+    await letter.hover();
+    await page.waitForTimeout(700);
+    return letter.evaluate((el) => getComputedStyle(el).transform);
+  };
+
+  test('the letters of a hovered link move up', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    const transform = await letterTransform(page);
+    expect(transform).not.toBe('none');
+    expect(transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  });
+
+  test('with reduced motion the letters stay where they are', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(await letterTransform(page));
+  });
+
+  // Tabs from the top of the page to the Features link, then reads its first letter
+  const tabbedTransform = async (page: Page) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    await page.getByRole('navigation', { name: 'Footer' }).waitFor();
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement?.textContent?.includes('Features'))) break;
+    }
+    const link = page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Features' });
+    await expect(link).toBeFocused();
+    await page.waitForTimeout(700);
+    return link.locator('[data-roll-letter]').first().evaluate((el) => getComputedStyle(el).transform);
+  };
+
+  test('tabbing to a link rolls its letters', async ({ page }) => {
+    const transform = await tabbedTransform(page);
+    expect(transform).not.toBe('none');
+    expect(transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  });
+
+  test('with reduced motion tabbing to a link leaves the letters still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(await tabbedTransform(page));
+  });
+
+  test('a long one-word brand name does not make the page scroll sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(url);
+    await page.getByRole('navigation', { name: 'Footer' }).waitFor();
+    await page.locator('p[class*="clamp"]').evaluate((el) => (el.textContent = 'Mountainviewss'));
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+});
+
+test.describe('SiteHeader surfaces', () => {
+  const url = (surface: string, hash = '') => `/iframe.html?id=components-siteheader--surfaces&viewMode=story&args=surface:${surface}${hash}`;
+  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
+
+  test('clear-until-scrolled turns to glass after 8px and back', async ({ page }) => {
+    await page.goto(url('clear-until-scrolled'));
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveAttribute('data-scrolled', 'false');
+    await scrollTo(page, 20);
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await scrollTo(page, 0);
+    await expect(bar).toHaveAttribute('data-scrolled', 'false');
+  });
+
+  test('clear-until-scrolled is glass at once when the page opens scrolled', async ({ page }) => {
+    await page.goto(url('clear-until-scrolled', '#far-heading'));
+    await expect(page.getByRole('banner')).toHaveAttribute('data-scrolled', 'true');
+  });
+
+  test('clear-until-scrolled opened scrolled paints glass in its first frame, with no fade', async ({ page }) => {
+    // Sample the bar on every frame from the page's start. The first frame it exists, it must already be glass.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __frames: { scrolled: string | null; bg: string; transition: string }[] };
+      w.__frames = [];
+      const sample = () => {
+        const bar = document.querySelector('header');
+        if (bar) {
+          const style = getComputedStyle(bar);
+          w.__frames.push({ scrolled: bar.getAttribute('data-scrolled'), bg: style.backgroundColor, transition: style.transitionProperty });
+        }
+        if (w.__frames.length < 40) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await page.goto(url('clear-until-scrolled', '#far-heading'));
+    await expect(page.getByRole('banner')).toHaveAttribute('data-first-read', 'false');
+    const frames = await page.evaluate(() => (window as unknown as { __frames: { scrolled: string | null; bg: string; transition: string }[] }).__frames);
+    expect(frames.length).toBeGreaterThan(0);
+    // Every frame the bar was on screen shows it scrolled and already glass (alpha 0.8), never clear and fading in
+    for (const frame of frames) {
+      expect(frame.scrolled).toBe('true');
+      expect(frame.bg).toMatch(/^(rgba\(.+, 0\.8\)|color\(.+ \/ 0\.8\))$/);
+    }
+    // After the first frames the transition is on again: scrolling back up fades
+    await scrollTo(page, 0);
+    await expect(page.getByRole('banner')).toHaveAttribute('data-scrolled', 'false');
+    expect(await page.getByRole('banner').evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('background-color');
+  });
+
+  test('linksAlign center: at 1280px the brand link is as wide as its content and the links sit in the middle', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url('clear-until-scrolled;linksAlign:center'));
+    const bar = page.getByRole('banner');
+    const brandLink = bar.getByRole('link', { name: 'Acme' });
+    const wrapper = (await brandLink.evaluate((el) => el.parentElement!.getBoundingClientRect().width));
+    const link = (await brandLink.boundingBox())!;
+    expect(link.width).toBeLessThan(150);
+    expect(wrapper).toBeGreaterThan(link.width * 2);
+    const nav = (await bar.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+    expect(Math.abs(nav.x + nav.width / 2 - 640)).toBeLessThan(2);
+  });
+
+  test('reduced motion: the bar changes at once, with no transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url('clear-until-scrolled'));
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveCSS('transition-property', 'none');
+    await scrollTo(page, 20);
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+  });
+
+  test('glass: the page shows through blurred', async ({ page }) => {
+    await page.goto(url('glass'));
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+    const color = await bar.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(color).toMatch(/0\.8\)|\/ 0\.8/);
   });
 });
 
@@ -11006,5 +11155,197 @@ test.describe('Source and setup cases (batch 13)', () => {
     // The page's main action is 'Sign Up'
     await expect(page.getByRole('link', { name: 'Sign Up' })).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  });
+});
+
+test.describe('SiteSection', () => {
+  test('reveal: a section inside a reveal section claims its own children, so none is watched twice', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __watched: Element[] };
+      w.__watched = [];
+      const observe = IntersectionObserver.prototype.observe;
+      IntersectionObserver.prototype.observe = function (target: Element) {
+        w.__watched.push(target);
+        return observe.call(this, target);
+      };
+    });
+    await page.goto('/iframe.html?id=components-sitesection--nested-reveal&viewMode=story');
+    await expect(page.locator('#inner')).toHaveAttribute('data-reveal-armed', '');
+    await expect(page.locator('#outer')).toHaveAttribute('data-reveal-armed', '');
+    const watched = await page.evaluate(() => (window as unknown as { __watched: Element[] }).__watched.map((el) => el.getAttribute('data-testid')));
+    expect(watched.filter((id) => id === 'inner-1')).toHaveLength(1);
+    expect(watched.filter((id) => id === 'inner-2')).toHaveLength(1);
+    expect(watched.filter((id) => id === 'outer-1')).toHaveLength(1);
+  });
+
+  const url = (args = '') => `/iframe.html?id=components-sitesection--scrolling&viewMode=story${args ? `&args=${args}` : ''}`;
+  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
+  const item = (page: Page, n: number) => page.getByTestId(`item-${n}`);
+  // Scroll so that the top `visible` px of the item is at the foot of the window
+  const showTop = async (page: Page, n: number, visible: number) => {
+    const top = await item(page, n).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await scrollTo(page, top - (page.viewportSize()!.height - visible));
+  };
+
+  test('reveal: children fade in once 15% of each is in view, with a delay by place in the batch, at most 5 steps', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.goto(url());
+    await expect(page.locator('#far')).toHaveAttribute('data-reveal-armed', '');
+    await expect(item(page, 1)).toHaveCSS('opacity', '0');
+    // 10% of the first child (8 of 80px) is in view: not yet
+    await showTop(page, 1, 8);
+    await page.waitForTimeout(300);
+    await expect(item(page, 1)).not.toHaveAttribute('data-revealed', '');
+    // 25% (20px): now, alone in its batch, so no delay
+    await showTop(page, 1, 20);
+    await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
+    await expect(item(page, 1)).toHaveCSS('opacity', '1');
+    // The next batch counts from 0 again: the second child comes in first of its batch
+    await scrollTo(page, await item(page, 1).evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 100));
+    for (const n of [2, 3]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    expect(await item(page, 2).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0s');
+    expect(await item(page, 3).evaluate((el) => getComputedStyle(el).transitionDelay)).toBe('0.08s');
+    // A fresh page: all eight come in at once, one batch. 80ms steps, the sixth and later wait the same 400ms
+    await page.goto(url());
+    await expect(item(page, 1)).toHaveCSS('opacity', '0');
+    await scrollTo(page, await item(page, 1).evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 100));
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    const delays = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((n) => item(page, n).evaluate((el) => getComputedStyle(el).transitionDelay)));
+    expect(delays).toEqual(['0s', '0.08s', '0.16s', '0.24s', '0.32s', '0.4s', '0.4s', '0.4s']);
+  });
+
+  test('reveal: a child taller than the window shows once 15% of the window is covered by it', async ({ page }) => {
+    await page.goto(url());
+    const tall = page.getByTestId('tall');
+    await expect(tall).toHaveCSS('opacity', '0');
+    // 60px of a 6000px child is 1%, and 15% of the 720px window is 108px: not yet. At 200px it is.
+    await scrollTo(page, await tall.evaluate((el, shown) => el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - shown), 60));
+    await page.waitForTimeout(300);
+    await expect(tall).not.toHaveAttribute('data-revealed', '');
+    await scrollTo(page, await tall.evaluate((el, shown) => el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - shown), 200));
+    await expect(tall).toHaveAttribute('data-revealed', '');
+    await expect(tall).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal: a child that mounts after the section armed is visible', async ({ page }) => {
+    await page.goto(url());
+    await expect(page.locator('#far')).toHaveAttribute('data-reveal-armed', '');
+    await page.evaluate(() => {
+      const el = document.createElement('div');
+      el.setAttribute('data-reveal', '');
+      el.setAttribute('data-testid', 'late');
+      el.style.height = '80px';
+      el.textContent = 'Late';
+      document.getElementById('list')!.parentElement!.appendChild(el);
+    });
+    const late = page.getByTestId('late');
+    await expect(late).toHaveCSS('opacity', '1');
+    await late.scrollIntoViewIfNeeded();
+    await expect(late).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal: a child in view on load is never hidden', async ({ page }) => {
+    // Sample the lowest opacity of any child on every frame from the first one
+    await page.addInitScript(() => {
+      const w = window as unknown as { lowest: number };
+      w.lowest = 1;
+      const tick = () => {
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+          w.lowest = Math.min(w.lowest, Number(getComputedStyle(el).opacity));
+        });
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto('/iframe.html?id=components-sitesection--in-view&viewMode=story');
+    await expect(page.locator('#top')).toHaveAttribute('data-reveal-armed', '');
+    for (const n of [1, 2, 3]) await expect(item(page, n)).toHaveAttribute('data-revealed', '');
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as unknown as { lowest: number }).lowest)).toBe(1);
+  });
+
+  test('reveal: a printed page shows every child', async ({ page }) => {
+    await page.goto(url());
+    await expect(item(page, 1)).toHaveCSS('opacity', '0');
+    await page.emulateMedia({ media: 'print' });
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(item(page, n)).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal: a child that was shown stays shown when it scrolls away', async ({ page }) => {
+    await page.goto(url());
+    await showTop(page, 1, 60);
+    await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
+    await scrollTo(page, 0);
+    await page.waitForTimeout(200);
+    await expect(item(page, 1)).toHaveAttribute('data-revealed', '');
+    await expect(item(page, 1)).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal with reduced motion: never armed, children visible at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url());
+    await expect(page.locator('#far')).toBeVisible();
+    await expect(page.locator('#far')).not.toHaveAttribute('data-reveal-armed', '');
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(item(page, n)).toHaveCSS('opacity', '1');
+  });
+
+  test('reveal with scripts off: every child is visible', async ({ browser }) => {
+    // The markup a server sends, with the CSS the package ships, and no script to run
+    const markup = execFileSync(
+      'node',
+      [
+        '-e',
+        `require('./scripts/compile-dist');
+const React = require('react');
+const S = require('./dist/components/siteSection.jsx').default;
+const h = React.createElement;
+process.stdout.write(require('react-dom/server').renderToStaticMarkup(
+  h(S, { reveal: true, id: 'far' }, h('p', { 'data-reveal': '' }, 'One'), h('p', { 'data-reveal': '' }, 'Two'))));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    const css = fs.readFileSync(path.join(root, 'dist', 'browser', 'ods-default.css'), 'utf8');
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><style>${css}</style><div style="height:2000px"></div>${markup}`);
+    const items = page.locator('[data-reveal]');
+    await expect(items).toHaveCount(2);
+    for (let i = 0; i < 2; i++) await expect(items.nth(i)).toHaveCSS('opacity', '1');
+    await context.close();
+  });
+
+  test('inverse on a dark page looks like the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-sitesection--inverse&viewMode=story');
+    const sections = page.locator('section');
+    await expect(sections).toHaveCount(2);
+    const bg = (sel: Locator) => sel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const body = page.locator('body');
+    // On a light page the inverse section is dark: not the page's color
+    expect(await bg(sections.nth(1))).not.toBe(await bg(body));
+    await page.goto('/iframe.html?id=components-sitesection--inverse&viewMode=story&globals=theme:dark');
+    await expect(sections).toHaveCount(2);
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    expect(await bg(sections.nth(1))).toBe(await bg(body));
+  });
+
+  test('a sticky child inside a glow section still sticks', async ({ page }) => {
+    await page.goto(url('glow:soft;reveal:!false'));
+    await expect(page.locator('#far')).toHaveCSS('overflow', 'clip');
+    const gridTop = await page.locator('#stuck').evaluate((el) => el.parentElement!.getBoundingClientRect().top + window.scrollY);
+    await scrollTo(page, gridTop + 150);
+    await expect.poll(async () => Math.round((await page.locator('#stuck').boundingBox())!.y)).toBe(40);
+  });
+
+  test('glow and rings do not move with reduced motion', async ({ page }) => {
+    const names = (glow: string) =>
+      page.goto(url(`glow:${glow};reveal:!false`)).then(async () => {
+        await page.locator('#far [aria-hidden="true"]').first().waitFor({ state: 'attached' });
+        return page.locator('#far [aria-hidden="true"], #far [aria-hidden="true"] *').evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+      });
+    expect(await names('soft')).toContain('os-glow-drift');
+    expect(await names('rings')).toContain('os-rings-turn');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect((await names('soft')).filter((n) => n !== 'none')).toEqual([]);
+    expect((await names('rings')).filter((n) => n !== 'none')).toEqual([]);
   });
 });

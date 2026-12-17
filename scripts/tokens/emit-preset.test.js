@@ -70,3 +70,7 @@ test('auto preset uses a variant darkMode with an OS media query', () => {
   assert.ok(preset.darkMode[1][1].includes(':not(.light, .light *)'));
   assert.equal(load().darkMode, 'class');
 });
+
+test('v3 preset exposes ease-section', () => {
+  assert.equal(load().theme.extend.transitionTimingFunction.section, 'var(--os-ease-section)');
+});

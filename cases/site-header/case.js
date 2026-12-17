@@ -19,6 +19,18 @@ module.exports = {
       useWhen: 'A docs site has sections that each hold many pages.',
       example: 'sections.tsx',
     },
+    {
+      id: 'glass',
+      title: 'Glass bar over the page',
+      useWhen: 'The page scrolls under the bar and should stay faintly in view.',
+      example: 'glass.tsx',
+    },
+    {
+      id: 'clear-until-scrolled',
+      title: 'Clear until the page scrolls',
+      useWhen: 'The bar should have no line at the top of the page and turn to glass once the page scrolls.',
+      example: 'clear-until-scrolled.tsx',
+    },
   ],
   do: [
     "Follow the rule 'On a phone, a sidebar opens as a drawer and a list opens its detail': below `md` the links go into a menu and one main action stays in the bar.",
@@ -31,6 +43,8 @@ module.exports = {
     "Keep the section tabs in the bar, so no section is hidden. On a phone, put the pages of the open section in a menu, as the case 'Menu on a phone' shows in 'Sections with their pages'.",
     "Open the theme menu as the case 'Theme switcher' says, and open search as the case 'Site search' says.",
     "Show a logged-in visitor one Button, 'Open App', in place of 'Log In' and 'Sign Up'.",
+    'Use `surface="glass"` when the page scrolls under the bar. Use `surface="clear-until-scrolled"` when the bar should have no line at the top of the page and turn to glass once the page scrolls. With `clear-until-scrolled`, keep what is under the top of the page dark or light enough for the links to read.',
+    'Use `linksAlign="center"` with three to five links. With fewer, keep them at the start.',
   ],
   dont: [
     'Do not show more than five links in the bar.',

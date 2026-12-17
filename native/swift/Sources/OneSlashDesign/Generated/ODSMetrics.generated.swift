@@ -24,4 +24,5 @@ public enum ODSDuration {
   public static let fast: Double = 0.15
   public static let slide: Double = 0.2
   public static let pop: Double = 0.22
+  public static let section: Double = 0.6
 }

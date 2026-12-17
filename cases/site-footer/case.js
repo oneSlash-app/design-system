@@ -19,6 +19,18 @@ module.exports = {
       useWhen: 'The site has many links that fall into groups, such as product, company and legal.',
       example: 'columns.tsx',
     },
+    {
+      id: 'closing',
+      title: 'The page closes in the footer',
+      useWhen: 'The closing words and the footer read as one last block, with the brand name large at the foot.',
+      example: 'closing.tsx',
+    },
+    {
+      id: 'brand-beside',
+      title: 'Brand beside the links',
+      useWhen: 'The brand needs a line of its own, such as what the site is, next to many link columns.',
+      example: 'brand-beside.tsx',
+    },
   ],
   do: [
     'Use `SiteFooter` at the end of the page, after `PageShell`. It is a `<footer>` with a `<nav aria-label="Footer">`.',
@@ -28,9 +40,10 @@ module.exports = {
     'Mark a link to another site with `external`. It opens in a new tab and the icon and the hidden words \'(opens in a new tab)\' say so.',
     'Keep the footer to links and the legal line. It holds every page the header leaves out, in plain words.',
     "Put a newsletter sign-up above the footer, as the case 'Newsletter sign-up' says. The footer holds only its link.",
+    'Pass `Closing` as `closing` to end the page inside the footer. Use the same action labels as the header and the hero.',
   ],
   dont: [
-    'Do not put a sales pitch, a heading or a Button in the footer. Use a call to action band above it.',
+    "Do not put a heading or a Button in the footer, except the page's closing words and one Button in `closing`.",
     'Do not open an external link in a new tab without saying so.',
     'Do not repeat a long sentence of the page in the footer.',
     'Do not hide a link on a phone. The columns sit two across.',

@@ -16,6 +16,8 @@ For: a marketing site, an app
 - Keep the section tabs in the bar, so no section is hidden. On a phone, put the pages of the open section in a menu, as the case 'Menu on a phone' shows in 'Sections with their pages'.
 - Open the theme menu as the case 'Theme switcher' says, and open search as the case 'Site search' says.
 - Show a logged-in visitor one Button, 'Open App', in place of 'Log In' and 'Sign Up'.
+- Use `surface="glass"` when the page scrolls under the bar. Use `surface="clear-until-scrolled"` when the bar should have no line at the top of the page and turn to glass once the page scrolls. With `clear-until-scrolled`, keep what is under the top of the page dark or light enough for the links to read.
+- Use `linksAlign="center"` with three to five links. With fewer, keep them at the start.
 
 ## Don't
 
@@ -181,6 +183,131 @@ export default function SiteHeaderSections() {
           ))}
         </Menu>
       </Popover>
+    </>
+  );
+}
+```
+
+## Option: Glass bar over the page
+
+Use when: The page scrolls under the bar and should stay faintly in view.
+
+Uses: `Button`, `Cluster`, `Heading`, `PageShell`, `Paragraph`, `SiteHeader`, `SiteSection`, `Stack`
+
+```tsx
+'use client';
+import SiteHeader from 'oneslash-design-system/components/siteHeader';
+import SiteSection from 'oneslash-design-system/components/siteSection';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import Button from 'oneslash-design-system/components/button';
+import Heading from 'oneslash-design-system/components/heading';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import { Cluster, Stack } from 'oneslash-design-system/components/layout';
+
+const links = [
+  { label: 'Features', href: '#features', current: true },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Changelog', href: '#changelog' },
+  { label: 'Docs', href: '#docs' },
+];
+
+export default function SiteHeaderGlass() {
+  return (
+    <>
+      {/* The bar is the page color at 80%, with the page blurred behind it. */}
+      <SiteHeader
+        brand={{ href: '#top', name: 'Acme' }}
+        links={links}
+        surface="glass"
+        actions={<Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in" />}
+        phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
+        mainId="glass-main"
+      />
+      <PageShell id="glass-main" tabIndex={-1}>
+        {/* The hero sits under the bar, so the bar has something to show over. */}
+        <SiteSection glow="soft" aria-labelledby="glass-hero">
+          <Stack gap="xlarge">
+            <Heading level={1} size="h4" id="glass-hero">Share files and decide together</Heading>
+            <Paragraph tone="secondary" measure="lede">Acme keeps your files, your notes and your team's choices in one place.</Paragraph>
+            <Cluster>
+              <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
+              <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
+            </Cluster>
+          </Stack>
+        </SiteSection>
+        {/* More content, so the page scrolls under the bar. */}
+        <SiteSection aria-labelledby="glass-more">
+          <Stack gap="large">
+            <Heading level={2} size="h5" id="glass-more">Everything in one place</Heading>
+            <Paragraph tone="secondary" measure="none">Add a file and your team sees it at once. Leave a note on it. Mark the choice when you have made it.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Acme works on a phone, a tablet and a laptop. Your files are the same on all of them.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Start on Free with 3 members, and add people when you need them.</Paragraph>
+          </Stack>
+        </SiteSection>
+      </PageShell>
+    </>
+  );
+}
+```
+
+## Option: Clear until the page scrolls
+
+Use when: The bar should have no line at the top of the page and turn to glass once the page scrolls.
+
+Uses: `Button`, `Cluster`, `Heading`, `PageShell`, `Paragraph`, `SiteHeader`, `SiteSection`, `Stack`
+
+```tsx
+'use client';
+import SiteHeader from 'oneslash-design-system/components/siteHeader';
+import SiteSection from 'oneslash-design-system/components/siteSection';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import Button from 'oneslash-design-system/components/button';
+import Heading from 'oneslash-design-system/components/heading';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import { Cluster, Stack } from 'oneslash-design-system/components/layout';
+
+const links = [
+  { label: 'Features', href: '#features', current: true },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Changelog', href: '#changelog' },
+  { label: 'Docs', href: '#docs' },
+];
+
+export default function SiteHeaderClearUntilScrolled() {
+  return (
+    <>
+      {/* No bar at the top of the page. It turns to glass once the page scrolls. */}
+      <SiteHeader
+        brand={{ href: '#top', name: 'Acme' }}
+        links={links}
+        surface="clear-until-scrolled"
+        linksAlign="center"
+        actions={<Button size="medium" type="tertiary" state="enabled" label="Log In" href="#log-in" />}
+        phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
+        mainId="clear-until-scrolled-main"
+      />
+      <PageShell id="clear-until-scrolled-main" tabIndex={-1}>
+        {/* The hero sits under the bar, so the bar has something to show over. */}
+        <SiteSection glow="soft" aria-labelledby="clear-until-scrolled-hero">
+          <Stack gap="xlarge">
+            <Heading level={1} size="h4" id="clear-until-scrolled-hero">Share files and decide together</Heading>
+            <Paragraph tone="secondary" measure="lede">Acme keeps your files, your notes and your team's choices in one place.</Paragraph>
+            <Cluster>
+              <Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />
+              <Button size="large" type="secondary" state="enabled" label="See How It Works" href="#how-it-works" />
+            </Cluster>
+          </Stack>
+        </SiteSection>
+        {/* More content, so the page scrolls under the bar. */}
+        <SiteSection aria-labelledby="clear-until-scrolled-more">
+          <Stack gap="large">
+            <Heading level={2} size="h5" id="clear-until-scrolled-more">Everything in one place</Heading>
+            <Paragraph tone="secondary" measure="none">Add a file and your team sees it at once. Leave a note on it. Mark the choice when you have made it.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Acme works on a phone, a tablet and a laptop. Your files are the same on all of them.</Paragraph>
+            <Paragraph tone="secondary" measure="none">Start on Free with 3 members, and add people when you need them.</Paragraph>
+          </Stack>
+        </SiteSection>
+      </PageShell>
     </>
   );
 }

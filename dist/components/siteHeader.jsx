@@ -1,10 +1,23 @@
 'use client';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
 import { focusRing } from './sharedStyles';
 import { SiteBrandLink } from '../internal/siteBrand';
+import { RollText } from '../internal/rollText';
+// The bar's classes for each surface; 'solid' is the 2.38.0 string, so a bar without `surface` is unchanged
+var SURFACE_CLASS = {
+    solid: 'sticky top-0 z-10 border-b border-misc-divider bg-background-default',
+    glass: 'sticky top-0 z-10 bg-background-default/80 backdrop-blur-md border-b border-misc-divider',
+    clear: 'sticky top-0 z-10',
+    // The hairline is there but transparent, so the bar does not change height when it fills in
+    'clear-until-scrolled': 'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[first-read=true]:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
+};
+// A layout effect does not run on the server and warns there
+var useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+// How far the page scrolls before a 'clear-until-scrolled' bar turns to glass
+var SCROLLED_AFTER = 8;
 // Tailwind's md breakpoint: the links are a row in the bar from here up
 var WIDE = '(min-width: 768px)';
 /**
@@ -17,13 +30,17 @@ var WIDE = '(min-width: 768px)';
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
 export default function SiteHeader(_a) {
-    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, sectionLinks = _a.sectionLinks, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d;
+    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, sectionLinks = _a.sectionLinks, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d, _e = _a.surface, surface = _e === void 0 ? 'solid' : _e, _f = _a.linksAlign, linksAlign = _f === void 0 ? 'start' : _f, _g = _a.linkMotion, linkMotion = _g === void 0 ? 'none' : _g;
     var drawerId = useId();
     var sectionTitleId = useId();
     // Without links, actions or section links there is nothing for a Menu to hold
     var hasMenu = links.length > 0 || !!actions || !!(sectionLinks === null || sectionLinks === void 0 ? void 0 : sectionLinks.links.length);
-    var _e = useState(false), menuOpen = _e[0], setMenuOpen = _e[1];
+    var _h = useState(false), menuOpen = _h[0], setMenuOpen = _h[1];
     var barRef = useRef(null);
+    // Only read for 'clear-until-scrolled'. The server renders false; the first client effect reads the real scroll.
+    var _j = useState(false), scrolled = _j[0], setScrolled = _j[1];
+    // True until the first read has painted, so a page that opens scrolled shows glass at once and does not fade it in
+    var _k = useState(true), firstRead = _k[0], setFirstRead = _k[1];
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
     // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin)
@@ -55,6 +72,24 @@ export default function SiteHeader(_a) {
             root.style.removeProperty('--os-header-offset');
         };
     }, []);
+    // A layout effect reads the scroll before the first paint, so the bar never paints clear and then runs the transition
+    useIsomorphicLayoutEffect(function () {
+        if (surface !== 'clear-until-scrolled')
+            return;
+        var read = function () { return setScrolled(window.scrollY > SCROLLED_AFTER); };
+        read();
+        // The transition is switched on after two frames: the first has painted the bar in its real state
+        var second = 0;
+        var first = requestAnimationFrame(function () {
+            second = requestAnimationFrame(function () { return setFirstRead(false); });
+        });
+        window.addEventListener('scroll', read, { passive: true });
+        return function () {
+            cancelAnimationFrame(first);
+            cancelAnimationFrame(second);
+            window.removeEventListener('scroll', read);
+        };
+    }, [surface]);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
         if (!menuOpen)
@@ -87,19 +122,22 @@ export default function SiteHeader(_a) {
         if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup'))
             setMenuOpen(false);
     };
-    var list = function (items, vertical) { return (<ul className={"m-0 flex list-none p-0 ".concat(vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5')}>
+    var list = function (items, vertical, roll) {
+        if (roll === void 0) { roll = false; }
+        return (<ul className={"m-0 flex list-none p-0 ".concat(vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5')}>
       {items.map(function (link) { return (<li key={link.href + link.label}>
-          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(focusRing)}>
-            {link.label}
+          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(roll ? 'group/roll ' : '').concat(focusRing)}>
+            {roll ? <RollText text={link.label}/> : link.label}
           </a>
         </li>); })}
-    </ul>); };
-    var linkList = function (vertical) { return (<nav aria-label="Main" className={vertical ? '' : 'hidden min-w-0 flex-1 md:block'}>
-      {list(links, vertical)}
+    </ul>);
+    };
+    var linkList = function (vertical) { return (<nav aria-label="Main" className={vertical ? '' : linksAlign === 'center' ? 'hidden min-w-0 md:flex md:justify-center' : 'hidden min-w-0 flex-1 md:block'}>
+      {list(links, vertical, !vertical && linkMotion === 'roll')}
     </nav>); };
     // The Drawer is a sibling of the header: a sticky header is a stacking context, and the panel must sit above the page
     return (<>
-      <header ref={barRef} className="sticky top-0 z-10 border-b border-misc-divider bg-background-default">
+      <header ref={barRef} className={SURFACE_CLASS[surface]} data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined} data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}>
         <a href={"#".concat(mainId)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing)}>
           {skipLabel}
         </a>
@@ -107,10 +145,14 @@ export default function SiteHeader(_a) {
           {hasMenu && (<div className="shrink-0 md:hidden">
               <IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel={menuLabel} aria-expanded={menuOpen} aria-controls={drawerId} onClick={function () { return setMenuOpen(true); }}/>
             </div>)}
-          <SiteBrandLink brand={brand}/>
+          {linksAlign === 'center' ? (
+        // The brand and the actions share the free space equally from md, so the links sit in the true middle
+        <div className="flex shrink-0 md:flex-1">
+              <SiteBrandLink brand={brand}/>
+            </div>) : (<SiteBrandLink brand={brand}/>)}
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}
           {!menuOpen && links.length > 0 && linkList(false)}
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className={"ml-auto flex shrink-0 items-center gap-2".concat(linksAlign === 'center' ? ' md:flex-1 md:justify-end' : '')}>
             {actions && !menuOpen && <div className="hidden items-center gap-2 md:flex">{actions}</div>}
             {phoneAction}
           </div>

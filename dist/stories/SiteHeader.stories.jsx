@@ -34,7 +34,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
@@ -179,5 +179,42 @@ export var UnmountProbe = {
         {shown && <SiteHeader brand={brand} links={links}/>}
         <Button size="medium" type="secondary" state="enabled" label="Remove Header" onClickButton={function () { return setShown(false); }}/>
       </Bleed>);
+    },
+};
+// Stands in for a browser that opens a page already scrolled to its #hash (the story draws after the page loads, so the
+// browser's own jump has passed). It scrolls first and lets the scroll event pass, and only then says the header may mount,
+// so the header can only know it is scrolled by reading the scroll position when it mounts (a scroll after that would
+// reach its listener and hide a missing mount read).
+var useOpenedAtHash = function () {
+    var atHash = location.hash === "#far-heading";
+    var _a = useState(!atHash), ready = _a[0], setReady = _a[1];
+    useLayoutEffect(function () {
+        if (!atHash)
+            return;
+        var done = function () { return requestAnimationFrame(function () { return setReady(true); }); };
+        window.addEventListener("scroll", done, { once: true });
+        // The header mounting pushes the page down; without this the browser scrolls to keep the view, and that scroll event would
+        // reach the header's listener. 200px short of the heading, so the header's own #hash correction has nothing to do either.
+        document.documentElement.style.overflowAnchor = "none";
+        window.scrollTo({ top: 1300, behavior: "instant" });
+        return function () { return window.removeEventListener("scroll", done); };
+    }, [atHash]);
+    return ready;
+};
+// For tests/interactions.spec.ts only: a page tall enough to scroll, with stripes for the glass to blur and a heading far down.
+// Pick the surface with `&args=surface:glass` in the story URL.
+export var Surfaces = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { surface: "clear-until-scrolled" },
+    render: function Render(args) {
+        var ready = useOpenedAtHash();
+        return (<Bleed>
+      {ready && <SiteHeader {...args} brand={brand} links={links} actions={actions} phoneAction={phoneAction}/>}
+      <main id="main" tabIndex={-1} style={{ height: 3000, backgroundImage: "repeating-linear-gradient(90deg, #888 0 40px, #ccc 40px 80px)" }}>
+        <h2 id="far-heading" style={{ position: "relative", top: 1500 }}>
+          Far down the page
+        </h2>
+      </main>
+    </Bleed>);
     },
 };

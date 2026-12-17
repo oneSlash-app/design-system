@@ -1,10 +1,11 @@
 'use client';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import Drawer from './drawer';
 import IconButton from './iconButton';
 import { focusRing } from './sharedStyles';
 import { SiteBrandLink } from '../internal/siteBrand';
+import { RollText } from '../internal/rollText';
 
 /** The site's name and its way home, shared by `SiteHeader` and `SiteFooter` */
 export interface SiteBrand {
@@ -31,6 +32,16 @@ export interface SiteHeaderSection {
   title: string;
   links: SiteHeaderLink[];
 }
+
+/**
+ * How the bar looks over the page:
+ * - `solid`: the page color, with a hairline under it (default)
+ * - `glass`: the page color at 80% with the page blurred behind it, and a hairline
+ * - `clear-until-scrolled`: no bar at the top of the page; glass once the page is scrolled more than 8px, and glass at once when the page opens scrolled.
+ *   Keep what is under the top of the page dark or light enough for the links to read.
+ * - `clear`: no bar color and no hairline; the page shows through. Keep what is under it dark or light enough for the links.
+ */
+export type SiteHeaderSurface = 'solid' | 'glass' | 'clear-until-scrolled' | 'clear';
 
 interface SiteHeaderProps {
   brand: SiteBrand;
@@ -62,7 +73,29 @@ interface SiteHeaderProps {
   skipLabel?: string;
   /** The id the skip link goes to. Default 'main'. Give `PageShell` (or your `<main>`) `id={mainId}` and `tabIndex={-1}`, so focus can move into it. */
   mainId?: string;
+  /** How the bar looks over the page. Default 'solid'. */
+  surface?: SiteHeaderSurface;
+  /** Where the main links sit from md: `start` after the brand (default), or `center` in the true middle of the bar. */
+  linksAlign?: 'start' | 'center';
+  /** `roll` rolls the letters of each link in the bar on hover and focus; reduced motion keeps them still. The menu's links stay plain. Default 'none'. */
+  linkMotion?: 'none' | 'roll';
 }
+
+// The bar's classes for each surface; 'solid' is the 2.38.0 string, so a bar without `surface` is unchanged
+const SURFACE_CLASS: Record<SiteHeaderSurface, string> = {
+  solid: 'sticky top-0 z-10 border-b border-misc-divider bg-background-default',
+  glass: 'sticky top-0 z-10 bg-background-default/80 backdrop-blur-md border-b border-misc-divider',
+  clear: 'sticky top-0 z-10',
+  // The hairline is there but transparent, so the bar does not change height when it fills in
+  'clear-until-scrolled':
+    'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[first-read=true]:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
+};
+
+// A layout effect does not run on the server and warns there
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// How far the page scrolls before a 'clear-until-scrolled' bar turns to glass
+const SCROLLED_AFTER = 8;
 
 // Tailwind's md breakpoint: the links are a row in the bar from here up
 const WIDE = '(min-width: 768px)';
@@ -86,6 +119,9 @@ export default function SiteHeader({
   menuLabel = 'Menu',
   skipLabel = 'Skip to content',
   mainId = 'main',
+  surface = 'solid',
+  linksAlign = 'start',
+  linkMotion = 'none',
 }: SiteHeaderProps) {
   const drawerId = useId();
   const sectionTitleId = useId();
@@ -93,6 +129,10 @@ export default function SiteHeader({
   const hasMenu = links.length > 0 || !!actions || !!sectionLinks?.links.length;
   const [menuOpen, setMenuOpen] = useState(false);
   const barRef = useRef<HTMLElement>(null);
+  // Only read for 'clear-until-scrolled'. The server renders false; the first client effect reads the real scroll.
+  const [scrolled, setScrolled] = useState(false);
+  // True until the first read has painted, so a page that opens scrolled shows glass at once and does not fade it in
+  const [firstRead, setFirstRead] = useState(true);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
   const refocusAfterWiden = useRef(false);
 
@@ -124,6 +164,24 @@ export default function SiteHeader({
     };
   }, []);
 
+  // A layout effect reads the scroll before the first paint, so the bar never paints clear and then runs the transition
+  useIsomorphicLayoutEffect(() => {
+    if (surface !== 'clear-until-scrolled') return;
+    const read = () => setScrolled(window.scrollY > SCROLLED_AFTER);
+    read();
+    // The transition is switched on after two frames: the first has painted the bar in its real state
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setFirstRead(false));
+    });
+    window.addEventListener('scroll', read, { passive: true });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      window.removeEventListener('scroll', read);
+    };
+  }, [surface]);
+
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
   useEffect(() => {
     if (!menuOpen) return;
@@ -152,7 +210,7 @@ export default function SiteHeader({
     if (choice && e.currentTarget.contains(choice) && !choice.hasAttribute('aria-haspopup')) setMenuOpen(false);
   };
 
-  const list = (items: SiteHeaderLink[], vertical: boolean) => (
+  const list = (items: SiteHeaderLink[], vertical: boolean, roll = false) => (
     <ul className={`m-0 flex list-none p-0 ${vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5'}`}>
       {items.map((link) => (
         <li key={link.href + link.label}>
@@ -161,9 +219,9 @@ export default function SiteHeader({
             aria-current={link.current ? 'page' : undefined}
             className={`block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ${
               vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2'
-            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${focusRing}`}
+            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${roll ? 'group/roll ' : ''}${focusRing}`}
           >
-            {link.label}
+            {roll ? <RollText text={link.label} /> : link.label}
           </a>
         </li>
       ))}
@@ -171,15 +229,23 @@ export default function SiteHeader({
   );
 
   const linkList = (vertical: boolean) => (
-    <nav aria-label="Main" className={vertical ? '' : 'hidden min-w-0 flex-1 md:block'}>
-      {list(links, vertical)}
+    <nav
+      aria-label="Main"
+      className={vertical ? '' : linksAlign === 'center' ? 'hidden min-w-0 md:flex md:justify-center' : 'hidden min-w-0 flex-1 md:block'}
+    >
+      {list(links, vertical, !vertical && linkMotion === 'roll')}
     </nav>
   );
 
   // The Drawer is a sibling of the header: a sticky header is a stacking context, and the panel must sit above the page
   return (
     <>
-      <header ref={barRef} className="sticky top-0 z-10 border-b border-misc-divider bg-background-default">
+      <header
+        ref={barRef}
+        className={SURFACE_CLASS[surface]}
+        data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined}
+        data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}
+      >
         <a
           href={`#${mainId}`}
           className={`sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ${focusRing}`}
@@ -201,10 +267,17 @@ export default function SiteHeader({
               />
             </div>
           )}
-          <SiteBrandLink brand={brand} />
+          {linksAlign === 'center' ? (
+            // The brand and the actions share the free space equally from md, so the links sit in the true middle
+            <div className="flex shrink-0 md:flex-1">
+              <SiteBrandLink brand={brand} />
+            </div>
+          ) : (
+            <SiteBrandLink brand={brand} />
+          )}
           {/* Not while the menu is open, so the links and actions are mounted once. menuOpen is true only below md. */}
           {!menuOpen && links.length > 0 && linkList(false)}
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className={`ml-auto flex shrink-0 items-center gap-2${linksAlign === 'center' ? ' md:flex-1 md:justify-end' : ''}`}>
             {actions && !menuOpen && <div className="hidden items-center gap-2 md:flex">{actions}</div>}
             {phoneAction}
           </div>

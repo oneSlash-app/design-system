@@ -5,3 +5,5 @@ export default meta;
 type Story = StoryObj<typeof SiteFooter>;
 export declare const Columns: Story;
 export declare const Simple: Story;
+export declare const Closing: Story;
+export declare const BrandBeside: Story;

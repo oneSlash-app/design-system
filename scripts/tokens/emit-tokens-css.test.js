@@ -14,3 +14,11 @@ test('tokens.css carries non-color tokens', () => {
   assert.match(t, /:root \{/);
   assert.doesNotMatch(t, /font/i);
 });
+
+test('tokens.css has the section easing, duration and the two keyframes', () => {
+  const css = emitTokensCss(tokens);
+  assert.match(css, /--os-ease-section: cubic-bezier\(0\.625, 0\.05, 0, 1\);/);
+  assert.match(css, /--os-duration-section: 600ms;/);
+  assert.match(css, /@keyframes os-glow-drift \{/);
+  assert.match(css, /@keyframes os-rings-turn \{/);
+});
