@@ -1,0 +1,21 @@
+{
+  "sectionIntro": {
+    "nameOnly": "<div class=\"flex max-w-measure-statement flex-col gap-large\"><h2 id=\"our-approach\" class=\"scroll-mt-giant text-body2 font-normal text-fg-secondary\">Our approach</h2></div>",
+    "statement": "<div class=\"flex max-w-measure-statement flex-col gap-large\"><h2 id=\"our-approach\" class=\"scroll-mt-giant text-body2 font-normal text-fg-secondary\">Our approach</h2><p class=\"text-h4 text-fg-primary md:text-h3\">Acme builds tools that stay out of the way.</p></div>",
+    "statementChildren": "<div class=\"flex max-w-measure-statement flex-col gap-large\"><h2 id=\"our-approach\" class=\"scroll-mt-giant text-body2 font-normal text-fg-secondary\">Our approach</h2><p class=\"text-h4 text-fg-primary md:text-h3\">Acme builds tools that stay out of the way.</p><p>Dana Lee started Acme in 2020.</p><p>The team is small on purpose.</p></div>",
+    "withId": "<div class=\"flex max-w-measure-statement flex-col gap-large\"><h2 id=\"approach\" class=\"scroll-mt-giant text-body2 font-normal text-fg-secondary\">Our approach</h2><p class=\"text-h4 text-fg-primary md:text-h3\">Acme builds tools that stay out of the way.</p></div>"
+  },
+  "heading": {
+    "h4": "<h3 class=\"text-h4 text-fg-primary \">Acme pricing</h3>",
+    "h5": "<h3 class=\"text-h5 text-fg-primary \">Acme pricing</h3>",
+    "h6": "<h3 class=\"text-h6 text-fg-primary \">Acme pricing</h3>",
+    "subtitle1": "<h3 class=\"text-subtitle1 text-fg-primary \">Acme pricing</h3>",
+    "subtitle2": "<h3 class=\"text-subtitle2 text-fg-primary \">Acme pricing</h3>",
+    "danger": "<h3 class=\"text-h6 text-error-text \">Delete the Acme workspace</h3>",
+    "level1": "<h1 class=\"text-h4 text-fg-primary \">Acme pricing</h1>"
+  },
+  "siteSection": {
+    "plain": "<section><div class=\"mx-auto w-full max-w-page-wide px-xlarge py-section md:px-xxlarge\"><p>Dana Lee runs Acme.</p></div></section>",
+    "panelGlow": "<section class=\"px-2\"><div class=\"rounded-container bg-background-panel relative isolate overflow-clip\"><div aria-hidden=\"true\" class=\"pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-72 w-[min(60rem,100%)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--os-color-accent-main)/0.25),transparent)] blur-3xl [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_60%,transparent)] [animation:os-glow-drift_24s_ease-in-out_infinite_alternate] motion-reduce:[animation:none]\"></div><div class=\"mx-auto w-full max-w-page-wide px-xlarge py-section md:px-xxlarge relative\"><p>Dana Lee runs Acme.</p></div></div></section>"
+  }
+}
