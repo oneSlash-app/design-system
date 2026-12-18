@@ -16,6 +16,7 @@ import Accordion from '../../components/accordion';
 import Closing from '../../components/closing';
 import Button from '../../components/button';
 import Paragraph from '../../components/paragraph';
+import Link from '../../components/link';
 import { Cluster, Grid, Stack } from '../../components/layout';
 
 // Stand-ins for a picture of each product, tall (4:5) or wide (5:4). A real page passes screenshots.
@@ -71,12 +72,15 @@ export default function SiteHomePagePanels() {
             height="window"
             titleSize="display"
             pill={{ label: 'New: Acme Forms', href: '#forms' }}
-            title={['Small tools for', 'calm teams']}
+            title={['Tools for', 'calm teams']}
             actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
             foot={
-              <Cluster>
+              // A plain link, so it lines up with the credit when it wraps under it on a phone.
+              <Cluster justify="between">
                 <Paragraph tone="secondary" size="body2" measure="none">Made by Dana Lee and the Acme team</Paragraph>
-                <Button size="medium" type="tertiary" state="enabled" label="Scroll to About" href="#panels-about" />
+                <Paragraph size="body2" measure="none">
+                  <Link href="#panels-about">Scroll to About</Link>
+                </Paragraph>
               </Cluster>
             }
           />

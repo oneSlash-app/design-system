@@ -95,6 +95,6 @@ export default function SiteHomePageRails() {
         </SiteSection>
       </PageShell>
       {/* One row of links, then the legal line. */}
-      <SiteFooter brand={{ href: '#top', name: 'Acme Build' }} links={[{ label: 'Docs', href: '#docs' }, { label: 'Pricing', href: '#pricing' }, { label: 'Status', href: '#status' }, { label: 'Privacy', href: '#privacy' }]} legal="© 2026 Acme. All rights reserved."/>
+      <SiteFooter brand={{ href: '#top', name: 'Acme Build' }} links={[{ label: 'Docs', href: '#docs' }, { label: 'Pricing', href: '#pricing' }, { label: 'Status', href: '#status' }, { label: 'Privacy', href: '#privacy' }]} legal="© 2026 Acme Build. All rights reserved."/>
     </>);
 }

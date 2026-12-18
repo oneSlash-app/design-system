@@ -129,7 +129,7 @@ export default function SiteHomePageRails() {
       <SiteFooter
         brand={{ href: '#top', name: 'Acme Build' }}
         links={[{ label: 'Docs', href: '#docs' }, { label: 'Pricing', href: '#pricing' }, { label: 'Status', href: '#status' }, { label: 'Privacy', href: '#privacy' }]}
-        legal="© 2026 Acme. All rights reserved."
+        legal="© 2026 Acme Build. All rights reserved."
       />
     </>
   );

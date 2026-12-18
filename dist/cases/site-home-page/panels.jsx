@@ -16,6 +16,7 @@ import Accordion from '../../components/accordion';
 import Closing from '../../components/closing';
 import Button from '../../components/button';
 import Paragraph from '../../components/paragraph';
+import Link from '../../components/link';
 import { Cluster, Grid, Stack } from '../../components/layout';
 // Stand-ins for a picture of each product, tall (4:5) or wide (5:4). A real page passes screenshots.
 var tall = function (fill, ink) {
@@ -53,9 +54,13 @@ export default function SiteHomePagePanels() {
       <PageShell sections id="panels-main" tabIndex={-1}>
         {/* The first section sits under the bar, so the bar shows the panel and its soft glow. Nothing turns or fades here. */}
         <SiteSection frame="panel" underHeader spacing="none" glow="soft">
-          <Hero layout="left" height="window" titleSize="display" pill={{ label: 'New: Acme Forms', href: '#forms' }} title={['Small tools for', 'calm teams']} actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>} foot={<Cluster>
+          <Hero layout="left" height="window" titleSize="display" pill={{ label: 'New: Acme Forms', href: '#forms' }} title={['Tools for', 'calm teams']} actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>} foot={
+        // A plain link, so it lines up with the credit when it wraps under it on a phone.
+        <Cluster justify="between">
                 <Paragraph tone="secondary" size="body2" measure="none">Made by Dana Lee and the Acme team</Paragraph>
-                <Button size="medium" type="tertiary" state="enabled" label="Scroll to About" href="#panels-about"/>
+                <Paragraph size="body2" measure="none">
+                  <Link href="#panels-about">Scroll to About</Link>
+                </Paragraph>
               </Cluster>}/>
         </SiteSection>
         {/* The one section that turns dark as it comes up, with the bar. Its blocks blur away under the bar as they leave. */}

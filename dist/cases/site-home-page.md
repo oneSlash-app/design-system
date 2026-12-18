@@ -27,7 +27,7 @@ For: a marketing site
 
 Use when: One product told in a few calm sections, with a dark turn in the middle.
 
-Uses: `Accordion`, `Button`, `Card`, `CardGrid`, `Closing`, `Cluster`, `Grid`, `Hero`, `Image`, `Line`, `LinkRows`, `PageShell`, `Paragraph`, `Quote`, `SectionIntro`, `SiteFooter`, `SiteHeader`, `SiteSection`, `Stack`, `Tag`
+Uses: `Accordion`, `Button`, `Card`, `CardGrid`, `Closing`, `Cluster`, `Grid`, `Hero`, `Image`, `Line`, `Link`, `LinkRows`, `PageShell`, `Paragraph`, `Quote`, `SectionIntro`, `SiteFooter`, `SiteHeader`, `SiteSection`, `Stack`, `Tag`
 
 ```tsx
 'use client';
@@ -48,6 +48,7 @@ import Accordion from 'oneslash-design-system/components/accordion';
 import Closing from 'oneslash-design-system/components/closing';
 import Button from 'oneslash-design-system/components/button';
 import Paragraph from 'oneslash-design-system/components/paragraph';
+import Link from 'oneslash-design-system/components/link';
 import { Cluster, Grid, Stack } from 'oneslash-design-system/components/layout';
 
 // Stand-ins for a picture of each product, tall (4:5) or wide (5:4). A real page passes screenshots.
@@ -103,12 +104,15 @@ export default function SiteHomePagePanels() {
             height="window"
             titleSize="display"
             pill={{ label: 'New: Acme Forms', href: '#forms' }}
-            title={['Small tools for', 'calm teams']}
+            title={['Tools for', 'calm teams']}
             actions={<Button size="large" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
             foot={
-              <Cluster>
+              // A plain link, so it lines up with the credit when it wraps under it on a phone.
+              <Cluster justify="between">
                 <Paragraph tone="secondary" size="body2" measure="none">Made by Dana Lee and the Acme team</Paragraph>
-                <Button size="medium" type="tertiary" state="enabled" label="Scroll to About" href="#panels-about" />
+                <Paragraph size="body2" measure="none">
+                  <Link href="#panels-about">Scroll to About</Link>
+                </Paragraph>
               </Cluster>
             }
           />
@@ -271,8 +275,9 @@ const strip = [
   { icon: 'Calendar', title: 'The week at a glance', body: 'Every Friday, a short note of what moved and what is still open.' },
 ] as const;
 
+// A copy of the case 'Product demo', option prompts: the same limits and timings (a test keeps them the same).
 // Each question is at most 28 characters and each reply at most 220, so a reply is typed out within 5 seconds.
-const prompts = [
+export const prompts = [
   {
     question: 'When does pricing go live?',
     step: 'Read the launch plan',
@@ -295,6 +300,11 @@ const prompts = [
 const agentName = 'Acme Agent';
 const askedAt = new Date('2026-11-16T14:30:00Z');
 const repliedAt = new Date('2026-11-16T14:31:00Z');
+const thinkingAt = 700;
+const toolAt = 1700;
+const replyAt = 2600;
+const typeEvery = 18;
+const typeChars = 2;
 type Phase = 'asked' | 'thinking' | 'tool' | 'typing' | 'done';
 
 const plans = [
@@ -338,19 +348,19 @@ export default function SiteHomePageProductFirst() {
     setPhase('asked');
     setTyped(0);
     const later = (ms: number, run: () => void) => steps.current.push(setTimeout(run, ms));
-    later(700, () => setPhase('thinking'));
-    later(1700, () => setPhase('tool'));
-    later(2600, () => {
+    later(thinkingAt, () => setPhase('thinking'));
+    later(toolAt, () => setPhase('tool'));
+    later(replyAt, () => {
       setPhase('typing');
       let count = 0;
       typing.current = setInterval(() => {
-        count = Math.min(count + 2, reply.length);
+        count = Math.min(count + typeChars, reply.length);
         setTyped(count);
         if (count === reply.length) {
           clearInterval(typing.current);
           setPhase('done');
         }
-      }, 18);
+      }, typeEvery);
     });
   }
 
@@ -385,7 +395,7 @@ export default function SiteHomePageProductFirst() {
         </SiteSection>
         <SiteSection>
           <Stack gap="xlarge">
-            <SectionIntro id="product-first-works-with" layout="centered" name="Works with" />
+            <SectionIntro id="product-first-works-with" name="Works with" />
             <LogoRow layout="wrap" items={tools.map((name, i) => ({ name, logo: <Image src={mark(i)} alt="" width={28} height={28} /> }))} />
           </Stack>
         </SiteSection>
@@ -408,12 +418,11 @@ export default function SiteHomePageProductFirst() {
           <Stack gap="xxlarge">
             <SectionIntro id="product-first-demo" name="Ask the agent" statement="Pick a question and see how Acme Agent answers it, with its sources." />
             <Stack gap="large">
-              <Cluster justify="between">
-                <Cluster>
-                  {prompts.map((p, i) => (
-                    <Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={() => ask(i)} />
-                  ))}
-                </Cluster>
+              {/* The tag wraps with the questions, so on a phone it lines up with them. */}
+              <Cluster>
+                {prompts.map((p, i) => (
+                  <Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={() => ask(i)} />
+                ))}
                 <Tag variant="textOnly" size="small" label="Example" />
               </Cluster>
               <Surface padding="medium">
@@ -815,7 +824,7 @@ export default function SiteHomePageRails() {
       <SiteFooter
         brand={{ href: '#top', name: 'Acme Build' }}
         links={[{ label: 'Docs', href: '#docs' }, { label: 'Pricing', href: '#pricing' }, { label: 'Status', href: '#status' }, { label: 'Privacy', href: '#privacy' }]}
-        legal="© 2026 Acme. All rights reserved."
+        legal="© 2026 Acme Build. All rights reserved."
       />
     </>
   );

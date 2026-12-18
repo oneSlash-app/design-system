@@ -52,8 +52,9 @@ var strip = [
     { icon: 'Sparkles', title: 'An agent that knows the plan', body: 'Ask what is late and get an answer with links.' },
     { icon: 'Calendar', title: 'The week at a glance', body: 'Every Friday, a short note of what moved and what is still open.' },
 ];
+// A copy of the case 'Product demo', option prompts: the same limits and timings (a test keeps them the same).
 // Each question is at most 28 characters and each reply at most 220, so a reply is typed out within 5 seconds.
-var prompts = [
+export var prompts = [
     {
         question: 'When does pricing go live?',
         step: 'Read the launch plan',
@@ -76,6 +77,11 @@ var prompts = [
 var agentName = 'Acme Agent';
 var askedAt = new Date('2026-11-16T14:30:00Z');
 var repliedAt = new Date('2026-11-16T14:31:00Z');
+var thinkingAt = 700;
+var toolAt = 1700;
+var replyAt = 2600;
+var typeEvery = 18;
+var typeChars = 2;
 var plans = [
     { id: 'free', name: 'Free', price: formatMoney(0), period: 'per month', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },
     { id: 'pro', name: 'Pro', price: formatMoney(8), period: 'per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage'] },
@@ -112,19 +118,19 @@ export default function SiteHomePageProductFirst() {
         setPhase('asked');
         setTyped(0);
         var later = function (ms, run) { return steps.current.push(setTimeout(run, ms)); };
-        later(700, function () { return setPhase('thinking'); });
-        later(1700, function () { return setPhase('tool'); });
-        later(2600, function () {
+        later(thinkingAt, function () { return setPhase('thinking'); });
+        later(toolAt, function () { return setPhase('tool'); });
+        later(replyAt, function () {
             setPhase('typing');
             var count = 0;
             typing.current = setInterval(function () {
-                count = Math.min(count + 2, reply.length);
+                count = Math.min(count + typeChars, reply.length);
                 setTyped(count);
                 if (count === reply.length) {
                     clearInterval(typing.current);
                     setPhase('done');
                 }
-            }, 18);
+            }, typeEvery);
         });
     }
     var prompt = prompts[at];
@@ -140,7 +146,7 @@ export default function SiteHomePageProductFirst() {
         </SiteSection>
         <SiteSection>
           <Stack gap="xlarge">
-            <SectionIntro id="product-first-works-with" layout="centered" name="Works with"/>
+            <SectionIntro id="product-first-works-with" name="Works with"/>
             <LogoRow layout="wrap" items={tools.map(function (name, i) { return ({ name: name, logo: <Image src={mark(i)} alt="" width={28} height={28}/> }); })}/>
           </Stack>
         </SiteSection>
@@ -161,10 +167,9 @@ export default function SiteHomePageProductFirst() {
           <Stack gap="xxlarge">
             <SectionIntro id="product-first-demo" name="Ask the agent" statement="Pick a question and see how Acme Agent answers it, with its sources."/>
             <Stack gap="large">
-              <Cluster justify="between">
-                <Cluster>
-                  {prompts.map(function (p, i) { return (<Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={function () { return ask(i); }}/>); })}
-                </Cluster>
+              {/* The tag wraps with the questions, so on a phone it lines up with them. */}
+              <Cluster>
+                {prompts.map(function (p, i) { return (<Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={function () { return ask(i); }}/>); })}
                 <Tag variant="textOnly" size="small" label="Example"/>
               </Cluster>
               <Surface padding="medium">

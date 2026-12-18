@@ -350,3 +350,27 @@ test('site-home-page panels: the first section is under the bar, and only a late
   assert.equal((markup.match(/\[animation-name:os-fade-under-header\]/g) || []).length, 1);
   assert.ok(markup.indexOf('[animation-name:os-fade-under-header]') > markup.indexOf('id="panels-about"'));
 });
+
+test('site-home-page product-first keeps the prompts demo the same as product-demo prompts: timings and limits', () => {
+  const fs = require('node:fs');
+  const timings = (file) => {
+    const source = fs.readFileSync(path.join(casesDir, file), 'utf8');
+    return Object.fromEntries(['thinkingAt', 'toolAt', 'replyAt', 'typeEvery', 'typeChars'].map((name) => {
+      const m = source.match(new RegExp(`const ${name} = (\\d+);`));
+      assert.ok(m, `${file} declares ${name}`);
+      return [name, Number(m[1])];
+    }));
+  };
+  const copy = timings('site-home-page/product-first.tsx');
+  assert.deepEqual(copy, timings('product-demo/prompts.tsx'));
+  assert.deepEqual(copy, { thinkingAt: 700, toolAt: 1700, replyAt: 2600, typeEvery: 18, typeChars: 2 });
+  const { prompts } = example('site-home-page', 'product-first');
+  const original = example('product-demo', 'prompts').prompts;
+  assert.ok(prompts.length >= 1);
+  for (const p of prompts) {
+    assert.ok(p.question.length <= 28, `${p.question} is ${p.question.length}`);
+    assert.ok(p.reply.length <= 220, `${p.reply.length}: ${p.reply}`);
+    // Each question in the copy is one of the original's, with the same answer
+    assert.deepEqual(p, original.find((o) => o.question === p.question), p.question);
+  }
+});
