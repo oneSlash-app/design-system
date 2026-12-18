@@ -12,6 +12,6 @@ interface TabsContainerProps {
 }
 export declare const TabsContainerContext: React.Context<boolean>;
 export declare const TabsFillContext: React.Context<boolean>;
-export declare const TabsLayoutContext: React.Context<"top" | "side">;
+export declare const TabsLayoutContext: React.Context<"side" | "top">;
 export default function TabsContainer({ children, fill, layout, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, }: TabsContainerProps): React.JSX.Element;
 export {};
