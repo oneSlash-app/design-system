@@ -696,6 +696,7 @@ File: cases/success-feedback.md
 | Pricing section | A visitor to the public site compares the plans and signs up for one. | cases/pricing-section.md |
 | Product cards | A maker lists its products on one page, and each product has its own site. | cases/product-cards.md |
 | Product demo on a site | A page on the public site shows the product at work, so a visitor sees what it does before they sign up. | cases/product-demo.md |
+| Product steps | A page on the public site shows how to get started, one step at a time, with the screen for each step. | cases/product-steps.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |

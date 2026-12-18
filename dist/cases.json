@@ -7050,7 +7050,8 @@
         "Show the end state at once when the reader asks for reduced motion.",
         "Put a Button first that reads 'Pause' while it moves and 'Play' while it does not.",
         "Let the label say what a press does next, so it may change. It is not a status.",
-        "Keep the spinner turning under reduced motion, because a still ring reads as stuck."
+        "Keep the spinner turning under reduced motion, because a still ring reads as stuck.",
+        "`SiteSection fadeUnderHeader` may blur and fade a block as it leaves under the header. It is off with reduced motion and fades only the last 160px of a block, so nothing a reader still needs is hidden."
       ],
       "dont": [
         "Do not pause on hover only. A keyboard or touch reader cannot hover.",
@@ -8944,13 +8945,16 @@
         "Use made-up people and made-up work in the demo, never a real customer.",
         "Put a picture in a `Figure` with a caption that says what it shows. Give the `Image` an `alt` that says the same for a screen reader.",
         "Build a scripted demo from the real parts, such as `Message`, `StepList` and `SourceCard`, in a `Surface`. Then it looks like the app and changes with it.",
-        "Put one Button first, before the scenes and apart from them. It reads 'Pause' while the demo plays and 'Play' while it does not. This label says what a press does next, as 'Show Danger Zone' does. It is not a status, so it may change.",
+        "When the demo moves by itself, put one Button first, before the scenes and apart from them. It reads 'Pause' while the demo plays and 'Play' while it does not. This label says what a press does next, as 'Show Danger Zone' does. It is not a status, so it may change.",
         "Keep it the same Button when its label changes, so focus stays on it.",
-        "Let the visitor pick a scene with a `SegmentedControl`. Picking a scene pauses the demo.",
+        "In a scripted demo, let the visitor pick a scene with a `SegmentedControl`. Picking a scene pauses the demo.",
         "Start a scripted demo stopped, with 'Play', when the visitor asks for reduced motion. It plays only when they press 'Play'.",
         "Show each scene for at least 6 seconds, so a visitor can read it.",
         "Keep the demo out of live regions, so a screen reader is not read each scene as it changes.",
         "Stop the timers when the demo leaves the page.",
+        "In a demo with questions, keep each question to 28 characters or fewer, so its Button is not cut on a phone. Keep each answer to 220 characters or fewer, so it plays out within 5 seconds.",
+        "Show the first question's answer whole when the page opens. Nothing plays until the visitor presses a question. With reduced motion the answer shows whole at once.",
+        "In a picture of the app to click through, show only the areas the app has. Put them in `TabbedPanels` with `layout=\"side\"`, and build each panel from the app's parts.",
         "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves."
       ],
       "dont": [
@@ -8997,6 +9001,114 @@
             "TimeStamp",
             "UserImage",
             "useReducedMotion"
+          ]
+        },
+        {
+          "id": "prompts",
+          "title": "Questions that play an answer",
+          "useWhen": "A visitor learns most by asking the product a question and seeing it answer.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { BookOpen, Bot, MessageSquare } from 'lucide-react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport StepList from 'oneslash-design-system/components/stepList';\nimport SourceCard from 'oneslash-design-system/components/sourceCard';\nimport useReducedMotion from 'oneslash-design-system/components/useReducedMotion';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\nconst askedAt = new Date('2026-11-16T14:30:00Z');\nconst repliedAt = new Date('2026-11-16T14:31:00Z');\n\n// A made-up workspace. Each question is at most 28 characters, so its Button is not cut on a phone.\n// Each reply is at most 220 characters, so it is typed out within 5 seconds and needs no 'Pause'.\nexport const prompts = [\n  {\n    question: 'When does pricing go live?',\n    step: 'Read the launch plan',\n    reply: 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.',\n    sources: [\n      { icon: BookOpen, title: 'Launch plan', meta: 'Docs · Nov 14, 2026' },\n      { icon: MessageSquare, title: 'Pricing page date', meta: '#launch · Nov 15, 2026' },\n    ],\n  },\n  {\n    question: 'Who owns the launch email?',\n    step: 'Read the task list',\n    reply: 'Mia Chen owns the launch email. She sends the draft to Dana on Nov 18, and it goes out with the pricing page.',\n    sources: [\n      { icon: BookOpen, title: 'Launch tasks', meta: 'Docs · Nov 12, 2026' },\n      { icon: MessageSquare, title: 'Email draft', meta: '#launch · Nov 16, 2026' },\n    ],\n  },\n  {\n    question: 'What changed in the plans?',\n    step: 'Compare the plan tables',\n    reply: 'Pro goes from $12 to $15 a member each month. A new Team plan adds shared folders and a monthly report. Free stays the same.',\n    sources: [\n      { icon: BookOpen, title: 'Plans for 2027', meta: 'Docs · Nov 10, 2026' },\n      { icon: MessageSquare, title: 'Plan table review', meta: '#pricing · Nov 13, 2026' },\n    ],\n  },\n];\n\n// oneSlash's timings: thinking, then a tool step, then the reply typed out.\nconst thinkingAt = 700;\nconst toolAt = 1700;\nconst replyAt = 2600;\nconst typeEvery = 18;\nconst typeChars = 2;\n\ntype Phase = 'asked' | 'thinking' | 'tool' | 'typing' | 'done';\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(at: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={at} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function ProductDemoPrompts() {\n  // The first answer shows whole. Nothing plays until the visitor presses a question.\n  // With reduced motion a pressed question's answer shows whole at once.\n  const reducedMotion = useReducedMotion();\n  const [at, setAt] = useState(0);\n  const [phase, setPhase] = useState<Phase>('done');\n  const [typed, setTyped] = useState(prompts[0].reply.length);\n  const steps = useRef<ReturnType<typeof setTimeout>[]>([]);\n  const typing = useRef<ReturnType<typeof setInterval>>();\n\n  function stopTimers() {\n    steps.current.forEach(clearTimeout);\n    steps.current = [];\n    clearInterval(typing.current);\n  }\n\n  // Stop the timers when the demo leaves the page.\n  useEffect(() => stopTimers, []);\n\n  // A press while an answer plays stops it and starts the new one.\n  function ask(i: number) {\n    stopTimers();\n    const { reply } = prompts[i];\n    setAt(i);\n    if (reducedMotion) {\n      setPhase('done');\n      setTyped(reply.length);\n      return;\n    }\n    setPhase('asked');\n    setTyped(0);\n    const later = (ms: number, run: () => void) => steps.current.push(setTimeout(run, ms));\n    later(thinkingAt, () => setPhase('thinking'));\n    later(toolAt, () => setPhase('tool'));\n    later(replyAt, () => {\n      setPhase('typing');\n      let count = 0;\n      typing.current = setInterval(() => {\n        count = Math.min(count + typeChars, reply.length);\n        setTyped(count);\n        if (count === reply.length) {\n          clearInterval(typing.current);\n          setPhase('done');\n        }\n      }, typeEvery);\n    });\n  }\n\n  const prompt = prompts[at];\n  const replying = phase === 'typing' || phase === 'done';\n\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"product-demo-prompts\" name=\"Ask the agent in the thread\" statement=\"Pick a question and see how Acme Agent answers it, with its sources.\" />\n        <Stack gap=\"large\">\n          <Cluster justify=\"between\">\n            <Cluster>\n              {prompts.map((p, i) => (\n                <Button key={p.question} size=\"large\" type=\"tertiary\" state=\"enabled\" decoIcon=\"MessageSquare\" label={p.question} onClickButton={() => ask(i)} />\n              ))}\n            </Cluster>\n            <Tag variant=\"textOnly\" size=\"small\" label=\"Example\" />\n          </Cluster>\n          {/* No live region: a screen reader is not read each step as it changes. There is no field to type in. */}\n          <Surface padding=\"medium\">\n            <Stack gap=\"small\">\n              <Message\n                aria-label=\"Dana Lee\"\n                avatar={<UserImage userHandle=\"Dana Lee\" decorative />}\n                name=\"Dana Lee\"\n                meta={<TimeStamp createdAt={askedAt} dateFormat=\"absolute\" data=\"time\" />}\n              >\n                <Paragraph measure=\"none\">{prompt.question}</Paragraph>\n              </Message>\n              {phase !== 'asked' && (\n                <Message\n                  aria-label={`${agentName}, agent`}\n                  avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}\n                  name={agentName}\n                  meta={agentMeta(repliedAt)}\n                  footer={\n                    phase === 'done' ? (\n                      // Plain cards: a demo on the site opens nothing.\n                      <Grid columns={2} gap=\"medium\">\n                        {prompt.sources.map((s) => (\n                          <SourceCard key={s.title} icon={s.icon} title={s.title} meta={s.meta} />\n                        ))}\n                      </Grid>\n                    ) : undefined\n                  }\n                >\n                  {phase === 'thinking' ? (\n                    <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Thinking</Paragraph>\n                  ) : (\n                    <Stack gap=\"medium\">\n                      <StepList aria-label=\"Acme Agent's steps\" steps={[{ label: prompt.step, status: replying ? 'done' : 'running' }]} />\n                      {replying && <Paragraph measure=\"none\">{prompt.reply.slice(0, typed)}</Paragraph>}\n                    </Stack>\n                  )}\n                </Message>\n              )}\n            </Stack>\n          </Surface>\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Grid",
+            "Message",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SourceCard",
+            "Stack",
+            "StepList",
+            "Surface",
+            "Tag",
+            "TimeStamp",
+            "UserImage",
+            "useReducedMotion"
+          ]
+        },
+        {
+          "id": "clickable-app",
+          "title": "A picture of the app to click through",
+          "useWhen": "The app has a few areas, and a visitor wants to look around them.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport { BookOpen, Bot, MessageSquare } from 'lucide-react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport TabbedPanels from 'oneslash-design-system/components/tabbedPanels';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport StepList from 'oneslash-design-system/components/stepList';\nimport SourceCard from 'oneslash-design-system/components/sourceCard';\nimport Switch from 'oneslash-design-system/components/switch';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\nconst at = (time: string) => new Date(`2026-11-16T${time}:00Z`);\n\n// The agent's marks, as the rule 'An agent says what it is' says.\nfunction agentMeta(when: Date) {\n  return (\n    <>\n      <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n      <TimeStamp createdAt={when} dateFormat=\"absolute\" data=\"time\" />\n      <Paragraph size=\"caption\" tone=\"secondary\" measure=\"none\">Model name</Paragraph>\n    </>\n  );\n}\n\nexport default function ProductDemoClickableApp() {\n  // Only the areas the app has, each built from the parts the app uses. Nothing moves by itself.\n  const [area, setArea] = useState('inbox');\n  const [summary, setSummary] = useState(true);\n  const [mentions, setMentions] = useState(false);\n\n  const areas = [\n    {\n      id: 'inbox',\n      label: 'Inbox',\n      decoIcon: 'Inbox',\n      panel: (\n        <Stack gap=\"medium\">\n          <Heading level={3}>Inbox</Heading>\n          <Message\n            aria-label=\"Ben Ortiz\"\n            avatar={<UserImage userHandle=\"Ben Ortiz\" decorative />}\n            name=\"Ben Ortiz\"\n            meta={<TimeStamp createdAt={at('09:12')} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">Can someone check the plan table before Friday?</Paragraph>\n          </Message>\n          <Message\n            aria-label=\"Mia Chen\"\n            avatar={<UserImage userHandle=\"Mia Chen\" decorative />}\n            name=\"Mia Chen\"\n            meta={<TimeStamp createdAt={at('10:40')} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">The launch email draft is in the shared folder.</Paragraph>\n          </Message>\n        </Stack>\n      ),\n    },\n    {\n      id: 'projects',\n      label: 'Projects',\n      decoIcon: 'FolderOpen',\n      panel: (\n        <Stack gap=\"medium\">\n          <Heading level={3}>Projects</Heading>\n          <List\n            marker=\"dot\"\n            items={['Pricing page, due Nov 20', 'Launch email, due Nov 18', 'Plan table, due Nov 19']}\n          />\n        </Stack>\n      ),\n    },\n    {\n      id: 'ask',\n      label: 'Ask',\n      decoIcon: 'Sparkles',\n      panel: (\n        <Stack gap=\"medium\">\n          <Heading level={3}>Ask</Heading>\n          <Message\n            aria-label=\"Dana Lee\"\n            avatar={<UserImage userHandle=\"Dana Lee\" decorative />}\n            name=\"Dana Lee\"\n            meta={<TimeStamp createdAt={at('14:30')} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">When does the new pricing page go live?</Paragraph>\n          </Message>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}\n            name={agentName}\n            meta={agentMeta(at('14:31'))}\n            footer={\n              // Plain cards: a demo on the site opens nothing.\n              <Grid columns={2} gap=\"medium\">\n                <SourceCard icon={BookOpen} title=\"Launch plan\" meta=\"Docs · Nov 14, 2026\" />\n                <SourceCard icon={MessageSquare} title=\"Pricing page date\" meta=\"#launch · Nov 15, 2026\" />\n              </Grid>\n            }\n          >\n            <Stack gap=\"medium\">\n              <StepList aria-label=\"Acme Agent's steps\" steps={[{ label: 'Read the launch plan', status: 'done' }]} />\n              <Paragraph measure=\"none\">The new pricing page goes live on Nov 20, 2026.</Paragraph>\n            </Stack>\n          </Message>\n        </Stack>\n      ),\n    },\n    {\n      id: 'settings',\n      label: 'Settings',\n      decoIcon: 'Settings',\n      panel: (\n        <Stack gap=\"medium\">\n          <Heading level={3}>Settings</Heading>\n          <Switch label=\"Weekly summary\" description=\"Every Friday, Acme sends what came in and what is still open.\" checked={summary} onChange={setSummary} />\n          <Switch label=\"Mentions only\" description=\"Tell me only when someone names me.\" checked={mentions} onChange={setMentions} />\n        </Stack>\n      ),\n    },\n  ];\n\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"product-demo-clickable-app\" name=\"Look around the app\" statement=\"Pick an area to see what Acme shows there.\" />\n        <Stack gap=\"large\">\n          <Cluster justify=\"end\">\n            <Tag variant=\"textOnly\" size=\"small\" label=\"Example\" />\n          </Cluster>\n          <Surface padding=\"medium\">\n            <TabbedPanels id=\"acme-app\" aria-label=\"Areas of the app\" layout=\"side\" items={areas} selected={area} onSelect={setArea} />\n          </Surface>\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Grid",
+            "Heading",
+            "List",
+            "Message",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SourceCard",
+            "Stack",
+            "StepList",
+            "Surface",
+            "Switch",
+            "TabbedPanels",
+            "Tag",
+            "TimeStamp",
+            "UserImage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-steps",
+      "title": "Product steps",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "surface": [
+        "site"
+      ],
+      "situation": "A page on the public site shows how to get started, one step at a time, with the screen for each step.",
+      "do": [
+        "Show three to five steps. Give each a short label that fits the column, and its own screen.",
+        "Put the steps in `TabbedPanels` with `layout=\"side\"`: the steps down the left, the screen beside them. On a phone the steps are a row that scrolls sideways.",
+        "Move the steps with `useAutoAdvance`. It shows each step for at least 6 seconds, so a visitor can read it.",
+        "Put one Button first, before the steps. It reads 'Pause' while the steps move and 'Play' while they do not. Keep it the same Button when its label changes, so focus stays on it.",
+        "Spread the hook's `holdProps` on `TabbedPanels`. The steps hold while the pointer is over them or focus is inside them.",
+        "Call `setIndex` when the visitor picks a step. It shows that step and pauses.",
+        "Start the steps stopped, with 'Play', when the visitor asks for reduced motion. `useAutoAdvance` does this for you.",
+        "Put a `Tag` 'Example' beside the Button. Use made-up people and work in the screens."
+      ],
+      "dont": [
+        "Do not show a step for less than 6 seconds.",
+        "Do not pause on hover only. A keyboard or touch visitor cannot hover.",
+        "Do not build the steps from elements with a button role. Use `TabbedPanels`, so arrow keys move between them.",
+        "Do not show more than five steps, or a label too long for the column.",
+        "Do not put the steps in a live region. A screen reader would read each step as it changes."
+      ],
+      "native": "On Apple and Android an app has no steps on a site. The store page shows screenshots in order, each with a short line.",
+      "options": [
+        {
+          "id": "beside",
+          "title": "Steps beside a panel",
+          "useWhen": "Getting started takes three to five steps, and each one has its own screen.",
+          "source": "'use client';\nimport { Bot, BookOpen, MessageSquare } from 'lucide-react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Surface from 'oneslash-design-system/components/surface';\nimport TabbedPanels from 'oneslash-design-system/components/tabbedPanels';\nimport Message from 'oneslash-design-system/components/message';\nimport UserImage from 'oneslash-design-system/components/userImage';\nimport Tag from 'oneslash-design-system/components/tag';\nimport TimeStamp from 'oneslash-design-system/components/timeStamp';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport List from 'oneslash-design-system/components/list';\nimport StepList from 'oneslash-design-system/components/stepList';\nimport SourceCard from 'oneslash-design-system/components/sourceCard';\nimport useAutoAdvance from 'oneslash-design-system/components/useAutoAdvance';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\nconst agentName = 'Acme Agent';\nconst at = (time: string) => new Date(`2026-11-16T${time}:00Z`);\n\n// Five steps with short labels. Each panel is the screen the visitor sees at that step, built from the app's parts.\nconst steps = [\n  {\n    id: 'workspace',\n    label: 'Make a workspace',\n    decoIcon: 'Building2',\n    panel: (\n      <Surface padding=\"medium\">\n        <Stack gap=\"medium\">\n          <Heading level={3}>Make a workspace</Heading>\n          <Paragraph measure=\"none\">Name it and pick its address. It takes a minute.</Paragraph>\n          <List marker=\"dot\" items={['Name: Acme', 'Address: acme.example', 'Owner: Dana Lee']} />\n        </Stack>\n      </Surface>\n    ),\n  },\n  {\n    id: 'invite',\n    label: 'Invite your team',\n    decoIcon: 'Users',\n    panel: (\n      <Surface padding=\"medium\">\n        <Stack gap=\"medium\">\n          <Heading level={3}>Invite your team</Heading>\n          <Paragraph measure=\"none\">Each person gets an email with a link to join.</Paragraph>\n          <List marker=\"dot\" items={['Ben Ortiz, member', 'Mia Chen, member', 'Sam Park, admin']} />\n        </Stack>\n      </Surface>\n    ),\n  },\n  {\n    id: 'connect',\n    label: 'Connect your docs',\n    decoIcon: 'FolderOpen',\n    panel: (\n      <Surface padding=\"medium\">\n        <Stack gap=\"medium\">\n          <Heading level={3}>Connect your docs</Heading>\n          <Paragraph measure=\"none\">Acme Agent reads only the folders you pick.</Paragraph>\n          <Grid columns={2} gap=\"medium\">\n            <SourceCard icon={BookOpen} title=\"Launch plan\" meta=\"Docs · Nov 14, 2026\" />\n            <SourceCard icon={BookOpen} title=\"Plans for 2027\" meta=\"Docs · Nov 10, 2026\" />\n          </Grid>\n        </Stack>\n      </Surface>\n    ),\n  },\n  {\n    id: 'ask',\n    label: 'Ask a question',\n    decoIcon: 'MessageSquare',\n    panel: (\n      <Surface padding=\"medium\">\n        <Stack gap=\"medium\">\n          <Heading level={3}>Ask a question</Heading>\n          <Message\n            aria-label=\"Dana Lee\"\n            avatar={<UserImage userHandle=\"Dana Lee\" decorative />}\n            name=\"Dana Lee\"\n            meta={<TimeStamp createdAt={at('14:30')} dateFormat=\"absolute\" data=\"time\" />}\n          >\n            <Paragraph measure=\"none\">When does the new pricing page go live?</Paragraph>\n          </Message>\n        </Stack>\n      </Surface>\n    ),\n  },\n  {\n    id: 'answer',\n    label: 'Check the answer',\n    decoIcon: 'Sparkles',\n    panel: (\n      <Surface padding=\"medium\">\n        <Stack gap=\"medium\">\n          <Heading level={3}>Check the answer</Heading>\n          <Message\n            aria-label={`${agentName}, agent`}\n            avatar={<UserImage userHandle={agentName} icon={Bot} decorative />}\n            name={agentName}\n            meta={\n              <>\n                <Tag variant=\"contained\" size=\"small\" label=\"Agent\" />\n                <TimeStamp createdAt={at('14:31')} dateFormat=\"absolute\" data=\"time\" />\n              </>\n            }\n            footer={<SourceCard icon={MessageSquare} title=\"Pricing page date\" meta=\"#launch · Nov 15, 2026\" />}\n          >\n            <Stack gap=\"medium\">\n              <StepList aria-label=\"Acme Agent's steps\" steps={[{ label: 'Read the launch plan', status: 'done' }]} />\n              <Paragraph measure=\"none\">The new pricing page goes live on Nov 20, 2026.</Paragraph>\n            </Stack>\n          </Message>\n        </Stack>\n      </Surface>\n    ),\n  },\n];\n\nexport default function ProductStepsBeside() {\n  // Each step shows for 6 seconds. The steps start stopped with reduced motion, and hold while the pointer is\n  // over them or focus is inside them. Picking a step shows it and pauses.\n  const { index, setIndex, playing, toggle, holdProps } = useAutoAdvance(steps.length);\n\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"product-steps-beside\" name=\"Get started\" statement=\"Five steps from a new workspace to your first answer.\" />\n        <Stack gap=\"large\">\n          {/* Pause or Play comes first, so a keyboard reaches it before the steps. It is one Button whose label\n              says what a press does next, so focus stays on it when the label changes. */}\n          <Cluster justify=\"between\">\n            <Button size=\"small\" type=\"secondary\" state=\"enabled\" label={playing ? 'Pause' : 'Play'} onClickButton={toggle} />\n            <Tag variant=\"textOnly\" size=\"small\" label=\"Example\" />\n          </Cluster>\n          {/* No live region: a screen reader is not read each step as it changes. */}\n          <TabbedPanels\n            onPointerEnter={holdProps.onPointerEnter}\n            onPointerLeave={holdProps.onPointerLeave}\n            onFocus={holdProps.onFocus}\n            onBlur={holdProps.onBlur}\n            id=\"product-steps\"\n            aria-label=\"Steps to get started\"\n            layout=\"side\"\n            items={steps}\n            selected={steps[index].id}\n            onSelect={(id) => setIndex(steps.findIndex((s) => s.id === id))}\n          />\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Grid",
+            "Heading",
+            "List",
+            "Message",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SourceCard",
+            "Stack",
+            "StepList",
+            "Surface",
+            "TabbedPanels",
+            "Tag",
+            "TimeStamp",
+            "UserImage",
+            "useAutoAdvance"
           ]
         }
       ]
@@ -10882,13 +10994,14 @@
         "Give every panel the same shape: a title, a line and a short `List`, so the page does not jump when a visitor changes tab.",
         "Use stacked sections, each with its own level 2 heading, for more than five views or for views everyone must read.",
         "Use `SegmentedControl` instead when the choice changes a value, as the case 'Range switch' says.",
-        "Follow the case 'Category filter on an index' when the tabs narrow one index. That row may hold more than five."
+        "Follow the case 'Category filter on an index' when the tabs narrow one index. That row may hold more than five.",
+        "`TabbedPanels` puts the Tabs and panels together. Use `layout=\"side\"` for steps or app areas beside the panel."
       ],
       "dont": [
         "Do not hide something a visitor must read behind a tab.",
         "Do not use these tabs for a site's sections or an app's areas. Those are `Tab`s with `href`, as the cases 'Site header' and 'Settings page' say.",
         "Do not give a tab an icon or a long label. It will not fit on a phone.",
-        "Do not change the tab on a timer.",
+        "Do not change the tab on a timer. The one exception is a product demo with a 'Pause' Button first, as the case 'Product steps' says, with each step shown for at least 6 seconds.",
         "Do not nest tabs inside a panel."
       ],
       "native": "On Apple use a segmented `Picker` for two to five views, and a `TabView` only for the app's own areas. On Android use a `TabRow`.",

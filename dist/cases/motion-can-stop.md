@@ -19,6 +19,7 @@ Some people feel sick or lose their place when a page moves, so they ask their d
 - Put a Button first that reads 'Pause' while it moves and 'Play' while it does not.
 - Let the label say what a press does next, so it may change. It is not a status.
 - Keep the spinner turning under reduced motion, because a still ring reads as stuck.
+- `SiteSection fadeUnderHeader` may blur and fade a block as it leaves under the header. It is off with reduced motion and fades only the last 160px of a block, so nothing a reader still needs is hidden.
 
 ## Don't
 

@@ -15,13 +15,14 @@ For: a marketing site
 - Use stacked sections, each with its own level 2 heading, for more than five views or for views everyone must read.
 - Use `SegmentedControl` instead when the choice changes a value, as the case 'Range switch' says.
 - Follow the case 'Category filter on an index' when the tabs narrow one index. That row may hold more than five.
+- `TabbedPanels` puts the Tabs and panels together. Use `layout="side"` for steps or app areas beside the panel.
 
 ## Don't
 
 - Do not hide something a visitor must read behind a tab.
 - Do not use these tabs for a site's sections or an app's areas. Those are `Tab`s with `href`, as the cases 'Site header' and 'Settings page' say.
 - Do not give a tab an icon or a long label. It will not fit on a phone.
-- Do not change the tab on a timer.
+- Do not change the tab on a timer. The one exception is a product demo with a 'Pause' Button first, as the case 'Product steps' says, with each step shown for at least 6 seconds.
 - Do not nest tabs inside a panel.
 
 ## Example: Tabs over one panel

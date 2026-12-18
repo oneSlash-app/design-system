@@ -19,6 +19,10 @@
       "types": "./dist/components/useReducedMotion.d.ts",
       "default": "./dist/components/useReducedMotion.js"
     },
+    "./components/useAutoAdvance": {
+      "types": "./dist/components/useAutoAdvance.d.ts",
+      "default": "./dist/components/useAutoAdvance.js"
+    },
     "./components/formatNumber": {
       "types": "./dist/components/formatNumber.d.ts",
       "default": "./dist/components/formatNumber.js"

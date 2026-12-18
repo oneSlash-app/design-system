@@ -247,3 +247,61 @@ test('SiteHeader followTone leaves the phone menu links plain', async () => {
   // The Drawer is closed in server markup; the only links with the classes are the two in the bar
   assert.equal((markup.match(/motion-safe:transition-colors/g) || []).length, 3);
 });
+
+// Cases: product-demo prompts and clickable-app, product-steps
+const casesDir = path.join(__dirname, '..', 'cases');
+const example = (id, option) => require(path.join(dist, 'cases', id, `${option}.jsx`));
+const render = (id, option) => htmlWhenReady(h(example(id, option).default));
+
+test('product-demo prompts: questions are at most 28 characters and replies at most 220', () => {
+  const { prompts } = example('product-demo', 'prompts');
+  assert.equal(prompts.length, 3);
+  for (const p of prompts) {
+    assert.ok(p.question.length <= 28, `${p.question} is ${p.question.length}`);
+    assert.ok(p.reply.length <= 220, `${p.reply.length}: ${p.reply}`);
+  }
+});
+
+test('product-demo prompts server markup shows the first answer whole, with its sources, and no field or live region', async () => {
+  const { prompts } = example('product-demo', 'prompts');
+  const markup = await render('product-demo', 'prompts');
+  for (const p of prompts) assert.ok(markup.includes(`>${p.question}</span>`), p.question);
+  assert.ok(markup.includes(prompts[0].reply));
+  for (const s of prompts[0].sources) assert.ok(markup.includes(s.title), s.title);
+  assert.ok(!markup.includes(prompts[1].reply));
+  assert.ok(markup.includes('>Example<'));
+  assert.doesNotMatch(markup, /aria-live|role="status"|role="log"|<input|<textarea/);
+});
+
+test('product-demo clickable-app server markup has the four areas as side tabs, Inbox shown, and no timer Button', async () => {
+  const markup = await render('product-demo', 'clickable-app');
+  const tabs = [...markup.matchAll(/role="tab"[^>]*>/g)];
+  assert.equal(tabs.length, 4);
+  for (const name of ['Inbox', 'Projects', 'Ask', 'Settings']) assert.ok(markup.includes(`id="acme-app-${name.toLowerCase()}-tab"`), name);
+  assert.match(markup, /id="acme-app-inbox-tab"[^>]*aria-selected="true"/);
+  assert.equal((markup.match(/role="tabpanel"/g) || []).length, 4);
+  assert.ok(markup.includes('>Example<'));
+  assert.doesNotMatch(markup, />(Pause|Play)</);
+});
+
+test('product-steps beside server markup is stopped: Play first, then five side tabs on the first step', async () => {
+  const markup = await render('product-steps', 'beside');
+  const firstButton = markup.match(/<button[^>]*>[\s\S]*?<\/button>/)[0];
+  assert.match(firstButton, />Play</);
+  assert.equal((markup.match(/role="tab"/g) || []).length, 5);
+  assert.match(markup, /id="product-steps-workspace-tab"[^>]*aria-selected="true"/);
+  assert.doesNotMatch(markup, /aria-live|role="status"/);
+});
+
+test('product-steps passes validate', () => {
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const all = loadCases(casesDir);
+  const steps = all.find((c) => c.id === 'product-steps');
+  assert.ok(steps);
+  assert.doesNotThrow(() => validateCases([steps]));
+  assert.deepEqual(steps.options.map((o) => o.id), ['beside']);
+  const demo = all.find((c) => c.id === 'product-demo');
+  assert.deepEqual(demo.options.map((o) => o.id), ['still', 'scripted', 'prompts', 'clickable-app']);
+  assert.doesNotThrow(() => validateCases([demo]));
+});

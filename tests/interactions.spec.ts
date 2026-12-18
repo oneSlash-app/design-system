@@ -13134,3 +13134,164 @@ test.describe('SiteHeader followTone', () => {
     await expect(bar(page)).toHaveAttribute('data-scrolled', 'true');
   });
 });
+
+test.describe('Product demo prompts, clickable app and product steps', () => {
+  const prompts = '/iframe.html?id=cases--product-demo-prompts&viewMode=story';
+  const app = '/iframe.html?id=cases--product-demo-clickable-app&viewMode=story';
+  const steps = '/iframe.html?id=cases--product-steps-beside&viewMode=story';
+  const first = 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.';
+  const second = 'Mia Chen owns the launch email. She sends the draft to Dana on Nov 18, and it goes out with the pricing page.';
+  const third = 'Pro goes from $12 to $15 a member each month. A new Team plan adds shared folders and a monthly report. Free stays the same.';
+  // The clock is paused before the page loads, so the demo's timers run only when the test says so
+  const openPaused = async (page: Page, url: string) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(url);
+  };
+  const root = (page: Page) => page.locator('#storybook-root');
+
+  test('prompts: the first answer is whole on load and nothing plays until a press', async ({ page }) => {
+    await openPaused(page, prompts);
+    await expect(root(page).getByText(first, { exact: true })).toBeVisible();
+    await expect(page.getByText('Launch plan', { exact: true })).toBeVisible();
+    await page.clock.runFor(10000);
+    await expect(root(page).getByText(first, { exact: true })).toBeVisible();
+    await expect(page.getByText('Thinking', { exact: true })).toHaveCount(0);
+    // No live region and no field to type in
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live], #storybook-root input, #storybook-root textarea')).toHaveCount(0);
+    await expect(page.getByText('Example', { exact: true })).toBeVisible();
+  });
+
+  test('prompts: a press shows thinking at 700ms, the tool step at 1700ms and the whole reply by 5000ms', async ({ page }) => {
+    await openPaused(page, prompts);
+    await page.getByRole('button', { name: 'Who owns the launch email?' }).click();
+    const thinking = page.getByText('Thinking', { exact: true });
+    // The step's text starts with its status for a screen reader ('Running: ')
+    const tool = page.getByRole('list', { name: "Acme Agent's steps" }).getByText(/Read the task list$/);
+    // The question is in the thread at once, and nothing of the agent yet
+    await expect(root(page).locator('p', { hasText: 'Who owns the launch email?' })).toBeVisible();
+    await expect(page.getByLabel('Acme Agent, agent')).toHaveCount(0);
+    await page.clock.runFor(699);
+    await expect(thinking).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(thinking).toBeVisible();
+    await page.clock.runFor(999);
+    await expect(tool).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(tool).toBeVisible();
+    await expect(thinking).toHaveCount(0);
+    // The reply starts at 2600ms and is typed out, a few characters at a time
+    await page.clock.runFor(1000);
+    const partial = root(page).getByText(/^Mia Chen/);
+    await expect(partial).toBeVisible();
+    const typed = (await partial.textContent())!.length;
+    expect(typed).toBeGreaterThan(0);
+    expect(typed).toBeLessThan(second.length);
+    await page.clock.runFor(2300);
+    await expect(root(page).getByText(second, { exact: true })).toBeVisible();
+    await expect(page.getByText('Email draft', { exact: true })).toBeVisible();
+  });
+
+  test('prompts: a press while one plays starts the new one', async ({ page }) => {
+    await openPaused(page, prompts);
+    await page.getByRole('button', { name: 'Who owns the launch email?' }).click();
+    await page.clock.runFor(3000);
+    await page.getByRole('button', { name: 'What changed in the plans?' }).click();
+    await page.clock.runFor(5000);
+    await expect(root(page).getByText(third, { exact: true })).toBeVisible();
+    await expect(root(page).getByText(/^Mia Chen owns/)).toHaveCount(0);
+    await expect(page.getByText('Plan table review', { exact: true })).toBeVisible();
+  });
+
+  test('prompts: with reduced motion a press shows the answer whole at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPaused(page, prompts);
+    await page.getByRole('button', { name: 'What changed in the plans?' }).click();
+    await expect(root(page).getByText(third, { exact: true })).toBeVisible();
+    await expect(page.getByText('Plan table review', { exact: true })).toBeVisible();
+    await expect(page.getByText('Thinking', { exact: true })).toHaveCount(0);
+  });
+
+  test('prompts: at 375 no question is cut and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(prompts);
+    const labels = page.locator('#storybook-root button span.truncate');
+    await expect(labels).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    for (const label of await labels.all()) {
+      const m = await label.evaluate((el) => ({ text: el.textContent, scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(m.scroll, m.text!).toBeLessThanOrEqual(m.client);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('clickable app: areas switch by click and by arrow keys, and nothing moves by itself', async ({ page }) => {
+    await openPaused(page, app);
+    const tab = (name: string) => page.getByRole('tab', { name });
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(tab('Inbox')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(10000);
+    await expect(tab('Inbox')).toHaveAttribute('aria-selected', 'true');
+    await tab('Projects').click();
+    await expect(tab('Projects')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'acme-app-projects-panel');
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Ask')).toBeFocused();
+    await expect(tab('Ask')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel').getByText('The new pricing page goes live on Nov 20, 2026.')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Settings')).toHaveAttribute('aria-selected', 'true');
+    const summary = page.getByRole('switch', { name: 'Weekly summary' });
+    await summary.click();
+    await expect(summary).toHaveAttribute('aria-checked', 'false');
+    await tab('Settings').focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(tab('Ask')).toBeFocused();
+    await expect(tab('Ask')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText('Example', { exact: true })).toBeVisible();
+  });
+
+  test('clickable app and product steps do not scroll sideways at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const url of [app, steps]) {
+      await page.goto(url);
+      await page.getByRole('tab').first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), url).toBe(true);
+    }
+  });
+
+  test('product steps: Pause is the first Tab stop, steps move at 6s, and picking a step pauses', async ({ page }) => {
+    await openPaused(page, steps);
+    const pause = page.getByRole('button', { name: 'Pause' });
+    const play = page.getByRole('button', { name: 'Play' });
+    const tab = (name: string) => page.getByRole('tab', { name });
+    await expect(pause).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(pause).toBeFocused();
+    await expect(tab('Make a workspace')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(5999);
+    await expect(tab('Make a workspace')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(1);
+    await expect(tab('Invite your team')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(6000);
+    await expect(tab('Connect your docs')).toHaveAttribute('aria-selected', 'true');
+    // Not a live region
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live]')).toHaveCount(0);
+    // Picking a step shows it and pauses
+    await tab('Check the answer').click();
+    await expect(tab('Check the answer')).toHaveAttribute('aria-selected', 'true');
+    await expect(play).toBeVisible();
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(13000);
+    await expect(tab('Check the answer')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('product steps: with reduced motion they start stopped, with Play', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPaused(page, steps);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.clock.runFor(13000);
+    await expect(page.getByRole('tab', { name: 'Make a workspace' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
