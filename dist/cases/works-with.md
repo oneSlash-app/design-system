@@ -8,9 +8,9 @@ For: a marketing site
 
 - Open the section with `SectionIntro`, such as 'Works with'. Its name is the h2.
 - Use `LogoRow` with the `layout` of the option.
-- Give every tool its name as text. The logo is a picture of the name, so a screen reader skips it: pass `alt: ''` to its `Image`.
+- Give every tool its name as text. The logo is a picture of the name, so a screen reader skips it: pass `alt=""` to its `Image`.
 - Show every logo at the same size, so no tool stands out.
-- Keep `ruled` to one row: six tools or fewer, three across on a phone.
+- Keep `ruled` to six tools or fewer. It is one row from sm, and three across on a phone.
 - Make a tool a link only when it goes to a page about that tool. A full web address opens in a new tab and says so.
 - List only the tools the product works with today.
 
@@ -18,12 +18,12 @@ For: a marketing site
 
 - Do not make it look like paid placement: no larger logo, no color or box for one tool, and no words such as Featured or Partner on one of them.
 - Do not show a logo with no name, or put the name only inside the picture.
-- Do not let `ruled` wrap to a second row. Use `wrap` or `boxed` for a longer list.
+- Do not let `ruled` wrap to a second row from sm. Use `wrap` or `boxed` for a longer list.
 - Do not put these logos in a feature grid. Use this case, and keep 'Feature grid' for what the product does.
 
 ## Option: Logos with names in rows
 
-Use when: Many tools, about eight or more, each with its name, in rows that wrap.
+Use when: Many tools, about eight or more, each with its name, in rows that wrap. Pick it over `boxed` when there are too many tools for a box each, and over `ruled` when they do not fit one row.
 
 Uses: `Image`, `LogoRow`, `PageSection`, `PageShell`, `SectionIntro`
 
@@ -47,7 +47,7 @@ const shapes = [
 const mark = (i: number) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shapes[i % shapes.length]}%3C/svg%3E`;
 
-const tools = ['Lumen', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow', 'Brightside', 'Oakmont', 'Pinecrest', 'Marlow', 'Sundial', 'Cobalt Row'];
+const tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow', 'Dunmarrow', 'Oakmont', 'Pinecrest', 'Pellisand', 'Orrowick', 'Cobalt Row'];
 
 export default function WorksWithWrap() {
   return (
@@ -64,7 +64,7 @@ export default function WorksWithWrap() {
 
 ## Option: Logos in boxes
 
-Use when: A few tools, four or eight, that each deserve a box, such as the main ones the product connects to.
+Use when: A few main tools, four or eight so the boxes fill their rows, and each has a page of its own on the site. Pick it over `wrap` or `ruled` when each tool links to a page about it.
 
 Uses: `Image`, `LogoRow`, `PageSection`, `PageShell`, `SectionIntro`
 
@@ -82,7 +82,7 @@ const mark = (shape: string) =>
 
 // Each tool has a page of its own on this site that says what Acme does with it
 const tools = [
-  { name: 'Lumen', shape: "%3Ccircle cx='12' cy='12' r='9'/%3E", href: '/works-with/lumen' },
+  { name: 'Velloway', shape: "%3Ccircle cx='12' cy='12' r='9'/%3E", href: '/works-with/velloway' },
   { name: 'Paperline', shape: "%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E", href: '/works-with/paperline' },
   { name: 'Harbor Mail', shape: "%3Cpath d='M12 3 22 21H2Z'/%3E", href: '/works-with/harbor-mail' },
   { name: 'Fernway', shape: "%3Cpath d='M12 2 22 12 12 22 2 12Z'/%3E", href: '/works-with/fernway' },
@@ -106,7 +106,7 @@ export default function WorksWithBoxed() {
 
 ## Option: One ruled row
 
-Use when: A short row of six tools or fewer that fits on one line.
+Use when: Six tools or fewer, in one row from sm. Pick it over `wrap` when the list is short, and over `boxed` when the tools have no pages of their own.
 
 Uses: `Image`, `LogoRow`, `PageSection`, `PageShell`, `SectionIntro`
 
@@ -130,7 +130,7 @@ const shapes = [
 const mark = (i: number) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shapes[i]}%3C/svg%3E`;
 
-const tools = ['Lumen', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow'];
+const tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow'];
 
 export default function WorksWithRuled() {
   return (

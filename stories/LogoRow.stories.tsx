@@ -25,7 +25,7 @@ const mark = (n: number) => (
   </svg>
 );
 
-const names = ["Northwind", "Lumen", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Brightside", "Oakmont", "Pinecrest", "Marlow", "Sundial", "Cobalt Row"];
+const names = ["Kestrelby", "Velloway", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Dunmarrow", "Oakmont", "Pinecrest", "Pellisand", "Orrowick", "Cobalt Row"];
 const items = (count: number) => names.slice(0, count).map((name, i) => ({ logo: mark(i), name }));
 
 const Page = ({ children }: { children: React.ReactNode }) => <div style={{ padding: 24, maxWidth: 1100 }}>{children}</div>;
@@ -62,8 +62,8 @@ export const LongNames: Story = {
       <LogoRow
         layout="ruled"
         items={[
-          { logo: mark(0), name: "Northwindindustrialholdingsinternational", href: "https://example.com/northwind" },
-          { logo: mark(1), name: "Lumen" },
+          { logo: mark(0), name: "Kestrelbyindustrialholdingsinternational", href: "https://example.com/kestrelby" },
+          { logo: mark(1), name: "Velloway" },
           { logo: mark(2), name: "Paperlinestationeryandprintingcompany" },
         ]}
       />

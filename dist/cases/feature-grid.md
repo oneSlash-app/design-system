@@ -10,7 +10,7 @@ For: a marketing site
 - Open the section with `SectionIntro`: a name and one statement. Its name is the h2.
 - Use `Grid columns={3}` of `Surface` for `cards`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.
 - Use `NumberedRow` with `visual` for `rows`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.
-- Use `CardGrid columns={4}` of `Card`s for `points`, each with a `number` and `wordsAt="foot"`, so the words line up across a row.
+- Use `CardGrid` of `Card`s for `points`, with `columns` set to the number of points (3 or 4). Give each card a `number` and `wordsAt="foot"`, so the words line up across a row.
 - Use `CardGrid columns={3} ruled` of `Card look="open"` for `pictures`, each with a `picture` and a `pictureRatio`, so the pictures in a row are one shape. Give the picture alt text that says what is in it.
 - Pass a `Tag` that says 'Pro' in `tag` for a feature that comes with a paid plan.
 - Make one card `accent` at most, and only the card that leads on. Give it an `href`.
@@ -22,7 +22,6 @@ For: a marketing site
 - Do not put a Button in every card.
 - Do not make a card look like a link when it is not one.
 - Do not fill the grid with logos of other products. Use the case 'Works with'.
-- Do not make more than one card `accent`.
 - Do not mix cards and rows in one section.
 
 ## Option: Cards of equal weight
@@ -136,7 +135,7 @@ export default function FeatureGridRows() {
 
 ## Option: Cards that make a point
 
-Use when: Three or four short points that read in order and lead to one next step. Pick it over `cards` when the points are a case to make, not a list of features, and over `rows` when no point needs a picture.
+Use when: Three or four short points that read in order and lead to one next step, one card per column. Pick it over `cards` when the points are a case to make, not a list of features, and over `rows` when no point needs a picture.
 
 Uses: `Card`, `CardGrid`, `PageSection`, `PageShell`, `SectionIntro`
 
@@ -169,7 +168,7 @@ export default function FeatureGridPoints() {
 
 ## Option: Cards with a picture
 
-Use when: Three to six features that each show best in a small picture, and some come with a paid plan. Pick it over `cards` when a picture says more than an icon, and over `rows` when the features count the same and the pictures can be small.
+Use when: Three to six features that each show best in a small picture. Pick it over `cards` when a picture says more than an icon, and over `rows` when the features count the same and the pictures can be small.
 
 Uses: `Card`, `CardGrid`, `Image`, `PageSection`, `PageShell`, `SectionIntro`, `Tag`
 

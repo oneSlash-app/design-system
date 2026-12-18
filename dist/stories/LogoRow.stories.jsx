@@ -28,7 +28,7 @@ var shapes = [
 var mark = function (n) { return (<svg width={28} height={28} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     {shapes[n % shapes.length]}
   </svg>); };
-var names = ["Northwind", "Lumen", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Brightside", "Oakmont", "Pinecrest", "Marlow", "Sundial", "Cobalt Row"];
+var names = ["Kestrelby", "Velloway", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Dunmarrow", "Oakmont", "Pinecrest", "Pellisand", "Orrowick", "Cobalt Row"];
 var items = function (count) { return names.slice(0, count).map(function (name, i) { return ({ logo: mark(i), name: name }); }); };
 var Page = function (_a) {
     var children = _a.children;
@@ -54,8 +54,8 @@ export var LongNames = {
     tags: ["test-only"],
     render: function () { return (<Page>
       <LogoRow layout="ruled" items={[
-            { logo: mark(0), name: "Northwindindustrialholdingsinternational", href: "https://example.com/northwind" },
-            { logo: mark(1), name: "Lumen" },
+            { logo: mark(0), name: "Kestrelbyindustrialholdingsinternational", href: "https://example.com/kestrelby" },
+            { logo: mark(1), name: "Velloway" },
             { logo: mark(2), name: "Paperlinestationeryandprintingcompany" },
         ]}/>
       <LogoRow items={[{ logo: mark(3), name: "Harborandcompanyshippingandfreightlogistics" }]}/>
