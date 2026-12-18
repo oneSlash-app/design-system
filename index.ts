@@ -6,6 +6,7 @@ export * from './components/appShell';
 export * from './components/button';
 export * from './components/card';
 export * from './components/cardGrid';
+export * from './components/cardStrip';
 export * from './components/checkBox';
 export * from './components/closing';
 export * from './components/codeBlock';

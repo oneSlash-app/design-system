@@ -112,3 +112,43 @@ test('TabbedPanels passes the hold handlers to its root', () => {
   }
   assert.deepEqual(seen, Object.keys(hold));
 });
+
+// CardStrip
+const fs = require('node:fs');
+const Card = load('card');
+const stripCards = ['Plans', 'Notes', 'Owners'].map((title) => h(Card, { key: title, title, body: `${title} for Acme.` }));
+const strip = (props) => h(load('cardStrip'), { label: 'What Acme can do', ...props }, stripCards);
+
+test('CardStrip exports CardStrip as default and by name', () => {
+  const mod = require(path.join(dist, 'components', 'cardStrip.jsx'));
+  assert.equal(mod.CardStrip, mod.default);
+});
+
+test('CardStrip server markup is a still row: the cards once, in a named region that scrolls, no Button, no copy', async () => {
+  const markup = await htmlWhenReady(strip());
+  const region = markup.match(/<div[^>]*role="region"[^>]*>/);
+  assert.ok(region, 'a region');
+  assert.match(region[0], /aria-label="What Acme can do"/);
+  assert.match(region[0], /tabindex="0"/);
+  assert.match(region[0], /overflow-x-auto/);
+  assert.doesNotMatch(region[0], /overflow-hidden/);
+  assert.equal((markup.match(/<li /g) || []).length, 3);
+  const titles = [...markup.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(titles, ['Plans', 'Notes', 'Owners']);
+  assert.doesNotMatch(markup, /<button/);
+  assert.doesNotMatch(markup, /aria-hidden="true"/);
+  assert.doesNotMatch(markup, /inert/);
+  assert.doesNotMatch(markup, /os-strip-move/);
+});
+
+test('CardStrip sets --os-strip-cards to the number of cards', async () => {
+  const markup = await htmlWhenReady(strip());
+  assert.match(markup, /<ul[^>]*style="--os-strip-cards:3"/);
+});
+
+test('CardStrip keyframe classes are all motion-safe', () => {
+  const source = fs.readFileSync(path.join(dist, 'components', 'cardStrip.jsx'), 'utf8');
+  const keyframe = source.match(/[^\s'"`]*(os-strip-move|animation:)[^\s'"`]*/g) || [];
+  assert.ok(keyframe.length > 0, 'the strip has a keyframe class');
+  for (const c of keyframe) assert.ok(c.startsWith('motion-safe:'), c);
+});

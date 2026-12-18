@@ -12655,3 +12655,108 @@ test.describe('TabbedPanels and side tabs', () => {
     await expect(page.locator('#acme-connect-panel')).toBeFocused();
   });
 });
+
+test.describe('CardStrip', () => {
+  const url = '/iframe.html?id=components-cardstrip--six-cards&viewMode=story';
+  const strip = (page: Page) => page.getByRole('region', { name: 'What Acme can do' });
+  const row = (page: Page) => strip(page).locator('ul');
+  const playState = (page: Page) => row(page).evaluate((el) => getComputedStyle(el).animationPlayState);
+  const open = async (page: Page) => {
+    await page.goto(url);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  };
+  // Where the row is now, read from its transform
+  const offset = (page: Page) => row(page).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+  test('moves with the strip keyframe, one cycle 60s for six cards', async ({ page }) => {
+    await open(page);
+    const anim = await row(page).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { name: s.animationName, duration: s.animationDuration, count: s.animationIterationCount, timing: s.animationTimingFunction };
+    });
+    expect(anim).toEqual({ name: 'os-strip-move', duration: '60s', count: 'infinite', timing: 'linear' });
+    expect(await row(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-strip-cards').trim())).toBe('6');
+    // Half the row is one set of cards and one gap, so -50% lands the copy exactly where the first card was
+    const [first, copy] = await row(page).evaluate((el) => {
+      const lis = el.querySelectorAll(':scope > li');
+      return [lis[0].getBoundingClientRect().x - el.getBoundingClientRect().x, lis[6].getBoundingClientRect().x - el.getBoundingClientRect().x];
+    });
+    expect(copy).toBeCloseTo(first + (await row(page).evaluate((el) => el.getBoundingClientRect().width)) / 2, 0);
+  });
+
+  test("'Pause' is the first Tab stop, then the six cards once, then out of the strip", async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    const seen: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      seen.push(await page.evaluate(() => (document.activeElement as HTMLAnchorElement).getAttribute('href') ?? ''));
+      expect(await page.evaluate(() => !!document.activeElement?.closest('li:not([aria-hidden])'))).toBe(true);
+    }
+    expect(seen).toEqual(['#plans', '#owners', '#notes', '#status', '#agent', '#summary']);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="region"]'))).toBe(false);
+  });
+
+  test('the copies are inert and out of the accessibility tree', async ({ page }) => {
+    await open(page);
+    const copies = row(page).locator(':scope > li[aria-hidden="true"]');
+    await expect(copies).toHaveCount(6);
+    for (const copy of await copies.all()) await expect(copy).toHaveAttribute('inert', '');
+    await expect(strip(page).getByRole('link')).toHaveCount(6);
+    await expect(strip(page).getByRole('heading')).toHaveCount(6);
+    const snapshot = await strip(page).ariaSnapshot();
+    expect(snapshot.match(/link "One plan for every team"/g)).toHaveLength(1);
+  });
+
+  test('hover and focus inside hold the strip', async ({ page }) => {
+    await open(page);
+    expect(await playState(page)).toBe('running');
+    await strip(page).hover();
+    expect(await playState(page)).toBe('paused');
+    await page.mouse.move(0, 0);
+    expect(await playState(page)).toBe('running');
+    await strip(page).getByRole('link').first().focus();
+    expect(await playState(page)).toBe('paused');
+    await page.getByRole('button', { name: 'Pause' }).focus();
+    expect(await playState(page)).toBe('running');
+  });
+
+  test("'Pause' pauses and reads 'Play' with focus kept; 'Play' starts it again", async ({ page }) => {
+    await open(page);
+    await page.mouse.move(0, 0);
+    const button = page.getByRole('button', { name: 'Pause' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const play = page.getByRole('button', { name: 'Play' });
+    await expect(play).toBeFocused();
+    expect(await playState(page)).toBe('paused');
+    const at = await offset(page);
+    await page.waitForTimeout(300);
+    expect(await offset(page)).toBe(at);
+    // Focus stays on the Button, outside the held viewport, so the strip moves again
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    expect(await playState(page)).toBe('running');
+    await expect.poll(() => offset(page)).toBeLessThan(at);
+  });
+
+  test('with reduced motion: no animation, no copy, no Button, and the row scrolls sideways at 375', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url);
+    await expect(strip(page)).toBeVisible();
+    await expect(row(page).locator(':scope > li')).toHaveCount(6);
+    await expect(page.getByRole('button')).toHaveCount(0);
+    expect(await row(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await expect(row(page).locator('[aria-hidden="true"]')).toHaveCount(0);
+    await expect(strip(page)).toHaveAttribute('tabindex', '0');
+    expect(await strip(page).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // A keyboard can scroll it
+    await strip(page).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => strip(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});

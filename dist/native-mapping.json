@@ -66,6 +66,12 @@
       "note": "A site is web only. In an app screen: a `LazyVGrid` / a `LazyVerticalGrid`, or `LazyVerticalStaggeredGrid` for cards of different heights."
     },
     {
+      "ods": "cardStrip",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app screen: a horizontal `ScrollView` of cards / a `LazyRow`, which the person scrolls; nothing moves by itself."
+    },
+    {
       "ods": "checkBox",
       "swiftui": "`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS); `Toggle(sources:isOn:)` over the rows for a mixed header",
       "compose": "`Checkbox`; `TriStateCheckbox` with `ToggleableState.Indeterminate` for a mixed header",
