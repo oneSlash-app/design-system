@@ -10,3 +10,6 @@ export declare const DeepLink: Story;
 export declare const DeepLinkJumped: Story;
 export declare const DeepLinkScrolledOn: Story;
 export declare const SecondTitle: Story;
+export declare const BoxesPlusGrow: Story;
+export declare const BoxesBesideIntro: Story;
+export declare const GrowDeepLink: Story;

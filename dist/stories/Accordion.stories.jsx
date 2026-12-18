@@ -1,7 +1,20 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 import React, { useLayoutEffect, useState } from "react";
 import Accordion from "../components/accordion";
 import SiteHeader from "../components/siteHeader";
 import Paragraph from "../components/paragraph";
+import SectionIntro from "../components/sectionIntro";
+import SiteSection from "../components/siteSection";
 var meta = {
     title: "Components/Accordion",
     component: Accordion,
@@ -107,4 +120,31 @@ function PreviewBox() {
 }
 export var SecondTitle = {
     render: function () { return <PreviewBox />; },
+};
+// Each question in its own box; the plus turns to a cross and the answer grows open. One open at a time.
+export var BoxesPlusGrow = {
+    name: "Boxes with a plus that grows",
+    args: { id: "accordion-boxes", items: faq, look: "boxed", icon: "plus", grow: true, multiple: false, defaultOpen: ["plans"] },
+};
+// The boxes on the right of a section's name, as on a site's FAQ. The frame is the window's width, past the 560px
+// that the other stories get.
+export var BoxesBesideIntro = {
+    name: "Boxes in SectionIntro beside",
+    parameters: { layout: "fullscreen" },
+    render: function () { return (<div style={{ margin: "-1rem", width: "100vw" }}>
+      <SiteSection>
+        <SectionIntro layout="beside" name="Questions" statement="What people ask before they start with Acme.">
+          <Accordion id="accordion-beside" items={faq} look="boxed" icon="plus" grow multiple={false}/>
+        </SectionIntro>
+      </SiteSection>
+    </div>); },
+};
+// For tests/interactions.spec.ts only: growing answers that open from the address; one answer holds a link
+var withLink = faq.map(function (item) {
+    return item.id === "refunds"
+        ? __assign(__assign({}, item), { content: <Paragraph>Write to <a href="mailto:hello@acme.example">hello@acme.example</a> within 14 days of a charge.</Paragraph> }) : item;
+});
+export var GrowDeepLink = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { id: "grow", items: withLink, look: "boxed", icon: "plus", grow: true, linkable: true },
 };

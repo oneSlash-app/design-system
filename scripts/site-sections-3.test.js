@@ -499,3 +499,66 @@ test('LogoRow items are keyed by name, so a reorder moves them', () => {
   const src = require('node:fs').readFileSync(path.join(__dirname, '..', 'components', 'logoRow.tsx'), 'utf8');
   assert.match(src, /key=\{item\.name\}/);
 });
+
+// Accordion: look, icon and grow. Released markup comes from scripts/fixtures/middle-parts-2.40.0.json.
+const accordionModule = require(path.join(dist, 'components', 'accordion.jsx'));
+const Accordion = accordionModule.default;
+const { accordionCases } = require('./fixtures/middle-parts-props');
+const middleFixture = require('./fixtures/middle-parts-2.40.0.json');
+const faqItems = [
+  { id: 'refunds', title: 'Can I get a refund?', content: 'Acme refunds any plan in the first 30 days.' },
+  { id: 'plans', title: 'Can I change plans?', content: 'You can change plans at any time.' },
+];
+const accordion = (props) => html(h(Accordion, { id: 'faq', items: faqItems, ...props }));
+const panelOf = (markup, item) => markup.match(new RegExp(`<div id="faq-${item}-panel"[^>]*>`))[0];
+
+test('Accordion released cases are unchanged', () => {
+  assert.equal(accordionCases.length, Object.keys(middleFixture.accordion).length);
+  for (const [name, props] of accordionCases) {
+    assert.equal(html(h(Accordion, props())), middleFixture.accordion[name], name);
+  }
+});
+
+test('Accordion boxed has no rules: each item is a panel box with a gap between', () => {
+  const out = accordion({ look: 'boxed' });
+  const root = out.match(/^<div class="([^"]*)"/)[1].split(/\s+/);
+  for (const ruled of ['border-y', 'divide-y']) assert.ok(!root.includes(ruled), ruled);
+  assert.ok(root.some((c) => c.startsWith('gap-')));
+  const boxes = out.match(/<div class="[^"]*rounded-container bg-background-panel[^"]*"><h3/g) || [];
+  assert.equal(boxes.length, 2);
+  assert.match(boxes[0], /px-/);
+});
+
+test('Accordion plus icon turns 45 degrees when open, with the chevron transition and reduced motion', () => {
+  const out = accordion({ icon: 'plus', defaultOpen: ['refunds'] });
+  const icons = out.match(/<svg[^>]*>/g);
+  assert.equal(icons.length, 2);
+  for (const svg of icons) {
+    assert.match(svg, /lucide-plus/);
+    assert.match(svg, /aria-hidden="true"/);
+    assert.match(svg, /transition-transform duration-\[var\(--os-duration-fast\)\] ease-out motion-reduce:transition-none/);
+    assert.doesNotMatch(svg, /lucide-chevron-down|rotate-180/);
+  }
+  assert.match(icons[0], /rotate-45/);
+  assert.doesNotMatch(icons[1], /rotate-45/);
+});
+
+test('Accordion grow: server markup keeps a closed answer hidden, inside a grid that grows rows', () => {
+  const out = accordion({ grow: true, defaultOpen: ['refunds'] });
+  const open = panelOf(out, 'refunds');
+  const closed = panelOf(out, 'plans');
+  assert.doesNotMatch(open, /hidden/);
+  assert.match(closed, / hidden=""/);
+  for (const panel of [open, closed]) {
+    assert.match(panel, /role="region"/);
+    assert.doesNotMatch(panel, /inert|aria-hidden/);
+  }
+  const grids = out.match(/<div class="grid [^"]*">/g);
+  assert.equal(grids.length, 2);
+  for (const grid of grids) {
+    assert.match(grid, /transition-\[grid-template-rows\] duration-\[var\(--os-duration-section\)\] ease-section motion-reduce:transition-none/);
+  }
+  assert.match(grids[0], /grid-rows-\[1fr\]/);
+  assert.match(grids[1], /grid-rows-\[0fr\]/);
+  assert.match(out, /<div class="grid [^"]*"><div class="overflow-hidden"><div class="pb-4 text-body1 text-fg-secondary">Acme refunds/);
+});

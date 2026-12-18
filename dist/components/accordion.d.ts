@@ -27,11 +27,21 @@ interface AccordionProps {
     linkable?: boolean;
     /** Prefixes the ids of the items and their panels */
     id: string;
+    /** `ruled` has hairlines between the items and no box. `boxed` sets each item in its own box on the panel color, with a gap between. Default `ruled`. */
+    look?: 'ruled' | 'boxed';
+    /** `chevron` turns over when open. `plus` turns to a cross when open. Default `chevron`. */
+    icon?: 'chevron' | 'plus';
+    /**
+     * An answer grows open and shrinks closed in place of showing at once. In server HTML and with no script, a closed
+     * answer is `hidden`, as without `grow`. Default false.
+     */
+    grow?: boolean;
 }
 /**
- * Headings that each hold a full-width button opening a panel under it, with hairlines between and no box.
+ * Headings that each hold a full-width button opening a panel under it, with hairlines between and no box, or each in
+ * its own box with `look="boxed"`.
  * Closed panels are in the server HTML, `hidden`. A panel is a `region` named by its heading when there are 6 items
  * or fewer. Up, Down, Home and End move between the headings.
  */
-export default function Accordion({ items, multiple, defaultOpen, open, onOpenChange, headingLevel, linkable, id, }: AccordionProps): React.JSX.Element;
+export default function Accordion({ items, multiple, defaultOpen, open, onOpenChange, headingLevel, linkable, id, look, icon, grow, }: AccordionProps): React.JSX.Element;
 export { Accordion };

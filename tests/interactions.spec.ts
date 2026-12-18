@@ -12151,3 +12151,88 @@ test.describe('PlanGrid', () => {
     expect(new Set(await tops()).size).toBe(1);
   });
 });
+
+test.describe('Accordion grow', () => {
+  const growUrl = '/iframe.html?id=components-accordion--grow-deep-link&viewMode=story';
+  const panel = (page: Page, item: string) => page.locator(`#grow-${item}-panel`);
+  // Once the script runs, a closed answer leaves `hidden` for `inert`
+  const ready = async (page: Page) => expect(panel(page, 'refunds')).toHaveAttribute('inert', '');
+  // Opens an item and reads the answer's height mid-way and at the end, in the page so no round trip skews the timing
+  const heights = (page: Page, item: string) =>
+    page.evaluate(async (item) => {
+      const region = document.getElementById(`grow-${item}-panel`)!;
+      const grid = region.firstElementChild as HTMLElement;
+      const full = (grid.firstElementChild!.firstElementChild as HTMLElement).scrollHeight;
+      document.getElementById(`grow-${item}-button`)!.click();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const first = grid.getBoundingClientRect().height;
+      await new Promise((r) => setTimeout(r, 250));
+      const mid = grid.getBoundingClientRect().height;
+      await new Promise((r) => setTimeout(r, 700));
+      return { full, first, mid, end: grid.getBoundingClientRect().height };
+    }, item);
+
+  test('a closed answer is not found by Tab and not in the accessibility tree', async ({ page }) => {
+    await page.goto(growUrl);
+    await ready(page);
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('hidden', /.*/);
+    await expect(panel(page, 'refunds')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.getByRole('link', { name: 'hello@acme.example' })).toHaveCount(0);
+    await expect(page.getByRole('region')).toHaveCount(0);
+    const refunds = page.getByRole('button', { name: 'Can I get a refund?' });
+    await refunds.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'How do I add a member?' })).toBeFocused();
+    // Open, the link is read and reached by Tab
+    await refunds.click();
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('inert', '');
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('aria-hidden', /.*/);
+    await expect(page.getByRole('region', { name: 'Can I get a refund?' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'hello@acme.example' })).toBeFocused();
+  });
+
+  test('opening grows the answer over time and ends at full height', async ({ page }) => {
+    await page.goto(growUrl);
+    await ready(page);
+    const { full, first, mid, end } = await heights(page, 'members');
+    expect(full).toBeGreaterThan(20);
+    expect(first).toBeLessThan(full);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(full - 1);
+    expect(Math.abs(end - full)).toBeLessThanOrEqual(1);
+  });
+
+  test('with reduced motion the answer opens at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(growUrl);
+    await ready(page);
+    const { full, first } = await heights(page, 'members');
+    expect(Math.abs(first - full)).toBeLessThanOrEqual(1);
+  });
+
+  test('a deep link opens a growing item', async ({ page }) => {
+    await page.goto(`${growUrl}#grow-refunds`);
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('link', { name: 'hello@acme.example' })).toBeVisible();
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('inert', '');
+    await expect(panel(page, 'plans')).toHaveAttribute('inert', '');
+  });
+
+  test('Up, Down, Home and End still move between the questions', async ({ page }) => {
+    await page.goto(growUrl);
+    await ready(page);
+    const buttons = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await buttons.nth(0).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(buttons.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(buttons.nth(3)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(buttons.nth(0)).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(buttons.nth(3)).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(buttons.nth(0)).toBeFocused();
+  });
+});

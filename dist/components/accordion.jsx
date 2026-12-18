@@ -1,22 +1,41 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { focusRing } from './sharedStyles';
 import { hashItem, nextHeading, normalizeOpen, toggleOpen } from '../internal/accordion';
 // More than this many open-able regions are noise for a screen reader's landmark list
 var MAX_REGIONS = 6;
 /**
- * Headings that each hold a full-width button opening a panel under it, with hairlines between and no box.
+ * Headings that each hold a full-width button opening a panel under it, with hairlines between and no box, or each in
+ * its own box with `look="boxed"`.
  * Closed panels are in the server HTML, `hidden`. A panel is a `region` named by its heading when there are 6 items
  * or fewer. Up, Down, Home and End move between the headings.
  */
 export default function Accordion(_a) {
-    var items = _a.items, _b = _a.multiple, multiple = _b === void 0 ? true : _b, _c = _a.defaultOpen, defaultOpen = _c === void 0 ? [] : _c, open = _a.open, onOpenChange = _a.onOpenChange, _d = _a.headingLevel, headingLevel = _d === void 0 ? 3 : _d, _e = _a.linkable, linkable = _e === void 0 ? false : _e, id = _a.id;
+    var items = _a.items, _b = _a.multiple, multiple = _b === void 0 ? true : _b, _c = _a.defaultOpen, defaultOpen = _c === void 0 ? [] : _c, open = _a.open, onOpenChange = _a.onOpenChange, _d = _a.headingLevel, headingLevel = _d === void 0 ? 3 : _d, _e = _a.linkable, linkable = _e === void 0 ? false : _e, id = _a.id, _f = _a.look, look = _f === void 0 ? 'ruled' : _f, _g = _a.icon, icon = _g === void 0 ? 'chevron' : _g, _h = _a.grow, grow = _h === void 0 ? false : _h;
     var ids = items.map(function (item) { return item.id; });
-    var _f = useState(function () { return normalizeOpen(defaultOpen, ids, multiple); }), inner = _f[0], setInner = _f[1];
+    var _j = useState(function () { return normalizeOpen(defaultOpen, ids, multiple); }), inner = _j[0], setInner = _j[1];
     var controlled = open !== undefined;
     var current = normalizeOpen(controlled ? open : inner, ids, multiple);
     var buttons = useRef([]);
+    var panels = useRef([]);
+    // A growing answer stays `hidden` until the script runs, then closes by height and is `inert`
+    var _k = useState(false), ready = _k[0], setReady = _k[1];
+    useEffect(function () {
+        if (grow)
+            setReady(true);
+    }, [grow]);
+    // React 18 and 19 treat the `inert` prop differently, so it is set on the element here
+    useEffect(function () {
+        panels.current.forEach(function (panel, index) {
+            if (!panel)
+                return;
+            if (grow && ready && !current.includes(ids[index]))
+                panel.setAttribute('inert', '');
+            else
+                panel.removeAttribute('inert');
+        });
+    });
     // The effect below reads the latest values through here, so the hashchange listener is not re-bound on every render
     var latest = useRef({ current: current, controlled: controlled, multiple: multiple, onOpenChange: onOpenChange });
     latest.current = { current: current, controlled: controlled, multiple: multiple, onOpenChange: onOpenChange };
@@ -78,7 +97,11 @@ export default function Accordion(_a) {
     };
     var Heading = "h".concat(headingLevel);
     var regions = items.length <= MAX_REGIONS;
-    return (<div className="w-full border-y border-misc-divider divide-y divide-misc-divider">
+    var boxed = look === 'boxed';
+    var Toggle = icon === 'plus' ? Plus : ChevronDown;
+    var turned = icon === 'plus' ? 'rotate-45' : 'rotate-180';
+    var answer = 'pb-4 text-body1 text-fg-secondary';
+    return (<div className={boxed ? 'flex w-full flex-col gap-medium' : 'w-full border-y border-misc-divider divide-y divide-misc-divider'}>
       {items.map(function (item, index) {
             var isOpen = current.includes(item.id);
             var headingId = "".concat(id, "-").concat(item.id);
@@ -88,7 +111,7 @@ export default function Accordion(_a) {
             // With a second line, names point at the title's own span: a reference to the button would read both lines
             var titleId = secondTitle ? "".concat(headingId, "-title") : undefined;
             var secondId = secondTitle ? "".concat(headingId, "-second") : undefined;
-            return (<div key={item.id}>
+            return (<div key={item.id} className={boxed ? 'rounded-container bg-background-panel px-large' : undefined}>
             <Heading id={headingId} aria-labelledby={titleId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
               <button ref={function (el) {
                     buttons.current[index] = el;
@@ -97,12 +120,20 @@ export default function Accordion(_a) {
                     <span id={titleId} className="min-w-0 break-words">{item.title}</span>
                     <span id={secondId} className="truncate text-body2 text-fg-secondary">{secondTitle}</span>
                   </span>) : (<span className="min-w-0 break-words">{item.title}</span>)}
-                <ChevronDown aria-hidden strokeWidth={2} className={"h-6 w-6 shrink-0 text-fg-secondary transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ".concat(isOpen ? 'rotate-180' : '')}/>
+                <Toggle aria-hidden strokeWidth={2} className={"h-6 w-6 shrink-0 text-fg-secondary transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ".concat(isOpen ? turned : '')}/>
               </button>
             </Heading>
-            <div id={panelId} hidden={!isOpen} role={regions ? 'region' : undefined} aria-labelledby={regions ? titleId !== null && titleId !== void 0 ? titleId : buttonId : undefined} className="pb-4 text-body1 text-fg-secondary">
-              {item.content}
-            </div>
+            {grow ? (<div ref={function (el) {
+                        panels.current[index] = el;
+                    }} id={panelId} hidden={!isOpen && !ready} role={regions ? 'region' : undefined} aria-labelledby={regions ? titleId !== null && titleId !== void 0 ? titleId : buttonId : undefined} aria-hidden={!isOpen && ready ? true : undefined}>
+                <div className={"grid ".concat(isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]', " transition-[grid-template-rows] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none")}>
+                  <div className="overflow-hidden">
+                    <div className={answer}>{item.content}</div>
+                  </div>
+                </div>
+              </div>) : (<div id={panelId} hidden={!isOpen} role={regions ? 'region' : undefined} aria-labelledby={regions ? titleId !== null && titleId !== void 0 ? titleId : buttonId : undefined} className={answer}>
+                {item.content}
+              </div>)}
           </div>);
         })}
     </div>);

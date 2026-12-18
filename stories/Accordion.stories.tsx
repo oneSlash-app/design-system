@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import Accordion from "../components/accordion";
 import SiteHeader from "../components/siteHeader";
 import Paragraph from "../components/paragraph";
+import SectionIntro from "../components/sectionIntro";
+import SiteSection from "../components/siteSection";
 
 const meta: Meta<typeof Accordion> = {
   title: "Components/Accordion",
@@ -125,4 +127,37 @@ function PreviewBox() {
 
 export const SecondTitle: Story = {
   render: () => <PreviewBox />,
+};
+
+// Each question in its own box; the plus turns to a cross and the answer grows open. One open at a time.
+export const BoxesPlusGrow: Story = {
+  name: "Boxes with a plus that grows",
+  args: { id: "accordion-boxes", items: faq, look: "boxed", icon: "plus", grow: true, multiple: false, defaultOpen: ["plans"] },
+};
+
+// The boxes on the right of a section's name, as on a site's FAQ. The frame is the window's width, past the 560px
+// that the other stories get.
+export const BoxesBesideIntro: Story = {
+  name: "Boxes in SectionIntro beside",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div style={{ margin: "-1rem", width: "100vw" }}>
+      <SiteSection>
+        <SectionIntro layout="beside" name="Questions" statement="What people ask before they start with Acme.">
+          <Accordion id="accordion-beside" items={faq} look="boxed" icon="plus" grow multiple={false} />
+        </SectionIntro>
+      </SiteSection>
+    </div>
+  ),
+};
+
+// For tests/interactions.spec.ts only: growing answers that open from the address; one answer holds a link
+const withLink = faq.map((item) =>
+  item.id === "refunds"
+    ? { ...item, content: <Paragraph>Write to <a href="mailto:hello@acme.example">hello@acme.example</a> within 14 days of a charge.</Paragraph> }
+    : item,
+);
+export const GrowDeepLink: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  args: { id: "grow", items: withLink, look: "boxed", icon: "plus", grow: true, linkable: true },
 };
