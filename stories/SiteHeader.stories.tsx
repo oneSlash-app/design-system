@@ -4,6 +4,8 @@ import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TabsContainer from "../components/tabsContainer";
+import SiteSection from "../components/siteSection";
+import Heading from "../components/heading";
 import Tab from "../components/tab";
 
 const meta: Meta<typeof SiteHeader> = {
@@ -232,4 +234,95 @@ export const Surfaces: Story = {
     </Bleed>
     );
   },
+};
+
+const ToneCopy = ({ title }: { title: string }) => (
+  <div style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 240 }}>
+    <Heading level={2}>{title}</Heading>
+    <Paragraph tone="secondary">Dana Lee sets up the workspace once. Every team gets the same shared plan.</Paragraph>
+  </div>
+);
+
+// Room below the last section, so the tests can scroll every section past the bar
+const toneRoom = <div style={{ height: 1600 }} />;
+
+// The name as text, in the text color, so the brand reads on both tones
+const toneBrand = { href: "/", name: "Acme" };
+
+// The bar takes the tone of what is under its bottom edge: dark over the inverse section, and over the turning section
+// once it has turned. The shot is at the top, over the page.
+export const FollowsTheTone: Story = {
+  name: "Follows the tone",
+  render: () => (
+    <Bleed>
+      <SiteHeader surface="clear" followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction} />
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme" />
+      </SiteSection>
+      <SiteSection tone="inverse" id="inverse">
+        <ToneCopy title="One plan for every team" />
+      </SiteSection>
+      <SiteSection id="between">
+        <ToneCopy title="Owners for every step" />
+      </SiteSection>
+      <SiteSection toneTurn id="turns">
+        <ToneCopy title="Ship on the same day" />
+      </SiteSection>
+      <SiteSection id="after">
+        <ToneCopy title="Start with Acme today" />
+      </SiteSection>
+      {toneRoom}
+    </Bleed>
+  ),
+};
+
+// The same bar over a dark first section, pulled up under it: the bar is dark at the top of the page, as the shot shows.
+// It turns to the page tone once the page section is under it.
+export const DarkUnderTheBar: Story = {
+  name: "Dark under the bar",
+  render: () => (
+    <Bleed>
+      <SiteHeader surface="clear" followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction} />
+      <SiteSection tone="inverse" underHeader id="inverse-first">
+        <ToneCopy title="One plan for every team" />
+      </SiteSection>
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme" />
+      </SiteSection>
+      {toneRoom}
+    </Bleed>
+  ),
+};
+
+// For tests/interactions.spec.ts only: the Follows the tone page with any surface (`&args=surface:glass`), or with a
+// turning section first, pulled up under the bar, so it is under the bar when it turns (`&args=turnFirst:!true`)
+export const FollowsTheToneProbe: StoryObj<React.ComponentProps<typeof SiteHeader> & { turnFirst?: boolean }> = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  args: { surface: "clear", turnFirst: false },
+  render: ({ turnFirst, ...args }) => (
+    <Bleed>
+      <SiteHeader {...args} followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction} />
+      {turnFirst && (
+        <SiteSection toneTurn underHeader id="first">
+          <ToneCopy title="Ship on the same day" />
+        </SiteSection>
+      )}
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme" />
+      </SiteSection>
+      <SiteSection tone="inverse" id="inverse">
+        <ToneCopy title="One plan for every team" />
+      </SiteSection>
+      <SiteSection id="between">
+        <ToneCopy title="Owners for every step" />
+      </SiteSection>
+      <SiteSection toneTurn id="turns">
+        <ToneCopy title="Ship on the same day" />
+      </SiteSection>
+      <SiteSection id="after">
+        <ToneCopy title="Start with Acme today" />
+      </SiteSection>
+      {toneRoom}
+    </Bleed>
+  ),
 };

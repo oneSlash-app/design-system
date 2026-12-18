@@ -12413,3 +12413,1064 @@ test.describe('Accordion grow', () => {
     await expect(buttons.nth(0)).toBeFocused();
   });
 });
+
+test.describe('useAutoAdvance', () => {
+  const url = '/iframe.html?id=hooks-useautoadvance--probe&viewMode=story';
+  const step = (page: Page) => page.getByTestId('step');
+  // The clock is paused before the page loads, so the hook's first timer runs only when the test says so
+  const open = async (page: Page, query = '') => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(url + query);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  };
+
+  test('moves at 6000ms and not before', async ({ page }) => {
+    await open(page);
+    await page.clock.runFor(5999);
+    await expect(step(page)).toHaveText('0');
+    await page.clock.runFor(1);
+    await expect(step(page)).toHaveText('1');
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('2');
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('0');
+  });
+
+  test('an interval of 2000 still waits 6000ms', async ({ page }) => {
+    await open(page, '&args=interval:2000');
+    await page.clock.runFor(5999);
+    await expect(step(page)).toHaveText('0');
+    await page.clock.runFor(1);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('hover holds, leaving resumes, and the Button still reads Pause', async ({ page }) => {
+    await open(page);
+    await page.getByTestId('held').hover();
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.mouse.move(1000, 700);
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('focus inside holds, Tab out resumes', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Connect' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Invite' })).toBeFocused();
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('0');
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Remove' })).toBeFocused();
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('Pause stops it and Play starts it again', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('0');
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('picking a step pauses', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Ship' }).click();
+    await expect(step(page)).toHaveText('2');
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.mouse.move(1000, 700);
+    await page.locator('body').evaluate((b) => (document.activeElement as HTMLElement | null)?.blur());
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('2');
+  });
+
+  test('reduced motion starts stopped and never moves', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(url);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.clock.runFor(20000);
+    await expect(step(page)).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  });
+
+  // Counts the page's pending timers of 6000ms. Added after the clock, so it wraps the clock's setTimeout.
+  const trackTimers = (page: Page) =>
+    page.addInitScript(() => {
+      const pending = new Set<unknown>();
+      const set = window.setTimeout;
+      const clear = window.clearTimeout;
+      (window as unknown as { pendingSteps: () => number }).pendingSteps = () => pending.size;
+      window.setTimeout = ((fn: () => void, ms?: number, ...rest: unknown[]) => {
+        const id = set(() => {
+          pending.delete(id);
+          fn();
+        }, ms, ...rest);
+        if (ms === 6000) pending.add(id);
+        return id;
+      }) as typeof window.setTimeout;
+      window.clearTimeout = ((id?: number) => {
+        pending.delete(id);
+        clear(id);
+      }) as typeof window.clearTimeout;
+    });
+  const pendingSteps = (page: Page) => page.evaluate(() => (window as unknown as { pendingSteps: () => number }).pendingSteps());
+
+  test('taken away, it leaves no timer behind', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await trackTimers(page);
+    await page.goto(url);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect.poll(() => pendingSteps(page)).toBe(1);
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await expect(step(page)).toHaveCount(0);
+    expect(await pendingSteps(page)).toBe(0);
+  });
+
+  test('a focused element that is removed does not hold it for good', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('2');
+  });
+
+  test('paused: true starts stopped', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(`${url}&args=paused:!true`);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.clock.runFor(20000);
+    await expect(step(page)).toHaveText('0');
+  });
+
+  test('one step sets no timer', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await trackTimers(page);
+    await page.goto(`${url}&args=count:1`);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    expect(await pendingSteps(page)).toBe(0);
+    await page.clock.runFor(20000);
+    await expect(step(page)).toHaveText('0');
+  });
+});
+
+test.describe('TabbedPanels and side tabs', () => {
+  const side = '/iframe.html?id=components-tabbedpanels--side&viewMode=story';
+  const top = '/iframe.html?id=components-tabbedpanels--top&viewMode=story';
+  const box = async (l: Locator) => (await l.boundingBox())!;
+  // The pill is the track's first child; it sits behind the selected tab once it stops sliding
+  const pillOnSelected = async (page: Page) => {
+    const pill = page.locator('[role="tablist"] > span[aria-hidden]');
+    const tab = page.locator('[role="tab"][aria-selected="true"]');
+    await expect.poll(async () => {
+      const [p, t] = [await box(pill), await box(tab)];
+      return [p.x, p.y, p.width, p.height].map((n, i) => Math.round(n - [t.x, t.y, t.width, t.height][i]) + 0);
+    }).toEqual([0, 0, 0, 0]);
+  };
+
+  test('at 1024 the tabs are a column with the panel to their right', async ({ page }) => {
+    await page.goto(side);
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(5);
+    const boxes = await Promise.all((await tabs.all()).map(box));
+    for (let i = 1; i < boxes.length; i++) {
+      expect(Math.round(boxes[i].x)).toBe(Math.round(boxes[0].x));
+      expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y);
+    }
+    const panel = await box(page.getByRole('tabpanel'));
+    expect(panel.x).toBeGreaterThanOrEqual(boxes[0].x + boxes[0].width);
+    await pillOnSelected(page);
+  });
+
+  test('at 375 the tabs are one row that scrolls inside itself, and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(side);
+    await expect(page.getByRole('tab')).toHaveCount(5);
+    const boxes = await Promise.all((await page.getByRole('tab').all()).map(box));
+    for (let i = 1; i < boxes.length; i++) {
+      expect(Math.round(boxes[i].y)).toBe(Math.round(boxes[0].y));
+      expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x);
+    }
+    const track = page.getByRole('tablist');
+    expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const panel = await box(page.getByRole('tabpanel'));
+    expect(panel.y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+    await pillOnSelected(page);
+  });
+
+  test('Arrow Down and Up move and select in side', async ({ page }) => {
+    await page.goto(side);
+    await page.getByRole('tab', { name: /Connect your inbox/ }).focus();
+    await page.keyboard.press('ArrowDown');
+    const second = page.getByRole('tab', { name: /Sort what comes in/ });
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'acme-sort-tab');
+    await pillOnSelected(page);
+    await page.keyboard.press('ArrowUp');
+    const first = page.getByRole('tab', { name: /Connect your inbox/ });
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('Arrow Down does nothing in a top row', async ({ page }) => {
+    await page.goto(top);
+    const first = page.getByRole('tab', { name: 'Inbox' });
+    await first.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('in top the pill follows a click, and Tab from the selected tab lands on its panel', async ({ page }) => {
+    await page.goto(top);
+    await pillOnSelected(page);
+    await page.getByRole('tab', { name: 'Projects' }).click();
+    await pillOnSelected(page);
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'acme-projects-panel');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#acme-projects-panel')).toBeFocused();
+  });
+
+  test('in side Tab from the selected tab lands on its panel', async ({ page }) => {
+    await page.goto(side);
+    await page.getByRole('tab', { name: /Connect your inbox/ }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#acme-connect-panel')).toBeFocused();
+  });
+});
+
+test.describe('CardStrip', () => {
+  const url = '/iframe.html?id=components-cardstrip--six-cards&viewMode=story';
+  const strip = (page: Page) => page.getByRole('region', { name: 'What Acme can do' });
+  const row = (page: Page) => strip(page).locator('ul');
+  const playState = (page: Page) => row(page).evaluate((el) => getComputedStyle(el).animationPlayState);
+  const open = async (page: Page) => {
+    await page.goto(url);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  };
+  // Where the row is now, read from its transform
+  const offset = (page: Page) => row(page).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+  test('moves with the strip keyframe, one cycle 60s for six cards', async ({ page }) => {
+    await open(page);
+    const anim = await row(page).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { name: s.animationName, duration: s.animationDuration, count: s.animationIterationCount, timing: s.animationTimingFunction };
+    });
+    expect(anim).toEqual({ name: 'os-strip-move', duration: '60s', count: 'infinite', timing: 'linear' });
+    expect(await row(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-strip-cards').trim())).toBe('6');
+    // The row moves by one set (--os-strip-set), which is exactly where the first copy starts
+    const [first, copy, set] = await row(page).evaluate((el) => {
+      const lis = el.querySelectorAll(':scope > li');
+      return [lis[0].getBoundingClientRect().x, lis[6].getBoundingClientRect().x, parseFloat(getComputedStyle(el).getPropertyValue('--os-strip-set'))];
+    });
+    expect(copy - first).toBeCloseTo(set, 0);
+  });
+
+  // Puts the strip's animation at each point of one loop and reads where the row is
+  const acrossTheLoop = (page: Page) =>
+    row(page).evaluate((el) => {
+      const anim = el.getAnimations()[0];
+      anim.pause();
+      const duration = Number(anim.effect!.getTiming().duration);
+      const viewport = el.parentElement!.getBoundingClientRect();
+      const lis = el.querySelectorAll<HTMLElement>(':scope > li');
+      const n = Number(getComputedStyle(el).getPropertyValue('--os-strip-cards'));
+      const at = (t: number) => {
+        anim.currentTime = t * duration;
+        return { right: el.getBoundingClientRect().right, first: lis[0].getBoundingClientRect().x, copy: lis[n].getBoundingClientRect().x };
+      };
+      const points = [0, 0.25, 0.5, 0.75, 0.9999].map(at);
+      return { viewportRight: viewport.right, points, copies: lis.length / n - 1 };
+    });
+
+  for (const [story, cards, width] of [['three-cards', 3, 1280], ['six-cards', 6, 2560]] as const) {
+    test(`${cards} cards at ${width}px: no empty space before the loop starts over`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/iframe.html?id=components-cardstrip--${story}&viewMode=story`);
+      await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+      await expect.poll(() => row(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-strip-set'))).not.toBe('');
+      const { viewportRight, points, copies } = await acrossTheLoop(page);
+      expect(copies).toBeGreaterThan(1);
+      for (const p of points) expect(p.right).toBeGreaterThanOrEqual(viewportRight);
+      // At the end of the loop the first copy is where the first card started, so the wrap does not jump
+      expect(points[4].copy).toBeCloseTo(points[0].first, 0);
+      // The copies stay out of reach
+      await expect(strip(page).getByRole('link')).toHaveCount(cards);
+      for (const copy of await row(page).locator(':scope > li[aria-hidden="true"]').all()) await expect(copy).toHaveAttribute('inert', '');
+    });
+  }
+
+  test('Tab through the cards and out leaves the viewport scrolled back to the start', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    await page.keyboard.press('Tab');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="region"]'))).toBe(false);
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBe(0);
+  });
+
+  test('reduced motion turning on while Pause has focus moves focus to the strip', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Pause' }).focus();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(strip(page)).toBeFocused();
+  });
+
+  test("'Pause' is the first Tab stop, then the six cards once, then out of the strip", async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    const seen: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      seen.push(await page.evaluate(() => (document.activeElement as HTMLAnchorElement).getAttribute('href') ?? ''));
+      expect(await page.evaluate(() => !!document.activeElement?.closest('li:not([aria-hidden])'))).toBe(true);
+    }
+    expect(seen).toEqual(['#plans', '#owners', '#notes', '#status', '#agent', '#summary']);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="region"]'))).toBe(false);
+  });
+
+  test('the copies are inert and out of the accessibility tree', async ({ page }) => {
+    await open(page);
+    const copies = row(page).locator(':scope > li[aria-hidden="true"]');
+    await expect(copies).toHaveCount(6);
+    for (const copy of await copies.all()) await expect(copy).toHaveAttribute('inert', '');
+    await expect(strip(page).getByRole('link')).toHaveCount(6);
+    await expect(strip(page).getByRole('heading')).toHaveCount(6);
+    const snapshot = await strip(page).ariaSnapshot();
+    expect(snapshot.match(/link "One plan for every team"/g)).toHaveLength(1);
+  });
+
+  test('hover and focus inside hold the strip', async ({ page }) => {
+    await open(page);
+    expect(await playState(page)).toBe('running');
+    await strip(page).hover();
+    expect(await playState(page)).toBe('paused');
+    await page.mouse.move(0, 0);
+    expect(await playState(page)).toBe('running');
+    await strip(page).getByRole('link').first().focus();
+    expect(await playState(page)).toBe('paused');
+    await page.getByRole('button', { name: 'Pause' }).focus();
+    expect(await playState(page)).toBe('running');
+  });
+
+  test("'Pause' pauses and reads 'Play' with focus kept; 'Play' starts it again", async ({ page }) => {
+    await open(page);
+    await page.mouse.move(0, 0);
+    const button = page.getByRole('button', { name: 'Pause' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const play = page.getByRole('button', { name: 'Play' });
+    await expect(play).toBeFocused();
+    // Paused, the keyframe is off and the row is the still one that scrolls
+    expect(await row(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    const at = await offset(page);
+    await page.waitForTimeout(300);
+    expect(await offset(page)).toBe(at);
+    // Focus stays on the Button, outside the held viewport, so the strip moves again
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    expect(await playState(page)).toBe('running');
+    await expect.poll(() => offset(page)).toBeLessThan(at);
+  });
+
+  test("paused, the row stays where it was and scrolls, and Tab reaches the last card in view; 'Play' goes on from there", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await open(page);
+    await page.mouse.move(0, 0);
+    // Let the row move a little, so a jump on Pause would show
+    await expect.poll(() => offset(page)).toBeLessThan(-20);
+    const firstX = () => row(page).evaluate((el) => el.querySelector('li')!.getBoundingClientRect().x);
+    await page.getByRole('button', { name: 'Pause' }).focus();
+    const before = await firstX();
+    const movedBy = await offset(page);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
+    // The still row: no keyframe, a region that scrolls and takes focus, at the same place
+    expect(await row(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await expect(strip(page)).toHaveAttribute('tabindex', '0');
+    await expect(strip(page)).toHaveCSS('overflow-x', 'auto');
+    expect(Math.abs((await firstX()) - before)).toBeLessThan(40);
+    // Tab: the region, then the six cards, and the last one is in view
+    await page.keyboard.press('Tab');
+    await expect(strip(page)).toBeFocused();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    const last = strip(page).getByRole('link').last();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    const box = await last.boundingBox();
+    const view = await strip(page).boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(view!.x - 1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(view!.x + view!.width + 1);
+    // Focus leaving a paused strip keeps its scroll
+    const scrolled = await strip(page).evaluate((el) => el.scrollLeft);
+    await page.getByRole('button', { name: 'Play' }).focus();
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBe(scrolled);
+    // 'Play': the scroll goes back to the start and the keyframe runs again
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBe(0);
+    expect(await playState(page)).toBe('running');
+    await expect(strip(page)).not.toHaveAttribute('tabindex', '0');
+    // It goes on from where it paused, not from the start
+    expect(Math.abs((await offset(page)) - movedBy)).toBeLessThan(40);
+  });
+
+  test('with reduced motion: no animation, no copy, no Button, and the row scrolls sideways at 375', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url);
+    await expect(strip(page)).toBeVisible();
+    await expect(row(page).locator(':scope > li')).toHaveCount(6);
+    await expect(page.getByRole('button')).toHaveCount(0);
+    expect(await row(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await expect(row(page).locator('[aria-hidden="true"]')).toHaveCount(0);
+    await expect(strip(page)).toHaveAttribute('tabindex', '0');
+    expect(await strip(page).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // A keyboard can scroll it
+    await strip(page).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => strip(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('SiteSection toneTurn', () => {
+  const url = '/iframe.html?id=components-sitesection--a-section-that-turns&viewMode=story';
+  const section = (page: Page) => page.locator('#turns');
+  const mode = (page: Page) => section(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-mode').trim());
+  const background = (page: Page) => section(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Scrolls so the section's top sits at this share of the window height from the window top
+  const topAt = (page: Page, share: number) =>
+    section(page).evaluate((el, share) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top - window.innerHeight * share);
+    }, share);
+  const turned = (page: Page, on: boolean) => expect.poll(() => section(page).evaluate((el) => el.classList.contains('dark'))).toBe(on);
+
+  test('page tone with its top at 30% from the window top, dark at 20%, page again on the way up', async ({ page }) => {
+    await page.goto(url);
+    await section(page).waitFor();
+    await topAt(page, 0.3);
+    await page.waitForTimeout(200);
+    expect(await mode(page)).toBe('light');
+    await topAt(page, 0.2);
+    await expect.poll(() => mode(page)).toBe('dark');
+    await topAt(page, 0.3);
+    await expect.poll(() => mode(page)).toBe('light');
+  });
+
+  test('the background eases between the two tones', async ({ page }) => {
+    await page.goto(url);
+    await section(page).waitFor();
+    await expect(section(page)).toHaveCSS('transition-property', 'background-color, color');
+    await expect(section(page)).toHaveCSS('transition-duration', '0.6s');
+    const light = await background(page);
+    // Scroll, wait in the page for the color transition to start, and hold it at 300ms of its 600ms
+    const mid = await section(page).evaluate(async (el) => {
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.2);
+      for (let i = 0; i < 20; i++) {
+        const transition = el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === 'background-color');
+        if (transition) {
+          transition.pause();
+          transition.currentTime = 300;
+          const color = getComputedStyle(el).backgroundColor;
+          transition.finish();
+          return color;
+        }
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      return null;
+    });
+    await turned(page, true);
+    const dark = await background(page);
+    expect(mid).not.toBeNull();
+    expect(dark).not.toBe(light);
+    expect(mid).not.toBe(light);
+    expect(mid).not.toBe(dark);
+  });
+
+  test('one os-tone-change for each turn, the first on mount, none when it leaves at the top', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __tones: string[] };
+      w.__tones = [];
+      window.addEventListener('os-tone-change', (e) => w.__tones.push((e as CustomEvent).detail.tone));
+    });
+    const tones = () => page.evaluate(() => (window as unknown as { __tones: string[] }).__tones);
+    await page.goto(url);
+    await expect.poll(tones).toEqual(['page']);
+    await topAt(page, 0.2);
+    await expect.poll(tones).toEqual(['page', 'dark']);
+    await topAt(page, 0.1);
+    // Past the section: it has left at the top and stays dark
+    await section(page).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 10));
+    expect(await section(page).evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
+    await page.waitForTimeout(200);
+    expect(await mode(page)).toBe('dark');
+    expect(await tones()).toEqual(['page', 'dark']);
+    await topAt(page, 0.3);
+    await expect.poll(tones).toEqual(['page', 'dark', 'page']);
+  });
+
+  test('a jump scroll lands on the right tone', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __tones: string[] };
+      w.__tones = [];
+      window.addEventListener('os-tone-change', (e) => w.__tones.push((e as CustomEvent).detail.tone));
+    });
+    const tones = () => page.evaluate(() => (window as unknown as { __tones: string[] }).__tones);
+    await page.goto(url);
+    await expect.poll(tones).toEqual(['page']);
+    // From the top to far below the section in one jump: dark
+    await section(page).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 200));
+    expect(await section(page).evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
+    await expect.poll(() => mode(page)).toBe('dark');
+    await expect.poll(tones).toEqual(['page', 'dark']);
+    // Back to the top in one jump: page tone
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => mode(page)).toBe('light');
+    await expect.poll(tones).toEqual(['page', 'dark', 'page']);
+  });
+
+  test('reduced motion: the tone still changes, with no transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await section(page).waitFor();
+    await expect(section(page)).toHaveCSS('transition-duration', '0s');
+    await topAt(page, 0.2);
+    await expect.poll(() => mode(page)).toBe('dark');
+    await expect(section(page)).toHaveCSS('transition-duration', '0s');
+  });
+});
+
+test.describe('SiteSection fadeUnderHeader', () => {
+  const url = '/iframe.html?id=components-sitesection--fade-scrolling&viewMode=story';
+  const block = (page: Page, n: number) => page.getByTestId(`block-${n}`);
+  const filter = (page: Page, n: number) => block(page, n).evaluate((el) => getComputedStyle(el).filter);
+  // Scrolls so the block's bottom sits this many px from the window top
+  const bottomAt = (page: Page, n: number, y: number) =>
+    block(page, n).evaluate((el, y) => {
+      window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - y);
+    }, y);
+  const parse = (value: string) => {
+    const m = value.match(/^blur\(([\d.]+)px\) opacity\(([\d.]+)\)$/);
+    return m ? { blur: Number(m[1]), opacity: Number(m[2]) } : null;
+  };
+
+  test('a short block is sharp with its bottom at 200px, between at 110px, gone at 50px', async ({ page }) => {
+    await page.goto(url);
+    await block(page, 1).waitFor();
+    await bottomAt(page, 1, 200);
+    await expect.poll(() => filter(page, 1)).toBe('none');
+    await bottomAt(page, 1, 110);
+    await expect.poll(async () => {
+      const f = parse(await filter(page, 1));
+      return !!f && f.blur > 0 && f.blur < 8 && f.opacity > 0 && f.opacity < 1;
+    }).toBe(true);
+    await bottomAt(page, 1, 50);
+    await expect.poll(() => filter(page, 1)).toBe('blur(8px) opacity(0)');
+  });
+
+  test('a block 800px tall is sharp while its bottom is at 400px', async ({ page }) => {
+    await page.goto(url);
+    await block(page, 2).waitFor();
+    expect((await block(page, 2).boundingBox())!.height).toBe(800);
+    await bottomAt(page, 2, 400);
+    await page.waitForTimeout(100);
+    expect(await block(page, 2).evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(0);
+    expect(await filter(page, 2)).toBe('none');
+  });
+
+  test('nothing fades at the top of the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-sitesection--fade-under-the-header&viewMode=story');
+    await block(page, 5).waitFor();
+    await page.waitForTimeout(100);
+    for (const n of [1, 2, 3, 4, 5]) expect(await filter(page, n)).toBe('none');
+  });
+
+  test('reduced motion: nothing fades', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await block(page, 1).waitFor();
+    await bottomAt(page, 1, 50);
+    await page.waitForTimeout(100);
+    expect(await filter(page, 1)).toBe('none');
+  });
+});
+
+test.describe('SiteHeader followTone', () => {
+  const url = (args = '') => `/iframe.html?id=components-siteheader--follows-the-tone-probe&viewMode=story${args ? `&args=${args}` : ''}`;
+  const bar = (page: Page) => page.getByRole('banner');
+  const isDark = (page: Page) => bar(page).evaluate((el) => el.classList.contains('dark'));
+  const mode = (page: Page) => bar(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-mode').trim());
+  // Scrolls so the section's top (or bottom) sits this many px from the bar's bottom edge
+  const edgeAt = (page: Page, id: string, offset: number, side: 'top' | 'bottom' = 'top') =>
+    page.evaluate(
+      ([id, offset, side]) => {
+        const el = document.getElementById(id as string)!;
+        const barBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+        window.scrollTo(0, el.getBoundingClientRect()[side as 'top' | 'bottom'] + window.scrollY - barBottom - (offset as number));
+      },
+      [id, offset, side] as const,
+    );
+
+  test('dark while an inverse section is under its bottom edge, and light before and after', async ({ page }) => {
+    await page.goto(url());
+    await bar(page).waitFor();
+    expect(await isDark(page)).toBe(false);
+    expect(await mode(page)).toBe('light');
+    // The inverse section's top just under the bar: the bar is still over the page
+    await edgeAt(page, 'inverse', 20);
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(false);
+    // Its top just above the bar's bottom edge
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    expect(await mode(page)).toBe('dark');
+    // Its bottom above the bar's bottom edge: the next section is under it
+    await edgeAt(page, 'inverse', -10, 'bottom');
+    await expect.poll(() => isDark(page)).toBe(false);
+    expect(await mode(page)).toBe('light');
+  });
+
+  test('mid-page, it turns with a toneTurn section once a scroll puts it under the bar, and back', async ({ page }) => {
+    await page.goto(url());
+    await bar(page).waitFor();
+    await edgeAt(page, 'turns', -10);
+    await expect.poll(() => page.locator('#turns').evaluate((el) => el.classList.contains('dark'))).toBe(true);
+    await expect.poll(() => isDark(page)).toBe(true);
+    // The section's top back at 30% of the window: it has turned back, and the page is under the bar
+    await page.locator('#turns').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3));
+    await expect.poll(() => isDark(page)).toBe(false);
+  });
+
+  test('over a toneTurn section already under it, it turns when the section does, from the event, with no scroll', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __scrolls: number; __tones: string[] };
+      w.__scrolls = 0;
+      w.__tones = [];
+      window.addEventListener('scroll', () => w.__scrolls++, { capture: true });
+      window.addEventListener('os-tone-change', (e) => w.__tones.push((e as CustomEvent).detail.tone));
+    });
+    await page.goto(url('turnFirst:!true'));
+    await bar(page).waitFor();
+    await expect.poll(() => isDark(page)).toBe(true);
+    expect(await mode(page)).toBe('dark');
+    const seen = await page.evaluate(() => {
+      const w = window as unknown as { __scrolls: number; __tones: string[] };
+      return { scrolls: w.__scrolls, tones: w.__tones };
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(seen.scrolls).toBe(0);
+    expect(seen.tones).toContain('dark');
+  });
+
+  test('the opened phone menu keeps the page tone while the bar is dark', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url('turnFirst:!true'));
+    await expect.poll(() => isDark(page)).toBe(true);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate((el) => el.closest('.dark'))).toBeNull();
+    expect(await menu.evaluate((el) => getComputedStyle(el).getPropertyValue('--os-mode').trim())).toBe('light');
+    expect(await isDark(page)).toBe(true);
+  });
+
+  test('a resize while the phone menu is open keeps the bar dark, and it is still dark after closing', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url('turnFirst:!true'));
+    await expect.poll(() => isDark(page)).toBe(true);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('os-tone-change', { detail: { tone: 'page' } })));
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden();
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(true);
+  });
+
+  test('a fixed light layer at the bar bottom edge is skipped', async ({ page }) => {
+    await page.goto(url('turnFirst:!true'));
+    await expect.poll(() => isDark(page)).toBe(true);
+    // A banner fixed across the bar's bottom edge, in the page tone, above everything
+    await page.evaluate(() => {
+      const bottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+      const banner = document.createElement('div');
+      banner.id = 'fixed-banner';
+      banner.style.cssText = `position:fixed;left:0;right:0;top:${bottom - 8}px;height:16px;z-index:9999;background:white`;
+      banner.appendChild(document.createElement('span')).textContent = 'Cookies';
+      document.body.appendChild(banner);
+    });
+    expect(await page.evaluate(() => document.elementsFromPoint(innerWidth / 2, document.querySelector('header')!.getBoundingClientRect().bottom - 1)[0].id)).toBe('fixed-banner');
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(true);
+  });
+
+  test('the bar and its links ease their colors', async ({ page }) => {
+    await page.goto(url());
+    await bar(page).waitFor();
+    await expect(bar(page)).toHaveCSS('transition-property', /(^|, )color(,|$)/);
+    await expect(bar(page)).toHaveCSS('transition-duration', '0.2s');
+    const link = bar(page).getByRole('link', { name: 'Pricing' });
+    await expect(link).toHaveCSS('transition-property', /(^|, )color(,|$)/);
+    await expect(link).toHaveCSS('transition-duration', '0.2s');
+  });
+
+  test('reduced motion: the class still changes, with no transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url());
+    await bar(page).waitFor();
+    await expect(bar(page)).toHaveCSS('transition-duration', '0s');
+    await expect(bar(page).getByRole('link', { name: 'Pricing' })).toHaveCSS('transition-duration', '0s');
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    await expect(bar(page)).toHaveCSS('transition-duration', '0s');
+  });
+
+  test('a glass bar follows too', async ({ page }) => {
+    await page.goto(url('surface:glass'));
+    await bar(page).waitFor();
+    const light = await bar(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    await expect(bar(page)).toHaveCSS('backdrop-filter', /blur/);
+    // Wait out the 200ms color transition, then the glass is the dark page color
+    await page.waitForTimeout(400);
+    expect(await bar(page).evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(light);
+  });
+
+  test('clear-until-scrolled keeps one transition, with color added to its list', async ({ page }) => {
+    await page.goto(url('surface:clear-until-scrolled'));
+    await expect(bar(page)).toHaveAttribute('data-first-read', 'false');
+    await expect(bar(page)).toHaveCSS('transition-property', 'background-color, border-color, backdrop-filter, color');
+    await expect(bar(page)).toHaveCSS('transition-duration', '0.6s');
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    await expect(bar(page)).toHaveAttribute('data-scrolled', 'true');
+  });
+});
+
+test.describe('Product demo prompts, clickable app and product steps', () => {
+  const prompts = '/iframe.html?id=cases--product-demo-prompts&viewMode=story';
+  const app = '/iframe.html?id=cases--product-demo-clickable-app&viewMode=story';
+  const steps = '/iframe.html?id=cases--product-steps-beside&viewMode=story';
+  const first = 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.';
+  const second = 'Mia Chen owns the launch email. She sends the draft to Dana on Nov 18, and it goes out with the pricing page.';
+  const third = 'Pro goes from $12 to $15 a member each month. A new Team plan adds shared folders and a monthly report. Free stays the same.';
+  // The clock is paused before the page loads, so the demo's timers run only when the test says so
+  const openPaused = async (page: Page, url: string) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(url);
+  };
+  const root = (page: Page) => page.locator('#storybook-root');
+
+  test('prompts: the first answer is whole on load and nothing plays until a press', async ({ page }) => {
+    await openPaused(page, prompts);
+    await expect(root(page).getByText(first, { exact: true })).toBeVisible();
+    await expect(page.getByText('Launch plan', { exact: true })).toBeVisible();
+    await page.clock.runFor(10000);
+    await expect(root(page).getByText(first, { exact: true })).toBeVisible();
+    await expect(page.getByText('Thinking', { exact: true })).toHaveCount(0);
+    // No live region and no field to type in
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live], #storybook-root input, #storybook-root textarea')).toHaveCount(0);
+    await expect(page.getByText('Example', { exact: true })).toBeVisible();
+  });
+
+  test('prompts: a press shows thinking at 700ms, the tool step at 1700ms and the whole reply by 5000ms', async ({ page }) => {
+    await openPaused(page, prompts);
+    await page.getByRole('button', { name: 'Who owns the launch email?' }).click();
+    const thinking = page.getByText('Thinking', { exact: true });
+    // The step's text starts with its status for a screen reader ('Running: ')
+    const tool = page.getByRole('list', { name: "Acme Agent's steps" }).getByText(/Read the task list$/);
+    // The question is in the thread at once, and nothing of the agent yet
+    await expect(root(page).locator('p', { hasText: 'Who owns the launch email?' })).toBeVisible();
+    await expect(page.getByLabel('Acme Agent, agent')).toHaveCount(0);
+    await page.clock.runFor(699);
+    await expect(thinking).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(thinking).toBeVisible();
+    await page.clock.runFor(999);
+    await expect(tool).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(tool).toBeVisible();
+    await expect(thinking).toHaveCount(0);
+    // The reply starts at 2600ms and is typed out, a few characters at a time
+    await page.clock.runFor(1000);
+    const partial = root(page).getByText(/^Mia Chen/);
+    await expect(partial).toBeVisible();
+    const typed = (await partial.textContent())!.length;
+    expect(typed).toBeGreaterThan(0);
+    expect(typed).toBeLessThan(second.length);
+    await page.clock.runFor(2300);
+    await expect(root(page).getByText(second, { exact: true })).toBeVisible();
+    await expect(page.getByText('Email draft', { exact: true })).toBeVisible();
+  });
+
+  test('prompts: a press while one plays starts the new one', async ({ page }) => {
+    await openPaused(page, prompts);
+    await page.getByRole('button', { name: 'Who owns the launch email?' }).click();
+    await page.clock.runFor(3000);
+    await page.getByRole('button', { name: 'What changed in the plans?' }).click();
+    await page.clock.runFor(5000);
+    await expect(root(page).getByText(third, { exact: true })).toBeVisible();
+    await expect(root(page).getByText(/^Mia Chen owns/)).toHaveCount(0);
+    await expect(page.getByText('Plan table review', { exact: true })).toBeVisible();
+  });
+
+  test('prompts: with reduced motion a press shows the answer whole at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPaused(page, prompts);
+    await page.getByRole('button', { name: 'What changed in the plans?' }).click();
+    await expect(root(page).getByText(third, { exact: true })).toBeVisible();
+    await expect(page.getByText('Plan table review', { exact: true })).toBeVisible();
+    await expect(page.getByText('Thinking', { exact: true })).toHaveCount(0);
+  });
+
+  test('prompts: at 375 no question is cut and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(prompts);
+    const labels = page.locator('#storybook-root button span.truncate');
+    await expect(labels).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    for (const label of await labels.all()) {
+      const m = await label.evaluate((el) => ({ text: el.textContent, scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(m.scroll, m.text!).toBeLessThanOrEqual(m.client);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('clickable app: areas switch by click and by arrow keys, and nothing moves by itself', async ({ page }) => {
+    await openPaused(page, app);
+    const tab = (name: string) => page.getByRole('tab', { name });
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(tab('Inbox')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(10000);
+    await expect(tab('Inbox')).toHaveAttribute('aria-selected', 'true');
+    await tab('Projects').click();
+    await expect(tab('Projects')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'acme-app-projects-panel');
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Ask')).toBeFocused();
+    await expect(tab('Ask')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel').getByText('The new pricing page goes live on Nov 20, 2026.')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Settings')).toHaveAttribute('aria-selected', 'true');
+    const summary = page.getByRole('switch', { name: 'Weekly summary' });
+    await summary.click();
+    await expect(summary).toHaveAttribute('aria-checked', 'false');
+    await tab('Settings').focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(tab('Ask')).toBeFocused();
+    await expect(tab('Ask')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText('Example', { exact: true })).toBeVisible();
+  });
+
+  test('clickable app and product steps do not scroll sideways at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const url of [app, steps]) {
+      await page.goto(url);
+      await page.getByRole('tab').first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), url).toBe(true);
+    }
+  });
+
+  test('product steps: Pause is the first Tab stop, steps move at 6s, and picking a step pauses', async ({ page }) => {
+    await openPaused(page, steps);
+    const pause = page.getByRole('button', { name: 'Pause' });
+    const play = page.getByRole('button', { name: 'Play' });
+    const tab = (name: string) => page.getByRole('tab', { name });
+    await expect(pause).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(pause).toBeFocused();
+    await expect(tab('Make a workspace')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(5999);
+    await expect(tab('Make a workspace')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(1);
+    await expect(tab('Invite your team')).toHaveAttribute('aria-selected', 'true');
+    await page.clock.runFor(6000);
+    await expect(tab('Connect your docs')).toHaveAttribute('aria-selected', 'true');
+    // Not a live region
+    await expect(page.locator('#storybook-root [role="status"], #storybook-root [aria-live]')).toHaveCount(0);
+    // Picking a step shows it and pauses
+    await tab('Check the answer').click();
+    await expect(tab('Check the answer')).toHaveAttribute('aria-selected', 'true');
+    await expect(play).toBeVisible();
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(13000);
+    await expect(tab('Check the answer')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('product steps: with reduced motion they start stopped, with Play', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPaused(page, steps);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.clock.runFor(13000);
+    await expect(page.getByRole('tab', { name: 'Make a workspace' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+// Scrolls so the element's top sits 10px above the bar's bottom edge, so page text is under the bar.
+// The bar is shorter once the page scrolls, so the scroll is set twice.
+const textUnderBar = async (page: Page, selector: string) => {
+  const go = () =>
+    page.locator(selector).first().evaluate((el) => {
+      const barBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - barBottom + 10);
+    });
+  await go();
+  await page.waitForTimeout(100);
+  await go();
+};
+const barBackground = (page: Page) => page.getByRole('banner').evaluate((el) => getComputedStyle(el).backgroundColor);
+const CLEAR = 'rgba(0, 0, 0, 0)';
+
+test.describe('Site home page', () => {
+  test('no option scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['panels', 'product-first', 'features', 'rails']) {
+      await page.goto(`/iframe.html?id=cases--site-home-page-${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await expect(page.locator('#storybook-root h1')).toHaveCount(1);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('panels: the header turns dark over the turned section, and back at the top', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--site-home-page-panels&viewMode=story');
+    const bar = page.getByRole('banner');
+    const isDark = () => bar.evaluate((el) => el.classList.contains('dark'));
+    const about = page.locator('#panels-about');
+    await bar.waitFor();
+    await page.waitForTimeout(100);
+    expect(await isDark()).toBe(false);
+    expect(await about.evaluate((el) => el.classList.contains('dark'))).toBe(false);
+    // The section's top just above the bar's bottom edge: it has turned, and the bar over it turns too.
+    // The bar is shorter once the page scrolls, so the scroll is set twice.
+    const edgeUnderBar = () =>
+      about.evaluate((el) => {
+        const barBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - barBottom + 10);
+      });
+    await edgeUnderBar();
+    await page.waitForTimeout(100);
+    await edgeUnderBar();
+    await expect.poll(() => about.evaluate((el) => el.classList.contains('dark'))).toBe(true);
+    await expect.poll(isDark).toBe(true);
+    // Back at the top the hero panel is under the bar again, in the page tone
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(isDark).toBe(false);
+  });
+
+  test('panels: the bar is clear over the hero panel at the top, and glass where page text sits under it', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--site-home-page-panels&viewMode=story');
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveAttribute('data-first-read', 'false');
+    expect(await barBackground(page)).toBe(CLEAR);
+    await textUnderBar(page, 'text=Each app does one thing well.');
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await expect.poll(() => barBackground(page)).not.toBe(CLEAR);
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+  });
+});
+
+test.describe('Content home page', () => {
+  test('no option scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['docs', 'portfolio']) {
+      await page.goto(`/iframe.html?id=cases--content-home-page-${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await expect(page.locator('#storybook-root h1')).toHaveCount(1);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('portfolio: the hero tiles sit two across on a phone and four across at 1024px', async ({ page }) => {
+    const across = async () => {
+      const tiles = page.locator('#portfolio-main section').first().locator('li');
+      await expect(tiles).toHaveCount(4);
+      const tops = await tiles.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      return tops.filter((t) => t === tops[0]).length;
+    };
+    await page.goto('/iframe.html?id=cases--content-home-page-portfolio&viewMode=story');
+    expect(await across()).toBe(4);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(150);
+    expect(await across()).toBe(2);
+  });
+
+  test('portfolio: the bar is clear over the panel at the top, and glass where the projects sit under it', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--content-home-page-portfolio&viewMode=story');
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveAttribute('data-first-read', 'false');
+    expect(await barBackground(page)).toBe(CLEAR);
+    await textUnderBar(page, '#portfolio-projects-heading');
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await expect.poll(() => barBackground(page)).not.toBe(CLEAR);
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+  });
+
+  test('portfolio: a tab filters the projects and the count says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--content-home-page-portfolio&viewMode=story');
+    await expect(page.getByRole('status')).toHaveText('Showing 9 of 9');
+    await page.getByRole('tab', { name: 'Studies' }).click();
+    await expect(page.getByRole('status')).toHaveText('Showing 2 of 9');
+    await expect(page.getByRole('tabpanel').getByRole('link')).toHaveCount(2);
+  });
+
+  test('docs: the media rows zigzag at 1024px, and the words come first on a phone', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--content-home-page-docs&viewMode=story');
+    const rows = page.locator('article');
+    await expect(rows).toHaveCount(3);
+    const mediaRight = () =>
+      rows.evaluateAll((els) =>
+        els.map((el) => {
+          const [words, media] = Array.from(el.children).map((c) => c.getBoundingClientRect());
+          return media.left > words.left;
+        }),
+      );
+    expect(await mediaRight()).toEqual([true, false, true]);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(150);
+    const wordsFirst = await rows.evaluateAll((els) =>
+      els.every((el) => {
+        const [words, media] = Array.from(el.children).map((c) => c.getBoundingClientRect());
+        return words.bottom <= media.top;
+      }),
+    );
+    expect(wordsFirst).toBe(true);
+  });
+});

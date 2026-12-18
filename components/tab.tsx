@@ -1,7 +1,7 @@
 'use client';
 import React, { useContext } from 'react';
 import IconSlot from './iconSlot';
-import { TabsContainerContext, TabsFillContext } from './tabsContainer';
+import { TabsContainerContext, TabsFillContext, TabsLayoutContext } from './tabsContainer';
 import { segmentIdleClasses, segmentItemClasses, segmentSelectedClasses, segmentSizes } from './slidingIndicator';
 
 type RouterLike = {
@@ -41,6 +41,8 @@ export default function Tab({
 }: TabProps) {
   const inContainer = useContext(TabsContainerContext);
   const fill = useContext(TabsFillContext);
+  // In a side container the tabs are a column from md: full width, labels wrap and start left
+  const side = useContext(TabsLayoutContext) === 'side';
 
   const handleClick = () => {
     onClickTab();
@@ -73,18 +75,18 @@ export default function Tab({
       }}
       className={segmentItemClasses(
         fill,
-        sizeClasses.tab,
+        side ? `${sizeClasses.tab} md:w-full` : sizeClasses.tab,
         isSelected ? selectedClasses : segmentIdleClasses,
       )}
       onClick={handleClick}
     >
       <IconSlot icon={decoIcon} className={sizeClasses.icon} />
-      <div className={`flex flex-col text-center ${sizeClasses.label}`}>
-        <span className="whitespace-nowrap">
+      <div className={`flex flex-col text-center ${sizeClasses.label}${side ? ' md:text-left' : ''}`}>
+        <span className={side ? 'whitespace-nowrap md:whitespace-normal' : 'whitespace-nowrap'}>
           {label}
         </span>
         {secondLabel && (
-          <span className={`whitespace-nowrap opacity-70 ${sizeClasses.secondLabel}`}>
+          <span className={`whitespace-nowrap opacity-70 ${sizeClasses.secondLabel}${side ? ' md:whitespace-normal' : ''}`}>
             {secondLabel}
           </span>
         )}

@@ -16,16 +16,17 @@ const index = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as { entries: Recor
 const stories = Object.values(index.entries).filter((e) => e.type === 'story' && !e.tags?.includes('test-only'));
 
 // Stories tagged phone are shot at a phone's width instead; stories tagged shell at both widths
-// and stories tagged tablet at 768px
+// and stories tagged tablet at 768px. Stories tagged reduced-motion are shot with prefers-reduced-motion: reduce
 const shots = stories.flatMap(({ id, tags }) => [
-  { id, size: tags?.includes('phone') ? { width: 375, height: 812 } : tags?.includes('tablet') ? { width: 768, height: 768 } : null, suffix: '' },
-  ...(tags?.includes('shell') ? [{ id, size: { width: 375, height: 812 }, suffix: '-375' }] : []),
+  { id, tags, size: tags?.includes('phone') ? { width: 375, height: 812 } : tags?.includes('tablet') ? { width: 768, height: 768 } : null, suffix: '' },
+  ...(tags?.includes('shell') ? [{ id, tags, size: { width: 375, height: 812 }, suffix: '-375' }] : []),
 ]);
 
-for (const { id, size, suffix } of shots) {
+for (const { id, tags, size, suffix } of shots) {
   for (const mode of ['light', 'dark']) {
     test(`${id} ${mode}${suffix ? ` ${suffix.slice(1)}` : ''}`, async ({ page }) => {
       if (size) await page.setViewportSize(size);
+      if (tags?.includes('reduced-motion')) await page.emulateMedia({ reducedMotion: 'reduce' });
       // Stories build dates from new Date(); pin the clock so absolute times are stable.
       await page.clock.setFixedTime(new Date('2025-01-15T12:00:00Z'));
       await offline(page);
@@ -56,6 +57,8 @@ for (const { id, size, suffix } of shots) {
           let active = 0;
           document.getAnimations().forEach((a) => {
             try {
+              // A scroll-driven animation (fadeUnderHeader) is left where the scroll position puts it; finish() would jump it to its end
+              if (a.timeline && a.timeline !== document.timeline) return;
               if ((a.effect as AnimationEffect | null)?.getTiming().iterations === Infinity) {
                 a.pause();
                 a.currentTime = 0;

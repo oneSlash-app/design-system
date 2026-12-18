@@ -66,6 +66,12 @@
       "note": "A site is web only. In an app screen: a `LazyVGrid` / a `LazyVerticalGrid`, or `LazyVerticalStaggeredGrid` for cards of different heights."
     },
     {
+      "ods": "cardStrip",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app screen: a horizontal `ScrollView` of cards / a `LazyRow`, which the person scrolls; nothing moves by itself."
+    },
+    {
       "ods": "checkBox",
       "swiftui": "`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS); `Toggle(sources:isOn:)` over the rows for a mixed header",
       "compose": "`Checkbox`; `TriStateCheckbox` with `ToggleableState.Indeterminate` for a mixed header",
@@ -485,6 +491,12 @@
       "swiftui": "The content view of a `TabView` page, or the view under a segmented `Picker`",
       "compose": "The content under a `PrimaryTabRow`, shown for the selected index",
       "note": "The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role=\"tabpanel\"`."
+    },
+    {
+      "ods": "tabbedPanels",
+      "swiftui": "`top`: a segmented `Picker` over the content. `side`: a `NavigationSplitView` with the items in its sidebar",
+      "compose": "`top`: `PrimaryTabRow` over the content. `side`: a `NavigationRail` beside it",
+      "note": "The system views pair each item with its content and name it for VoiceOver / TalkBack. On a compact iPhone the split view shows the sidebar as a list first."
     },
     {
       "ods": "tableCell",

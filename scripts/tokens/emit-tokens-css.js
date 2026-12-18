@@ -30,6 +30,16 @@ function emitTokensCss(tokens) {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
+
+@keyframes os-strip-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--os-strip-set, 50%))); }
+}
+
+@keyframes os-fade-under-header {
+  from { filter: none; }
+  to { filter: blur(8px) opacity(0); }
+}
 `;
   return `${HEADER}\n:root {\n${lines.join('\n')}\n}\n\n${keyframes}`;
 }

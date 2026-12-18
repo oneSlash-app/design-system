@@ -34,11 +34,24 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import SiteHeader from "../components/siteHeader";
 import Button from "../components/button";
 import Paragraph from "../components/paragraph";
 import TabsContainer from "../components/tabsContainer";
+import SiteSection from "../components/siteSection";
+import Heading from "../components/heading";
 import Tab from "../components/tab";
 var meta = {
     title: "Components/SiteHeader",
@@ -215,6 +228,87 @@ export var Surfaces = {
           Far down the page
         </h2>
       </main>
+    </Bleed>);
+    },
+};
+var ToneCopy = function (_a) {
+    var title = _a.title;
+    return (<div style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 240 }}>
+    <Heading level={2}>{title}</Heading>
+    <Paragraph tone="secondary">Dana Lee sets up the workspace once. Every team gets the same shared plan.</Paragraph>
+  </div>);
+};
+// Room below the last section, so the tests can scroll every section past the bar
+var toneRoom = <div style={{ height: 1600 }}/>;
+// The name as text, in the text color, so the brand reads on both tones
+var toneBrand = { href: "/", name: "Acme" };
+// The bar takes the tone of what is under its bottom edge: dark over the inverse section, and over the turning section
+// once it has turned. The shot is at the top, over the page.
+export var FollowsTheTone = {
+    name: "Follows the tone",
+    render: function () { return (<Bleed>
+      <SiteHeader surface="clear" followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction}/>
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme"/>
+      </SiteSection>
+      <SiteSection tone="inverse" id="inverse">
+        <ToneCopy title="One plan for every team"/>
+      </SiteSection>
+      <SiteSection id="between">
+        <ToneCopy title="Owners for every step"/>
+      </SiteSection>
+      <SiteSection toneTurn id="turns">
+        <ToneCopy title="Ship on the same day"/>
+      </SiteSection>
+      <SiteSection id="after">
+        <ToneCopy title="Start with Acme today"/>
+      </SiteSection>
+      {toneRoom}
+    </Bleed>); },
+};
+// The same bar over a dark first section, pulled up under it: the bar is dark at the top of the page, as the shot shows.
+// It turns to the page tone once the page section is under it.
+export var DarkUnderTheBar = {
+    name: "Dark under the bar",
+    render: function () { return (<Bleed>
+      <SiteHeader surface="clear" followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction}/>
+      <SiteSection tone="inverse" underHeader id="inverse-first">
+        <ToneCopy title="One plan for every team"/>
+      </SiteSection>
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme"/>
+      </SiteSection>
+      {toneRoom}
+    </Bleed>); },
+};
+// For tests/interactions.spec.ts only: the Follows the tone page with any surface (`&args=surface:glass`), or with a
+// turning section first, pulled up under the bar, so it is under the bar when it turns (`&args=turnFirst:!true`)
+export var FollowsTheToneProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { surface: "clear", turnFirst: false },
+    render: function (_a) {
+        var turnFirst = _a.turnFirst, args = __rest(_a, ["turnFirst"]);
+        return (<Bleed>
+      <SiteHeader {...args} followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction}/>
+      {turnFirst && (<SiteSection toneTurn underHeader id="first">
+          <ToneCopy title="Ship on the same day"/>
+        </SiteSection>)}
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme"/>
+      </SiteSection>
+      <SiteSection tone="inverse" id="inverse">
+        <ToneCopy title="One plan for every team"/>
+      </SiteSection>
+      <SiteSection id="between">
+        <ToneCopy title="Owners for every step"/>
+      </SiteSection>
+      <SiteSection toneTurn id="turns">
+        <ToneCopy title="Ship on the same day"/>
+      </SiteSection>
+      <SiteSection id="after">
+        <ToneCopy title="Start with Acme today"/>
+      </SiteSection>
+      {toneRoom}
     </Bleed>);
     },
 };

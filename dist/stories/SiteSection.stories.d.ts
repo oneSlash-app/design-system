@@ -14,3 +14,6 @@ export declare const UnderTheHeader: Story;
 export declare const Scrolling: Story;
 export declare const InView: Story;
 export declare const NestedReveal: Story;
+export declare const ASectionThatTurns: Story;
+export declare const FadeUnderTheHeader: Story;
+export declare const FadeScrolling: Story;

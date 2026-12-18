@@ -306,6 +306,7 @@ For each web component, the table gives the native control to use. System contro
 | calendar | `DatePicker` with `.datePickerStyle(.graphical)` and `in:` for the range | `DatePicker` with a `DatePickerState` whose `selectableDates` holds the range | The system calendar draws the month, today and the chosen day, and moves with the keyboard. Inside a field, use `dateField`. |
 | card | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. In an app screen: a row in a `List` / a `ListItem`, or a `GroupBox` / `Card` when it stands alone; the system draws the press state. |
 | cardGrid | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. In an app screen: a `LazyVGrid` / a `LazyVerticalGrid`, or `LazyVerticalStaggeredGrid` for cards of different heights. |
+| cardStrip | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. In an app screen: a horizontal `ScrollView` of cards / a `LazyRow`, which the person scrolls; nothing moves by itself. |
 | checkBox | `Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS); `Toggle(sources:isOn:)` over the rows for a mixed header | `Checkbox`; `TriStateCheckbox` with `ToggleableState.Indeterminate` for a mixed header | The mixed state (`indeterminate`) is for a header over a partly selected list. A press selects every row. The iOS switch draws no mixed state, so say the count beside it, such as '2 of 3 selected'. |
 | closing | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. An app screen ends with its content. |
 | codeBlock | `ScrollView(.horizontal)` with `Text(code).monospaced().textSelection(.enabled)` and a Copy `Button` | `SelectionContainer` around a `Text` in the code family with `horizontalScroll`, and a Copy `TextButton` | Show "Copied" for 2 seconds only after the write succeeds. No highlighting and no line numbers. One line to paste is a `copyField`. |
@@ -378,6 +379,7 @@ For each web component, the table gives the native control to use. System contro
 | statTile | A `VStack` of `Text`s with `.accessibilityElement(children: .combine)` | A `Column` with `Modifier.semantics(mergeDescendants = true)` | Not colored by good or bad. A percent's change is in points ('Up 3 pts'), not a percent of a percent, and its accessibility label says 'percentage points'. Money uses the currency's own decimals. Numbers: `.number.notation(.compactName)` / `.currency(code:)` on Apple; `CompactDecimalFormat` / `NumberFormat.getCurrencyInstance` on Android. Loading: `.redacted(reason: .placeholder)`. |
 | tab | `TabView` or segmented `Picker` | `PrimaryTabRow` | One `Tab` inside `TabView` or one segment / one `Tab`. `TabRow` is deprecated in Material 3. |
 | tabPanel | The content view of a `TabView` page, or the view under a segmented `Picker` | The content under a `PrimaryTabRow`, shown for the selected index | The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role="tabpanel"`. |
+| tabbedPanels | `top`: a segmented `Picker` over the content. `side`: a `NavigationSplitView` with the items in its sidebar | `top`: `PrimaryTabRow` over the content. `side`: a `NavigationRail` beside it | The system views pair each item with its content and name it for VoiceOver / TalkBack. On a compact iPhone the split view shows the sidebar as a list first. |
 | tableCell | A `TableColumn` content view | `Text` in a `Row` with `Modifier.weight` | Material 3 has no table. `rowHeader` makes the first cell name its row: the first `TableColumn` on Apple, and `semantics { heading() }` on that cell on Android. |
 | tableContainer | `Table` | `LazyColumn` of `Row`s | Material 3 has no table. A compact-width iPhone `Table` shows only its first column. `aria-label` names it: `.accessibilityLabel`. `minWidth` makes it scroll sideways inside its region: a horizontal `ScrollView` / `Modifier.horizontalScroll`. A sorted column uses `TableColumn(…, sortUsing:)` / `semantics { stateDescription }`. |
 | tableHeader | The `Table` column headers (`TableColumn` titles) | A header `Row` as the first `LazyColumn` item | Material 3 has no table. |
@@ -615,6 +617,7 @@ File: cases/success-feedback.md
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Status of a connected source | A person connected other tools to the product, and wants to know if each one still works, is busy, or needs them. | cases/connection-status.md |
 | Contact page | A visitor wants to reach the person behind a site. | cases/contact-page.md |
+| Content home page | The home page of a site that is mostly content, such as docs or one person's work, leads a reader to the page they came for. | cases/content-home-page.md |
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Cookie choice | A site sets cookies it does not need to run, and asks the visitor whether it may. | cases/cookie-choice.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |
@@ -694,6 +697,7 @@ File: cases/success-feedback.md
 | Pricing section | A visitor to the public site compares the plans and signs up for one. | cases/pricing-section.md |
 | Product cards | A maker lists its products on one page, and each product has its own site. | cases/product-cards.md |
 | Product demo on a site | A page on the public site shows the product at work, so a visitor sees what it does before they sign up. | cases/product-demo.md |
+| Product steps | A page on the public site shows how to get started, one step at a time, with the screen for each step. | cases/product-steps.md |
 | Profile | A person changes how they appear and how they sign in: their picture, their name and their password. | cases/profile-form.md |
 | Quick switcher | A person jumps to a channel, task or document by typing part of its name, from anywhere in the product. | cases/quick-switcher.md |
 | Range switch | A person changes the time range of the numbers or a list on the same page, such as Week, Month or Quarter. | cases/range-switch.md |
@@ -716,6 +720,7 @@ File: cases/success-feedback.md
 | Sign-up from the site | A visitor pressed a Button on the public site and lands on the app's sign-up page, sometimes with a paid plan already picked. | cases/signup-from-site.md |
 | Site footer | A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site. | cases/site-footer.md |
 | Site header | A site's pages name the site at the top and show the person where to go and what to do next. | cases/site-header.md |
+| Site home page | The home page of a product site says what the product is, shows it, and asks for one thing. | cases/site-home-page.md |
 | Site search | A site has many pages, and a person wants to reach one by its name or by a word in it, from any page. | cases/site-search.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Stat row | A page opens with the few numbers that say how things are going, counted over one range. | cases/stat-row.md |

@@ -194,3 +194,76 @@ export const NestedReveal: Story = {
     </Bleed>
   ),
 };
+
+// Space inside a section, so the sections are tall enough to scroll past
+const Room = () => <div style={{ height: 160 }} />;
+
+// The middle section turns dark when its top reaches 25% from the window top. The shot is at the top, before it turns.
+// Room below lets the tests scroll it past the top
+export const ASectionThatTurns: Story = {
+  name: "A section that turns",
+  render: () => (
+    <Bleed>
+      <SiteSection id="before">
+        <Copy />
+        <Room />
+      </SiteSection>
+      <SiteSection toneTurn id="turns">
+        <Copy />
+        <Room />
+      </SiteSection>
+      <SiteSection id="after">
+        <Copy />
+        <Room />
+      </SiteSection>
+      {/* Room to scroll the turning section past the top */}
+      <div style={tall} />
+    </Bleed>
+  ),
+};
+
+const Block = ({ n, height }: { n: number; height?: number }) => (
+  <div data-testid={`block-${n}`} style={{ display: "flex", flexDirection: "column", gap: 8, height, marginBottom: 24 }}>
+    <Heading level={3}>Step {n}</Heading>
+    <Paragraph tone="secondary">Dana Lee adds the team, and Acme keeps the plan in one place.</Paragraph>
+  </div>
+);
+
+const fadeHeader = <SiteHeader surface="glass" brand={{ href: "/", name: "Acme" }} links={[{ label: "Plans", href: "#plans" }]} />;
+
+// Blocks blur and fade as they rise under the glass bar. The fade works on each child of the section, so the blocks
+// are its children. The shot is at the top, where nothing fades
+export const FadeUnderTheHeader: Story = {
+  name: "Fade under the header",
+  render: () => (
+    <Bleed>
+      {fadeHeader}
+      <SiteSection>
+        <Copy />
+      </SiteSection>
+      <SiteSection fadeUnderHeader>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Block key={n} n={n} />
+        ))}
+      </SiteSection>
+    </Bleed>
+  ),
+};
+
+// For tests/interactions.spec.ts only: a short block and a block 800px tall, with room below to scroll them under the bar
+export const FadeScrolling: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Bleed>
+      {fadeHeader}
+      <SiteSection>
+        <Copy />
+      </SiteSection>
+      <SiteSection fadeUnderHeader>
+        <Block n={1} height={120} />
+        <Block n={2} height={800} />
+      </SiteSection>
+      <div style={tall} />
+    </Bleed>
+  ),
+};

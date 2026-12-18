@@ -1,7 +1,7 @@
 {
   "name": "oneslash-design-system",
   "description": "A design system for the Oneslash projects",
-  "version": "2.41.0",
+  "version": "2.42.0",
   "license": "MIT",
   "private": false,
   "main": "./dist/index.js",
@@ -18,6 +18,10 @@
     "./components/useReducedMotion": {
       "types": "./dist/components/useReducedMotion.d.ts",
       "default": "./dist/components/useReducedMotion.js"
+    },
+    "./components/useAutoAdvance": {
+      "types": "./dist/components/useAutoAdvance.d.ts",
+      "default": "./dist/components/useAutoAdvance.js"
     },
     "./components/formatNumber": {
       "types": "./dist/components/formatNumber.d.ts",

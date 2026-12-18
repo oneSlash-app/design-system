@@ -1,12 +1,14 @@
 'use client';
 import React, { useContext } from 'react';
 import IconSlot from './iconSlot';
-import { TabsContainerContext, TabsFillContext } from './tabsContainer';
+import { TabsContainerContext, TabsFillContext, TabsLayoutContext } from './tabsContainer';
 import { segmentIdleClasses, segmentItemClasses, segmentSelectedClasses, segmentSizes } from './slidingIndicator';
 export default function Tab(_a) {
     var label = _a.label, secondLabel = _a.secondLabel, href = _a.href, isSelected = _a.isSelected, onClickTab = _a.onClickTab, onClickActionIcon = _a.onClickActionIcon, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, router = _a.router, _b = _a.size, size = _b === void 0 ? 'medium' : _b, id = _a.id, controls = _a.controls;
     var inContainer = useContext(TabsContainerContext);
     var fill = useContext(TabsFillContext);
+    // In a side container the tabs are a column from md: full width, labels wrap and start left
+    var side = useContext(TabsLayoutContext) === 'side';
     var handleClick = function () {
         onClickTab();
         if (href && router) {
@@ -25,13 +27,13 @@ export default function Tab(_a) {
                 e.preventDefault();
                 handleClick();
             }
-        }} className={segmentItemClasses(fill, sizeClasses.tab, isSelected ? selectedClasses : segmentIdleClasses)} onClick={handleClick}>
+        }} className={segmentItemClasses(fill, side ? "".concat(sizeClasses.tab, " md:w-full") : sizeClasses.tab, isSelected ? selectedClasses : segmentIdleClasses)} onClick={handleClick}>
       <IconSlot icon={decoIcon} className={sizeClasses.icon}/>
-      <div className={"flex flex-col text-center ".concat(sizeClasses.label)}>
-        <span className="whitespace-nowrap">
+      <div className={"flex flex-col text-center ".concat(sizeClasses.label).concat(side ? ' md:text-left' : '')}>
+        <span className={side ? 'whitespace-nowrap md:whitespace-normal' : 'whitespace-nowrap'}>
           {label}
         </span>
-        {secondLabel && (<span className={"whitespace-nowrap opacity-70 ".concat(sizeClasses.secondLabel)}>
+        {secondLabel && (<span className={"whitespace-nowrap opacity-70 ".concat(sizeClasses.secondLabel).concat(side ? ' md:whitespace-normal' : '')}>
             {secondLabel}
           </span>)}
       </div>

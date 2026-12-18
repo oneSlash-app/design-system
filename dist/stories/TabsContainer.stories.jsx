@@ -74,3 +74,15 @@ export var Fill = {
       <TabsFillWrapper />
     </div>); },
 };
+var TabsSideWrapper = function () {
+    var _a = useState(0), selected = _a[0], setSelected = _a[1];
+    return (<div style={{ width: 240 }}>
+      <TabsContainer layout="side" aria-label="Steps">
+        {["Connect your inbox", "Sort what comes in", "Draft the answers"].map(function (tab, index) { return (<Tab key={tab} label={tab} size="small" isSelected={selected === index} onClickTab={function () { return setSelected(index); }}/>); })}
+      </TabsContainer>
+    </div>);
+};
+// `layout="side"`: a column from md, a row that scrolls on a phone
+export var Side = {
+    render: function () { return <TabsSideWrapper />; },
+};

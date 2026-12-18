@@ -67,6 +67,12 @@ interface SiteHeaderProps {
     linksAlign?: 'start' | 'center';
     /** `roll` rolls the letters of each link in the bar on hover and focus; reduced motion keeps them still. The menu's links stay plain. Default 'none'. */
     linkMotion?: 'none' | 'roll';
+    /**
+     * The bar takes the tone of what is under its bottom edge: dark over a `SiteSection` with `tone="inverse"`, or one with
+     * `toneTurn` once it has turned, and the page tone elsewhere. It puts the theme's `.dark` class on the bar only, so the
+     * phone menu keeps the page tone. The colors ease; with reduced motion they change at once. Default false.
+     */
+    followTone?: boolean;
 }
 /**
  * A site's bar, sticky at the top: a skip link, the brand, the main links and the actions. Below md the
@@ -77,5 +83,5 @@ interface SiteHeaderProps {
  * `scroll-margin-top: var(--os-header-offset, 0px)`, so a `#hash` link lands below the bar. Other headings need the same.
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
-export default function SiteHeader({ brand, links, actions, phoneAction, nav, sectionLinks, menuLabel, skipLabel, mainId, surface, linksAlign, linkMotion, }: SiteHeaderProps): React.JSX.Element;
+export default function SiteHeader({ brand, links, actions, phoneAction, nav, sectionLinks, menuLabel, skipLabel, mainId, surface, linksAlign, linkMotion, followTone, }: SiteHeaderProps): React.JSX.Element;
 export { SiteHeader };
