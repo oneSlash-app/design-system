@@ -252,3 +252,86 @@ test('CardGrid ruled draws hairlines between cards with no gap', () => {
   // Not ruled: no lines
   assert.doesNotMatch(html(h(CardGrid, null, ...three)), /border-/);
 });
+
+// MediaRow
+const mediaRowModule = require(path.join(dist, 'components', 'mediaRow.jsx'));
+const MediaRow = mediaRowModule.default;
+const { MediaRows } = mediaRowModule;
+const rowBase = { title: 'Plans that grow with Acme', media: h('img', { alt: '', src: 'data:,' }) };
+const mediaClasses = (markup) => markup.match(/<div class="([^"]*)"><img/)[1].split(/\s+/);
+const wordsClasses = (markup) => markup.match(/^<article[^>]*><div class="([^"]*)"/)[1].split(/\s+/);
+
+test('MediaRow exports MediaRow and MediaRows, MediaRow as default and by name', () => {
+  assert.equal(mediaRowModule.MediaRow, MediaRow);
+  assert.equal(typeof MediaRows, 'function');
+});
+
+test('MediaRow is one column on a phone and two from lg', () => {
+  const classes = rootClass(html(h(MediaRow, rowBase)));
+  for (const c of ['grid', 'grid-cols-1', 'lg:grid-cols-2']) assert.ok(classes.includes(c), c);
+  assert.ok(!classes.some((c) => /^(sm|md):grid-cols/.test(c)), classes.join(' '));
+});
+
+test('MediaRow puts the words before the media in the markup, so a phone reads words then media', () => {
+  const out = html(h(MediaRow, { ...rowBase, body: 'Dana Lee sets it up once.' }));
+  assert.ok(out.indexOf('Plans that grow') < out.indexOf('<img'));
+  assert.ok(out.indexOf('Dana Lee') < out.indexOf('<img'));
+  // No order class below lg
+  assert.doesNotMatch(out, /(^|[\s"])order-/);
+});
+
+test('MediaRow side end leaves the media at the end and side start moves it first from lg', () => {
+  const end = html(h(MediaRow, rowBase));
+  assert.ok(!wordsClasses(end).some((c) => c.includes('order-')) && !mediaClasses(end).some((c) => c.includes('order-')));
+  assert.equal(html(h(MediaRow, { ...rowBase, side: 'end' })), end);
+  const start = html(h(MediaRow, { ...rowBase, side: 'start' }));
+  assert.ok(wordsClasses(start).includes('lg:order-2'));
+  assert.ok(mediaClasses(start).includes('lg:order-1'));
+});
+
+test('MediaRow title is a heading at the level asked, h3 by default, and icon row titles take the next level', () => {
+  const items = [{ icon: 'Zap', title: 'Fast', body: 'Opens at once.' }];
+  assert.match(html(h(MediaRow, { ...rowBase, items })), /<h3 [^>]*>Plans that grow[^]*<h4 [^>]*>Fast<\/h4>/);
+  assert.match(html(h(MediaRow, { ...rowBase, headingLevel: 2, items })), /<h2 [^>]*>Plans that grow[^]*<h3 [^>]*>Fast<\/h3>/);
+});
+
+test('MediaRow icon rows are a list of an icon, a title and a line', async () => {
+  const items = [
+    { icon: 'Zap', title: 'Fast', body: 'Opens at once.' },
+    { icon: 'Lock', title: 'Private' },
+  ];
+  const out = await htmlWhenReady(h(MediaRow, { ...rowBase, items }));
+  assert.equal((out.match(/<li /g) || []).length, 2);
+  assert.match(out, /Opens at once\./);
+  assert.equal((out.match(/<svg[^>]*aria-hidden="true"/g) || []).length, 2);
+  // No list without items
+  assert.doesNotMatch(html(h(MediaRow, rowBase)), /<ul|<li/);
+});
+
+test('MediaRow proof is one line with a check', () => {
+  const out = html(h(MediaRow, { ...rowBase, proof: 'Set up in ten minutes.' }));
+  assert.equal((out.match(/<li /g) || []).length, 1);
+  assert.match(out, /<svg[^>]*lucide-check[^>]*aria-hidden="true"[^]*Set up in ten minutes\./);
+  assert.doesNotMatch(html(h(MediaRow, rowBase)), /lucide-check/);
+});
+
+test('MediaRows stacks rows in list order, with every row on the same side unless alternate', () => {
+  const rows = [1, 2, 3].map((n) => h(MediaRow, { key: n, title: `Row ${n}`, media: h('img', { alt: '', src: 'data:,' }) }));
+  const out = html(h(MediaRows, null, ...rows));
+  assert.ok(out.indexOf('Row 1') < out.indexOf('Row 2') && out.indexOf('Row 2') < out.indexOf('Row 3'));
+  assert.doesNotMatch(out, /order-/);
+});
+
+test('MediaRows alternate switches the media of every second row', () => {
+  const rows = [1, 2, 3, 4].map((n) => h(MediaRow, { key: n, title: `Row ${n}`, media: h('img', { alt: '', src: 'data:,' }) }));
+  const out = html(h(MediaRows, { alternate: true }, ...rows));
+  const articles = out.split('<article').slice(1);
+  assert.equal(articles.length, 4);
+  assert.deepEqual(
+    articles.map((a) => a.includes('lg:order-1')),
+    [false, true, false, true],
+  );
+  // A row's own side wins
+  const own = html(h(MediaRows, { alternate: true }, h(MediaRow, { title: 'A', media: 'm', side: 'start' }), h(MediaRow, { title: 'B', media: 'm' })));
+  assert.deepEqual(own.split('<article').slice(1).map((a) => a.includes('lg:order-1')), [true, true]);
+});

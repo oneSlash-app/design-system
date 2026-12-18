@@ -25,6 +25,7 @@ export * from './components/linkRows';
 export * from './components/loadingScreen';
 export * from './components/loadMore';
 export * from './components/markdown';
+export * from './components/mediaRow';
 export * from './components/mention';
 export * from './components/menu';
 export * from './components/menuItem';

@@ -275,6 +275,12 @@
       "note": "Headings to three levels, lists one level deep, fenced code, rules, bold, italic, inline code and links. Only http, https and mailto links open; a table shows as code and an image as its alt text."
     },
     {
+      "ods": "mediaRow",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app screen: an `HStack` of the words and the picture, or a `VStack` on a compact width."
+    },
+    {
       "ods": "menu",
       "swiftui": "`Menu` or `.contextMenu`",
       "compose": "`DropdownMenu`"

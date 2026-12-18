@@ -11960,3 +11960,46 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     await context.close();
   });
 });
+
+test.describe('MediaRow', () => {
+  const rowsStory = '/iframe.html?id=components-mediarow--three-rows-alternating&viewMode=story';
+  // The words' box and the media's box in each row
+  const sides = (page: Page) =>
+    page.locator('article').evaluateAll((rows) =>
+      rows.map((row) => {
+        const words = row.children[0].getBoundingClientRect();
+        const media = row.children[1].getBoundingClientRect();
+        return { wordsLeft: words.left, mediaLeft: media.left, wordsBottom: words.bottom, mediaTop: media.top };
+      }),
+    );
+
+  test('on a phone the words come first and the media under them', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(rowsStory);
+    await expect(page.locator('article')).toHaveCount(3);
+    for (const row of await sides(page)) {
+      expect(row.mediaTop).toBeGreaterThanOrEqual(row.wordsBottom - 0.5);
+      expect(Math.round(row.mediaLeft)).toBe(Math.round(row.wordsLeft));
+    }
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+  });
+
+  test('from lg the media is beside the words and every second row swaps sides', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(rowsStory);
+    await expect(page.locator('article')).toHaveCount(3);
+    const rows = await sides(page);
+    // The first row has its media at the end, the second at the start, the third at the end
+    expect(rows.map((r) => r.mediaLeft > r.wordsLeft)).toEqual([true, false, true]);
+    for (const row of rows) expect(row.mediaTop).toBeLessThan(row.wordsBottom);
+  });
+
+  test('reading order is list order, whichever side the media is on', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(rowsStory);
+    await expect(page.locator('article')).toHaveCount(3);
+    const titles = await page.locator('article h3').allTextContents();
+    expect(titles).toEqual(['Channels and threads', 'Notes the whole team can search', 'Answers that show their source']);
+  });
+});

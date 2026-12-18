@@ -134,6 +134,8 @@ const components = [
   { ods: 'markdown', swiftui: 'A `VStack` of the same subset of blocks, each line of text a `Text(AttributedString(markdown:options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))`, code in `codeBlock`',
     compose: 'A `Column` of the same subset, parsed by hand (Compose has no system markdown), each line of text a `Text` with an `AnnotatedString` whose links are `LinkAnnotation.Url`',
     note: 'Headings to three levels, lists one level deep, fenced code, rules, bold, italic, inline code and links. Only http, https and mailto links open; a table shows as code and an image as its alt text.' },
+  { ods: 'mediaRow', swiftui: NA, compose: NA,
+    note: 'A site is web only. In an app screen: an `HStack` of the words and the picture, or a `VStack` on a compact width.' },
   { ods: 'menu', swiftui: '`Menu` or `.contextMenu`', compose: '`DropdownMenu`' },
   { ods: 'menuItem', swiftui: '`Button` inside a `Menu`', compose: '`DropdownMenuItem`',
     note: 'In a sidebar: a `List` row / `NavigationDrawerItem`. With `onDropItem`, the row takes a dragged list row: `.dropDestination(for:)` (SwiftUI) or `dragAndDropTarget` (Compose); the system draws the highlight.' },
