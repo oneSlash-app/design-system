@@ -187,3 +187,68 @@ test('Card picture to words is the large step, lines the medium step', () => {
   assert.ok(rootClass(out).includes('gap-large'));
   assert.match(out, /<div class="flex flex-col gap-medium">/);
 });
+
+// Masonry math (internal helper)
+const { spanFor } = require(path.join(dist, 'internal', 'masonry.js'));
+
+test('spanFor counts the rows a card of a height takes, at least one', () => {
+  assert.equal(spanFor(100, 8, 24), 4);
+  assert.equal(spanFor(0, 8, 24), 1);
+  assert.equal(spanFor(8, 8, 24), 1);
+  assert.equal(spanFor(41, 8, 24), 3);
+  assert.equal(spanFor(124, 8, 0), 16);
+});
+
+// CardGrid
+const cardGridModule = require(path.join(dist, 'components', 'cardGrid.jsx'));
+const CardGrid = cardGridModule.default;
+const listClass = (markup) => markup.match(/^<(?:ul|div) class="([^"]*)"/)[1].split(/\s+/);
+const three = [h('p', { key: 'a' }, 'One'), h('p', { key: 'b' }, 'Two'), h('p', { key: 'c' }, 'Three')];
+
+test('CardGrid exports CardGrid as default and by name', () => {
+  assert.equal(cardGridModule.CardGrid, CardGrid);
+});
+
+test('CardGrid is a list with each card in an li, in list order', () => {
+  const out = html(h(CardGrid, null, ...three));
+  assert.match(out, /^<ul class="[^"]*">/);
+  assert.equal((out.match(/<li[ >]/g) || []).length, 3);
+  assert.ok(out.indexOf('One') < out.indexOf('Two') && out.indexOf('Two') < out.indexOf('Three'));
+  const div = html(h(CardGrid, { as: 'div' }, ...three));
+  assert.match(div, /^<div class="[^"]*">/);
+  assert.doesNotMatch(div, /<li|<ul/);
+});
+
+test('CardGrid grid has one column on a phone, two from sm and the columns asked from lg', () => {
+  for (const columns of [2, 3, 4]) {
+    const classes = listClass(html(h(CardGrid, { columns }, ...three)));
+    for (const c of ['grid', 'grid-cols-1', 'sm:grid-cols-2', `lg:grid-cols-${columns}`, 'gap-large']) assert.ok(classes.includes(c), `${columns}: ${c}`);
+  }
+  assert.ok(listClass(html(h(CardGrid, null, ...three))).includes('lg:grid-cols-3'));
+});
+
+test('CardGrid masonry has two columns on a phone and the columns asked from lg, 16px across and 24px down', () => {
+  for (const columns of [2, 3, 4]) {
+    const classes = listClass(html(h(CardGrid, { columns, arrangement: 'masonry' }, ...three)));
+    for (const c of ['grid', 'grid-cols-2', `lg:grid-cols-${columns}`, 'gap-x-large', 'gap-y-xlarge', 'items-start']) assert.ok(classes.includes(c), `${columns}: ${c}`);
+    assert.ok(!classes.includes('grid-cols-1') && !classes.some((c) => c.startsWith('sm:')), classes.join(' '));
+  }
+});
+
+test('CardGrid masonry server markup is a plain grid with no row sizes or spans', () => {
+  const out = html(h(CardGrid, { arrangement: 'masonry' }, ...three));
+  assert.doesNotMatch(out, /style=|grid-auto-rows|auto-rows|row-end|row-span|dense/);
+});
+
+test('CardGrid ruled draws hairlines between cards with no gap', () => {
+  const out = html(h(CardGrid, { ruled: true }, ...three));
+  const classes = listClass(out);
+  assert.ok(!classes.some((c) => /^gap-/.test(c)), classes.join(' '));
+  // Each cell draws its top and left line, and the list hides the ones on its outer edge
+  assert.ok(classes.some((c) => c.startsWith('[clip-path:inset(1px_0_0_1px)]')), classes.join(' '));
+  const items = out.match(/<li class="([^"]*)"/g) || [];
+  assert.equal(items.length, 3);
+  for (const li of items) for (const c of ['border-t', 'border-l', 'border-misc-divider']) assert.ok(li.includes(c), `${li} ${c}`);
+  // Not ruled: no lines
+  assert.doesNotMatch(html(h(CardGrid, null, ...three)), /border-/);
+});

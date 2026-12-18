@@ -11833,3 +11833,130 @@ test.describe('Card', () => {
     expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(375);
   });
 });
+
+test.describe('CardGrid', () => {
+  const masonryStory = '/iframe.html?id=components-cardgrid--masonry&viewMode=story';
+  const titles = ['Planning board', 'Mobile app', 'Help center', 'Team calendar', 'Notes search', 'Plan agent', 'Status page', 'Sign in', 'Billing', 'Reports', 'Onboarding', 'Settings'];
+
+  // The story's list: Storybook keeps a hidden list of its own on the page
+  const cards = 'ul.grid > li';
+  // The pairs of cards whose boxes cross, as "i/j"; none when the layout is right
+  const overlaps = (page: Page) =>
+    page.locator(cards).evaluateAll((items) => {
+      const boxes = items.map((el) => el.getBoundingClientRect());
+      const hits: string[] = [];
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i];
+          const b = boxes[j];
+          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) hits.push(`${i}/${j}`);
+        }
+      }
+      return hits;
+    });
+  // The space from each card to the next one under it in its column. Spans measured for the current width keep it at the
+  // 24px gap plus less than one 8px row; stale spans from a wider window leave it larger.
+  const gapsBelow = (page: Page) =>
+    page.locator(cards).evaluateAll((items) => {
+      const boxes = items.map((el) => el.getBoundingClientRect());
+      return boxes.flatMap((a) => {
+        const below = boxes.filter((b) => Math.round(b.left) === Math.round(a.left) && b.top >= a.bottom - 0.5);
+        return below.length ? [Math.round(Math.min(...below.map((b) => b.top)) - a.bottom)] : [];
+      });
+    });
+  const tight = async (page: Page) => {
+    const gaps = await gapsBelow(page);
+    return gaps.length > 0 && gaps.every((g) => g >= 24 && g < 32);
+  };
+  // How many columns the cards sit in
+  const columnCount = (page: Page) =>
+    page.locator(cards).evaluateAll((items) => new Set(items.map((el) => Math.round(el.getBoundingClientRect().left))).size);
+  const pictures = async (page: Page) => {
+    const imgs = page.locator('ul.grid > li img');
+    await expect(imgs).toHaveCount(12);
+    await expect.poll(() => imgs.evaluateAll((all) => all.every((i) => (i as HTMLImageElement).complete))).toBe(true);
+  };
+
+  for (const [width, columns] of [[1024, 3], [375, 2]] as const) {
+    test(`masonry cards do not overlap at ${width}px, in ${columns} columns`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(masonryStory);
+      await pictures(page);
+      await expect.poll(() => page.locator('ul.grid').evaluate((el) => el.style.gridAutoRows)).toBe('8px');
+      expect(await columnCount(page)).toBe(columns);
+      await expect.poll(() => overlaps(page)).toEqual([]);
+      await expect.poll(() => tight(page)).toBe(true);
+      // The cards stack: a card in the second row starts above the bottom of the tallest card in the first row
+      const tops = await page.locator(cards).evaluateAll((items) => items.map((el) => el.getBoundingClientRect().top));
+      const firstRowBottom = await page.locator(cards).evaluateAll((items, n) => Math.max(...items.slice(0, n).map((el) => el.getBoundingClientRect().bottom)), columns);
+      expect(Math.min(...tops.slice(columns, columns * 2))).toBeLessThan(firstRowBottom);
+    });
+  }
+
+  test('Tab goes through the cards in list order', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(masonryStory);
+    await pictures(page);
+    const order: string[] = [];
+    for (let i = 0; i < titles.length; i++) {
+      await page.keyboard.press('Tab');
+      order.push(await page.evaluate(() => document.activeElement?.textContent ?? ''));
+    }
+    expect(order).toEqual(titles);
+  });
+
+  test('after the window narrows from 1024 to 600 no card overlaps', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(masonryStory);
+    await pictures(page);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await page.setViewportSize({ width: 600, height: 900 });
+    await expect.poll(() => columnCount(page)).toBe(2);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await expect.poll(() => tight(page)).toBe(true);
+  });
+
+  test('when a card grows taller, the cards under it move down', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(masonryStory);
+    await pictures(page);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    // As a picture that loads late would
+    await page.locator('ul.grid > li img').first().evaluate((img) => {
+      (img as HTMLImageElement).style.height = '700px';
+    });
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await expect.poll(() => tight(page)).toBe(true);
+  });
+
+  test('masonry with scripts off: a plain grid, every card shown, none overlapping', async ({ browser }) => {
+    // The markup a server sends, with the CSS the package ships, and no script to run
+    const markup = execFileSync(
+      'node',
+      [
+        '-e',
+        `require('./scripts/compile-dist');
+const React = require('react');
+const CardGrid = require('./dist/components/cardGrid.jsx').default;
+const Card = require('./dist/components/card.jsx').default;
+const h = React.createElement;
+const sizes = [[400, 300], [300, 450], [400, 400], [400, 225], [300, 400], [400, 500]];
+const svg = (w, hh) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '"><rect width="' + w + '" height="' + hh + '" fill="#dfe9f2"/></svg>');
+process.stdout.write(require('react-dom/server').renderToStaticMarkup(
+  h(CardGrid, { arrangement: 'masonry' }, sizes.map(([w, hh], i) => h(Card, { key: i, look: 'open', href: '#' + i, title: 'Card ' + (i + 1),
+    picture: h('img', { src: svg(w, hh), width: w, height: hh, alt: '', style: { display: 'block', width: '100%', height: 'auto' } }) })))));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    const css = fs.readFileSync(path.join(root, 'dist', 'browser', 'ods-default.css'), 'utf8');
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1024, height: 900 } });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><style>${css}</style>${markup}`);
+    const items = page.locator(cards);
+    await expect(items).toHaveCount(6);
+    for (let i = 0; i < 6; i++) await expect(items.nth(i)).toBeVisible();
+    expect(await page.locator('ul.grid').evaluate((el) => getComputedStyle(el).gridAutoRows)).toBe('auto');
+    expect(await overlaps(page)).toEqual([]);
+    await context.close();
+  });
+});

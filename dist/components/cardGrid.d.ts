@@ -1,0 +1,20 @@
+import React from 'react';
+export interface CardGridProps {
+    /** How many columns from `lg` (1024px) up. Default 3. */
+    columns?: 2 | 3 | 4;
+    /** Hairlines between the cards in place of a gap. Meant for `Card look="open"`. Works with the `grid` arrangement only. */
+    ruled?: boolean;
+    /**
+     * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
+     * `masonry` lets cards of different heights stack in columns with no holes: two columns on a phone, `columns` from `lg`.
+     * Without a script, masonry shows a plain grid. Default `grid`.
+     */
+    arrangement?: 'grid' | 'masonry';
+    /** The cards, in reading order. Tab and a screen reader follow this order. */
+    children: React.ReactNode;
+    /** `ul` reads the cards as a list, each in an `li`. Use `div` when the cards are not a list. Default `ul`. */
+    as?: 'div' | 'ul';
+    className?: string;
+}
+export default function CardGrid({ columns, ruled, arrangement, children, as, className }: CardGridProps): React.JSX.Element;
+export { CardGrid };
