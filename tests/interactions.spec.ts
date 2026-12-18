@@ -13295,3 +13295,43 @@ test.describe('Product demo prompts, clickable app and product steps', () => {
     await expect(page.getByRole('tab', { name: 'Make a workspace' })).toHaveAttribute('aria-selected', 'true');
   });
 });
+
+test.describe('Site home page', () => {
+  test('no option scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['panels', 'product-first', 'features', 'rails']) {
+      await page.goto(`/iframe.html?id=cases--site-home-page-${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await expect(page.locator('#storybook-root h1')).toHaveCount(1);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('panels: the header turns dark over the turned section, and back at the top', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--site-home-page-panels&viewMode=story');
+    const bar = page.getByRole('banner');
+    const isDark = () => bar.evaluate((el) => el.classList.contains('dark'));
+    const about = page.locator('#panels-about');
+    await bar.waitFor();
+    await page.waitForTimeout(100);
+    expect(await isDark()).toBe(false);
+    expect(await about.evaluate((el) => el.classList.contains('dark'))).toBe(false);
+    // The section's top just above the bar's bottom edge: it has turned, and the bar over it turns too.
+    // The bar is shorter once the page scrolls, so the scroll is set twice.
+    const edgeUnderBar = () =>
+      about.evaluate((el) => {
+        const barBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - barBottom + 10);
+      });
+    await edgeUnderBar();
+    await page.waitForTimeout(100);
+    await edgeUnderBar();
+    await expect.poll(() => about.evaluate((el) => el.classList.contains('dark'))).toBe(true);
+    await expect.poll(isDark).toBe(true);
+    // Back at the top the hero panel is under the bar again, in the page tone
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(isDark).toBe(false);
+  });
+});

@@ -719,6 +719,7 @@ File: cases/success-feedback.md
 | Sign-up from the site | A visitor pressed a Button on the public site and lands on the app's sign-up page, sometimes with a paid plan already picked. | cases/signup-from-site.md |
 | Site footer | A person reaches the end of a site's page and looks for the pages that are not in the header, and who runs the site. | cases/site-footer.md |
 | Site header | A site's pages name the site at the top and show the person where to go and what to do next. | cases/site-header.md |
+| Site home page | The home page of a product site says what the product is, shows it, and asks for one thing. | cases/site-home-page.md |
 | Site search | A site has many pages, and a person wants to reach one by its name or by a word in it, from any page. | cases/site-search.md |
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Stat row | A page opens with the few numbers that say how things are going, counted over one range. | cases/stat-row.md |

@@ -305,3 +305,48 @@ test('product-steps passes validate', () => {
   assert.deepEqual(demo.options.map((o) => o.id), ['still', 'scripted', 'prompts', 'clickable-app']);
   assert.doesNotThrow(() => validateCases([demo]));
 });
+
+// Case: site-home-page, four whole pages
+const homeOptions = ['panels', 'product-first', 'features', 'rails'];
+
+test('site-home-page passes validate, with four options in order', () => {
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const home = loadCases(casesDir).find((c) => c.id === 'site-home-page');
+  assert.ok(home);
+  assert.doesNotThrow(() => validateCases([home]));
+  assert.deepEqual(home.options.map((o) => o.id), homeOptions);
+  assert.equal(new Set(home.options.map((o) => o.useWhen)).size, 4);
+});
+
+test('site-home-page examples are built from ODS only, with no className', () => {
+  const fs = require('node:fs');
+  const { odsViolations } = require('./cases/ods-only');
+  for (const option of homeOptions) {
+    const file = path.join(casesDir, 'site-home-page', `${option}.tsx`);
+    const source = fs.readFileSync(file, 'utf8');
+    assert.deepEqual(odsViolations(source, file), [], option);
+    assert.doesNotMatch(source, /className/, option);
+  }
+});
+
+test('site-home-page: each option renders on the server with one header, one main, one h1 and one footer', async () => {
+  for (const option of homeOptions) {
+    const markup = await render('site-home-page', option);
+    assert.equal((markup.match(/<h1[\s>]/g) || []).length, 1, `${option} h1`);
+    assert.equal((markup.match(/<header[\s>]/g) || []).length, 1, `${option} header`);
+    assert.equal((markup.match(/<main[\s>]/g) || []).length, 1, `${option} main`);
+    assert.equal((markup.match(/<footer[\s>]/g) || []).length, 1, `${option} footer`);
+  }
+});
+
+test('site-home-page panels: the first section is under the bar, and only a later one turns and fades', async () => {
+  const markup = await render('site-home-page', 'panels');
+  const sections = [...markup.matchAll(/<section[^>]*>/g)].map((m) => m[0]);
+  assert.match(sections[0], /mt-\[calc\(-1\*var\(--os-header-offset,0px\)\)\]/);
+  const turning = sections.map((t, i) => (t.includes('motion-safe:ease-section') ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual(turning, [1]);
+  assert.match(sections[1], /id="panels-about"/);
+  assert.equal((markup.match(/\[animation-name:os-fade-under-header\]/g) || []).length, 1);
+  assert.ok(markup.indexOf('[animation-name:os-fade-under-header]') > markup.indexOf('id="panels-about"'));
+});
