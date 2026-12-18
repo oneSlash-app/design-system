@@ -1,6 +1,6 @@
 # Site sections design
 
-Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Updated again while building batch 2 (see the notes under `Hero`, `SectionIntro` and `LinkRows`). Updated again while building batch 3 (see the notes under `Card`, `CardGrid`, `MediaRow`, `PlanGrid`, `Accordion` and the cases). Built from [the inventory](2026-12-17-site-sections-inventory.md).
+Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Updated again while building batch 2 (see the notes under `Hero`, `SectionIntro` and `LinkRows`). Updated again while building batch 3 (see the notes under `Card`, `CardGrid`, `MediaRow`, `PlanGrid`, `Accordion` and the cases). Updated again while building batch 4 (see the notes under `SiteSection`, `SiteHeader`, `TabbedPanels`, `CardStrip`, the `product-demo` options, the page recipes and the batch 4 line). Built from [the inventory](2026-12-17-site-sections-inventory.md).
 
 ## Why
 
@@ -87,7 +87,7 @@ One wrapper for every section. Props:
 |---|---|---|
 | `frame` | `open` (default), `panel`, `rails` | Inset panels (rounded, 8px from the window edge), open page, hairline rails on each side and between sections |
 | `tone` | `page` (default), `inverse` | A dark section on a light page, made by putting the theme's `.dark` class on the section. On a page already in dark mode it looks like the page. Owner's call: dark on light only, so no theme file changes |
-| `toneTurn` | boolean | The section turns from `page` to `inverse` when it is a quarter into view (motion 5). The header follows (see `SiteHeader`) |
+| `toneTurn` | boolean | The section turns from `page` to `inverse` when its top reaches 25% from the top of the window (motion 5), and turns back on the way up. The header follows (see `SiteHeader`) |
 | `glow` | `none`, `soft`, `rings` | A slow drifting glow in the theme accent, or dashed rings (motion 10) |
 | `reveal` | boolean | Children marked with `data-reveal` fade and rise in, one after another (motion 6) |
 | `fadeUnderHeader` | boolean | Content blurs and fades as it rises under the header (motion 3) |
@@ -97,16 +97,30 @@ One wrapper for every section. Props:
 
 `reveal` uses one `IntersectionObserver` per section. `fadeUnderHeader` uses CSS scroll-driven animation where the browser has it, and does nothing where it does not. Both are off with reduced motion.
 
+Changes made in batch 4:
+
+- **`toneTurn` turns by position, not by an observer.** The section turns when its top is at or above 25% of the window height, as oneslash.io does. One scroll and resize read per frame decides it. An `IntersectionObserver` missed jump scrolls and ignored its margin inside a cross-origin frame, such as an artifact. The tone is kept in React state, not toggled on the DOM, so a re-render does not drop it.
+- **It eases over 600ms, not 800ms.** There is no 800ms token and the batch adds none. The curve is `ease-section`. With reduced motion the tone still changes, at once.
+- **The section tells the header with a window event, `os-tone-change`.** See `SiteHeader`.
+- **`fadeUnderHeader` keys on the bottom edge of each block.** It fades the section's direct children. A block is sharp until its bottom edge is 160px from the top of the window, and is fully faded at 60px. oneslash.io starts from the block's top edge, which would blur a tall grid a reader is still reading. A short block fades about as on oneslash.io, so the look differs slightly on tall blocks.
+- **The fade runs once and stays.** It uses `animation-fill-mode: forwards`, because `both` leaves a filter on every block before its range. Its range is set with the `animation-range-start` and `animation-range-end` properties, since Tailwind v3.4 miscompiles the `animation-range` shorthand and the browser drops it. It runs only where the browser has scroll-driven animation, and not with reduced motion.
+
 ### Header: `SiteHeader` (extend)
 
 | New prop | Values | Covers |
 |---|---|---|
 | `surface` | `solid` (today, default), `glass`, `clear-until-scrolled`, `clear` | Glass bar with blur over the page (motion 1), clear at the top then glass after 8px (motion 2), no bar (oneSlash) |
 | `linksAlign` | `start` (today, default), `center` | Links in the middle of the bar |
-| `followTone` | boolean | Colors invert over an `inverse` section |
+| `followTone` | boolean | Colors invert over an `inverse` section. The bar reads the tone of the page under its bottom edge, on scroll, on resize and when a `toneTurn` section turns, and moves over 200ms (the slide duration, nearest to oneslash.io's 0.35s) |
 | `linkMotion` | `none` (default), `roll` | Letters roll on hover (motion 7) |
 
 Links on a phone always go in the menu, as today. Glass is 80% page color with `backdrop-blur`, and a hairline when `surface` is not `clear`.
+
+Changes made in batch 4:
+
+- **`followTone` needs no new markup on released `tone="inverse"` sections.** It reads the `--os-mode` value of the page under its bottom edge.
+- **The read skips fixed layers.** The open menu, its scrim, toasts and banners are fixed, so the read looks past them. A fixed section-like element would be skipped too, which is unlikely.
+- **The open phone menu does not turn.** Only the bar follows the page.
 
 ### Hero: `Hero` (new)
 
@@ -226,15 +240,39 @@ Changes made in batch 3:
 
 A row of cards wider than the page that moves by itself (motion 11). It stops under the pointer and on focus. It has a 'Pause' Button a keyboard can reach. It does not move with reduced motion, and becomes a row that scrolls sideways.
 
+Changes made in batch 4:
+
+- **It is a CSS keyframe, not a frame loop.** The keyframe is `os-strip-move`. It takes 10 seconds a card, about 36px a second at 340px cards with a 16px gap, which matches Scindo's 0.6px a frame.
+- **It draws as many copies as the viewport needs, and moves by one set.** The copies are hidden from screen readers and `inert`, so Tab and a screen reader meet each card once. The strip moves by the width of one set, `--os-strip-set`, so a row of three or four cards on a wide screen has no gap. The first draft drew the list twice, which left a gap.
+- **Under reduced motion it is a still row that scrolls sideways, with no Pause button.** Nothing moves, so there is nothing to pause. The copies and the button appear after hydration, so in server HTML there are neither. This can shift the layout a little on load.
+- **`customer-quotes` keeps its rule against a moving carousel.** `CardStrip` is for cards, not quotes.
+
+### Tabs and panels together: `TabbedPanels` (new)
+
+The design named a `TabbedPanels` part, but none existed. `tabbed-panels` was a case built from `TabsContainer`, `Tab` and `TabPanel`. Batch 4 adds the part. It puts the tabs and their panels together, with `layout="top"` (default) or `layout="side"`. The side layout puts the tabs down the left from `md`, with a row of chips that scrolls sideways on a phone, and the panel beside them. To draw the side list, `TabsContainer` gains `layout: 'row' | 'side'`. Released `TabsContainer` and `Tab` markup stays byte-identical without it. Case examples cannot use `className`, so the layout has to live in a part.
+
+### Steps on a timer: `useAutoAdvance` (new)
+
+A hook that moves through steps on a timer and returns the index, a play and pause toggle, and props that hold the timer on hover and focus. A step shows for at least 6 seconds, so `interval` is raised to 6000 if it is lower. Scindo's 4.5 seconds is raised to 6. The hold ends when the focused element goes away, so removing a focused tab or prompt cannot leave the timer stuck. It is exported from `index.ts` like `useReducedMotion`, with no native row.
+
 ### Product at work: `product-demo` options (case only)
 
 These are too tied to their content to be one part. They are new options on the `product-demo` case, built from `TabbedPanels`, `StepList`, `Button` and `Surface`:
 
 - `prompts`: example questions as Buttons that play a scripted answer below.
-- `steps-beside`: steps on the left, a panel on the right that changes with the step.
 - `clickable-app`: a still of the app whose sidebar can be clicked, with chips on a phone.
+- `steps-beside`: steps on the left, a panel on the right that changes with the step. Changed in batch 4: it is its own case, `product-steps`, with one option, `beside`.
 
 Anything that changes on a timer (motion 13) uses a new `useAutoAdvance` hook that gives a 'Pause' Button, stops on hover and focus, and stops with reduced motion.
+
+Changes made in batch 4:
+
+- **`steps-beside` became the case `product-steps`.** `product-demo` had two options, so it had room for two. With `prompts` and `clickable-app` it is full, and a design case has at most four options. `product-steps` is a new case to review.
+- **`clickable-app` is `TabbedPanels layout="side"` in a `Surface`**, with app areas as tabs and released parts in each panel. It has no timer.
+- **`prompts` keeps each question to 28 characters and each answer to 220.** `Button` truncates a long label, so a long question would be cut on a 375px phone. An answer plays at oneSlash's timings and ends by 4580ms, under 5 seconds, so it needs no 'Pause'. There is no text field.
+- **The `tabbed-panels` rule has a timer exception.** Its rule "Do not change the tab on a timer" allows a product demo with a 'Pause' Button first, each step shown for at least 6 seconds. Its lines "not for a site's sections or an app's areas" and "no tab icon" get the same exception for product demos, and the `product-demo` 'Example' Tag line covers every option, so the published text does not contradict the new options.
+- **The `motion-can-stop` rule has a line for `fadeUnderHeader`.** Its rule "Do not tie content to scroll" now allows content that fades as it leaves under the header. The fade is off with reduced motion, and it never hides something the reader still needs.
+- **Copied example data is guarded.** Examples cannot import other examples, so the prompts demo in `product-first` and the projects in `work-index` are copies. Node tests check that the copies match their source.
 
 ### Product list: `product-cards` option (case only)
 
@@ -321,7 +359,7 @@ Changed in batch 3: the picture grow was not in `LinkCard` after all. `Card` add
 
 ### Page recipes
 
-A new case, `site-home-page`, with whole pages as options, each made only of the parts above:
+Two new cases hold whole pages as options, each made only of the parts above. A design case has at most four options, so the pages are split by what they do. `site-home-page` holds the pages that sell a product: `panels`, `product-first`, `features` and `rails`. `content-home-page` holds the pages that do not sell: `docs` and `portfolio`. The split and the names are the builder's, and the owner may rename them.
 
 | Option | Stacking |
 |---|---|
@@ -353,7 +391,7 @@ Each batch is its own minor release, after the owner's review.
 1. **Top and bottom of every page.** `SiteSection` (frame, tone, glow, reveal), `SiteHeader` (`surface` with all four values, `linksAlign`, `linkMotion`), `SiteFooter` extensions, `Closing`. Header and footer share one letter-roll helper. Builder's call. Cases: `site-header`, `site-footer`, `page-end`.
 2. **Openers.** `Heading` gains h1, h2 and h3 sizes from the existing type scale, with no new token (owner's call at the batch 1 review). `Hero` with `titleMotion`, `SiteSection underHeader` and `spacing`, `SectionIntro` layouts, and `LinkRows`. Cases: `landing-hero`, a new `section-statement` case.
 3. **Middles.** `Card` first, then `CardGrid` (with `masonry` and `flow`), `MediaRow` and `MediaRows`, `LogoRow`, `PlanGrid`, `Accordion` extensions (`look`, `icon`, `grow`). Cases: `feature-grid` (`points`, `pictures`), new `works-with`, `pricing-section` (`columns`), `faq` (`boxed`), `product-cards` (`staggered`), `own-agent-setup` (`step-cards`, `flow`), new `work-index`, `long-form-page` `case-study`. `MediaRow` has no case option until batch 4.
-4. **Moving parts and pages.** `CardStrip` (of `Card`s), `useAutoAdvance`, `product-demo` options, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the `site-home-page` recipes, `portfolio` included.
+4. **Moving parts and pages.** `CardStrip` (of `Card`s), `TabbedPanels`, `useAutoAdvance`, `product-demo` options (`prompts`, `clickable-app`) and the new case `product-steps`, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the page recipes in two cases, `site-home-page` and `content-home-page`, `portfolio` included. This makes three new cases: 181 in all, seventeen rules and 164 design cases.
 
 ## Left to the builder
 
