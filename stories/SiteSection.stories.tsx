@@ -198,7 +198,8 @@ export const NestedReveal: Story = {
 // Space inside a section, so the sections are tall enough to scroll past
 const Room = () => <div style={{ height: 160 }} />;
 
-// The middle section turns dark when its top reaches 25% from the window top. The shot is at the top, before it turns
+// The middle section turns dark when its top reaches 25% from the window top. The shot is at the top, before it turns.
+// Room below lets the tests scroll it past the top
 export const ASectionThatTurns: Story = {
   name: "A section that turns",
   render: () => (
@@ -215,6 +216,8 @@ export const ASectionThatTurns: Story = {
         <Copy />
         <Room />
       </SiteSection>
+      {/* Room to scroll the turning section past the top */}
+      <div style={tall} />
     </Bleed>
   ),
 };

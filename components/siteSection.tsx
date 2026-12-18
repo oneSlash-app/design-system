@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useReducedMotion from './useReducedMotion';
 
 export interface SiteSectionProps {
@@ -39,8 +39,8 @@ const reveal = `[&_[data-reveal]]:transition-[opacity,transform,translate] [&_[d
 
 // toneTurn: the section's own background, and its colors ease when it turns. Behind motion-safe, so reduced motion turns at once
 const turn = 'bg-background-default text-fg-primary motion-safe:transition-[background-color,color] motion-safe:duration-[var(--os-duration-section)] motion-safe:ease-section';
-// The band the IntersectionObserver watches: the top quarter of the window
-const TURN_MARGIN = '0px 0px -75% 0px';
+// The section is turned while its top is at or above this share of the window height from the window top
+const TURN_LINE = 0.25;
 
 // fadeUnderHeader: a scroll-driven fade on each child of the content, by its bottom edge. Longhand properties only: the
 // animation shorthand would reset animation-timeline. Without view() timelines the keyframe would run on load, so it is guarded.
@@ -151,30 +151,36 @@ export default function SiteSection({
 
   // An inverse section is dark already
   const turns = !!toneTurn && tone !== 'inverse';
-  // The tone is set with classList, not className, so React's render does not undo it. The first measure also sends the event,
-  // so a header over a section that opens turned reads it without a scroll
+  // null until the first measure, so the server markup is the page tone and the first measure always sends the event
+  const [turned, setTurned] = useState<boolean | null>(null);
+  // The tone comes from where the section is, read on mount, on scroll (once a frame) and on resize, so a jump scroll
+  // lands on the right tone
   useEffect(() => {
     const section = ref.current;
-    if (!turns || !section || typeof IntersectionObserver === 'undefined') return;
-    let turned: boolean | undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1];
-        const bandBottom = entry.rootBounds ? entry.rootBounds.bottom : window.innerHeight * 0.25;
-        const next = entry.boundingClientRect.top <= bandBottom;
-        if (next === turned) return;
-        turned = next;
-        section.classList.toggle('dark', next);
-        window.dispatchEvent(new CustomEvent('os-tone-change', { detail: { tone: next ? 'dark' : 'page' } }));
-      },
-      { rootMargin: TURN_MARGIN, threshold: 0 },
-    );
-    observer.observe(section);
+    if (!turns || !section) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      setTurned(section.getBoundingClientRect().top <= window.innerHeight * TURN_LINE);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     return () => {
-      observer.disconnect();
-      section.classList.remove('dark');
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      setTurned(null);
     };
   }, [turns]);
+  // Sent after the class is on the page, so a header that reads the tone under it sees the new one
+  useEffect(() => {
+    if (turned === null) return;
+    window.dispatchEvent(new CustomEvent('os-tone-change', { detail: { tone: turned ? 'dark' : 'page' } }));
+  }, [turned]);
 
   const glowLayer = glow === 'soft' ? <SoftGlow /> : glow === 'rings' ? <Rings /> : null;
   // In a panel the glow lives inside the panel, or the panel color would cover it
@@ -186,6 +192,7 @@ export default function SiteSection({
     frame === 'panel' ? 'px-2' : '',
     tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
     turns ? turn : '',
+    turns && turned ? 'dark' : '',
     onSection ? glowHost : '',
     revealOn ? reveal : '',
     underHeader ? 'mt-[calc(-1*var(--os-header-offset,0px))]' : '',

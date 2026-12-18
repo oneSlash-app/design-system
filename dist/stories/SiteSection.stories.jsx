@@ -150,7 +150,8 @@ export var NestedReveal = {
 };
 // Space inside a section, so the sections are tall enough to scroll past
 var Room = function () { return <div style={{ height: 160 }}/>; };
-// The middle section turns dark when its top reaches 25% from the window top. The shot is at the top, before it turns
+// The middle section turns dark when its top reaches 25% from the window top. The shot is at the top, before it turns.
+// Room below lets the tests scroll it past the top
 export var ASectionThatTurns = {
     name: "A section that turns",
     render: function () { return (<Bleed>
@@ -166,6 +167,8 @@ export var ASectionThatTurns = {
         <Copy />
         <Room />
       </SiteSection>
+      {/* Room to scroll the turning section past the top */}
+      <div style={tall}/>
     </Bleed>); },
 };
 var Block = function (_a) {

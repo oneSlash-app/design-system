@@ -12842,19 +12842,28 @@ test.describe('SiteSection toneTurn', () => {
   test('the background eases between the two tones', async ({ page }) => {
     await page.goto(url);
     await section(page).waitFor();
+    await expect(section(page)).toHaveCSS('transition-property', 'background-color, color');
+    await expect(section(page)).toHaveCSS('transition-duration', '0.6s');
     const light = await background(page);
-    await topAt(page, 0.2);
-    await turned(page, true);
-    // Hold the color transition at 300ms of its 600ms
-    const mid = await section(page).evaluate((el) => {
-      const transition = el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === 'background-color')!;
-      transition.pause();
-      transition.currentTime = 300;
-      const color = getComputedStyle(el).backgroundColor;
-      transition.finish();
-      return color;
+    // Scroll, wait in the page for the color transition to start, and hold it at 300ms of its 600ms
+    const mid = await section(page).evaluate(async (el) => {
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.2);
+      for (let i = 0; i < 20; i++) {
+        const transition = el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === 'background-color');
+        if (transition) {
+          transition.pause();
+          transition.currentTime = 300;
+          const color = getComputedStyle(el).backgroundColor;
+          transition.finish();
+          return color;
+        }
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      return null;
     });
+    await turned(page, true);
     const dark = await background(page);
+    expect(mid).not.toBeNull();
     expect(dark).not.toBe(light);
     expect(mid).not.toBe(light);
     expect(mid).not.toBe(dark);
@@ -12874,9 +12883,31 @@ test.describe('SiteSection toneTurn', () => {
     await topAt(page, 0.1);
     // Past the section: it has left at the top and stays dark
     await section(page).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 10));
+    expect(await section(page).evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
     await page.waitForTimeout(200);
     expect(await mode(page)).toBe('dark');
+    expect(await tones()).toEqual(['page', 'dark']);
     await topAt(page, 0.3);
+    await expect.poll(tones).toEqual(['page', 'dark', 'page']);
+  });
+
+  test('a jump scroll lands on the right tone', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __tones: string[] };
+      w.__tones = [];
+      window.addEventListener('os-tone-change', (e) => w.__tones.push((e as CustomEvent).detail.tone));
+    });
+    const tones = () => page.evaluate(() => (window as unknown as { __tones: string[] }).__tones);
+    await page.goto(url);
+    await expect.poll(tones).toEqual(['page']);
+    // From the top to far below the section in one jump: dark
+    await section(page).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 200));
+    expect(await section(page).evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
+    await expect.poll(() => mode(page)).toBe('dark');
+    await expect.poll(tones).toEqual(['page', 'dark']);
+    // Back to the top in one jump: page tone
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => mode(page)).toBe('light');
     await expect.poll(tones).toEqual(['page', 'dark', 'page']);
   });
 
