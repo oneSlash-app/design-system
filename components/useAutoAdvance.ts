@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { FocusEvent } from 'react';
 import useReducedMotion from './useReducedMotion';
 
@@ -7,7 +7,7 @@ import useReducedMotion from './useReducedMotion';
 export interface AutoAdvanceHold {
   onPointerEnter: () => void;
   onPointerLeave: () => void;
-  onFocus: () => void;
+  onFocus: (e: FocusEvent<HTMLElement>) => void;
   onBlur: (e: FocusEvent<HTMLElement>) => void;
 }
 
@@ -34,18 +34,29 @@ export default function useAutoAdvance(count: number, options: AutoAdvanceOption
   const [choice, setChoice] = useState<boolean | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // Bumped to wait one more step while focus is still inside
+  const [rearm, setRearm] = useState(0);
+  const area = useRef<HTMLElement | null>(null);
 
   // Fewer steps than before: stay on the last one
   if (step > 0 && step >= count) setStep(Math.max(count - 1, 0));
   const index = Math.min(step, Math.max(count - 1, 0));
   const playing = choice ?? (!options.paused && !reduced);
-  const held = hovered || focused;
 
+  // Focus is checked when the step is due, not trusted from the last blur: a focused element that is
+  // removed from the page sends no blur, and the hold would never end.
   useEffect(() => {
-    if (!playing || held || count < 2) return;
-    const timer = setTimeout(() => setStep((i) => (i + 1) % count), wait);
+    if (!playing || hovered || count < 2) return;
+    const timer = setTimeout(() => {
+      if (focused && area.current?.contains(document.activeElement)) {
+        setRearm((n) => n + 1);
+        return;
+      }
+      setFocused(false);
+      setStep((i) => (i + 1) % count);
+    }, wait);
     return () => clearTimeout(timer);
-  }, [playing, held, count, wait, index]);
+  }, [playing, hovered, focused, rearm, count, wait, index]);
 
   const setIndex = useCallback((i: number) => {
     setStep(i);
@@ -56,7 +67,10 @@ export default function useAutoAdvance(count: number, options: AutoAdvanceOption
   const holdProps: AutoAdvanceHold = {
     onPointerEnter: () => setHovered(true),
     onPointerLeave: () => setHovered(false),
-    onFocus: () => setFocused(true),
+    onFocus: (e) => {
+      area.current = e.currentTarget;
+      setFocused(true);
+    },
     onBlur: (e) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
     },

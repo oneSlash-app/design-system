@@ -3,7 +3,7 @@ import type { FocusEvent } from 'react';
 export interface AutoAdvanceHold {
     onPointerEnter: () => void;
     onPointerLeave: () => void;
-    onFocus: () => void;
+    onFocus: (e: FocusEvent<HTMLElement>) => void;
     onBlur: (e: FocusEvent<HTMLElement>) => void;
 }
 export interface AutoAdvanceOptions {

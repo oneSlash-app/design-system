@@ -12463,7 +12463,7 @@ test.describe('useAutoAdvance', () => {
     await expect(page.getByRole('button', { name: 'Invite' })).toBeFocused();
     await page.clock.runFor(12000);
     await expect(step(page)).toHaveText('0');
-    await page.getByRole('button', { name: 'Ship' }).focus();
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Remove' })).toBeFocused();
     await page.clock.runFor(6000);
@@ -12503,17 +12503,68 @@ test.describe('useAutoAdvance', () => {
     await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
   });
 
-  test('taken away, it leaves no timer behind', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('console', (m) => {
-      if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+  // Counts the page's pending timers of 6000ms. Added after the clock, so it wraps the clock's setTimeout.
+  const trackTimers = (page: Page) =>
+    page.addInitScript(() => {
+      const pending = new Set<unknown>();
+      const set = window.setTimeout;
+      const clear = window.clearTimeout;
+      (window as unknown as { pendingSteps: () => number }).pendingSteps = () => pending.size;
+      window.setTimeout = ((fn: () => void, ms?: number, ...rest: unknown[]) => {
+        const id = set(() => {
+          pending.delete(id);
+          fn();
+        }, ms, ...rest);
+        if (ms === 6000) pending.add(id);
+        return id;
+      }) as typeof window.setTimeout;
+      window.clearTimeout = ((id?: number) => {
+        pending.delete(id);
+        clear(id);
+      }) as typeof window.clearTimeout;
     });
-    page.on('pageerror', (e) => errors.push(e.message));
-    await open(page);
-    await page.clock.runFor(3000);
+  const pendingSteps = (page: Page) => page.evaluate(() => (window as unknown as { pendingSteps: () => number }).pendingSteps());
+
+  test('taken away, it leaves no timer behind', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await trackTimers(page);
+    await page.goto(url);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect.poll(() => pendingSteps(page)).toBe(1);
     await page.getByRole('button', { name: 'Remove' }).click();
     await expect(step(page)).toHaveCount(0);
+    expect(await pendingSteps(page)).toBe(0);
+  });
+
+  test('a focused element that is removed does not hold it for good', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Dismiss' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('2');
+  });
+
+  test('paused: true starts stopped', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(`${url}&args=paused:!true`);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
     await page.clock.runFor(20000);
-    expect(errors).toEqual([]);
+    await expect(step(page)).toHaveText('0');
+  });
+
+  test('one step sets no timer', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await trackTimers(page);
+    await page.goto(`${url}&args=count:1`);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    expect(await pendingSteps(page)).toBe(0);
+    await page.clock.runFor(20000);
+    await expect(step(page)).toHaveText('0');
   });
 });

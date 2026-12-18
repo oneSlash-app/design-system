@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import useReducedMotion from './useReducedMotion';
 var SHORTEST = 6000;
 /**
@@ -18,18 +18,30 @@ export default function useAutoAdvance(count, options) {
     var _c = useState(null), choice = _c[0], setChoice = _c[1];
     var _d = useState(false), hovered = _d[0], setHovered = _d[1];
     var _e = useState(false), focused = _e[0], setFocused = _e[1];
+    // Bumped to wait one more step while focus is still inside
+    var _f = useState(0), rearm = _f[0], setRearm = _f[1];
+    var area = useRef(null);
     // Fewer steps than before: stay on the last one
     if (step > 0 && step >= count)
         setStep(Math.max(count - 1, 0));
     var index = Math.min(step, Math.max(count - 1, 0));
     var playing = choice !== null && choice !== void 0 ? choice : (!options.paused && !reduced);
-    var held = hovered || focused;
+    // Focus is checked when the step is due, not trusted from the last blur: a focused element that is
+    // removed from the page sends no blur, and the hold would never end.
     useEffect(function () {
-        if (!playing || held || count < 2)
+        if (!playing || hovered || count < 2)
             return;
-        var timer = setTimeout(function () { return setStep(function (i) { return (i + 1) % count; }); }, wait);
+        var timer = setTimeout(function () {
+            var _a;
+            if (focused && ((_a = area.current) === null || _a === void 0 ? void 0 : _a.contains(document.activeElement))) {
+                setRearm(function (n) { return n + 1; });
+                return;
+            }
+            setFocused(false);
+            setStep(function (i) { return (i + 1) % count; });
+        }, wait);
         return function () { return clearTimeout(timer); };
-    }, [playing, held, count, wait, index]);
+    }, [playing, hovered, focused, rearm, count, wait, index]);
     var setIndex = useCallback(function (i) {
         setStep(i);
         setChoice(false);
@@ -38,7 +50,10 @@ export default function useAutoAdvance(count, options) {
     var holdProps = {
         onPointerEnter: function () { return setHovered(true); },
         onPointerLeave: function () { return setHovered(false); },
-        onFocus: function () { return setFocused(true); },
+        onFocus: function (e) {
+            area.current = e.currentTarget;
+            setFocused(true);
+        },
         onBlur: function (e) {
             if (!e.currentTarget.contains(e.relatedTarget))
                 setFocused(false);
