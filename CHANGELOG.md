@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.42.0] - 2026-12-18
+
+Site sections, batch 4: the moving parts and whole pages. A row of cards that moves, tabs that sit on top or down the side, sections that turn dark as you reach them, a header that follows the tone under it, and two page recipes. Released markup is unchanged when the new props are not used.
+
+### Added
+
+- `CardStrip`: a row of cards that moves on its own, with a Pause button as the first Tab stop. It needs an `aria-label`. It renders as many copies as the width needs and moves by one set; the copies are hidden from screen readers and Tab. Paused, it is a still row you can scroll, so a keyboard reaches every card. With reduced motion it is a still row with no button.
+- `TabbedPanels`: tabs and their panels in one part, with `layout` (`top`, `side`), `selected` and `onSelect`. `TabsContainer` gains `layout` (`top`, `side`); `side` is a column from md, with all four arrow keys.
+- `useAutoAdvance(count, { interval, paused })`: moves a step along every 6 seconds or more, holds on hover and focus, and starts paused under reduced motion. Exported with its `AutoAdvanceOptions` and `AutoAdvanceHold` types.
+- `SiteSection`: `toneTurn` turns the section dark when its top reaches 25% of the window, over 600ms, and sends an `os-tone-change` event. `fadeUnderHeader` blurs and fades a block as its bottom edge passes under the header, in browsers with scroll timelines.
+- `SiteHeader`: `followTone` turns the bar dark or light to match the section under it.
+- New case options: 'Product demo on a site' `prompts` and `clickable-app`. New cases 'Product steps' (`beside`), 'Site home page' (`panels`, `product-first`, `features`, `rails`) and 'Content home page' (`docs`, `portfolio`).
+
+### Changed
+
+- Case 'Tabbed panels': a product demo may show app areas as side tabs with an icon and a short phrase.
+- Case 'Product demo on a site': the 'Example' Tag line covers every demo built from parts.
+- Case 'Motion stops for a reader who asks': a block may fade under the header.
+- Case 'Work index': the `masonry` example exports its `projects` list.
+
 ## [2.41.0] - 2026-12-18
 
 Site sections, batch 3: the middles. Cards and card grids, rows of words beside a picture, logo rows, plan grids, and questions in boxes that grow open. Released markup is unchanged when the new props are not used.
