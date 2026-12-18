@@ -11,14 +11,16 @@ For: a marketing site
 - Add `linkable` to the Accordion, so a link such as `#faq-refunds` opens that item and scrolls it under the `SiteHeader`, also on a page that only renders in the browser.
 - Keep `multiple` on, its default, so a visitor can keep two answers open to compare. Use `multiple={false}` only when two open answers push the next question off the screen.
 - Make each question a level 3 `Heading` for `open-list`, with its answer in a `Paragraph` under it.
-- Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.
+- Write each answer as a `Paragraph`: one or two sentences in `open-list`, and four at most when it sits behind a click. Name the one next step when there is one, such as the address to write to.
 - Put a question that most visitors have first, and one that few have last.
+- For `boxed`, put the Accordion inside `SectionIntro layout="beside"`, so the name stays in view beside the questions from md and stacks over them on a phone. Give it `look="boxed"`, `icon="plus"`, `grow` and `multiple={false}`, so one box is open at a time.
 
 ## Don't
 
 - Do not build the open and close by hand. `Accordion` does the heading, the Button, `aria-expanded` and the keys.
-- Do not use `<details>`, which has no heading and no deep link.
-- Do not hide up to five short answers behind a click. Show them.
+- Do not use `<details>`, which has no heading and no deep link. This holds for `boxed` too: the boxes and the plus come from `Accordion`.
+- Do not use `boxed` for more than about six questions. The last box ends far down the page. Use `accordion`.
+- Do not hide up to five short answers, of one or two sentences each, behind a click. Show them with `open-list`.
 - Do not put a Button or a form inside an answer. An answer is for reading.
 - Do not write answers that sound like a sales page.
 
@@ -102,6 +104,53 @@ export default function FaqOpenList() {
           ))}
         </Stack>
       </PageSection>
+    </PageShell>
+  );
+}
+```
+
+## Option: Questions in boxes, beside their name
+
+Use when: There are up to about six questions, and the answers are too long to show all at once. The page has room for the section name beside them.
+
+Uses: `Accordion`, `PageShell`, `Paragraph`, `SectionIntro`, `SiteSection`
+
+```tsx
+'use client';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import SiteSection from 'oneslash-design-system/components/siteSection';
+import SectionIntro from 'oneslash-design-system/components/sectionIntro';
+import Accordion from 'oneslash-design-system/components/accordion';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+
+// A few made-up questions about Acme, with answers too long to show all at once. A real site writes the ones its visitors ask.
+const questions = [
+  { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds 3 members, and Pro and Business have no limit. Each member has their own login and sees what the workspace shares.' },
+  { id: 'yearly', title: 'Is there a yearly price?', content: 'Not yet. Every plan bills monthly, per member on Pro and Business. When a yearly price comes, you can move to it from the billing page at any time.' },
+  { id: 'refunds', title: 'Can I get a refund?', content: 'Yes, within 30 days of a payment. Write to help@acme.example and say which workspace it was for. The money goes back to the card that paid.' },
+  { id: 'cancel', title: 'What happens when I cancel?', content: 'The workspace stays on its plan until the end of the period you paid for. Then it moves to Free. Nothing is deleted, and you can move back to a paid plan at any time.' },
+];
+
+export default function FaqBoxed() {
+  return (
+    <PageShell sections>
+      <SiteSection>
+        {/* The name stays in view from md while the questions beside it scroll. On a phone it stacks over them. */}
+        <SectionIntro id="faq-boxed" layout="beside" name="Common questions" statement="What people ask before they sign up.">
+          {/* Each question in its own box. The plus turns to a cross and the answer grows open, at once for a reader who asks for less motion.
+              One answer is open at a time, so the boxes stay short. A link such as #faq-boxed-list-refunds opens that answer. */}
+          <Accordion
+            id="faq-boxed-list"
+            look="boxed"
+            icon="plus"
+            grow
+            multiple={false}
+            headingLevel={3}
+            linkable
+            items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone="secondary" measure="none">{q.content}</Paragraph> }))}
+          />
+        </SectionIntro>
+      </SiteSection>
     </PageShell>
   );
 }

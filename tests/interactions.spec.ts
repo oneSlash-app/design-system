@@ -766,6 +766,25 @@ test.describe('Accordion', () => {
     await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('with grow, a hashchange to an item under an open one lands the heading under the bar once the open one has shrunk', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link-grow')}#faq-plans`);
+    // Chromium's scroll anchoring would hide the shrink above; a browser without it (Safari) would not
+    await page.addStyleTag({ content: 'html, body, main { overflow-anchor: none !important; }' });
+    await expect(page.getByRole('button', { name: 'What is the difference between the plans?' })).toHaveAttribute('aria-expanded', 'true');
+    // Let the first answer finish growing
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => { window.location.hash = '#faq-export'; });
+    await expect(page.getByRole('button', { name: 'Can I export my data?' })).toHaveAttribute('aria-expanded', 'true');
+    // Past the shrink of the 600px answer above it
+    await page.waitForTimeout(1200);
+    const { top, margin } = await page.locator('#faq-export').evaluate((el) => ({
+      top: el.getBoundingClientRect().top,
+      margin: parseFloat(getComputedStyle(el).scrollMarginTop),
+    }));
+    expect(margin).toBeGreaterThan(0);
+    expect(Math.abs(top - margin)).toBeLessThanOrEqual(2);
+  });
+
   test('a #hash that names no item opens nothing', async ({ page }) => {
     await page.goto(`${faqUrl('deep-link')}#faq-nope`);
     await page.getByRole('button', { name: 'Can I get a refund?' }).waitFor();
@@ -2361,7 +2380,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'feature-grid-points', 'feature-grid-pictures', 'product-cards-grid', 'product-cards-staggered', 'works-with-wrap', 'works-with-boxed', 'works-with-ruled', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'pricing-section-columns', 'faq-accordion', 'faq-open-list', 'faq-boxed', 'own-agent-setup-step-cards', 'own-agent-setup-flow', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'long-form-page-case-study', 'work-index-grid', 'work-index-masonry', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -2594,6 +2613,95 @@ test.describe('Shell cases', () => {
     await expect(last).toContainText('Next: Task threads');
     await expect(page.locator('main a').last()).toContainText('Next: Task threads');
   });
+
+  test('long-form page: the case study has a label, five facts, figures with captions, demo cards that are not links, and ends on the next project', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/iframe.html?id=cases--long-form-page-case-study&viewMode=story');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invoice agent');
+    await expect(page.getByText('Agents', { exact: true })).toBeVisible();
+    // Five facts, one row from md
+    const facts = page.locator('main dl > div');
+    await expect(facts).toHaveCount(5);
+    const tops = await facts.evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
+    expect(tops).toBe(1);
+    // Every figure has a caption and every picture alt text
+    const figures = page.getByRole('figure');
+    await expect(figures).toHaveCount(4);
+    for (const f of await figures.all()) {
+      await expect(f.locator('figcaption')).not.toBeEmpty();
+      await expect(f.getByRole('img')).toHaveAttribute('alt', /.+/);
+    }
+    // The two pictures of a section sit side by side
+    const [a, b] = await page.getByRole('figure').nth(2).locator('..').getByRole('figure').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+    expect(Math.round(a.top)).toBe(Math.round(b.top));
+    expect(b.left).toBeGreaterThan(a.right);
+    // Two demo cards, each a heading and no link
+    await expect(page.getByRole('heading', { level: 3, name: 'It matches an invoice to its order' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'It says why it stopped' })).toBeVisible();
+    const demo = page.getByRole('list').filter({ has: page.getByRole('heading', { name: 'It matches an invoice to its order' }) });
+    await expect(demo.getByRole('listitem')).toHaveCount(2);
+    await expect(demo.getByRole('link')).toHaveCount(0);
+    // Three numbered decisions
+    await expect(page.getByText(/^0[1-3]$/)).toHaveCount(3);
+    // Outside links open in a new tab; the page ends on the next project
+    await expect(page.getByRole('link', { name: /^Acme Invoices/ })).toHaveAttribute('target', '_blank');
+    await expect(page.locator('main a').last()).toContainText('Schedule agent');
+    await expect(page.locator('main a').last()).toContainText('Next: Schedule agent');
+  });
+
+  for (const option of ['grid', 'masonry']) {
+    test(`work index ${option}: tabs filter the cards, each card is one link named by its title, and the order is the list order`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/iframe.html?id=cases--work-index-${option}&viewMode=story`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work');
+      await expect(page.getByRole('tab')).toHaveText(['All', 'Agents', 'Products', 'Systems', 'Studies']);
+      const count = page.getByRole('status');
+      await expect(count).toHaveText('Showing 9 of 9');
+      const all = page.getByRole('tabpanel', { name: 'All' });
+      const links = all.getByRole('link');
+      await expect(links).toHaveCount(9);
+      await expect(links.first()).toHaveAccessibleName('Invoice agent');
+      // One Tab stop per card: the picture and the lock tag are not controls
+      await expect(all.locator('a, button, [tabindex="0"]')).toHaveCount(9);
+      await expect(all.getByText('Password')).toHaveCount(2);
+      // Three columns, and the first three cards are the top row, left to right
+      const boxes = await all.getByRole('listitem').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+      expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(3);
+      expect(boxes[0].left).toBeLessThan(boxes[1].left);
+      expect(boxes[1].left).toBeLessThan(boxes[2].left);
+      // No card overlaps another
+      const noOverlap = (list: DOMRect[]) => {
+        for (let i = 0; i < list.length; i++)
+          for (let j = i + 1; j < list.length; j++) {
+            const [p, q] = [list[i], list[j]];
+            const overlap = p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1;
+            expect(overlap, `${i} and ${j}`).toBe(false);
+          }
+      };
+      noOverlap(boxes);
+      // In the grid the cards of a row share a top and a height; in masonry the cards keep their own heights
+      if (option === 'grid') {
+        for (let row = 0; row < 3; row++) {
+          const cells = boxes.slice(row * 3, row * 3 + 3);
+          expect(new Set(cells.map((b) => Math.round(b.top))).size).toBe(1);
+          expect(new Set(cells.map((b) => Math.round(b.height))).size).toBe(1);
+        }
+      } else expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBeGreaterThan(2);
+      await page.getByRole('tab', { name: 'Products' }).click();
+      await expect(count).toHaveText('Showing 3 of 9');
+      const products = page.getByRole('tabpanel', { name: 'Products' });
+      await expect(products.getByRole('link')).toHaveText([/Support inbox/, /Work orders on a phone/, /Billing page/]);
+      // This panel was laid out while hidden; once shown its cards are measured again and none overlaps
+      await settled(page);
+      const shown = await products.getByRole('listitem').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+      expect(shown.every((b) => b.height > 0)).toBe(true);
+      noOverlap(shown);
+      // On a phone nothing scrolls sideways
+      await page.setViewportSize({ width: 375, height: 812 });
+      await settled(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+    });
+  }
 
   test('legal page: the sample-text alert comes first, six numbered sections, no accordion', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -11713,5 +11821,595 @@ test.describe('LinkRows', () => {
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAccessibleName(/\(02\)\s*Dana Lee on GitHub \(opens in a new tab\)/);
     await expect(page.getByRole('navigation', { name: 'Find Acme' })).toBeVisible();
+  });
+});
+
+test.describe('Card', () => {
+  const linkStory = '/iframe.html?id=components-card--a-link-card&viewMode=story';
+  // The picture's scale: 1 at rest, 1.04 when grown
+  const scaleOf = (el: import('@playwright/test').Locator) =>
+    el.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
+
+  test('a link card is one Tab stop, Enter follows it, and the focus ring goes around the card', async ({ page }) => {
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const link = card.getByRole('link');
+    await expect(link).toHaveAccessibleName('Planning board');
+    // Only the title is a link: the lock tag is not a control
+    await expect(card.locator('a, button, [role="button"], [tabindex]')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    // The next Tab goes to the second card's link: nothing else in the first card takes focus
+    await page.keyboard.press('Tab');
+    await expect(page.locator('article').nth(1).getByRole('link')).toBeFocused();
+    await expect(page.locator('article').nth(1).getByRole('link')).toHaveAccessibleName(/^Read the guide\s*, opens in a new tab$/);
+    await page.keyboard.press('Shift+Tab');
+    await expect(link).toBeFocused();
+    // The ring is on the link's cover, which fills the card
+    const ring = await link.evaluate((el) => {
+      const after = getComputedStyle(el, '::after');
+      return { style: after.outlineStyle, width: after.outlineWidth, position: after.position, inset: [after.top, after.right, after.bottom, after.left] };
+    });
+    expect(ring).toEqual({ style: 'solid', width: '2px', position: 'absolute', inset: ['0px', '0px', '0px', '0px'] });
+    expect(await card.evaluate((el) => getComputedStyle(el).position)).toBe('relative');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#planning-board$/);
+  });
+
+  test('a click anywhere on the card follows the link', async ({ page }) => {
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const box = (await card.boundingBox())!;
+    // The picture, well away from the title
+    await page.mouse.click(box.x + box.width / 2, box.y + 20);
+    await expect(page).toHaveURL(/#planning-board$/);
+  });
+
+  test('a click on a picture at the foot follows the link, cropped or not, while it grows', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const [n, hash] of [[0, '#cropped'], [1, '#own-shape']] as const) {
+      await page.goto('/iframe.html?id=components-card--link-cards-with-pictures-at-the-foot&viewMode=story');
+      const card = page.locator('article').nth(n);
+      const picture = card.locator('img').locator('..');
+      await expect(picture).toBeVisible();
+      const box = (await card.locator('img').boundingBox())!;
+      // Hover first, so the picture has grown (a stacking context) when the click comes
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await expect.poll(() => scaleOf(picture)).toBeCloseTo(1.04, 3);
+      // The point under the pointer is the link's cover, not the picture
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])).toBe('A');
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(new RegExp(`${hash}$`));
+    }
+  });
+
+  test('pictures at the foot line up on the bottom of the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-card--picture-at-the-foot-with-a-pro-tag&viewMode=story');
+    await expect(page.locator('article img')).toHaveCount(3);
+    const bottoms = await page.locator('article img').evaluateAll((imgs) => imgs.map((i) => Math.round(i.getBoundingClientRect().bottom)));
+    expect(bottoms).toHaveLength(3);
+    expect(new Set(bottoms).size).toBe(1);
+  });
+
+  test('a box link card fills on hover', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(linkStory);
+    const card = page.locator('article').nth(1);
+    const before = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await card.hover();
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
+  });
+
+  test('the picture grows on hover and on focus', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const picture = card.locator('img').locator('..');
+    await expect(picture).toBeVisible();
+    expect(await scaleOf(picture)).toBe(1);
+    await card.hover();
+    await expect.poll(() => scaleOf(picture)).toBeCloseTo(1.04, 3);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => scaleOf(picture)).toBe(1);
+    await page.keyboard.press('Tab');
+    await expect.poll(() => scaleOf(picture)).toBeCloseTo(1.04, 3);
+  });
+
+  test('reduced motion: the picture does not grow', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const picture = card.locator('img').locator('..');
+    await expect(picture).toBeVisible();
+    expect(await picture.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    await card.hover();
+    await page.keyboard.press('Tab');
+    expect(await scaleOf(picture)).toBe(1);
+  });
+
+  test('a long title wraps on a phone and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-card--long-title-on-a-phone&viewMode=story');
+    const card = page.locator('article');
+    await expect(card).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    const heading = card.getByRole('heading');
+    const fits = await heading.evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
+    const cardBox = (await card.boundingBox())!;
+    expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe('CardGrid', () => {
+  const masonryStory = '/iframe.html?id=components-cardgrid--masonry&viewMode=story';
+  const titles = ['Planning board', 'Mobile app', 'Help center', 'Team calendar', 'Notes search', 'Plan agent', 'Status page', 'Sign in', 'Billing', 'Reports', 'Onboarding', 'Settings'];
+
+  // The story's list: Storybook keeps a hidden list of its own on the page
+  const cards = 'ul.grid > li';
+  // The pairs of cards whose boxes cross, as "i/j"; none when the layout is right
+  const overlaps = (page: Page) =>
+    page.locator(cards).evaluateAll((items) => {
+      const boxes = items.map((el) => el.getBoundingClientRect());
+      const hits: string[] = [];
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i];
+          const b = boxes[j];
+          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) hits.push(`${i}/${j}`);
+        }
+      }
+      return hits;
+    });
+  // The space from each card to the next one under it in its column. Spans measured for the current width keep it at the
+  // 24px gap plus less than one 8px row; stale spans from a wider window leave it larger.
+  const gapsBelow = (page: Page) =>
+    page.locator(cards).evaluateAll((items) => {
+      const boxes = items.map((el) => el.getBoundingClientRect());
+      return boxes.flatMap((a) => {
+        const below = boxes.filter((b) => Math.round(b.left) === Math.round(a.left) && b.top >= a.bottom - 0.5);
+        return below.length ? [Math.round(Math.min(...below.map((b) => b.top)) - a.bottom)] : [];
+      });
+    });
+  const tight = async (page: Page) => {
+    const gaps = await gapsBelow(page);
+    return gaps.length > 0 && gaps.every((g) => g >= 24 && g < 32);
+  };
+  // How many columns the cards sit in
+  const columnCount = (page: Page) =>
+    page.locator(cards).evaluateAll((items) => new Set(items.map((el) => Math.round(el.getBoundingClientRect().left))).size);
+  const pictures = async (page: Page) => {
+    const imgs = page.locator('ul.grid > li img');
+    await expect(imgs).toHaveCount(12);
+    await expect.poll(() => imgs.evaluateAll((all) => all.every((i) => (i as HTMLImageElement).complete))).toBe(true);
+  };
+
+  for (const [width, columns] of [[1024, 3], [375, 2]] as const) {
+    test(`masonry cards do not overlap at ${width}px, in ${columns} columns`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(masonryStory);
+      await pictures(page);
+      await expect.poll(() => page.locator('ul.grid').evaluate((el) => el.style.gridAutoRows)).toBe('8px');
+      expect(await columnCount(page)).toBe(columns);
+      await expect.poll(() => overlaps(page)).toEqual([]);
+      await expect.poll(() => tight(page)).toBe(true);
+      // The cards stack: a card in the second row starts above the bottom of the tallest card in the first row
+      const tops = await page.locator(cards).evaluateAll((items) => items.map((el) => el.getBoundingClientRect().top));
+      const firstRowBottom = await page.locator(cards).evaluateAll((items, n) => Math.max(...items.slice(0, n).map((el) => el.getBoundingClientRect().bottom)), columns);
+      expect(Math.min(...tops.slice(columns, columns * 2))).toBeLessThan(firstRowBottom);
+    });
+  }
+
+  test('Tab goes through the cards in list order', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(masonryStory);
+    await pictures(page);
+    const order: string[] = [];
+    for (let i = 0; i < titles.length; i++) {
+      await page.keyboard.press('Tab');
+      order.push(await page.evaluate(() => document.activeElement?.textContent ?? ''));
+    }
+    expect(order).toEqual(titles);
+  });
+
+  test('after the window narrows from 1024 to 600 no card overlaps', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(masonryStory);
+    await pictures(page);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await page.setViewportSize({ width: 600, height: 900 });
+    await expect.poll(() => columnCount(page)).toBe(2);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await expect.poll(() => tight(page)).toBe(true);
+  });
+
+  test('when a card grows taller, the cards under it move down', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(masonryStory);
+    await pictures(page);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    // As a picture that loads late would
+    await page.locator('ul.grid > li img').first().evaluate((img) => {
+      (img as HTMLImageElement).style.height = '700px';
+    });
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await expect.poll(() => tight(page)).toBe(true);
+  });
+
+  test('masonry with scripts off: a plain grid, every card shown, none overlapping', async ({ browser }) => {
+    // The markup a server sends, with the CSS the package ships, and no script to run
+    const markup = execFileSync(
+      'node',
+      [
+        '-e',
+        `require('./scripts/compile-dist');
+const React = require('react');
+const CardGrid = require('./dist/components/cardGrid.jsx').default;
+const Card = require('./dist/components/card.jsx').default;
+const h = React.createElement;
+const sizes = [[400, 300], [300, 450], [400, 400], [400, 225], [300, 400], [400, 500]];
+const svg = (w, hh) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '"><rect width="' + w + '" height="' + hh + '" fill="#dfe9f2"/></svg>');
+process.stdout.write(require('react-dom/server').renderToStaticMarkup(
+  h(CardGrid, { layout: 'masonry' }, sizes.map(([w, hh], i) => h(Card, { key: i, look: 'open', href: '#' + i, title: 'Card ' + (i + 1),
+    picture: h('img', { src: svg(w, hh), width: w, height: hh, alt: '', style: { display: 'block', width: '100%', height: 'auto' } }) })))));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    const css = fs.readFileSync(path.join(root, 'dist', 'browser', 'ods-default.css'), 'utf8');
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1024, height: 900 } });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><style>${css}</style>${markup}`);
+    const items = page.locator(cards);
+    await expect(items).toHaveCount(6);
+    for (let i = 0; i < 6; i++) await expect(items.nth(i)).toBeVisible();
+    expect(await page.locator('ul.grid').evaluate((el) => getComputedStyle(el).gridAutoRows)).toBe('auto');
+    expect(await overlaps(page)).toEqual([]);
+    await context.close();
+  });
+
+  const changingStory = '/iframe.html?id=components-cardgrid--changing-cards&viewMode=story';
+  // Every inline style the masonry script sets, on the list and on its items
+  const inlineStyles = (page: Page) =>
+    page.evaluate(() => {
+      const els = Array.from(document.querySelectorAll<HTMLElement>('.grid, .grid > *'));
+      return els.flatMap((el) => ['grid-auto-rows', 'row-gap', 'grid-row-end'].filter((p) => el.style.getPropertyValue(p)));
+    });
+
+  test('a card swapped for a taller one, the count the same, gets its own span', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(changingStory);
+    await expect(page.locator(cards)).toHaveCount(6);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Swap' }).click();
+    await expect(page.getByRole('link', { name: 'Tall card' })).toBeVisible();
+    await expect(page.locator(cards)).toHaveCount(6);
+    await expect.poll(() => page.locator(cards).evaluateAll((items) => items.every((el) => /^span \d+$/.test((el as HTMLElement).style.gridRowEnd)))).toBe(true);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await expect.poll(() => tight(page)).toBe(true);
+  });
+
+  test('a switch from ul to div measures the new list', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(changingStory);
+    await page.getByRole('button', { name: 'As div' }).click();
+    const items = page.locator('div.grid > div');
+    await expect(items).toHaveCount(6);
+    await expect.poll(() => page.locator('div.grid').evaluate((el) => el.style.gridAutoRows)).toBe('8px');
+    await expect.poll(() => items.evaluateAll((all) => all.every((el) => /^span \d+$/.test((el as HTMLElement).style.gridRowEnd)))).toBe(true);
+  });
+
+  test('a switch from masonry to grid, and taking the grid away, leave no inline style', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(changingStory);
+    await expect.poll(() => inlineStyles(page)).toContain('grid-row-end');
+    await page.getByRole('button', { name: 'Grid' }).click();
+    await expect(page.locator('ul.grid')).toHaveClass(/sm:grid-cols-2/);
+    expect(await inlineStyles(page)).toEqual([]);
+    // Unmount, on a fresh page: keep the list's node, so its cleanup can be checked after it leaves the page
+    await page.goto(changingStory);
+    await expect.poll(() => inlineStyles(page)).toContain('grid-row-end');
+    const masonryList = await page.locator('ul.grid').elementHandle();
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await expect(page.locator('ul.grid')).toHaveCount(0);
+    const left = await masonryList!.evaluate((el) =>
+      [el, ...Array.from(el.children)].flatMap((n) => ['grid-auto-rows', 'row-gap', 'grid-row-end'].filter((p) => (n as HTMLElement).style.getPropertyValue(p))),
+    );
+    expect(left).toEqual([]);
+  });
+
+  // In the grid layout a card fills its cell, so cards in a row are one height and words at the foot line up
+  test('cards in a grid row are one height and their words end on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/iframe.html?id=cases--feature-grid-points&viewMode=story');
+    await expect(page.locator('ul.grid > li > article')).toHaveCount(4);
+    const boxes = await page.locator('ul.grid > li > article').evaluateAll((cards) =>
+      cards.map((card) => {
+        const words = card.lastElementChild!.getBoundingClientRect();
+        return { height: Math.round(card.getBoundingClientRect().height), wordsEnd: Math.round(words.bottom) };
+      }),
+    );
+    expect(boxes).toHaveLength(4);
+    expect(new Set(boxes.map((b) => b.height)).size).toBe(1);
+    expect(new Set(boxes.map((b) => b.wordsEnd)).size).toBe(1);
+  });
+});
+
+// A flow's arrows sit in the gaps between its boxes: across from lg, down on a phone. They are hidden from a screen reader.
+test.describe('CardGrid flow', () => {
+  for (const [width, dir] of [[1280, 'across'], [375, 'down']] as const) {
+    test(`arrows sit between the boxes, ${dir} at ${width}px, and are not read`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/iframe.html?id=cases--own-agent-setup-flow&viewMode=story');
+      const items = page.locator('ul.grid > li');
+      await expect(items).toHaveCount(4);
+      const boxes = await items.evaluateAll((lis) =>
+        lis.map((li) => {
+          const card = li.querySelector('article')!.getBoundingClientRect();
+          const arrow = [...li.querySelectorAll('[aria-hidden="true"] svg')].find((svg) => svg.getBoundingClientRect().width > 0);
+          const a = arrow?.getBoundingClientRect();
+          return { card: { left: card.left, right: card.right, top: card.top, bottom: card.bottom }, arrow: a ? { left: a.left, right: a.right, top: a.top, bottom: a.bottom, cls: arrow!.getAttribute('class') } : null };
+        }),
+      );
+      expect(boxes[3].arrow).toBeNull();
+      for (let i = 0; i < 3; i++) {
+        const { card, arrow } = boxes[i];
+        const next = boxes[i + 1].card;
+        expect(arrow).not.toBeNull();
+        if (dir === 'across') {
+          expect(arrow!.cls).toContain('lucide-arrow-right');
+          expect(Math.round(next.top)).toBe(Math.round(card.top));
+          expect(arrow!.left).toBeGreaterThanOrEqual(card.right);
+          expect(arrow!.right).toBeLessThanOrEqual(next.left);
+        } else {
+          expect(arrow!.cls).toContain('lucide-arrow-down');
+          expect(Math.round(next.left)).toBe(Math.round(card.left));
+          expect(arrow!.top).toBeGreaterThanOrEqual(card.bottom);
+          expect(arrow!.bottom).toBeLessThanOrEqual(next.top);
+        }
+      }
+      // The list reads the four boxes in order, with no arrow
+      const snapshot = await page.locator('ul.grid').ariaSnapshot();
+      expect(snapshot).not.toMatch(/img|arrow/i);
+      expect([...snapshot.matchAll(/heading "([^"]+)"/g)].map((m) => m[1])).toEqual(['Your agent', 'The address', 'Your Acme login', 'Your workspace']);
+    });
+  }
+});
+
+test.describe('MediaRow', () => {
+  const rowsStory = '/iframe.html?id=components-mediarow--three-rows-alternating&viewMode=story';
+  // The words' box and the media's box in each row
+  const sides = (page: Page) =>
+    page.locator('article').evaluateAll((rows) =>
+      rows.map((row) => {
+        const words = row.children[0].getBoundingClientRect();
+        const media = row.children[1].getBoundingClientRect();
+        return { wordsLeft: words.left, mediaLeft: media.left, wordsBottom: words.bottom, mediaTop: media.top };
+      }),
+    );
+
+  test('on a phone the words come first and the media under them', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(rowsStory);
+    await expect(page.locator('article')).toHaveCount(3);
+    for (const row of await sides(page)) {
+      expect(row.mediaTop).toBeGreaterThanOrEqual(row.wordsBottom - 0.5);
+      expect(Math.round(row.mediaLeft)).toBe(Math.round(row.wordsLeft));
+    }
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+  });
+
+  test('from lg the media is beside the words and every second row swaps sides', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(rowsStory);
+    await expect(page.locator('article')).toHaveCount(3);
+    const rows = await sides(page);
+    // The first row has its media at the end, the second at the start, the third at the end
+    expect(rows.map((r) => r.mediaLeft > r.wordsLeft)).toEqual([true, false, true]);
+    for (const row of rows) expect(row.mediaTop).toBeLessThan(row.wordsBottom);
+  });
+
+  test('reading order is list order, whichever side the media is on', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(rowsStory);
+    await expect(page.locator('article')).toHaveCount(3);
+    const titles = await page.locator('article h3').allTextContents();
+    expect(titles).toEqual(['Channels and threads', 'Notes the whole team can search', 'Answers that show their source']);
+  });
+});
+
+test.describe('LogoRow', () => {
+  const longNames = '/iframe.html?id=components-logorow--long-names&viewMode=story';
+  const ruled = '/iframe.html?id=components-logorow--ruled&viewMode=story';
+
+  test('long names wrap and nothing scrolls sideways at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(longNames);
+    await expect(page.locator('#storybook-root li').first()).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    // Every name stays inside its own item
+    const inside = await page.locator('#storybook-root li').evaluateAll((items) =>
+      items.every((li) => {
+        const box = li.getBoundingClientRect();
+        return Array.from(li.querySelectorAll('span')).every((s) => s.getBoundingClientRect().right <= box.right + 0.5);
+      }),
+    );
+    expect(inside).toBe(true);
+  });
+
+  test('ruled is three across on a phone and one row from sm', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(ruled);
+    await expect(page.locator('#storybook-root li')).toHaveCount(6);
+    const tops = async () => page.locator('#storybook-root li').evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(await tops()).size).toBe(2);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    expect(new Set(await tops()).size).toBe(1);
+  });
+
+  test('ruled: the focus ring of a linked item is not clipped, edge items included', async ({ page }) => {
+    for (const width of [1024, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/iframe.html?id=components-logorow--linked-ruled&viewMode=story');
+      await expect(page.locator('#storybook-root a')).toHaveCount(6);
+      const list = await page.locator('#storybook-root ul').evaluate((ul) => {
+        const r = ul.getBoundingClientRect();
+        // The list clips 1px on its top and left
+        return { left: r.left + 1, top: r.top + 1, right: r.right, bottom: r.bottom };
+      });
+      for (let n = 0; n < 6; n++) {
+        await page.keyboard.press('Tab');
+        const ring = await page.locator('#storybook-root a:focus-visible').evaluate((a) => {
+          const r = a.getBoundingClientRect();
+          const cs = getComputedStyle(a);
+          const grow = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth);
+          return { style: cs.outlineStyle, left: r.left - grow, top: r.top - grow, right: r.right + grow, bottom: r.bottom + grow };
+        });
+        expect(ring.style).not.toBe('none');
+        expect(ring.left).toBeGreaterThanOrEqual(list.left - 0.01);
+        expect(ring.top).toBeGreaterThanOrEqual(list.top - 0.01);
+        expect(ring.right).toBeLessThanOrEqual(list.right + 0.01);
+        expect(ring.bottom).toBeLessThanOrEqual(list.bottom + 0.01);
+      }
+    }
+  });
+
+  test('a linked item is one Tab stop and shows a focus ring', async ({ page }) => {
+    await page.goto(longNames);
+    await expect(page.locator('#storybook-root a')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#storybook-root a')).toBeFocused();
+    expect(await page.locator('#storybook-root a').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  });
+});
+
+test.describe('PlanGrid', () => {
+  const longPrice = '/iframe.html?id=components-plangrid--long-price&viewMode=story';
+  const boxes = '/iframe.html?id=components-plangrid--boxes-border&viewMode=story';
+
+  test('a long price, name and feature wrap and nothing scrolls sideways at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(longPrice);
+    await expect(page.locator('#storybook-root li').first()).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    // Every price, name and feature stays inside its plan
+    const inside = await page.locator('#storybook-root li[class*="flex-col"]').evaluateAll((plans) =>
+      plans.every((li) => {
+        const box = li.getBoundingClientRect();
+        return Array.from(li.querySelectorAll('span, h3, li')).every((s) => s.getBoundingClientRect().right <= box.right + 0.5);
+      }),
+    );
+    expect(inside).toBe(true);
+  });
+
+  test('plans are one column on a phone and three across from md', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(boxes);
+    const plans = page.locator('#storybook-root li[class*="flex-col"]');
+    await expect(plans).toHaveCount(3);
+    const tops = async () => plans.evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(await tops()).size).toBe(3);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    expect(new Set(await tops()).size).toBe(1);
+  });
+});
+
+test.describe('Accordion grow', () => {
+  const growUrl = '/iframe.html?id=components-accordion--grow-deep-link&viewMode=story';
+  const panel = (page: Page, item: string) => page.locator(`#grow-${item}-panel`);
+  // Once the script runs, a closed answer leaves `hidden` for `inert`
+  const ready = async (page: Page) => expect(panel(page, 'refunds')).toHaveAttribute('inert', '');
+  // Opens an item and reads the answer's height mid-way and at the end, in the page so no round trip skews the timing
+  const heights = (page: Page, item: string) =>
+    page.evaluate(async (item) => {
+      const region = document.getElementById(`grow-${item}-panel`)!;
+      const grid = region.firstElementChild as HTMLElement;
+      const full = (grid.firstElementChild!.firstElementChild as HTMLElement).scrollHeight;
+      document.getElementById(`grow-${item}-button`)!.click();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const first = grid.getBoundingClientRect().height;
+      await new Promise((r) => setTimeout(r, 250));
+      const mid = grid.getBoundingClientRect().height;
+      await new Promise((r) => setTimeout(r, 700));
+      return { full, first, mid, end: grid.getBoundingClientRect().height };
+    }, item);
+
+  test('boxed: a click in the top-left padding of a box toggles its item', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-accordion--boxes-plus-grow&viewMode=story');
+    const button = page.locator('#accordion-boxes-refunds-button');
+    await expect(page.locator('#accordion-boxes-refunds-panel')).toHaveAttribute('inert', '');
+    const box = (await page.locator('#accordion-boxes-refunds').locator('..').boundingBox())!;
+    // 6px in from the corner, well inside the padding and away from the words
+    await page.mouse.click(box.x + 6, box.y + 6);
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.click(box.x + 6, box.y + 6);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a closed answer is not found by Tab and not in the accessibility tree', async ({ page }) => {
+    await page.goto(growUrl);
+    await ready(page);
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('hidden', /.*/);
+    await expect(panel(page, 'refunds')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.getByRole('link', { name: 'hello@acme.example' })).toHaveCount(0);
+    await expect(page.getByRole('region')).toHaveCount(0);
+    const refunds = page.getByRole('button', { name: 'Can I get a refund?' });
+    await refunds.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'How do I add a member?' })).toBeFocused();
+    // Open, the link is read and reached by Tab
+    await refunds.click();
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('inert', '');
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('aria-hidden', /.*/);
+    await expect(page.getByRole('region', { name: 'Can I get a refund?' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'hello@acme.example' })).toBeFocused();
+  });
+
+  test('opening grows the answer over time and ends at full height', async ({ page }) => {
+    await page.goto(growUrl);
+    await ready(page);
+    const { full, first, mid, end } = await heights(page, 'members');
+    expect(full).toBeGreaterThan(20);
+    expect(first).toBeLessThan(full);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(full - 1);
+    expect(Math.abs(end - full)).toBeLessThanOrEqual(1);
+  });
+
+  test('with reduced motion the answer opens at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(growUrl);
+    await ready(page);
+    const { full, first } = await heights(page, 'members');
+    expect(Math.abs(first - full)).toBeLessThanOrEqual(1);
+  });
+
+  test('a deep link opens a growing item', async ({ page }) => {
+    await page.goto(`${growUrl}#grow-refunds`);
+    await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('link', { name: 'hello@acme.example' })).toBeVisible();
+    await expect(panel(page, 'refunds')).not.toHaveAttribute('inert', '');
+    await expect(panel(page, 'plans')).toHaveAttribute('inert', '');
+  });
+
+  test('Up, Down, Home and End still move between the questions', async ({ page }) => {
+    await page.goto(growUrl);
+    await ready(page);
+    const buttons = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await buttons.nth(0).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(buttons.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(buttons.nth(3)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(buttons.nth(0)).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(buttons.nth(3)).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(buttons.nth(0)).toBeFocused();
   });
 });

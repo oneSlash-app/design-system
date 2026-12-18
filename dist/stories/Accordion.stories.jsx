@@ -1,7 +1,20 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 import React, { useLayoutEffect, useState } from "react";
 import Accordion from "../components/accordion";
 import SiteHeader from "../components/siteHeader";
 import Paragraph from "../components/paragraph";
+import SectionIntro from "../components/sectionIntro";
+import SiteSection from "../components/siteSection";
 var meta = {
     title: "Components/Accordion",
     component: Accordion,
@@ -58,13 +71,15 @@ var JumpToHash = function (_a) {
     }, [scrolledOn]);
     return null;
 };
+// With grow, the first answer is tall, so a deep link to an item under it has to wait for it to shrink
+var tallFirst = faq.map(function (item, i) { return (i === 0 ? __assign(__assign({}, item), { content: <div style={{ height: 600 }}>{item.content}</div> }) : item); });
 var Page = function (_a) {
-    var scrolledOn = _a.scrolledOn, jump = _a.jump;
+    var scrolledOn = _a.scrolledOn, jump = _a.jump, grow = _a.grow;
     return (<div style={{ margin: "-1rem" }}>
     <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Features", href: "#features" }]}/>
     <main id="main" tabIndex={-1} style={{ padding: 16 }}>
       <div style={{ height: 1400 }}>Tall page above</div>
-      <Accordion id="faq" items={faq} linkable multiple={false}/>
+      <Accordion id="faq" items={grow ? tallFirst : faq} linkable multiple={false} grow={grow} look={grow ? "boxed" : undefined}/>
       <div style={{ height: 1400 }}>Tall page below</div>
     </main>
     {jump && <JumpToHash scrolledOn={scrolledOn}/>}
@@ -76,6 +91,13 @@ export var DeepLink = {
     parameters: { layout: "fullscreen" },
     decorators: [],
     render: function () { return <Page />; },
+};
+// For tests/interactions.spec.ts only: as DeepLink, with answers that grow, as in the case 'FAQ' boxed
+export var DeepLinkGrow = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    parameters: { layout: "fullscreen" },
+    decorators: [],
+    render: function () { return <Page grow/>; },
 };
 // For tests/interactions.spec.ts only: the browser's own jump to the #hash happens first, as on a server-rendered page
 export var DeepLinkJumped = {
@@ -107,4 +129,31 @@ function PreviewBox() {
 }
 export var SecondTitle = {
     render: function () { return <PreviewBox />; },
+};
+// Each question in its own box; the plus turns to a cross and the answer grows open. One open at a time.
+export var BoxesPlusGrow = {
+    name: "Boxes with a plus that grows",
+    args: { id: "accordion-boxes", items: faq, look: "boxed", icon: "plus", grow: true, multiple: false, defaultOpen: ["plans"] },
+};
+// The boxes on the right of a section's name, as on a site's FAQ. The frame is the window's width, past the 560px
+// that the other stories get.
+export var BoxesBesideIntro = {
+    name: "Boxes in SectionIntro beside",
+    parameters: { layout: "fullscreen" },
+    render: function () { return (<div style={{ margin: "-1rem", width: "100vw" }}>
+      <SiteSection>
+        <SectionIntro layout="beside" name="Questions" statement="What people ask before they start with Acme.">
+          <Accordion id="accordion-beside" items={faq} look="boxed" icon="plus" grow multiple={false}/>
+        </SectionIntro>
+      </SiteSection>
+    </div>); },
+};
+// For tests/interactions.spec.ts only: growing answers that open from the address; one answer holds a link
+var withLink = faq.map(function (item) {
+    return item.id === "refunds"
+        ? __assign(__assign({}, item), { content: <Paragraph>Write to <a href="mailto:hello@acme.example">hello@acme.example</a> within 14 days of a charge.</Paragraph> }) : item;
+});
+export var GrowDeepLink = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    args: { id: "grow", items: withLink, look: "boxed", icon: "plus", grow: true, linkable: true },
 };

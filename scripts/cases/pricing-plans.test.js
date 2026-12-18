@@ -20,9 +20,13 @@ function readPlans(file) {
   assert.ok(list, `${file} has a plans array`);
   return list.elements.map((el) => {
     const props = Object.fromEntries(el.properties.map((p) => [p.name.getText(sf), p.initializer]));
+    // A plan with a `period` sets its amount apart: it is read back as the one price line the other cases write
+    const price = props.period
+      ? `\`\${${props.price.getText(sf)}} ${props.period.text}\``
+      : props.price.getText(sf);
     return {
       name: props.name.getText(sf),
-      price: props.price.getText(sf),
+      price,
       includes: props.includes.elements.map((e) => e.getText(sf)),
     };
   });
@@ -35,8 +39,18 @@ test('the pricing section has the plan picker\'s plans: names, prices and includ
   assert.deepEqual(pricing, picker);
 });
 
+test('the pricing columns have the plan cards\' plans: names, prices, what each covers and include lists', () => {
+  const cards = readPlans('pricing-section/cards.tsx');
+  const columns = readPlans('pricing-section/columns.tsx');
+  assert.equal(columns.length, 3);
+  assert.deepEqual(columns, cards);
+  assert.deepEqual(readPlanIds('pricing-section/columns.tsx'), readPlanIds('pricing-section/cards.tsx'));
+});
+
 test('every plan in the pricing section prices through formatMoney', () => {
-  for (const p of readPlans('pricing-section/cards.tsx')) assert.match(p.price, /formatMoney\(\d+\)/);
+  for (const file of ['pricing-section/cards.tsx', 'pricing-section/columns.tsx']) {
+    for (const p of readPlans(file)) assert.match(p.price, /formatMoney\(\d+\)/, file);
+  }
 });
 
 // Reads `const rows = [...]` from the plan comparison: each row's feature and its cells by plan id, as written in the source.

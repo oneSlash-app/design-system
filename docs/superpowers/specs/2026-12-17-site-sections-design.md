@@ -1,6 +1,6 @@
 # Site sections design
 
-Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Updated again while building batch 2 (see the notes under `Hero`, `SectionIntro` and `LinkRows`). Built from [the inventory](2026-12-17-site-sections-inventory.md).
+Date: 2026-12-17. Status: approved by the owner. Updated the same day, with the owner's yes, to add jinhwankim.com and to make `Card` its own part. Updated again while building batch 2 (see the notes under `Hero`, `SectionIntro` and `LinkRows`). Updated again while building batch 3 (see the notes under `Card`, `CardGrid`, `MediaRow`, `PlanGrid`, `Accordion` and the cases). Built from [the inventory](2026-12-17-site-sections-inventory.md).
 
 ## Why
 
@@ -168,6 +168,17 @@ Content: `icon` or `number`, `picture`, `label` (a small line above the title), 
 
 `LinkCard` stays as released. Its row with an arrow is a different shape, and released cases use it, including the next card at the end of a project page.
 
+Changes made in batch 3:
+
+- **`Card` brings its own picture grow.** This doc said the grow was already in `LinkCard`. It is not: `LinkCard` changes its fill and nudges its arrow. So `Card` adds the grow, and `LinkCard` stays as released.
+- **The picture grows only when the card has `href`.** Motion on hover promises a link, so a card that is not a link stays still. The grow sits behind `motion-safe:`, since the first draft's classes still grew under reduced motion in Tailwind v3.
+- **16px from the picture to the words, 8px between lines.** The inventory measured 12px for the first gap, but there is no 12px spacing token. The step after the picture should be larger than the step between lines, so it is 16px (`large`).
+- **An accent card sets all its words in the primary text color.** The secondary color is under 4.5:1 on the accent fill in dark mode. The fill is `bg-background-accent200`.
+- **An accent card always has the box's corners and padding**, even with `look="open"`. An accent fill with no padding looks broken.
+- **A box card that is a link takes `LinkCard`'s hover fill** (`hover:bg-background-accent200`), when it is not the accent card. It gives the same cue as `LinkCard` to a card with no picture.
+- **An accent card that is a link has no hover fill.** No accent token is darker than `accent200`, and `accent300` is lighter (white in the default light theme), so the card would fade into the page. The owner ruled this in review.
+- **`tag` takes any element**, not only words, since a `Tag` with an icon or a color needs one. Its note says to pass a static `Tag`.
+
 ### Card layouts: `CardGrid` (new)
 
 Layout only. The cards inside are `Card`s.
@@ -176,15 +187,36 @@ Layout only. The cards inside are `Card`s.
 |---|---|
 | `columns` | 2, 3, 4. One column on a phone, two on a tablet. In `masonry`, two on a phone |
 | `ruled` | boolean. Hairlines between cards, for cards with `look="open"` |
-| `arrangement` | `grid` (default), `masonry` |
+| `layout` | `grid` (default), `masonry` |
 
 - One `accent` card per grid at most. The `feature-grid` limit of six cards stays.
 - `masonry` lets each card keep its own height. Cards stay in list order in the page, placed with grid rows that span their height, so a screen reader and the Tab key read across the rows, as the eye does. The spans are measured with `ResizeObserver`. Before the script runs, or without it, the cards sit in a plain grid. No `grid-auto-flow: dense`, which would change the order.
 - A grid of two large then four small cards (Q/T bento) is two `CardGrid`s in a row with `ruled`.
 
+Changes made in batch 3:
+
+- **In a grid, cards in one row are the same height.** Each card stretches to the height of its row. Without this, box cards had uneven heights and `wordsAt="foot"` did nothing.
+- **Masonry cards are 24px to 31px apart.** The script sets the row gap to 0 once it has measured, and each card spans its height plus 24px in 8px rows. The first draft kept a 24px row gap, which put 24px to 55px between cards.
+- **`ruled` works with the `grid` layout only.** Hairlines across rows mean nothing in a masonry.
+- **`layout` gains `flow`**, for steps in order. From `lg` the cards sit in one row with an arrow between each; below `lg` they sit in a column with an arrow down. It is for 2 to 4 cards, and `columns` is not used. The arrows are hidden from a screen reader. No part drew arrows, and the `own-agent-setup` `flow` option needs them.
+
+### Feature cards: `feature-grid` options (case only)
+
+Added in batch 3, as a change to this doc. The two card layouts in the inventory get their own options, built from `Card` and `CardGrid`:
+
+- `points`: cards that make a point, read in order. A number or an icon on top, the words at the foot, and one accent card.
+- `pictures`: cards with a small picture and a 'Pro' tag where a feature comes with a paid plan, in a ruled grid with no card color.
+
+This fills the case's four options (`cards`, `rows`, `points`, `pictures`), so `MediaRow` gets no option here.
+
 ### Words beside a picture: `MediaRow` (new)
 
 `side` (`start`, `end`), `alternate` (sides switch each row when several are stacked), content of title, body, a list of icon rows or one check line, and `media`. Covers the ODS docs principles, the Q/T iPhone section and the `feature-grid` rows option. Two devices with a link between them is a case example built from two `Figure`s, not a prop.
+
+Changes made in batch 3:
+
+- **`alternate` is on `MediaRows`, a wrapper for a stack of rows.** It switches the side of each `MediaRow` placed right inside it. A row that sets its own `side` keeps it.
+- **`MediaRow` ships with no case option in this batch.** `feature-grid` has room for two more options, and the two card layouts need them (see `feature-grid`, above). `MediaRow` first appears in the batch 4 page recipes `rails` and `docs`.
 
 ### Works with: `LogoRow` (new)
 
@@ -208,9 +240,18 @@ Anything that changes on a timer (motion 13) uses a new `useAutoAdvance` hook th
 
 `staggered`: two columns at different heights, tall and wide tiles take turns. Built from `Grid` and `LinkCard`.
 
+Changed in batch 3: **`staggered` is built from `Grid` and `Card`, not `LinkCard`.** Each tile is an open `Card` with `href`, and the tiles take turns between a tall (4:5) and a wide (5:4) picture. `LinkCard` crops every picture to 16:9, so the tiles could not take turns. Rows still line up, so a wide tile leaves a gap under it.
+
 ### Quotes and setup
 
 `customer-quotes` covers quotes today. Setup gets two new options on `own-agent-setup`: `step-cards` (numbered cards side by side with code to copy) and `flow` (boxes with arrows). Built from released parts.
+
+Changes made in batch 3:
+
+- **Both are built from `Card` and `CardGrid`**, with `CopyField` for the address, not from released parts only.
+- **`step-cards` puts one `CopyField` above the numbered cards**, not code in each card. `Card` has no place for a control, and adding one is a design change for the owner to make.
+- **`flow` uses the new `CardGrid layout="flow"`** for the arrows (see `CardGrid`).
+- **`flow` sits in `PageShell sections` with a `SiteSection`.** In the plain page column, words broke mid-word at 1024px.
 
 ### Pricing: `PlanGrid` (new)
 
@@ -221,15 +262,28 @@ Anything that changes on a timer (motion 13) uses a new `useAutoAdvance` hook th
 
 Each plan: name, price, period, `tag` (such as 'Save 33%'), features, action. The action is optional. The `pricing-section` case gets the `columns` option.
 
+Changes made in batch 3:
+
+- **`raised` uses the elevated fill and the overlay shadow**, the one shadow token, plus a hairline ring in dark mode, where the shadow has no edge. Menu and Drawer do the same.
+- **One highlighted plan is the rule, but it is not enforced.** The prop note says so. No other part warns at runtime.
+- **`columns` shows the same three plans as `cards`.** The plans test reads both examples.
+
 ### Questions: `Accordion` (extend)
 
 | New prop | Values | Covers |
 |---|---|---|
 | `look` | `ruled` (today, default), `boxed` | Separate boxes |
 | `icon` | `chevron` (today, default), `plus` | Plus that turns into a cross |
-| `grow` | boolean | The panel grows over 500ms instead of showing at once (motion 9) |
+| `grow` | boolean | The panel grows over 600ms instead of showing at once (motion 9) |
 
 `grow` keeps the panel in the page with `grid-template-rows` from 0fr to 1fr and `inert` while closed, so a closed answer is not read or focused. Heading beside the list is `SectionIntro layout="beside"` with the `Accordion` as its `children`. The `faq` rule against `<details>` stays.
+
+Changes made in batch 3:
+
+- **`grow` takes 600ms, not 500ms.** There is no 500ms duration token, and the batch adds no token. It uses the section duration and the `ease-section` easing.
+- **The growing grid sits inside the answer's region, and `hidden` stays on the region.** In Tailwind v3, a `grid` class wins over `[hidden]`, so a closed answer would show. In server HTML and with no script, a closed answer is `hidden`, as without `grow`. Once the script runs it closes by height and is `inert`.
+- **A boxed item has `Card`'s box padding** (`p-large md:p-xxlarge`) on the parts that act, so the whole top of a box toggles. The box keeps its fill and corners with no padding of its own. The button takes the top and sides, and the bottom too when closed. The answer takes the sides and bottom, with `Card`'s title-to-body gap above it. The owner picked this in review.
+- **The `faq` case gets a `boxed` option**: `SectionIntro layout="beside"` with a boxed `Accordion` that grows, with the plus. It sits in `PageShell sections` with a `SiteSection`, for the same reason as `flow`.
 
 ### Closing: `Closing` (new)
 
@@ -251,13 +305,19 @@ The `site-footer` rule changes: a footer may hold the page's closing words and o
 
 `case-study`: a category label, a large title and a lead, `FactsRow`, one wide `Figure`, then sections that open with `SectionIntro` (a small label over a large statement) and hold one wide `Figure`, two `Figure`s side by side, or two-across demo `Card`s. Decisions are `NumberedRow`s, which are already plain items. It ends with outside links and a `LinkCard` to the next project.
 
+Changed in batch 3: **`case-study` opens with `PageHeader level={1}`, not `Hero`.** Its eyebrow is the category label over the title, and its facts are the `FactsRow`, five across from `md`. `Hero` has no label.
+
 ### Work list: `work-index` (new case)
 
-Options: `grid` (`CardGrid` of open `Card`s) and `masonry` (`CardGrid arrangement="masonry"`). Both can sit under `category-filter` tabs and use `locked` for work behind a password.
+Options: `grid` (`CardGrid` of open `Card`s) and `masonry` (`CardGrid layout="masonry"`). Both can sit under `category-filter` tabs and use `locked` for work behind a password.
+
+Changed in batch 3: **the whole card is the link, named by its title.** On jinhwankim.com only the picture is a link, named by its alt text. ODS keeps one link per card with a name a reader can use. The case's note on what is not built yet says so.
 
 ### Hover motion
 
 Card lift, arrow nudge, underline draw and picture grow (motion 14) are already in `LinkCard` and `Link`. `Card` uses the same picture grow.
+
+Changed in batch 3: the picture grow was not in `LinkCard` after all. `Card` adds it, for link cards only (see `Card`).
 
 ### Page recipes
 
@@ -292,7 +352,7 @@ Each batch is its own minor release, after the owner's review.
 
 1. **Top and bottom of every page.** `SiteSection` (frame, tone, glow, reveal), `SiteHeader` (`surface` with all four values, `linksAlign`, `linkMotion`), `SiteFooter` extensions, `Closing`. Header and footer share one letter-roll helper. Builder's call. Cases: `site-header`, `site-footer`, `page-end`.
 2. **Openers.** `Heading` gains h1, h2 and h3 sizes from the existing type scale, with no new token (owner's call at the batch 1 review). `Hero` with `titleMotion`, `SiteSection underHeader` and `spacing`, `SectionIntro` layouts, and `LinkRows`. Cases: `landing-hero`, a new `section-statement` case.
-3. **Middles.** `Card` first, then `CardGrid` (with `masonry`), `MediaRow`, `LogoRow`, `PlanGrid`, `Accordion` extensions. Cases: `feature-grid`, new `works-with`, `pricing-section`, `faq`, `product-cards`, `own-agent-setup`, new `work-index`, `long-form-page` `case-study`.
+3. **Middles.** `Card` first, then `CardGrid` (with `masonry` and `flow`), `MediaRow` and `MediaRows`, `LogoRow`, `PlanGrid`, `Accordion` extensions (`look`, `icon`, `grow`). Cases: `feature-grid` (`points`, `pictures`), new `works-with`, `pricing-section` (`columns`), `faq` (`boxed`), `product-cards` (`staggered`), `own-agent-setup` (`step-cards`, `flow`), new `work-index`, `long-form-page` `case-study`. `MediaRow` has no case option until batch 4.
 4. **Moving parts and pages.** `CardStrip` (of `Card`s), `useAutoAdvance`, `product-demo` options, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the `site-home-page` recipes, `portfolio` included.
 
 ## Left to the builder

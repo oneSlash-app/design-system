@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.41.0] - 2026-12-18
+
+Site sections, batch 3: the middles. Cards and card grids, rows of words beside a picture, logo rows, plan grids, and questions in boxes that grow open. Released markup is unchanged when the new props are not used.
+
+### Added
+
+- `Card`: `look` (`box`, `open`), `wordsAt` (`top`, `foot`), `picturePlacement` (`top`, `foot`), `icon` or `number`, `picture` with `pictureRatio`, `label`, `title`, `meta`, `body`, `tag`, `locked`, `accent`, `checks`, `headingLevel`. With `href` the whole card is one link named by its title, and its picture grows on hover unless the reader asks for less motion.
+- `CardGrid`: `columns` (2, 3, 4), `ruled`, and `layout` (`grid`, `masonry`, `flow`). Masonry keeps list order and is a plain grid until the script measures. Flow draws arrows between two to four cards; screen readers skip the arrows.
+- `MediaRow` and `MediaRows`: words beside a picture, with icon rows or a check line. `side` (`start`, `end`); `MediaRows alternate` swaps every second row.
+- `LogoRow`: `layout` (`wrap`, `boxed`, `ruled`). Logos are hidden from screen readers; the name is the text.
+- `PlanGrid`: `layout` (`boxes`, `columns`) and `highlight` (`border`, `raised`) for one plan.
+- `Accordion`: `look` (`ruled`, `boxed`), `icon` (`chevron`, `plus`) and `grow`. A growing answer opens over the section duration; a closed one stays out of reach of Tab and screen readers, with or without the script.
+- New case options: 'Feature grid' `points` and `pictures`, 'Product cards' `staggered`, 'FAQ' `boxed`, 'Pricing section' `columns`, 'Own agent setup' `step-cards` and `flow`, 'Long-form page' `case-study`. New cases 'Works with' (`wrap`, `boxed`, `ruled`) and 'Work index' (`grid`, `masonry`).
+
+### Changed
+
+- Case 'Feature grid': a grid of logos points to 'Works with'.
+- Case 'FAQ': short answers stay open; boxes are for answers too long to show at once.
+- Case 'Long-form page': `article` is for posts, and case studies told mostly in words.
+
 ## [2.40.0] - 2026-12-17
 
 Site sections, batch 2: the openers. A hero for the top of a page, three ways to open a section, and link rows whose fill follows the pointer. Released markup is unchanged when the new props are not used.

@@ -1,0 +1,48 @@
+module.exports = {
+  id: 'work-index',
+  title: 'Work index',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  surface: ['site'],
+  situation: "A visitor to a person's or a studio's site looks through their projects by picture and opens one to read about it.",
+  options: [
+    {
+      id: 'grid',
+      title: 'Cards in a grid',
+      useWhen: 'Every picture can be cropped to one shape, so the cards line up in rows.',
+      example: 'grid.tsx',
+    },
+    {
+      id: 'masonry',
+      title: 'Cards in tight columns',
+      useWhen: 'Each picture keeps its own shape, tall or wide, and cropping it would lose part of the work.',
+      example: 'masonry.tsx',
+    },
+  ],
+  do: [
+    "Use `PageHeader` with `level={1}`, a `title` and a `lede` that says whose work it is. The title is the one level 1 heading.",
+    "Put the categories over the cards as the case 'Category filter on an index' says for `many`: a `TabsContainer` named by the heading of the list, one `Tab` for each category with 'All' first, a `TabPanel` for each, and a count line with `role=\"status\"`.",
+    'Use `CardGrid columns={3}` of `Card look="open"`, with a `picture`, the project as the `title`, and the client or the product in `meta`.',
+    'For `grid`, give every card the same `pictureRatio`, such as 4 / 3.',
+    'For `masonry`, use `CardGrid layout="masonry"` and leave `pictureRatio` out, so each picture keeps its shape. Give each `Image` its `width` and `height`, so the space is kept before it loads.',
+    'Make the whole card one link to the project with `href`. It is named by its title, so the picture passes `alt=""`.',
+    "Mark a project behind a password with `locked=\"Password\"`. The card still goes to its page, which asks for the password as the case 'Password gate' says.",
+    'Put a `SiteSection` in `PageShell sections`, so three columns have room.',
+    'Keep the projects in one order, such as newest first. Tab and a screen reader follow it, across the top row first.',
+  ],
+  dont: [
+    'Do not crop pictures of different shapes to one shape in `masonry`. Pick `grid` if a crop is fine.',
+    'Do not link only the picture or only the title. The card is one link.',
+    'Do not put the cards in the page one column after another. A reader would go down the first column before the second card of the top row.',
+    'Do not hide a locked project. Show it with its lock, so a visitor knows it is there and can ask for the password.',
+    "Do not put a Button or a second link inside a card.",
+  ],
+  native: 'On Apple use a `LazyVGrid` of `NavigationLink`s, each with an image and a label, and a segmented `Picker` or a scrolling row of toggles for the categories. On Android use a `LazyVerticalGrid`, or a `LazyVerticalStaggeredGrid` for pictures of their own shape, with `FilterChip`s for the categories.',
+  notBuiltYet: "Verified at origin/main. jinhwankim.com's home page (app/page.js) shows its projects as `masonry`, built by hand: components/ProjectGrid.js deals the cards into columns, each to the shortest one, and puts each column in the page as a `Stack` in a `Grid`, so Tab and a screen reader go down one column before the next. It picks the number of columns from the window width in a script. components/ProjectCard.js builds a card from `Figure`, `Link`, `Paragraph` and `Tag` with `next/image`: the picture is the only link, named by its alt text, the title and the client are plain text under it, and a 'Password' `Tag` with a lock marks a locked project. Its tabs are `many` with the gaps the case 'Category filter on an index' lists. None uses `Card` or `CardGrid`.",
+  seenIn: [
+    { product: 'jinhwankim.com', path: 'app/page.js' },
+    { product: 'jinhwankim.com', path: 'components/ProjectGrid.js' },
+    { product: 'jinhwankim.com', path: 'components/ProjectCard.js' },
+  ],
+};
