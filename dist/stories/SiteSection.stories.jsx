@@ -148,3 +148,60 @@ export var NestedReveal = {
       <div style={tall}/>
     </Bleed>); },
 };
+// Space inside a section, so the sections are tall enough to scroll past
+var Room = function () { return <div style={{ height: 160 }}/>; };
+// The middle section turns dark when its top reaches 25% from the window top. The shot is at the top, before it turns
+export var ASectionThatTurns = {
+    name: "A section that turns",
+    render: function () { return (<Bleed>
+      <SiteSection id="before">
+        <Copy />
+        <Room />
+      </SiteSection>
+      <SiteSection toneTurn id="turns">
+        <Copy />
+        <Room />
+      </SiteSection>
+      <SiteSection id="after">
+        <Copy />
+        <Room />
+      </SiteSection>
+    </Bleed>); },
+};
+var Block = function (_a) {
+    var n = _a.n, height = _a.height;
+    return (<div data-testid={"block-".concat(n)} style={{ display: "flex", flexDirection: "column", gap: 8, height: height, marginBottom: 24 }}>
+    <Heading level={3}>Step {n}</Heading>
+    <Paragraph tone="secondary">Dana Lee adds the team, and Acme keeps the plan in one place.</Paragraph>
+  </div>);
+};
+var fadeHeader = <SiteHeader surface="glass" brand={{ href: "/", name: "Acme" }} links={[{ label: "Plans", href: "#plans" }]}/>;
+// Blocks blur and fade as they rise under the glass bar. The fade works on each child of the section, so the blocks
+// are its children. The shot is at the top, where nothing fades
+export var FadeUnderTheHeader = {
+    name: "Fade under the header",
+    render: function () { return (<Bleed>
+      {fadeHeader}
+      <SiteSection>
+        <Copy />
+      </SiteSection>
+      <SiteSection fadeUnderHeader>
+        {[1, 2, 3, 4, 5].map(function (n) { return (<Block key={n} n={n}/>); })}
+      </SiteSection>
+    </Bleed>); },
+};
+// For tests/interactions.spec.ts only: a short block and a block 800px tall, with room below to scroll them under the bar
+export var FadeScrolling = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      {fadeHeader}
+      <SiteSection>
+        <Copy />
+      </SiteSection>
+      <SiteSection fadeUnderHeader>
+        <Block n={1} height={120}/>
+        <Block n={2} height={800}/>
+      </SiteSection>
+      <div style={tall}/>
+    </Bleed>); },
+};

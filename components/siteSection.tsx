@@ -15,6 +15,10 @@ export interface SiteSectionProps {
   underHeader?: boolean;
   /** `section` pads the content above and below by the section space. `none` drops that padding, for a `Hero` with `height="window"` that fills the window itself: a panel then keeps an 8px inset on every side, and the section sets `--os-hero-inset` (the panel's inset above and below) for the hero. Default `section`. */
   spacing?: 'section' | 'none';
+  /** The section starts in the page tone and turns dark when its top reaches 25% from the window top. It turns back on the way up, and stays dark when it leaves at the top. Each turn sends a window event, `os-tone-change` (`detail.tone` is `dark` or `page`), that a `SiteHeader` with `followTone` reads. The colors ease over the section duration; with reduced motion they change at once. Not on the first section under the header. On a `tone="inverse"` section it does nothing. */
+  toneTurn?: boolean;
+  /** Each child of the content blurs and fades as its bottom edge rises under the header, from 160px to 60px from the window top, so a tall block stays sharp until its last 160px. CSS only: where the browser lacks scroll-driven animation, or with reduced motion, nothing fades. Not on the first section under the header. */
+  fadeUnderHeader?: boolean;
   id?: string;
   'aria-labelledby'?: string;
   children: React.ReactNode;
@@ -32,6 +36,25 @@ const glowHost = 'relative isolate overflow-clip';
 // The hiding applies on screen only: a printed page shows everything.
 const hide = '[@media_screen]:[&_[data-reveal-pending]]:opacity-0 [@media_screen]:[&_[data-reveal-pending]]:translate-y-[18px]';
 const reveal = `[&_[data-reveal]]:transition-[opacity,transform,translate] [&_[data-reveal]]:duration-[var(--os-duration-section)] [&_[data-reveal]]:ease-section [&_[data-reveal]]:[transition-delay:calc(var(--os-reveal-i,0)*80ms)] ${hide}`;
+
+// toneTurn: the section's own background, and its colors ease when it turns. Behind motion-safe, so reduced motion turns at once
+const turn = 'bg-background-default text-fg-primary motion-safe:transition-[background-color,color] motion-safe:duration-[var(--os-duration-section)] motion-safe:ease-section';
+// The band the IntersectionObserver watches: the top quarter of the window
+const TURN_MARGIN = '0px 0px -75% 0px';
+
+// fadeUnderHeader: a scroll-driven fade on each child of the content, by its bottom edge. Longhand properties only: the
+// animation shorthand would reset animation-timeline. Without view() timelines the keyframe would run on load, so it is guarded.
+// The range is set as start and end: Tailwind v3 breaks a second calc() in one animation-range value
+// ("exit - crossing"). Written out in full so Tailwind finds each class
+const fade = [
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-name:os-fade-under-header]',
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-timing-function:ease-in]',
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-fill-mode:forwards]',
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-duration:auto]',
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-timeline:view()]',
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-range-start:exit-crossing_calc(100%_-_160px)]',
+  'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-range-end:exit-crossing_calc(100%_-_60px)]',
+].join(' ');
 
 // A child counts as in view at 15% of it, or 15% of the window when it is taller than the window allows for that
 const SHOWN = 0.15;
@@ -66,6 +89,8 @@ export default function SiteSection({
   reveal: revealOn,
   underHeader,
   spacing = 'section',
+  toneTurn,
+  fadeUnderHeader,
   id,
   'aria-labelledby': labelledBy,
   children,
@@ -124,6 +149,33 @@ export default function SiteSection({
     };
   }, [armReveal]);
 
+  // An inverse section is dark already
+  const turns = !!toneTurn && tone !== 'inverse';
+  // The tone is set with classList, not className, so React's render does not undo it. The first measure also sends the event,
+  // so a header over a section that opens turned reads it without a scroll
+  useEffect(() => {
+    const section = ref.current;
+    if (!turns || !section || typeof IntersectionObserver === 'undefined') return;
+    let turned: boolean | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        const bandBottom = entry.rootBounds ? entry.rootBounds.bottom : window.innerHeight * 0.25;
+        const next = entry.boundingClientRect.top <= bandBottom;
+        if (next === turned) return;
+        turned = next;
+        section.classList.toggle('dark', next);
+        window.dispatchEvent(new CustomEvent('os-tone-change', { detail: { tone: next ? 'dark' : 'page' } }));
+      },
+      { rootMargin: TURN_MARGIN, threshold: 0 },
+    );
+    observer.observe(section);
+    return () => {
+      observer.disconnect();
+      section.classList.remove('dark');
+    };
+  }, [turns]);
+
   const glowLayer = glow === 'soft' ? <SoftGlow /> : glow === 'rings' ? <Rings /> : null;
   // In a panel the glow lives inside the panel, or the panel color would cover it
   const onSection = frame !== 'panel' && glow !== 'none';
@@ -133,6 +185,7 @@ export default function SiteSection({
   const sectionClasses = [
     frame === 'panel' ? 'px-2' : '',
     tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
+    turns ? turn : '',
     onSection ? glowHost : '',
     revealOn ? reveal : '',
     underHeader ? 'mt-[calc(-1*var(--os-header-offset,0px))]' : '',
@@ -143,7 +196,7 @@ export default function SiteSection({
     .join(' ');
   // Content sits above the glow
   const inner = (
-    <div className={`${tight ? widthTight : width}${underHeader ? headerPad : ''}${glow !== 'none' ? ' relative' : ''}${frame === 'rails' ? ' border-x border-misc-divider border-t' : ''}`}>
+    <div className={`${tight ? widthTight : width}${underHeader ? headerPad : ''}${glow !== 'none' ? ' relative' : ''}${frame === 'rails' ? ' border-x border-misc-divider border-t' : ''}${fadeUnderHeader ? ` ${fade}` : ''}`}>
       {children}
     </div>
   );

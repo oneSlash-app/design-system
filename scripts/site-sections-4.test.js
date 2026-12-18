@@ -152,3 +152,55 @@ test('CardStrip keyframe classes are all motion-safe', () => {
   assert.ok(keyframe.length > 0, 'the strip has a keyframe class');
   for (const c of keyframe) assert.ok(c.startsWith('motion-safe:'), c);
 });
+
+// SiteSection toneTurn and fadeUnderHeader
+const plainProps = () => siteSectionCases.find(([name]) => name === 'plain')[1]();
+const sectionTag = (markup) => markup.match(/^<section[^>]*>/)[0];
+const unescape = (text) => text.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+const classesOf = (tag) => unescape((tag.match(/class="([^"]*)"/) || [, ''])[1]).split(/\s+/).filter(Boolean);
+const turnClasses = [
+  'bg-background-default',
+  'text-fg-primary',
+  'motion-safe:transition-[background-color,color]',
+  'motion-safe:duration-[var(--os-duration-section)]',
+  'motion-safe:ease-section',
+];
+
+test('SiteSection toneTurn server markup is the page tone, with the transition behind motion-safe', async () => {
+  const classes = classesOf(sectionTag(await htmlWhenReady(h(SiteSection, { ...plainProps(), toneTurn: true }))));
+  assert.ok(!classes.includes('dark'), 'no dark');
+  for (const c of turnClasses) assert.ok(classes.includes(c), c);
+  assert.ok(!classes.some((c) => c.startsWith('motion-reduce:')), 'no motion-reduce class');
+});
+
+test('SiteSection toneTurn does nothing on an inverse section', async () => {
+  assert.equal(await htmlWhenReady(h(SiteSection, { ...plainProps(), tone: 'inverse', toneTurn: true })), fixture.siteSection.inverse);
+});
+
+const fadeGuard = 'motion-safe:supports-[animation-timeline:view()]:[&>*]:';
+const fadeClasses = [
+  '[animation-name:os-fade-under-header]',
+  '[animation-timing-function:ease-in]',
+  '[animation-fill-mode:forwards]',
+  '[animation-duration:auto]',
+  '[animation-timeline:view()]',
+  '[animation-range-start:exit-crossing_calc(100%_-_160px)]',
+  '[animation-range-end:exit-crossing_calc(100%_-_60px)]',
+].map((c) => fadeGuard + c);
+
+test('SiteSection fadeUnderHeader puts guarded longhand animation classes on the inner wrapper', async () => {
+  const markup = await htmlWhenReady(h(SiteSection, { ...plainProps(), fadeUnderHeader: true }));
+  assert.equal(sectionTag(markup), '<section>');
+  const inner = classesOf(markup.match(/^<section[^>]*><div[^>]*>/)[0].replace(/^<section[^>]*>/, ''));
+  for (const c of fadeClasses) assert.ok(inner.includes(c), c);
+  for (const c of inner.filter((c) => c.includes('animation'))) assert.ok(c.startsWith(fadeGuard), c);
+  assert.doesNotMatch(markup, /\[animation:/);
+});
+
+test('SiteSection fadeUnderHeader compiles to the range with spaces in calc', () => {
+  const css = fs.readFileSync(path.join(dist, 'browser', 'ods-default.css'), 'utf8');
+  assert.ok(css.includes('{animation-range-start:exit-crossing calc(100% - 160px)}'));
+  assert.ok(css.includes('{animation-range-end:exit-crossing calc(100% - 60px)}'));
+  assert.ok(css.includes('animation-timeline:view()'));
+  assert.match(css, /@supports \(animation-timeline:view\(\)\)/);
+});

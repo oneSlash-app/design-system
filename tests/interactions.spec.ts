@@ -12813,3 +12813,135 @@ test.describe('CardStrip', () => {
     await expect.poll(() => strip(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
 });
+
+test.describe('SiteSection toneTurn', () => {
+  const url = '/iframe.html?id=components-sitesection--a-section-that-turns&viewMode=story';
+  const section = (page: Page) => page.locator('#turns');
+  const mode = (page: Page) => section(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-mode').trim());
+  const background = (page: Page) => section(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Scrolls so the section's top sits at this share of the window height from the window top
+  const topAt = (page: Page, share: number) =>
+    section(page).evaluate((el, share) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top - window.innerHeight * share);
+    }, share);
+  const turned = (page: Page, on: boolean) => expect.poll(() => section(page).evaluate((el) => el.classList.contains('dark'))).toBe(on);
+
+  test('page tone with its top at 30% from the window top, dark at 20%, page again on the way up', async ({ page }) => {
+    await page.goto(url);
+    await section(page).waitFor();
+    await topAt(page, 0.3);
+    await page.waitForTimeout(200);
+    expect(await mode(page)).toBe('light');
+    await topAt(page, 0.2);
+    await expect.poll(() => mode(page)).toBe('dark');
+    await topAt(page, 0.3);
+    await expect.poll(() => mode(page)).toBe('light');
+  });
+
+  test('the background eases between the two tones', async ({ page }) => {
+    await page.goto(url);
+    await section(page).waitFor();
+    const light = await background(page);
+    await topAt(page, 0.2);
+    await turned(page, true);
+    // Hold the color transition at 300ms of its 600ms
+    const mid = await section(page).evaluate((el) => {
+      const transition = el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === 'background-color')!;
+      transition.pause();
+      transition.currentTime = 300;
+      const color = getComputedStyle(el).backgroundColor;
+      transition.finish();
+      return color;
+    });
+    const dark = await background(page);
+    expect(dark).not.toBe(light);
+    expect(mid).not.toBe(light);
+    expect(mid).not.toBe(dark);
+  });
+
+  test('one os-tone-change for each turn, the first on mount, none when it leaves at the top', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __tones: string[] };
+      w.__tones = [];
+      window.addEventListener('os-tone-change', (e) => w.__tones.push((e as CustomEvent).detail.tone));
+    });
+    const tones = () => page.evaluate(() => (window as unknown as { __tones: string[] }).__tones);
+    await page.goto(url);
+    await expect.poll(tones).toEqual(['page']);
+    await topAt(page, 0.2);
+    await expect.poll(tones).toEqual(['page', 'dark']);
+    await topAt(page, 0.1);
+    // Past the section: it has left at the top and stays dark
+    await section(page).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY + 10));
+    await page.waitForTimeout(200);
+    expect(await mode(page)).toBe('dark');
+    await topAt(page, 0.3);
+    await expect.poll(tones).toEqual(['page', 'dark', 'page']);
+  });
+
+  test('reduced motion: the tone still changes, with no transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await section(page).waitFor();
+    await expect(section(page)).toHaveCSS('transition-duration', '0s');
+    await topAt(page, 0.2);
+    await expect.poll(() => mode(page)).toBe('dark');
+    await expect(section(page)).toHaveCSS('transition-duration', '0s');
+  });
+});
+
+test.describe('SiteSection fadeUnderHeader', () => {
+  const url = '/iframe.html?id=components-sitesection--fade-scrolling&viewMode=story';
+  const block = (page: Page, n: number) => page.getByTestId(`block-${n}`);
+  const filter = (page: Page, n: number) => block(page, n).evaluate((el) => getComputedStyle(el).filter);
+  // Scrolls so the block's bottom sits this many px from the window top
+  const bottomAt = (page: Page, n: number, y: number) =>
+    block(page, n).evaluate((el, y) => {
+      window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - y);
+    }, y);
+  const parse = (value: string) => {
+    const m = value.match(/^blur\(([\d.]+)px\) opacity\(([\d.]+)\)$/);
+    return m ? { blur: Number(m[1]), opacity: Number(m[2]) } : null;
+  };
+
+  test('a short block is sharp with its bottom at 200px, between at 110px, gone at 50px', async ({ page }) => {
+    await page.goto(url);
+    await block(page, 1).waitFor();
+    await bottomAt(page, 1, 200);
+    await expect.poll(() => filter(page, 1)).toBe('none');
+    await bottomAt(page, 1, 110);
+    await expect.poll(async () => {
+      const f = parse(await filter(page, 1));
+      return !!f && f.blur > 0 && f.blur < 8 && f.opacity > 0 && f.opacity < 1;
+    }).toBe(true);
+    await bottomAt(page, 1, 50);
+    await expect.poll(() => filter(page, 1)).toBe('blur(8px) opacity(0)');
+  });
+
+  test('a block 800px tall is sharp while its bottom is at 400px', async ({ page }) => {
+    await page.goto(url);
+    await block(page, 2).waitFor();
+    expect((await block(page, 2).boundingBox())!.height).toBe(800);
+    await bottomAt(page, 2, 400);
+    await page.waitForTimeout(100);
+    expect(await block(page, 2).evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(0);
+    expect(await filter(page, 2)).toBe('none');
+  });
+
+  test('nothing fades at the top of the page', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-sitesection--fade-under-the-header&viewMode=story');
+    await block(page, 5).waitFor();
+    await page.waitForTimeout(100);
+    for (const n of [1, 2, 3, 4, 5]) expect(await filter(page, n)).toBe('none');
+  });
+
+  test('reduced motion: nothing fades', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await block(page, 1).waitFor();
+    await bottomAt(page, 1, 50);
+    await page.waitForTimeout(100);
+    expect(await filter(page, 1)).toBe('none');
+  });
+});

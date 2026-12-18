@@ -12,6 +12,23 @@ var glowHost = 'relative isolate overflow-clip';
 // The hiding applies on screen only: a printed page shows everything.
 var hide = '[@media_screen]:[&_[data-reveal-pending]]:opacity-0 [@media_screen]:[&_[data-reveal-pending]]:translate-y-[18px]';
 var reveal = "[&_[data-reveal]]:transition-[opacity,transform,translate] [&_[data-reveal]]:duration-[var(--os-duration-section)] [&_[data-reveal]]:ease-section [&_[data-reveal]]:[transition-delay:calc(var(--os-reveal-i,0)*80ms)] ".concat(hide);
+// toneTurn: the section's own background, and its colors ease when it turns. Behind motion-safe, so reduced motion turns at once
+var turn = 'bg-background-default text-fg-primary motion-safe:transition-[background-color,color] motion-safe:duration-[var(--os-duration-section)] motion-safe:ease-section';
+// The band the IntersectionObserver watches: the top quarter of the window
+var TURN_MARGIN = '0px 0px -75% 0px';
+// fadeUnderHeader: a scroll-driven fade on each child of the content, by its bottom edge. Longhand properties only: the
+// animation shorthand would reset animation-timeline. Without view() timelines the keyframe would run on load, so it is guarded.
+// The range is set as start and end: Tailwind v3 breaks a second calc() in one animation-range value
+// ("exit - crossing"). Written out in full so Tailwind finds each class
+var fade = [
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-name:os-fade-under-header]',
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-timing-function:ease-in]',
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-fill-mode:forwards]',
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-duration:auto]',
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-timeline:view()]',
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-range-start:exit-crossing_calc(100%_-_160px)]',
+    'motion-safe:supports-[animation-timeline:view()]:[&>*]:[animation-range-end:exit-crossing_calc(100%_-_60px)]',
+].join(' ');
 // A child counts as in view at 15% of it, or 15% of the window when it is taller than the window allows for that
 var SHOWN = 0.15;
 // A callback fires only when a ratio crosses one of these. A child far taller than the window needs a ratio under
@@ -30,7 +47,7 @@ var Rings = function () { return (<div aria-hidden="true" className="pointer-eve
     </div>
   </div>); };
 export default function SiteSection(_a) {
-    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, underHeader = _a.underHeader, _e = _a.spacing, spacing = _e === void 0 ? 'section' : _e, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
+    var _b = _a.frame, frame = _b === void 0 ? 'open' : _b, _c = _a.tone, tone = _c === void 0 ? 'page' : _c, _d = _a.glow, glow = _d === void 0 ? 'none' : _d, revealOn = _a.reveal, underHeader = _a.underHeader, _e = _a.spacing, spacing = _e === void 0 ? 'section' : _e, toneTurn = _a.toneTurn, fadeUnderHeader = _a.fadeUnderHeader, id = _a.id, labelledBy = _a["aria-labelledby"], children = _a.children;
     var ref = useRef(null);
     var reduced = useReducedMotion();
     var armReveal = !!revealOn && !reduced;
@@ -81,6 +98,31 @@ export default function SiteSection(_a) {
             });
         };
     }, [armReveal]);
+    // An inverse section is dark already
+    var turns = !!toneTurn && tone !== 'inverse';
+    // The tone is set with classList, not className, so React's render does not undo it. The first measure also sends the event,
+    // so a header over a section that opens turned reads it without a scroll
+    useEffect(function () {
+        var section = ref.current;
+        if (!turns || !section || typeof IntersectionObserver === 'undefined')
+            return;
+        var turned;
+        var observer = new IntersectionObserver(function (entries) {
+            var entry = entries[entries.length - 1];
+            var bandBottom = entry.rootBounds ? entry.rootBounds.bottom : window.innerHeight * 0.25;
+            var next = entry.boundingClientRect.top <= bandBottom;
+            if (next === turned)
+                return;
+            turned = next;
+            section.classList.toggle('dark', next);
+            window.dispatchEvent(new CustomEvent('os-tone-change', { detail: { tone: next ? 'dark' : 'page' } }));
+        }, { rootMargin: TURN_MARGIN, threshold: 0 });
+        observer.observe(section);
+        return function () {
+            observer.disconnect();
+            section.classList.remove('dark');
+        };
+    }, [turns]);
     var glowLayer = glow === 'soft' ? <SoftGlow /> : glow === 'rings' ? <Rings /> : null;
     // In a panel the glow lives inside the panel, or the panel color would cover it
     var onSection = frame !== 'panel' && glow !== 'none';
@@ -90,6 +132,7 @@ export default function SiteSection(_a) {
     var sectionClasses = [
         frame === 'panel' ? 'px-2' : '',
         tone === 'inverse' ? 'dark bg-background-default text-fg-primary' : '',
+        turns ? turn : '',
         onSection ? glowHost : '',
         revealOn ? reveal : '',
         underHeader ? 'mt-[calc(-1*var(--os-header-offset,0px))]' : '',
@@ -99,7 +142,7 @@ export default function SiteSection(_a) {
         .filter(Boolean)
         .join(' ');
     // Content sits above the glow
-    var inner = (<div className={"".concat(tight ? widthTight : width).concat(underHeader ? headerPad : '').concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '')}>
+    var inner = (<div className={"".concat(tight ? widthTight : width).concat(underHeader ? headerPad : '').concat(glow !== 'none' ? ' relative' : '').concat(frame === 'rails' ? ' border-x border-misc-divider border-t' : '').concat(fadeUnderHeader ? " ".concat(fade) : '')}>
       {children}
     </div>);
     return (<section id={id} aria-labelledby={labelledBy} ref={ref} className={sectionClasses || undefined} data-os-reveal-section={revealOn ? '' : undefined}>
