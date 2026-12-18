@@ -22,6 +22,6 @@ test('tokens.css has the section easing, duration and the five keyframes', () =>
   assert.match(css, /@keyframes os-glow-drift \{/);
   assert.match(css, /@keyframes os-rings-turn \{/);
   assert.match(css, /@keyframes os-line-rise \{\s*from \{ transform: translateY\(100%\); \}\s*to \{ transform: translateY\(0\); \}/);
-  assert.match(css, /@keyframes os-strip-move \{\s*from \{ transform: translateX\(0\); \}\s*to \{ transform: translateX\(-50%\); \}/);
+  assert.match(css, /@keyframes os-strip-move \{\s*from \{ transform: translateX\(0\); \}\s*to \{ transform: translateX\(calc\(-1 \* var\(--os-strip-set, 50%\)\)\); \}/);
   assert.match(css, /@keyframes os-fade-under-header \{\s*from \{ filter: none; \}\s*to \{ filter: blur\(8px\) opacity\(0\); \}/);
 });

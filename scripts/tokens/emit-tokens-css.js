@@ -33,7 +33,7 @@ function emitTokensCss(tokens) {
 
 @keyframes os-strip-move {
   from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  to { transform: translateX(calc(-1 * var(--os-strip-set, 50%))); }
 }
 
 @keyframes os-fade-under-header {

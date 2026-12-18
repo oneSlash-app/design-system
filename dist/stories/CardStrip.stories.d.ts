@@ -6,3 +6,4 @@ type Story = StoryObj<typeof CardStrip>;
 export declare const SixCards: Story;
 export declare const ReducedMotion: Story;
 export declare const OnAPhone: Story;
+export declare const ThreeCards: Story;

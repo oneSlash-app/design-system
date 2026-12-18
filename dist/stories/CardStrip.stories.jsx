@@ -26,11 +26,14 @@ var cards = [
     { id: "agent", label: "Agent", title: "An agent that knows the plan", body: "Ask what is late and get an answer with links.", tag: "Ask", line: "What is late this week?", meta: "2 tasks" },
     { id: "summary", label: "Summary", title: "The week at a glance", body: "Every Friday, a short note of what moved and what is still open.", tag: "Friday", line: "Week 10 summary", meta: "12 done · 3 open" },
 ];
-var Strip = function () { return (<div style={{ padding: "48px 0" }}>
+var Strip = function (_a) {
+    var _b = _a.count, count = _b === void 0 ? cards.length : _b;
+    return (<div style={{ padding: "48px 0" }}>
     <CardStrip label="What Acme can do">
-      {cards.map(function (c) { return (<Card key={c.id} look="open" href={"#".concat(c.id)} picture={mock(c.tag, c.line, c.meta)} label={c.label} title={c.title} body={c.body}/>); })}
+      {cards.slice(0, count).map(function (c) { return (<Card key={c.id} look="open" href={"#".concat(c.id)} picture={mock(c.tag, c.line, c.meta)} label={c.label} title={c.title} body={c.body}/>); })}
     </CardStrip>
-  </div>); };
+  </div>);
+};
 // Moves slowly to the left and starts over. The snapshot is the strip held at its start.
 export var SixCards = {
     name: "Six cards",
@@ -46,4 +49,10 @@ export var OnAPhone = {
     name: "On a phone",
     tags: ["phone"],
     render: function () { return <Strip />; },
+};
+// For tests/interactions.spec.ts: one set of three cards is narrower than a wide window, so copies fill the rest
+export var ThreeCards = {
+    name: "Three cards",
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Strip count={3}/>; },
 };

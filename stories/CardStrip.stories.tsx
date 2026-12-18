@@ -35,10 +35,10 @@ const cards = [
   { id: "summary", label: "Summary", title: "The week at a glance", body: "Every Friday, a short note of what moved and what is still open.", tag: "Friday", line: "Week 10 summary", meta: "12 done · 3 open" },
 ];
 
-const Strip = () => (
+const Strip = ({ count = cards.length }: { count?: number }) => (
   <div style={{ padding: "48px 0" }}>
     <CardStrip label="What Acme can do">
-      {cards.map((c) => (
+      {cards.slice(0, count).map((c) => (
         <Card key={c.id} look="open" href={`#${c.id}`} picture={mock(c.tag, c.line, c.meta)} label={c.label} title={c.title} body={c.body} />
       ))}
     </CardStrip>
@@ -62,4 +62,11 @@ export const OnAPhone: Story = {
   name: "On a phone",
   tags: ["phone"],
   render: () => <Strip />,
+};
+
+// For tests/interactions.spec.ts: one set of three cards is narrower than a wide window, so copies fill the rest
+export const ThreeCards: Story = {
+  name: "Three cards",
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Strip count={3} />,
 };

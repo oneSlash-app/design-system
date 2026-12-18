@@ -12676,12 +12676,65 @@ test.describe('CardStrip', () => {
     });
     expect(anim).toEqual({ name: 'os-strip-move', duration: '60s', count: 'infinite', timing: 'linear' });
     expect(await row(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-strip-cards').trim())).toBe('6');
-    // Half the row is one set of cards and one gap, so -50% lands the copy exactly where the first card was
-    const [first, copy] = await row(page).evaluate((el) => {
+    // The row moves by one set (--os-strip-set), which is exactly where the first copy starts
+    const [first, copy, set] = await row(page).evaluate((el) => {
       const lis = el.querySelectorAll(':scope > li');
-      return [lis[0].getBoundingClientRect().x - el.getBoundingClientRect().x, lis[6].getBoundingClientRect().x - el.getBoundingClientRect().x];
+      return [lis[0].getBoundingClientRect().x, lis[6].getBoundingClientRect().x, parseFloat(getComputedStyle(el).getPropertyValue('--os-strip-set'))];
     });
-    expect(copy).toBeCloseTo(first + (await row(page).evaluate((el) => el.getBoundingClientRect().width)) / 2, 0);
+    expect(copy - first).toBeCloseTo(set, 0);
+  });
+
+  // Puts the strip's animation at each point of one loop and reads where the row is
+  const acrossTheLoop = (page: Page) =>
+    row(page).evaluate((el) => {
+      const anim = el.getAnimations()[0];
+      anim.pause();
+      const duration = Number(anim.effect!.getTiming().duration);
+      const viewport = el.parentElement!.getBoundingClientRect();
+      const lis = el.querySelectorAll<HTMLElement>(':scope > li');
+      const n = Number(getComputedStyle(el).getPropertyValue('--os-strip-cards'));
+      const at = (t: number) => {
+        anim.currentTime = t * duration;
+        return { right: el.getBoundingClientRect().right, first: lis[0].getBoundingClientRect().x, copy: lis[n].getBoundingClientRect().x };
+      };
+      const points = [0, 0.25, 0.5, 0.75, 0.9999].map(at);
+      return { viewportRight: viewport.right, points, copies: lis.length / n - 1 };
+    });
+
+  for (const [story, cards, width] of [['three-cards', 3, 1280], ['six-cards', 6, 2560]] as const) {
+    test(`${cards} cards at ${width}px: no empty space before the loop starts over`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/iframe.html?id=components-cardstrip--${story}&viewMode=story`);
+      await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+      await expect.poll(() => row(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-strip-set'))).not.toBe('');
+      const { viewportRight, points, copies } = await acrossTheLoop(page);
+      expect(copies).toBeGreaterThan(1);
+      for (const p of points) expect(p.right).toBeGreaterThanOrEqual(viewportRight);
+      // At the end of the loop the first copy is where the first card started, so the wrap does not jump
+      expect(points[4].copy).toBeCloseTo(points[0].first, 0);
+      // The copies stay out of reach
+      await expect(strip(page).getByRole('link')).toHaveCount(cards);
+      for (const copy of await row(page).locator(':scope > li[aria-hidden="true"]').all()) await expect(copy).toHaveAttribute('inert', '');
+    });
+  }
+
+  test('Tab through the cards and out leaves the viewport scrolled back to the start', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    await page.keyboard.press('Tab');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="region"]'))).toBe(false);
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBe(0);
+  });
+
+  test('reduced motion turning on while Pause has focus moves focus to the strip', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Pause' }).focus();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(strip(page)).toBeFocused();
   });
 
   test("'Pause' is the first Tab stop, then the six cards once, then out of the strip", async ({ page }) => {
