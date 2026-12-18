@@ -335,3 +335,81 @@ test('MediaRows alternate switches the media of every second row', () => {
   const own = html(h(MediaRows, { alternate: true }, h(MediaRow, { title: 'A', media: 'm', side: 'start' }), h(MediaRow, { title: 'B', media: 'm' })));
   assert.deepEqual(own.split('<article').slice(1).map((a) => a.includes('lg:order-1')), [true, true]);
 });
+
+// LogoRow
+const logoModule = require(path.join(dist, 'components', 'logoRow.jsx'));
+const LogoRow = logoModule.default;
+const logos = [
+  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Northwind' },
+  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Lumen' },
+  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Paperline' },
+];
+const listClasses = (markup) => markup.match(/^<ul class="([^"]*)"/)[1].split(/\s+/);
+const itemClasses = (markup) => markup.match(/<li class="[^"]*"><div class="([^"]*)"/)[1].split(/\s+/);
+
+test('LogoRow exports LogoRow as default and by name', () => {
+  assert.equal(logoModule.LogoRow, LogoRow);
+});
+
+test('LogoRow is a list in every layout, wrap by default', () => {
+  for (const layout of [undefined, 'wrap', 'boxed', 'ruled']) {
+    const out = html(h(LogoRow, { items: logos, layout }));
+    assert.match(out, /^<ul /);
+    assert.equal((out.match(/<li /g) || []).length, 3);
+  }
+  const wrap = listClasses(html(h(LogoRow, { items: logos })));
+  assert.ok(wrap.includes('flex') && wrap.includes('flex-wrap'));
+  assert.deepEqual(wrap, listClasses(html(h(LogoRow, { items: logos, layout: 'wrap' }))));
+  assert.doesNotMatch(html(h(LogoRow, { items: logos })), /bg-background-panel|border-misc-divider/);
+});
+
+test('LogoRow boxed has square boxes on the panel fill, logo over name', () => {
+  const out = html(h(LogoRow, { items: logos, layout: 'boxed' }));
+  const item = itemClasses(out);
+  for (const c of ['aspect-square', 'bg-background-panel', 'rounded-container', 'flex-col']) assert.ok(item.includes(c), c);
+  assert.ok(listClasses(out).includes('grid'));
+});
+
+test('LogoRow ruled is one row from sm, three across on a phone, with hairlines and none on the outer edge', () => {
+  const out = html(h(LogoRow, { items: logos, layout: 'ruled' }));
+  const list = listClasses(out);
+  for (const c of ['grid-cols-3', 'sm:grid-flow-col', 'sm:auto-cols-fr', '[clip-path:inset(1px_0_0_1px)]']) assert.ok(list.includes(c), c);
+  const item = itemClasses(out);
+  for (const c of ['border-l', 'border-t', 'border-misc-divider']) assert.ok(item.includes(c), c);
+  // The classes carry no outer edge of their own
+  assert.ok(!item.includes('border-r') && !item.includes('border-b'));
+});
+
+test('LogoRow names are text and logos are hidden from screen readers', () => {
+  const out = html(h(LogoRow, { items: logos }));
+  for (const name of ['Northwind', 'Lumen', 'Paperline']) assert.match(out, new RegExp(`<span class="[^"]*">${name}</span>`));
+  assert.equal((out.match(/<span aria-hidden="true"[^>]*><svg data-testid="logo"/g) || []).length, 3);
+  // The name sits outside the hidden wrapper
+  assert.doesNotMatch(out, /aria-hidden="true"[^>]*>[^<]*<svg[^>]*><\/svg><\/span><span[^>]*>[^<]*<\/span>[^]*aria-hidden="true"[^>]*>Northwind/);
+});
+
+test('LogoRow names wrap: a long name cannot widen its box', () => {
+  const out = html(h(LogoRow, { items: [{ logo: null, name: 'Northwindindustrialholdings' }] }));
+  assert.match(out, /<span class="[^"]*min-w-0[^"]*break-words[^"]*">Northwindindustrialholdings/);
+  assert.match(out, /<li class="min-w-0">/);
+});
+
+test('LogoRow item with href is one link named by the name, with a focus ring', () => {
+  const out = html(h(LogoRow, { items: [{ logo: h('svg'), name: 'Northwind', href: '/customers/northwind' }, logos[1]] }));
+  assert.equal((out.match(/<a /g) || []).length, 1);
+  assert.match(out, /<a class="[^"]*focus-visible:outline-2[^"]*" href="\/customers\/northwind">/);
+  assert.match(out, /<a [^>]*>[^]*Northwind<\/span><\/a>/);
+  // The item without href is not a link and takes no focus ring
+  assert.doesNotMatch(out.split('</li>')[1], /<a |focus-visible/);
+});
+
+test('LogoRow web address opens in a new tab and says so', () => {
+  const out = html(h(LogoRow, { items: [{ logo: h('svg'), name: 'Northwind', href: 'https://example.com/northwind' }] }));
+  assert.match(out, /<a href="https:\/\/example.com\/northwind" target="_blank" rel="noopener noreferrer"/);
+  assert.match(out, /<span class="sr-only">, opens in a new tab<\/span>/);
+});
+
+test('LogoRow keeps a class on the list and adds none without props', () => {
+  assert.ok(listClasses(html(h(LogoRow, { items: logos, className: 'mt-large' }))).includes('mt-large'));
+  assert.doesNotMatch(html(h(LogoRow, { items: logos })), /class="[^"]* "/);
+});

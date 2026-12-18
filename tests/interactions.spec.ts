@@ -12053,3 +12053,42 @@ test.describe('MediaRow', () => {
     expect(titles).toEqual(['Channels and threads', 'Notes the whole team can search', 'Answers that show their source']);
   });
 });
+
+test.describe('LogoRow', () => {
+  const longNames = '/iframe.html?id=components-logorow--long-names&viewMode=story';
+  const ruled = '/iframe.html?id=components-logorow--ruled&viewMode=story';
+
+  test('long names wrap and nothing scrolls sideways at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(longNames);
+    await expect(page.locator('#storybook-root li').first()).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    // Every name stays inside its own item
+    const inside = await page.locator('#storybook-root li').evaluateAll((items) =>
+      items.every((li) => {
+        const box = li.getBoundingClientRect();
+        return Array.from(li.querySelectorAll('span')).every((s) => s.getBoundingClientRect().right <= box.right + 0.5);
+      }),
+    );
+    expect(inside).toBe(true);
+  });
+
+  test('ruled is three across on a phone and one row from sm', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(ruled);
+    await expect(page.locator('#storybook-root li')).toHaveCount(6);
+    const tops = async () => page.locator('#storybook-root li').evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(await tops()).size).toBe(2);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    expect(new Set(await tops()).size).toBe(1);
+  });
+
+  test('a linked item is one Tab stop and shows a focus ring', async ({ page }) => {
+    await page.goto(longNames);
+    await expect(page.locator('#storybook-root a')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#storybook-root a')).toBeFocused();
+    expect(await page.locator('#storybook-root a').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  });
+});

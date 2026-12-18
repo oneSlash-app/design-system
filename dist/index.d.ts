@@ -23,6 +23,7 @@ export * from './components/lightbox';
 export * from './components/linkRows';
 export * from './components/loadingScreen';
 export * from './components/loadMore';
+export * from './components/logoRow';
 export * from './components/markdown';
 export * from './components/mediaRow';
 export * from './components/mention';

@@ -269,6 +269,12 @@
       "note": "The system list tells a row when it appears, so `auto` needs no observer of its own: call the load once per page, and not again until it has finished. A failed load stops the automatic call and leaves it to a press. At the top of a list, keep the rows in view where they are when rows are added above."
     },
     {
+      "ods": "logoRow",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app screen: an `HStack` or `LazyVGrid` of the mark over the name."
+    },
+    {
       "ods": "markdown",
       "swiftui": "A `VStack` of the same subset of blocks, each line of text a `Text(AttributedString(markdown:options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))`, code in `codeBlock`",
       "compose": "A `Column` of the same subset, parsed by hand (Compose has no system markdown), each line of text a `Text` with an `AnnotatedString` whose links are `LinkAnnotation.Url`",
