@@ -395,6 +395,7 @@ Each batch is its own minor release, after the owner's review.
 2. **Openers.** `Heading` gains h1, h2 and h3 sizes from the existing type scale, with no new token (owner's call at the batch 1 review). `Hero` with `titleMotion`, `SiteSection underHeader` and `spacing`, `SectionIntro` layouts, and `LinkRows`. Cases: `landing-hero`, a new `section-statement` case.
 3. **Middles.** `Card` first, then `CardGrid` (with `masonry` and `flow`), `MediaRow` and `MediaRows`, `LogoRow`, `PlanGrid`, `Accordion` extensions (`look`, `icon`, `grow`). Cases: `feature-grid` (`points`, `pictures`), new `works-with`, `pricing-section` (`columns`), `faq` (`boxed`), `product-cards` (`staggered`), `own-agent-setup` (`step-cards`, `flow`), new `work-index`, `long-form-page` `case-study`. `MediaRow` has no case option until batch 4.
 4. **Moving parts and pages.** `CardStrip` (of `Card`s), `TabbedPanels`, `useAutoAdvance`, `product-demo` options (`prompts`, `clickable-app`) and the new case `product-steps`, `toneTurn`, `SiteHeader followTone`, `fadeUnderHeader`, and the page recipes in two cases, `site-home-page` and `content-home-page`, `portfolio` included. This makes three new cases: 181 in all, seventeen rules and 164 design cases.
+5. **Inner pages.** Added on 2026-12-18 with the owner's yes. See [its own design](2026-12-18-inner-pages-design.md).
 
 ## Left to the builder
 
