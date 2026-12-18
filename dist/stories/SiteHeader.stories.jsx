@@ -240,12 +240,14 @@ var ToneCopy = function (_a) {
 };
 // Room below the last section, so the tests can scroll every section past the bar
 var toneRoom = <div style={{ height: 1600 }}/>;
+// The name as text, in the text color, so the brand reads on both tones
+var toneBrand = { href: "/", name: "Acme" };
 // The bar takes the tone of what is under its bottom edge: dark over the inverse section, and over the turning section
 // once it has turned. The shot is at the top, over the page.
 export var FollowsTheTone = {
     name: "Follows the tone",
     render: function () { return (<Bleed>
-      <SiteHeader surface="clear" followTone brand={brand} links={links} actions={actions} phoneAction={phoneAction}/>
+      <SiteHeader surface="clear" followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction}/>
       <SiteSection id="page">
         <ToneCopy title="Plans that grow with Acme"/>
       </SiteSection>
@@ -264,6 +266,21 @@ export var FollowsTheTone = {
       {toneRoom}
     </Bleed>); },
 };
+// The same bar over a dark first section, pulled up under it: the bar is dark at the top of the page, as the shot shows.
+// It turns to the page tone once the page section is under it.
+export var DarkUnderTheBar = {
+    name: "Dark under the bar",
+    render: function () { return (<Bleed>
+      <SiteHeader surface="clear" followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction}/>
+      <SiteSection tone="inverse" underHeader id="inverse-first">
+        <ToneCopy title="One plan for every team"/>
+      </SiteSection>
+      <SiteSection id="page">
+        <ToneCopy title="Plans that grow with Acme"/>
+      </SiteSection>
+      {toneRoom}
+    </Bleed>); },
+};
 // For tests/interactions.spec.ts only: the Follows the tone page with any surface (`&args=surface:glass`), or with a
 // turning section first, pulled up under the bar, so it is under the bar when it turns (`&args=turnFirst:!true`)
 export var FollowsTheToneProbe = {
@@ -272,7 +289,7 @@ export var FollowsTheToneProbe = {
     render: function (_a) {
         var turnFirst = _a.turnFirst, args = __rest(_a, ["turnFirst"]);
         return (<Bleed>
-      <SiteHeader {...args} followTone brand={brand} links={links} actions={actions} phoneAction={phoneAction}/>
+      <SiteHeader {...args} followTone brand={toneBrand} links={links} actions={actions} phoneAction={phoneAction}/>
       {turnFirst && (<SiteSection toneTurn underHeader id="first">
           <ToneCopy title="Ship on the same day"/>
         </SiteSection>)}

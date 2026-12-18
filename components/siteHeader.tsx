@@ -148,6 +148,10 @@ export default function SiteHeader({
   const [firstRead, setFirstRead] = useState(true);
   // Only read with followTone: true while what is under the bar's bottom edge is dark. The server renders the page tone.
   const [toneDark, setToneDark] = useState(false);
+  // The read skips while the menu is open, and runs once when it closes
+  const menuOpenRef = useRef(false);
+  menuOpenRef.current = menuOpen;
+  const readToneRef = useRef<(() => void) | null>(null);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
   const refocusAfterWiden = useRef(false);
 
@@ -199,18 +203,28 @@ export default function SiteHeader({
   }, [surface]);
 
   // Read the tone under the bar's bottom edge before the first paint, then on scroll (once a frame), on resize, and when
-  // a SiteSection with toneTurn turns (os-tone-change is sent after its class is on the page, so no scroll is needed)
+  // a SiteSection with toneTurn turns (os-tone-change is sent after its class is on the page, so no scroll is needed).
+  // Fixed layers are not the page: the open menu and its scrim, a toast or a banner are skipped.
   useIsomorphicLayoutEffect(() => {
     const bar = barRef.current;
     if (!followTone || !bar) return;
     let frame = 0;
+    const inFixed = (el: Element) => {
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        if (getComputedStyle(node).position === 'fixed') return true;
+      }
+      return false;
+    };
     const read = () => {
+      cancelAnimationFrame(frame);
       frame = 0;
+      if (menuOpenRef.current) return;
       const under = document
         .elementsFromPoint(window.innerWidth / 2, bar.getBoundingClientRect().bottom - 1)
-        .find((el) => !bar.contains(el));
+        .find((el) => !bar.contains(el) && !inFixed(el));
       setToneDark(!!under && getComputedStyle(under).getPropertyValue('--os-mode').trim() === 'dark');
     };
+    readToneRef.current = read;
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(read);
     };
@@ -223,9 +237,15 @@ export default function SiteHeader({
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('os-tone-change', read);
+      readToneRef.current = null;
       setToneDark(false);
     };
   }, [followTone]);
+
+  // Reads once when the menu closes: what is under the bar may have changed while it was open
+  useEffect(() => {
+    if (!menuOpen) readToneRef.current?.();
+  }, [menuOpen]);
 
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
   useEffect(() => {

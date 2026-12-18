@@ -48,6 +48,10 @@ export default function SiteHeader(_a) {
     var _l = useState(true), firstRead = _l[0], setFirstRead = _l[1];
     // Only read with followTone: true while what is under the bar's bottom edge is dark. The server renders the page tone.
     var _m = useState(false), toneDark = _m[0], setToneDark = _m[1];
+    // The read skips while the menu is open, and runs once when it closes
+    var menuOpenRef = useRef(false);
+    menuOpenRef.current = menuOpen;
+    var readToneRef = useRef(null);
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
     // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin,
@@ -99,19 +103,31 @@ export default function SiteHeader(_a) {
         };
     }, [surface]);
     // Read the tone under the bar's bottom edge before the first paint, then on scroll (once a frame), on resize, and when
-    // a SiteSection with toneTurn turns (os-tone-change is sent after its class is on the page, so no scroll is needed)
+    // a SiteSection with toneTurn turns (os-tone-change is sent after its class is on the page, so no scroll is needed).
+    // Fixed layers are not the page: the open menu and its scrim, a toast or a banner are skipped.
     useIsomorphicLayoutEffect(function () {
         var bar = barRef.current;
         if (!followTone || !bar)
             return;
         var frame = 0;
+        var inFixed = function (el) {
+            for (var node = el; node; node = node.parentElement) {
+                if (getComputedStyle(node).position === 'fixed')
+                    return true;
+            }
+            return false;
+        };
         var read = function () {
+            cancelAnimationFrame(frame);
             frame = 0;
+            if (menuOpenRef.current)
+                return;
             var under = document
                 .elementsFromPoint(window.innerWidth / 2, bar.getBoundingClientRect().bottom - 1)
-                .find(function (el) { return !bar.contains(el); });
+                .find(function (el) { return !bar.contains(el) && !inFixed(el); });
             setToneDark(!!under && getComputedStyle(under).getPropertyValue('--os-mode').trim() === 'dark');
         };
+        readToneRef.current = read;
         var schedule = function () {
             if (!frame)
                 frame = requestAnimationFrame(read);
@@ -125,9 +141,16 @@ export default function SiteHeader(_a) {
             window.removeEventListener('scroll', schedule);
             window.removeEventListener('resize', schedule);
             window.removeEventListener('os-tone-change', read);
+            readToneRef.current = null;
             setToneDark(false);
         };
     }, [followTone]);
+    // Reads once when the menu closes: what is under the bar may have changed while it was open
+    useEffect(function () {
+        var _a;
+        if (!menuOpen)
+            (_a = readToneRef.current) === null || _a === void 0 ? void 0 : _a.call(readToneRef);
+    }, [menuOpen]);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
         if (!menuOpen)

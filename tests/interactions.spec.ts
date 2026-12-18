@@ -13056,6 +13056,41 @@ test.describe('SiteHeader followTone', () => {
     expect(await isDark(page)).toBe(true);
   });
 
+  test('a resize while the phone menu is open keeps the bar dark, and it is still dark after closing', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url('turnFirst:!true'));
+    await expect.poll(() => isDark(page)).toBe(true);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('os-tone-change', { detail: { tone: 'page' } })));
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden();
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(true);
+  });
+
+  test('a fixed light layer at the bar bottom edge is skipped', async ({ page }) => {
+    await page.goto(url('turnFirst:!true'));
+    await expect.poll(() => isDark(page)).toBe(true);
+    // A banner fixed across the bar's bottom edge, in the page tone, above everything
+    await page.evaluate(() => {
+      const bottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+      const banner = document.createElement('div');
+      banner.id = 'fixed-banner';
+      banner.style.cssText = `position:fixed;left:0;right:0;top:${bottom - 8}px;height:16px;z-index:9999;background:white`;
+      banner.appendChild(document.createElement('span')).textContent = 'Cookies';
+      document.body.appendChild(banner);
+    });
+    expect(await page.evaluate(() => document.elementsFromPoint(innerWidth / 2, document.querySelector('header')!.getBoundingClientRect().bottom - 1)[0].id)).toBe('fixed-banner');
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(true);
+  });
+
   test('the bar and its links ease their colors', async ({ page }) => {
     await page.goto(url());
     await bar(page).waitFor();
