@@ -435,3 +435,18 @@ test('content-home-page portfolio: a clear bar over a panel under it, four tiles
   assert.match(markup, /id="portfolio-tab-all"[^>]*aria-selected="true"/);
   assert.match(markup, /aria-labelledby="portfolio-projects-heading"/);
 });
+
+test('content-home-page portfolio keeps the projects of work-index masonry, and each hero tile counts its own', async () => {
+  const { projects } = example('content-home-page', 'portfolio');
+  assert.deepEqual(projects, example('work-index', 'masonry').projects);
+  const markup = await render('content-home-page', 'portfolio');
+  // The hero: from the main to the end of its first section
+  const hero = markup.slice(markup.indexOf('<main'), markup.indexOf('</section>'));
+  for (const kind of ['agents', 'products', 'systems', 'studies']) {
+    const n = projects.filter((p) => p.category === kind).length;
+    assert.match(hero, new RegExp(`href="#${kind}"[\\s\\S]*?>${n} projects<`), kind);
+  }
+  // Each tile's title is an h2, so no level is skipped before 'Projects'
+  assert.equal((hero.match(/<h2[\s>]/g) || []).length, 4);
+  assert.doesNotMatch(hero, /<h3[\s>]/);
+});

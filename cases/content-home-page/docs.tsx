@@ -49,7 +49,7 @@ const ideas = [
 
 // The places in the docs, each with a line that says what is there
 const places = [
-  { id: 'start', title: 'Get started', line: 'Install the kit and build a screen.' },
+  { id: 'start', title: 'Get started', line: 'Install the kit in a minute.' },
   { id: 'parts', title: 'Parts', line: 'Every part, with its props and an example.' },
   { id: 'cases', title: 'Cases', line: 'What to build for a common job, and why.' },
   { id: 'tokens', title: 'Colors and type', line: 'The names to use for color, size and space.' },

@@ -33,17 +33,8 @@ var picture = function (_a, fill, ink) {
     var w = _a.w, h = _a.h;
     return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ".concat(w, " ").concat(h, "'%3E%3Crect width='").concat(w, "' height='").concat(h, "' fill='%23").concat(fill, "'/%3E%3Crect x='").concat(w * 0.15, "' y='").concat(h * 0.15, "' width='").concat(w * 0.7, "' height='").concat(h * 0.7, "' rx='24' fill='%23ffffff'/%3E%3Crect x='").concat(w * 0.2, "' y='").concat(h * 0.22, "' width='").concat(w * 0.3, "' height='18' rx='9' fill='%23").concat(ink, "'/%3E%3Crect x='").concat(w * 0.2, "' y='").concat(h * 0.22 + 44, "' width='").concat(w * 0.5, "' height='14' rx='7' fill='%23dfe7ef'/%3E%3C/svg%3E");
 };
-// The four kinds of work, as tiles in the hero. Each leads to a page of that kind. Two are behind a password.
-var kinds = [
-    { id: 'agents', title: 'Agents', meta: '4 projects', locked: true, src: picture(square, 'e6efe9', '2f6b4f') },
-    { id: 'products', title: 'Products', meta: '6 projects', locked: true, src: picture(square, 'eef2f6', 'aab8c6') },
-    { id: 'systems', title: 'Systems', meta: '3 projects', locked: false, src: picture(square, 'f1ece4', '2f6b4f') },
-    { id: 'studies', title: 'Studies', meta: '5 projects', locked: false, src: picture(square, 'e6efe9', 'aab8c6') },
-];
-// The same kinds as filter tabs, 'All' first. Five choices, so a row of tabs, as the case 'Category filter on an index' says.
-var categories = __spreadArray([{ value: 'all', label: 'All' }], kinds.map(function (k) { return ({ value: k.id, label: k.title }); }), true);
-// Dana Lee's made-up projects, newest first. A locked one opens on a password page.
-var projects = [
+// Dana Lee's made-up projects, newest first. A locked one opens on a password page. The same as in the case 'Work index'.
+export var projects = [
     { id: 'invoice-agent', category: 'agents', title: 'Invoice agent', meta: 'Acme, Invoices', locked: true, shape: portrait, src: picture(portrait, 'e6efe9', '2f6b4f') },
     { id: 'schedule-agent', category: 'agents', title: 'Schedule agent', meta: 'Acme, Calendar', locked: false, shape: wide, src: picture(wide, 'eef2f6', 'aab8c6') },
     { id: 'support-inbox', category: 'products', title: 'Support inbox', meta: 'Acme, Help', locked: true, shape: square, src: picture(square, 'f1ece4', 'aab8c6') },
@@ -54,6 +45,16 @@ var projects = [
     { id: 'letterforms', category: 'studies', title: 'Letterforms', meta: 'Own study', locked: false, shape: portrait, src: picture(portrait, 'eef2f6', 'aab8c6') },
     { id: 'paper-clock', category: 'studies', title: 'A clock made of paper', meta: 'Own study', locked: false, shape: landscape, src: picture(landscape, 'f1ece4', 'aab8c6') },
 ];
+// The four kinds of work, as tiles in the hero. Each leads to a page of that kind, and counts its projects. Two are behind a password.
+var kinds = [
+    { id: 'agents', title: 'Agents', locked: true, src: picture(square, 'e6efe9', '2f6b4f') },
+    { id: 'products', title: 'Products', locked: true, src: picture(square, 'eef2f6', 'aab8c6') },
+    { id: 'systems', title: 'Systems', locked: false, src: picture(square, 'f1ece4', '2f6b4f') },
+    { id: 'studies', title: 'Studies', locked: false, src: picture(square, 'e6efe9', 'aab8c6') },
+];
+var countIn = function (kind) { return projects.filter(function (p) { return p.category === kind; }).length; };
+// The same kinds as filter tabs, 'All' first. Five choices, so a row of tabs, as the case 'Category filter on an index' says.
+var categories = __spreadArray([{ value: 'all', label: 'All' }], kinds.map(function (k) { return ({ value: k.id, label: k.title }); }), true);
 var inCategory = function (value) { return (value === 'all' ? projects : projects.filter(function (p) { return p.category === value; })); };
 export default function ContentHomePagePortfolio() {
     // A real site keeps the choice in the address, such as '?category=agents'. The example has no router, so it holds it in state.
@@ -68,7 +69,7 @@ export default function ContentHomePagePortfolio() {
         // Four across from lg, two on a phone: masonry keeps two columns on a phone, where the grid layout has one.
         // Each tile is one link, named by its title, so the picture passes alt="".
         <CardGrid columns={4} layout="masonry">
-                {kinds.map(function (k) { return (<Card key={k.id} look="open" href={"#".concat(k.id)} picture={<Image src={k.src} alt="" width={square.w} height={square.h}/>} pictureRatio={1} title={k.title} meta={k.meta} locked={k.locked ? 'Password' : undefined}/>); })}
+                {kinds.map(function (k) { return (<Card key={k.id} look="open" href={"#".concat(k.id)} picture={<Image src={k.src} alt="" width={square.w} height={square.h}/>} pictureRatio={1} title={k.title} headingLevel={2} meta={"".concat(countIn(k.id), " projects")} locked={k.locked ? 'Password' : undefined}/>); })}
               </CardGrid>}/>
         </SiteSection>
         <SiteSection>

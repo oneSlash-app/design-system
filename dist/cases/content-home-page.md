@@ -12,7 +12,7 @@ For: a marketing site
 - For `docs`, show the ideas behind the thing in `MediaRows alternate`, one `MediaRow` each, with one check line in `proof`.
 - For `docs`, list the main places in the docs as the case 'Section index' says for `cards`, then end with a `SiteFooter` with one row of `links`.
 - For `portfolio`, put the `Hero` with `layout="left"` in the first section, with `frame="panel"` and `underHeader`. Use `surface="clear"` on the header, so the panel shows under the bar.
-- For `portfolio`, pass the `Hero` a `CardGrid columns={4} layout="masonry"` of open `Card`s as its `media`, one for each kind of work. Masonry keeps two tiles across on a phone. Mark a tile behind a password with `locked="Password"`.
+- For `portfolio`, pass the `Hero` a `CardGrid columns={4} layout="masonry"` of open `Card`s as its `media`, one for each kind of work. Use masonry here on purpose: it is the only `CardGrid` layout that keeps two tiles across on a phone. Give each tile `headingLevel={2}`, so no heading level is skipped. Mark a tile behind a password with `locked="Password"`.
 - For `portfolio`, put the work under the hero as the case 'Work index' says for `masonry`, with the tabs of the case 'Category filter on an index' for `many`.
 - Use made-up names and pictures in an example. A real site shows its own work and its own pages.
 
@@ -81,7 +81,7 @@ const ideas = [
 
 // The places in the docs, each with a line that says what is there
 const places = [
-  { id: 'start', title: 'Get started', line: 'Install the kit and build a screen.' },
+  { id: 'start', title: 'Get started', line: 'Install the kit in a minute.' },
   { id: 'parts', title: 'Parts', line: 'Every part, with its props and an example.' },
   { id: 'cases', title: 'Cases', line: 'What to build for a common job, and why.' },
   { id: 'tokens', title: 'Colors and type', line: 'The names to use for color, size and space.' },
@@ -196,19 +196,8 @@ const landscape = { w: 750, h: 600 };
 const picture = ({ w, h }: { w: number; h: number }, fill: string, ink: string) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'%3E%3Crect width='${w}' height='${h}' fill='%23${fill}'/%3E%3Crect x='${w * 0.15}' y='${h * 0.15}' width='${w * 0.7}' height='${h * 0.7}' rx='24' fill='%23ffffff'/%3E%3Crect x='${w * 0.2}' y='${h * 0.22}' width='${w * 0.3}' height='18' rx='9' fill='%23${ink}'/%3E%3Crect x='${w * 0.2}' y='${h * 0.22 + 44}' width='${w * 0.5}' height='14' rx='7' fill='%23dfe7ef'/%3E%3C/svg%3E`;
 
-// The four kinds of work, as tiles in the hero. Each leads to a page of that kind. Two are behind a password.
-const kinds = [
-  { id: 'agents', title: 'Agents', meta: '4 projects', locked: true, src: picture(square, 'e6efe9', '2f6b4f') },
-  { id: 'products', title: 'Products', meta: '6 projects', locked: true, src: picture(square, 'eef2f6', 'aab8c6') },
-  { id: 'systems', title: 'Systems', meta: '3 projects', locked: false, src: picture(square, 'f1ece4', '2f6b4f') },
-  { id: 'studies', title: 'Studies', meta: '5 projects', locked: false, src: picture(square, 'e6efe9', 'aab8c6') },
-];
-
-// The same kinds as filter tabs, 'All' first. Five choices, so a row of tabs, as the case 'Category filter on an index' says.
-const categories = [{ value: 'all', label: 'All' }, ...kinds.map((k) => ({ value: k.id, label: k.title }))];
-
-// Dana Lee's made-up projects, newest first. A locked one opens on a password page.
-const projects = [
+// Dana Lee's made-up projects, newest first. A locked one opens on a password page. The same as in the case 'Work index'.
+export const projects = [
   { id: 'invoice-agent', category: 'agents', title: 'Invoice agent', meta: 'Acme, Invoices', locked: true, shape: portrait, src: picture(portrait, 'e6efe9', '2f6b4f') },
   { id: 'schedule-agent', category: 'agents', title: 'Schedule agent', meta: 'Acme, Calendar', locked: false, shape: wide, src: picture(wide, 'eef2f6', 'aab8c6') },
   { id: 'support-inbox', category: 'products', title: 'Support inbox', meta: 'Acme, Help', locked: true, shape: square, src: picture(square, 'f1ece4', 'aab8c6') },
@@ -219,6 +208,18 @@ const projects = [
   { id: 'letterforms', category: 'studies', title: 'Letterforms', meta: 'Own study', locked: false, shape: portrait, src: picture(portrait, 'eef2f6', 'aab8c6') },
   { id: 'paper-clock', category: 'studies', title: 'A clock made of paper', meta: 'Own study', locked: false, shape: landscape, src: picture(landscape, 'f1ece4', 'aab8c6') },
 ];
+
+// The four kinds of work, as tiles in the hero. Each leads to a page of that kind, and counts its projects. Two are behind a password.
+const kinds = [
+  { id: 'agents', title: 'Agents', locked: true, src: picture(square, 'e6efe9', '2f6b4f') },
+  { id: 'products', title: 'Products', locked: true, src: picture(square, 'eef2f6', 'aab8c6') },
+  { id: 'systems', title: 'Systems', locked: false, src: picture(square, 'f1ece4', '2f6b4f') },
+  { id: 'studies', title: 'Studies', locked: false, src: picture(square, 'e6efe9', 'aab8c6') },
+];
+const countIn = (kind: string) => projects.filter((p) => p.category === kind).length;
+
+// The same kinds as filter tabs, 'All' first. Five choices, so a row of tabs, as the case 'Category filter on an index' says.
+const categories = [{ value: 'all', label: 'All' }, ...kinds.map((k) => ({ value: k.id, label: k.title }))];
 
 const inCategory = (value: string) => (value === 'all' ? projects : projects.filter((p) => p.category === value));
 
@@ -253,7 +254,8 @@ export default function ContentHomePagePortfolio() {
                     picture={<Image src={k.src} alt="" width={square.w} height={square.h} />}
                     pictureRatio={1}
                     title={k.title}
-                    meta={k.meta}
+                    headingLevel={2}
+                    meta={`${countIn(k.id)} projects`}
                     locked={k.locked ? 'Password' : undefined}
                   />
                 ))}
