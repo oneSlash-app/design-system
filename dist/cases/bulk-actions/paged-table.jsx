@@ -42,7 +42,7 @@ import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
 import { formatCount, formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
-var customers = ['Willow Bakery', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];
+var customers = ['Willow Bakery', 'Harbor Studio', 'Tindrel Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight'];
 var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // A real app asks the server for one page. This makes the 240 invoices the server would hold, newest first.
 var firstInvoices = Array.from({ length: 240 }, function (_, i) {

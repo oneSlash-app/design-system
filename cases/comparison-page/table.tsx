@@ -23,31 +23,31 @@ const picks = [
     items: ['Your team plans its work in threads.', 'You want an agent that reads the thread and asks before it changes shared work.', 'A small team wants a free plan.'],
   },
   {
-    name: 'Northwind',
+    name: 'Plumvale',
     items: ['Your team works mostly in long documents.', 'You need single sign-on today.', 'You want a desktop app that works offline.'],
   },
 ];
 
-// Every claim about Northwind comes from one of its public pages, listed under the table by number.
+// Every claim about Plumvale comes from one of its public pages, listed under the table by number.
 const sources = [
-  { label: 'Northwind pricing', href: 'https://northwind.example/pricing' },
-  { label: 'Northwind plan limits', href: 'https://northwind.example/help/limits' },
-  { label: 'Northwind agent help', href: 'https://northwind.example/help/agent' },
-  { label: 'Northwind export help', href: 'https://northwind.example/help/export' },
-  { label: 'Northwind security', href: 'https://northwind.example/security' },
-  { label: 'Northwind downloads', href: 'https://northwind.example/download' },
+  { label: 'Plumvale pricing', href: 'https://plumvale.example/pricing' },
+  { label: 'Plumvale plan limits', href: 'https://plumvale.example/help/limits' },
+  { label: 'Plumvale agent help', href: 'https://plumvale.example/help/agent' },
+  { label: 'Plumvale export help', href: 'https://plumvale.example/help/export' },
+  { label: 'Plumvale security', href: 'https://plumvale.example/security' },
+  { label: 'Plumvale downloads', href: 'https://plumvale.example/download' },
 ];
 
 // Acme's cells use the plan names, prices and limits of the cases 'Plan picker' and 'Pricing section'.
-// Each Northwind cell names its source by number, in words a screen reader reads with the cell.
-const rows: { feature: string; acme: string; northwind: string; source: number }[] = [
-  { feature: 'Price', acme: `Pro, ${formatMoney(8)} per member per month`, northwind: `Team, ${formatMoney(10)} per member per month`, source: 1 },
-  { feature: 'Free plan', acme: 'Yes, up to 3 members', northwind: 'No, a 30-day trial', source: 1 },
-  { feature: 'AI agent responses', acme: '1,000 a month on Pro', northwind: '500 a month on Team', source: 2 },
-  { feature: 'Agent asks before it changes work', acme: 'Yes', northwind: 'No', source: 3 },
-  { feature: 'Export to PDF', acme: 'Yes, on Pro', northwind: 'Yes, on Team', source: 4 },
-  { feature: 'Single sign-on', acme: 'No', northwind: 'Yes, on Team', source: 5 },
-  { feature: 'Desktop app that works offline', acme: 'No', northwind: 'Yes', source: 6 },
+// Each Plumvale cell names its source by number, in words a screen reader reads with the cell.
+const rows: { feature: string; acme: string; plumvale: string; source: number }[] = [
+  { feature: 'Price', acme: `Pro, ${formatMoney(8)} per member per month`, plumvale: `Team, ${formatMoney(10)} per member per month`, source: 1 },
+  { feature: 'Free plan', acme: 'Yes, up to 3 members', plumvale: 'No, a 30-day trial', source: 1 },
+  { feature: 'AI agent responses', acme: '1,000 a month on Pro', plumvale: '500 a month on Team', source: 2 },
+  { feature: 'Agent asks before it changes work', acme: 'Yes', plumvale: 'No', source: 3 },
+  { feature: 'Export to PDF', acme: 'Yes, on Pro', plumvale: 'Yes, on Team', source: 4 },
+  { feature: 'Single sign-on', acme: 'No', plumvale: 'Yes, on Team', source: 5 },
+  { feature: 'Desktop app that works offline', acme: 'No', plumvale: 'Yes', source: 6 },
 ];
 
 export default function ComparisonPageTable() {
@@ -58,7 +58,7 @@ export default function ComparisonPageTable() {
           <PageHeader
             level={1}
             eyebrow="Compare"
-            title="Acme and Northwind"
+            title="Acme and Plumvale"
             lede="Both help a team plan its work with an AI agent. Here is where they differ, so you can pick the one that fits."
           />
           {/* The one main action, with the same label as the rest of the site. */}
@@ -83,25 +83,25 @@ export default function ComparisonPageTable() {
           <SectionIntro id="comparison-page-features" name="Feature by feature" />
           <Stack gap="medium">
             {/* A named region that scrolls sideways on a phone, so the page never does. */}
-            <TableContainer aria-label="Acme and Northwind compared" minWidth="40rem">
+            <TableContainer aria-label="Acme and Plumvale compared" minWidth="40rem">
               <TableHeader>
                 <TableRow>
                   <TableHeaderCell>Feature</TableHeaderCell>
                   <TableHeaderCell>Acme</TableHeaderCell>
-                  <TableHeaderCell>Northwind</TableHeaderCell>
+                  <TableHeaderCell>Plumvale</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               {rows.map((row) => (
                 <TableRow key={row.feature}>
                   <TableCell rowHeader>{row.feature}</TableCell>
                   <TableCell>{row.acme}</TableCell>
-                  <TableCell>{`${row.northwind} (Source ${row.source})`}</TableCell>
+                  <TableCell>{`${row.plumvale} (Source ${row.source})`}</TableCell>
                 </TableRow>
               ))}
             </TableContainer>
             {/* The sources sit under the table, out of its scroll region. Another site opens in a new tab and says so. */}
             <Stack gap="small">
-              <Paragraph size="body2" tone="secondary" measure="none">Sources for Northwind. Checked on Nov 16, 2026, on Northwind's public pages.</Paragraph>
+              <Paragraph size="body2" tone="secondary" measure="none">Sources for Plumvale. Checked on Nov 16, 2026, on Plumvale's public pages.</Paragraph>
               <List
                 size="body2"
                 marker="number"

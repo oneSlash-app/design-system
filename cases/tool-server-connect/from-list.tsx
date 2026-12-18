@@ -30,10 +30,10 @@ type Known = {
 // The servers the product knows. A real app keeps this list on its server, and reads each server's tools from the server itself.
 const known: Known[] = [
   {
-    id: 'northwind',
-    name: 'Northwind CRM',
-    short: 'Northwind',
-    host: 'tools.northwind.example',
+    id: 'plumvale',
+    name: 'Plumvale CRM',
+    short: 'Plumvale',
+    host: 'tools.plumvale.example',
     does: 'Search contacts and deals, and add notes to them.',
     icon: Users,
     tools: [
@@ -82,7 +82,7 @@ const known: Known[] = [
 // The example shows an admin's view. A real app passes `canAdd` from the person's role.
 export default function ToolServerConnectFromList({ canAdd = true }: { canAdd?: boolean } = {}) {
   const [connected, setConnected] = useState<Record<string, boolean>>({ harbor: true });
-  // Opens on the Modal, as if the person chose Connect on Northwind CRM and logged in there.
+  // Opens on the Modal, as if the person chose Connect on Plumvale CRM and logged in there.
   const [reviewing, setReviewing] = useState<Known | null>(canAdd ? known[0] : null);
   // The row whose check and login are running, and the row that did not answer.
   const [checking, setChecking] = useState<string | null>(null);

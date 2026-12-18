@@ -26,9 +26,9 @@ import { Center, Cluster, Stack } from '../../components/layout';
 var firstServers = [{ id: 'harbor', name: 'Harbor Docs', host: 'tools.harbor.example' }];
 // What the server at the address said about itself. A real app reads the name and the tools from the server.
 var found = {
-    name: 'Northwind CRM',
-    short: 'Northwind',
-    loginHost: 'northwind.example',
+    name: 'Plumvale CRM',
+    short: 'Plumvale',
+    loginHost: 'plumvale.example',
     tools: [
         { name: 'Search contacts', does: 'Finds contacts by name, company or email.' },
         { name: 'Read a deal', does: 'Reads the stage, the value and the notes of a deal.' },
@@ -47,7 +47,7 @@ export default function ToolServerConnectByAddress(_a) {
     // Opens on the Modal, as if the person just chose Connect Tool Server and pasted an address.
     var _e = useState(canAdd), open = _e[0], setOpen = _e[1];
     var _f = useState('address'), step = _f[0], setStep = _f[1];
-    var _g = useState('https://tools.northwind.example/mcp'), address = _g[0], setAddress = _g[1];
+    var _g = useState('https://tools.plumvale.example/mcp'), address = _g[0], setAddress = _g[1];
     var _h = useState(''), addressError = _h[0], setAddressError = _h[1];
     var _j = useState(false), busy = _j[0], setBusy = _j[1];
     var timer = useRef();

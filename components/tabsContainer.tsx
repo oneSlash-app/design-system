@@ -1,5 +1,5 @@
 'use client';
-import React, { createContext } from 'react';
+import React, { createContext, useSyncExternalStore } from 'react';
 import { SlidingPill, segmentTrackClasses, segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
 
 interface TabsContainerProps {
@@ -10,9 +10,19 @@ interface TabsContainerProps {
   'aria-label'?: string;
   /** The id of the heading that names the tablist */
   'aria-labelledby'?: string;
-  /** `top`: a row of tabs above its panels. `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move. */
+  /** `top`: a row of tabs above its panels. `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move, and from md the tablist says it is vertical. */
   layout?: 'top' | 'side';
 }
+
+// Side tabs are a column from md, so screen readers hear a vertical list there and a row below it
+const WIDE = '(min-width: 768px)';
+const subscribeWide = (onChange: () => void) => {
+  const mq = window.matchMedia ? window.matchMedia(WIDE) : null;
+  mq?.addEventListener('change', onChange);
+  return () => mq?.removeEventListener('change', onChange);
+};
+const wideInBrowser = () => (window.matchMedia ? window.matchMedia(WIDE).matches : false);
+const wideOnServer = () => false;
 
 // Lets a Tab know a container draws its selected background (the sliding pill)
 export const TabsContainerContext = createContext(false);
@@ -30,6 +40,7 @@ export default function TabsContainer({
 }: TabsContainerProps) {
   const tabCount = React.Children.count(children);
   const { containerRef, indicator } = useSlidingIndicator(children);
+  const wide = useSyncExternalStore(subscribeWide, wideInBrowser, wideOnServer);
 
   return (
     <TabsContainerContext.Provider value={true}>
@@ -40,6 +51,7 @@ export default function TabsContainer({
         role="tablist"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
+        aria-orientation={layout === 'side' && wide ? 'vertical' : undefined}
         onKeyDown={(e) => {
           // Arrow keys move focus to the next tab and select it
           const tabs = Array.from(containerRef.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);

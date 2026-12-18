@@ -67,7 +67,7 @@ const products = [
 // Made-up customers. A real page shows the customer's own words, with their yes.
 const quotes = [
   { name: 'Mia Park', role: 'Head of Support', company: 'Harbor Studio', words: 'We stopped holding a status meeting. Everyone reads the channel on Monday and knows where each task stands.' },
-  { name: 'Leo Grant', role: 'Engineering Manager', company: 'Lumen Labs', words: 'A new engineer searched our notes on day one and found why we chose the queue we use.' },
+  { name: 'Leo Grant', role: 'Engineering Manager', company: 'Tindrel Labs', words: 'A new engineer searched our notes on day one and found why we chose the queue we use.' },
   { name: 'Ana Silva', role: 'Founder', company: 'Cedar Works', words: 'I ask the agent a question and it links the message it used. I can check the answer in one click.' },
 ];
 

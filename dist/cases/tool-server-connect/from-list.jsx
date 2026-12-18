@@ -26,10 +26,10 @@ import { Center, Cluster, Stack } from '../../components/layout';
 // The servers the product knows. A real app keeps this list on its server, and reads each server's tools from the server itself.
 var known = [
     {
-        id: 'northwind',
-        name: 'Northwind CRM',
-        short: 'Northwind',
-        host: 'tools.northwind.example',
+        id: 'plumvale',
+        name: 'Plumvale CRM',
+        short: 'Plumvale',
+        host: 'tools.plumvale.example',
         does: 'Search contacts and deals, and add notes to them.',
         icon: Users,
         tools: [
@@ -78,7 +78,7 @@ var known = [
 export default function ToolServerConnectFromList(_a) {
     var _b = _a === void 0 ? {} : _a, _c = _b.canAdd, canAdd = _c === void 0 ? true : _c;
     var _d = useState({ harbor: true }), connected = _d[0], setConnected = _d[1];
-    // Opens on the Modal, as if the person chose Connect on Northwind CRM and logged in there.
+    // Opens on the Modal, as if the person chose Connect on Plumvale CRM and logged in there.
     var _e = useState(canAdd ? known[0] : null), reviewing = _e[0], setReviewing = _e[1];
     // The row whose check and login are running, and the row that did not answer.
     var _f = useState(null), checking = _f[0], setChecking = _f[1];

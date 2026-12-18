@@ -12,17 +12,17 @@ For: an app, an agent
 - Show a problem with the address under the field, as the rule 'A form error shows next to the problem' says, and say what to do: 'Enter a full address that starts with https://, like https://tools.example.com/mcp.'
 - Say which of three things went wrong when the check fails: nothing answered, something answered that is not a tool server, or the server is already connected. Keep what the person typed.
 - Show `loading` on 'Continue' while the check runs, keep its label and disable the field. Put focus back in the field when the check fails.
-- Send the person to the server's own page when it asks for a login. Say where they go and that they come back: 'You will go to northwind.example and come back here.'
+- Send the person to the server's own page when it asks for a login. Say where they go and that they come back: 'You will go to plumvale.example and come back here.'
 - Leave the login page to the server. When the server is your own product, draw that page as the case 'OAuth consent' says.
 - Show what the server says it can do before anything is connected: its name, its address, and every tool with one line on what it does. Say that the words are the server's.
 - Mark each risky tool in the list as the case 'What an agent may do' does: 'Risky: it deletes a contact for good.'
 - Say how the tools start: a tool that only reads starts on 'Allow', and a risky tool starts on 'Ask'.
-- Say whose login the agent will use, and for whom: 'Acme Agent will use these tools for everyone in Acme, with your Northwind login.'
+- Say whose login the agent will use, and for whom: 'Acme Agent will use these tools for everyone in Acme, with your Plumvale login.'
 - Put 'Cancel' first and 'Connect' second. 'Connect' is `loading` while it runs and keeps its label. Escape and a click outside mean Cancel, except while a request runs.
 - Move focus to the heading of each new step in the Modal, so a screen reader reads the step and Enter cannot connect a server unread.
 - Close the Modal when the server is connected and show it in the list with its status, as the case 'Status of a connected source' says. Show no toast.
 - Move focus to the new row's 'Manage Tools'. It opens the case 'Tools of a connected server', where each tool is set.
-- List known servers one per row, as the case 'Integrations' lists providers: an icon, a name, one line on what its tools do, and 'Connect' named for the row: 'Connect Northwind CRM'.
+- List known servers one per row, as the case 'Integrations' lists providers: an icon, a name, one line on what its tools do, and 'Connect' named for the row: 'Connect Plumvale CRM'.
 - Offer 'Connect by Address' under a list of known servers, for a server the list does not have.
 - Let only an admin connect a server, since everyone's agent gets its tools. Show other people the list with no 'Connect', and one line that says who can, as the case 'No access' says.
 - Give the list `TableContainer stackOnPhone`. On a phone each row stacks, with its Button last, so nothing scrolls sideways.
@@ -72,9 +72,9 @@ const firstServers: ServerRow[] = [{ id: 'harbor', name: 'Harbor Docs', host: 't
 
 // What the server at the address said about itself. A real app reads the name and the tools from the server.
 const found = {
-  name: 'Northwind CRM',
-  short: 'Northwind',
-  loginHost: 'northwind.example',
+  name: 'Plumvale CRM',
+  short: 'Plumvale',
+  loginHost: 'plumvale.example',
   tools: [
     { name: 'Search contacts', does: 'Finds contacts by name, company or email.' },
     { name: 'Read a deal', does: 'Reads the stage, the value and the notes of a deal.' },
@@ -94,7 +94,7 @@ export default function ToolServerConnectByAddress({ canAdd = true }: { canAdd?:
   // Opens on the Modal, as if the person just chose Connect Tool Server and pasted an address.
   const [open, setOpen] = useState(canAdd);
   const [step, setStep] = useState<Step>('address');
-  const [address, setAddress] = useState('https://tools.northwind.example/mcp');
+  const [address, setAddress] = useState('https://tools.plumvale.example/mcp');
   const [addressError, setAddressError] = useState('');
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -334,10 +334,10 @@ type Known = {
 // The servers the product knows. A real app keeps this list on its server, and reads each server's tools from the server itself.
 const known: Known[] = [
   {
-    id: 'northwind',
-    name: 'Northwind CRM',
-    short: 'Northwind',
-    host: 'tools.northwind.example',
+    id: 'plumvale',
+    name: 'Plumvale CRM',
+    short: 'Plumvale',
+    host: 'tools.plumvale.example',
     does: 'Search contacts and deals, and add notes to them.',
     icon: Users,
     tools: [
@@ -386,7 +386,7 @@ const known: Known[] = [
 // The example shows an admin's view. A real app passes `canAdd` from the person's role.
 export default function ToolServerConnectFromList({ canAdd = true }: { canAdd?: boolean } = {}) {
   const [connected, setConnected] = useState<Record<string, boolean>>({ harbor: true });
-  // Opens on the Modal, as if the person chose Connect on Northwind CRM and logged in there.
+  // Opens on the Modal, as if the person chose Connect on Plumvale CRM and logged in there.
   const [reviewing, setReviewing] = useState<Known | null>(canAdd ? known[0] : null);
   // The row whose check and login are running, and the row that did not answer.
   const [checking, setChecking] = useState<string | null>(null);

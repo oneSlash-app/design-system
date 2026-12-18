@@ -27,7 +27,7 @@ import TableCell from '../../components/tableCell';
 import EmptyBox from '../../components/emptyBox';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var server = { name: 'Northwind CRM', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
+var server = { name: 'Plumvale CRM', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
 // A real app reads the tools from the server, and keeps each setting itself.
 // A tool counts as risky unless the server says it only reads.
 var tools = [

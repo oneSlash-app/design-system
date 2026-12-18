@@ -32,7 +32,7 @@ module.exports = {
     "Save each choice as soon as it is made, as the rule 'A setting saves in place, or with one Save Button' says. When a save fails, put the old value back and say why beside it.",
     "Put the tools the server added since the last visit in their own section, 'New tools', above the others. Say when they appeared. They start on 'Never', or off.",
     "Keep a new tool in 'New tools' until the next visit, so its row does not jump when it is set.",
-    "Confirm 'Disconnect' in the server's row, as the case 'API keys' confirms 'Revoke': the row asks 'Disconnect Northwind CRM?', says how many tools the agent loses, and shows 'Cancel' and a danger 'Disconnect'.",
+    "Confirm 'Disconnect' in the server's row, as the case 'API keys' confirms 'Revoke': the row asks 'Disconnect Plumvale CRM?', says how many tools the agent loses, and shows 'Cancel' and a danger 'Disconnect'.",
     "Move focus with the confirm: to 'Cancel' when it opens, back to 'Disconnect' on 'Cancel', and to 'Connect Tool Server' once the server is gone. Then show a toast that names the server.",
     "Offer 'Connect Tool Server' at the top of the page. It opens the case 'Connect a tool server'.",
     "Show everything read-only to a person who cannot change it, as the case 'No access' says: one line at the top says who can, the controls are disabled, and 'Reconnect' and 'Disconnect' are left out.",

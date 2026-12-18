@@ -16,7 +16,7 @@ type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 type Status = 'Connected' | 'Needs reconnect';
 type Tool = { id: string; name: string; does: string; on: boolean; fails?: boolean };
 
-const server = { name: 'Northwind CRM', short: 'Northwind', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
+const server = { name: 'Plumvale CRM', short: 'Plumvale', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
 const failedMessage = 'Could not save. Try again.';
 
 // A real app reads the tools from the server, and keeps each setting itself.

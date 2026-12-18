@@ -170,8 +170,8 @@ export const ScrollsWithLinks: Story = {
         </TableRow>
       </TableHeader>
       {[
-        { claim: "Seats on the free plan", value: "5", label: "Pricing", href: "https://northwind.example/pricing" },
-        { claim: "Single sign-on", value: "Yes, on Team", label: "Security", href: "https://northwind.example/security" },
+        { claim: "Seats on the free plan", value: "5", label: "Pricing", href: "https://plumvale.example/pricing" },
+        { claim: "Single sign-on", value: "Yes, on Team", label: "Security", href: "https://plumvale.example/security" },
       ].map((row) => (
         <TableRow key={row.claim}>
           <TableCell rowHeader>{row.claim}</TableCell>
@@ -252,7 +252,7 @@ export const StacksWithLead: Story = {
   render: () => (
     <TableContainer stackOnPhone>
       {[
-        { name: "Northwind CRM", does: "Search contacts and deals, and add notes to them.", icon: Users, label: "Connect" },
+        { name: "Plumvale CRM", does: "Search contacts and deals, and add notes to them.", icon: Users, label: "Connect" },
         { name: "Harbor Docs", does: "Search and read your team's documents.", icon: FileText, label: "Manage Tools" },
       ].map((s) => (
         <TableRow key={s.name}>

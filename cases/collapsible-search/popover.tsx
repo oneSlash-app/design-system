@@ -14,11 +14,11 @@ import EmptyBox from '../../components/emptyBox';
 import { Center, Cluster, Stack } from '../../components/layout';
 
 // A real app reads these from the server.
-const invoices = ['Northwind, March', 'Harbor Studio, March', 'Lumen Labs, February', 'Northstar Dental, February', 'Pine and Co, January'];
+const invoices = ['Plumvale, March', 'Harbor Studio, March', 'Tindrel Labs, February', 'Plumridge Dental, February', 'Pine and Co, January'];
 
 export default function CollapsibleSearchPopover() {
   // The filter belongs to the page, not to the Popover: it stays when the Popover closes.
-  const [query, setQuery] = useState('north');
+  const [query, setQuery] = useState('plum');
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
