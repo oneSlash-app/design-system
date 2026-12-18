@@ -2619,13 +2619,15 @@ test.describe('Shell cases', () => {
     // Two demo cards, each a heading and no link
     await expect(page.getByRole('heading', { level: 3, name: 'It matches an invoice to its order' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'It says why it stopped' })).toBeVisible();
-    await expect(page.getByRole('listitem').filter({ hasText: 'It says why it stopped' }).getByRole('link')).toHaveCount(0);
+    const demo = page.getByRole('list').filter({ has: page.getByRole('heading', { name: 'It matches an invoice to its order' }) });
+    await expect(demo.getByRole('listitem')).toHaveCount(2);
+    await expect(demo.getByRole('link')).toHaveCount(0);
     // Three numbered decisions
     await expect(page.getByText(/^0[1-3]$/)).toHaveCount(3);
     // Outside links open in a new tab; the page ends on the next project
     await expect(page.getByRole('link', { name: /^Acme Invoices/ })).toHaveAttribute('target', '_blank');
-    await expect(page.locator('main a').last()).toContainText('Next project');
     await expect(page.locator('main a').last()).toContainText('Schedule agent');
+    await expect(page.locator('main a').last()).toContainText('Next: Schedule agent');
   });
 
   for (const option of ['grid', 'masonry']) {
@@ -2649,12 +2651,15 @@ test.describe('Shell cases', () => {
       expect(boxes[0].left).toBeLessThan(boxes[1].left);
       expect(boxes[1].left).toBeLessThan(boxes[2].left);
       // No card overlaps another
-      for (let i = 0; i < boxes.length; i++)
-        for (let j = i + 1; j < boxes.length; j++) {
-          const [p, q] = [boxes[i], boxes[j]];
-          const overlap = p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1;
-          expect(overlap, `${i} and ${j}`).toBe(false);
-        }
+      const noOverlap = (list: DOMRect[]) => {
+        for (let i = 0; i < list.length; i++)
+          for (let j = i + 1; j < list.length; j++) {
+            const [p, q] = [list[i], list[j]];
+            const overlap = p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1;
+            expect(overlap, `${i} and ${j}`).toBe(false);
+          }
+      };
+      noOverlap(boxes);
       // In the grid the cards of a row share a top and a height; in masonry the cards keep their own heights
       if (option === 'grid') {
         for (let row = 0; row < 3; row++) {
@@ -2665,7 +2670,13 @@ test.describe('Shell cases', () => {
       } else expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBeGreaterThan(2);
       await page.getByRole('tab', { name: 'Products' }).click();
       await expect(count).toHaveText('Showing 3 of 9');
-      await expect(page.getByRole('tabpanel', { name: 'Products' }).getByRole('link')).toHaveText([/Support inbox/, /Work orders on a phone/, /Billing page/]);
+      const products = page.getByRole('tabpanel', { name: 'Products' });
+      await expect(products.getByRole('link')).toHaveText([/Support inbox/, /Work orders on a phone/, /Billing page/]);
+      // This panel was laid out while hidden; once shown its cards are measured again and none overlaps
+      await settled(page);
+      const shown = await products.getByRole('listitem').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+      expect(shown.every((b) => b.height > 0)).toBe(true);
+      noOverlap(shown);
       // On a phone nothing scrolls sideways
       await page.setViewportSize({ width: 375, height: 812 });
       await settled(page);

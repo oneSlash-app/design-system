@@ -10,7 +10,7 @@ module.exports = {
     {
       id: 'article',
       title: 'An article read top to bottom',
-      useWhen: 'A post or a case study that most people read from the first line to the last.',
+      useWhen: 'A post, or a case study told mostly in words, that most people read from the first line to the last.',
       example: 'article.tsx',
     },
     {
@@ -22,7 +22,7 @@ module.exports = {
     {
       id: 'case-study',
       title: 'A project page',
-      useWhen: "A page on one project in a portfolio, with facts about the work, pictures of it and the decisions behind it. Pick it over `article` when the pictures carry the page.",
+      useWhen: "A page on one project in a portfolio, with facts about the work, pictures of it and the decisions behind it. Pick it over `article` when the pictures carry the page, and over `with-contents` when people read it through.",
       example: 'case-study.tsx',
       do: [
         "Use `PageHeader` with `level={1}`, an `eyebrow` that names the project's category, a `title` that is the project's name, a `lede` and five `facts`: 'Company', 'Product', 'Role', 'Period' and 'Key metric'. Pick it over `Hero`, which has no label over the title.",
@@ -30,7 +30,8 @@ module.exports = {
         'Open each section of pictures with `SectionIntro` and a `statement`. Under it put one wide `Figure`, two `Figure`s in `Grid columns={2} align="start"`, or two demo cards in `CardGrid columns={2}`.',
         'Make a demo card a `Card look="open"` whose `picture` is a `Surface` of real UI, with a `label`, a `title` and a `body`. It is not a link.',
         'Show the decisions as `NumberedRow`s under a `SectionIntro` named \'Decisions\'.',
-        'Put outside links in a `List` of `Link`s with `openInNewTab`, then end on one `LinkCard` to the next project.',
+        'Put outside links in a `List` of `Link`s with `openInNewTab`, then end on one `LinkCard` to the next project, with the caption \'Next: \' and its name.',
+        'Add no `OnThisPage` to a case study people read through. If it has five sections or more and people jump between them, add one as `with-contents` says.',
       ],
     },
   ],

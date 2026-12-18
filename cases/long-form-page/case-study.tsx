@@ -121,7 +121,7 @@ export default function LongFormPageCaseStudy() {
           />
         </PageSection>
         {/* A project page ends on the next project */}
-        <LinkCard href="#schedule-agent" title="Schedule agent" caption="Next project" />
+        <LinkCard href="#schedule-agent" title="Schedule agent" caption="Next: Schedule agent" />
       </Stack>
     </PageShell>
   );

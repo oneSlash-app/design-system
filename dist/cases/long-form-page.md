@@ -27,7 +27,7 @@ For: a marketing site
 
 ## Option: An article read top to bottom
 
-Use when: A post or a case study that most people read from the first line to the last.
+Use when: A post, or a case study told mostly in words, that most people read from the first line to the last.
 
 Uses: `Figure`, `Image`, `Link`, `LinkCard`, `List`, `NumberedRow`, `PageHeader`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`
 
@@ -169,7 +169,7 @@ export default function LongFormPageWithContents() {
 
 ## Option: A project page
 
-Use when: A page on one project in a portfolio, with facts about the work, pictures of it and the decisions behind it. Pick it over `article` when the pictures carry the page.
+Use when: A page on one project in a portfolio, with facts about the work, pictures of it and the decisions behind it. Pick it over `article` when the pictures carry the page, and over `with-contents` when people read it through.
 
 Do:
 - Use `PageHeader` with `level={1}`, an `eyebrow` that names the project's category, a `title` that is the project's name, a `lede` and five `facts`: 'Company', 'Product', 'Role', 'Period' and 'Key metric'. Pick it over `Hero`, which has no label over the title.
@@ -177,7 +177,8 @@ Do:
 - Open each section of pictures with `SectionIntro` and a `statement`. Under it put one wide `Figure`, two `Figure`s in `Grid columns={2} align="start"`, or two demo cards in `CardGrid columns={2}`.
 - Make a demo card a `Card look="open"` whose `picture` is a `Surface` of real UI, with a `label`, a `title` and a `body`. It is not a link.
 - Show the decisions as `NumberedRow`s under a `SectionIntro` named 'Decisions'.
-- Put outside links in a `List` of `Link`s with `openInNewTab`, then end on one `LinkCard` to the next project.
+- Put outside links in a `List` of `Link`s with `openInNewTab`, then end on one `LinkCard` to the next project, with the caption 'Next: ' and its name.
+- Add no `OnThisPage` to a case study people read through. If it has five sections or more and people jump between them, add one as `with-contents` says.
 
 Uses: `Card`, `CardGrid`, `Figure`, `Grid`, `Image`, `Link`, `LinkCard`, `List`, `NumberedRow`, `PageHeader`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`, `Surface`, `Tag`
 
@@ -305,7 +306,7 @@ export default function LongFormPageCaseStudy() {
           />
         </PageSection>
         {/* A project page ends on the next project */}
-        <LinkCard href="#schedule-agent" title="Schedule agent" caption="Next project" />
+        <LinkCard href="#schedule-agent" title="Schedule agent" caption="Next: Schedule agent" />
       </Stack>
     </PageShell>
   );
