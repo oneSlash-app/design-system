@@ -264,6 +264,39 @@ test('CardGrid ruled draws hairlines between cards with no gap', () => {
   assert.doesNotMatch(html(h(CardGrid, null, ...three)), /border-/);
 });
 
+test('CardGrid flow is one column with arrows down, and one row per card from lg with arrows across', () => {
+  const four = [...three, h('p', { key: 'd' }, 'Four')];
+  for (const [cards, across] of [[three, 3], [four, 4], [three.slice(0, 2), 2]]) {
+    // `columns` is not used: the row has a column per card
+    const out = html(h(CardGrid, { arrangement: 'flow', columns: 2 }, ...cards));
+    const classes = listClass(out);
+    for (const c of ['grid', 'grid-cols-1', `lg:grid-cols-${across}`, 'gap-xlarge']) assert.ok(classes.includes(c), `${across}: ${c}`);
+    assert.ok(!classes.some((c) => c.startsWith('sm:')), classes.join(' '));
+    assert.match(out, /^<ul /);
+    assert.equal((out.match(/<li[ >]/g) || []).length, cards.length);
+    // An arrow after every card but the last, each hidden from a screen reader, with a down arrow below lg and a right arrow from it
+    const arrows = out.match(/<span aria-hidden="true"[^>]*>.*?<\/span>/g) || [];
+    assert.equal(arrows.length, cards.length - 1, out);
+    for (const arrow of arrows) {
+      assert.match(arrow, /lucide-arrow-down[^"]*lg:hidden|lg:hidden[^"]*lucide-arrow-down/);
+      assert.match(arrow, /lucide-arrow-right[^"]*hidden lg:block|hidden lg:block[^"]*lucide-arrow-right/);
+    }
+    const li = [...out.matchAll(/<li class="([^"]*)">(.*?)<\/li>/g)];
+    assert.doesNotMatch(li[li.length - 1][2], /aria-hidden/);
+    assert.ok(li.every((m) => m[1].split(' ').includes('relative')));
+  }
+  // The text of the list is the cards alone, in order
+  const text = html(h(CardGrid, { arrangement: 'flow' }, ...three)).replace(/<span aria-hidden="true".*?<\/span>/g, '').replace(/<[^>]+>/g, '');
+  assert.equal(text, 'OneTwoThree');
+});
+
+test('CardGrid grid and masonry markup has no arrows and no relative item', () => {
+  for (const props of [null, { ruled: true }, { arrangement: 'masonry' }]) {
+    const out = html(h(CardGrid, props, ...three));
+    assert.doesNotMatch(out, /aria-hidden|lucide|relative/);
+  }
+});
+
 // MediaRow
 const mediaRowModule = require(path.join(dist, 'components', 'mediaRow.jsx'));
 const MediaRow = mediaRowModule.default;

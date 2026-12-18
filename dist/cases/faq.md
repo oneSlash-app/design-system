@@ -13,11 +13,13 @@ For: a marketing site
 - Make each question a level 3 `Heading` for `open-list`, with its answer in a `Paragraph` under it.
 - Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.
 - Put a question that most visitors have first, and one that few have last.
+- For `boxed`, put the Accordion inside `SectionIntro layout="beside"`, so the name stays in view beside the questions from md and stacks over them on a phone. Give it `look="boxed"`, `icon="plus"`, `grow` and `multiple={false}`, so one box is open at a time.
 
 ## Don't
 
 - Do not build the open and close by hand. `Accordion` does the heading, the Button, `aria-expanded` and the keys.
-- Do not use `<details>`, which has no heading and no deep link.
+- Do not use `<details>`, which has no heading and no deep link. This holds for `boxed` too: the boxes and the plus come from `Accordion`.
+- Do not use `boxed` for more than about six questions. The last box ends far down the page. Use `accordion`.
 - Do not hide up to five short answers behind a click. Show them.
 - Do not put a Button or a form inside an answer. An answer is for reading.
 - Do not write answers that sound like a sales page.
@@ -102,6 +104,53 @@ export default function FaqOpenList() {
           ))}
         </Stack>
       </PageSection>
+    </PageShell>
+  );
+}
+```
+
+## Option: Questions in boxes, beside their name
+
+Use when: A short list of questions on a page that has room for the section name beside it.
+
+Uses: `Accordion`, `PageShell`, `Paragraph`, `SectionIntro`, `SiteSection`
+
+```tsx
+'use client';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import SiteSection from 'oneslash-design-system/components/siteSection';
+import SectionIntro from 'oneslash-design-system/components/sectionIntro';
+import Accordion from 'oneslash-design-system/components/accordion';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+
+// A short list of made-up questions about Acme. A real site writes the ones its visitors ask.
+const questions = [
+  { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds 3 members. Pro and Business have no limit.' },
+  { id: 'yearly', title: 'Is there a yearly price?', content: 'Not yet. Every plan bills monthly, per member on Pro and Business.' },
+  { id: 'refunds', title: 'Can I get a refund?', content: 'Yes, within 30 days of a payment. Write to help@acme.example and say which workspace it was for.' },
+  { id: 'cancel', title: 'What happens when I cancel?', content: 'The workspace stays on its plan until the end of the period you paid for, then moves to Free. Nothing is deleted.' },
+];
+
+export default function FaqBoxed() {
+  return (
+    <PageShell sections>
+      <SiteSection>
+        {/* The name stays in view from md while the questions beside it scroll. On a phone it stacks over them. */}
+        <SectionIntro id="faq-boxed" layout="beside" name="Common questions" statement="What people ask before they sign up.">
+          {/* Each question in its own box. The plus turns to a cross and the answer grows open, at once for a reader who asks for less motion.
+              One answer is open at a time, so the boxes stay short. A link such as #faq-boxed-list-refunds opens that answer. */}
+          <Accordion
+            id="faq-boxed-list"
+            look="boxed"
+            icon="plus"
+            grow
+            multiple={false}
+            headingLevel={3}
+            linkable
+            items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone="secondary" measure="none">{q.content}</Paragraph> }))}
+          />
+        </SectionIntro>
+      </SiteSection>
     </PageShell>
   );
 }

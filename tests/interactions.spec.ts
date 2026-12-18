@@ -2361,7 +2361,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'feature-grid-points', 'feature-grid-pictures', 'product-cards-grid', 'product-cards-staggered', 'works-with-wrap', 'works-with-boxed', 'works-with-ruled', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'feature-grid-points', 'feature-grid-pictures', 'product-cards-grid', 'product-cards-staggered', 'works-with-wrap', 'works-with-boxed', 'works-with-ruled', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'pricing-section-columns', 'faq-accordion', 'faq-open-list', 'faq-boxed', 'own-agent-setup-step-cards', 'own-agent-setup-flow', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -12025,6 +12025,47 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     expect(new Set(boxes.map((b) => b.height)).size).toBe(1);
     expect(new Set(boxes.map((b) => b.wordsEnd)).size).toBe(1);
   });
+});
+
+// A flow's arrows sit in the gaps between its boxes: across from lg, down on a phone. They are hidden from a screen reader.
+test.describe('CardGrid flow', () => {
+  for (const [width, dir] of [[1280, 'across'], [375, 'down']] as const) {
+    test(`arrows sit between the boxes, ${dir} at ${width}px, and are not read`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/iframe.html?id=cases--own-agent-setup-flow&viewMode=story');
+      const items = page.locator('ul.grid > li');
+      await expect(items).toHaveCount(4);
+      const boxes = await items.evaluateAll((lis) =>
+        lis.map((li) => {
+          const card = li.querySelector('article')!.getBoundingClientRect();
+          const arrow = [...li.querySelectorAll('[aria-hidden="true"] svg')].find((svg) => svg.getBoundingClientRect().width > 0);
+          const a = arrow?.getBoundingClientRect();
+          return { card: { left: card.left, right: card.right, top: card.top, bottom: card.bottom }, arrow: a ? { left: a.left, right: a.right, top: a.top, bottom: a.bottom, cls: arrow!.getAttribute('class') } : null };
+        }),
+      );
+      expect(boxes[3].arrow).toBeNull();
+      for (let i = 0; i < 3; i++) {
+        const { card, arrow } = boxes[i];
+        const next = boxes[i + 1].card;
+        expect(arrow).not.toBeNull();
+        if (dir === 'across') {
+          expect(arrow!.cls).toContain('lucide-arrow-right');
+          expect(Math.round(next.top)).toBe(Math.round(card.top));
+          expect(arrow!.left).toBeGreaterThanOrEqual(card.right);
+          expect(arrow!.right).toBeLessThanOrEqual(next.left);
+        } else {
+          expect(arrow!.cls).toContain('lucide-arrow-down');
+          expect(Math.round(next.left)).toBe(Math.round(card.left));
+          expect(arrow!.top).toBeGreaterThanOrEqual(card.bottom);
+          expect(arrow!.bottom).toBeLessThanOrEqual(next.top);
+        }
+      }
+      // The list reads the four boxes in order, with no arrow
+      const snapshot = await page.locator('ul.grid').ariaSnapshot();
+      expect(snapshot).not.toMatch(/img|arrow/i);
+      expect([...snapshot.matchAll(/heading "([^"]+)"/g)].map((m) => m[1])).toEqual(['Your agent', 'The address', 'Your Acme login', 'Your workspace']);
+    });
+  }
 });
 
 test.describe('MediaRow', () => {

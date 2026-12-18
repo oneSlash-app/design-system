@@ -1,6 +1,8 @@
 'use client';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { spanFor } from '../internal/masonry';
+import Icon from './icon';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -13,9 +15,11 @@ export interface CardGridProps {
    * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
    * `masonry` lets cards of different heights stack in tight columns, 24px to 31px apart: two columns on a phone, `columns` from `lg`.
    * Without a script, masonry shows a plain grid. With server rendering the page first shows that grid, then the cards move up
-   * once when the script measures them, and again if a font or a late picture changes a card's height. Default `grid`.
+   * once when the script measures them, and again if a font or a late picture changes a card's height.
+   * `flow` is steps in order: one row from `lg` with an arrow between each card, one column below it with an arrow down.
+   * The row has a column per card (2 to 4), so `columns` is not used. The arrows are hidden from a screen reader. Default `grid`.
    */
-  arrangement?: 'grid' | 'masonry';
+  arrangement?: 'grid' | 'masonry' | 'flow';
   /** The cards, in reading order. Tab and a screen reader follow this order. */
   children: React.ReactNode;
   /** `ul` reads the cards as a list, each in an `li`. Use `div` when the cards are not a list. Default `ul`. */
@@ -24,6 +28,10 @@ export interface CardGridProps {
 }
 
 const gridColumns = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
+
+// A flow's arrow sits in the gap after its card: under it in a column, beside it from lg, where the row starts
+const flowArrow =
+  'pointer-events-none absolute inset-x-0 top-full flex h-xlarge items-center justify-center lg:inset-x-auto lg:inset-y-0 lg:left-full lg:h-auto lg:w-xlarge';
 
 // The small row the masonry cards span, in px
 const ROW_UNIT = 8;
@@ -34,8 +42,10 @@ const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).j
 export default function CardGrid({ columns = 3, ruled = false, arrangement = 'grid', children, as = 'ul', className = '' }: CardGridProps) {
   const listRef = useRef<HTMLElement | null>(null);
   const masonry = arrangement === 'masonry';
-  const lines = ruled && !masonry;
+  const flow = arrangement === 'flow';
+  const lines = ruled && arrangement === 'grid';
   const cards = React.Children.toArray(children);
+  const across = Math.min(4, Math.max(2, cards.length)) as 2 | 3 | 4;
   // Changes when a card comes in or goes out, even when the number of cards stays the same
   const cardKeys = cards.map((card) => (React.isValidElement(card) ? String(card.key) : '')).join('|');
 
@@ -75,16 +85,17 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
 
   const listClass = cx(
     'grid',
-    masonry ? 'grid-cols-2 items-start' : 'grid-cols-1 sm:grid-cols-2',
-    gridColumns[columns],
-    masonry ? 'gap-x-large gap-y-xlarge' : !lines && 'gap-large',
+    masonry ? 'grid-cols-2 items-start' : flow ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2',
+    gridColumns[flow ? across : columns],
+    // A flow's gap is wide enough for its arrows
+    masonry ? 'gap-x-large gap-y-xlarge' : flow ? 'gap-xlarge' : !lines && 'gap-large',
     // Each cell draws the line on its top and left; the list hides the ones on its outer edge
     lines && '[clip-path:inset(1px_0_0_1px)]',
     className,
   );
   // In the grid arrangement the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
   // A masonry card keeps its own height.
-  const itemClass = cx('min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
+  const itemClass = cx(flow && 'relative', 'min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
   const Item = as === 'ul' ? 'li' : 'div';
   const List = as;
 
@@ -93,6 +104,12 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
       {cards.map((card, i) => (
         <Item key={React.isValidElement(card) && card.key != null ? card.key : i} className={itemClass}>
           {card}
+          {flow && i < cards.length - 1 && (
+            <span aria-hidden="true" className={flowArrow}>
+              <Icon icon={ArrowDown} size="small" color="secondary" className="lg:hidden" />
+              <Icon icon={ArrowRight} size="small" color="secondary" className="hidden lg:block" />
+            </span>
+          )}
         </Item>
       ))}
     </List>

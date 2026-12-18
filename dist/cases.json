@@ -4297,11 +4297,13 @@
         "Keep `multiple` on, its default, so a visitor can keep two answers open to compare. Use `multiple={false}` only when two open answers push the next question off the screen.",
         "Make each question a level 3 `Heading` for `open-list`, with its answer in a `Paragraph` under it.",
         "Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.",
-        "Put a question that most visitors have first, and one that few have last."
+        "Put a question that most visitors have first, and one that few have last.",
+        "For `boxed`, put the Accordion inside `SectionIntro layout=\"beside\"`, so the name stays in view beside the questions from md and stacks over them on a phone. Give it `look=\"boxed\"`, `icon=\"plus\"`, `grow` and `multiple={false}`, so one box is open at a time."
       ],
       "dont": [
         "Do not build the open and close by hand. `Accordion` does the heading, the Button, `aria-expanded` and the keys.",
-        "Do not use `<details>`, which has no heading and no deep link.",
+        "Do not use `<details>`, which has no heading and no deep link. This holds for `boxed` too: the boxes and the plus come from `Accordion`.",
+        "Do not use `boxed` for more than about six questions. The last box ends far down the page. Use `accordion`.",
         "Do not hide up to five short answers behind a click. Show them.",
         "Do not put a Button or a form inside an answer. An answer is for reading.",
         "Do not write answers that sound like a sales page."
@@ -4333,6 +4335,19 @@
             "Paragraph",
             "SectionIntro",
             "Stack"
+          ]
+        },
+        {
+          "id": "boxed",
+          "title": "Questions in boxes, beside their name",
+          "useWhen": "A short list of questions on a page that has room for the section name beside it.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Accordion from 'oneslash-design-system/components/accordion';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\n\n// A short list of made-up questions about Acme. A real site writes the ones its visitors ask.\nconst questions = [\n  { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds 3 members. Pro and Business have no limit.' },\n  { id: 'yearly', title: 'Is there a yearly price?', content: 'Not yet. Every plan bills monthly, per member on Pro and Business.' },\n  { id: 'refunds', title: 'Can I get a refund?', content: 'Yes, within 30 days of a payment. Write to help@acme.example and say which workspace it was for.' },\n  { id: 'cancel', title: 'What happens when I cancel?', content: 'The workspace stays on its plan until the end of the period you paid for, then moves to Free. Nothing is deleted.' },\n];\n\nexport default function FaqBoxed() {\n  return (\n    <PageShell sections>\n      <SiteSection>\n        {/* The name stays in view from md while the questions beside it scroll. On a phone it stacks over them. */}\n        <SectionIntro id=\"faq-boxed\" layout=\"beside\" name=\"Common questions\" statement=\"What people ask before they sign up.\">\n          {/* Each question in its own box. The plus turns to a cross and the answer grows open, at once for a reader who asks for less motion.\n              One answer is open at a time, so the boxes stay short. A link such as #faq-boxed-list-refunds opens that answer. */}\n          <Accordion\n            id=\"faq-boxed-list\"\n            look=\"boxed\"\n            icon=\"plus\"\n            grow\n            multiple={false}\n            headingLevel={3}\n            linkable\n            items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone=\"secondary\" measure=\"none\">{q.content}</Paragraph> }))}\n          />\n        </SectionIntro>\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Accordion",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SiteSection"
           ]
         }
       ]
@@ -7908,6 +7923,8 @@
         "Let the field cut the end of a long address on a narrow phone. The 'Copy' Button always copies the whole address, and the field scrolls to the rest.",
         "Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.",
         "Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.",
+        "For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid`. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.",
+        "For `flow`, use `CardGrid arrangement=\"flow\"` with two to four `Card`s in the order a request takes. Put it in a `SiteSection`, which is as wide as the page, so a row of four has room. It draws the arrows and hides them from a screen reader, so each card's words must make sense without them.",
         "Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.",
         "Put the address in a `SettingsSection` inside the app, with one line that says the agent acts as the person.",
         "List the steps for each kind of client in an `Accordion` under the address, one item per client, with the first item open. Number the steps in a `List`.",
@@ -7925,7 +7942,9 @@
         "Do not shorten the address by hand, such as with dots in the middle, and do not hide a part of it behind a 'Show' Button. It is not a secret.",
         "Do not give the section a primary Button on a public page. The page's main action is 'Sign Up'.",
         "Do not use an icon-only Button to copy the address. `CopyField` has a Button with words.",
-        "Do not revoke an app on the first press."
+        "Do not revoke an app on the first press.",
+        "Do not draw arrows by hand between boxes, as text or as pictures. `CardGrid arrangement=\"flow\"` draws them, and the boxes stay a list.",
+        "Do not make a step card or a flow box a link. 'Setup Guide' is the one link of the section."
       ],
       "native": "On Apple show the address in a `LabeledContent` row with a 'Copy' `Button` that sets the pasteboard, and each client's steps in a `DisclosureGroup`. On Android show the address in a read-only `OutlinedTextField` with a copy `IconButton` that has a content description.",
       "options": [
@@ -7968,6 +7987,39 @@
             "Toaster",
             "dismissToast",
             "toast"
+          ]
+        },
+        {
+          "id": "step-cards",
+          "title": "Numbered cards side by side",
+          "useWhen": "A public page walks a visitor through setup in two to four short steps, with the address to copy above them.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\nexport default function OwnAgentSetupStepCards() {\n  return (\n    <PageShell>\n      {/* A second action of the page: no primary Button here. The page's main action stays 'Sign Up'. */}\n      <PageSection gap=\"xlarge\">\n        <SectionIntro id=\"own-agent-setup-step-cards-intro\" name=\"For your agent\" statement=\"Your own agent can search and read your Acme workspace.\" />\n        {/* The address to copy sits over the steps, so the first step can point to it. It is not a secret, so it is never shortened by hand. */}\n        <CopyField id=\"own-agent-setup-step-cards-field\" label=\"Server address\" value=\"https://acme.example/mcp\" mono />\n        {/* Three numbered steps, side by side from lg and stacked on a phone. A card holds words only, and none is a link. */}\n        <CardGrid columns={3}>\n          <Card number={1} title=\"Copy the address\" body=\"Copy the server address above. Anyone may see it.\" />\n          <Card number={2} title=\"Add it to your agent\" body=\"Open the settings of your agent, choose Add server and paste the address.\" />\n          <Card number={3} title=\"Log in to Acme\" body=\"Your agent asks you to log in when it connects. Choose Allow.\" />\n        </CardGrid>\n        {/* A link to a page of this site, in the same tab. */}\n        <Paragraph measure=\"none\">\n          <Link href=\"/docs/agents\">Setup Guide</Link>\n        </Paragraph>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "CopyField",
+            "Link",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "flow",
+          "title": "Boxes with arrows",
+          "useWhen": "A public page shows how the agent reaches the product, in two to four parts, before any steps.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SiteSection from 'oneslash-design-system/components/siteSection';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nexport default function OwnAgentSetupFlow() {\n  return (\n    <PageShell sections>\n      {/* A second action of the page: no primary Button here. The page's main action stays 'Sign Up'.\n          A SiteSection is as wide as the page, so a row of four boxes has room. */}\n      <SiteSection>\n        <Stack gap=\"xlarge\">\n          <SectionIntro id=\"own-agent-setup-flow-intro\" name=\"For your agent\" statement=\"Your agent reaches Acme through one address.\" />\n          {/* Four boxes in the order a request takes. One row with arrows from lg, a column with arrows down on a phone.\n              The arrows are hidden from a screen reader, which reads the boxes as a list in this order. */}\n          <CardGrid arrangement=\"flow\">\n            <Card title=\"Your agent\" body=\"The agent you already use, on your computer or in your editor.\" />\n            <Card title=\"The address\" body=\"Your agent sends each request to the server address below.\" />\n            <Card title=\"Your Acme login\" body=\"You log in to Acme once, when the agent connects, and choose Allow.\" />\n            <Card title=\"Your workspace\" body=\"The agent searches and reads it as you. It sees only what you can see.\" />\n          </CardGrid>\n          {/* The address is not a secret, so it is never shortened by hand. 'Copied' shows only once the clipboard took it. */}\n          <CopyField id=\"own-agent-setup-flow-field\" label=\"Server address\" value=\"https://acme.example/mcp\" mono />\n          {/* A link to a page of this site, in the same tab. */}\n          <Paragraph measure=\"none\">\n            <Link href=\"/docs/agents\">Setup Guide</Link>\n          </Paragraph>\n        </Stack>\n      </SiteSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "CopyField",
+            "Link",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SiteSection",
+            "Stack"
           ]
         }
       ]
@@ -8724,7 +8776,8 @@
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'.",
         "Show the same plans as the case 'Plan picker', word for word: the names, the prices and what each includes. A price comes from `formatMoney`, as the rule 'A number shows its unit and never shows 0 for unknown' says.",
-        "Make each plan a `Surface` with its name as a level 3 heading, its price, a `List` of what it includes and one `Button` with `fullWidth`. Put them in `Grid columns={3}`, which stacks them on a phone. Give each `Surface` `padding=\"small\"`, so the longest label stays inside its Button from md.",
+        "For `cards`, make each plan a `Surface` with its name as a level 3 heading, its price, a `List` of what it includes and one `Button` with `fullWidth`. Put them in `Grid columns={3}`, which stacks them on a phone. Give each `Surface` `padding=\"small\"`, so the longest label stays inside its Button from md.",
+        "For `columns`, use `PlanGrid layout=\"columns\"`. Give each plan its amount in `price` and what it covers, such as 'per member per month', in `period`, so the amount is set large. Give `highlight` to the plan with the primary Button, and to no other.",
         "Name each Button for the plan: 'Sign Up for Free', 'Sign Up for Pro', 'Sign Up for Business'. Give it an `href` to the sign-up page with the plan in the address, so it works as a link.",
         "Make the Button of the plan most visitors start on primary, and the others secondary. A visitor has no current plan, so no card carries 'Current plan'.",
         "Put the section's name in `SectionIntro`, so the section has a level 2 heading and a link of its own.",
@@ -8738,7 +8791,8 @@
         "Do not open the sign-up page in a new tab.",
         "Do not give two plans a primary Button.",
         "Do not change a price or a limit here without changing it in the cases 'Plan picker', 'Plan comparison', 'Comparison with another product' and 'Sign-up from the site' too. A visitor sees one set of plans.",
-        "Do not make a card clickable as a whole. Its Button is the one control."
+        "Do not make a card clickable as a whole. Its Button is the one control.",
+        "Do not write a different price or limit in `columns`. It shows the same plans as `cards`, with the amount set apart from what it covers."
       ],
       "native": "On Apple an app has no pricing section. The plans are in the app as a `List` with the system purchase sheet, as the case 'Plan picker' says.",
       "options": [
@@ -8758,6 +8812,22 @@
             "SectionIntro",
             "Stack",
             "Surface",
+            "formatMoney"
+          ]
+        },
+        {
+          "id": "columns",
+          "title": "Open columns with a large price",
+          "useWhen": "The price is the point of the section and the page has room for it set large. Each plan is a column with a rule on top, not a box.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport PlanGrid from 'oneslash-design-system/components/planGrid';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Button from 'oneslash-design-system/components/button';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// The same plans as the option 'cards' and the case 'Plan picker': names, prices and what each includes.\n// The price is split from what it covers, so the amount can be set large. A real site reads them from one place.\nconst plans = [\n  { id: 'free', name: 'Free', price: formatMoney(0), period: 'per month', includes: ['3 members', '50 AI agent responses a month', '1 GB of storage'] },\n  { id: 'pro', name: 'Pro', price: formatMoney(8), period: 'per member per month', includes: ['Unlimited members', '1,000 AI agent responses a month', '50 GB of storage', 'Export to PDF'] },\n  { id: 'business', name: 'Business', price: formatMoney(16), period: 'per member per month', includes: ['Unlimited members', '10,000 AI agent responses a month', '500 GB of storage', 'Export to PDF', 'Priority support'] },\n];\n\nexport default function PricingSectionColumns() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"pricing-columns\" name=\"Pricing\" statement=\"Pick the plan that fits your team.\" />\n        <Stack gap=\"medium\">\n          {/* Open columns with a rule on top, three across from md and stacked on a phone. Pro, the plan most visitors start on,\n              has the rule in the primary color and the one primary Button. Each Button is a link, so it works without a script. */}\n          <PlanGrid\n            layout=\"columns\"\n            plans={plans.map((p) => ({\n              id: p.id,\n              name: p.name,\n              price: p.price,\n              period: p.period,\n              features: p.includes,\n              highlight: p.id === 'pro',\n              action: (\n                <Button\n                  size=\"medium\"\n                  type={p.id === 'pro' ? 'primary' : 'secondary'}\n                  state=\"enabled\"\n                  label={`Sign Up for ${p.name}`}\n                  href={`https://acme.example/sign-up?plan=${p.id}`}\n                  fullWidth\n                />\n              ),\n            }))}\n          />\n          <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">Prices in USD. Pro and Business bill each member monthly.</Paragraph>\n        </Stack>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "PlanGrid",
+            "SectionIntro",
+            "Stack",
             "formatMoney"
           ]
         }

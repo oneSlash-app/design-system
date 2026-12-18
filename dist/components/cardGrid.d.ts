@@ -8,9 +8,11 @@ export interface CardGridProps {
      * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
      * `masonry` lets cards of different heights stack in tight columns, 24px to 31px apart: two columns on a phone, `columns` from `lg`.
      * Without a script, masonry shows a plain grid. With server rendering the page first shows that grid, then the cards move up
-     * once when the script measures them, and again if a font or a late picture changes a card's height. Default `grid`.
+     * once when the script measures them, and again if a font or a late picture changes a card's height.
+     * `flow` is steps in order: one row from `lg` with an arrow between each card, one column below it with an arrow down.
+     * The row has a column per card (2 to 4), so `columns` is not used. The arrows are hidden from a screen reader. Default `grid`.
      */
-    arrangement?: 'grid' | 'masonry';
+    arrangement?: 'grid' | 'masonry' | 'flow';
     /** The cards, in reading order. Tab and a screen reader follow this order. */
     children: React.ReactNode;
     /** `ul` reads the cards as a list, each in an `li`. Use `div` when the cards are not a list. Default `ul`. */

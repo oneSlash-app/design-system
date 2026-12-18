@@ -11,6 +11,8 @@ For: a marketing site, an app
 - Let the field cut the end of a long address on a narrow phone. The 'Copy' Button always copies the whole address, and the field scrolls to the rest.
 - Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.
 - Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.
+- For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid`. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.
+- For `flow`, use `CardGrid arrangement="flow"` with two to four `Card`s in the order a request takes. Put it in a `SiteSection`, which is as wide as the page, so a row of four has room. It draws the arrows and hides them from a screen reader, so each card's words must make sense without them.
 - Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.
 - Put the address in a `SettingsSection` inside the app, with one line that says the agent acts as the person.
 - List the steps for each kind of client in an `Accordion` under the address, one item per client, with the first item open. Number the steps in a `List`.
@@ -30,6 +32,8 @@ For: a marketing site, an app
 - Do not give the section a primary Button on a public page. The page's main action is 'Sign Up'.
 - Do not use an icon-only Button to copy the address. `CopyField` has a Button with words.
 - Do not revoke an app on the first press.
+- Do not draw arrows by hand between boxes, as text or as pictures. `CardGrid arrangement="flow"` draws them, and the boxes stay a list.
+- Do not make a step card or a flow box a link. 'Setup Guide' is the one link of the section.
 
 ## Option: Section on a public page
 
@@ -251,6 +255,94 @@ export default function OwnAgentSetupInSettings() {
         </SettingsSection>
       </Stack>
     </Center>
+  );
+}
+```
+
+## Option: Numbered cards side by side
+
+Use when: A public page walks a visitor through setup in two to four short steps, with the address to copy above them.
+
+Uses: `Card`, `CardGrid`, `CopyField`, `Link`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`
+
+```tsx
+'use client';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import SectionIntro from 'oneslash-design-system/components/sectionIntro';
+import CopyField from 'oneslash-design-system/components/copyField';
+import Card from 'oneslash-design-system/components/card';
+import CardGrid from 'oneslash-design-system/components/cardGrid';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import Link from 'oneslash-design-system/components/link';
+import { PageSection } from 'oneslash-design-system/components/layout';
+
+export default function OwnAgentSetupStepCards() {
+  return (
+    <PageShell>
+      {/* A second action of the page: no primary Button here. The page's main action stays 'Sign Up'. */}
+      <PageSection gap="xlarge">
+        <SectionIntro id="own-agent-setup-step-cards-intro" name="For your agent" statement="Your own agent can search and read your Acme workspace." />
+        {/* The address to copy sits over the steps, so the first step can point to it. It is not a secret, so it is never shortened by hand. */}
+        <CopyField id="own-agent-setup-step-cards-field" label="Server address" value="https://acme.example/mcp" mono />
+        {/* Three numbered steps, side by side from lg and stacked on a phone. A card holds words only, and none is a link. */}
+        <CardGrid columns={3}>
+          <Card number={1} title="Copy the address" body="Copy the server address above. Anyone may see it." />
+          <Card number={2} title="Add it to your agent" body="Open the settings of your agent, choose Add server and paste the address." />
+          <Card number={3} title="Log in to Acme" body="Your agent asks you to log in when it connects. Choose Allow." />
+        </CardGrid>
+        {/* A link to a page of this site, in the same tab. */}
+        <Paragraph measure="none">
+          <Link href="/docs/agents">Setup Guide</Link>
+        </Paragraph>
+      </PageSection>
+    </PageShell>
+  );
+}
+```
+
+## Option: Boxes with arrows
+
+Use when: A public page shows how the agent reaches the product, in two to four parts, before any steps.
+
+Uses: `Card`, `CardGrid`, `CopyField`, `Link`, `PageShell`, `Paragraph`, `SectionIntro`, `SiteSection`, `Stack`
+
+```tsx
+'use client';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import SiteSection from 'oneslash-design-system/components/siteSection';
+import SectionIntro from 'oneslash-design-system/components/sectionIntro';
+import CopyField from 'oneslash-design-system/components/copyField';
+import Card from 'oneslash-design-system/components/card';
+import CardGrid from 'oneslash-design-system/components/cardGrid';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import Link from 'oneslash-design-system/components/link';
+import { Stack } from 'oneslash-design-system/components/layout';
+
+export default function OwnAgentSetupFlow() {
+  return (
+    <PageShell sections>
+      {/* A second action of the page: no primary Button here. The page's main action stays 'Sign Up'.
+          A SiteSection is as wide as the page, so a row of four boxes has room. */}
+      <SiteSection>
+        <Stack gap="xlarge">
+          <SectionIntro id="own-agent-setup-flow-intro" name="For your agent" statement="Your agent reaches Acme through one address." />
+          {/* Four boxes in the order a request takes. One row with arrows from lg, a column with arrows down on a phone.
+              The arrows are hidden from a screen reader, which reads the boxes as a list in this order. */}
+          <CardGrid arrangement="flow">
+            <Card title="Your agent" body="The agent you already use, on your computer or in your editor." />
+            <Card title="The address" body="Your agent sends each request to the server address below." />
+            <Card title="Your Acme login" body="You log in to Acme once, when the agent connects, and choose Allow." />
+            <Card title="Your workspace" body="The agent searches and reads it as you. It sees only what you can see." />
+          </CardGrid>
+          {/* The address is not a secret, so it is never shortened by hand. 'Copied' shows only once the clipboard took it. */}
+          <CopyField id="own-agent-setup-flow-field" label="Server address" value="https://acme.example/mcp" mono />
+          {/* A link to a page of this site, in the same tab. */}
+          <Paragraph measure="none">
+            <Link href="/docs/agents">Setup Guide</Link>
+          </Paragraph>
+        </Stack>
+      </SiteSection>
+    </PageShell>
   );
 }
 ```

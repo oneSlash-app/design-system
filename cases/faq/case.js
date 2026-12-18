@@ -19,6 +19,12 @@ module.exports = {
       useWhen: 'There are up to five short answers that everyone should read.',
       example: 'open-list.tsx',
     },
+    {
+      id: 'boxed',
+      title: 'Questions in boxes, beside their name',
+      useWhen: 'A short list of questions on a page that has room for the section name beside it.',
+      example: 'boxed.tsx',
+    },
   ],
   do: [
     "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Write each question as the visitor would ask it, in sentence case, ending in a question mark.",
@@ -28,10 +34,12 @@ module.exports = {
     "Make each question a level 3 `Heading` for `open-list`, with its answer in a `Paragraph` under it.",
     "Write each answer as a `Paragraph` of one or two sentences. Name the one next step when there is one, such as the address to write to.",
     "Put a question that most visitors have first, and one that few have last.",
+    "For `boxed`, put the Accordion inside `SectionIntro layout=\"beside\"`, so the name stays in view beside the questions from md and stacks over them on a phone. Give it `look=\"boxed\"`, `icon=\"plus\"`, `grow` and `multiple={false}`, so one box is open at a time.",
   ],
   dont: [
     'Do not build the open and close by hand. `Accordion` does the heading, the Button, `aria-expanded` and the keys.',
-    'Do not use `<details>`, which has no heading and no deep link.',
+    'Do not use `<details>`, which has no heading and no deep link. This holds for `boxed` too: the boxes and the plus come from `Accordion`.',
+    'Do not use `boxed` for more than about six questions. The last box ends far down the page. Use `accordion`.',
     'Do not hide up to five short answers behind a click. Show them.',
     'Do not put a Button or a form inside an answer. An answer is for reading.',
     'Do not write answers that sound like a sales page.',

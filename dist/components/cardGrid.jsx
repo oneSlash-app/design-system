@@ -1,8 +1,12 @@
 'use client';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { spanFor } from '../internal/masonry';
+import Icon from './icon';
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 var gridColumns = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
+// A flow's arrow sits in the gap after its card: under it in a column, beside it from lg, where the row starts
+var flowArrow = 'pointer-events-none absolute inset-x-0 top-full flex h-xlarge items-center justify-center lg:inset-x-auto lg:inset-y-0 lg:left-full lg:h-auto lg:w-xlarge';
 // The small row the masonry cards span, in px
 var ROW_UNIT = 8;
 // Joins the class names that are set, so no stray spaces reach the markup
@@ -17,8 +21,10 @@ export default function CardGrid(_a) {
     var _b = _a.columns, columns = _b === void 0 ? 3 : _b, _c = _a.ruled, ruled = _c === void 0 ? false : _c, _d = _a.arrangement, arrangement = _d === void 0 ? 'grid' : _d, children = _a.children, _e = _a.as, as = _e === void 0 ? 'ul' : _e, _f = _a.className, className = _f === void 0 ? '' : _f;
     var listRef = useRef(null);
     var masonry = arrangement === 'masonry';
-    var lines = ruled && !masonry;
+    var flow = arrangement === 'flow';
+    var lines = ruled && arrangement === 'grid';
     var cards = React.Children.toArray(children);
+    var across = Math.min(4, Math.max(2, cards.length));
     // Changes when a card comes in or goes out, even when the number of cards stays the same
     var cardKeys = cards.map(function (card) { return (React.isValidElement(card) ? String(card.key) : ''); }).join('|');
     // Masonry: the server sends a plain grid, so nothing overlaps without a script. Here each card spans as many small rows as its
@@ -57,17 +63,23 @@ export default function CardGrid(_a) {
             items.forEach(function (item) { return item.style.removeProperty('grid-row-end'); });
         };
     }, [masonry, as, cardKeys]);
-    var listClass = cx('grid', masonry ? 'grid-cols-2 items-start' : 'grid-cols-1 sm:grid-cols-2', gridColumns[columns], masonry ? 'gap-x-large gap-y-xlarge' : !lines && 'gap-large', 
+    var listClass = cx('grid', masonry ? 'grid-cols-2 items-start' : flow ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2', gridColumns[flow ? across : columns], 
+    // A flow's gap is wide enough for its arrows
+    masonry ? 'gap-x-large gap-y-xlarge' : flow ? 'gap-xlarge' : !lines && 'gap-large', 
     // Each cell draws the line on its top and left; the list hides the ones on its outer edge
     lines && '[clip-path:inset(1px_0_0_1px)]', className);
     // In the grid arrangement the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
     // A masonry card keeps its own height.
-    var itemClass = cx('min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
+    var itemClass = cx(flow && 'relative', 'min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
     var Item = as === 'ul' ? 'li' : 'div';
     var List = as;
     return (<List ref={listRef} className={listClass}>
       {cards.map(function (card, i) { return (<Item key={React.isValidElement(card) && card.key != null ? card.key : i} className={itemClass}>
           {card}
+          {flow && i < cards.length - 1 && (<span aria-hidden="true" className={flowArrow}>
+              <Icon icon={ArrowDown} size="small" color="secondary" className="lg:hidden"/>
+              <Icon icon={ArrowRight} size="small" color="secondary" className="hidden lg:block"/>
+            </span>)}
         </Item>); })}
     </List>);
 }
