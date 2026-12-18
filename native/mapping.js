@@ -214,6 +214,8 @@ const components = [
     note: 'One `Tab` inside `TabView` or one segment / one `Tab`. `TabRow` is deprecated in Material 3.' },
   { ods: 'tabPanel', swiftui: 'The content view of a `TabView` page, or the view under a segmented `Picker`', compose: 'The content under a `PrimaryTabRow`, shown for the selected index',
     note: 'The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role="tabpanel"`.' },
+  { ods: 'tabbedPanels', swiftui: '`top`: a segmented `Picker` over the content. `side`: a `NavigationSplitView` with the items in its sidebar', compose: '`top`: `PrimaryTabRow` over the content. `side`: a `NavigationRail` beside it',
+    note: 'The system views pair each item with its content and name it for VoiceOver / TalkBack. On a compact iPhone the split view shows the sidebar as a list first.' },
   { ods: 'tableCell', swiftui: 'A `TableColumn` content view', compose: '`Text` in a `Row` with `Modifier.weight`',
     note: 'Material 3 has no table. `rowHeader` makes the first cell name its row: the first `TableColumn` on Apple, and `semantics { heading() }` on that cell on Android.' },
   { ods: 'tableContainer', swiftui: '`Table`', compose: '`LazyColumn` of `Row`s',

@@ -136,3 +136,21 @@ export const Fill: Story = {
     </div>
   ),
 };
+
+const TabsSideWrapper = () => {
+  const [selected, setSelected] = useState(0);
+  return (
+    <div style={{ width: 240 }}>
+      <TabsContainer layout="side" aria-label="Steps">
+        {["Connect your inbox", "Sort what comes in", "Draft the answers"].map((tab, index) => (
+          <Tab key={tab} label={tab} size="small" isSelected={selected === index} onClickTab={() => setSelected(index)} />
+        ))}
+      </TabsContainer>
+    </div>
+  );
+};
+
+// `layout="side"`: a column from md, a row that scrolls on a phone
+export const Side: Story = {
+  render: () => <TabsSideWrapper />,
+};

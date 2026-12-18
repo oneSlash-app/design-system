@@ -41,3 +41,74 @@ test('useAutoAdvance starts at the first step, stopped, in server markup', async
   };
   assert.equal(await htmlWhenReady(React.createElement(Probe)), '<p>0 false</p>');
 });
+
+// TabsContainer layout="side" and TabbedPanels
+const { renderToStaticMarkup } = require('react-dom/server');
+const h = React.createElement;
+const trackClass = (markup) => markup.match(/role="tablist"[^>]*class="([^"]*)"/)[1].split(/\s+/);
+const sideClasses = ['md:flex-col', 'md:overflow-x-visible', 'md:w-full'];
+const threeTabs = (props) =>
+  h(parts.TabsContainer, { 'aria-label': 'Acme', ...props },
+    ['Overview', 'Plans', 'Members'].map((label, i) => h(parts.Tab, { key: label, label, isSelected: i === 0, onClickTab: () => {} })));
+
+test('TabsContainer side stacks the tabs from md, and the row does not', () => {
+  const side = renderToStaticMarkup(threeTabs({ layout: 'side' }));
+  for (const c of sideClasses) assert.ok(trackClass(side).includes(c), c);
+  assert.match(side, /md:whitespace-normal/);
+  assert.match(side, /md:text-left/);
+  assert.equal((side.match(/role="tab"[^>]*class="[^"]*md:w-full/g) || []).length, 3);
+  assert.doesNotMatch(side, /aria-orientation/);
+  for (const layout of [undefined, 'row']) {
+    const row = renderToStaticMarkup(threeTabs({ layout }));
+    for (const c of sideClasses) assert.ok(!trackClass(row).includes(c), c);
+    assert.doesNotMatch(row, /md:whitespace-normal|md:text-left/);
+  }
+});
+
+const tabbedModule = require(path.join(dist, 'components', 'tabbedPanels.jsx'));
+const TabbedPanels = tabbedModule.default;
+const steps = ['plan', 'build', 'ship'].map((id, i) => ({ id, label: `Step ${i + 1}`, panel: h('p', null, `Panel ${id}`) }));
+const panels = (props = {}) =>
+  renderToStaticMarkup(h(TabbedPanels, { id: 'acme', items: steps, selected: 'build', onSelect: () => {}, 'aria-label': 'Acme steps', ...props }));
+
+test('TabbedPanels exports TabbedPanels as default and by name', () => {
+  assert.equal(tabbedModule.TabbedPanels, TabbedPanels);
+});
+
+test('TabbedPanels has one tablist and a panel per item in order, one shown', () => {
+  const out = panels();
+  assert.equal((out.match(/role="tablist"/g) || []).length, 1);
+  assert.match(out, /role="tablist" aria-label="Acme steps"/);
+  const shown = [...out.matchAll(/<div role="tabpanel" id="([^"]*)"([^>]*)>/g)];
+  assert.deepEqual(shown.map((m) => m[1]), ['acme-plan-panel', 'acme-build-panel', 'acme-ship-panel']);
+  assert.deepEqual(shown.map((m) => / hidden=""/.test(m[2])), [true, false, true]);
+  assert.match(out, /Panel plan[\s\S]*Panel build[\s\S]*Panel ship/);
+});
+
+test('TabbedPanels tab and panel ids pair up', () => {
+  const out = panels();
+  for (const { id } of steps) {
+    assert.match(out, new RegExp(`role="tab" id="acme-${id}-tab" aria-controls="acme-${id}-panel"`));
+    assert.match(out, new RegExp(`id="acme-${id}-panel" aria-labelledby="acme-${id}-tab"`));
+  }
+  assert.match(out, /id="acme-build-tab" aria-controls="acme-build-panel" aria-selected="true"/);
+});
+
+test('TabbedPanels top is a column, side a grid from md', () => {
+  const rootOf = (markup) => markup.match(/^<div class="([^"]*)"/)[1];
+  assert.equal(rootOf(panels()), 'flex flex-col gap-large');
+  assert.equal(rootOf(panels({ layout: 'side' })), 'grid gap-large md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-start');
+  assert.ok(trackClass(panels({ layout: 'side' })).includes('md:flex-col'));
+  assert.ok(!trackClass(panels()).includes('md:flex-col'));
+});
+
+test('TabbedPanels passes the hold handlers to its root', () => {
+  const seen = [];
+  const hold = Object.fromEntries(['onPointerEnter', 'onPointerLeave', 'onFocus', 'onBlur'].map((k) => [k, () => seen.push(k)]));
+  const root = TabbedPanels({ id: 'acme', items: steps, selected: 'plan', onSelect: () => {}, ...hold });
+  for (const k of Object.keys(hold)) {
+    assert.equal(typeof root.props[k], 'function', k);
+    root.props[k]({});
+  }
+  assert.deepEqual(seen, Object.keys(hold));
+});

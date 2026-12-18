@@ -487,6 +487,12 @@
       "note": "The system tab views already pair a tab with its content and name it for VoiceOver / TalkBack. On the web it adds `role=\"tabpanel\"`."
     },
     {
+      "ods": "tabbedPanels",
+      "swiftui": "`top`: a segmented `Picker` over the content. `side`: a `NavigationSplitView` with the items in its sidebar",
+      "compose": "`top`: `PrimaryTabRow` over the content. `side`: a `NavigationRail` beside it",
+      "note": "The system views pair each item with its content and name it for VoiceOver / TalkBack. On a compact iPhone the split view shows the sidebar as a list first."
+    },
+    {
       "ods": "tableCell",
       "swiftui": "A `TableColumn` content view",
       "compose": "`Text` in a `Row` with `Modifier.weight`",

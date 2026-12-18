@@ -12568,3 +12568,90 @@ test.describe('useAutoAdvance', () => {
     await expect(step(page)).toHaveText('0');
   });
 });
+
+test.describe('TabbedPanels and side tabs', () => {
+  const side = '/iframe.html?id=components-tabbedpanels--side&viewMode=story';
+  const top = '/iframe.html?id=components-tabbedpanels--top&viewMode=story';
+  const box = async (l: Locator) => (await l.boundingBox())!;
+  // The pill is the track's first child; it sits behind the selected tab once it stops sliding
+  const pillOnSelected = async (page: Page) => {
+    const pill = page.locator('[role="tablist"] > span[aria-hidden]');
+    const tab = page.locator('[role="tab"][aria-selected="true"]');
+    await expect.poll(async () => {
+      const [p, t] = [await box(pill), await box(tab)];
+      return [p.x, p.y, p.width, p.height].map((n, i) => Math.round(n - [t.x, t.y, t.width, t.height][i]) + 0);
+    }).toEqual([0, 0, 0, 0]);
+  };
+
+  test('at 1024 the tabs are a column with the panel to their right', async ({ page }) => {
+    await page.goto(side);
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(5);
+    const boxes = await Promise.all((await tabs.all()).map(box));
+    for (let i = 1; i < boxes.length; i++) {
+      expect(Math.round(boxes[i].x)).toBe(Math.round(boxes[0].x));
+      expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y);
+    }
+    const panel = await box(page.getByRole('tabpanel'));
+    expect(panel.x).toBeGreaterThanOrEqual(boxes[0].x + boxes[0].width);
+    await pillOnSelected(page);
+  });
+
+  test('at 375 the tabs are one row that scrolls inside itself, and the page does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(side);
+    await expect(page.getByRole('tab')).toHaveCount(5);
+    const boxes = await Promise.all((await page.getByRole('tab').all()).map(box));
+    for (let i = 1; i < boxes.length; i++) {
+      expect(Math.round(boxes[i].y)).toBe(Math.round(boxes[0].y));
+      expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x);
+    }
+    const track = page.getByRole('tablist');
+    expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const panel = await box(page.getByRole('tabpanel'));
+    expect(panel.y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+    await pillOnSelected(page);
+  });
+
+  test('Arrow Down and Up move and select in side', async ({ page }) => {
+    await page.goto(side);
+    await page.getByRole('tab', { name: /Connect your inbox/ }).focus();
+    await page.keyboard.press('ArrowDown');
+    const second = page.getByRole('tab', { name: /Sort what comes in/ });
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'acme-sort-tab');
+    await pillOnSelected(page);
+    await page.keyboard.press('ArrowUp');
+    const first = page.getByRole('tab', { name: /Connect your inbox/ });
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('Arrow Down does nothing in a top row', async ({ page }) => {
+    await page.goto(top);
+    const first = page.getByRole('tab', { name: 'Inbox' });
+    await first.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('in top the pill follows a click, and Tab from the selected tab lands on its panel', async ({ page }) => {
+    await page.goto(top);
+    await pillOnSelected(page);
+    await page.getByRole('tab', { name: 'Projects' }).click();
+    await pillOnSelected(page);
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'acme-projects-panel');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#acme-projects-panel')).toBeFocused();
+  });
+
+  test('in side Tab from the selected tab lands on its panel', async ({ page }) => {
+    await page.goto(side);
+    await page.getByRole('tab', { name: /Connect your inbox/ }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#acme-connect-panel')).toBeFocused();
+  });
+});

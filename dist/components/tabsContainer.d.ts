@@ -7,8 +7,11 @@ interface TabsContainerProps {
     'aria-label'?: string;
     /** The id of the heading that names the tablist */
     'aria-labelledby'?: string;
+    /** `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move. */
+    layout?: 'row' | 'side';
 }
 export declare const TabsContainerContext: React.Context<boolean>;
 export declare const TabsFillContext: React.Context<boolean>;
-export default function TabsContainer({ children, fill, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, }: TabsContainerProps): React.JSX.Element;
+export declare const TabsLayoutContext: React.Context<"row" | "side">;
+export default function TabsContainer({ children, fill, layout, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, }: TabsContainerProps): React.JSX.Element;
 export {};

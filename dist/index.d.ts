@@ -52,6 +52,7 @@ export * from './components/skeleton';
 export * from './components/statTile';
 export * from './components/switch';
 export * from './components/tab';
+export * from './components/tabbedPanels';
 export * from './components/tableCell';
 export * from './components/tableContainer';
 export * from './components/tableHeader';

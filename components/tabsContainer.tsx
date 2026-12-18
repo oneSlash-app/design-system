@@ -10,16 +10,21 @@ interface TabsContainerProps {
   'aria-label'?: string;
   /** The id of the heading that names the tablist */
   'aria-labelledby'?: string;
+  /** `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move. */
+  layout?: 'row' | 'side';
 }
 
 // Lets a Tab know a container draws its selected background (the sliding pill)
 export const TabsContainerContext = createContext(false);
 // Lets a Tab know every tab in the container takes an equal share of the width
 export const TabsFillContext = createContext(false);
+// Lets a Tab know the container stacks its tabs from md
+export const TabsLayoutContext = createContext<'row' | 'side'>('row');
 
 export default function TabsContainer({
   children,
   fill = false,
+  layout = 'row',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
 }: TabsContainerProps) {
@@ -29,6 +34,7 @@ export default function TabsContainer({
   return (
     <TabsContainerContext.Provider value={true}>
       <TabsFillContext.Provider value={fill}>
+      <TabsLayoutContext.Provider value={layout}>
       <div
         ref={containerRef}
         role="tablist"
@@ -39,23 +45,28 @@ export default function TabsContainer({
           const tabs = Array.from(containerRef.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);
           const current = tabs.indexOf(document.activeElement as HTMLElement);
           if (current === -1) return;
+          const forward = Math.min(current + 1, tabs.length - 1);
+          const back = Math.max(current - 1, 0);
           const next = {
-            ArrowRight: Math.min(current + 1, tabs.length - 1),
-            ArrowLeft: Math.max(current - 1, 0),
+            ArrowRight: forward,
+            ArrowLeft: back,
             Home: 0,
             End: tabs.length - 1,
+            // Side tabs are a column from md and a row on a phone, so all four arrows move
+            ...(layout === 'side' ? { ArrowDown: forward, ArrowUp: back } : {}),
           }[e.key];
           if (next === undefined) return;
           e.preventDefault();
           tabs[next].focus();
           tabs[next].click();
         }}
-        className={segmentTrackClasses(fill, tabCount > 0)}
+        className={segmentTrackClasses(fill, tabCount > 0) + (layout === 'side' ? ' md:flex-col md:overflow-x-visible md:w-full' : '')}
         style={segmentTrackStyle}
       >
         <SlidingPill indicator={indicator} />
         {children}
       </div>
+      </TabsLayoutContext.Provider>
       </TabsFillContext.Provider>
     </TabsContainerContext.Provider>
   );
