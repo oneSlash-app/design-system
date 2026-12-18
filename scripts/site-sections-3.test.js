@@ -1,0 +1,152 @@
+// Site sections batch 3: the parts for the middle of a page (Card, and the parts later tasks add).
+// `h` makes elements, `html` renders them to markup; `htmlWhenReady` waits for an icon looked up by name.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const { dist, htmlWhenReady } = require('./compile-dist');
+
+const h = React.createElement;
+const html = (element) => renderToStaticMarkup(element);
+const rootClass = (markup) => markup.match(/^<article class="([^"]*)"/)[1].split(/\s+/);
+
+// CheckList (internal helper)
+const { CheckList } = require(path.join(dist, 'internal', 'checkList.jsx'));
+
+test('CheckList is a list with one hidden check per line', () => {
+  const out = html(h(CheckList, { items: ['Ten seats', 'Shared plans'] }));
+  assert.match(out, /^<ul class="[^"]*text-body2[^"]*">/);
+  assert.equal((out.match(/<li /g) || []).length, 2);
+  assert.equal((out.match(/<svg[^>]*lucide-check[^>]*aria-hidden="true"/g) || []).length, 2);
+  assert.match(out, /text-success-main/);
+  assert.match(html(h(CheckList, { items: ['a'], size: 'body1' })), /^<ul class="[^"]*text-body1/);
+});
+
+// Card
+const cardModule = require(path.join(dist, 'components', 'card.jsx'));
+const Card = cardModule.default;
+const base = { title: 'Plans that grow with Acme' };
+const picture = h('img', { alt: '', src: 'data:,', 'data-testid': 'picture' });
+
+test('Card exports Card as default and by name', () => {
+  assert.equal(cardModule.Card, Card);
+});
+
+test('Card box look has the panel fill and open look has none', () => {
+  const box = rootClass(html(h(Card, base)));
+  assert.ok(box.includes('bg-background-panel'));
+  assert.ok(box.includes('rounded-container'));
+  // Surface's medium padding
+  assert.ok(box.includes('p-large') && box.includes('md:p-xxlarge'));
+  const open = rootClass(html(h(Card, { ...base, look: 'open' })));
+  assert.ok(!open.some((c) => c.startsWith('bg-')), open.join(' '));
+  assert.ok(!open.some((c) => /^(md:)?p-/.test(c)), open.join(' '));
+});
+
+test('Card accent uses the accent fill in place of the panel, with words in the primary color', () => {
+  const out = html(h(Card, { ...base, accent: true, label: 'Step', meta: 'Acme', body: 'Dana Lee sets it up once.', number: 1 }));
+  const classes = rootClass(out);
+  assert.ok(classes.includes('bg-background-accent200'));
+  assert.ok(!classes.includes('bg-background-panel'));
+  // Secondary text is under 4.5:1 on accent200 in dark mode
+  assert.doesNotMatch(out, /text-fg-secondary/);
+});
+
+test('Card title is a heading at the level asked, h3 by default', () => {
+  assert.match(html(h(Card, base)), /<h3 class="text-h6 [^"]*">Plans that grow with Acme<\/h3>/);
+  assert.match(html(h(Card, { ...base, headingLevel: 2 })), /<h2 [^>]*>Plans that grow/);
+});
+
+test('Card with href renders one link, named by the title only', () => {
+  const tag = h('span', null, 'Pro');
+  const out = html(h(Card, { ...base, href: '/plans', picture, label: 'Guide', tag, locked: 'Password', checks: ['Ten seats'], body: 'Dana Lee sets it up once.' }));
+  const links = out.match(/<a [^>]*>.*?<\/a>/g) || [];
+  assert.equal(links.length, 1);
+  assert.match(links[0], /^<a class="[^"]*after:absolute after:inset-0[^"]*" href="\/plans">Plans that grow with Acme<\/a>$/);
+  assert.doesNotMatch(out, /<button|role="button"|tabindex=/);
+  // The cover fills the card, so the card is the positioned box
+  assert.ok(rootClass(out).includes('relative'));
+  // The focus ring is drawn on the cover, around the card
+  assert.match(links[0], /focus-visible:after:outline-2/);
+});
+
+test('Card external link opens a new tab and says so', () => {
+  const out = html(h(Card, { ...base, href: 'https://acme.example', external: true }));
+  assert.match(out, /<a href="https:\/\/acme\.example" target="_blank" rel="noopener noreferrer" class="[^"]*after:inset-0[^"]*">Plans that grow with Acme<span class="sr-only">, opens in a new tab<\/span><\/a>/);
+});
+
+test('Card without href has no link', () => {
+  assert.doesNotMatch(html(h(Card, { ...base, picture })), /<a /);
+});
+
+test('Card number shows two digits', () => {
+  assert.match(html(h(Card, { ...base, number: 1 })), /<span class="font-mono [^"]*">01<\/span>/);
+  assert.match(html(h(Card, { ...base, number: 12 })), />12<\/span>/);
+});
+
+test('Card icon shows the named icon above the words', async () => {
+  const out = await htmlWhenReady(h(Card, { ...base, icon: 'Sparkles' }));
+  assert.match(out, /lucide-sparkles/);
+  assert.ok(out.indexOf('lucide-sparkles') < out.indexOf('<h3'));
+});
+
+test('Card checks render a list with one check icon per item', () => {
+  const out = html(h(Card, { ...base, checks: ['Ten seats', 'Shared plans', 'Help by mail'] }));
+  assert.equal((out.match(/<ul /g) || []).length, 1);
+  assert.equal((out.match(/<li /g) || []).length, 3);
+  assert.equal((out.match(/lucide-check/g) || []).length, 3);
+});
+
+test('Card locked shows a lock tag with the words', () => {
+  const out = html(h(Card, { ...base, locked: 'Password' }));
+  assert.match(out, /lucide-lock[^>]*>.*<span>Password<\/span>/);
+  assert.doesNotMatch(out, /role="button"/);
+});
+
+test('Card tag sits beside the label, or beside the title with no label', () => {
+  const tag = h('span', { 'data-testid': 'tag' }, 'Pro');
+  const withLabel = html(h(Card, { ...base, label: 'Guide', tag }));
+  assert.match(withLabel, /<div class="flex flex-wrap items-center gap-medium"><span class="font-mono text-caption[^"]*">Guide<\/span><span data-testid="tag">Pro<\/span><\/div>/);
+  const noLabel = html(h(Card, { ...base, tag }));
+  assert.match(noLabel, /<div class="flex flex-wrap items-center gap-medium"><h3 [^>]*>Plans that grow with Acme<\/h3><span data-testid="tag">Pro<\/span><\/div>/);
+});
+
+test('Card wordsAt foot pushes the words to the bottom', () => {
+  const foot = html(h(Card, { ...base, number: 1, wordsAt: 'foot' }));
+  assert.ok(rootClass(foot).includes('flex') && rootClass(foot).includes('flex-col'));
+  assert.match(foot, /<div class="flex flex-col gap-medium mt-auto"><h3/);
+  assert.doesNotMatch(html(h(Card, { ...base, number: 1 })), /mt-auto/);
+});
+
+test('Card picture sits on top by default and at the foot when asked', () => {
+  const top = html(h(Card, { ...base, picture }));
+  assert.ok(top.indexOf('data-testid="picture"') < top.indexOf('<h3'));
+  const foot = html(h(Card, { ...base, picture, picturePlacement: 'foot' }));
+  assert.ok(foot.indexOf('data-testid="picture"') > foot.indexOf('<h3'));
+});
+
+test('Card picture keeps its shape, or is cropped with pictureRatio', () => {
+  const own = html(h(Card, { ...base, picture }));
+  assert.match(own, /<div class="overflow-hidden rounded-container"><div class="[^"]*"><img/);
+  assert.doesNotMatch(own, /aspect-ratio/);
+  const cropped = html(h(Card, { ...base, picture, pictureRatio: 4 / 3 }));
+  assert.match(cropped, /<div class="relative overflow-hidden rounded-container \[&amp;_img\]:absolute[^"]*object-cover" style="aspect-ratio:1.3333333333333333">/);
+});
+
+test('Card picture grows only without reduced motion', () => {
+  const out = html(h(Card, { ...base, picture }));
+  const grow = out.match(/<div class="([^"]*scale-\[1\.04\][^"]*)"><img/)[1].split(/\s+/);
+  for (const c of ['motion-safe:group-hover:scale-[1.04]', 'motion-safe:group-focus-within:scale-[1.04]', 'motion-reduce:transition-none', 'duration-[var(--os-duration-section)]', 'ease-section']) {
+    assert.ok(grow.includes(c), c);
+  }
+  // The scale is on the picture only, and the card is the group
+  assert.equal((out.match(/scale-\[1\.04\]/g) || []).length, 2);
+  assert.ok(rootClass(out).includes('group'));
+});
+
+test('Card picture to words is the large step, lines the medium step', () => {
+  const out = html(h(Card, { ...base, picture, meta: 'Acme' }));
+  assert.ok(rootClass(out).includes('gap-large'));
+  assert.match(out, /<div class="flex flex-col gap-medium ?">/);
+});

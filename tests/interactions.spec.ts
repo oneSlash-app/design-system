@@ -11715,3 +11715,86 @@ test.describe('LinkRows', () => {
     await expect(page.getByRole('navigation', { name: 'Find Acme' })).toBeVisible();
   });
 });
+
+test.describe('Card', () => {
+  const linkStory = '/iframe.html?id=components-card--a-link-card&viewMode=story';
+  // The picture's scale: 1 at rest, 1.04 when grown
+  const scaleOf = (el: import('@playwright/test').Locator) =>
+    el.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
+
+  test('a link card is one Tab stop, Enter follows it, and the focus ring goes around the card', async ({ page }) => {
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const link = card.getByRole('link');
+    await expect(link).toHaveAccessibleName('Planning board');
+    // Only the title is a link: the lock tag is not a control
+    await expect(card.locator('a, button, [role="button"], [tabindex]')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    // The next Tab goes to the second card's link: nothing else in the first card takes focus
+    await page.keyboard.press('Tab');
+    await expect(page.locator('article').nth(1).getByRole('link')).toBeFocused();
+    await expect(page.locator('article').nth(1).getByRole('link')).toHaveAccessibleName(/^Read the guide\s*, opens in a new tab$/);
+    await page.keyboard.press('Shift+Tab');
+    await expect(link).toBeFocused();
+    // The ring is on the link's cover, which fills the card
+    const ring = await link.evaluate((el) => {
+      const after = getComputedStyle(el, '::after');
+      return { style: after.outlineStyle, width: after.outlineWidth, position: after.position, inset: [after.top, after.right, after.bottom, after.left] };
+    });
+    expect(ring).toEqual({ style: 'solid', width: '2px', position: 'absolute', inset: ['0px', '0px', '0px', '0px'] });
+    expect(await card.evaluate((el) => getComputedStyle(el).position)).toBe('relative');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#planning-board$/);
+  });
+
+  test('a click anywhere on the card follows the link', async ({ page }) => {
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const box = (await card.boundingBox())!;
+    // The picture, well away from the title
+    await page.mouse.click(box.x + box.width / 2, box.y + 20);
+    await expect(page).toHaveURL(/#planning-board$/);
+  });
+
+  test('the picture grows on hover and on focus', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const picture = card.locator('img').locator('..');
+    await expect(picture).toBeVisible();
+    expect(await scaleOf(picture)).toBe(1);
+    await card.hover();
+    await expect.poll(() => scaleOf(picture)).toBeCloseTo(1.04, 3);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => scaleOf(picture)).toBe(1);
+    await page.keyboard.press('Tab');
+    await expect.poll(() => scaleOf(picture)).toBeCloseTo(1.04, 3);
+  });
+
+  test('reduced motion: the picture does not grow', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(linkStory);
+    const card = page.locator('article').first();
+    const picture = card.locator('img').locator('..');
+    await expect(picture).toBeVisible();
+    expect(await picture.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    await card.hover();
+    await page.keyboard.press('Tab');
+    expect(await scaleOf(picture)).toBe(1);
+  });
+
+  test('a long title wraps on a phone and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-card--long-title-on-a-phone&viewMode=story');
+    const card = page.locator('article');
+    await expect(card).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    const heading = card.getByRole('heading');
+    const fits = await heading.evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
+    const cardBox = (await card.boundingBox())!;
+    expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(375);
+  });
+});

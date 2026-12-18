@@ -46,6 +46,8 @@ const components = [
   { ods: 'calendar', swiftui: '`DatePicker` with `.datePickerStyle(.graphical)` and `in:` for the range',
     compose: '`DatePicker` with a `DatePickerState` whose `selectableDates` holds the range',
     note: 'The system calendar draws the month, today and the chosen day, and moves with the keyboard. Inside a field, use `dateField`.' },
+  { ods: 'card', swiftui: NA, compose: NA,
+    note: 'A site is web only. In an app screen: a row in a `List` / a `ListItem`, or a `GroupBox` / `Card` when it stands alone; the system draws the press state.' },
   { ods: 'checkBox', swiftui: '`Toggle` (switch on iOS, `.toggleStyle(.checkbox)` on macOS); `Toggle(sources:isOn:)` over the rows for a mixed header', compose: '`Checkbox`; `TriStateCheckbox` with `ToggleableState.Indeterminate` for a mixed header',
     note: 'The mixed state (`indeterminate`) is for a header over a partly selected list. A press selects every row. The iOS switch draws no mixed state, so say the count beside it, such as \'2 of 3 selected\'.' },
   { ods: 'closing', swiftui: NA, compose: NA,

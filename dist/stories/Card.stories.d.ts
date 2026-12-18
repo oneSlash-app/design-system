@@ -1,0 +1,14 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import Card from "../components/card";
+declare const meta: Meta<typeof Card>;
+export default meta;
+type Story = StoryObj<typeof Card>;
+export declare const BoxWithAnIcon: Story;
+export declare const NumberWithWordsAtTheFoot: Story;
+export declare const Accent: Story;
+export declare const PictureOnTop: Story;
+export declare const PictureAtTheFootWithAProTag: Story;
+export declare const Checks: Story;
+export declare const ADemoCard: Story;
+export declare const ALinkCard: Story;
+export declare const LongTitleOnAPhone: Story;

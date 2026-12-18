@@ -3,6 +3,7 @@ export * from './components/accordion';
 export * from './components/alert';
 export * from './components/appShell';
 export * from './components/button';
+export * from './components/card';
 export * from './components/checkBox';
 export * from './components/closing';
 export * from './components/codeBlock';
