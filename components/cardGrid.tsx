@@ -11,8 +11,9 @@ export interface CardGridProps {
   ruled?: boolean;
   /**
    * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
-   * `masonry` lets cards of different heights stack in columns with no holes: two columns on a phone, `columns` from `lg`.
-   * Without a script, masonry shows a plain grid. Default `grid`.
+   * `masonry` lets cards of different heights stack in tight columns, 24px to 31px apart: two columns on a phone, `columns` from `lg`.
+   * Without a script, masonry shows a plain grid. With server rendering the page first shows that grid, then the cards move up
+   * once when the script measures them, and again if a font or a late picture changes a card's height. Default `grid`.
    */
   arrangement?: 'grid' | 'masonry';
   /** The cards, in reading order. Tab and a screen reader follow this order. */
@@ -35,7 +36,8 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
   const masonry = arrangement === 'masonry';
   const lines = ruled && !masonry;
   const cards = React.Children.toArray(children);
-  const count = cards.length;
+  // Changes when a card comes in or goes out, even when the number of cards stays the same
+  const cardKeys = cards.map((card) => (React.isValidElement(card) ? String(card.key) : '')).join('|');
 
   // Masonry: the server sends a plain grid, so nothing overlaps without a script. Here each card spans as many small rows as its
   // height needs. The row gap moves into the span, so cards in a column sit 24px to 31px apart, not 24px to 55px.
@@ -43,11 +45,12 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
     const list = listRef.current;
     if (!masonry || !list || typeof ResizeObserver === 'undefined') return;
     const items = Array.from(list.children) as HTMLElement[];
-    // The gap the classes set, read before the inline style takes it away
-    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
     let live = true;
     const measure = () => {
       if (!live) return;
+      // The gap the classes set, read on each measure (a class may change it at a breakpoint) with the inline gap taken away
+      list.style.removeProperty('row-gap');
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
       // Read every height first, then write, so the browser lays out once
       const heights = items.map((item) => item.getBoundingClientRect().height);
       list.style.gridAutoRows = `${ROW_UNIT}px`;
@@ -68,7 +71,7 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
       list.style.removeProperty('row-gap');
       items.forEach((item) => item.style.removeProperty('grid-row-end'));
     };
-  }, [masonry, count]);
+  }, [masonry, as, cardKeys]);
 
   const listClass = cx(
     'grid',

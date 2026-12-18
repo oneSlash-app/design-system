@@ -11959,6 +11959,56 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     expect(await overlaps(page)).toEqual([]);
     await context.close();
   });
+
+  const changingStory = '/iframe.html?id=components-cardgrid--changing-cards&viewMode=story';
+  // Every inline style the masonry script sets, on the list and on its items
+  const inlineStyles = (page: Page) =>
+    page.evaluate(() => {
+      const els = Array.from(document.querySelectorAll<HTMLElement>('.grid, .grid > *'));
+      return els.flatMap((el) => ['grid-auto-rows', 'row-gap', 'grid-row-end'].filter((p) => el.style.getPropertyValue(p)));
+    });
+
+  test('a card swapped for a taller one, the count the same, gets its own span', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(changingStory);
+    await expect(page.locator(cards)).toHaveCount(6);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Swap' }).click();
+    await expect(page.getByRole('link', { name: 'Tall card' })).toBeVisible();
+    await expect(page.locator(cards)).toHaveCount(6);
+    await expect.poll(() => page.locator(cards).evaluateAll((items) => items.every((el) => /^span \d+$/.test((el as HTMLElement).style.gridRowEnd)))).toBe(true);
+    await expect.poll(() => overlaps(page)).toEqual([]);
+    await expect.poll(() => tight(page)).toBe(true);
+  });
+
+  test('a switch from ul to div measures the new list', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(changingStory);
+    await page.getByRole('button', { name: 'As div' }).click();
+    const items = page.locator('div.grid > div');
+    await expect(items).toHaveCount(6);
+    await expect.poll(() => page.locator('div.grid').evaluate((el) => el.style.gridAutoRows)).toBe('8px');
+    await expect.poll(() => items.evaluateAll((all) => all.every((el) => /^span \d+$/.test((el as HTMLElement).style.gridRowEnd)))).toBe(true);
+  });
+
+  test('a switch from masonry to grid, and taking the grid away, leave no inline style', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto(changingStory);
+    await expect.poll(() => inlineStyles(page)).toContain('grid-row-end');
+    await page.getByRole('button', { name: 'Grid' }).click();
+    await expect(page.locator('ul.grid')).toHaveClass(/sm:grid-cols-2/);
+    expect(await inlineStyles(page)).toEqual([]);
+    // Unmount, on a fresh page: keep the list's node, so its cleanup can be checked after it leaves the page
+    await page.goto(changingStory);
+    await expect.poll(() => inlineStyles(page)).toContain('grid-row-end');
+    const masonryList = await page.locator('ul.grid').elementHandle();
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await expect(page.locator('ul.grid')).toHaveCount(0);
+    const left = await masonryList!.evaluate((el) =>
+      [el, ...Array.from(el.children)].flatMap((n) => ['grid-auto-rows', 'row-gap', 'grid-row-end'].filter((p) => (n as HTMLElement).style.getPropertyValue(p))),
+    );
+    expect(left).toEqual([]);
+  });
 });
 
 test.describe('MediaRow', () => {

@@ -7,3 +7,4 @@ export declare const ThreeAcross: Story;
 export declare const FourAcrossRuled: Story;
 export declare const Masonry: Story;
 export declare const MasonryOnAPhone: Story;
+export declare const ChangingCards: Story;

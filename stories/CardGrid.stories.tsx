@@ -95,3 +95,36 @@ export const MasonryOnAPhone: Story = {
     </Page>
   ),
 };
+
+// For tests/interactions.spec.ts only: swap a card for a taller one (same count), switch to a div, to grid, or take the grid away.
+const Changing = () => {
+  const [swapped, setSwapped] = React.useState(false);
+  const [asDiv, setAsDiv] = React.useState(false);
+  const [masonry, setMasonry] = React.useState(true);
+  const [shown, setShown] = React.useState(true);
+  const cards = projectCards.slice(0, 6);
+  const tall = (
+    <Card key="tall" look="open" href="#tall" picture={<img src={picture(300, 600, "ece3f0")} width={300} height={600} alt="" style={{ display: "block", width: "100%", height: "auto" }} />} title="Tall card" meta="Acme" />
+  );
+  return (
+    <Page>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        <button type="button" onClick={() => setSwapped(true)}>Swap</button>
+        <button type="button" onClick={() => setAsDiv(true)}>As div</button>
+        <button type="button" onClick={() => setMasonry(false)}>Grid</button>
+        <button type="button" onClick={() => setShown(false)}>Remove</button>
+      </div>
+      {shown && (
+        <CardGrid arrangement={masonry ? "masonry" : "grid"} as={asDiv ? "div" : "ul"}>
+          {swapped ? [cards[0], tall, ...cards.slice(2)] : cards}
+        </CardGrid>
+      )}
+    </Page>
+  );
+};
+
+export const ChangingCards: Story = {
+  name: "Changing cards",
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => <Changing />,
+};

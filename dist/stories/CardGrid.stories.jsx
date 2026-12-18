@@ -1,3 +1,12 @@
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 import React from "react";
 import CardGrid from "../components/cardGrid";
 import Card from "../components/card";
@@ -72,4 +81,29 @@ export var MasonryOnAPhone = {
     render: function () { return (<Page>
       <CardGrid arrangement="masonry">{projectCards.slice(0, 6)}</CardGrid>
     </Page>); },
+};
+// For tests/interactions.spec.ts only: swap a card for a taller one (same count), switch to a div, to grid, or take the grid away.
+var Changing = function () {
+    var _a = React.useState(false), swapped = _a[0], setSwapped = _a[1];
+    var _b = React.useState(false), asDiv = _b[0], setAsDiv = _b[1];
+    var _c = React.useState(true), masonry = _c[0], setMasonry = _c[1];
+    var _d = React.useState(true), shown = _d[0], setShown = _d[1];
+    var cards = projectCards.slice(0, 6);
+    var tall = (<Card key="tall" look="open" href="#tall" picture={<img src={picture(300, 600, "ece3f0")} width={300} height={600} alt="" style={{ display: "block", width: "100%", height: "auto" }}/>} title="Tall card" meta="Acme"/>);
+    return (<Page>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        <button type="button" onClick={function () { return setSwapped(true); }}>Swap</button>
+        <button type="button" onClick={function () { return setAsDiv(true); }}>As div</button>
+        <button type="button" onClick={function () { return setMasonry(false); }}>Grid</button>
+        <button type="button" onClick={function () { return setShown(false); }}>Remove</button>
+      </div>
+      {shown && (<CardGrid arrangement={masonry ? "masonry" : "grid"} as={asDiv ? "div" : "ul"}>
+          {swapped ? __spreadArray([cards[0], tall], cards.slice(2), true) : cards}
+        </CardGrid>)}
+    </Page>);
+};
+export var ChangingCards = {
+    name: "Changing cards",
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return <Changing />; },
 };

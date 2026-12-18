@@ -19,7 +19,8 @@ export default function CardGrid(_a) {
     var masonry = arrangement === 'masonry';
     var lines = ruled && !masonry;
     var cards = React.Children.toArray(children);
-    var count = cards.length;
+    // Changes when a card comes in or goes out, even when the number of cards stays the same
+    var cardKeys = cards.map(function (card) { return (React.isValidElement(card) ? String(card.key) : ''); }).join('|');
     // Masonry: the server sends a plain grid, so nothing overlaps without a script. Here each card spans as many small rows as its
     // height needs. The row gap moves into the span, so cards in a column sit 24px to 31px apart, not 24px to 55px.
     useIsomorphicLayoutEffect(function () {
@@ -28,12 +29,13 @@ export default function CardGrid(_a) {
         if (!masonry || !list || typeof ResizeObserver === 'undefined')
             return;
         var items = Array.from(list.children);
-        // The gap the classes set, read before the inline style takes it away
-        var gap = parseFloat(getComputedStyle(list).rowGap) || 0;
         var live = true;
         var measure = function () {
             if (!live)
                 return;
+            // The gap the classes set, read on each measure (a class may change it at a breakpoint) with the inline gap taken away
+            list.style.removeProperty('row-gap');
+            var gap = parseFloat(getComputedStyle(list).rowGap) || 0;
             // Read every height first, then write, so the browser lays out once
             var heights = items.map(function (item) { return item.getBoundingClientRect().height; });
             list.style.gridAutoRows = "".concat(ROW_UNIT, "px");
@@ -54,7 +56,7 @@ export default function CardGrid(_a) {
             list.style.removeProperty('row-gap');
             items.forEach(function (item) { return item.style.removeProperty('grid-row-end'); });
         };
-    }, [masonry, count]);
+    }, [masonry, as, cardKeys]);
     var listClass = cx('grid', masonry ? 'grid-cols-2 items-start' : 'grid-cols-1 sm:grid-cols-2', gridColumns[columns], masonry ? 'gap-x-large gap-y-xlarge' : !lines && 'gap-large', 
     // Each cell draws the line on its top and left; the list hides the ones on its outer edge
     lines && '[clip-path:inset(1px_0_0_1px)]', className);

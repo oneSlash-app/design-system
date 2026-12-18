@@ -6,8 +6,9 @@ export interface CardGridProps {
     ruled?: boolean;
     /**
      * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
-     * `masonry` lets cards of different heights stack in columns with no holes: two columns on a phone, `columns` from `lg`.
-     * Without a script, masonry shows a plain grid. Default `grid`.
+     * `masonry` lets cards of different heights stack in tight columns, 24px to 31px apart: two columns on a phone, `columns` from `lg`.
+     * Without a script, masonry shows a plain grid. With server rendering the page first shows that grid, then the cards move up
+     * once when the script measures them, and again if a font or a late picture changes a card's height. Default `grid`.
      */
     arrangement?: 'grid' | 'masonry';
     /** The cards, in reading order. Tab and a screen reader follow this order. */
