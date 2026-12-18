@@ -103,7 +103,8 @@ Changes made in batch 4:
 - **It eases over 600ms, not 800ms.** There is no 800ms token and the batch adds none. The curve is `ease-section`. With reduced motion the tone still changes, at once.
 - **The section tells the header with a window event, `os-tone-change`.** See `SiteHeader`.
 - **`fadeUnderHeader` keys on the bottom edge of each block.** It fades the section's direct children. A block is sharp until its bottom edge is 160px from the top of the window, and is fully faded at 60px. oneslash.io starts from the block's top edge, which would blur a tall grid a reader is still reading. A short block fades about as on oneslash.io, so the look differs slightly on tall blocks.
-- **The fade runs once and stays.** It uses `animation-fill-mode: forwards`, because `both` leaves a filter on every block before its range. Its range is set with the `animation-range-start` and `animation-range-end` properties, since Tailwind v3.4 miscompiles the `animation-range` shorthand and the browser drops it. It runs only where the browser has scroll-driven animation, and not with reduced motion.
+- **`toneTurn` and `fadeUnderHeader` are not used on the first section under the header**, as the page recipes do. A `toneTurn` section stays dark when it leaves at the top.
+- **The fade follows the scroll both ways, and holds its end state once the block has left.** It uses `animation-fill-mode: forwards`, because `both` leaves a filter on every block before its range. Its range is set with the `animation-range-start` and `animation-range-end` properties, since Tailwind v3.4 miscompiles the `animation-range` shorthand and the browser drops it. It runs only where the browser has scroll-driven animation, and not with reduced motion.
 
 ### Header: `SiteHeader` (extend)
 
@@ -111,7 +112,7 @@ Changes made in batch 4:
 |---|---|---|
 | `surface` | `solid` (today, default), `glass`, `clear-until-scrolled`, `clear` | Glass bar with blur over the page (motion 1), clear at the top then glass after 8px (motion 2), no bar (oneSlash) |
 | `linksAlign` | `start` (today, default), `center` | Links in the middle of the bar |
-| `followTone` | boolean | Colors invert over an `inverse` section. The bar reads the tone of the page under its bottom edge, on scroll, on resize and when a `toneTurn` section turns, and moves over 200ms (the slide duration, nearest to oneslash.io's 0.35s) |
+| `followTone` | boolean | Colors invert over an `inverse` section. The bar reads the tone of the page under its bottom edge, on scroll, on resize and when a `toneTurn` section turns, and moves over 200ms (the slide duration, nearest to oneslash.io's 0.35s). That is for `solid`, `glass` and `clear`. On `clear-until-scrolled` the bar keeps its own 600ms transition and adds color to it |
 | `linkMotion` | `none` (default), `roll` | Letters roll on hover (motion 7) |
 
 Links on a phone always go in the menu, as today. Glass is 80% page color with `backdrop-blur`, and a hairline when `surface` is not `clear`.
@@ -272,7 +273,7 @@ Changes made in batch 4:
 - **`prompts` keeps each question to 28 characters and each answer to 220.** `Button` truncates a long label, so a long question would be cut on a 375px phone. An answer plays at oneSlash's timings and ends by 4580ms, under 5 seconds, so it needs no 'Pause'. There is no text field.
 - **The `tabbed-panels` rule has a timer exception.** Its rule "Do not change the tab on a timer" allows a product demo with a 'Pause' Button first, each step shown for at least 6 seconds. Its lines "not for a site's sections or an app's areas" and "no tab icon" get the same exception for product demos, and the `product-demo` 'Example' Tag line covers every option, so the published text does not contradict the new options.
 - **The `motion-can-stop` rule has a line for `fadeUnderHeader`.** Its rule "Do not tie content to scroll" now allows content that fades as it leaves under the header. The fade is off with reduced motion, and it never hides something the reader still needs.
-- **Copied example data is guarded.** Examples cannot import other examples, so the prompts demo in `product-first` and the projects in `work-index` are copies. Node tests check that the copies match their source.
+- **Copied example data is guarded.** Examples cannot import other examples, so the prompts demo in `product-first` and the projects in `work-index` are copies. Node tests check that the copies match their source. To allow this, the released `work-index/masonry` example now exports its `projects` list. That is additive, and one word of its published text changed.
 
 ### Product list: `product-cards` option (case only)
 
@@ -368,7 +369,7 @@ Two new cases hold whole pages as options, each made only of the parts above. A 
 | `features` | Centered hero with a pill and the app, feature cards with pictures, setup card, pricing boxes, centered closing, brand-beside footer |
 | `rails` | Rails frame, centered hero with glow, ruled logo row, ruled bento grids, media rows, pricing boxes, closing with glow, one-row footer |
 | `docs` | Hero with a large mark, media rows, section links, one-row footer |
-| `portfolio` | Hero in a panel with words left and four open `Card` tiles under them, filter tabs, a masonry grid of project cards, no footer |
+| `portfolio` | Hero in a panel with words left and four open `Card` tiles under them, filter tabs, a masonry grid of project cards, no footer. The four tiles use `CardGrid layout="masonry"` so they stay two across on a phone, which is not what masonry is for. This is a deliberate choice and an open call for the owner |
 
 Each says when to use it.
 
