@@ -109,6 +109,8 @@ import Faq_AccordionExample from "../cases/faq/accordion";
 import Faq_OpenListExample from "../cases/faq/open-list";
 import FeatureGrid_CardsExample from "../cases/feature-grid/cards";
 import FeatureGrid_RowsExample from "../cases/feature-grid/rows";
+import FeatureGrid_PointsExample from "../cases/feature-grid/points";
+import FeatureGrid_PicturesExample from "../cases/feature-grid/pictures";
 import FeedbackForm_ModalExample from "../cases/feedback-form/modal";
 import FileUpload_PictureExample from "../cases/file-upload/picture";
 import FileUpload_FilesExample from "../cases/file-upload/files";
@@ -225,6 +227,7 @@ import PlanSignOff_OneApproverExample from "../cases/plan-sign-off/one-approver"
 import PlanSignOff_TeamExample from "../cases/plan-sign-off/team";
 import PricingSection_CardsExample from "../cases/pricing-section/cards";
 import ProductCards_GridExample from "../cases/product-cards/grid";
+import ProductCards_StaggeredExample from "../cases/product-cards/staggered";
 import ProductDemo_StillExample from "../cases/product-demo/still";
 import ProductDemo_ScriptedExample from "../cases/product-demo/scripted";
 import ProfileForm_FormExample from "../cases/profile-form/form";
@@ -301,6 +304,9 @@ import UpgradePrompt_InlineExample from "../cases/upgrade-prompt/inline";
 import UsageMeters_MetersExample from "../cases/usage-meters/meters";
 import UsageMeters_ByPersonExample from "../cases/usage-meters/by-person";
 import UsageMeters_WithCapExample from "../cases/usage-meters/with-cap";
+import WorksWith_WrapExample from "../cases/works-with/wrap";
+import WorksWith_BoxedExample from "../cases/works-with/boxed";
+import WorksWith_RuledExample from "../cases/works-with/ruled";
 
 const meta: Meta = { title: "Cases" };
 export default meta;
@@ -414,6 +420,8 @@ export const Faq_Accordion: Story = { tags: ["shell"], render: () => <Faq_Accord
 export const Faq_OpenList: Story = { tags: ["shell"], render: () => <Faq_OpenListExample /> };
 export const FeatureGrid_Cards: Story = { tags: ["shell"], render: () => <FeatureGrid_CardsExample /> };
 export const FeatureGrid_Rows: Story = { tags: ["shell"], render: () => <FeatureGrid_RowsExample /> };
+export const FeatureGrid_Points: Story = { tags: ["shell"], render: () => <FeatureGrid_PointsExample /> };
+export const FeatureGrid_Pictures: Story = { tags: ["shell"], render: () => <FeatureGrid_PicturesExample /> };
 export const FeedbackForm_Modal: Story = { render: () => <FeedbackForm_ModalExample /> };
 export const FileUpload_Picture: Story = { render: () => <FileUpload_PictureExample /> };
 export const FileUpload_Files: Story = { render: () => <FileUpload_FilesExample /> };
@@ -530,6 +538,7 @@ export const PlanSignOff_OneApprover: Story = { render: () => <PlanSignOff_OneAp
 export const PlanSignOff_Team: Story = { render: () => <PlanSignOff_TeamExample /> };
 export const PricingSection_Cards: Story = { tags: ["shell"], render: () => <PricingSection_CardsExample /> };
 export const ProductCards_Grid: Story = { tags: ["shell"], render: () => <ProductCards_GridExample /> };
+export const ProductCards_Staggered: Story = { tags: ["shell"], render: () => <ProductCards_StaggeredExample /> };
 export const ProductDemo_Still: Story = { tags: ["shell"], render: () => <ProductDemo_StillExample /> };
 export const ProductDemo_Scripted: Story = { tags: ["shell"], render: () => <ProductDemo_ScriptedExample /> };
 export const ProfileForm_Form: Story = { render: () => <ProfileForm_FormExample /> };
@@ -606,3 +615,6 @@ export const UpgradePrompt_Inline: Story = { render: () => <UpgradePrompt_Inline
 export const UsageMeters_Meters: Story = { tags: ["shell"], render: () => <UsageMeters_MetersExample /> };
 export const UsageMeters_ByPerson: Story = { tags: ["shell"], render: () => <UsageMeters_ByPersonExample /> };
 export const UsageMeters_WithCap: Story = { tags: ["shell"], render: () => <UsageMeters_WithCapExample /> };
+export const WorksWith_Wrap: Story = { tags: ["shell"], render: () => <WorksWith_WrapExample /> };
+export const WorksWith_Boxed: Story = { tags: ["shell"], render: () => <WorksWith_BoxedExample /> };
+export const WorksWith_Ruled: Story = { tags: ["shell"], render: () => <WorksWith_RuledExample /> };

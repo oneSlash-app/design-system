@@ -82,7 +82,9 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
     lines && '[clip-path:inset(1px_0_0_1px)]',
     className,
   );
-  const itemClass = lines ? 'min-w-0 border-l border-t border-misc-divider p-large' : 'min-w-0';
+  // In the grid arrangement the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
+  // A masonry card keeps its own height.
+  const itemClass = cx('min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
   const Item = as === 'ul' ? 'li' : 'div';
   const List = as;
 

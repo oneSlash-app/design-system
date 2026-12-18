@@ -2361,7 +2361,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'product-cards-grid', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'feature-grid-points', 'feature-grid-pictures', 'product-cards-grid', 'product-cards-staggered', 'works-with-wrap', 'works-with-boxed', 'works-with-ruled', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'faq-accordion', 'faq-open-list', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -12008,6 +12008,22 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
       [el, ...Array.from(el.children)].flatMap((n) => ['grid-auto-rows', 'row-gap', 'grid-row-end'].filter((p) => (n as HTMLElement).style.getPropertyValue(p))),
     );
     expect(left).toEqual([]);
+  });
+
+  // In the grid arrangement a card fills its cell, so cards in a row are one height and words at the foot line up
+  test('cards in a grid row are one height and their words end on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/iframe.html?id=cases--feature-grid-points&viewMode=story');
+    await expect(page.locator('ul.grid > li > article')).toHaveCount(4);
+    const boxes = await page.locator('ul.grid > li > article').evaluateAll((cards) =>
+      cards.map((card) => {
+        const words = card.lastElementChild!.getBoundingClientRect();
+        return { height: Math.round(card.getBoundingClientRect().height), wordsEnd: Math.round(words.bottom) };
+      }),
+    );
+    expect(boxes).toHaveLength(4);
+    expect(new Set(boxes.map((b) => b.height)).size).toBe(1);
+    expect(new Set(boxes.map((b) => b.wordsEnd)).size).toBe(1);
   });
 });
 

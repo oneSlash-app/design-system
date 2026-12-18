@@ -4352,13 +4352,18 @@
         "Open the section with `SectionIntro`: a name and one statement. Its name is the h2.",
         "Use `Grid columns={3}` of `Surface` for `cards`, each with an `Icon`, a level 3 `Heading` and one line in a `Paragraph`.",
         "Use `NumberedRow` with `visual` for `rows`. The picture is beside the words from the 2xl breakpoint, swaps sides each row, and sits under the words below it. Give the picture alt text that says what is in it.",
+        "Use `CardGrid columns={4}` of `Card`s for `points`, each with a `number` and `wordsAt=\"foot\"`, so the words line up across a row.",
+        "Use `CardGrid columns={3} ruled` of `Card look=\"open\"` for `pictures`, each with a `picture` and a `pictureRatio`, so the pictures in a row are one shape. Give the picture alt text that says what is in it.",
+        "Pass a `Tag` that says 'Pro' in `tag` for a feature that comes with a paid plan.",
+        "Make one card `accent` at most, and only the card that leads on. Give it an `href`.",
         "Keep to six cards or fewer, and four rows or fewer. A longer list is a page of its own.",
-        "Make a card a link only when it goes somewhere. Then use `LinkCard`, and the card itself is one link."
+        "Make a card a link only when it goes somewhere. Then use `LinkCard`, or `Card` with `href`, and the card itself is one link."
       ],
       "dont": [
         "Do not put a Button in every card.",
         "Do not make a card look like a link when it is not one.",
-        "Do not fill the grid with logos of other products.",
+        "Do not fill the grid with logos of other products. Use the case 'Works with'.",
+        "Do not make more than one card `accent`.",
         "Do not mix cards and rows in one section."
       ],
       "native": "On Apple use a `List` of `Label`s, or a `TabView` of pages for a first-run tour. On Android use a list with leading icons.",
@@ -4393,6 +4398,34 @@
             "Paragraph",
             "SectionIntro",
             "Stack"
+          ]
+        },
+        {
+          "id": "points",
+          "title": "Cards that make a point",
+          "useWhen": "Three or four short points that read in order and lead to one next step. Pick it over `cards` when the points are a case to make, not a list of features, and over `rows` when no point needs a picture.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\nexport default function FeatureGridPoints() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"why-acme\" name=\"Why Acme\" statement=\"Work gets lost between the talk and the task.\" />\n        {/* Four across from lg, two on a tablet, one on a phone. The words sit at the foot of each card, so they line up across a row.\n            The last card is the one accent card, and the only link: the whole card goes to the page that shows how it works. */}\n        <CardGrid columns={4}>\n          <Card number={1} wordsAt=\"foot\" title=\"Talk is spread out\" body=\"Decisions sit in chat, mail and docs, and no one finds them later.\" />\n          <Card number={2} wordsAt=\"foot\" title=\"Tasks lose their reason\" body=\"A task says what to do, but not why it was asked.\" />\n          <Card number={3} wordsAt=\"foot\" title=\"New people start from zero\" body=\"They read old threads for a week to catch up.\" />\n          <Card number={4} wordsAt=\"foot\" accent title=\"See how Acme keeps them together\" body=\"A short tour of one plan, from the first note to the last task.\" href=\"/how-it-works\" />\n        </CardGrid>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "pictures",
+          "title": "Cards with a picture",
+          "useWhen": "Three to six features that each show best in a small picture, and some come with a paid plan. Pick it over `cards` when a picture says more than an icon, and over `rows` when the features count the same and the pictures can be small.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Image from 'oneslash-design-system/components/image';\nimport Tag from 'oneslash-design-system/components/tag';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for pictures of the product. A real page passes screenshots.\nconst picture = (shapes: string, fill: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 270'%3E%3Crect width='480' height='270' fill='%23${fill}'/%3E${shapes}%3C/svg%3E`;\nconst box = (x: number, y: number, w: number, h: number, fill: string) =>\n  `%3Crect x='${x}' y='${y}' width='${w}' height='${h}' rx='10' fill='%23${fill}'/%3E`;\n\nconst features = [\n  {\n    title: 'Channels',\n    body: 'A channel for each subject, open to the whole team.',\n    src: picture(box(30, 30, 110, 210, 'dfe7ef') + box(160, 40, 200, 34, 'ffffff') + box(220, 92, 220, 34, '2f6b4f') + box(160, 144, 180, 34, 'ffffff'), 'eef2f6'),\n    alt: 'A channel with three messages and a list of channels beside it',\n  },\n  {\n    title: 'Task threads',\n    body: 'Every task keeps its own replies.',\n    src: picture(box(110, 40, 260, 44, 'ffffff') + box(110, 104, 260, 44, 'ffffff') + box(110, 168, 260, 44, 'ffffff') + box(126, 54, 16, 16, '2f6b4f'), 'e6efe9'),\n    alt: 'A list of three tasks, the first one done',\n  },\n  {\n    title: 'Notes',\n    body: 'Notes and decisions the whole team can search.',\n    src: picture(box(140, 30, 200, 210, 'ffffff') + box(164, 60, 110, 12, 'aab8c6') + box(164, 92, 150, 10, 'dfe7ef') + box(164, 116, 130, 10, 'dfe7ef'), 'efe9df'),\n    alt: 'A note with a title and three lines',\n  },\n  {\n    title: 'Agent answers',\n    body: 'Ask a question and see where the answer came from.',\n    pro: true,\n    src: picture(box(40, 36, 240, 40, 'ffffff') + box(180, 96, 260, 56, '2f6b4f') + box(40, 172, 300, 56, 'ffffff'), 'e6efe9'),\n    alt: 'A question, an answer and the note it came from',\n  },\n  {\n    title: 'Files',\n    body: 'Keep a file next to the talk about it.',\n    src: picture(box(60, 50, 100, 130, 'ffffff') + box(190, 50, 100, 130, 'ffffff') + box(320, 50, 100, 130, 'dfe7ef'), 'eef2f6'),\n    alt: 'Three files side by side',\n  },\n  {\n    title: 'Reports',\n    body: 'See each week what got done and what is late.',\n    pro: true,\n    src: picture(box(80, 150, 50, 80, '2f6b4f') + box(160, 110, 50, 120, '2f6b4f') + box(240, 70, 50, 160, '2f6b4f') + box(320, 130, 50, 100, 'aab8c6'), 'efe9df'),\n    alt: 'A bar chart of four weeks',\n  },\n];\n\nexport default function FeatureGridPictures() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"features\" name=\"Features\" statement=\"Everything your team needs to stay on the same page.\" />\n        {/* Three across from lg, two on a tablet, one on a phone, with hairlines between the cards. No card is a link, so no picture grows.\n            Two features come with the paid plan and say so with a 'Pro' tag beside the title. */}\n        <CardGrid columns={3} ruled>\n          {features.map((f) => (\n            <Card\n              key={f.title}\n              look=\"open\"\n              picture={<Image src={f.src} alt={f.alt} width={480} height={270} />}\n              pictureRatio={16 / 9}\n              title={f.title}\n              tag={f.pro ? <Tag variant=\"contained\" size=\"small\" label=\"Pro\" /> : undefined}\n              body={f.body}\n            />\n          ))}\n        </CardGrid>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "Image",
+            "PageSection",
+            "PageShell",
+            "SectionIntro",
+            "Tag"
           ]
         }
       ]
@@ -8742,7 +8775,7 @@
       "situation": "A maker lists its products on one page, and each product has its own site.",
       "do": [
         "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. A list of products has no main action of its own: each card is a link, not a Button.",
-        "Use `LinkCard` with `image`, `title`, `description` and `caption`, in `Grid columns={2}`.",
+        "Use `LinkCard` with `image`, `title`, `description` and `caption`, in `Grid columns={2}`, for `grid`.",
         "Pass `external`. The list stays open in its tab while the product opens in another, and a screen reader hears that the link opens in a new tab. This follows the case 'Site footer': a link to another site opens in a new tab and says so.",
         "Give each product a title that is its name, a description of one short line, and a caption that says what kind of product it is.",
         "Pass `alt: ''` for the picture when the title names the product, so a screen reader does not say it twice. Otherwise say what the picture shows.",
@@ -8768,6 +8801,26 @@
             "PageSection",
             "PageShell",
             "SectionIntro"
+          ]
+        },
+        {
+          "id": "staggered",
+          "title": "Tiles at two heights",
+          "useWhen": "Two to six products, each with a large picture, and the list is the main part of the page. Pick it over `grid` when the pictures carry the page and an even grid would look flat.",
+          "do": [
+            "Use `Grid columns={2} align=\"start\"` of `Card look=\"open\"` with `href`, `external`, a `picture` and a `pictureRatio`. Give the first tile 4 / 5, the next two 5 / 4, the next 4 / 5, and so on, so tall and wide take turns.",
+            "Put what kind of product it is in a `Tag` in `tag`, and one short line in `body`.",
+            "Keep the tiles in list order. Tab and a screen reader go across the first row, then the next."
+          ],
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Card from 'oneslash-design-system/components/card';\nimport Image from 'oneslash-design-system/components/image';\nimport Tag from 'oneslash-design-system/components/tag';\nimport { Grid, PageSection } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for a picture of each product, tall (4:5) or wide (5:4). A real page passes a screenshot or the product's mark.\nconst tall = (fill: string, ink: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23${fill}'/%3E%3Crect x='110' y='90' width='180' height='320' rx='24' fill='%23ffffff'/%3E%3Crect x='136' y='130' width='100' height='12' rx='6' fill='%23${ink}'/%3E%3Crect x='136' y='166' width='128' height='10' rx='5' fill='%23dfe7ef'/%3E%3Crect x='136' y='190' width='112' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E`;\nconst wide = (fill: string, ink: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 400'%3E%3Crect width='500' height='400' fill='%23${fill}'/%3E%3Crect x='70' y='90' width='360' height='220' rx='16' fill='%23ffffff'/%3E%3Crect x='96' y='120' width='140' height='12' rx='6' fill='%23${ink}'/%3E%3Crect x='96' y='156' width='300' height='10' rx='5' fill='%23dfe7ef'/%3E%3Crect x='96' y='180' width='260' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E`;\n\n// Tall and wide take turns: tall then wide in the first row, wide then tall in the next, so the two columns end at different heights\nconst products = [\n  { name: 'Acme Notes', kind: 'Notes app', line: 'Write a thing down once and find it again.', href: 'https://notes.acme.example', src: tall('efe9df', 'aab8c6'), ratio: 4 / 5 },\n  { name: 'Acme Tasks', kind: 'Task app', line: 'A short list for today, and a long one for later.', href: 'https://tasks.acme.example', src: wide('e6efe9', '2f6b4f'), ratio: 5 / 4 },\n  { name: 'Acme Calendar', kind: 'Calendar', line: \"Your week and your team's, side by side.\", href: 'https://calendar.acme.example', src: wide('eef2f6', 'aab8c6'), ratio: 5 / 4 },\n  { name: 'Acme Forms', kind: 'Forms', line: 'Ask a question and get the answers in one table.', href: 'https://forms.acme.example', src: tall('e6efe9', '2f6b4f'), ratio: 4 / 5 },\n];\n\nexport default function ProductCardsStaggered() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"products\" name=\"Products\" statement=\"Apps from Acme, each with its own site.\" />\n        {/* Two across from md, one on a phone. Each tile keeps its own height, so the columns sit at different heights.\n            The page reads in list order: across the first row, then the next. Each tile is one link to the product's own site,\n            in a new tab, and says so to a screen reader. The picture grows a little on hover, unless the reader asks for less motion. */}\n        <Grid columns={2} align=\"start\">\n          {products.map((p) => (\n            <Card\n              key={p.name}\n              look=\"open\"\n              href={p.href}\n              external\n              picture={<Image src={p.src} alt=\"\" width={p.ratio > 1 ? 500 : 400} height={p.ratio > 1 ? 400 : 500} />}\n              pictureRatio={p.ratio}\n              title={p.name}\n              tag={<Tag variant=\"contained\" size=\"small\" label={p.kind} />}\n              body={p.line}\n            />\n          ))}\n        </Grid>\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "Grid",
+            "Image",
+            "PageSection",
+            "PageShell",
+            "SectionIntro",
+            "Tag"
           ]
         }
       ]
@@ -11652,6 +11705,74 @@
             "Stack",
             "TextField",
             "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "works-with",
+      "title": "Works with",
+      "kind": "design",
+      "level": "organism",
+      "area": "marketing",
+      "surface": [
+        "site"
+      ],
+      "situation": "A marketing page shows the tools the product works with, so a visitor can see it fits the tools they use.",
+      "do": [
+        "Open the section with `SectionIntro`, such as 'Works with'. Its name is the h2.",
+        "Use `LogoRow` with the `layout` of the option.",
+        "Give every tool its name as text. The logo is a picture of the name, so a screen reader skips it: pass `alt: ''` to its `Image`.",
+        "Show every logo at the same size, so no tool stands out.",
+        "Keep `ruled` to one row: six tools or fewer, three across on a phone.",
+        "Make a tool a link only when it goes to a page about that tool. A full web address opens in a new tab and says so.",
+        "List only the tools the product works with today."
+      ],
+      "dont": [
+        "Do not make it look like paid placement: no larger logo, no color or box for one tool, and no words such as Featured or Partner on one of them.",
+        "Do not show a logo with no name, or put the name only inside the picture.",
+        "Do not let `ruled` wrap to a second row. Use `wrap` or `boxed` for a longer list.",
+        "Do not put these logos in a feature grid. Use this case, and keep 'Feature grid' for what the product does."
+      ],
+      "native": "On Apple use a `List` or a `Grid` of `Label`s, each with the tool's image and name. On Android use a list or a grid of rows with a leading image.",
+      "options": [
+        {
+          "id": "wrap",
+          "title": "Logos with names in rows",
+          "useWhen": "Many tools, about eight or more, each with its name, in rows that wrap.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport LogoRow from 'oneslash-design-system/components/logoRow';\nimport Image from 'oneslash-design-system/components/image';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\n// Made-up marks stand in for the logos of the tools. All in one color and one size, so no tool stands out.\nconst shapes = [\n  \"%3Ccircle cx='12' cy='12' r='9'/%3E\",\n  \"%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E\",\n  \"%3Cpath d='M12 3 22 21H2Z'/%3E\",\n  \"%3Cpath d='M12 2 22 12 12 22 2 12Z'/%3E\",\n  \"%3Cpath d='M12 2 21 8V16L12 22 3 16V8Z'/%3E\",\n  \"%3Cpath d='M3 4h18v6H3zM3 14h18v6H3z'/%3E\",\n];\nconst mark = (i: number) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shapes[i % shapes.length]}%3C/svg%3E`;\n\nconst tools = ['Lumen', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow', 'Brightside', 'Oakmont', 'Pinecrest', 'Marlow', 'Sundial', 'Cobalt Row'];\n\nexport default function WorksWithWrap() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"works-with\" name=\"Works with\" statement=\"Acme reads from the tools your team already uses.\" />\n        {/* Each mark beside its name, in rows that wrap. The name is the text; the mark is hidden from a screen reader. */}\n        <LogoRow items={tools.map((name, i) => ({ name, logo: <Image src={mark(i)} alt=\"\" width={28} height={28} /> }))} />\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Image",
+            "LogoRow",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "boxed",
+          "title": "Logos in boxes",
+          "useWhen": "A few tools, four or eight, that each deserve a box, such as the main ones the product connects to.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport LogoRow from 'oneslash-design-system/components/logoRow';\nimport Image from 'oneslash-design-system/components/image';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\n// Made-up marks stand in for the logos of the tools. All in one color and one size, so no tool stands out.\nconst mark = (shape: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shape}%3C/svg%3E`;\n\n// Each tool has a page of its own on this site that says what Acme does with it\nconst tools = [\n  { name: 'Lumen', shape: \"%3Ccircle cx='12' cy='12' r='9'/%3E\", href: '/works-with/lumen' },\n  { name: 'Paperline', shape: \"%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E\", href: '/works-with/paperline' },\n  { name: 'Harbor Mail', shape: \"%3Cpath d='M12 3 22 21H2Z'/%3E\", href: '/works-with/harbor-mail' },\n  { name: 'Fernway', shape: \"%3Cpath d='M12 2 22 12 12 22 2 12Z'/%3E\", href: '/works-with/fernway' },\n];\n\nexport default function WorksWithBoxed() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"works-with\" name=\"Works with\" statement=\"Acme connects to the four tools your team uses most.\" />\n        {/* Four across from sm, two on a phone. Each box is one link, named by the tool, to a page about it. */}\n        <LogoRow\n          layout=\"boxed\"\n          items={tools.map((t) => ({ name: t.name, href: t.href, logo: <Image src={mark(t.shape)} alt=\"\" width={32} height={32} /> }))}\n        />\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Image",
+            "LogoRow",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
+          ]
+        },
+        {
+          "id": "ruled",
+          "title": "One ruled row",
+          "useWhen": "A short row of six tools or fewer that fits on one line.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport LogoRow from 'oneslash-design-system/components/logoRow';\nimport Image from 'oneslash-design-system/components/image';\nimport { PageSection } from 'oneslash-design-system/components/layout';\n\n// Made-up marks stand in for the logos of the tools. All in one color and one size, so no tool stands out.\nconst shapes = [\n  \"%3Ccircle cx='12' cy='12' r='9'/%3E\",\n  \"%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E\",\n  \"%3Cpath d='M12 3 22 21H2Z'/%3E\",\n  \"%3Cpath d='M12 2 22 12 12 22 2 12Z'/%3E\",\n  \"%3Cpath d='M12 2 21 8V16L12 22 3 16V8Z'/%3E\",\n  \"%3Cpath d='M3 4h18v6H3zM3 14h18v6H3z'/%3E\",\n];\nconst mark = (i: number) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shapes[i]}%3C/svg%3E`;\n\nconst tools = ['Lumen', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow'];\n\nexport default function WorksWithRuled() {\n  return (\n    <PageShell>\n      <PageSection gap=\"xxlarge\">\n        <SectionIntro id=\"works-with\" name=\"Works with\" statement=\"Acme works where your words already are.\" />\n        {/* Six tools in one row with hairlines between, three across on a phone. A longer list goes in wrap or boxed. */}\n        <LogoRow layout=\"ruled\" items={tools.map((name, i) => ({ name, logo: <Image src={mark(i)} alt=\"\" width={28} height={28} /> }))} />\n      </PageSection>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Image",
+            "LogoRow",
+            "PageSection",
+            "PageShell",
+            "SectionIntro"
           ]
         }
       ]

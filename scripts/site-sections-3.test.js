@@ -227,6 +227,17 @@ test('CardGrid grid has one column on a phone, two from sm and the columns asked
   assert.ok(listClass(html(h(CardGrid, null, ...three))).includes('lg:grid-cols-3'));
 });
 
+test('CardGrid grid item is a one-cell grid, so a card fills its row; a masonry item is not', () => {
+  const items = (markup) => [...markup.matchAll(/<li class="([^"]*)"/g)].map((m) => m[1].split(/\s+/));
+  for (const props of [null, { ruled: true }]) {
+    const li = items(html(h(CardGrid, props, ...three)));
+    assert.equal(li.length, 3);
+    assert.ok(li.every((c) => c.includes('grid') && c.includes('min-w-0')), JSON.stringify(li));
+  }
+  const masonry = items(html(h(CardGrid, { arrangement: 'masonry' }, ...three)));
+  assert.ok(masonry.every((c) => !c.includes('grid')), JSON.stringify(masonry));
+});
+
 test('CardGrid masonry has two columns on a phone and the columns asked from lg, 16px across and 24px down', () => {
   for (const columns of [2, 3, 4]) {
     const classes = listClass(html(h(CardGrid, { columns, arrangement: 'masonry' }, ...three)));

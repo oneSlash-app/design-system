@@ -60,7 +60,9 @@ export default function CardGrid(_a) {
     var listClass = cx('grid', masonry ? 'grid-cols-2 items-start' : 'grid-cols-1 sm:grid-cols-2', gridColumns[columns], masonry ? 'gap-x-large gap-y-xlarge' : !lines && 'gap-large', 
     // Each cell draws the line on its top and left; the list hides the ones on its outer edge
     lines && '[clip-path:inset(1px_0_0_1px)]', className);
-    var itemClass = lines ? 'min-w-0 border-l border-t border-misc-divider p-large' : 'min-w-0';
+    // In the grid arrangement the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
+    // A masonry card keeps its own height.
+    var itemClass = cx('min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
     var Item = as === 'ul' ? 'li' : 'div';
     var List = as;
     return (<List ref={listRef} className={listClass}>

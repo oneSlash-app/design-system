@@ -1,0 +1,50 @@
+module.exports = {
+  id: 'works-with',
+  title: 'Works with',
+  kind: 'design',
+  level: 'organism',
+  area: 'marketing',
+  surface: ['site'],
+  situation: 'A marketing page shows the tools the product works with, so a visitor can see it fits the tools they use.',
+  options: [
+    {
+      id: 'wrap',
+      title: 'Logos with names in rows',
+      useWhen: 'Many tools, about eight or more, each with its name, in rows that wrap.',
+      example: 'wrap.tsx',
+    },
+    {
+      id: 'boxed',
+      title: 'Logos in boxes',
+      useWhen: 'A few tools, four or eight, that each deserve a box, such as the main ones the product connects to.',
+      example: 'boxed.tsx',
+    },
+    {
+      id: 'ruled',
+      title: 'One ruled row',
+      useWhen: 'A short row of six tools or fewer that fits on one line.',
+      example: 'ruled.tsx',
+    },
+  ],
+  do: [
+    "Open the section with `SectionIntro`, such as 'Works with'. Its name is the h2.",
+    'Use `LogoRow` with the `layout` of the option.',
+    "Give every tool its name as text. The logo is a picture of the name, so a screen reader skips it: pass `alt: ''` to its `Image`.",
+    'Show every logo at the same size, so no tool stands out.',
+    'Keep `ruled` to one row: six tools or fewer, three across on a phone.',
+    'Make a tool a link only when it goes to a page about that tool. A full web address opens in a new tab and says so.',
+    'List only the tools the product works with today.',
+  ],
+  dont: [
+    'Do not make it look like paid placement: no larger logo, no color or box for one tool, and no words such as Featured or Partner on one of them.',
+    'Do not show a logo with no name, or put the name only inside the picture.',
+    'Do not let `ruled` wrap to a second row. Use `wrap` or `boxed` for a longer list.',
+    "Do not put these logos in a feature grid. Use this case, and keep 'Feature grid' for what the product does.",
+  ],
+  native: 'On Apple use a `List` or a `Grid` of `Label`s, each with the tool\'s image and name. On Android use a list or a grid of rows with a leading image.',
+  notBuiltYet: "Verified at origin/main. Scindo's marketing page builds its works-with list by hand: 13 brand marks with names, no boxes, in rows that wrap (apps/marketing/src/app/works-with.tsx), which is `wrap`. Commentify's website builds four logos with names in square boxes by hand, with `h-28 w-28` and `bg-background-accent100` (src/components/Landing/Agents.tsx), which is `boxed`. The site sections inventory also saw six icons with names in one ruled row, three across on a phone, on one more site, read from the live site only, which is `ruled`. None uses `LogoRow`.",
+  seenIn: [
+    { product: 'Scindo', path: 'apps/marketing/src/app/works-with.tsx' },
+    { product: 'Commentify website', path: 'src/components/Landing/Agents.tsx' },
+  ],
+};
