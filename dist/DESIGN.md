@@ -733,4 +733,5 @@ File: cases/success-feedback.md
 | Unsaved changes | A person closes or leaves something they changed and did not save. | cases/unsaved-changes-guard.md |
 | Upgrade prompt | A person reaches something their plan does not include, or a limit of their plan. | cases/upgrade-prompt.md |
 | Usage against limits | A plan limits some things, such as AI agent responses, members and storage. The admin checks how close the workspace is. | cases/usage-meters.md |
+| Work index | A visitor to a person's or a studio's site looks through their projects by picture and opens one to read about it. | cases/work-index.md |
 | Works with | A marketing page shows the tools the product works with, so a visitor can see it fits the tools they use. | cases/works-with.md |

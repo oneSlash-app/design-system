@@ -2361,7 +2361,7 @@ test.describe('Shell cases', () => {
 
   test('no content or marketing case scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'feature-grid-points', 'feature-grid-pictures', 'product-cards-grid', 'product-cards-staggered', 'works-with-wrap', 'works-with-boxed', 'works-with-ruled', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'pricing-section-columns', 'faq-accordion', 'faq-open-list', 'faq-boxed', 'own-agent-setup-step-cards', 'own-agent-setup-flow', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
+    for (const id of ['landing-hero-centered', 'landing-hero-split', 'landing-hero-centered-words', 'landing-hero-window', 'section-statement-stacked', 'section-statement-beside', 'section-statement-centered', 'feature-grid-cards', 'feature-grid-rows', 'feature-grid-points', 'feature-grid-pictures', 'product-cards-grid', 'product-cards-staggered', 'works-with-wrap', 'works-with-boxed', 'works-with-ruled', 'page-end-cta-band', 'page-end-next-link', 'pricing-section-cards', 'pricing-section-columns', 'faq-accordion', 'faq-open-list', 'faq-boxed', 'own-agent-setup-step-cards', 'own-agent-setup-flow', 'tabbed-panels-tabs', 'long-form-page-article', 'long-form-page-with-contents', 'long-form-page-case-study', 'work-index-grid', 'work-index-masonry', 'legal-page-sections', 'blog-index-list', 'blog-index-cards', 'changelog-one-page', 'changelog-by-month', 'docs-component-page-reference', 'section-index-cards', 'section-index-list', 'code-sample-block', 'code-sample-command', 'site-search-dialog', 'image-viewer-gallery', 'image-viewer-single', 'about-page-profile', 'contact-page-form', 'contact-page-links', 'password-gate-page', 'password-gate-inline', 'password-gate-modal', 'admin-inbox-list', 'admin-inbox-split', 'breadcrumb-trail', 'breadcrumb-back-link', 'image-viewer-with-video']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       await page.waitForTimeout(150);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -2594,6 +2594,84 @@ test.describe('Shell cases', () => {
     await expect(last).toContainText('Next: Task threads');
     await expect(page.locator('main a').last()).toContainText('Next: Task threads');
   });
+
+  test('long-form page: the case study has a label, five facts, figures with captions, demo cards that are not links, and ends on the next project', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/iframe.html?id=cases--long-form-page-case-study&viewMode=story');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invoice agent');
+    await expect(page.getByText('Agents', { exact: true })).toBeVisible();
+    // Five facts, one row from md
+    const facts = page.locator('main dl > div');
+    await expect(facts).toHaveCount(5);
+    const tops = await facts.evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
+    expect(tops).toBe(1);
+    // Every figure has a caption and every picture alt text
+    const figures = page.getByRole('figure');
+    await expect(figures).toHaveCount(4);
+    for (const f of await figures.all()) {
+      await expect(f.locator('figcaption')).not.toBeEmpty();
+      await expect(f.getByRole('img')).toHaveAttribute('alt', /.+/);
+    }
+    // The two pictures of a section sit side by side
+    const [a, b] = await page.getByRole('figure').nth(2).locator('..').getByRole('figure').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+    expect(Math.round(a.top)).toBe(Math.round(b.top));
+    expect(b.left).toBeGreaterThan(a.right);
+    // Two demo cards, each a heading and no link
+    await expect(page.getByRole('heading', { level: 3, name: 'It matches an invoice to its order' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'It says why it stopped' })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: 'It says why it stopped' }).getByRole('link')).toHaveCount(0);
+    // Three numbered decisions
+    await expect(page.getByText(/^0[1-3]$/)).toHaveCount(3);
+    // Outside links open in a new tab; the page ends on the next project
+    await expect(page.getByRole('link', { name: /^Acme Invoices/ })).toHaveAttribute('target', '_blank');
+    await expect(page.locator('main a').last()).toContainText('Next project');
+    await expect(page.locator('main a').last()).toContainText('Schedule agent');
+  });
+
+  for (const option of ['grid', 'masonry']) {
+    test(`work index ${option}: tabs filter the cards, each card is one link named by its title, and the order is the list order`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/iframe.html?id=cases--work-index-${option}&viewMode=story`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work');
+      await expect(page.getByRole('tab')).toHaveText(['All', 'Agents', 'Products', 'Systems', 'Studies']);
+      const count = page.getByRole('status');
+      await expect(count).toHaveText('Showing 9 of 9');
+      const all = page.getByRole('tabpanel', { name: 'All' });
+      const links = all.getByRole('link');
+      await expect(links).toHaveCount(9);
+      await expect(links.first()).toHaveAccessibleName('Invoice agent');
+      // One Tab stop per card: the picture and the lock tag are not controls
+      await expect(all.locator('a, button, [tabindex="0"]')).toHaveCount(9);
+      await expect(all.getByText('Password')).toHaveCount(2);
+      // Three columns, and the first three cards are the top row, left to right
+      const boxes = await all.getByRole('listitem').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+      expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(3);
+      expect(boxes[0].left).toBeLessThan(boxes[1].left);
+      expect(boxes[1].left).toBeLessThan(boxes[2].left);
+      // No card overlaps another
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const [p, q] = [boxes[i], boxes[j]];
+          const overlap = p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1;
+          expect(overlap, `${i} and ${j}`).toBe(false);
+        }
+      // In the grid the cards of a row share a top and a height; in masonry the cards keep their own heights
+      if (option === 'grid') {
+        for (let row = 0; row < 3; row++) {
+          const cells = boxes.slice(row * 3, row * 3 + 3);
+          expect(new Set(cells.map((b) => Math.round(b.top))).size).toBe(1);
+          expect(new Set(cells.map((b) => Math.round(b.height))).size).toBe(1);
+        }
+      } else expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBeGreaterThan(2);
+      await page.getByRole('tab', { name: 'Products' }).click();
+      await expect(count).toHaveText('Showing 3 of 9');
+      await expect(page.getByRole('tabpanel', { name: 'Products' }).getByRole('link')).toHaveText([/Support inbox/, /Work orders on a phone/, /Billing page/]);
+      // On a phone nothing scrolls sideways
+      await page.setViewportSize({ width: 375, height: 812 });
+      await settled(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+    });
+  }
 
   test('legal page: the sample-text alert comes first, six numbered sections, no accordion', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
