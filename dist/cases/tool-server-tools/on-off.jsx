@@ -31,7 +31,7 @@ import SettingsSection from '../../components/settingsSection';
 import EmptyBox from '../../components/emptyBox';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var server = { name: 'Northwind CRM', short: 'Northwind', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
+var server = { name: 'Plumvale CRM', short: 'Plumvale', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
 var failedMessage = 'Could not save. Try again.';
 // A real app reads the tools from the server, and keeps each setting itself.
 // A tool counts as risky unless the server says it only reads. A risky tool that is on still asks before each use.

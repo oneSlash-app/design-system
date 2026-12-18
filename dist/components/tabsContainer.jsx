@@ -10,8 +10,17 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import React, { createContext } from 'react';
+import React, { createContext, useSyncExternalStore } from 'react';
 import { SlidingPill, segmentTrackClasses, segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
+// Side tabs are a column from md, so screen readers hear a vertical list there and a row below it
+var WIDE = '(min-width: 768px)';
+var subscribeWide = function (onChange) {
+    var mq = window.matchMedia ? window.matchMedia(WIDE) : null;
+    mq === null || mq === void 0 ? void 0 : mq.addEventListener('change', onChange);
+    return function () { return mq === null || mq === void 0 ? void 0 : mq.removeEventListener('change', onChange); };
+};
+var wideInBrowser = function () { return (window.matchMedia ? window.matchMedia(WIDE).matches : false); };
+var wideOnServer = function () { return false; };
 // Lets a Tab know a container draws its selected background (the sliding pill)
 export var TabsContainerContext = createContext(false);
 // Lets a Tab know every tab in the container takes an equal share of the width
@@ -22,10 +31,11 @@ export default function TabsContainer(_a) {
     var children = _a.children, _b = _a.fill, fill = _b === void 0 ? false : _b, _c = _a.layout, layout = _c === void 0 ? 'top' : _c, ariaLabel = _a["aria-label"], ariaLabelledBy = _a["aria-labelledby"];
     var tabCount = React.Children.count(children);
     var _d = useSlidingIndicator(children), containerRef = _d.containerRef, indicator = _d.indicator;
+    var wide = useSyncExternalStore(subscribeWide, wideInBrowser, wideOnServer);
     return (<TabsContainerContext.Provider value={true}>
       <TabsFillContext.Provider value={fill}>
       <TabsLayoutContext.Provider value={layout}>
-      <div ref={containerRef} role="tablist" aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} onKeyDown={function (e) {
+      <div ref={containerRef} role="tablist" aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} aria-orientation={layout === 'side' && wide ? 'vertical' : undefined} onKeyDown={function (e) {
             var _a, _b;
             // Arrow keys move focus to the next tab and select it
             var tabs = Array.from((_b = (_a = containerRef.current) === null || _a === void 0 ? void 0 : _a.querySelectorAll('[role="tab"]')) !== null && _b !== void 0 ? _b : []);

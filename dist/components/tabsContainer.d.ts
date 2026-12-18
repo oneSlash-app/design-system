@@ -7,7 +7,7 @@ interface TabsContainerProps {
     'aria-label'?: string;
     /** The id of the heading that names the tablist */
     'aria-labelledby'?: string;
-    /** `top`: a row of tabs above its panels. `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move. */
+    /** `top`: a row of tabs above its panels. `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move, and from md the tablist says it is vertical. */
     layout?: 'top' | 'side';
 }
 export declare const TabsContainerContext: React.Context<boolean>;

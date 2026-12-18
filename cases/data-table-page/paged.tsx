@@ -29,7 +29,7 @@ type Invoice = { id: string; number: string; customer: string; day: number; date
 type SortBy = 'customer' | 'date' | 'amount';
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
-const customers = ['Northwind', 'Harbor Studio', 'Lumen Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight', 'Juniper Foods', 'Orchard Legal'];
+const customers = ['Plumvale', 'Harbor Studio', 'Tindrel Labs', 'Pine and Co', 'Cedar Works', 'Bright Dental', 'Maple Design', 'Atlas Freight', 'Juniper Foods', 'Orchard Legal'];
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // A real app asks the server for one page. This makes the 290 invoices the server would hold, newest first.

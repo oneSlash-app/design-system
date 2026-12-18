@@ -24,7 +24,7 @@ module.exports = {
     "Follow the rule 'A number shows its unit and never shows 0 for unknown'.",
     "Put the page in `AppShell` as the case 'App shell' says, with a `TitleBar` named for the records: 'Invoices'. Under it say the total and its unit: '290 invoices'.",
     "Put search and a filter above the table, in a row at the end. Use the case 'Collapsible search' for the search, so the row fits a phone, and the case 'Filter menu' for the filter.",
-    "Say what search and filter leave in the line under the title: '43 of 290 invoices match \"north\", past due.'",
+    "Say what search and filter leave in the line under the title: '43 of 290 invoices match \"plum\", past due.'",
     "Wait a moment after the last key before you ask the server for a search.",
     "Sort a column with the Button in its `TableHeaderCell`, as the case 'Members' says. Set `sort` on the header cell of the sorted column only, and leave it unset on the others. The Button is named by its label alone, such as 'Date'.",
     "Right-align a number column and its header, and show the exact amount: '$1,240.00'.",

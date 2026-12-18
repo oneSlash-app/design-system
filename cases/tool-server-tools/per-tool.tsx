@@ -22,7 +22,7 @@ type Setting = 'allow' | 'ask' | 'never';
 type Status = 'Connected' | 'Not responding';
 type Tool = { id: string; name: string; does: string; risky?: boolean };
 
-const server = { name: 'Northwind CRM', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
+const server = { name: 'Plumvale CRM', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
 
 // A real app reads the tools from the server, and keeps each setting itself.
 // A tool counts as risky unless the server says it only reads.

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.42.1] - 2026-12-18
+
+Side tabs tell screen readers which way they run, and the sample company names are made up.
+
+### Fixed
+
+- `TabsContainer` and `TabbedPanels` with `layout="side"`: from md, the tablist has `aria-orientation="vertical"`, so screen readers say the tabs run up and down. Below md, and in `top`, it stays a row with no attribute. The server renders no attribute; the browser adds it once it knows the width.
+- Examples no longer use names that real companies use. 'Northwind' is now 'Plumvale' and 'Lumen Labs' is now 'Tindrel Labs', in the cases 'Data table page', 'Bulk actions', 'Collapsible search', 'Customer quotes', 'Comparison page', 'Connect a tool server', 'Tools of a tool server' and 'Site home page', and in the stories. The comparison sources now point to `plumvale.example`. 'Collapsible search' searches for "plum" instead of "north", so it still finds two invoices, and its 'Northstar Dental' is now 'Plumridge Dental'.
+
 ## [2.42.0] - 2026-12-18
 
 Site sections, batch 4: the moving parts and whole pages. A row of cards that moves, tabs that sit on top or down the side, sections that turn dark as you reach them, a header that follows the tone under it, and two page recipes. Released markup is unchanged when the new props are not used.

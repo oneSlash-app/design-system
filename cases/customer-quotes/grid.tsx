@@ -16,7 +16,7 @@ const quotes = [
   {
     name: 'Leo Grant',
     role: 'Engineering Manager',
-    company: 'Lumen Labs',
+    company: 'Tindrel Labs',
     words: 'A new engineer searched our notes on day one and found why we chose the queue we use. Nobody had to explain it again.',
   },
   {

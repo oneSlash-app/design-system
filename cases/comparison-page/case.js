@@ -24,7 +24,7 @@ module.exports = {
     "Write 'Yes' and 'No' here, since each column is a product, not a plan. Add a short note when it helps, such as 'Yes, up to 3 members'.",
     "Give every claim about the other product a source. Name it in the cell by number, such as 'Yes, on Team (Source 5)'.",
     'List the sources under the table, numbered, as `Link`s with `announceNewTab`. Keep them out of the table, so its region scrolls alone.',
-    "Say when the sources were checked, above the list: 'Checked on Nov 16, 2026, on Northwind's public pages.'",
+    "Say when the sources were checked, above the list: 'Checked on Nov 16, 2026, on Plumvale's public pages.'",
     "Ask for one main action, as the rule 'A marketing page asks for one main action, in the same words everywhere' says: 'Sign Up'.",
   ],
   dont: [

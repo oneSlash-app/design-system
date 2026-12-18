@@ -119,10 +119,10 @@ test('Quote is a figure with the words in a blockquote and the person in a figca
   assert.match(large, /Mia Park<\/span><span[^>]*>Head of Support, Harbor Studio<\/span>/);
   // The avatar is beside the name, so it is hidden
   assert.match(large, /<figcaption[^>]*><div aria-hidden="true"/);
-  const medium = html(h(Quote, { words: 'W', name: 'Leo Grant', detail: ['Engineering Manager', 'Lumen Labs'] }));
+  const medium = html(h(Quote, { words: 'W', name: 'Leo Grant', detail: ['Engineering Manager', 'Tindrel Labs'] }));
   // The person comes first in a medium quote
   assert.match(medium, /^<figure[^>]*><figcaption[\s\S]*<\/figcaption><blockquote/);
-  assert.match(medium, />Engineering Manager<\/span><span[^>]*>Lumen Labs<\/span>/);
+  assert.match(medium, />Engineering Manager<\/span><span[^>]*>Tindrel Labs<\/span>/);
 });
 
 test('VisuallyHidden is sr-only text, with an optional polite status role and an id', () => {

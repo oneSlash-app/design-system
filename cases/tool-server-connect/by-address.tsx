@@ -24,9 +24,9 @@ const firstServers: ServerRow[] = [{ id: 'harbor', name: 'Harbor Docs', host: 't
 
 // What the server at the address said about itself. A real app reads the name and the tools from the server.
 const found = {
-  name: 'Northwind CRM',
-  short: 'Northwind',
-  loginHost: 'northwind.example',
+  name: 'Plumvale CRM',
+  short: 'Plumvale',
+  loginHost: 'plumvale.example',
   tools: [
     { name: 'Search contacts', does: 'Finds contacts by name, company or email.' },
     { name: 'Read a deal', does: 'Reads the stage, the value and the notes of a deal.' },
@@ -46,7 +46,7 @@ export default function ToolServerConnectByAddress({ canAdd = true }: { canAdd?:
   // Opens on the Modal, as if the person just chose Connect Tool Server and pasted an address.
   const [open, setOpen] = useState(canAdd);
   const [step, setStep] = useState<Step>('address');
-  const [address, setAddress] = useState('https://tools.northwind.example/mcp');
+  const [address, setAddress] = useState('https://tools.plumvale.example/mcp');
   const [addressError, setAddressError] = useState('');
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();

@@ -28,7 +28,7 @@ export const Medium: Story = {
   args: {
     words: "A new engineer searched our notes on day one and found why we chose the queue we use.",
     name: "Leo Grant",
-    detail: ["Engineering Manager", "Lumen Labs"],
+    detail: ["Engineering Manager", "Tindrel Labs"],
   },
   decorators: [(Story) => <div style={{ width: 300 }}><Story /></div>],
 };

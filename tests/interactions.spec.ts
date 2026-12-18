@@ -1101,18 +1101,18 @@ test.describe('Menu cases, part 2', () => {
 
   test('collapsible search: Escape clears and closes, any other close keeps the filter and the button says so', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--collapsible-search-popover&viewMode=story');
-    const trigger = page.getByRole('button', { name: 'Search: north' });
+    const trigger = page.getByRole('button', { name: 'Search: plum' });
     await expect(trigger).toBeVisible();
-    await expect(page.getByText('2 of 5 invoices match "north".')).toBeVisible();
+    await expect(page.getByText('2 of 5 invoices match "plum".')).toBeVisible();
     await trigger.click();
     const field = page.getByRole('searchbox', { name: 'Search invoices' });
     await expect(field).toBeFocused();
-    await expect(field).toHaveValue('north');
+    await expect(field).toHaveValue('plum');
     // Enter closes and keeps the filter
     await page.keyboard.press('Enter');
     await expect(field).toBeHidden();
     await expect(trigger).toBeFocused();
-    await expect(page.getByText('2 of 5 invoices match "north".')).toBeVisible();
+    await expect(page.getByText('2 of 5 invoices match "plum".')).toBeVisible();
     // A click outside closes and keeps it too
     await trigger.click();
     await page.getByRole('heading', { name: 'Invoices' }).click();
@@ -8061,27 +8061,27 @@ test.describe('Connect a tool server (batch 12)', () => {
     await field(page).fill('');
     await expect(named(page, 'Continue')).toBeDisabled();
     // Not a full https address
-    await field(page).fill('tools.northwind.example');
+    await field(page).fill('tools.plumvale.example');
     await page.keyboard.press('Enter');
     await expect(page.getByText('Enter a full address that starts with https://, like https://tools.example.com/mcp.')).toBeVisible();
     await expect(field(page)).toBeFocused();
-    await expect(field(page)).toHaveValue('tools.northwind.example');
+    await expect(field(page)).toHaveValue('tools.plumvale.example');
     // Already connected
     await field(page).fill('https://tools.harbor.example/mcp');
     await page.keyboard.press('Enter');
     await expect(page.getByText('This server is already connected as Harbor Docs.')).toBeVisible();
     await expect(field(page)).toBeFocused();
     // Nothing answers: the field was disabled while the check ran, and focus comes back to it
-    await field(page).fill('https://down.northwind.example/mcp');
+    await field(page).fill('https://down.plumvale.example/mcp');
     await page.keyboard.press('Enter');
     await expect(field(page)).toBeDisabled();
     // Escape does not close the Modal while the check runs
     await page.keyboard.press('Escape');
     await expect(page.getByText('Nothing answered at this address. Check it for typos, or try again in a minute.')).toBeVisible({ timeout: 3000 });
     await expect(field(page)).toBeFocused();
-    await expect(field(page)).toHaveValue('https://down.northwind.example/mcp');
+    await expect(field(page)).toHaveValue('https://down.plumvale.example/mcp');
     // Something answers that is not a tool server
-    await field(page).fill('https://www.northwind.example');
+    await field(page).fill('https://www.plumvale.example');
     await page.keyboard.press('Enter');
     await expect(page.getByText('This address answered, but not as a tool server. Ask whoever runs the server for its address.')).toBeVisible({ timeout: 3000 });
     await expect(field(page)).toBeFocused();
@@ -8091,27 +8091,27 @@ test.describe('Connect a tool server (batch 12)', () => {
     await page.goto('/iframe.html?id=cases--tool-server-connect-by-address&viewMode=story');
     await expect(field(page)).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Northwind CRM asks you to log in' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('heading', { name: 'Plumvale CRM asks you to log in' })).toBeFocused({ timeout: 3000 });
     await named(page, 'Log In').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Northwind CRM offers 5 tools' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('heading', { name: 'Plumvale CRM offers 5 tools' })).toBeFocused({ timeout: 3000 });
     // Nothing is connected until Connect is pressed
-    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Manage tools of Plumvale CRM' })).toHaveCount(0);
     await expect(page.getByText('Risky: it deletes a contact for good.')).toBeVisible();
     await named(page, 'Connect').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('link', { name: 'Manage tools of Plumvale CRM' })).toBeFocused({ timeout: 3000 });
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('a server that asks for no login goes straight to its tools, and Escape gives focus back to Connect Tool Server', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--tool-server-connect-by-address&viewMode=story');
-    await field(page).fill('https://open.northwind.example/mcp');
+    await field(page).fill('https://open.plumvale.example/mcp');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Northwind CRM offers 5 tools' })).toBeFocused({ timeout: 3000 });
+    await expect(page.getByRole('heading', { name: 'Plumvale CRM offers 5 tools' })).toBeFocused({ timeout: 3000 });
     await page.keyboard.press('Escape');
     await expect(named(page, 'Connect Tool Server')).toBeFocused();
-    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Manage tools of Plumvale CRM' })).toHaveCount(0);
     // It opens again on an empty field
     await page.keyboard.press('Enter');
     await expect(field(page)).toBeFocused();
@@ -8120,25 +8120,25 @@ test.describe('Connect a tool server (batch 12)', () => {
 
   test('in the list, Cancel gives focus back to the row, a server that does not answer says so, and Connect ends on Manage Tools', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--tool-server-connect-from-list&viewMode=story');
-    const dialog = page.getByRole('dialog', { name: 'Connect Northwind CRM' });
+    const dialog = page.getByRole('dialog', { name: 'Connect Plumvale CRM' });
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(named(page, 'Connect Northwind CRM')).toBeFocused();
+    await expect(named(page, 'Connect Plumvale CRM')).toBeFocused();
     // A server that does not answer: the row says so and its Button keeps focus
     await named(page, 'Connect Beacon Status').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByText('Beacon Status did not answer, so nothing was connected. Try again in a minute.')).toBeVisible({ timeout: 3000 });
     await expect(named(page, 'Connect Beacon Status')).toBeFocused();
     // The tools show before anything is connected
-    await named(page, 'Connect Northwind CRM').focus();
+    await named(page, 'Connect Plumvale CRM').focus();
     await page.keyboard.press('Enter');
     await expect(dialog).toBeVisible({ timeout: 3000 });
     await expect(dialog.getByText('Risky: it deletes a contact for good.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Manage tools of Plumvale CRM' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Connect', exact: true }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('link', { name: 'Manage tools of Northwind CRM' })).toBeFocused({ timeout: 3000 });
-    await expect(named(page, 'Connect Northwind CRM')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Manage tools of Plumvale CRM' })).toBeFocused({ timeout: 3000 });
+    await expect(named(page, 'Connect Plumvale CRM')).toHaveCount(0);
   });
 });
 
@@ -8149,7 +8149,7 @@ test.describe('Tools of a connected server (batch 12)', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     for (const id of ['tool-server-tools-per-tool', 'tool-server-tools-on-off']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
-      await page.getByRole('heading', { name: 'Northwind CRM' }).waitFor({ timeout: 5000 });
+      await page.getByRole('heading', { name: 'Plumvale CRM' }).waitFor({ timeout: 5000 });
       await page.evaluate(() => document.fonts.ready);
       await settled(page);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -8175,17 +8175,17 @@ test.describe('Tools of a connected server (batch 12)', () => {
   test('Try Again moves focus to Disconnect, and Disconnect confirms in the row', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--tool-server-tools-per-tool&viewMode=story');
     await expect(page.getByText('Not responding', { exact: true })).toBeVisible();
-    const disconnect = named(page, 'Disconnect Northwind CRM');
-    const cancel = named(page, 'Cancel disconnecting Northwind CRM');
-    await named(page, 'Try again to reach Northwind CRM').focus();
+    const disconnect = named(page, 'Disconnect Plumvale CRM');
+    const cancel = named(page, 'Cancel disconnecting Plumvale CRM');
+    await named(page, 'Try again to reach Plumvale CRM').focus();
     await page.keyboard.press('Enter');
     await expect(disconnect).toBeFocused({ timeout: 3000 });
     await expect(page.getByText('Connected', { exact: true })).toBeVisible();
-    await expect(named(page, 'Try again to reach Northwind CRM')).toHaveCount(0);
+    await expect(named(page, 'Try again to reach Plumvale CRM')).toHaveCount(0);
     // The confirm opens with focus on Cancel and says what is lost
     await page.keyboard.press('Enter');
     await expect(cancel).toBeFocused();
-    await expect(page.getByText('Disconnect Northwind CRM? Acme Agent loses its 7 tools at once. You can connect it again.')).toBeVisible();
+    await expect(page.getByText('Disconnect Plumvale CRM? Acme Agent loses its 7 tools at once. You can connect it again.')).toBeVisible();
     // Cancel gives focus back to Disconnect
     await page.keyboard.press('Enter');
     await expect(disconnect).toBeFocused();
@@ -8196,16 +8196,16 @@ test.describe('Tools of a connected server (batch 12)', () => {
     await disconnect.focus();
     await page.keyboard.press('Enter');
     await expect(named(page, 'Connect Tool Server')).toBeFocused({ timeout: 3000 });
-    await expect(page.getByText('Northwind CRM disconnected.')).toBeVisible();
+    await expect(page.getByText('Plumvale CRM disconnected.')).toBeVisible();
     await expect(page.getByText('No tool servers')).toBeVisible();
   });
 
   test('Reconnect moves focus to Disconnect, a switch keeps focus while it saves, and a failed save goes back and says why', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--tool-server-tools-on-off&viewMode=story');
     await expect(page.getByText('Needs reconnect', { exact: true })).toBeVisible();
-    await named(page, 'Reconnect Northwind CRM').focus();
+    await named(page, 'Reconnect Plumvale CRM').focus();
     await page.keyboard.press('Enter');
-    await expect(named(page, 'Disconnect Northwind CRM')).toBeFocused({ timeout: 3000 });
+    await expect(named(page, 'Disconnect Plumvale CRM')).toBeFocused({ timeout: 3000 });
     await expect(page.getByText('Connected', { exact: true })).toBeVisible();
     // New tools start off
     const tool = (name: string) => page.getByRole('switch', { name });
@@ -8884,7 +8884,7 @@ test.describe('Customer quotes (batch 12)', () => {
   test('every quote is text with a name, a role and a company, the avatar is hidden, and nothing moves or asks for an action', async ({ page }) => {
     const people = [
       ['Mia Park', 'Head of Support', 'Harbor Studio'],
-      ['Leo Grant', 'Engineering Manager', 'Lumen Labs'],
+      ['Leo Grant', 'Engineering Manager', 'Tindrel Labs'],
       ['Ana Silva', 'Founder', 'Cedar Works'],
     ];
     for (const id of ['featured', 'grid']) {
@@ -12627,6 +12627,17 @@ test.describe('TabbedPanels and side tabs', () => {
     const first = page.getByRole('tab', { name: /Connect your inbox/ });
     await expect(first).toBeFocused();
     await expect(first).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('side says vertical from md and nothing on a phone; a top row never does', async ({ page }) => {
+    await page.goto(side);
+    await expect(page.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(page.getByRole('tablist')).not.toHaveAttribute('aria-orientation', /.*/);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(page.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+    await page.goto(top);
+    await expect(page.getByRole('tablist')).not.toHaveAttribute('aria-orientation', /.*/);
   });
 
   test('Arrow Down does nothing in a top row', async ({ page }) => {

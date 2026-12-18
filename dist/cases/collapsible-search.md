@@ -8,8 +8,8 @@ For: an app
 
 - Use an `IconButton` with `iconName="Search"` beside the list's heading, and open a `<Popover returnFocus aria-label="Search">` with a search `TextField` from it.
 - Keep the words in the page, not in the Popover. The list stays filtered while the Popover is closed.
-- Show that a search is on: `color="secondary"` on the button, and a line such as '2 of 5 invoices match "north".'.
-- Say the current search in the button's `ariaLabel`: 'Search: north'. It is plain 'Search' when no search is on.
+- Show that a search is on: `color="secondary"` on the button, and a line such as '2 of 5 invoices match "plum".'.
+- Say the current search in the button's `ariaLabel`: 'Search: plum'. It is plain 'Search' when no search is on.
 - Set `aria-haspopup="dialog"` and `aria-expanded` on the button, and `state="selected"` while the Popover is open.
 - Focus the field with `autoFocus` when the Popover opens, and name it with `aria-label`, such as `aria-label="Search invoices"`.
 - Clear the search and close the Popover on Escape. Focus goes back to the button.
@@ -44,11 +44,11 @@ import EmptyBox from 'oneslash-design-system/components/emptyBox';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 // A real app reads these from the server.
-const invoices = ['Northwind, March', 'Harbor Studio, March', 'Lumen Labs, February', 'Northstar Dental, February', 'Pine and Co, January'];
+const invoices = ['Plumvale, March', 'Harbor Studio, March', 'Tindrel Labs, February', 'Plumridge Dental, February', 'Pine and Co, January'];
 
 export default function CollapsibleSearchPopover() {
   // The filter belongs to the page, not to the Popover: it stays when the Popover closes.
-  const [query, setQuery] = useState('north');
+  const [query, setQuery] = useState('plum');
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null);

@@ -77,7 +77,7 @@ test('a cell label is drawn before the value while stacked, and hidden from a sc
 });
 
 test('a lead cell gives the row two columns: the picture, then everything else', () => {
-  const markup = stacked(h(TableRow, null, h(TableCell, { width: '36px', lead: true }, 'i'), h(TableCell, null, 'Northwind'), h(TableCell, { width: '140px', align: 'right' }, 'b')));
+  const markup = stacked(h(TableRow, null, h(TableCell, { width: '36px', lead: true }, 'i'), h(TableCell, null, 'Plumvale'), h(TableCell, { width: '140px', align: 'right' }, 'b')));
   assert.match(markup, /<div role="row" class="[^"]*max-sm:grid-cols-\[auto_minmax\(0,1fr\)\]">/);
   assert.match(markup, /max-sm:col-start-1 max-sm:\[grid-row:1\/span_12\][^"]*" style="width:36px;min-width:36px">i<\/div>/);
   // The other cells take the last column, and a right-aligned cell starts at the start edge
