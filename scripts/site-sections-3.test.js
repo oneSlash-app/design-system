@@ -384,8 +384,8 @@ test('LogoRow names are text and logos are hidden from screen readers', () => {
   const out = html(h(LogoRow, { items: logos }));
   for (const name of ['Northwind', 'Lumen', 'Paperline']) assert.match(out, new RegExp(`<span class="[^"]*">${name}</span>`));
   assert.equal((out.match(/<span aria-hidden="true"[^>]*><svg data-testid="logo"/g) || []).length, 3);
-  // The name sits outside the hidden wrapper
-  assert.doesNotMatch(out, /aria-hidden="true"[^>]*>[^<]*<svg[^>]*><\/svg><\/span><span[^>]*>[^<]*<\/span>[^]*aria-hidden="true"[^>]*>Northwind/);
+  // The name sits beside the hidden wrapper, in the same box, not inside it
+  assert.match(out, /<div class="[^"]*"><span aria-hidden="true"[^>]*><svg data-testid="logo"><\/svg><\/span><span class="[^"]*">Northwind<\/span><\/div>/);
 });
 
 test('LogoRow names wrap: a long name cannot widen its box', () => {
@@ -486,4 +486,16 @@ test('PlanGrid prices wrap, and it keeps a class on the list and adds none witho
   assert.match(out, /<span class="min-w-0 break-words text-fg-primary text-h5">\$0<\/span>/);
   assert.ok(html(h(PlanGrid, { plans: planList, className: 'mt-large' })).match(/^<ul class="([^"]*)"/)[1].split(/\s+/).includes('mt-large'));
   assert.doesNotMatch(out, /class="[^"]* "|class=" /);
+});
+
+test('LogoRow ruled linked items draw the focus ring inside; other layouts keep it outside', () => {
+  const linked = [{ logo: null, name: 'Northwind', href: '/n' }];
+  assert.match(html(h(LogoRow, { items: linked, layout: 'ruled' })), /focus-visible:-outline-offset-4/);
+  assert.doesNotMatch(html(h(LogoRow, { items: linked, layout: 'ruled' })), /focus-visible:outline-offset-2/);
+  for (const layout of ['wrap', 'boxed']) assert.match(html(h(LogoRow, { items: linked, layout })), /focus-visible:outline-offset-2/);
+});
+
+test('LogoRow items are keyed by name, so a reorder moves them', () => {
+  const src = require('node:fs').readFileSync(path.join(__dirname, '..', 'components', 'logoRow.tsx'), 'utf8');
+  assert.match(src, /key=\{item\.name\}/);
 });

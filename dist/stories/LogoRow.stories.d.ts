@@ -7,3 +7,5 @@ export declare const Wrap: Story;
 export declare const Boxed: Story;
 export declare const Ruled: Story;
 export declare const LongNames: Story;
+export declare const RuledPhone: Story;
+export declare const LinkedRuled: Story;

@@ -12084,6 +12084,33 @@ test.describe('LogoRow', () => {
     expect(new Set(await tops()).size).toBe(1);
   });
 
+  test('ruled: the focus ring of a linked item is not clipped, edge items included', async ({ page }) => {
+    for (const width of [1024, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/iframe.html?id=components-logorow--linked-ruled&viewMode=story');
+      await expect(page.locator('#storybook-root a')).toHaveCount(6);
+      const list = await page.locator('#storybook-root ul').evaluate((ul) => {
+        const r = ul.getBoundingClientRect();
+        // The list clips 1px on its top and left
+        return { left: r.left + 1, top: r.top + 1, right: r.right, bottom: r.bottom };
+      });
+      for (let n = 0; n < 6; n++) {
+        await page.keyboard.press('Tab');
+        const ring = await page.locator('#storybook-root a:focus-visible').evaluate((a) => {
+          const r = a.getBoundingClientRect();
+          const cs = getComputedStyle(a);
+          const grow = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth);
+          return { style: cs.outlineStyle, left: r.left - grow, top: r.top - grow, right: r.right + grow, bottom: r.bottom + grow };
+        });
+        expect(ring.style).not.toBe('none');
+        expect(ring.left).toBeGreaterThanOrEqual(list.left - 0.01);
+        expect(ring.top).toBeGreaterThanOrEqual(list.top - 0.01);
+        expect(ring.right).toBeLessThanOrEqual(list.right + 0.01);
+        expect(ring.bottom).toBeLessThanOrEqual(list.bottom + 0.01);
+      }
+    }
+  });
+
   test('a linked item is one Tab stop and shows a focus ring', async ({ page }) => {
     await page.goto(longNames);
     await expect(page.locator('#storybook-root a')).toHaveCount(1);

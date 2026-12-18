@@ -32,8 +32,11 @@ const listClass = {
 const itemClass = {
   wrap: 'flex min-w-0 items-center gap-medium',
   boxed: 'flex aspect-square min-w-0 flex-col items-center justify-center gap-medium rounded-container bg-background-panel p-large text-center',
-  ruled: 'flex h-full min-w-0 flex-col items-center justify-center gap-medium border-l border-t border-misc-divider p-large text-center',
+  ruled: 'flex h-full min-w-0 flex-col items-center justify-center gap-medium border-l border-t border-misc-divider p-medium sm:p-large text-center',
 };
+
+// The ruled list clips its outer hairlines, which would cut a ring drawn outside the item. The ring there is drawn inside it.
+const focusRingInside = 'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-fg-primary';
 
 const isWebAddress = (href: string) => /^https?:\/\//i.test(href);
 
@@ -41,7 +44,7 @@ const isWebAddress = (href: string) => /^https?:\/\//i.test(href);
 export default function LogoRow({ items, layout = 'wrap', className = '' }: LogoRowProps) {
   return (
     <ul className={`${listClass[layout]} ${className}`.trim()}>
-      {items.map((item, i) => {
+      {items.map((item) => {
         const content = (
           <>
             <span aria-hidden="true" className="flex shrink-0 items-center justify-center text-fg-primary">
@@ -51,9 +54,9 @@ export default function LogoRow({ items, layout = 'wrap', className = '' }: Logo
           </>
         );
         // A linked item keeps the layout's own classes and adds the focus ring
-        const classes = `${itemClass[layout]}${item.href ? ` ${focusRing}` : ''}`;
+        const classes = `${itemClass[layout]}${item.href ? ` ${layout === 'ruled' ? focusRingInside : focusRing}` : ''}`;
         return (
-          <li key={i} className="min-w-0">
+          <li key={item.name} className="min-w-0">
             {!item.href ? (
               <div className={classes}>{content}</div>
             ) : isWebAddress(item.href) ? (

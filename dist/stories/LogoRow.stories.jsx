@@ -1,3 +1,14 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 import React from "react";
 import LogoRow from "../components/logoRow";
 var meta = {
@@ -48,5 +59,20 @@ export var LongNames = {
             { logo: mark(2), name: "Paperlinestationeryandprintingcompany" },
         ]}/>
       <LogoRow items={[{ logo: mark(3), name: "Harborandcompanyshippingandfreightlogistics" }]}/>
+    </Page>); },
+};
+// Ruled at a phone's width: three across, two rows
+export var RuledPhone = {
+    name: "Ruled, phone",
+    tags: ["phone"],
+    render: function () { return (<Page>
+      <LogoRow layout="ruled" items={items(6)}/>
+    </Page>); },
+};
+// Every item a link, for the test that the focus ring is not cut at the edges
+export var LinkedRuled = {
+    tags: ["test-only"],
+    render: function () { return (<Page>
+      <LogoRow layout="ruled" items={items(6).map(function (item) { return (__assign(__assign({}, item), { href: "https://example.com/".concat(item.name.toLowerCase().replace(/\W+/g, "-")) })); })}/>
     </Page>); },
 };

@@ -71,3 +71,24 @@ export const LongNames: Story = {
     </Page>
   ),
 };
+
+// Ruled at a phone's width: three across, two rows
+export const RuledPhone: Story = {
+  name: "Ruled, phone",
+  tags: ["phone"],
+  render: () => (
+    <Page>
+      <LogoRow layout="ruled" items={items(6)} />
+    </Page>
+  ),
+};
+
+// Every item a link, for the test that the focus ring is not cut at the edges
+export const LinkedRuled: Story = {
+  tags: ["test-only"],
+  render: () => (
+    <Page>
+      <LogoRow layout="ruled" items={items(6).map((item) => ({ ...item, href: `https://example.com/${item.name.toLowerCase().replace(/\W+/g, "-")}` }))} />
+    </Page>
+  ),
+};
