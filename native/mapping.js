@@ -162,6 +162,8 @@ const components = [
   { ods: 'peoplePicker', swiftui: 'A `List` with `.searchable` and `.searchSuggestions` in a sheet; each picked person is a row with `.onDelete`',
     compose: 'A `SearchBar` with a `LazyColumn` of suggestions, and an `InputChip` per person picked',
     note: 'On a phone a full-screen search with a list is easier than chips in a field. An address that is not a member is one more row.' },
+  { ods: 'planGrid', swiftui: NA, compose: NA,
+    note: 'A site is web only. In an app screen: a `LazyVStack` of plan cards, or a paged `TabView` with one plan a page.' },
   { ods: 'popover', swiftui: '`.popover`', compose: '`DropdownMenu`',
     note: 'Larger anchored content on Android: `ModalBottomSheet`.' },
   { ods: 'progress', swiftui: '`Gauge(value:in:)` with `.gaugeStyle(.accessoryLinearCapacity)`, or `ProgressView(value:)` with a `currentValueLabel`',

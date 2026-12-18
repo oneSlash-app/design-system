@@ -413,3 +413,77 @@ test('LogoRow keeps a class on the list and adds none without props', () => {
   assert.ok(listClasses(html(h(LogoRow, { items: logos, className: 'mt-large' }))).includes('mt-large'));
   assert.doesNotMatch(html(h(LogoRow, { items: logos })), /class="[^"]* "/);
 });
+
+// PlanGrid
+const planModule = require(path.join(dist, 'components', 'planGrid.jsx'));
+const PlanGrid = planModule.default;
+const planList = [
+  { id: 'free', name: 'Free', price: '$0', period: 'per month', features: ['3 members', '1 GB of storage'], action: h('a', { href: '/free' }, 'Sign Up for Free') },
+  { id: 'pro', name: 'Pro', price: '$8', period: 'per member per month', tag: h('span', null, 'Save 33%'), features: ['Unlimited members'], action: h('a', { href: '/pro' }, 'Sign Up for Pro'), highlight: true },
+  { id: 'business', name: 'Business', price: '$16', features: ['Priority support'] },
+];
+// The class list of each plan's <li> (a feature's <li> is not a flex column)
+const planItems = (markup) => [...markup.matchAll(/<li class="([^"]*flex-col[^"]*)"/g)].map((m) => m[1].split(/\s+/));
+
+test('PlanGrid exports PlanGrid as default and by name', () => {
+  assert.equal(planModule.PlanGrid, PlanGrid);
+});
+
+test('PlanGrid has a heading per plan at the level given, 3 by default', () => {
+  const out = html(h(PlanGrid, { plans: planList }));
+  assert.deepEqual([...out.matchAll(/<h3 [^>]*>([^<]*)<\/h3>/g)].map((m) => m[1]), ['Free', 'Pro', 'Business']);
+  assert.equal((html(h(PlanGrid, { plans: planList, headingLevel: 2 })).match(/<h2 /g) || []).length, 3);
+});
+
+test('PlanGrid is one column on a phone and one per plan from md, 2 to 4', () => {
+  const cols = (n) => html(h(PlanGrid, { plans: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: 'P', price: '$1', features: [] })) })).match(/^<ul class="([^"]*)"/)[1].split(/\s+/);
+  for (const n of [2, 3, 4]) {
+    const c = cols(n);
+    assert.ok(c.includes('grid-cols-1') && c.includes(`md:grid-cols-${n}`), String(n));
+  }
+});
+
+test('PlanGrid boxes sit on the panel fill with a check list and a small price', () => {
+  const out = html(h(PlanGrid, { plans: planList }));
+  const items = planItems(out);
+  for (const item of items) for (const c of ['bg-background-panel', 'rounded-container']) assert.ok(item.includes(c), c);
+  assert.equal((out.match(/lucide-check/g) || []).length, 4);
+  assert.match(out, /<span class="[^"]*text-h5[^"]*">\$8<\/span>/);
+  assert.doesNotMatch(out, /divide-y|text-h3/);
+});
+
+test('PlanGrid columns have hairlines between the features and a large price', () => {
+  const out = html(h(PlanGrid, { plans: planList, layout: 'columns' }));
+  assert.match(out, /<ul class="[^"]*divide-y[^"]*divide-misc-divider[^"]*border-y[^"]*border-misc-divider/);
+  assert.match(out, /<span class="[^"]*text-h3[^"]*">\$8<\/span>/);
+  assert.doesNotMatch(out, /bg-background-panel|lucide-check/);
+  assert.ok(planItems(out).every((c) => c.includes('border-t-2') && !c.includes('rounded-container')));
+});
+
+test('PlanGrid border and raised classes land on the highlighted plan only', () => {
+  const border = planItems(html(h(PlanGrid, { plans: planList })));
+  assert.deepEqual(border.map((c) => c.includes('border-fg-primary')), [false, true, false]);
+  assert.ok(border.every((c) => !c.includes('shadow-overlay')));
+  const raisedItems = planItems(html(h(PlanGrid, { plans: planList, highlight: 'raised' })));
+  assert.deepEqual(raisedItems.map((c) => c.includes('shadow-overlay')), [false, true, false]);
+  assert.ok(raisedItems.every((c) => !c.includes('border-fg-primary')));
+  // Every plan keeps the same border width, so nothing moves when a plan is highlighted
+  assert.ok(raisedItems.every((c) => c.includes('border-2')));
+  const none = planItems(html(h(PlanGrid, { plans: planList.map((p) => ({ ...p, highlight: false })), highlight: 'raised' })));
+  assert.ok(none.every((c) => !c.includes('shadow-overlay') && !c.includes('border-fg-primary')));
+});
+
+test('PlanGrid tag and period show, and a plan without an action has no empty wrapper', () => {
+  const out = html(h(PlanGrid, { plans: planList }));
+  assert.match(out, /Save 33%/);
+  assert.match(out, /per member per month/);
+  assert.equal((out.match(/class="mt-auto"/g) || []).length, 2);
+  assert.doesNotMatch(html(h(PlanGrid, { plans: [planList[2]] })), /mt-auto|<div class="[^"]*"><\/div>/);
+});
+
+test('PlanGrid prices wrap, and it keeps a class on the list and adds none without props', () => {
+  const out = html(h(PlanGrid, { plans: planList }));
+  assert.match(out, /<span class="min-w-0 break-words text-fg-primary text-h5">\$0<\/span>/);
+  assert.ok(html(h(PlanGrid, { plans: planList, className: 'mt-large' })).match(/^<ul class="([^"]*)"/)[1].split(/\s+/).includes('mt-large'));
+  assert.doesNotMatch(out, /class="[^"]* "|class=" /);
+});

@@ -12092,3 +12092,35 @@ test.describe('LogoRow', () => {
     expect(await page.locator('#storybook-root a').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
   });
 });
+
+test.describe('PlanGrid', () => {
+  const longPrice = '/iframe.html?id=components-plangrid--long-price&viewMode=story';
+  const boxes = '/iframe.html?id=components-plangrid--boxes-border&viewMode=story';
+
+  test('a long price wraps and nothing scrolls sideways at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(longPrice);
+    await expect(page.locator('#storybook-root li').first()).toBeVisible();
+    const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(doc.scroll).toBeLessThanOrEqual(doc.client);
+    // Every price stays inside its plan
+    const inside = await page.locator('#storybook-root li[class*="flex-col"]').evaluateAll((plans) =>
+      plans.every((li) => {
+        const box = li.getBoundingClientRect();
+        return Array.from(li.querySelectorAll('span')).every((s) => s.getBoundingClientRect().right <= box.right + 0.5);
+      }),
+    );
+    expect(inside).toBe(true);
+  });
+
+  test('plans are one column on a phone and three across from md', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(boxes);
+    const plans = page.locator('#storybook-root li[class*="flex-col"]');
+    await expect(plans).toHaveCount(3);
+    const tops = async () => plans.evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(await tops()).size).toBe(3);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    expect(new Set(await tops()).size).toBe(1);
+  });
+});

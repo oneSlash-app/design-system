@@ -1,0 +1,10 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import PlanGrid from "../components/planGrid";
+declare const meta: Meta<typeof PlanGrid>;
+export default meta;
+type Story = StoryObj<typeof PlanGrid>;
+export declare const BoxesRaised: Story;
+export declare const BoxesBorder: Story;
+export declare const Columns: Story;
+export declare const NoActions: Story;
+export declare const LongPrice: Story;

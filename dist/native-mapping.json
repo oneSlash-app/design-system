@@ -356,6 +356,12 @@
       "note": "On a phone a full-screen search with a list is easier than chips in a field. An address that is not a member is one more row."
     },
     {
+      "ods": "planGrid",
+      "swiftui": "Not applicable: web page pattern",
+      "compose": "Not applicable: web page pattern",
+      "note": "A site is web only. In an app screen: a `LazyVStack` of plan cards, or a paged `TabView` with one plan a page."
+    },
+    {
       "ods": "popover",
       "swiftui": "`.popover`",
       "compose": "`DropdownMenu`",
