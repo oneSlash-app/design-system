@@ -290,6 +290,16 @@ test('CardGrid flow is one column with arrows down, and one row per card from lg
   assert.equal(text, 'OneTwoThree');
 });
 
+test('CardGrid flow past 4 cards: the arrow at the end of a full row shows only in the column', () => {
+  const six = ['A', 'B', 'C', 'D', 'E', 'F'].map((t) => h('p', { key: t }, t));
+  const out = html(h(CardGrid, { arrangement: 'flow' }, ...six));
+  assert.ok(listClass(out).includes('lg:grid-cols-4'));
+  const arrows = out.match(/<span aria-hidden="true" class="([^"]*)"/g) || [];
+  assert.equal(arrows.length, 5);
+  // The 4th card ends the first row: its arrow is hidden from lg. The others show.
+  arrows.forEach((a, i) => assert.equal(/\blg:hidden"/.test(a) || / lg:hidden /.test(a), i === 3, `${i}: ${a}`));
+});
+
 test('CardGrid grid and masonry markup has no arrows and no relative item', () => {
   for (const props of [null, { ruled: true }, { arrangement: 'masonry' }]) {
     const out = html(h(CardGrid, props, ...three));

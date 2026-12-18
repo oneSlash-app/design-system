@@ -10,7 +10,7 @@ module.exports = {
     {
       id: 'on-a-site',
       title: 'Section on a public page',
-      useWhen: 'A public page tells a visitor that their agent can use the product.',
+      useWhen: 'A public page only tells a visitor that their agent can use the product. The steps live on the guide page, so the section is the address and a link.',
       example: 'on-a-site.tsx',
     },
     {
@@ -22,13 +22,13 @@ module.exports = {
     {
       id: 'step-cards',
       title: 'Numbered cards side by side',
-      useWhen: 'A public page walks a visitor through setup in two to four short steps, with the address to copy above them.',
+      useWhen: 'A public page shows the setup itself, in two to four short steps a visitor follows in order, with the address to copy above them.',
       example: 'step-cards.tsx',
     },
     {
       id: 'flow',
       title: 'Boxes with arrows',
-      useWhen: 'A public page shows how the agent reaches the product, in two to four parts, before any steps.',
+      useWhen: 'A public page explains how the agent reaches the product, in two to four parts, for a visitor who wants to know how it works before setting it up. The steps live on the guide page.',
       example: 'flow.tsx',
     },
   ],
@@ -38,7 +38,7 @@ module.exports = {
     "Let the field cut the end of a long address on a narrow phone. The 'Copy' Button always copies the whole address, and the field scrolls to the rest.",
     "Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.",
     "Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.",
-    "For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid`. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.",
+    "For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid` whose `columns` is the number of cards. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.",
     "For `flow`, use `CardGrid arrangement=\"flow\"` with two to four `Card`s in the order a request takes. Put it in a `SiteSection`, which is as wide as the page, so a row of four has room. It draws the arrows and hides them from a screen reader, so each card's words must make sense without them.",
     "Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.",
     "Put the address in a `SettingsSection` inside the app, with one line that says the agent acts as the person.",
@@ -62,7 +62,7 @@ module.exports = {
     "Do not make a step card or a flow box a link. 'Setup Guide' is the one link of the section.",
   ],
   native: "On Apple show the address in a `LabeledContent` row with a 'Copy' `Button` that sets the pasteboard, and each client's steps in a `DisclosureGroup`. On Android show the address in a read-only `OutlinedTextField` with a copy `IconButton` that has a content description.",
-  notBuiltYet: "Verified at origin/main. Commentify's website has a section for agents with the address in a box built by hand: the address is cut with an ellipsis when it is long, and an icon-only Button shows a check for 1.5 seconds whether or not the clipboard took the text (src/components/Landing/Agents.tsx). Its 'Setup guide' is a Button that opens a new tab with `window.open`, not a link. The portfolio shows its address as plain text beside a Button that reads 'Copy address', then 'Copied' for 2 seconds, and says nothing when the clipboard refuses. It has no guide (components/McpConnect.js). The ODS docs point an agent at /llms.txt in a 'For agents' section and show no address to copy; the address is only inside that text (src/app/get-started/page.tsx, src/app/llms/llmsData.ts). Commentify's app has a settings page with a primary 'Install in Claude' Button, the address cut with an ellipsis beside an icon-only copy Button, and steps per agent that open from text Buttons with a chevron, none open at first, not an `Accordion` (src/app/(main)/settings/[[...user-profile]]/Agents.tsx). Its 'Authorized clients' list shows the date but not who connected each one, and its red 'Revoke' acts on the first press. Scindo's marketing page draws two step cards by hand, with the code in each card and an icon-only copy Button (apps/marketing/src/app/setup-steps.tsx). The ODS docs draw a flow of four boxes with arrows in a `div`, not a list (src/app/showcase.tsx, `Flow`).",
+  notBuiltYet: "Verified at origin/main. Commentify's website has a section for agents with the address in a box built by hand: the address is cut with an ellipsis when it is long, and an icon-only Button shows a check for 1.5 seconds whether or not the clipboard took the text (src/components/Landing/Agents.tsx). Its 'Setup guide' is a Button that opens a new tab with `window.open`, not a link. The portfolio shows its address as plain text beside a Button that reads 'Copy address', then 'Copied' for 2 seconds, and says nothing when the clipboard refuses. It has no guide (components/McpConnect.js). The ODS docs point an agent at /llms.txt in a 'For agents' section and show no address to copy; the address is only inside that text (src/app/get-started/page.tsx, src/app/llms/llmsData.ts). Commentify's app has a settings page with a primary 'Install in Claude' Button, the address cut with an ellipsis beside an icon-only copy Button, and steps per agent that open from text Buttons with a chevron, none open at first, not an `Accordion` (src/app/(main)/settings/[[...user-profile]]/Agents.tsx). Its 'Authorized clients' list shows the date but not who connected each one, and its red 'Revoke' acts on the first press. Scindo's marketing page draws two step cards by hand (apps/marketing/src/app/setup-steps.tsx). Step 1 shows a sample key name and a sign-up Button. Step 2 has tabs per tool and the code to copy, with an icon-only copy Button. The ODS docs draw a flow of four boxes with arrows in a `div`, not a list (src/app/showcase.tsx, `Flow`).",
   seenIn: [
     { product: 'Commentify website', path: 'src/components/Landing/Agents.tsx' },
     { product: 'jinhwankim.com', path: 'components/McpConnect.js' },

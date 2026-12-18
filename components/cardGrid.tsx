@@ -17,7 +17,8 @@ export interface CardGridProps {
    * Without a script, masonry shows a plain grid. With server rendering the page first shows that grid, then the cards move up
    * once when the script measures them, and again if a font or a late picture changes a card's height.
    * `flow` is steps in order: one row from `lg` with an arrow between each card, one column below it with an arrow down.
-   * The row has a column per card (2 to 4), so `columns` is not used. The arrows are hidden from a screen reader. Default `grid`.
+   * It is for 2 to 4 cards. The row has a column per card, so `columns` is not used. Past 4, the cards wrap to a new row, and the
+   * arrow at the end of a row shows only in the column. The arrows are hidden from a screen reader. Default `grid`.
    */
   arrangement?: 'grid' | 'masonry' | 'flow';
   /** The cards, in reading order. Tab and a screen reader follow this order. */
@@ -105,7 +106,8 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
         <Item key={React.isValidElement(card) && card.key != null ? card.key : i} className={itemClass}>
           {card}
           {flow && i < cards.length - 1 && (
-            <span aria-hidden="true" className={flowArrow}>
+            // At the end of a full row there is no next card beside it, so that arrow shows only in the column
+            <span aria-hidden="true" className={cx(flowArrow, (i + 1) % across === 0 && 'lg:hidden')}>
               <Icon icon={ArrowDown} size="small" color="secondary" className="lg:hidden" />
               <Icon icon={ArrowRight} size="small" color="secondary" className="hidden lg:block" />
             </span>

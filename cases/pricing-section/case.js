@@ -10,13 +10,13 @@ module.exports = {
     {
       id: 'cards',
       title: 'Plan cards side by side',
-      useWhen: 'The plans a visitor can sign up for are shown on the public site, two or three at once.',
+      useWhen: 'The plans a visitor can sign up for are shown on the public site, two or three at once. They differ mostly in what each includes. Pick `columns` when the price is what a visitor compares first.',
       example: 'cards.tsx',
     },
     {
       id: 'columns',
       title: 'Open columns with a large price',
-      useWhen: 'The price is the point of the section and the page has room for it set large. Each plan is a column with a rule on top, not a box.',
+      useWhen: 'The price is what a visitor compares first, and the page has room to set it large. Pick `cards` when the plans differ mostly in what they include.',
       example: 'columns.tsx',
     },
   ],

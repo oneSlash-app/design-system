@@ -76,7 +76,9 @@ export default function CardGrid(_a) {
     return (<List ref={listRef} className={listClass}>
       {cards.map(function (card, i) { return (<Item key={React.isValidElement(card) && card.key != null ? card.key : i} className={itemClass}>
           {card}
-          {flow && i < cards.length - 1 && (<span aria-hidden="true" className={flowArrow}>
+          {flow && i < cards.length - 1 && (
+            // At the end of a full row there is no next card beside it, so that arrow shows only in the column
+            <span aria-hidden="true" className={cx(flowArrow, (i + 1) % across === 0 && 'lg:hidden')}>
               <Icon icon={ArrowDown} size="small" color="secondary" className="lg:hidden"/>
               <Icon icon={ArrowRight} size="small" color="secondary" className="hidden lg:block"/>
             </span>)}

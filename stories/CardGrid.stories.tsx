@@ -96,6 +96,34 @@ export const MasonryOnAPhone: Story = {
   ),
 };
 
+const flowCards = [
+  <Card key="notes" title="Your notes" body="The team writes them where it works." />,
+  <Card key="agent" title="The agent" body="It reads the notes and drafts a plan." />,
+  <Card key="review" title="Your review" body="Dana Lee checks the plan and signs it off." />,
+  <Card key="plan" title="The plan" body="Every team sees the same dates and owners." />,
+];
+
+// Steps in order: one row with arrows from lg, a column with arrows down below it. The arrows are not read.
+export const Flow: Story = {
+  name: "Flow of four steps",
+  render: () => (
+    <Page>
+      <CardGrid arrangement="flow">{flowCards}</CardGrid>
+    </Page>
+  ),
+};
+
+// Shot at 375px only (the "phone" tag): one column with arrows down.
+export const FlowOnAPhone: Story = {
+  name: "Flow on a phone",
+  tags: ["phone"],
+  render: () => (
+    <Page>
+      <CardGrid arrangement="flow">{flowCards}</CardGrid>
+    </Page>
+  ),
+};
+
 // For tests/interactions.spec.ts only: swap a card for a taller one (same count), switch to a div, to grid, or take the grid away.
 const Changing = () => {
   const [swapped, setSwapped] = React.useState(false);

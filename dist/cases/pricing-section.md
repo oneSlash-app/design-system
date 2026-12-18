@@ -29,7 +29,7 @@ For: a marketing site
 
 ## Option: Plan cards side by side
 
-Use when: The plans a visitor can sign up for are shown on the public site, two or three at once.
+Use when: The plans a visitor can sign up for are shown on the public site, two or three at once. They differ mostly in what each includes. Pick `columns` when the price is what a visitor compares first.
 
 Uses: `Button`, `Grid`, `Heading`, `List`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`, `Surface`, `formatMoney`
 
@@ -92,7 +92,7 @@ export default function PricingSectionCards() {
 
 ## Option: Open columns with a large price
 
-Use when: The price is the point of the section and the page has room for it set large. Each plan is a column with a rule on top, not a box.
+Use when: The price is what a visitor compares first, and the page has room to set it large. Pick `cards` when the plans differ mostly in what they include.
 
 Uses: `Button`, `PageSection`, `PageShell`, `Paragraph`, `PlanGrid`, `SectionIntro`, `Stack`, `formatMoney`
 

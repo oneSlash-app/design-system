@@ -11,7 +11,7 @@ For: a marketing site, an app
 - Let the field cut the end of a long address on a narrow phone. The 'Copy' Button always copies the whole address, and the field scrolls to the rest.
 - Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.
 - Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.
-- For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid`. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.
+- For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid` whose `columns` is the number of cards. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.
 - For `flow`, use `CardGrid arrangement="flow"` with two to four `Card`s in the order a request takes. Put it in a `SiteSection`, which is as wide as the page, so a row of four has room. It draws the arrows and hides them from a screen reader, so each card's words must make sense without them.
 - Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.
 - Put the address in a `SettingsSection` inside the app, with one line that says the agent acts as the person.
@@ -37,7 +37,7 @@ For: a marketing site, an app
 
 ## Option: Section on a public page
 
-Use when: A public page tells a visitor that their agent can use the product.
+Use when: A public page only tells a visitor that their agent can use the product. The steps live on the guide page, so the section is the address and a link.
 
 Uses: `Button`, `CopyField`, `Link`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `SiteHeader`
 
@@ -261,7 +261,7 @@ export default function OwnAgentSetupInSettings() {
 
 ## Option: Numbered cards side by side
 
-Use when: A public page walks a visitor through setup in two to four short steps, with the address to copy above them.
+Use when: A public page shows the setup itself, in two to four short steps a visitor follows in order, with the address to copy above them.
 
 Uses: `Card`, `CardGrid`, `CopyField`, `Link`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`
 
@@ -302,7 +302,7 @@ export default function OwnAgentSetupStepCards() {
 
 ## Option: Boxes with arrows
 
-Use when: A public page shows how the agent reaches the product, in two to four parts, before any steps.
+Use when: A public page explains how the agent reaches the product, in two to four parts, for a visitor who wants to know how it works before setting it up. The steps live on the guide page.
 
 Uses: `Card`, `CardGrid`, `CopyField`, `Link`, `PageShell`, `Paragraph`, `SectionIntro`, `SiteSection`, `Stack`
 
