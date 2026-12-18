@@ -75,6 +75,8 @@ export declare const ConnectionStatus_Row: Story;
 export declare const ConnectionStatus_Card: Story;
 export declare const ContactPage_Form: Story;
 export declare const ContactPage_Links: Story;
+export declare const ContentHomePage_Docs: Story;
+export declare const ContentHomePage_Portfolio: Story;
 export declare const ConversationStarters_Chips: Story;
 export declare const ConversationStarters_None: Story;
 export declare const CookieChoice_Banner: Story;

@@ -617,6 +617,7 @@ File: cases/success-feedback.md
 | Delete confirm | A person asks to delete or remove something, and it cannot be undone. | cases/confirm-destructive-action.md |
 | Status of a connected source | A person connected other tools to the product, and wants to know if each one still works, is busy, or needs them. | cases/connection-status.md |
 | Contact page | A visitor wants to reach the person behind a site. | cases/contact-page.md |
+| Content home page | The home page of a site that is mostly content, such as docs or one person's work, leads a reader to the page they came for. | cases/content-home-page.md |
 | Conversation starters | A thread has no messages yet, and the person may not know what to write first. | cases/conversation-starters.md |
 | Cookie choice | A site sets cookies it does not need to run, and asks the visitor whether it may. | cases/cookie-choice.md |
 | Create modal | A person creates something new, such as a project or a task, and it needs a name before it exists. | cases/create-modal.md |

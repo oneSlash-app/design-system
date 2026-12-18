@@ -13335,3 +13335,62 @@ test.describe('Site home page', () => {
     await expect.poll(isDark).toBe(false);
   });
 });
+
+test.describe('Content home page', () => {
+  test('no option scrolls sideways at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const id of ['docs', 'portfolio']) {
+      await page.goto(`/iframe.html?id=cases--content-home-page-${id}&viewMode=story`);
+      // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
+      await expect(page.locator('#storybook-root h1')).toHaveCount(1);
+      await page.waitForTimeout(150);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(wide, id).toBe(false);
+    }
+  });
+
+  test('portfolio: the hero tiles sit two across on a phone and four across at 1024px', async ({ page }) => {
+    const across = async () => {
+      const tiles = page.locator('#portfolio-main section').first().locator('li');
+      await expect(tiles).toHaveCount(4);
+      const tops = await tiles.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      return tops.filter((t) => t === tops[0]).length;
+    };
+    await page.goto('/iframe.html?id=cases--content-home-page-portfolio&viewMode=story');
+    expect(await across()).toBe(4);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(150);
+    expect(await across()).toBe(2);
+  });
+
+  test('portfolio: a tab filters the projects and the count says so', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--content-home-page-portfolio&viewMode=story');
+    await expect(page.getByRole('status')).toHaveText('Showing 9 of 9');
+    await page.getByRole('tab', { name: 'Studies' }).click();
+    await expect(page.getByRole('status')).toHaveText('Showing 2 of 9');
+    await expect(page.getByRole('tabpanel').getByRole('link')).toHaveCount(2);
+  });
+
+  test('docs: the media rows zigzag at 1024px, and the words come first on a phone', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--content-home-page-docs&viewMode=story');
+    const rows = page.locator('article');
+    await expect(rows).toHaveCount(3);
+    const mediaRight = () =>
+      rows.evaluateAll((els) =>
+        els.map((el) => {
+          const [words, media] = Array.from(el.children).map((c) => c.getBoundingClientRect());
+          return media.left > words.left;
+        }),
+      );
+    expect(await mediaRight()).toEqual([true, false, true]);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.waitForTimeout(150);
+    const wordsFirst = await rows.evaluateAll((els) =>
+      els.every((el) => {
+        const [words, media] = Array.from(el.children).map((c) => c.getBoundingClientRect());
+        return words.bottom <= media.top;
+      }),
+    );
+    expect(wordsFirst).toBe(true);
+  });
+});

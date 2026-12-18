@@ -73,6 +73,8 @@ import ConnectionStatus_RowExample from "../cases/connection-status/row";
 import ConnectionStatus_CardExample from "../cases/connection-status/card";
 import ContactPage_FormExample from "../cases/contact-page/form";
 import ContactPage_LinksExample from "../cases/contact-page/links";
+import ContentHomePage_DocsExample from "../cases/content-home-page/docs";
+import ContentHomePage_PortfolioExample from "../cases/content-home-page/portfolio";
 import ConversationStarters_ChipsExample from "../cases/conversation-starters/chips";
 import ConversationStarters_NoneExample from "../cases/conversation-starters/none";
 import CookieChoice_BannerExample from "../cases/cookie-choice/banner";
@@ -395,6 +397,8 @@ export var ConnectionStatus_Row = { tags: ["shell"], render: function () { retur
 export var ConnectionStatus_Card = { render: function () { return <ConnectionStatus_CardExample />; } };
 export var ContactPage_Form = { tags: ["shell"], render: function () { return <ContactPage_FormExample />; } };
 export var ContactPage_Links = { tags: ["shell"], render: function () { return <ContactPage_LinksExample />; } };
+export var ContentHomePage_Docs = { tags: ["shell"], render: function () { return <ContentHomePage_DocsExample />; } };
+export var ContentHomePage_Portfolio = { tags: ["shell"], render: function () { return <ContentHomePage_PortfolioExample />; } };
 export var ConversationStarters_Chips = { render: function () { return <ConversationStarters_ChipsExample />; } };
 export var ConversationStarters_None = { render: function () { return <ConversationStarters_NoneExample />; } };
 export var CookieChoice_Banner = { tags: ["shell"], render: function () { return <CookieChoice_BannerExample />; } };

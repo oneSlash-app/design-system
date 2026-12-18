@@ -1,0 +1,45 @@
+module.exports = {
+  id: 'content-home-page',
+  title: 'Content home page',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  surface: ['site'],
+  situation: 'The home page of a site that is mostly content, such as docs or one person\'s work, leads a reader to the page they came for.',
+  options: [
+    {
+      id: 'docs',
+      title: 'Docs for something',
+      useWhen: 'The site is the docs or the guide for something, and readers come to find a page.',
+      example: 'docs.tsx',
+    },
+    {
+      id: 'portfolio',
+      title: "One person's work",
+      useWhen: 'One person shows their work, and the work is the page.',
+      example: 'portfolio.tsx',
+    },
+  ],
+  do: [
+    'Put one `SiteHeader` above the page, then a `PageShell` with `sections`. Put each section in its own `SiteSection`.',
+    'Give the page one h1: the `Hero` title. Give every other section an h2, with a `SectionIntro` or a `Heading`.',
+    'For `docs`, give the `Hero` a large `mark` and `height="window"`, in a `SiteSection` with `spacing="none"`. The mark decorates, so its picture passes `alt=""`.',
+    'For `docs`, show the ideas behind the thing in `MediaRows alternate`, one `MediaRow` each, with one check line in `proof`.',
+    "For `docs`, list the main places in the docs as the case 'Section index' says for `cards`, then end with a `SiteFooter` with one row of `links`.",
+    'For `portfolio`, put the `Hero` with `layout="left"` in the first section, with `frame="panel"` and `underHeader`. Use `surface="clear"` on the header, so the panel shows under the bar.',
+    'For `portfolio`, pass the `Hero` a `CardGrid columns={4} layout="masonry"` of open `Card`s as its `media`, one for each kind of work. Masonry keeps two tiles across on a phone. Mark a tile behind a password with `locked="Password"`.',
+    "For `portfolio`, put the work under the hero as the case 'Work index' says for `masonry`, with the tabs of the case 'Category filter on an index' for `many`.",
+    'Use made-up names and pictures in an example. A real site shows its own work and its own pages.',
+  ],
+  dont: [
+    'Do not put a second h1 or a second `SiteHeader` on the page.',
+    'Do not use a solid bar over a section with `underHeader`. It hides the top of the panel.',
+    'Do not hide a locked project or kind of work. Show it with its lock.',
+    'Do not leave out the footer on a docs site. Readers look there for the pages the header leaves out.',
+  ],
+  native: 'On Apple and Android an app has no home page. A docs app opens on a `List` of its sections, and a portfolio app on a grid of the work.',
+  seenIn: [
+    { product: 'jinhwankim.com', path: 'app/page.js' },
+    { product: 'ODS docs', path: 'src/app/page.tsx' },
+  ],
+};

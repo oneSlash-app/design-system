@@ -374,3 +374,64 @@ test('site-home-page product-first keeps the prompts demo the same as product-de
     assert.deepEqual(p, original.find((o) => o.question === p.question), p.question);
   }
 });
+
+// Case: content-home-page, two whole pages
+const contentOptions = ['docs', 'portfolio'];
+
+test('content-home-page passes validate, with two options in order and use-when lines of their own', () => {
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const all = loadCases(casesDir);
+  const content = all.find((c) => c.id === 'content-home-page');
+  assert.ok(content);
+  assert.doesNotThrow(() => validateCases([content]));
+  assert.deepEqual(content.options.map((o) => o.id), contentOptions);
+  const home = all.find((c) => c.id === 'site-home-page');
+  const lines = [...content.options, ...home.options].map((o) => o.useWhen);
+  assert.equal(new Set(lines).size, lines.length);
+});
+
+test('content-home-page examples are built from ODS only, with no className', () => {
+  const fs = require('node:fs');
+  const { odsViolations } = require('./cases/ods-only');
+  for (const option of contentOptions) {
+    const file = path.join(casesDir, 'content-home-page', `${option}.tsx`);
+    const source = fs.readFileSync(file, 'utf8');
+    assert.deepEqual(odsViolations(source, file), [], option);
+    assert.doesNotMatch(source, /className/, option);
+  }
+});
+
+test('content-home-page: each option renders on the server with one header, one main and one h1; only docs has a footer', async () => {
+  for (const option of contentOptions) {
+    const markup = await render('content-home-page', option);
+    assert.equal((markup.match(/<h1[\s>]/g) || []).length, 1, `${option} h1`);
+    assert.equal((markup.match(/<header[\s>]/g) || []).length, 1, `${option} header`);
+    assert.equal((markup.match(/<main[\s>]/g) || []).length, 1, `${option} main`);
+    assert.equal((markup.match(/<footer[\s>]/g) || []).length, option === 'docs' ? 1 : 0, `${option} footer`);
+  }
+});
+
+test('content-home-page docs: three media rows that zigzag, each with one check line, then six section links', async () => {
+  const markup = await render('content-home-page', 'docs');
+  const rows = [...markup.matchAll(/<article[^>]*>[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.map((r) => r.includes('lg:order-2')), [false, true, false]);
+  for (const r of rows) assert.equal((r.match(/<li/g) || []).length, 1);
+  const tail = markup.slice(markup.indexOf('id="docs-places"'));
+  assert.equal((tail.match(/<a [^>]*href="#(start|parts|cases|tokens|motion|changes)"/g) || []).length >= 6, true);
+});
+
+test('content-home-page portfolio: a clear bar over a panel under it, four tiles with two locked, then tabs over masonry', async () => {
+  const markup = await render('content-home-page', 'portfolio');
+  assert.match(markup, /class="sticky top-0 z-10"/);
+  const sections = [...markup.matchAll(/<section[^>]*>/g)].map((m) => m[0]);
+  assert.match(sections[0], /mt-\[calc\(-1\*var\(--os-header-offset,0px\)\)\]/);
+  const hero = markup.slice(markup.indexOf(sections[0]), markup.indexOf(sections[1]));
+  assert.equal((hero.match(/<li[\s>]/g) || []).length, 4);
+  assert.equal((hero.match(/>Password</g) || []).length, 2);
+  assert.match(hero, /lg:grid-cols-4/);
+  assert.equal((markup.match(/role="tab"/g) || []).length, 5);
+  assert.match(markup, /id="portfolio-tab-all"[^>]*aria-selected="true"/);
+  assert.match(markup, /aria-labelledby="portfolio-projects-heading"/);
+});

@@ -74,6 +74,8 @@ import ConnectionStatus_RowExample from "../cases/connection-status/row";
 import ConnectionStatus_CardExample from "../cases/connection-status/card";
 import ContactPage_FormExample from "../cases/contact-page/form";
 import ContactPage_LinksExample from "../cases/contact-page/links";
+import ContentHomePage_DocsExample from "../cases/content-home-page/docs";
+import ContentHomePage_PortfolioExample from "../cases/content-home-page/portfolio";
 import ConversationStarters_ChipsExample from "../cases/conversation-starters/chips";
 import ConversationStarters_NoneExample from "../cases/conversation-starters/none";
 import CookieChoice_BannerExample from "../cases/cookie-choice/banner";
@@ -399,6 +401,8 @@ export const ConnectionStatus_Row: Story = { tags: ["shell"], render: () => <Con
 export const ConnectionStatus_Card: Story = { render: () => <ConnectionStatus_CardExample /> };
 export const ContactPage_Form: Story = { tags: ["shell"], render: () => <ContactPage_FormExample /> };
 export const ContactPage_Links: Story = { tags: ["shell"], render: () => <ContactPage_LinksExample /> };
+export const ContentHomePage_Docs: Story = { tags: ["shell"], render: () => <ContentHomePage_DocsExample /> };
+export const ContentHomePage_Portfolio: Story = { tags: ["shell"], render: () => <ContentHomePage_PortfolioExample /> };
 export const ConversationStarters_Chips: Story = { render: () => <ConversationStarters_ChipsExample /> };
 export const ConversationStarters_None: Story = { render: () => <ConversationStarters_NoneExample /> };
 export const CookieChoice_Banner: Story = { tags: ["shell"], render: () => <CookieChoice_BannerExample /> };
