@@ -80,7 +80,7 @@ export const Masonry: Story = {
   name: "Masonry of twelve project cards",
   render: () => (
     <Page>
-      <CardGrid arrangement="masonry">{projectCards}</CardGrid>
+      <CardGrid layout="masonry">{projectCards}</CardGrid>
     </Page>
   ),
 };
@@ -91,7 +91,7 @@ export const MasonryOnAPhone: Story = {
   tags: ["phone"],
   render: () => (
     <Page>
-      <CardGrid arrangement="masonry">{projectCards.slice(0, 6)}</CardGrid>
+      <CardGrid layout="masonry">{projectCards.slice(0, 6)}</CardGrid>
     </Page>
   ),
 };
@@ -108,7 +108,7 @@ export const Flow: Story = {
   name: "Flow of four steps",
   render: () => (
     <Page>
-      <CardGrid arrangement="flow">{flowCards}</CardGrid>
+      <CardGrid layout="flow">{flowCards}</CardGrid>
     </Page>
   ),
 };
@@ -119,7 +119,7 @@ export const FlowOnAPhone: Story = {
   tags: ["phone"],
   render: () => (
     <Page>
-      <CardGrid arrangement="flow">{flowCards}</CardGrid>
+      <CardGrid layout="flow">{flowCards}</CardGrid>
     </Page>
   ),
 };
@@ -143,7 +143,7 @@ const Changing = () => {
         <button type="button" onClick={() => setShown(false)}>Remove</button>
       </div>
       {shown && (
-        <CardGrid arrangement={masonry ? "masonry" : "grid"} as={asDiv ? "div" : "ul"}>
+        <CardGrid layout={masonry ? "masonry" : "grid"} as={asDiv ? "div" : "ul"}>
           {swapped ? [cards[0], tall, ...cards.slice(2)] : cards}
         </CardGrid>
       )}

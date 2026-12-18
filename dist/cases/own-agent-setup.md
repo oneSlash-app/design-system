@@ -12,7 +12,7 @@ For: a marketing site, an app
 - Let the `CopyField` say 'Copied' for 2 seconds, only after the clipboard took the text.
 - Add a link that reads 'Setup Guide' on a public page, as a `Link` to a page of the same site. It opens in the same tab.
 - For `step-cards`, put one step in each `Card` with a `number`, two to four of them, in a `CardGrid` whose `columns` is the number of cards. Put the `CopyField` above the cards, so the first step can point to it. A card holds words only.
-- For `flow`, use `CardGrid arrangement="flow"` with two to four `Card`s in the order a request takes. Put it in a `SiteSection`, which is as wide as the page, so a row of four has room. It draws the arrows and hides them from a screen reader, so each card's words must make sense without them.
+- For `flow`, use `CardGrid layout="flow"` with two to four `Card`s in the order a request takes. Put it in a `SiteSection`, which is as wide as the page, so a row of four has room. It draws the arrows and hides them from a screen reader, so each card's words must make sense without them.
 - Keep the section a second action of the page, as the rule 'A marketing page asks for one main action, in the same words everywhere' says. The page's primary Button stays 'Sign Up'.
 - Put the address in a `SettingsSection` inside the app, with one line that says the agent acts as the person.
 - List the steps for each kind of client in an `Accordion` under the address, one item per client, with the first item open. Number the steps in a `List`.
@@ -32,7 +32,7 @@ For: a marketing site, an app
 - Do not give the section a primary Button on a public page. The page's main action is 'Sign Up'.
 - Do not use an icon-only Button to copy the address. `CopyField` has a Button with words.
 - Do not revoke an app on the first press.
-- Do not draw arrows by hand between boxes, as text or as pictures. `CardGrid arrangement="flow"` draws them, and the boxes stay a list.
+- Do not draw arrows by hand between boxes, as text or as pictures. `CardGrid layout="flow"` draws them, and the boxes stay a list.
 - Do not make a step card or a flow box a link. 'Setup Guide' is the one link of the section.
 
 ## Option: Section on a public page
@@ -328,7 +328,7 @@ export default function OwnAgentSetupFlow() {
           <SectionIntro id="own-agent-setup-flow-intro" name="For your agent" statement="Your agent reaches Acme through one address." />
           {/* Four boxes in the order a request takes. One row with arrows from lg, a column with arrows down on a phone.
               The arrows are hidden from a screen reader, which reads the boxes as a list in this order. */}
-          <CardGrid arrangement="flow">
+          <CardGrid layout="flow">
             <Card title="Your agent" body="The agent you already use, on your computer or in your editor." />
             <Card title="The address" body="Your agent sends each request to the server address below." />
             <Card title="Your Acme login" body="You log in to Acme once, when the agent connects, and choose Allow." />

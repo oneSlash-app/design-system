@@ -25,7 +25,7 @@ module.exports = {
     "Put the categories over the cards as the case 'Category filter on an index' says for `many`: a `TabsContainer` named by the heading of the list, one `Tab` for each category with 'All' first, a `TabPanel` for each, and a count line with `role=\"status\"`.",
     'Use `CardGrid columns={3}` of `Card look="open"`, with a `picture`, the project as the `title`, and the client or the product in `meta`.',
     'For `grid`, give every card the same `pictureRatio`, such as 4 / 3.',
-    'For `masonry`, use `CardGrid arrangement="masonry"` and leave `pictureRatio` out, so each picture keeps its shape. Give each `Image` its `width` and `height`, so the space is kept before it loads.',
+    'For `masonry`, use `CardGrid layout="masonry"` and leave `pictureRatio` out, so each picture keeps its shape. Give each `Image` its `width` and `height`, so the space is kept before it loads.',
     'Make the whole card one link to the project with `href`. It is named by its title, so the picture passes `alt=""`.',
     "Mark a project behind a password with `locked=\"Password\"`. The card still goes to its page, which asks for the password as the case 'Password gate' says.",
     'Put a `SiteSection` in `PageShell sections`, so three columns have room.',

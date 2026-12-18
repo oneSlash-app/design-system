@@ -27,7 +27,7 @@ interface AccordionProps {
     linkable?: boolean;
     /** Prefixes the ids of the items and their panels */
     id: string;
-    /** `ruled` has hairlines between the items and no box. `boxed` sets each item in its own box on the panel color, with a gap between. Default `ruled`. */
+    /** `ruled` has hairlines between the items and no box. `boxed` sets each item in its own box on the panel color, with `Card`'s box padding and a gap between. Default `ruled`. */
     look?: 'ruled' | 'boxed';
     /** `chevron` turns over when open. `plus` turns to a cross when open. Default `chevron`. */
     icon?: 'chevron' | 'plus';

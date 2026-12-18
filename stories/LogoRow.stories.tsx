@@ -25,7 +25,7 @@ const mark = (n: number) => (
   </svg>
 );
 
-const names = ["Kestrelby", "Velloway", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Dunmarrow", "Oakmont", "Pinecrest", "Pellisand", "Orrowick", "Cobalt Row"];
+const names = ["Kestrelby", "Velloway", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Dunmarrow", "Larkwend", "Pinecrest", "Pellisand", "Orrowick", "Cobalt Row"];
 const items = (count: number) => names.slice(0, count).map((name, i) => ({ logo: mark(i), name }));
 
 const Page = ({ children }: { children: React.ReactNode }) => <div style={{ padding: 24, maxWidth: 1100 }}>{children}</div>;

@@ -176,6 +176,7 @@ Changes made in batch 3:
 - **An accent card sets all its words in the primary text color.** The secondary color is under 4.5:1 on the accent fill in dark mode. The fill is `bg-background-accent200`.
 - **An accent card always has the box's corners and padding**, even with `look="open"`. An accent fill with no padding looks broken.
 - **A box card that is a link takes `LinkCard`'s hover fill** (`hover:bg-background-accent200`), when it is not the accent card. It gives the same cue as `LinkCard` to a card with no picture.
+- **An accent card that is a link fills one accent step further on hover** (`hover:bg-background-accent300`), with the same transition as the box link card, off under reduced motion. The owner picked this in review. Primary text on `accent300` is 6.66:1 or more in every theme and mode.
 - **`tag` takes any element**, not only words, since a `Tag` with an icon or a color needs one. Its note says to pass a static `Tag`.
 
 ### Card layouts: `CardGrid` (new)
@@ -186,7 +187,7 @@ Layout only. The cards inside are `Card`s.
 |---|---|
 | `columns` | 2, 3, 4. One column on a phone, two on a tablet. In `masonry`, two on a phone |
 | `ruled` | boolean. Hairlines between cards, for cards with `look="open"` |
-| `arrangement` | `grid` (default), `masonry` |
+| `layout` | `grid` (default), `masonry` |
 
 - One `accent` card per grid at most. The `feature-grid` limit of six cards stays.
 - `masonry` lets each card keep its own height. Cards stay in list order in the page, placed with grid rows that span their height, so a screen reader and the Tab key read across the rows, as the eye does. The spans are measured with `ResizeObserver`. Before the script runs, or without it, the cards sit in a plain grid. No `grid-auto-flow: dense`, which would change the order.
@@ -196,8 +197,8 @@ Changes made in batch 3:
 
 - **In a grid, cards in one row are the same height.** Each card stretches to the height of its row. Without this, box cards had uneven heights and `wordsAt="foot"` did nothing.
 - **Masonry cards are 24px to 31px apart.** The script sets the row gap to 0 once it has measured, and each card spans its height plus 24px in 8px rows. The first draft kept a 24px row gap, which put 24px to 55px between cards.
-- **`ruled` works with the `grid` arrangement only.** Hairlines across rows mean nothing in a masonry.
-- **`arrangement` gains `flow`**, for steps in order. From `lg` the cards sit in one row with an arrow between each; below `lg` they sit in a column with an arrow down. It is for 2 to 4 cards, and `columns` is not used. The arrows are hidden from a screen reader. No part drew arrows, and the `own-agent-setup` `flow` option needs them.
+- **`ruled` works with the `grid` layout only.** Hairlines across rows mean nothing in a masonry.
+- **`layout` gains `flow`**, for steps in order. From `lg` the cards sit in one row with an arrow between each; below `lg` they sit in a column with an arrow down. It is for 2 to 4 cards, and `columns` is not used. The arrows are hidden from a screen reader. No part drew arrows, and the `own-agent-setup` `flow` option needs them.
 
 ### Feature cards: `feature-grid` options (case only)
 
@@ -249,7 +250,7 @@ Changes made in batch 3:
 
 - **Both are built from `Card` and `CardGrid`**, with `CopyField` for the address, not from released parts only.
 - **`step-cards` puts one `CopyField` above the numbered cards**, not code in each card. `Card` has no place for a control, and adding one is a design change for the owner to make.
-- **`flow` uses the new `CardGrid arrangement="flow"`** for the arrows (see `CardGrid`).
+- **`flow` uses the new `CardGrid layout="flow"`** for the arrows (see `CardGrid`).
 - **`flow` sits in `PageShell sections` with a `SiteSection`.** In the plain page column, words broke mid-word at 1024px.
 
 ### Pricing: `PlanGrid` (new)
@@ -281,6 +282,7 @@ Changes made in batch 3:
 
 - **`grow` takes 600ms, not 500ms.** There is no 500ms duration token, and the batch adds no token. It uses the section duration and the `ease-section` easing.
 - **The growing grid sits inside the answer's region, and `hidden` stays on the region.** In Tailwind v3, a `grid` class wins over `[hidden]`, so a closed answer would show. In server HTML and with no script, a closed answer is `hidden`, as without `grow`. Once the script runs it closes by height and is `inert`.
+- **A boxed item takes `Card`'s box padding** (`p-large md:p-xxlarge`) and keeps the panel fill. The owner picked this in review.
 - **The `faq` case gets a `boxed` option**: `SectionIntro layout="beside"` with a boxed `Accordion` that grows, with the plus. It sits in `PageShell sections` with a `SiteSection`, for the same reason as `flow`.
 
 ### Closing: `Closing` (new)
@@ -307,7 +309,7 @@ Changed in batch 3: **`case-study` opens with `PageHeader level={1}`, not `Hero`
 
 ### Work list: `work-index` (new case)
 
-Options: `grid` (`CardGrid` of open `Card`s) and `masonry` (`CardGrid arrangement="masonry"`). Both can sit under `category-filter` tabs and use `locked` for work behind a password.
+Options: `grid` (`CardGrid` of open `Card`s) and `masonry` (`CardGrid layout="masonry"`). Both can sit under `category-filter` tabs and use `locked` for work behind a password.
 
 Changed in batch 3: **the whole card is the link, named by its title.** On jinhwankim.com only the picture is a link, named by its alt text. ODS keeps one link per card with a name a reader can use. The case's note on what is not built yet says so.
 

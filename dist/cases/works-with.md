@@ -47,7 +47,7 @@ const shapes = [
 const mark = (i: number) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shapes[i % shapes.length]}%3C/svg%3E`;
 
-const tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow', 'Dunmarrow', 'Oakmont', 'Pinecrest', 'Pellisand', 'Orrowick', 'Cobalt Row'];
+const tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow', 'Dunmarrow', 'Larkwend', 'Pinecrest', 'Pellisand', 'Orrowick', 'Cobalt Row'];
 
 export default function WorksWithWrap() {
   return (

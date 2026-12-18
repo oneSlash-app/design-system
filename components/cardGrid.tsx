@@ -9,7 +9,7 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 export interface CardGridProps {
   /** How many columns from `lg` (1024px) up. Default 3. */
   columns?: 2 | 3 | 4;
-  /** Hairlines between the cards in place of a gap. Meant for `Card look="open"`. Works with the `grid` arrangement only. */
+  /** Hairlines between the cards in place of a gap. Meant for `Card look="open"`. Works with the `grid` layout only. */
   ruled?: boolean;
   /**
    * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
@@ -20,7 +20,7 @@ export interface CardGridProps {
    * It is for 2 to 4 cards. The row has a column per card, so `columns` is not used. Past 4, the cards wrap to a new row, and the
    * arrow at the end of a row shows only in the column. The arrows are hidden from a screen reader. Default `grid`.
    */
-  arrangement?: 'grid' | 'masonry' | 'flow';
+  layout?: 'grid' | 'masonry' | 'flow';
   /** The cards, in reading order. Tab and a screen reader follow this order. Give each card a `key`, so masonry knows when a card comes in or goes out and measures the cards again. */
   children: React.ReactNode;
   /** `ul` reads the cards as a list, each in an `li`. Use `div` when the cards are not a list. Default `ul`. */
@@ -40,11 +40,11 @@ const ROW_UNIT = 8;
 // Joins the class names that are set, so no stray spaces reach the markup
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
 
-export default function CardGrid({ columns = 3, ruled = false, arrangement = 'grid', children, as = 'ul', className = '' }: CardGridProps) {
+export default function CardGrid({ columns = 3, ruled = false, layout = 'grid', children, as = 'ul', className = '' }: CardGridProps) {
   const listRef = useRef<HTMLElement | null>(null);
-  const masonry = arrangement === 'masonry';
-  const flow = arrangement === 'flow';
-  const lines = ruled && arrangement === 'grid';
+  const masonry = layout === 'masonry';
+  const flow = layout === 'flow';
+  const lines = ruled && layout === 'grid';
   const cards = React.Children.toArray(children);
   const across = Math.min(4, Math.max(2, cards.length)) as 2 | 3 | 4;
   // Changes when a card comes in or goes out, even when the number of cards stays the same
@@ -94,7 +94,7 @@ export default function CardGrid({ columns = 3, ruled = false, arrangement = 'gr
     lines && '[clip-path:inset(1px_0_0_1px)]',
     className,
   );
-  // In the grid arrangement the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
+  // In the grid layout the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
   // A masonry card keeps its own height.
   const itemClass = cx(flow && 'relative', 'min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
   const Item = as === 'ul' ? 'li' : 'div';

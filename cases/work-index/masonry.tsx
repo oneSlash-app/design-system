@@ -72,7 +72,7 @@ export default function WorkIndexMasonry() {
                 {/* Three columns from lg, two on a phone. Each picture keeps its own shape, so a card is as tall as its picture,
                     and the cards stack up tight in their columns. Tab and a screen reader still go in list order, across the top row first.
                     Each card is one link named by its title, so the picture passes alt="". */}
-                <CardGrid columns={3} arrangement="masonry">
+                <CardGrid columns={3} layout="masonry">
                   {inCategory(c.value).map((p) => (
                     <Card
                       key={p.id}

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship the parts for the middle of a site page, so the sections between the hero and the closing can be built from ODS: `Card`, `CardGrid` (with a masonry arrangement), `MediaRow`, `LogoRow`, `PlanGrid`, and `Accordion` boxes with a plus that grows open. Then the case options that use them.
+**Goal:** Ship the parts for the middle of a site page, so the sections between the hero and the closing can be built from ODS: `Card`, `CardGrid` (with a masonry layout), `MediaRow`, `LogoRow`, `PlanGrid`, and `Accordion` boxes with a plus that grows open. Then the case options that use them.
 
 **Architecture:** Plain React parts in `components/`, one job each. `Card` is content; `CardGrid` is layout only. Masonry keeps list order and places cards with measured row spans (one `ResizeObserver`), and falls back to a plain grid with no script. `Accordion` gains props; its released markup stays byte-identical without them. Shared bits (a list with checks, the masonry span math) go in `internal/`.
 
@@ -84,7 +84,7 @@ Recorded in the design doc in Task 10, and listed for the owner on the review pa
 
 **Interfaces:**
 - Produces `spanFor(height: number, rowUnit: number, rowGap: number): number` in `internal/masonry.ts`: `Math.max(1, Math.ceil((height + rowGap) / (rowUnit + rowGap)))`.
-- Produces `CardGrid` (named and default): `columns?: 2 | 3 | 4` (default 3), `ruled?: boolean`, `arrangement?: 'grid' | 'masonry'` (default `grid`), `children`, `as?: 'div' | 'ul'` (default `ul`, each child wrapped in `li`), `className?`.
+- Produces `CardGrid` (named and default): `columns?: 2 | 3 | 4` (default 3), `ruled?: boolean`, `layout?: 'grid' | 'masonry'` (default `grid`), `children`, `as?: 'div' | 'ul'` (default `ul`, each child wrapped in `li`), `className?`.
   - Columns: one on a phone, two from `sm`, `columns` from `lg`. With `masonry`: two on a phone, `columns` from `lg`.
   - Gaps: `grid` uses the large gap. `masonry` uses the inventory's 16px between columns and 24px between cards in a column (`gap-x-large gap-y-xlarge` if those are 16px and 24px; confirm against the tokens).
   - `ruled`: hairlines between cards (`divide`-style borders in `border-misc-divider`, works across rows and columns), no gap fill. Meant for `Card look="open"`.
@@ -146,7 +146,7 @@ Recorded in the design doc in Task 10, and listed for the owner on the review pa
 
 ### Task 9: Cases, part 3: `work-index`, `long-form-page case-study`
 
-- `work-index` (new case, area content, surface site): options `grid` (`CardGrid columns={3}` of `Card look="open"` with picture, title, meta, some `locked`) and `masonry` (`CardGrid arrangement="masonry"`, pictures of different shapes). Under `category-filter` tabs (`many` option's parts). Use-when lines: pictures of one shape; pictures that keep their own shape.
+- `work-index` (new case, area content, surface site): options `grid` (`CardGrid columns={3}` of `Card look="open"` with picture, title, meta, some `locked`) and `masonry` (`CardGrid layout="masonry"`, pictures of different shapes). Under `category-filter` tabs (`many` option's parts). Use-when lines: pictures of one shape; pictures that keep their own shape.
 - `long-form-page`: new option `case-study` ('A project page'): a label, a large title and a lede (`PageHeader level={1}` or `Hero layout="left"`, pick the one that gives the label; say which), `FactsRow` of five, one wide `Figure` with a caption, sections that open with `SectionIntro` and hold one wide `Figure`, two `Figure`s side by side, or two demo `Card`s in `CardGrid columns={2}`, decisions as `NumberedRow`s, outside links, then a `LinkCard` to the next project.
 - README case count: two new cases (178 cases, 161 design cases), version words unchanged.
 - Commit `feat(cases): work index and case study`.

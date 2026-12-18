@@ -169,12 +169,20 @@ test('Card link cover sits above the picture', () => {
   assert.match(html(h(Card, { ...base, picture, picturePlacement: 'foot', href: '/plans' })), /<a class="[^"]*after:z-\[1\][^"]*"/);
 });
 
-test('Card box link fills on hover as LinkCard does; open and accent cards do not', () => {
+test('Card box link fills on hover as LinkCard does; an open link card does not', () => {
   const box = rootClass(html(h(Card, { ...base, href: '/plans' })));
   for (const c of ['transition-colors', 'hover:bg-background-accent200', 'motion-reduce:transition-none']) assert.ok(box.includes(c), c);
   assert.ok(!rootClass(html(h(Card, base))).includes('hover:bg-background-accent200'));
   assert.ok(!rootClass(html(h(Card, { ...base, look: 'open', href: '/plans' }))).some((c) => c.startsWith('hover:')));
-  assert.ok(!rootClass(html(h(Card, { ...base, accent: true, href: '/plans' }))).some((c) => c.startsWith('hover:')));
+});
+
+test('Card accent link fills with the next accent step on hover; an accent card that is not a link does not', () => {
+  for (const look of ['box', 'open']) {
+    const accent = rootClass(html(h(Card, { ...base, look, accent: true, href: '/plans' })));
+    for (const c of ['bg-background-accent200', 'transition-colors', 'hover:bg-background-accent300', 'motion-reduce:transition-none']) assert.ok(accent.includes(c), `${look}: ${c}`);
+    assert.ok(!accent.includes('hover:bg-background-accent200'), look);
+  }
+  assert.ok(!rootClass(html(h(Card, { ...base, accent: true }))).some((c) => c.startsWith('hover:') || c === 'transition-colors'));
 });
 
 test('Card accent keeps the box corners and padding with the open look', () => {
@@ -243,20 +251,20 @@ test('CardGrid grid item is a one-cell grid, so a card fills its row; a masonry 
     assert.equal(li.length, 3);
     assert.ok(li.every((c) => c.includes('grid') && c.includes('min-w-0')), JSON.stringify(li));
   }
-  const masonry = items(html(h(CardGrid, { arrangement: 'masonry' }, ...three)));
+  const masonry = items(html(h(CardGrid, { layout: 'masonry' }, ...three)));
   assert.ok(masonry.every((c) => !c.includes('grid')), JSON.stringify(masonry));
 });
 
 test('CardGrid masonry has two columns on a phone and the columns asked from lg, 16px across and 24px down', () => {
   for (const columns of [2, 3, 4]) {
-    const classes = listClass(html(h(CardGrid, { columns, arrangement: 'masonry' }, ...three)));
+    const classes = listClass(html(h(CardGrid, { columns, layout: 'masonry' }, ...three)));
     for (const c of ['grid', 'grid-cols-2', `lg:grid-cols-${columns}`, 'gap-x-large', 'gap-y-xlarge', 'items-start']) assert.ok(classes.includes(c), `${columns}: ${c}`);
     assert.ok(!classes.includes('grid-cols-1') && !classes.some((c) => c.startsWith('sm:')), classes.join(' '));
   }
 });
 
 test('CardGrid masonry server markup is a plain grid with no row sizes or spans', () => {
-  const out = html(h(CardGrid, { arrangement: 'masonry' }, ...three));
+  const out = html(h(CardGrid, { layout: 'masonry' }, ...three));
   assert.doesNotMatch(out, /style=|grid-auto-rows|auto-rows|row-end|row-span|dense/);
 });
 
@@ -277,7 +285,7 @@ test('CardGrid flow is one column with arrows down, and one row per card from lg
   const four = [...three, h('p', { key: 'd' }, 'Four')];
   for (const [cards, across] of [[three, 3], [four, 4], [three.slice(0, 2), 2]]) {
     // `columns` is not used: the row has a column per card
-    const out = html(h(CardGrid, { arrangement: 'flow', columns: 2 }, ...cards));
+    const out = html(h(CardGrid, { layout: 'flow', columns: 2 }, ...cards));
     const classes = listClass(out);
     for (const c of ['grid', 'grid-cols-1', `lg:grid-cols-${across}`, 'gap-xlarge']) assert.ok(classes.includes(c), `${across}: ${c}`);
     assert.ok(!classes.some((c) => c.startsWith('sm:')), classes.join(' '));
@@ -295,13 +303,13 @@ test('CardGrid flow is one column with arrows down, and one row per card from lg
     assert.ok(li.every((m) => m[1].split(' ').includes('relative')));
   }
   // The text of the list is the cards alone, in order
-  const text = html(h(CardGrid, { arrangement: 'flow' }, ...three)).replace(/<span aria-hidden="true".*?<\/span>/g, '').replace(/<[^>]+>/g, '');
+  const text = html(h(CardGrid, { layout: 'flow' }, ...three)).replace(/<span aria-hidden="true".*?<\/span>/g, '').replace(/<[^>]+>/g, '');
   assert.equal(text, 'OneTwoThree');
 });
 
 test('CardGrid flow past 4 cards: the arrow at the end of a full row shows only in the column', () => {
   const six = ['A', 'B', 'C', 'D', 'E', 'F'].map((t) => h('p', { key: t }, t));
-  const out = html(h(CardGrid, { arrangement: 'flow' }, ...six));
+  const out = html(h(CardGrid, { layout: 'flow' }, ...six));
   assert.ok(listClass(out).includes('lg:grid-cols-4'));
   const arrows = out.match(/<span aria-hidden="true" class="([^"]*)"/g) || [];
   assert.equal(arrows.length, 5);
@@ -310,7 +318,7 @@ test('CardGrid flow past 4 cards: the arrow at the end of a full row shows only 
 });
 
 test('CardGrid grid and masonry markup has no arrows and no relative item', () => {
-  for (const props of [null, { ruled: true }, { arrangement: 'masonry' }]) {
+  for (const props of [null, { ruled: true }, { layout: 'masonry' }]) {
     const out = html(h(CardGrid, props, ...three));
     assert.doesNotMatch(out, /aria-hidden|lucide|relative/);
   }
@@ -623,7 +631,25 @@ test('Accordion boxed has no rules: each item is a panel box with a gap between'
   assert.ok(root.some((c) => c.startsWith('gap-')));
   const boxes = out.match(/<div class="[^"]*rounded-container bg-background-panel[^"]*"><h3/g) || [];
   assert.equal(boxes.length, 2);
-  assert.match(boxes[0], /px-/);
+});
+
+test('Accordion boxed items take Card box padding, and the button and answer drop their own space', () => {
+  const out = accordion({ look: 'boxed', defaultOpen: ['refunds'] });
+  const cardBox = rootClass(html(h(Card, { title: 'Plans' }))).filter((c) => /^(md:)?p[xy]?-/.test(c));
+  assert.deepEqual(cardBox, ['p-large', 'md:p-xxlarge']);
+  const boxes = [...out.matchAll(/<div class="([^"]*rounded-container bg-background-panel[^"]*)"><h3/g)].map((m) => m[1].split(/\s+/));
+  assert.equal(boxes.length, 2);
+  for (const box of boxes) {
+    for (const c of cardBox) assert.ok(box.includes(c), c);
+    assert.ok(box.includes('bg-background-panel'));
+  }
+  const button = out.match(/<button[^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(!button.some((c) => /^p[ytb]?-/.test(c)), button.join(' '));
+  const panel = out.match(/<div id="faq-refunds-panel"[^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(panel.includes('pt-medium') && !panel.includes('pb-4'), panel.join(' '));
+  // With grow the answer's space sits inside the growing grid, so a closed answer has no height
+  const grown = accordion({ look: 'boxed', grow: true });
+  assert.match(grown, /<div class="overflow-hidden"><div class="pt-medium text-body1 text-fg-secondary">/);
 });
 
 test('Accordion plus icon turns 45 degrees when open, with the chevron transition and reduced motion', () => {

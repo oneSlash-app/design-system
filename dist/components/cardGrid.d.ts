@@ -2,7 +2,7 @@ import React from 'react';
 export interface CardGridProps {
     /** How many columns from `lg` (1024px) up. Default 3. */
     columns?: 2 | 3 | 4;
-    /** Hairlines between the cards in place of a gap. Meant for `Card look="open"`. Works with the `grid` arrangement only. */
+    /** Hairlines between the cards in place of a gap. Meant for `Card look="open"`. Works with the `grid` layout only. */
     ruled?: boolean;
     /**
      * `grid` lines the cards up in rows: one column on a phone, two from `sm` (640px), `columns` from `lg`.
@@ -13,12 +13,12 @@ export interface CardGridProps {
      * It is for 2 to 4 cards. The row has a column per card, so `columns` is not used. Past 4, the cards wrap to a new row, and the
      * arrow at the end of a row shows only in the column. The arrows are hidden from a screen reader. Default `grid`.
      */
-    arrangement?: 'grid' | 'masonry' | 'flow';
+    layout?: 'grid' | 'masonry' | 'flow';
     /** The cards, in reading order. Tab and a screen reader follow this order. Give each card a `key`, so masonry knows when a card comes in or goes out and measures the cards again. */
     children: React.ReactNode;
     /** `ul` reads the cards as a list, each in an `li`. Use `div` when the cards are not a list. Default `ul`. */
     as?: 'div' | 'ul';
     className?: string;
 }
-export default function CardGrid({ columns, ruled, arrangement, children, as, className }: CardGridProps): React.JSX.Element;
+export default function CardGrid({ columns, ruled, layout, children, as, className }: CardGridProps): React.JSX.Element;
 export { CardGrid };

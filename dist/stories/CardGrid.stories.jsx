@@ -71,7 +71,7 @@ export var FourAcrossRuled = {
 export var Masonry = {
     name: "Masonry of twelve project cards",
     render: function () { return (<Page>
-      <CardGrid arrangement="masonry">{projectCards}</CardGrid>
+      <CardGrid layout="masonry">{projectCards}</CardGrid>
     </Page>); },
 };
 // Shot at 375px only (the "phone" tag): two columns.
@@ -79,7 +79,7 @@ export var MasonryOnAPhone = {
     name: "Masonry on a phone",
     tags: ["phone"],
     render: function () { return (<Page>
-      <CardGrid arrangement="masonry">{projectCards.slice(0, 6)}</CardGrid>
+      <CardGrid layout="masonry">{projectCards.slice(0, 6)}</CardGrid>
     </Page>); },
 };
 var flowCards = [
@@ -92,7 +92,7 @@ var flowCards = [
 export var Flow = {
     name: "Flow of four steps",
     render: function () { return (<Page>
-      <CardGrid arrangement="flow">{flowCards}</CardGrid>
+      <CardGrid layout="flow">{flowCards}</CardGrid>
     </Page>); },
 };
 // Shot at 375px only (the "phone" tag): one column with arrows down.
@@ -100,7 +100,7 @@ export var FlowOnAPhone = {
     name: "Flow on a phone",
     tags: ["phone"],
     render: function () { return (<Page>
-      <CardGrid arrangement="flow">{flowCards}</CardGrid>
+      <CardGrid layout="flow">{flowCards}</CardGrid>
     </Page>); },
 };
 // For tests/interactions.spec.ts only: swap a card for a taller one (same count), switch to a div, to grid, or take the grid away.
@@ -118,7 +118,7 @@ var Changing = function () {
         <button type="button" onClick={function () { return setMasonry(false); }}>Grid</button>
         <button type="button" onClick={function () { return setShown(false); }}>Remove</button>
       </div>
-      {shown && (<CardGrid arrangement={masonry ? "masonry" : "grid"} as={asDiv ? "div" : "ul"}>
+      {shown && (<CardGrid layout={masonry ? "masonry" : "grid"} as={asDiv ? "div" : "ul"}>
           {swapped ? __spreadArray([cards[0], tall], cards.slice(2), true) : cards}
         </CardGrid>)}
     </Page>);

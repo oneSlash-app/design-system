@@ -28,7 +28,7 @@ var shapes = [
 var mark = function (n) { return (<svg width={28} height={28} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     {shapes[n % shapes.length]}
   </svg>); };
-var names = ["Kestrelby", "Velloway", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Dunmarrow", "Oakmont", "Pinecrest", "Pellisand", "Orrowick", "Cobalt Row"];
+var names = ["Kestrelby", "Velloway", "Paperline", "Harbor & Co", "Fernway", "Quillbase", "Tallow", "Dunmarrow", "Larkwend", "Pinecrest", "Pellisand", "Orrowick", "Cobalt Row"];
 var items = function (count) { return names.slice(0, count).map(function (name, i) { return ({ logo: mark(i), name: name }); }); };
 var Page = function (_a) {
     var children = _a.children;

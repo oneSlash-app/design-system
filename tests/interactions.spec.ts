@@ -11900,6 +11900,27 @@ test.describe('Card', () => {
     await expect.poll(() => card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
   });
 
+  test('an accent link card fills with the next accent step on hover', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=components-card--accent&viewMode=story');
+    const card = page.locator('article').nth(1);
+    await expect(card).toBeVisible();
+    // The color accent300 resolves to on this page
+    const next = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.backgroundColor = 'rgb(var(--os-color-background-accent300))';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    });
+    const before = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(before).not.toBe(next);
+    expect(await card.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
+    await card.hover();
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(next);
+  });
+
   test('the picture grows on hover and on focus', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(linkStory);
@@ -12051,7 +12072,7 @@ const h = React.createElement;
 const sizes = [[400, 300], [300, 450], [400, 400], [400, 225], [300, 400], [400, 500]];
 const svg = (w, hh) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '"><rect width="' + w + '" height="' + hh + '" fill="#dfe9f2"/></svg>');
 process.stdout.write(require('react-dom/server').renderToStaticMarkup(
-  h(CardGrid, { arrangement: 'masonry' }, sizes.map(([w, hh], i) => h(Card, { key: i, look: 'open', href: '#' + i, title: 'Card ' + (i + 1),
+  h(CardGrid, { layout: 'masonry' }, sizes.map(([w, hh], i) => h(Card, { key: i, look: 'open', href: '#' + i, title: 'Card ' + (i + 1),
     picture: h('img', { src: svg(w, hh), width: w, height: hh, alt: '', style: { display: 'block', width: '100%', height: 'auto' } }) })))));`,
       ],
       { cwd: root, encoding: 'utf8' },
@@ -12118,7 +12139,7 @@ process.stdout.write(require('react-dom/server').renderToStaticMarkup(
     expect(left).toEqual([]);
   });
 
-  // In the grid arrangement a card fills its cell, so cards in a row are one height and words at the foot line up
+  // In the grid layout a card fills its cell, so cards in a row are one height and words at the foot line up
   test('cards in a grid row are one height and their words end on one line', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/iframe.html?id=cases--feature-grid-points&viewMode=story');

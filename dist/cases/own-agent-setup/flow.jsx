@@ -17,7 +17,7 @@ export default function OwnAgentSetupFlow() {
           <SectionIntro id="own-agent-setup-flow-intro" name="For your agent" statement="Your agent reaches Acme through one address."/>
           {/* Four boxes in the order a request takes. One row with arrows from lg, a column with arrows down on a phone.
             The arrows are hidden from a screen reader, which reads the boxes as a list in this order. */}
-          <CardGrid arrangement="flow">
+          <CardGrid layout="flow">
             <Card title="Your agent" body="The agent you already use, on your computer or in your editor."/>
             <Card title="The address" body="Your agent sends each request to the server address below."/>
             <Card title="Your Acme login" body="You log in to Acme once, when the agent connects, and choose Allow."/>

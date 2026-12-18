@@ -33,7 +33,7 @@ interface AccordionProps {
   linkable?: boolean;
   /** Prefixes the ids of the items and their panels */
   id: string;
-  /** `ruled` has hairlines between the items and no box. `boxed` sets each item in its own box on the panel color, with a gap between. Default `ruled`. */
+  /** `ruled` has hairlines between the items and no box. `boxed` sets each item in its own box on the panel color, with `Card`'s box padding and a gap between. Default `ruled`. */
   look?: 'ruled' | 'boxed';
   /** `chevron` turns over when open. `plus` turns to a cross when open. Default `chevron`. */
   icon?: 'chevron' | 'plus';
@@ -188,7 +188,9 @@ export default function Accordion({
   const boxed = look === 'boxed';
   const Toggle = icon === 'plus' ? Plus : ChevronDown;
   const turned = icon === 'plus' ? 'rotate-45' : 'rotate-180';
-  const answer = 'pb-4 text-body1 text-fg-secondary';
+  // A boxed item takes Card's box padding, so the button and the answer drop their own space above and below. The answer
+  // sits under the title with Card's gap between title and body.
+  const answer = `${boxed ? 'pt-medium' : 'pb-4'} text-body1 text-fg-secondary`;
 
   return (
     <div className={boxed ? 'flex w-full flex-col gap-medium' : 'w-full border-y border-misc-divider divide-y divide-misc-divider'}>
@@ -202,7 +204,7 @@ export default function Accordion({
         const titleId = secondTitle ? `${headingId}-title` : undefined;
         const secondId = secondTitle ? `${headingId}-second` : undefined;
         return (
-          <div key={item.id} className={boxed ? 'rounded-container bg-background-panel px-large' : undefined}>
+          <div key={item.id} className={boxed ? 'rounded-container bg-background-panel p-large md:p-xxlarge' : undefined}>
             <Heading id={headingId} aria-labelledby={titleId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
               <button
                 ref={(el) => {
@@ -216,7 +218,7 @@ export default function Accordion({
                 aria-describedby={secondId}
                 onClick={() => change(toggleOpen(current, item.id, multiple))}
                 onKeyDown={(e) => onKeyDown(e, index)}
-                className={`flex w-full items-center justify-between gap-3 rounded-control py-3 text-left text-subtitle1 text-fg-primary ${focusRing}`}
+                className={`flex w-full items-center justify-between gap-3 rounded-control ${boxed ? '' : 'py-3 '}text-left text-subtitle1 text-fg-primary ${focusRing}`}
               >
                 {secondTitle ? (
                   <span className="flex min-w-0 flex-col">

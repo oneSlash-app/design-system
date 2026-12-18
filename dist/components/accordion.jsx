@@ -151,7 +151,9 @@ export default function Accordion(_a) {
     var boxed = look === 'boxed';
     var Toggle = icon === 'plus' ? Plus : ChevronDown;
     var turned = icon === 'plus' ? 'rotate-45' : 'rotate-180';
-    var answer = 'pb-4 text-body1 text-fg-secondary';
+    // A boxed item takes Card's box padding, so the button and the answer drop their own space above and below. The answer
+    // sits under the title with Card's gap between title and body.
+    var answer = "".concat(boxed ? 'pt-medium' : 'pb-4', " text-body1 text-fg-secondary");
     return (<div className={boxed ? 'flex w-full flex-col gap-medium' : 'w-full border-y border-misc-divider divide-y divide-misc-divider'}>
       {items.map(function (item, index) {
             var isOpen = current.includes(item.id);
@@ -162,11 +164,11 @@ export default function Accordion(_a) {
             // With a second line, names point at the title's own span: a reference to the button would read both lines
             var titleId = secondTitle ? "".concat(headingId, "-title") : undefined;
             var secondId = secondTitle ? "".concat(headingId, "-second") : undefined;
-            return (<div key={item.id} className={boxed ? 'rounded-container bg-background-panel px-large' : undefined}>
+            return (<div key={item.id} className={boxed ? 'rounded-container bg-background-panel p-large md:p-xxlarge' : undefined}>
             <Heading id={headingId} aria-labelledby={titleId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
               <button ref={function (el) {
                     buttons.current[index] = el;
-                }} id={buttonId} type="button" aria-expanded={isOpen} aria-controls={panelId} aria-labelledby={titleId} aria-describedby={secondId} onClick={function () { return change(toggleOpen(current, item.id, multiple)); }} onKeyDown={function (e) { return onKeyDown(e, index); }} className={"flex w-full items-center justify-between gap-3 rounded-control py-3 text-left text-subtitle1 text-fg-primary ".concat(focusRing)}>
+                }} id={buttonId} type="button" aria-expanded={isOpen} aria-controls={panelId} aria-labelledby={titleId} aria-describedby={secondId} onClick={function () { return change(toggleOpen(current, item.id, multiple)); }} onKeyDown={function (e) { return onKeyDown(e, index); }} className={"flex w-full items-center justify-between gap-3 rounded-control ".concat(boxed ? '' : 'py-3 ', "text-left text-subtitle1 text-fg-primary ").concat(focusRing)}>
                 {secondTitle ? (<span className="flex min-w-0 flex-col">
                     <span id={titleId} className="min-w-0 break-words">{item.title}</span>
                     <span id={secondId} className="truncate text-body2 text-fg-secondary">{secondTitle}</span>

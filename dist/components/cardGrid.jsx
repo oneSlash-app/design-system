@@ -18,11 +18,11 @@ var cx = function () {
     return parts.filter(Boolean).join(' ');
 };
 export default function CardGrid(_a) {
-    var _b = _a.columns, columns = _b === void 0 ? 3 : _b, _c = _a.ruled, ruled = _c === void 0 ? false : _c, _d = _a.arrangement, arrangement = _d === void 0 ? 'grid' : _d, children = _a.children, _e = _a.as, as = _e === void 0 ? 'ul' : _e, _f = _a.className, className = _f === void 0 ? '' : _f;
+    var _b = _a.columns, columns = _b === void 0 ? 3 : _b, _c = _a.ruled, ruled = _c === void 0 ? false : _c, _d = _a.layout, layout = _d === void 0 ? 'grid' : _d, children = _a.children, _e = _a.as, as = _e === void 0 ? 'ul' : _e, _f = _a.className, className = _f === void 0 ? '' : _f;
     var listRef = useRef(null);
-    var masonry = arrangement === 'masonry';
-    var flow = arrangement === 'flow';
-    var lines = ruled && arrangement === 'grid';
+    var masonry = layout === 'masonry';
+    var flow = layout === 'flow';
+    var lines = ruled && layout === 'grid';
     var cards = React.Children.toArray(children);
     var across = Math.min(4, Math.max(2, cards.length));
     // Changes when a card comes in or goes out, even when the number of cards stays the same
@@ -68,7 +68,7 @@ export default function CardGrid(_a) {
     masonry ? 'gap-x-large gap-y-xlarge' : flow ? 'gap-xlarge' : !lines && 'gap-large', 
     // Each cell draws the line on its top and left; the list hides the ones on its outer edge
     lines && '[clip-path:inset(1px_0_0_1px)]', className);
-    // In the grid arrangement the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
+    // In the grid layout the item is a grid of one cell, so the card fills the row's height and words at the foot line up.
     // A masonry card keeps its own height.
     var itemClass = cx(flow && 'relative', 'min-w-0', !masonry && 'grid', lines && 'border-l border-t border-misc-divider p-large');
     var Item = as === 'ul' ? 'li' : 'div';
