@@ -1,3 +1,4 @@
+import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import SiteHeader from "../components/siteHeader";
 declare const meta: Meta<typeof SiteHeader>;
@@ -13,3 +14,7 @@ export declare const EmptySectionProbe: Story;
 export declare const Probe: Story;
 export declare const UnmountProbe: Story;
 export declare const Surfaces: Story;
+export declare const FollowsTheTone: Story;
+export declare const FollowsTheToneProbe: StoryObj<React.ComponentProps<typeof SiteHeader> & {
+    turnFirst?: boolean;
+}>;

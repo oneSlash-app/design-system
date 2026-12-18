@@ -79,6 +79,12 @@ interface SiteHeaderProps {
   linksAlign?: 'start' | 'center';
   /** `roll` rolls the letters of each link in the bar on hover and focus; reduced motion keeps them still. The menu's links stay plain. Default 'none'. */
   linkMotion?: 'none' | 'roll';
+  /**
+   * The bar takes the tone of what is under its bottom edge: dark over a `SiteSection` with `tone="inverse"`, or one with
+   * `toneTurn` once it has turned, and the page tone elsewhere. It puts the theme's `.dark` class on the bar only, so the
+   * phone menu keeps the page tone. The colors ease; with reduced motion they change at once. Default false.
+   */
+  followTone?: boolean;
 }
 
 // The bar's classes for each surface; 'solid' is the 2.38.0 string, so a bar without `surface` is unchanged
@@ -90,6 +96,12 @@ const SURFACE_CLASS: Record<SiteHeaderSurface, string> = {
   'clear-until-scrolled':
     'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[first-read=true]:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
 };
+
+// followTone: the bar and its links ease their colors when the tone under them changes. Behind motion-safe, so reduced
+// motion changes at once
+const FOLLOW_TONE = 'motion-safe:transition-colors motion-safe:duration-[var(--os-duration-slide)] motion-safe:ease-out';
+// 'clear-until-scrolled' has its own transition: followTone adds color to its list, so the bar has one transition set
+const CLEAR_UNTIL_SCROLLED_TRANSITION = 'transition-[background-color,border-color,backdrop-filter]';
 
 // A layout effect does not run on the server and warns there
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -122,6 +134,7 @@ export default function SiteHeader({
   surface = 'solid',
   linksAlign = 'start',
   linkMotion = 'none',
+  followTone = false,
 }: SiteHeaderProps) {
   const drawerId = useId();
   const sectionTitleId = useId();
@@ -133,6 +146,8 @@ export default function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   // True until the first read has painted, so a page that opens scrolled shows glass at once and does not fade it in
   const [firstRead, setFirstRead] = useState(true);
+  // Only read with followTone: true while what is under the bar's bottom edge is dark. The server renders the page tone.
+  const [toneDark, setToneDark] = useState(false);
   // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
   const refocusAfterWiden = useRef(false);
 
@@ -183,6 +198,35 @@ export default function SiteHeader({
     };
   }, [surface]);
 
+  // Read the tone under the bar's bottom edge before the first paint, then on scroll (once a frame), on resize, and when
+  // a SiteSection with toneTurn turns (os-tone-change is sent after its class is on the page, so no scroll is needed)
+  useIsomorphicLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!followTone || !bar) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const under = document
+        .elementsFromPoint(window.innerWidth / 2, bar.getBoundingClientRect().bottom - 1)
+        .find((el) => !bar.contains(el));
+      setToneDark(!!under && getComputedStyle(under).getPropertyValue('--os-mode').trim() === 'dark');
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('os-tone-change', read);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('os-tone-change', read);
+      setToneDark(false);
+    };
+  }, [followTone]);
+
   // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
   useEffect(() => {
     if (!menuOpen) return;
@@ -220,7 +264,9 @@ export default function SiteHeader({
             aria-current={link.current ? 'page' : undefined}
             className={`block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ${
               vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2'
-            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${roll ? 'group/roll ' : ''}${focusRing}`}
+            } ${link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary'} ${roll ? 'group/roll ' : ''}${focusRing}${
+              !vertical && followTone ? ` ${FOLLOW_TONE}` : ''
+            }`}
           >
             {roll ? <RollText text={link.label} /> : link.label}
           </a>
@@ -238,12 +284,21 @@ export default function SiteHeader({
     </nav>
   );
 
+  // Without followTone the class string is the released one
+  const barClass = !followTone
+    ? SURFACE_CLASS[surface]
+    : `${
+        surface === 'clear-until-scrolled'
+          ? SURFACE_CLASS[surface].replace(CLEAR_UNTIL_SCROLLED_TRANSITION, 'transition-[background-color,border-color,backdrop-filter,color]')
+          : `${SURFACE_CLASS[surface]} ${FOLLOW_TONE}`
+      }${toneDark ? ' dark' : ''}`;
+
   // The Drawer is a sibling of the header: a sticky header is a stacking context, and the panel must sit above the page
   return (
     <>
       <header
         ref={barRef}
-        className={SURFACE_CLASS[surface]}
+        className={barClass}
         data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined}
         data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}
       >

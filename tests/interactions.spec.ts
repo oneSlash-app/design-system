@@ -12976,3 +12976,126 @@ test.describe('SiteSection fadeUnderHeader', () => {
     expect(await filter(page, 1)).toBe('none');
   });
 });
+
+test.describe('SiteHeader followTone', () => {
+  const url = (args = '') => `/iframe.html?id=components-siteheader--follows-the-tone-probe&viewMode=story${args ? `&args=${args}` : ''}`;
+  const bar = (page: Page) => page.getByRole('banner');
+  const isDark = (page: Page) => bar(page).evaluate((el) => el.classList.contains('dark'));
+  const mode = (page: Page) => bar(page).evaluate((el) => getComputedStyle(el).getPropertyValue('--os-mode').trim());
+  // Scrolls so the section's top (or bottom) sits this many px from the bar's bottom edge
+  const edgeAt = (page: Page, id: string, offset: number, side: 'top' | 'bottom' = 'top') =>
+    page.evaluate(
+      ([id, offset, side]) => {
+        const el = document.getElementById(id as string)!;
+        const barBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+        window.scrollTo(0, el.getBoundingClientRect()[side as 'top' | 'bottom'] + window.scrollY - barBottom - (offset as number));
+      },
+      [id, offset, side] as const,
+    );
+
+  test('dark while an inverse section is under its bottom edge, and light before and after', async ({ page }) => {
+    await page.goto(url());
+    await bar(page).waitFor();
+    expect(await isDark(page)).toBe(false);
+    expect(await mode(page)).toBe('light');
+    // The inverse section's top just under the bar: the bar is still over the page
+    await edgeAt(page, 'inverse', 20);
+    await page.waitForTimeout(100);
+    expect(await isDark(page)).toBe(false);
+    // Its top just above the bar's bottom edge
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    expect(await mode(page)).toBe('dark');
+    // Its bottom above the bar's bottom edge: the next section is under it
+    await edgeAt(page, 'inverse', -10, 'bottom');
+    await expect.poll(() => isDark(page)).toBe(false);
+    expect(await mode(page)).toBe('light');
+  });
+
+  test('mid-page, it turns with a toneTurn section once a scroll puts it under the bar, and back', async ({ page }) => {
+    await page.goto(url());
+    await bar(page).waitFor();
+    await edgeAt(page, 'turns', -10);
+    await expect.poll(() => page.locator('#turns').evaluate((el) => el.classList.contains('dark'))).toBe(true);
+    await expect.poll(() => isDark(page)).toBe(true);
+    // The section's top back at 30% of the window: it has turned back, and the page is under the bar
+    await page.locator('#turns').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3));
+    await expect.poll(() => isDark(page)).toBe(false);
+  });
+
+  test('over a toneTurn section already under it, it turns when the section does, from the event, with no scroll', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __scrolls: number; __tones: string[] };
+      w.__scrolls = 0;
+      w.__tones = [];
+      window.addEventListener('scroll', () => w.__scrolls++, { capture: true });
+      window.addEventListener('os-tone-change', (e) => w.__tones.push((e as CustomEvent).detail.tone));
+    });
+    await page.goto(url('turnFirst:!true'));
+    await bar(page).waitFor();
+    await expect.poll(() => isDark(page)).toBe(true);
+    expect(await mode(page)).toBe('dark');
+    const seen = await page.evaluate(() => {
+      const w = window as unknown as { __scrolls: number; __tones: string[] };
+      return { scrolls: w.__scrolls, tones: w.__tones };
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(seen.scrolls).toBe(0);
+    expect(seen.tones).toContain('dark');
+  });
+
+  test('the opened phone menu keeps the page tone while the bar is dark', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url('turnFirst:!true'));
+    await expect.poll(() => isDark(page)).toBe(true);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate((el) => el.closest('.dark'))).toBeNull();
+    expect(await menu.evaluate((el) => getComputedStyle(el).getPropertyValue('--os-mode').trim())).toBe('light');
+    expect(await isDark(page)).toBe(true);
+  });
+
+  test('the bar and its links ease their colors', async ({ page }) => {
+    await page.goto(url());
+    await bar(page).waitFor();
+    await expect(bar(page)).toHaveCSS('transition-property', /(^|, )color(,|$)/);
+    await expect(bar(page)).toHaveCSS('transition-duration', '0.2s');
+    const link = bar(page).getByRole('link', { name: 'Pricing' });
+    await expect(link).toHaveCSS('transition-property', /(^|, )color(,|$)/);
+    await expect(link).toHaveCSS('transition-duration', '0.2s');
+  });
+
+  test('reduced motion: the class still changes, with no transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url());
+    await bar(page).waitFor();
+    await expect(bar(page)).toHaveCSS('transition-duration', '0s');
+    await expect(bar(page).getByRole('link', { name: 'Pricing' })).toHaveCSS('transition-duration', '0s');
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    await expect(bar(page)).toHaveCSS('transition-duration', '0s');
+  });
+
+  test('a glass bar follows too', async ({ page }) => {
+    await page.goto(url('surface:glass'));
+    await bar(page).waitFor();
+    const light = await bar(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    await expect(bar(page)).toHaveCSS('backdrop-filter', /blur/);
+    // Wait out the 200ms color transition, then the glass is the dark page color
+    await page.waitForTimeout(400);
+    expect(await bar(page).evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(light);
+  });
+
+  test('clear-until-scrolled keeps one transition, with color added to its list', async ({ page }) => {
+    await page.goto(url('surface:clear-until-scrolled'));
+    await expect(bar(page)).toHaveAttribute('data-first-read', 'false');
+    await expect(bar(page)).toHaveCSS('transition-property', 'background-color, border-color, backdrop-filter, color');
+    await expect(bar(page)).toHaveCSS('transition-duration', '0.6s');
+    await edgeAt(page, 'inverse', -10);
+    await expect.poll(() => isDark(page)).toBe(true);
+    await expect(bar(page)).toHaveAttribute('data-scrolled', 'true');
+  });
+});

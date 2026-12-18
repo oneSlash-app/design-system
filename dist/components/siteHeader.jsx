@@ -14,6 +14,11 @@ var SURFACE_CLASS = {
     // The hairline is there but transparent, so the bar does not change height when it fills in
     'clear-until-scrolled': 'sticky top-0 z-10 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none data-[first-read=true]:transition-none data-[scrolled=true]:border-misc-divider data-[scrolled=true]:bg-background-default/80 data-[scrolled=true]:backdrop-blur-md',
 };
+// followTone: the bar and its links ease their colors when the tone under them changes. Behind motion-safe, so reduced
+// motion changes at once
+var FOLLOW_TONE = 'motion-safe:transition-colors motion-safe:duration-[var(--os-duration-slide)] motion-safe:ease-out';
+// 'clear-until-scrolled' has its own transition: followTone adds color to its list, so the bar has one transition set
+var CLEAR_UNTIL_SCROLLED_TRANSITION = 'transition-[background-color,border-color,backdrop-filter]';
 // A layout effect does not run on the server and warns there
 var useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 // How far the page scrolls before a 'clear-until-scrolled' bar turns to glass
@@ -30,17 +35,19 @@ var WIDE = '(min-width: 768px)';
  * Use one SiteHeader per page: there is one `--os-header-offset`, and unmounting any header removes it.
  */
 export default function SiteHeader(_a) {
-    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, sectionLinks = _a.sectionLinks, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d, _e = _a.surface, surface = _e === void 0 ? 'solid' : _e, _f = _a.linksAlign, linksAlign = _f === void 0 ? 'start' : _f, _g = _a.linkMotion, linkMotion = _g === void 0 ? 'none' : _g;
+    var brand = _a.brand, links = _a.links, actions = _a.actions, phoneAction = _a.phoneAction, nav = _a.nav, sectionLinks = _a.sectionLinks, _b = _a.menuLabel, menuLabel = _b === void 0 ? 'Menu' : _b, _c = _a.skipLabel, skipLabel = _c === void 0 ? 'Skip to content' : _c, _d = _a.mainId, mainId = _d === void 0 ? 'main' : _d, _e = _a.surface, surface = _e === void 0 ? 'solid' : _e, _f = _a.linksAlign, linksAlign = _f === void 0 ? 'start' : _f, _g = _a.linkMotion, linkMotion = _g === void 0 ? 'none' : _g, _h = _a.followTone, followTone = _h === void 0 ? false : _h;
     var drawerId = useId();
     var sectionTitleId = useId();
     // Without links, actions or section links there is nothing for a Menu to hold
     var hasMenu = links.length > 0 || !!actions || !!(sectionLinks === null || sectionLinks === void 0 ? void 0 : sectionLinks.links.length);
-    var _h = useState(false), menuOpen = _h[0], setMenuOpen = _h[1];
+    var _j = useState(false), menuOpen = _j[0], setMenuOpen = _j[1];
     var barRef = useRef(null);
     // Only read for 'clear-until-scrolled'. The server renders false; the first client effect reads the real scroll.
-    var _j = useState(false), scrolled = _j[0], setScrolled = _j[1];
+    var _k = useState(false), scrolled = _k[0], setScrolled = _k[1];
     // True until the first read has painted, so a page that opens scrolled shows glass at once and does not fade it in
-    var _k = useState(true), firstRead = _k[0], setFirstRead = _k[1];
+    var _l = useState(true), firstRead = _l[0], setFirstRead = _l[1];
+    // Only read with followTone: true while what is under the bar's bottom edge is dark. The server renders the page tone.
+    var _m = useState(false), toneDark = _m[0], setToneDark = _m[1];
     // Set when widening closes the Drawer while focus was in it: the Menu IconButton it would go back to is hidden from md up
     var refocusAfterWiden = useRef(false);
     // Publish the bar's height for what sticks or scrolls below it (PageShell's aside, OnThisPage, heading scroll-margin,
@@ -91,6 +98,36 @@ export default function SiteHeader(_a) {
             window.removeEventListener('scroll', read);
         };
     }, [surface]);
+    // Read the tone under the bar's bottom edge before the first paint, then on scroll (once a frame), on resize, and when
+    // a SiteSection with toneTurn turns (os-tone-change is sent after its class is on the page, so no scroll is needed)
+    useIsomorphicLayoutEffect(function () {
+        var bar = barRef.current;
+        if (!followTone || !bar)
+            return;
+        var frame = 0;
+        var read = function () {
+            frame = 0;
+            var under = document
+                .elementsFromPoint(window.innerWidth / 2, bar.getBoundingClientRect().bottom - 1)
+                .find(function (el) { return !bar.contains(el); });
+            setToneDark(!!under && getComputedStyle(under).getPropertyValue('--os-mode').trim() === 'dark');
+        };
+        var schedule = function () {
+            if (!frame)
+                frame = requestAnimationFrame(read);
+        };
+        read();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        window.addEventListener('os-tone-change', read);
+        return function () {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+            window.removeEventListener('os-tone-change', read);
+            setToneDark(false);
+        };
+    }, [followTone]);
     // The Drawer is for a phone: widening past md closes it, so the page is never left locked under it
     useEffect(function () {
         if (!menuOpen)
@@ -127,7 +164,7 @@ export default function SiteHeader(_a) {
         if (roll === void 0) { roll = false; }
         return (<ul className={"m-0 flex list-none p-0 ".concat(vertical ? 'flex-col gap-0.5' : 'flex-wrap items-center gap-x-1 gap-y-0.5')}>
       {items.map(function (link) { return (<li key={link.href + link.label}>
-          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(roll ? 'group/roll ' : '').concat(focusRing)}>
+          <a href={link.href} aria-current={link.current ? 'page' : undefined} className={"block whitespace-nowrap rounded-control no-underline hover:bg-background-accent200 ".concat(vertical ? 'px-3 py-2.5 text-body1' : 'px-2 py-1.5 text-body2', " ").concat(link.current ? 'bg-background-accent100 text-fg-primary' : 'text-fg-secondary hover:text-fg-primary', " ").concat(roll ? 'group/roll ' : '').concat(focusRing).concat(!vertical && followTone ? " ".concat(FOLLOW_TONE) : '')}>
             {roll ? <RollText text={link.label}/> : link.label}
           </a>
         </li>); })}
@@ -136,9 +173,15 @@ export default function SiteHeader(_a) {
     var linkList = function (vertical) { return (<nav aria-label="Main" className={vertical ? '' : linksAlign === 'center' ? 'hidden min-w-0 md:flex md:justify-center' : 'hidden min-w-0 flex-1 md:block'}>
       {list(links, vertical, !vertical && linkMotion === 'roll')}
     </nav>); };
+    // Without followTone the class string is the released one
+    var barClass = !followTone
+        ? SURFACE_CLASS[surface]
+        : "".concat(surface === 'clear-until-scrolled'
+            ? SURFACE_CLASS[surface].replace(CLEAR_UNTIL_SCROLLED_TRANSITION, 'transition-[background-color,border-color,backdrop-filter,color]')
+            : "".concat(SURFACE_CLASS[surface], " ").concat(FOLLOW_TONE)).concat(toneDark ? ' dark' : '');
     // The Drawer is a sibling of the header: a sticky header is a stacking context, and the panel must sit above the page
     return (<>
-      <header ref={barRef} className={SURFACE_CLASS[surface]} data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined} data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}>
+      <header ref={barRef} className={barClass} data-scrolled={surface === 'clear-until-scrolled' ? String(scrolled) : undefined} data-first-read={surface === 'clear-until-scrolled' ? String(firstRead) : undefined}>
         <a href={"#".concat(mainId)} className={"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ".concat(focusRing)}>
           {skipLabel}
         </a>

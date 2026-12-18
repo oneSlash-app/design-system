@@ -204,3 +204,46 @@ test('SiteSection fadeUnderHeader compiles to the range with spaces in calc', ()
   assert.ok(css.includes('animation-timeline:view()'));
   assert.match(css, /@supports \(animation-timeline:view\(\)\)/);
 });
+
+// SiteHeader followTone
+const headerProps = (extra) => ({
+  brand: { href: '#top', name: 'Acme' },
+  links: [{ label: 'Features', href: '#features', current: true }, { label: 'Pricing', href: '#pricing' }],
+  ...extra,
+});
+const headerClasses = (markup) => classesOf(markup.match(/<header[^>]*>/)[0]);
+// The links in the bar: inside the Main nav before the header closes
+const barLinkClasses = (markup) =>
+  [...markup.slice(0, markup.indexOf('</header>')).matchAll(/<a href="#(?:features|pricing)"[^>]*>/g)].map((m) => classesOf(m[0]));
+const followClasses = ['motion-safe:transition-colors', 'motion-safe:duration-[var(--os-duration-slide)]', 'motion-safe:ease-out'];
+
+test('SiteHeader followTone server markup has no dark, and the bar and its links ease their colors behind motion-safe', async () => {
+  for (const surface of ['solid', 'glass', 'clear']) {
+    const markup = await htmlWhenReady(h(SiteHeader, headerProps({ surface, followTone: true })));
+    const bar = headerClasses(markup);
+    assert.ok(!bar.includes('dark'), `${surface}: no dark`);
+    for (const c of followClasses) assert.ok(bar.includes(c), `${surface}: ${c}`);
+    assert.ok(!bar.some((c) => c.startsWith('motion-reduce:')), `${surface}: no motion-reduce class`);
+    const links = barLinkClasses(markup);
+    assert.equal(links.length, 2);
+    for (const link of links) for (const c of followClasses) assert.ok(link.includes(c), `${surface} link: ${c}`);
+  }
+});
+
+test('SiteHeader followTone on clear-until-scrolled adds color to its one transition', async () => {
+  const markup = await htmlWhenReady(h(SiteHeader, headerProps({ surface: 'clear-until-scrolled', followTone: true })));
+  const bar = headerClasses(markup);
+  assert.ok(!bar.includes('dark'));
+  assert.ok(bar.includes('transition-[background-color,border-color,backdrop-filter,color]'));
+  assert.ok(!bar.includes('transition-[background-color,border-color,backdrop-filter]'));
+  // One duration and one transition set on the bar
+  assert.deepEqual(bar.filter((c) => /(^|:)duration-/.test(c)), ['duration-[var(--os-duration-section)]']);
+  assert.deepEqual(bar.filter((c) => /(^|:)transition-(colors|\[)/.test(c)), ['transition-[background-color,border-color,backdrop-filter,color]']);
+  for (const link of barLinkClasses(markup)) for (const c of followClasses) assert.ok(link.includes(c), c);
+});
+
+test('SiteHeader followTone leaves the phone menu links plain', async () => {
+  const markup = await htmlWhenReady(h(SiteHeader, headerProps({ followTone: true })));
+  // The Drawer is closed in server markup; the only links with the classes are the two in the bar
+  assert.equal((markup.match(/motion-safe:transition-colors/g) || []).length, 3);
+});
