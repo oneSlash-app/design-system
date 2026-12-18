@@ -11900,27 +11900,6 @@ test.describe('Card', () => {
     await expect.poll(() => card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
   });
 
-  test('an accent link card fills with the next accent step on hover', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/iframe.html?id=components-card--accent&viewMode=story');
-    const card = page.locator('article').nth(1);
-    await expect(card).toBeVisible();
-    // The color accent300 resolves to on this page
-    const next = await page.evaluate(() => {
-      const probe = document.createElement('div');
-      probe.style.backgroundColor = 'rgb(var(--os-color-background-accent300))';
-      document.body.append(probe);
-      const color = getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      return color;
-    });
-    const before = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(before).not.toBe(next);
-    expect(await card.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
-    await card.hover();
-    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(next);
-  });
-
   test('the picture grows on hover and on focus', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(linkStory);
@@ -12357,6 +12336,18 @@ test.describe('Accordion grow', () => {
       await new Promise((r) => setTimeout(r, 700));
       return { full, first, mid, end: grid.getBoundingClientRect().height };
     }, item);
+
+  test('boxed: a click in the top-left padding of a box toggles its item', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-accordion--boxes-plus-grow&viewMode=story');
+    const button = page.locator('#accordion-boxes-refunds-button');
+    await expect(page.locator('#accordion-boxes-refunds-panel')).toHaveAttribute('inert', '');
+    const box = (await page.locator('#accordion-boxes-refunds').locator('..').boundingBox())!;
+    // 6px in from the corner, well inside the padding and away from the words
+    await page.mouse.click(box.x + 6, box.y + 6);
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.click(box.x + 6, box.y + 6);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
 
   test('a closed answer is not found by Tab and not in the accessibility tree', async ({ page }) => {
     await page.goto(growUrl);

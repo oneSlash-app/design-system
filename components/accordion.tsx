@@ -47,6 +47,9 @@ interface AccordionProps {
 // More than this many open-able regions are noise for a screen reader's landmark list
 const MAX_REGIONS = 6;
 
+// Joins the class names that are set, so no stray spaces reach the markup
+const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
+
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 // The longest transition on an element, in ms: 0 with reduced motion, where the answer has no transition
@@ -188,9 +191,16 @@ export default function Accordion({
   const boxed = look === 'boxed';
   const Toggle = icon === 'plus' ? Plus : ChevronDown;
   const turned = icon === 'plus' ? 'rotate-45' : 'rotate-180';
-  // A boxed item takes Card's box padding, so the button and the answer drop their own space above and below. The answer
-  // sits under the title with Card's gap between title and body.
-  const answer = `${boxed ? 'pt-medium' : 'pb-4'} text-body1 text-fg-secondary`;
+  // A boxed item has Card's box padding on the parts that act, so the whole top of the box opens it: the button takes the
+  // top and sides, and the answer the sides and bottom. An open button keeps Card's gap between title and body under it.
+  const boxedButton = (isOpen: boolean) =>
+    cx(
+      'rounded-container px-large pt-large md:px-xxlarge md:pt-xxlarge',
+      isOpen ? 'pb-medium' : 'pb-large md:pb-xxlarge',
+      // With grow the space under the title changes with the answer, so the box's height moves in one piece
+      grow && 'transition-[padding] duration-[var(--os-duration-section)] ease-section motion-reduce:transition-none',
+    );
+  const answer = `${boxed ? 'px-large pb-large md:px-xxlarge md:pb-xxlarge' : 'pb-4'} text-body1 text-fg-secondary`;
 
   return (
     <div className={boxed ? 'flex w-full flex-col gap-medium' : 'w-full border-y border-misc-divider divide-y divide-misc-divider'}>
@@ -204,7 +214,7 @@ export default function Accordion({
         const titleId = secondTitle ? `${headingId}-title` : undefined;
         const secondId = secondTitle ? `${headingId}-second` : undefined;
         return (
-          <div key={item.id} className={boxed ? 'rounded-container bg-background-panel p-large md:p-xxlarge' : undefined}>
+          <div key={item.id} className={boxed ? 'rounded-container bg-background-panel' : undefined}>
             <Heading id={headingId} aria-labelledby={titleId} className="m-0 scroll-mt-[var(--os-header-offset,0px)]">
               <button
                 ref={(el) => {
@@ -218,7 +228,7 @@ export default function Accordion({
                 aria-describedby={secondId}
                 onClick={() => change(toggleOpen(current, item.id, multiple))}
                 onKeyDown={(e) => onKeyDown(e, index)}
-                className={`flex w-full items-center justify-between gap-3 rounded-control ${boxed ? '' : 'py-3 '}text-left text-subtitle1 text-fg-primary ${focusRing}`}
+                className={`flex w-full items-center justify-between gap-3 ${boxed ? boxedButton(isOpen) : 'rounded-control py-3'} text-left text-subtitle1 text-fg-primary ${focusRing}`}
               >
                 {secondTitle ? (
                   <span className="flex min-w-0 flex-col">

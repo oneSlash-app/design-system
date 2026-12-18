@@ -176,7 +176,7 @@ Changes made in batch 3:
 - **An accent card sets all its words in the primary text color.** The secondary color is under 4.5:1 on the accent fill in dark mode. The fill is `bg-background-accent200`.
 - **An accent card always has the box's corners and padding**, even with `look="open"`. An accent fill with no padding looks broken.
 - **A box card that is a link takes `LinkCard`'s hover fill** (`hover:bg-background-accent200`), when it is not the accent card. It gives the same cue as `LinkCard` to a card with no picture.
-- **An accent card that is a link fills one accent step further on hover** (`hover:bg-background-accent300`), with the same transition as the box link card, off under reduced motion. The owner picked this in review. Primary text on `accent300` is 6.66:1 or more in every theme and mode.
+- **An accent card that is a link has no hover fill.** No accent token is darker than `accent200`, and `accent300` is lighter (white in the default light theme), so the card would fade into the page. The owner ruled this in review.
 - **`tag` takes any element**, not only words, since a `Tag` with an icon or a color needs one. Its note says to pass a static `Tag`.
 
 ### Card layouts: `CardGrid` (new)

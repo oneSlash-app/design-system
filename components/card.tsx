@@ -40,7 +40,7 @@ export interface CardProps {
   accent?: boolean;
   /** A list with checks, for a compare card. */
   checks?: React.ReactNode[];
-  /** Makes the whole card one link, named by its title. A box card then fills on hover, as `LinkCard` does, and an accent card takes the next accent step. */
+  /** Makes the whole card one link, named by its title. A box card then fills on hover, as `LinkCard` does. An accent card has no hover fill. */
   href?: string;
   /** Opens the link in a new tab and says so to a screen reader. */
   external?: boolean;
@@ -89,12 +89,8 @@ export default function Card({
   const quiet = accent ? 'text-fg-primary' : 'text-fg-secondary';
   const boxed = look === 'box' || accent;
   const fill = accent ? 'bg-background-accent200' : look === 'box' ? 'bg-background-panel' : undefined;
-  // A box link card fills on hover, as LinkCard does. An accent link card takes the next accent step.
-  const hoverFill =
-    href &&
-    (accent
-      ? 'transition-colors hover:bg-background-accent300 motion-reduce:transition-none'
-      : look === 'box' && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none');
+  // A box link card fills on hover, as LinkCard does. An accent card has no hover fill: no accent token is darker than its fill.
+  const hoverFill = href && look === 'box' && !accent && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none';
   // Only a link card's picture grows: motion on a card that does nothing would suggest a link
   const pictureGrow = href ? grow : undefined;
   // At the foot the picture sits on the card's bottom, so pictures in a row line up. With the words at the foot too, the words

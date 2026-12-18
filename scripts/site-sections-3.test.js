@@ -169,21 +169,14 @@ test('Card link cover sits above the picture', () => {
   assert.match(html(h(Card, { ...base, picture, picturePlacement: 'foot', href: '/plans' })), /<a class="[^"]*after:z-\[1\][^"]*"/);
 });
 
-test('Card box link fills on hover as LinkCard does; an open link card does not', () => {
+test('Card box link fills on hover as LinkCard does; open and accent cards do not', () => {
   const box = rootClass(html(h(Card, { ...base, href: '/plans' })));
   for (const c of ['transition-colors', 'hover:bg-background-accent200', 'motion-reduce:transition-none']) assert.ok(box.includes(c), c);
   assert.ok(!rootClass(html(h(Card, base))).includes('hover:bg-background-accent200'));
   assert.ok(!rootClass(html(h(Card, { ...base, look: 'open', href: '/plans' }))).some((c) => c.startsWith('hover:')));
+  assert.ok(!rootClass(html(h(Card, { ...base, accent: true, href: '/plans' }))).some((c) => c.startsWith('hover:')));
 });
 
-test('Card accent link fills with the next accent step on hover; an accent card that is not a link does not', () => {
-  for (const look of ['box', 'open']) {
-    const accent = rootClass(html(h(Card, { ...base, look, accent: true, href: '/plans' })));
-    for (const c of ['bg-background-accent200', 'transition-colors', 'hover:bg-background-accent300', 'motion-reduce:transition-none']) assert.ok(accent.includes(c), `${look}: ${c}`);
-    assert.ok(!accent.includes('hover:bg-background-accent200'), look);
-  }
-  assert.ok(!rootClass(html(h(Card, { ...base, accent: true }))).some((c) => c.startsWith('hover:') || c === 'transition-colors'));
-});
 
 test('Card accent keeps the box corners and padding with the open look', () => {
   const classes = rootClass(html(h(Card, { ...base, accent: true, look: 'open' })));
@@ -633,23 +626,27 @@ test('Accordion boxed has no rules: each item is a panel box with a gap between'
   assert.equal(boxes.length, 2);
 });
 
-test('Accordion boxed items take Card box padding, and the button and answer drop their own space', () => {
+test('Accordion boxed: the button and the answer carry Card box padding, so the whole top of a box toggles', () => {
   const out = accordion({ look: 'boxed', defaultOpen: ['refunds'] });
-  const cardBox = rootClass(html(h(Card, { title: 'Plans' }))).filter((c) => /^(md:)?p[xy]?-/.test(c));
-  assert.deepEqual(cardBox, ['p-large', 'md:p-xxlarge']);
-  const boxes = [...out.matchAll(/<div class="([^"]*rounded-container bg-background-panel[^"]*)"><h3/g)].map((m) => m[1].split(/\s+/));
+  const boxes = [...out.matchAll(/<div class="([^"]*)"><h3/g)].map((m) => m[1].split(/\s+/));
   assert.equal(boxes.length, 2);
-  for (const box of boxes) {
-    for (const c of cardBox) assert.ok(box.includes(c), c);
-    assert.ok(box.includes('bg-background-panel'));
-  }
-  const button = out.match(/<button[^>]*class="([^"]*)"/)[1].split(/\s+/);
-  assert.ok(!button.some((c) => /^p[ytb]?-/.test(c)), button.join(' '));
+  // The box has its fill and corners and no padding of its own
+  for (const box of boxes) assert.deepEqual(box, ['rounded-container', 'bg-background-panel']);
+  const [open, closed] = [...out.matchAll(/<button[^>]*class="([^"]*)"/g)].map((m) => m[1].split(/\s+/));
+  // Card's box padding is p-large md:p-xxlarge: a closed button takes all of it, an open one the top and sides
+  assert.deepEqual(rootClass(html(h(Card, { title: 'Plans' }))).filter((c) => /^(md:)?p-/.test(c)), ['p-large', 'md:p-xxlarge']);
+  for (const c of ['px-large', 'pt-large', 'pb-large', 'md:px-xxlarge', 'md:pt-xxlarge', 'md:pb-xxlarge']) assert.ok(closed.includes(c), c);
+  for (const c of ['px-large', 'pt-large', 'md:px-xxlarge', 'md:pt-xxlarge', 'pb-medium']) assert.ok(open.includes(c), c);
+  assert.ok(!open.some((c) => /^(md:)?pb-(large|xxlarge)$/.test(c)), open.join(' '));
   const panel = out.match(/<div id="faq-refunds-panel"[^>]*class="([^"]*)"/)[1].split(/\s+/);
-  assert.ok(panel.includes('pt-medium') && !panel.includes('pb-4'), panel.join(' '));
-  // With grow the answer's space sits inside the growing grid, so a closed answer has no height
+  for (const c of ['px-large', 'pb-large', 'md:px-xxlarge', 'md:pb-xxlarge']) assert.ok(panel.includes(c), c);
+  // With grow the answer's padding sits inside the growing grid, so a closed answer has no height, and the button's
+  // padding moves with the answer, off under reduced motion
   const grown = accordion({ look: 'boxed', grow: true });
-  assert.match(grown, /<div class="overflow-hidden"><div class="pt-medium text-body1 text-fg-secondary">/);
+  assert.match(grown, /<div class="overflow-hidden"><div class="px-large pb-large md:px-xxlarge md:pb-xxlarge text-body1 text-fg-secondary">/);
+  const grownButton = grown.match(/<button[^>]*class="([^"]*)"/)[1].split(/\s+/);
+  for (const c of ['transition-[padding]', 'motion-reduce:transition-none']) assert.ok(grownButton.includes(c), c);
+  assert.ok(!open.includes('transition-[padding]'));
 });
 
 test('Accordion plus icon turns 45 degrees when open, with the chevron transition and reduced motion', () => {

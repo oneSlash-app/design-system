@@ -30,11 +30,8 @@ export default function Card(_a) {
     var quiet = accent ? 'text-fg-primary' : 'text-fg-secondary';
     var boxed = look === 'box' || accent;
     var fill = accent ? 'bg-background-accent200' : look === 'box' ? 'bg-background-panel' : undefined;
-    // A box link card fills on hover, as LinkCard does. An accent link card takes the next accent step.
-    var hoverFill = href &&
-        (accent
-            ? 'transition-colors hover:bg-background-accent300 motion-reduce:transition-none'
-            : look === 'box' && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none');
+    // A box link card fills on hover, as LinkCard does. An accent card has no hover fill: no accent token is darker than its fill.
+    var hoverFill = href && look === 'box' && !accent && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none';
     // Only a link card's picture grows: motion on a card that does nothing would suggest a link
     var pictureGrow = href ? grow : undefined;
     // At the foot the picture sits on the card's bottom, so pictures in a row line up. With the words at the foot too, the words

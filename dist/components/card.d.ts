@@ -30,7 +30,7 @@ export interface CardProps {
     accent?: boolean;
     /** A list with checks, for a compare card. */
     checks?: React.ReactNode[];
-    /** Makes the whole card one link, named by its title. A box card then fills on hover, as `LinkCard` does, and an accent card takes the next accent step. */
+    /** Makes the whole card one link, named by its title. A box card then fills on hover, as `LinkCard` does. An accent card has no hover fill. */
     href?: string;
     /** Opens the link in a new tab and says so to a screen reader. */
     external?: boolean;
