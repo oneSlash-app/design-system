@@ -11757,6 +11757,41 @@ test.describe('Card', () => {
     await expect(page).toHaveURL(/#planning-board$/);
   });
 
+  test('a click on a picture at the foot follows the link, cropped or not, while it grows', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const [n, hash] of [[0, '#cropped'], [1, '#own-shape']] as const) {
+      await page.goto('/iframe.html?id=components-card--link-cards-with-pictures-at-the-foot&viewMode=story');
+      const card = page.locator('article').nth(n);
+      const picture = card.locator('img').locator('..');
+      await expect(picture).toBeVisible();
+      const box = (await card.locator('img').boundingBox())!;
+      // Hover first, so the picture has grown (a stacking context) when the click comes
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await expect.poll(() => scaleOf(picture)).toBeCloseTo(1.04, 3);
+      // The point under the pointer is the link's cover, not the picture
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])).toBe('A');
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(new RegExp(`${hash}$`));
+    }
+  });
+
+  test('pictures at the foot line up on the bottom of the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-card--picture-at-the-foot-with-a-pro-tag&viewMode=story');
+    await expect(page.locator('article img')).toHaveCount(3);
+    const bottoms = await page.locator('article img').evaluateAll((imgs) => imgs.map((i) => Math.round(i.getBoundingClientRect().bottom)));
+    expect(bottoms).toHaveLength(3);
+    expect(new Set(bottoms).size).toBe(1);
+  });
+
+  test('a box link card fills on hover', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(linkStory);
+    const card = page.locator('article').nth(1);
+    const before = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await card.hover();
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
+  });
+
   test('the picture grows on hover and on focus', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(linkStory);

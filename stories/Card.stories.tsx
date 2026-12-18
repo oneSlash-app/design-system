@@ -139,3 +139,15 @@ export const LongTitleOnAPhone: Story = {
     </Row>
   ),
 };
+
+// For tests/interactions.spec.ts only: link cards with a picture at the foot, cropped and in its own shape.
+export const LinkCardsWithPicturesAtTheFoot: Story = {
+  name: "Link cards with pictures at the foot",
+  tags: ["!dev", "!autodocs", "test-only"],
+  render: () => (
+    <Row>
+      <Card href="#cropped" title="Search every note" body="Find a plan by any word in it." picture={<img src={hillside} alt="" />} pictureRatio={16 / 9} picturePlacement="foot" />
+      <Card href="#own-shape" title="An agent that knows the plan" body="Ask it what is late." picture={<img src={hillside} alt="" />} picturePlacement="foot" />
+    </Row>
+  ),
+};

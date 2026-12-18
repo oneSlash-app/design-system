@@ -16,13 +16,13 @@ export interface CardProps {
   look?: 'box' | 'open';
   /** `foot` puts the words at the bottom of the card, so cards in a row line their words up. Default `top`. */
   wordsAt?: 'top' | 'foot';
-  /** Where the picture sits: above the words or below them. Default `top`. */
+  /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. Default `top`. */
   picturePlacement?: 'top' | 'foot';
   /** An icon at the top of the card. Give this or `number`. */
   icon?: IconName;
   /** A number at the top of the card, shown with two digits: 1 is 01. */
   number?: number;
-  /** An image, or a panel of real UI (a demo card). It grows a little on hover and on focus, unless the reader asks for reduced motion. */
+  /** An image, or a panel of real UI (a demo card). In a link card it grows a little on hover and on focus, unless the reader asks for reduced motion. */
   picture?: React.ReactNode;
   /** Crop the picture to this width over height. Without it the picture keeps its own shape. */
   pictureRatio?: number;
@@ -32,15 +32,15 @@ export interface CardProps {
   /** A quiet line under the title, such as the client. */
   meta?: React.ReactNode;
   body?: React.ReactNode;
-  /** A static tag, such as a `Tag` that says 'Pro'. It sits beside the label, or beside the title when there is no label. Never a clickable tag. */
+  /** A static tag, such as a `Tag` that says 'Pro'. It sits beside the label, or beside the title when there is room and no label. Never a clickable tag: it would be a second Tab stop, and the link's cover would take its clicks. */
   tag?: React.ReactNode;
   /** A tag with a lock and these words, such as 'Password'. */
   locked?: string;
-  /** The card in the accent color in place of the panel. One per grid at most. */
+  /** The card in the accent color in place of the panel, with the box's corners and padding whatever the `look`. One per grid at most. */
   accent?: boolean;
   /** A list with checks, for a compare card. */
   checks?: React.ReactNode[];
-  /** Makes the whole card one link, named by its title. */
+  /** Makes the whole card one link, named by its title. A box card then fills on hover, as `LinkCard` does. */
   href?: string;
   /** Opens the link in a new tab and says so to a screen reader. */
   external?: boolean;
@@ -49,13 +49,19 @@ export interface CardProps {
   className?: string;
 }
 
-// The picture grows on hover and on focus anywhere in the card. The grow is behind motion-safe, so reduced motion keeps it
-// still whatever order the CSS comes in (a motion-reduce:scale-100 lost to group-hover in the built CSS).
+// A link card's picture grows on hover and on focus anywhere in the card. The grow is behind motion-safe, so reduced motion
+// keeps it still whatever order the CSS comes in (a motion-reduce:scale-100 lost to group-hover in the built CSS). The group
+// is named, so a group inside the picture or around the grid cannot set it off.
 const grow =
-  'transition-transform duration-[var(--os-duration-section)] ease-section motion-safe:group-hover:scale-[1.04] motion-safe:group-focus-within:scale-[1.04] motion-reduce:transition-none';
-// The link's cover fills the card, so the whole card takes the click. The focus ring is drawn on the cover, around the card.
+  'transition-transform duration-[var(--os-duration-section)] ease-section motion-safe:group-hover/card:scale-[1.04] motion-safe:group-focus-within/card:scale-[1.04] motion-reduce:transition-none';
+// The link's cover fills the card, so the whole card takes the click. It sits above the picture's frame, which is positioned
+// (and a stacking context while it grows), so a click on a picture at the foot lands on the link too.
+// The focus ring is drawn on the cover, around the card.
 const cover =
-  'after:absolute after:inset-0 after:rounded-container focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-fg-primary';
+  'after:absolute after:inset-0 after:z-[1] after:rounded-container focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-fg-primary';
+
+// Joins the class names that are set, so no stray spaces reach the markup
+const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
 
 export default function Card({
   look = 'box',
@@ -81,20 +87,26 @@ export default function Card({
   // Secondary text is under 4.5:1 on the accent fill in dark mode, so an accent card sets all its words in the primary color
   const tone = accent ? 'primary' : 'secondary';
   const quiet = accent ? 'text-fg-primary' : 'text-fg-secondary';
-  const fill = accent ? 'bg-background-accent200' : look === 'box' ? 'bg-background-panel' : '';
-  const box = look === 'box' ? 'rounded-container p-large md:p-xxlarge' : '';
+  const boxed = look === 'box' || accent;
+  const fill = accent ? 'bg-background-accent200' : look === 'box' ? 'bg-background-panel' : undefined;
+  // A box link card fills on hover, as LinkCard does
+  const hoverFill = href && look === 'box' && !accent && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none';
+  // Only a link card's picture grows: motion on a card that does nothing would suggest a link
+  const pictureGrow = href ? grow : undefined;
+  // At the foot the picture sits on the card's bottom, so pictures in a row line up
+  const foot = picturePlacement === 'foot' && 'mt-auto';
 
   const frame = picture ? (
     pictureRatio ? (
       <div
-        className="relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
+        className={cx(foot, 'relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover')}
         style={{ aspectRatio: pictureRatio }}
       >
-        <div className={`absolute inset-0 ${grow}`}>{picture}</div>
+        <div className={cx('absolute inset-0', pictureGrow)}>{picture}</div>
       </div>
     ) : (
-      <div className="overflow-hidden rounded-container">
-        <div className={grow}>{picture}</div>
+      <div className={cx(foot, 'overflow-hidden rounded-container')}>
+        <div className={pictureGrow}>{picture}</div>
       </div>
     )
   ) : null;
@@ -120,13 +132,21 @@ export default function Card({
   );
 
   return (
-    <article className={`group relative flex min-w-0 flex-col gap-large ${fill} ${box} ${className}`}>
+    <article
+      className={cx(
+        'group/card relative flex min-w-0 flex-col gap-large',
+        fill,
+        boxed && 'rounded-container p-large md:p-xxlarge',
+        hoverFill,
+        className,
+      )}
+    >
       {picturePlacement === 'top' && frame}
       {icon && <Icon name={icon} color="primary" />}
       {number !== undefined && (
         <span className={`font-mono text-body2 ${quiet}`}>{String(number).padStart(2, '0')}</span>
       )}
-      <div className={`flex flex-col gap-medium ${wordsAt === 'foot' ? 'mt-auto' : ''}`}>
+      <div className={cx('flex flex-col gap-medium', wordsAt === 'foot' && 'mt-auto')}>
         {label ? (
           <div className="flex flex-wrap items-center gap-medium">
             <span className={`font-mono text-caption ${quiet}`}>{label}</span>

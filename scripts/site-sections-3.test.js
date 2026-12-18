@@ -124,29 +124,66 @@ test('Card picture sits on top by default and at the foot when asked', () => {
   assert.ok(top.indexOf('data-testid="picture"') < top.indexOf('<h3'));
   const foot = html(h(Card, { ...base, picture, picturePlacement: 'foot' }));
   assert.ok(foot.indexOf('data-testid="picture"') > foot.indexOf('<h3'));
+  // At the foot the frame sits on the card's bottom, cropped or not
+  assert.match(foot, /<div class="mt-auto overflow-hidden rounded-container">/);
+  assert.match(html(h(Card, { ...base, picture, picturePlacement: 'foot', pictureRatio: 2 })), /<div class="mt-auto relative overflow-hidden/);
+  assert.doesNotMatch(top, /mt-auto/);
 });
 
 test('Card picture keeps its shape, or is cropped with pictureRatio', () => {
   const own = html(h(Card, { ...base, picture }));
-  assert.match(own, /<div class="overflow-hidden rounded-container"><div class="[^"]*"><img/);
+  assert.match(own, /<div class="overflow-hidden rounded-container"><div><img/);
   assert.doesNotMatch(own, /aspect-ratio/);
   const cropped = html(h(Card, { ...base, picture, pictureRatio: 4 / 3 }));
   assert.match(cropped, /<div class="relative overflow-hidden rounded-container \[&amp;_img\]:absolute[^"]*object-cover" style="aspect-ratio:1.3333333333333333">/);
 });
 
 test('Card picture grows only without reduced motion', () => {
-  const out = html(h(Card, { ...base, picture }));
+  const out = html(h(Card, { ...base, picture, href: '/plans' }));
   const grow = out.match(/<div class="([^"]*scale-\[1\.04\][^"]*)"><img/)[1].split(/\s+/);
-  for (const c of ['motion-safe:group-hover:scale-[1.04]', 'motion-safe:group-focus-within:scale-[1.04]', 'motion-reduce:transition-none', 'duration-[var(--os-duration-section)]', 'ease-section']) {
+  for (const c of ['motion-safe:group-hover/card:scale-[1.04]', 'motion-safe:group-focus-within/card:scale-[1.04]', 'motion-reduce:transition-none', 'duration-[var(--os-duration-section)]', 'ease-section']) {
     assert.ok(grow.includes(c), c);
   }
-  // The scale is on the picture only, and the card is the group
+  // The scale is on the picture only, and the card is the named group
   assert.equal((out.match(/scale-\[1\.04\]/g) || []).length, 2);
-  assert.ok(rootClass(out).includes('group'));
+  assert.ok(rootClass(out).includes('group/card'));
+  assert.doesNotMatch(out, /group-hover:|group-focus-within:/);
+});
+
+test('Card picture grows only in a link card', () => {
+  for (const props of [{ picture }, { picture, pictureRatio: 2 }]) {
+    assert.doesNotMatch(html(h(Card, { ...base, ...props })), /scale-/);
+  }
+});
+
+test('Card link cover sits above the picture', () => {
+  assert.match(html(h(Card, { ...base, picture, picturePlacement: 'foot', href: '/plans' })), /<a class="[^"]*after:z-\[1\][^"]*"/);
+});
+
+test('Card box link fills on hover as LinkCard does; open and accent cards do not', () => {
+  const box = rootClass(html(h(Card, { ...base, href: '/plans' })));
+  for (const c of ['transition-colors', 'hover:bg-background-accent200', 'motion-reduce:transition-none']) assert.ok(box.includes(c), c);
+  assert.ok(!rootClass(html(h(Card, base))).includes('hover:bg-background-accent200'));
+  assert.ok(!rootClass(html(h(Card, { ...base, look: 'open', href: '/plans' }))).some((c) => c.startsWith('hover:')));
+  assert.ok(!rootClass(html(h(Card, { ...base, accent: true, href: '/plans' }))).some((c) => c.startsWith('hover:')));
+});
+
+test('Card accent keeps the box corners and padding with the open look', () => {
+  const classes = rootClass(html(h(Card, { ...base, accent: true, look: 'open' })));
+  for (const c of ['bg-background-accent200', 'rounded-container', 'p-large', 'md:p-xxlarge']) assert.ok(classes.includes(c), c);
+});
+
+test('Card class names have no stray spaces', () => {
+  const variants = [base, { ...base, look: 'open' }, { ...base, picture, picturePlacement: 'foot' }, { ...base, picture, pictureRatio: 2, href: '/p' }, { ...base, wordsAt: 'foot', number: 1 }];
+  for (const props of variants) {
+    for (const [, cls] of html(h(Card, props)).matchAll(/class="([^"]*)"/g)) {
+      assert.equal(cls, cls.trim().replace(/\s+/g, ' '), cls);
+    }
+  }
 });
 
 test('Card picture to words is the large step, lines the medium step', () => {
   const out = html(h(Card, { ...base, picture, meta: 'Acme' }));
   assert.ok(rootClass(out).includes('gap-large'));
-  assert.match(out, /<div class="flex flex-col gap-medium ?">/);
+  assert.match(out, /<div class="flex flex-col gap-medium">/);
 });
