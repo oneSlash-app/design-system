@@ -70,4 +70,5 @@ export * from './components/visuallyHidden';
 export { moveItem } from './internal/reorder';
 export { default as useDarkMode, resolveDarkMode } from './components/useDarkMode';
 export { default as useHotkey } from './components/useHotkey';
+export { default as useAutoAdvance } from './components/useAutoAdvance';
 export { default as useReducedMotion } from './components/useReducedMotion';

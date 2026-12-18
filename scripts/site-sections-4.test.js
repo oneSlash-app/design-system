@@ -32,3 +32,12 @@ test('TabsContainer and Tab released cases are unchanged', async () => {
     assert.equal(await htmlWhenReady(make(parts)), fixture.tabs[name], name);
   }
 });
+
+test('useAutoAdvance starts at the first step, stopped, in server markup', async () => {
+  const useAutoAdvance = require(path.join(dist, 'components', 'useAutoAdvance.js')).default;
+  const Probe = () => {
+    const { index, playing } = useAutoAdvance(3);
+    return React.createElement('p', null, `${index} ${playing}`);
+  };
+  assert.equal(await htmlWhenReady(React.createElement(Probe)), '<p>0 false</p>');
+});

@@ -12413,3 +12413,107 @@ test.describe('Accordion grow', () => {
     await expect(buttons.nth(0)).toBeFocused();
   });
 });
+
+test.describe('useAutoAdvance', () => {
+  const url = '/iframe.html?id=hooks-useautoadvance--probe&viewMode=story';
+  const step = (page: Page) => page.getByTestId('step');
+  // The clock is paused before the page loads, so the hook's first timer runs only when the test says so
+  const open = async (page: Page, query = '') => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(url + query);
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  };
+
+  test('moves at 6000ms and not before', async ({ page }) => {
+    await open(page);
+    await page.clock.runFor(5999);
+    await expect(step(page)).toHaveText('0');
+    await page.clock.runFor(1);
+    await expect(step(page)).toHaveText('1');
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('2');
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('0');
+  });
+
+  test('an interval of 2000 still waits 6000ms', async ({ page }) => {
+    await open(page, '&args=interval:2000');
+    await page.clock.runFor(5999);
+    await expect(step(page)).toHaveText('0');
+    await page.clock.runFor(1);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('hover holds, leaving resumes, and the Button still reads Pause', async ({ page }) => {
+    await open(page);
+    await page.getByTestId('held').hover();
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.mouse.move(1000, 700);
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('focus inside holds, Tab out resumes', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Connect' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Invite' })).toBeFocused();
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('0');
+    await page.getByRole('button', { name: 'Ship' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Remove' })).toBeFocused();
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('Pause stops it and Play starts it again', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('0');
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.clock.runFor(6000);
+    await expect(step(page)).toHaveText('1');
+  });
+
+  test('picking a step pauses', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Ship' }).click();
+    await expect(step(page)).toHaveText('2');
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.mouse.move(1000, 700);
+    await page.locator('body').evaluate((b) => (document.activeElement as HTMLElement | null)?.blur());
+    await page.clock.runFor(12000);
+    await expect(step(page)).toHaveText('2');
+  });
+
+  test('reduced motion starts stopped and never moves', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await page.goto(url);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await page.clock.runFor(20000);
+    await expect(step(page)).toHaveText('0');
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  });
+
+  test('taken away, it leaves no timer behind', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page);
+    await page.clock.runFor(3000);
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await expect(step(page)).toHaveCount(0);
+    await page.clock.runFor(20000);
+    expect(errors).toEqual([]);
+  });
+});
