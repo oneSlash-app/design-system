@@ -60,8 +60,8 @@ export default function ContentHomePagePortfolio() {
     // A real site keeps the choice in the address, such as '?category=agents'. The example has no router, so it holds it in state.
     var _a = useState('all'), category = _a[0], setCategory = _a[1];
     return (<>
-      {/* A clear bar, so the panel of the first section shows under it. */}
-      <SiteHeader brand={{ href: '#top', name: 'Dana Lee' }} links={[{ label: 'About', href: '#about' }, { label: 'Contact', href: '#contact' }]} surface="clear" mainId="portfolio-main"/>
+      {/* Clear at the top, so the panel of the first section shows under it, and glass once the page scrolls under it. */}
+      <SiteHeader brand={{ href: '#top', name: 'Dana Lee' }} links={[{ label: 'About', href: '#about' }, { label: 'Contact', href: '#contact' }]} surface="clear-until-scrolled" mainId="portfolio-main"/>
       <PageShell sections id="portfolio-main" tabIndex={-1}>
         {/* The first section is a panel that sits under the bar. The words are at the start, the four kinds of work under them. */}
         <SiteSection frame="panel" underHeader>

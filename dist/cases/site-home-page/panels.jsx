@@ -49,8 +49,8 @@ var columns = [
 ];
 export default function SiteHomePagePanels() {
     return (<>
-      {/* A clear bar over the hero panel. It takes the tone of the section under it, and its links roll on hover and focus. */}
-      <SiteHeader brand={{ href: '#top', name: 'Acme' }} links={[{ label: 'Products', href: '#panels-products' }, { label: 'Customers', href: '#panels-customers' }, { label: 'Questions', href: '#panels-questions' }]} phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>} surface="clear" followTone linkMotion="roll" mainId="panels-main"/>
+      {/* Clear over the hero panel at the top, glass once the page scrolls under it. It takes the tone of the section under it, and its links roll on hover and focus. */}
+      <SiteHeader brand={{ href: '#top', name: 'Acme' }} links={[{ label: 'Products', href: '#panels-products' }, { label: 'Customers', href: '#panels-customers' }, { label: 'Questions', href: '#panels-questions' }]} phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up"/>} surface="clear-until-scrolled" followTone linkMotion="roll" mainId="panels-main"/>
       <PageShell sections id="panels-main" tabIndex={-1}>
         {/* The first section sits under the bar, so the bar shows the panel and its soft glow. Nothing turns or fades here. */}
         <SiteSection frame="panel" underHeader spacing="none" glow="soft">

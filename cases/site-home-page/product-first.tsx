@@ -187,7 +187,7 @@ export default function SiteHomePageProductFirst() {
         <SiteSection id="product-first-features">
           <Stack gap="xxlarge">
             <SectionIntro id="product-first-features-title" name="Features" statement="What Acme does for a team." />
-            <CardStrip label="What Acme does">
+            <CardStrip aria-label="What Acme does">
               {strip.map((c) => (
                 <Card key={c.title} icon={c.icon} title={c.title} body={c.body} />
               ))}

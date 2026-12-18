@@ -57,11 +57,11 @@ export default function ContentHomePagePortfolio() {
   const [category, setCategory] = useState('all');
   return (
     <>
-      {/* A clear bar, so the panel of the first section shows under it. */}
+      {/* Clear at the top, so the panel of the first section shows under it, and glass once the page scrolls under it. */}
       <SiteHeader
         brand={{ href: '#top', name: 'Dana Lee' }}
         links={[{ label: 'About', href: '#about' }, { label: 'Contact', href: '#contact' }]}
-        surface="clear"
+        surface="clear-until-scrolled"
         mainId="portfolio-main"
       />
       <PageShell sections id="portfolio-main" tabIndex={-1}>

@@ -12784,7 +12784,8 @@ test.describe('CardStrip', () => {
     await page.keyboard.press('Enter');
     const play = page.getByRole('button', { name: 'Play' });
     await expect(play).toBeFocused();
-    expect(await playState(page)).toBe('paused');
+    // Paused, the keyframe is off and the row is the still one that scrolls
+    expect(await row(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
     const at = await offset(page);
     await page.waitForTimeout(300);
     expect(await offset(page)).toBe(at);
@@ -12793,6 +12794,48 @@ test.describe('CardStrip', () => {
     await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
     expect(await playState(page)).toBe('running');
     await expect.poll(() => offset(page)).toBeLessThan(at);
+  });
+
+  test("paused, the row stays where it was and scrolls, and Tab reaches the last card in view; 'Play' goes on from there", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await open(page);
+    await page.mouse.move(0, 0);
+    // Let the row move a little, so a jump on Pause would show
+    await expect.poll(() => offset(page)).toBeLessThan(-20);
+    const firstX = () => row(page).evaluate((el) => el.querySelector('li')!.getBoundingClientRect().x);
+    await page.getByRole('button', { name: 'Pause' }).focus();
+    const before = await firstX();
+    const movedBy = await offset(page);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
+    // The still row: no keyframe, a region that scrolls and takes focus, at the same place
+    expect(await row(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await expect(strip(page)).toHaveAttribute('tabindex', '0');
+    await expect(strip(page)).toHaveCSS('overflow-x', 'auto');
+    expect(Math.abs((await firstX()) - before)).toBeLessThan(40);
+    // Tab: the region, then the six cards, and the last one is in view
+    await page.keyboard.press('Tab');
+    await expect(strip(page)).toBeFocused();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    const last = strip(page).getByRole('link').last();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    const box = await last.boundingBox();
+    const view = await strip(page).boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(view!.x - 1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(view!.x + view!.width + 1);
+    // Focus leaving a paused strip keeps its scroll
+    const scrolled = await strip(page).evaluate((el) => el.scrollLeft);
+    await page.getByRole('button', { name: 'Play' }).focus();
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBe(scrolled);
+    // 'Play': the scroll goes back to the start and the keyframe runs again
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    expect(await strip(page).evaluate((el) => el.scrollLeft)).toBe(0);
+    expect(await playState(page)).toBe('running');
+    await expect(strip(page)).not.toHaveAttribute('tabindex', '0');
+    // It goes on from where it paused, not from the start
+    expect(Math.abs((await offset(page)) - movedBy)).toBeLessThan(40);
   });
 
   test('with reduced motion: no animation, no copy, no Button, and the row scrolls sideways at 375', async ({ page }) => {
@@ -13296,6 +13339,21 @@ test.describe('Product demo prompts, clickable app and product steps', () => {
   });
 });
 
+// Scrolls so the element's top sits 10px above the bar's bottom edge, so page text is under the bar.
+// The bar is shorter once the page scrolls, so the scroll is set twice.
+const textUnderBar = async (page: Page, selector: string) => {
+  const go = () =>
+    page.locator(selector).first().evaluate((el) => {
+      const barBottom = document.querySelector('header')!.getBoundingClientRect().bottom;
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - barBottom + 10);
+    });
+  await go();
+  await page.waitForTimeout(100);
+  await go();
+};
+const barBackground = (page: Page) => page.getByRole('banner').evaluate((el) => getComputedStyle(el).backgroundColor);
+const CLEAR = 'rgba(0, 0, 0, 0)';
+
 test.describe('Site home page', () => {
   test('no option scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -13334,6 +13392,17 @@ test.describe('Site home page', () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(isDark).toBe(false);
   });
+
+  test('panels: the bar is clear over the hero panel at the top, and glass where page text sits under it', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--site-home-page-panels&viewMode=story');
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveAttribute('data-first-read', 'false');
+    expect(await barBackground(page)).toBe(CLEAR);
+    await textUnderBar(page, 'text=Each app does one thing well.');
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await expect.poll(() => barBackground(page)).not.toBe(CLEAR);
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
+  });
 });
 
 test.describe('Content home page', () => {
@@ -13361,6 +13430,17 @@ test.describe('Content home page', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.waitForTimeout(150);
     expect(await across()).toBe(2);
+  });
+
+  test('portfolio: the bar is clear over the panel at the top, and glass where the projects sit under it', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--content-home-page-portfolio&viewMode=story');
+    const bar = page.getByRole('banner');
+    await expect(bar).toHaveAttribute('data-first-read', 'false');
+    expect(await barBackground(page)).toBe(CLEAR);
+    await textUnderBar(page, '#portfolio-projects-heading');
+    await expect(bar).toHaveAttribute('data-scrolled', 'true');
+    await expect.poll(() => barBackground(page)).not.toBe(CLEAR);
+    await expect(bar).toHaveCSS('backdrop-filter', /blur/);
   });
 
   test('portfolio: a tab filters the projects and the count says so', async ({ page }) => {

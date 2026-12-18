@@ -10,8 +10,8 @@ interface TabsContainerProps {
   'aria-label'?: string;
   /** The id of the heading that names the tablist */
   'aria-labelledby'?: string;
-  /** `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move. */
-  layout?: 'row' | 'side';
+  /** `top`: a row of tabs above its panels. `side`: a column of tabs from md, beside its panels, and a row that scrolls on a phone. Arrow Up and Down also move. */
+  layout?: 'top' | 'side';
 }
 
 // Lets a Tab know a container draws its selected background (the sliding pill)
@@ -19,12 +19,12 @@ export const TabsContainerContext = createContext(false);
 // Lets a Tab know every tab in the container takes an equal share of the width
 export const TabsFillContext = createContext(false);
 // Lets a Tab know the container stacks its tabs from md
-export const TabsLayoutContext = createContext<'row' | 'side'>('row');
+export const TabsLayoutContext = createContext<'top' | 'side'>('top');
 
 export default function TabsContainer({
   children,
   fill = false,
-  layout = 'row',
+  layout = 'top',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
 }: TabsContainerProps) {

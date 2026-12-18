@@ -7,7 +7,7 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 
 export interface CardStripProps {
   /** Names the strip for a screen reader, such as 'What Acme can do' */
-  label: string;
+  'aria-label': string;
   /** The `Card`s, in reading order */
   children: React.ReactNode;
   /** The Button's words while the strip moves. Default 'Pause'. */
@@ -21,10 +21,11 @@ export interface CardStripProps {
 // starts over with no jump. Enough copies follow to fill the viewport at the end of each loop. Before the first measure
 // there is one copy, and the end padding equals the gap, so the keyframe's 50% fallback is one set too.
 const row = 'flex w-max gap-large pr-large';
-// The keyframe is behind motion-safe, so reduced motion never starts it. Ten seconds a card. Hover, focus inside the
-// viewport and Pause hold it where it is. The group is the viewport only, so focus on the Pause Button does not hold it.
+// The keyframe is behind motion-safe, so reduced motion never starts it. Ten seconds a card. Hover and focus inside the
+// viewport hold it where it is. The group is the viewport only, so focus on the Pause Button does not hold it.
+// Pause takes the keyframe off and turns the row into the still one that scrolls, at the same place.
 const move =
-  'motion-safe:[animation:os-strip-move_calc(var(--os-strip-cards)*10s)_linear_infinite] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] data-[paused=true]:[animation-play-state:paused]';
+  'motion-safe:[animation:os-strip-move_calc(var(--os-strip-cards)*10s)_linear_infinite] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]';
 const item = 'w-[300px] md:w-[340px] shrink-0';
 
 // Joins the class names that are set, so no stray spaces reach the markup
@@ -33,12 +34,13 @@ const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).j
 /**
  * A row of cards that moves slowly sideways and starts over, for a site's list of what a product does.
  * For cards, not quotes: a quote needs time to read, and a moving one is hard to read.
- * A 'Pause' Button comes first. Hover and focus inside the row hold it too.
+ * A 'Pause' Button comes first. Hover and focus inside the row hold it too. Paused, the row stays where it is and
+ * scrolls sideways, so Tab and the arrow keys reach every card. 'Play' starts it again from where it paused.
  * The server sends a still row that scrolls sideways, and it stays still for a reader who asks for reduced motion.
  * Once the browser says motion is fine, the Button shows and the row moves, with copies of the cards after it
  * that a screen reader and Tab skip. The copies repeat the children as they are, so give the children no `id`.
  */
-export default function CardStrip({ label, children, pauseLabel = 'Pause', playLabel = 'Play', className = '' }: CardStripProps) {
+export default function CardStrip({ 'aria-label': ariaLabel, children, pauseLabel = 'Pause', playLabel = 'Play', className = '' }: CardStripProps) {
   const moving = !useReducedMotion();
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState({ copies: 1, set: 0 });
@@ -46,9 +48,13 @@ export default function CardStrip({ label, children, pauseLabel = 'Pause', playL
   const viewportRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const buttonHadFocus = useRef(false);
+  // Where the keyframe was when Pause was pressed: its time, and how far the row had moved
+  const pausedAt = useRef<{ time: CSSNumberish | null; left: number } | null>(null);
   const cards = React.Children.toArray(children);
   const n = cards.length;
   const copies = moving ? fill.copies : 0;
+  // Still: the row that scrolls sideways, under reduced motion and while paused
+  const still = !moving || paused;
 
   // Read while the Button is still in the page: if reduced motion takes it away, focus moves to the row (below)
   if (typeof document !== 'undefined') buttonHadFocus.current = !!buttonRef.current && document.activeElement === buttonRef.current;
@@ -79,10 +85,34 @@ export default function CardStrip({ label, children, pauseLabel = 'Pause', playL
     return () => observer.disconnect();
   }, [moving, n]);
 
-  // The viewport clips, but it still scrolls to show a focused card. Back at the start once the strip moves again.
+  // Paused: the row is still and scrolls to where the keyframe had moved it, so nothing jumps.
+  // Moving: the viewport clips, but it still scrolls to show a focused card. Back at the start once the strip moves
+  // again, and the keyframe goes on from where it paused.
   useIsomorphicLayoutEffect(() => {
-    if (moving && !paused && viewportRef.current) viewportRef.current.scrollLeft = 0;
+    const viewport = viewportRef.current;
+    if (!moving || !viewport) return;
+    const at = pausedAt.current;
+    if (paused) {
+      if (at) viewport.scrollLeft = at.left;
+      return;
+    }
+    viewport.scrollLeft = 0;
+    pausedAt.current = null;
+    const anim = at && listRef.current?.getAnimations?.()[0];
+    if (anim && at.time !== null) anim.currentTime = at.time;
   }, [moving, paused]);
+
+  const toggle = () => {
+    const list = listRef.current;
+    const viewport = viewportRef.current;
+    if (!paused && list && viewport) {
+      pausedAt.current = {
+        time: list.getAnimations?.()[0]?.currentTime ?? null,
+        left: viewport.getBoundingClientRect().left - list.getBoundingClientRect().left,
+      };
+    }
+    setPaused((p) => !p);
+  };
 
   // Reduced motion took the Button away while it had focus: keep focus on the strip, not the page
   useIsomorphicLayoutEffect(() => {
@@ -93,7 +123,7 @@ export default function CardStrip({ label, children, pauseLabel = 'Pause', playL
   }, [moving]);
 
   const leave = (e: React.FocusEvent<HTMLDivElement>) => {
-    if (moving && !e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.scrollLeft = 0;
+    if (!still && !e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.scrollLeft = 0;
   };
 
   const style = {
@@ -110,18 +140,18 @@ export default function CardStrip({ label, children, pauseLabel = 'Pause', playL
           type="secondary"
           state="enabled"
           label={paused ? playLabel : pauseLabel}
-          onClickButton={() => setPaused((p) => !p)}
+          onClickButton={toggle}
         />
       )}
       <div
         ref={viewportRef}
         onBlur={leave}
         role="region"
-        aria-label={label}
-        tabIndex={moving ? undefined : 0}
-        className={moving ? 'group w-full overflow-hidden' : 'w-full overflow-x-auto'}
+        aria-label={ariaLabel}
+        tabIndex={still ? 0 : undefined}
+        className={still ? 'w-full overflow-x-auto' : 'group w-full overflow-hidden'}
       >
-        <ul ref={listRef} className={cx(row, moving && move)} style={style} data-paused={moving ? paused : undefined}>
+        <ul ref={listRef} className={cx(row, !still && move)} style={style}>
           {cards.map((card, i) => (
             <li key={`card-${i}`} className={item}>
               {card}

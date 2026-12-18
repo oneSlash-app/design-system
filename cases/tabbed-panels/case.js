@@ -16,7 +16,7 @@ module.exports = {
   ],
   do: [
     "Put the section's name in `SectionIntro`, so the section has a level 2 heading. Give the panel's title a level 3 `Heading`.",
-    "Use `TabsContainer` with one `Tab` for each view. Write each label in Title Case, as one short word, and use `size=\"small\"` so four fit on a phone.",
+    "Use `TabsContainer` with one `Tab` for each view. Write each label in Title Case, as one short word, and use `size=\"small\"` so four fit on a phone. Side tabs in a product demo are the exception: an icon and a short phrase in sentence case.",
     "Give each `Tab` an `id` and `controls`, and put each view in a `TabPanel` named by its Tab. Every panel is in the page; only the selected one shows. Name the tablist with `aria-labelledby` on `TabsContainer`.",
     "Keep the selected tab in state. Put the view most visitors need first.",
     "Keep two to five tabs, and four when you can: they fit on a phone. A fifth scrolls inside the row and the page does not.",
@@ -29,7 +29,7 @@ module.exports = {
   dont: [
     'Do not hide something a visitor must read behind a tab.',
     "Do not use these tabs for a site's sections or an app's areas. Those are `Tab`s with `href`, as the cases 'Site header' and 'Settings page' say. The one exception is a product demo, which may show an app's areas as side tabs, as the case 'Product demo on a site' says.",
-    "Do not give a tab an icon or a long label. It will not fit on a phone. Side tabs in a product demo may have an icon, as the cases 'Product demo on a site' and 'Product steps' say, because on a phone they are a row that scrolls.",
+    "Do not give a tab an icon or a long label. It will not fit on a phone. Side tabs in a product demo may have an icon and a short phrase in sentence case, as the cases 'Product demo on a site' and 'Product steps' say, because on a phone they are a row that scrolls.",
     "Do not change the tab on a timer. The one exception is a product demo with a 'Pause' Button first, as the case 'Product steps' says, with each step shown for at least 6 seconds.",
     'Do not nest tabs inside a panel.',
   ],

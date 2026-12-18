@@ -10,9 +10,9 @@ For: a marketing site
 - Put each section of the page in its own `SiteSection`.
 - Give the page one h1: the `Hero` title. Start every other section with a `SectionIntro` or a `Closing`, so each has an h2.
 - Ask for one main action, in the same words in the header, the hero and the closing: 'Sign Up'.
-- Give the page at most one part that moves content by itself, such as `CardStrip` or a timed demo. Glow, tone turn, fade and roll are decoration or follow the scroll, and they stop with reduced motion.
+- Give the page at most one part that moves content by itself, such as `CardStrip` or a timed demo. Glow, tone turn, fade and roll are decoration or follow the scroll. With reduced motion, glow, fade and roll stop, and a tone turn changes at once.
 - Use `toneTurn` and `fadeUnderHeader` on a later section, not on the first one under the header.
-- With `followTone` on the header, give the first section `underHeader`, so it sits under the bar.
+- With `followTone` on the header and a dark first section (`tone="inverse"`), give that section `underHeader`. Without it the bar sits over the page above the section, so at the top it reads the page tone.
 - Keep one frame for the page: panels with open sections, open sections only, or `frame="rails"` on every section.
 - Use made-up names and pictures in an example. A real page shows its own product.
 
@@ -86,12 +86,12 @@ const columns = [
 export default function SiteHomePagePanels() {
   return (
     <>
-      {/* A clear bar over the hero panel. It takes the tone of the section under it, and its links roll on hover and focus. */}
+      {/* Clear over the hero panel at the top, glass once the page scrolls under it. It takes the tone of the section under it, and its links roll on hover and focus. */}
       <SiteHeader
         brand={{ href: '#top', name: 'Acme' }}
         links={[{ label: 'Products', href: '#panels-products' }, { label: 'Customers', href: '#panels-customers' }, { label: 'Questions', href: '#panels-questions' }]}
         phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
-        surface="clear"
+        surface="clear-until-scrolled"
         followTone
         linkMotion="roll"
         mainId="panels-main"
@@ -406,7 +406,7 @@ export default function SiteHomePageProductFirst() {
         <SiteSection id="product-first-features">
           <Stack gap="xxlarge">
             <SectionIntro id="product-first-features-title" name="Features" statement="What Acme does for a team." />
-            <CardStrip label="What Acme does">
+            <CardStrip aria-label="What Acme does">
               {strip.map((c) => (
                 <Card key={c.title} icon={c.icon} title={c.title} body={c.body} />
               ))}

@@ -17,9 +17,9 @@ export var TabsContainerContext = createContext(false);
 // Lets a Tab know every tab in the container takes an equal share of the width
 export var TabsFillContext = createContext(false);
 // Lets a Tab know the container stacks its tabs from md
-export var TabsLayoutContext = createContext('row');
+export var TabsLayoutContext = createContext('top');
 export default function TabsContainer(_a) {
-    var children = _a.children, _b = _a.fill, fill = _b === void 0 ? false : _b, _c = _a.layout, layout = _c === void 0 ? 'row' : _c, ariaLabel = _a["aria-label"], ariaLabelledBy = _a["aria-labelledby"];
+    var children = _a.children, _b = _a.fill, fill = _b === void 0 ? false : _b, _c = _a.layout, layout = _c === void 0 ? 'top' : _c, ariaLabel = _a["aria-label"], ariaLabelledBy = _a["aria-labelledby"];
     var tabCount = React.Children.count(children);
     var _d = useSlidingIndicator(children), containerRef = _d.containerRef, indicator = _d.indicator;
     return (<TabsContainerContext.Provider value={true}>

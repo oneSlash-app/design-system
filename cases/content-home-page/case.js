@@ -26,7 +26,7 @@ module.exports = {
     'For `docs`, give the `Hero` a large `mark` and `height="window"`, in a `SiteSection` with `spacing="none"`. The mark decorates, so its picture passes `alt=""`.',
     'For `docs`, show the ideas behind the thing in `MediaRows alternate`, one `MediaRow` each, with one check line in `proof`.',
     "For `docs`, list the main places in the docs as the case 'Section index' says for `cards`, then end with a `SiteFooter` with one row of `links`.",
-    'For `portfolio`, put the `Hero` with `layout="left"` in the first section, with `frame="panel"` and `underHeader`. Use `surface="clear"` on the header, so the panel shows under the bar.',
+    'For `portfolio`, put the `Hero` with `layout="left"` in the first section, with `frame="panel"` and `underHeader`. Use `surface="clear-until-scrolled"` on the header. The panel shows under the bar at the top, and the bar turns to glass when the page scrolls under it.',
     'For `portfolio`, pass the `Hero` a `CardGrid columns={4} layout="masonry"` of open `Card`s as its `media`, one for each kind of work. Use masonry here on purpose: it is the only `CardGrid` layout that keeps two tiles across on a phone. Give each tile `headingLevel={2}`, so no heading level is skipped. Mark a tile behind a password with `locked="Password"`.',
     "For `portfolio`, put the work under the hero as the case 'Work index' says for `masonry`, with the tabs of the case 'Category filter on an index' for `many`.",
     'Use made-up names and pictures in an example. A real site shows its own work and its own pages.',

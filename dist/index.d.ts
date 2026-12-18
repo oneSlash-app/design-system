@@ -73,5 +73,5 @@ export { moveItem } from './internal/reorder';
 export { default as useDarkMode, resolveDarkMode } from './components/useDarkMode';
 export { default as useHotkey } from './components/useHotkey';
 export { default as useAutoAdvance } from './components/useAutoAdvance';
-export type { AutoAdvanceHold } from './components/useAutoAdvance';
+export type { AutoAdvanceHold, AutoAdvanceOptions } from './components/useAutoAdvance';
 export { default as useReducedMotion } from './components/useReducedMotion';

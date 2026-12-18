@@ -29,7 +29,7 @@ var cards = [
 var Strip = function (_a) {
     var _b = _a.count, count = _b === void 0 ? cards.length : _b;
     return (<div style={{ padding: "48px 0" }}>
-    <CardStrip label="What Acme can do">
+    <CardStrip aria-label="What Acme can do">
       {cards.slice(0, count).map(function (c) { return (<Card key={c.id} look="open" href={"#".concat(c.id)} picture={mock(c.tag, c.line, c.meta)} label={c.label} title={c.title} body={c.body}/>); })}
     </CardStrip>
   </div>);

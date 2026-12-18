@@ -58,7 +58,7 @@ test('TabsContainer side stacks the tabs from md, and the row does not', () => {
   assert.match(side, /md:text-left/);
   assert.equal((side.match(/role="tab"[^>]*class="[^"]*md:w-full/g) || []).length, 3);
   assert.doesNotMatch(side, /aria-orientation/);
-  for (const layout of [undefined, 'row']) {
+  for (const layout of [undefined, 'top']) {
     const row = renderToStaticMarkup(threeTabs({ layout }));
     for (const c of sideClasses) assert.ok(!trackClass(row).includes(c), c);
     assert.doesNotMatch(row, /md:whitespace-normal|md:text-left/);
@@ -117,7 +117,7 @@ test('TabbedPanels passes the hold handlers to its root', () => {
 const fs = require('node:fs');
 const Card = load('card');
 const stripCards = ['Plans', 'Notes', 'Owners'].map((title) => h(Card, { key: title, title, body: `${title} for Acme.` }));
-const strip = (props) => h(load('cardStrip'), { label: 'What Acme can do', ...props }, stripCards);
+const strip = (props) => h(load('cardStrip'), { 'aria-label': 'What Acme can do', ...props }, stripCards);
 
 test('CardStrip exports CardStrip as default and by name', () => {
   const mod = require(path.join(dist, 'components', 'cardStrip.jsx'));
@@ -422,9 +422,9 @@ test('content-home-page docs: three media rows that zigzag, each with one check 
   assert.equal((tail.match(/<a [^>]*href="#(start|parts|cases|tokens|motion|changes)"/g) || []).length >= 6, true);
 });
 
-test('content-home-page portfolio: a clear bar over a panel under it, four tiles with two locked, then tabs over masonry', async () => {
+test('content-home-page portfolio: a clear-until-scrolled bar over a panel under it, four tiles with two locked, then tabs over masonry', async () => {
   const markup = await render('content-home-page', 'portfolio');
-  assert.match(markup, /class="sticky top-0 z-10"/);
+  assert.match(markup, /<header class="sticky top-0 z-10 [^"]*data-\[scrolled=true\]:backdrop-blur-md" data-scrolled="false"/);
   const sections = [...markup.matchAll(/<section[^>]*>/g)].map((m) => m[0]);
   assert.match(sections[0], /mt-\[calc\(-1\*var\(--os-header-offset,0px\)\)\]/);
   const hero = markup.slice(markup.indexOf(sections[0]), markup.indexOf(sections[1]));

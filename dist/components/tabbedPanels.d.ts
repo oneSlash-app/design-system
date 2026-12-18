@@ -8,7 +8,7 @@ export interface TabbedPanelsItem {
     decoIcon?: string;
     panel: React.ReactNode;
 }
-interface TabbedPanelsProps extends Partial<AutoAdvanceHold> {
+export interface TabbedPanelsProps extends Partial<AutoAdvanceHold> {
     /** Starts every tab and panel id */
     id: string;
     items: TabbedPanelsItem[];

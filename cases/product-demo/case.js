@@ -45,7 +45,7 @@ module.exports = {
     'Show each scene for at least 6 seconds, so a visitor can read it.',
     'Keep the demo out of live regions, so a screen reader is not read each scene as it changes.',
     'Stop the timers when the demo leaves the page.',
-    'In a demo with questions, keep each question to 28 characters or fewer, so its Button is not cut on a phone. Keep each answer to 220 characters or fewer, so it plays out within 5 seconds.',
+    "In a demo with questions, keep each question to 28 characters or fewer, so its Button is not cut on a phone. Keep each answer to 220 characters or fewer. Then it plays out within 5 seconds, so it needs no 'Pause'.",
     "Show the first question's answer whole when the page opens. Nothing plays until the visitor presses a question. With reduced motion the answer shows whole at once.",
     "In a picture of the app to click through, show only the areas the app has. Put them in `TabbedPanels` with `layout=\"side\"`, and build each panel from the app's parts.",
     "Follow the rule 'Motion stops for a reader who asks, and anything that starts by itself can be paused' for anything that moves.",

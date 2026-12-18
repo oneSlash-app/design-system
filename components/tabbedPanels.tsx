@@ -14,7 +14,7 @@ export interface TabbedPanelsItem {
   panel: React.ReactNode;
 }
 
-interface TabbedPanelsProps extends Partial<AutoAdvanceHold> {
+export interface TabbedPanelsProps extends Partial<AutoAdvanceHold> {
   /** Starts every tab and panel id */
   id: string;
   items: TabbedPanelsItem[];
@@ -62,7 +62,7 @@ export default function TabbedPanels({
       onFocus={onFocus}
       onBlur={onBlur}
     >
-      <TabsContainer layout={layout === 'side' ? 'side' : 'row'} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
+      <TabsContainer layout={layout} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
         {items.map((item) => (
           <Tab
             key={item.id}

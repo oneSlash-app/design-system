@@ -19,7 +19,7 @@ module.exports = {
     "Put the steps in `TabbedPanels` with `layout=\"side\"`: the steps down the left, the screen beside them. On a phone the steps are a row that scrolls sideways.",
     'Move the steps with `useAutoAdvance`. It shows each step for at least 6 seconds, so a visitor can read it.',
     "Put one Button first, before the steps. It reads 'Pause' while the steps move and 'Play' while they do not. Keep it the same Button when its label changes, so focus stays on it.",
-    'Spread the hook\'s `holdProps` on `TabbedPanels`. The steps hold while the pointer is over them or focus is inside them.',
+    'Pass the hook\'s `holdProps` to `TabbedPanels`. The steps hold while the pointer is over them or focus is inside them.',
     'Call `setIndex` when the visitor picks a step. It shows that step and pauses.',
     "Start the steps stopped, with 'Play', when the visitor asks for reduced motion. `useAutoAdvance` does this for you.",
     "Put a `Tag` 'Example' beside the Button. Use made-up people and work in the screens.",

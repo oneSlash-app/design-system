@@ -246,11 +246,13 @@ Changes made in batch 4:
 - **It is a CSS keyframe, not a frame loop.** The keyframe is `os-strip-move`. It takes 10 seconds a card, about 36px a second at 340px cards with a 16px gap, which matches Scindo's 0.6px a frame.
 - **It draws as many copies as the viewport needs, and moves by one set.** The copies are hidden from screen readers and `inert`, so Tab and a screen reader meet each card once. The strip moves by the width of one set, `--os-strip-set`, so a row of three or four cards on a wide screen has no gap. The first draft drew the list twice, which left a gap.
 - **Under reduced motion it is a still row that scrolls sideways, with no Pause button.** Nothing moves, so there is nothing to pause. The copies and the button appear after hydration, so in server HTML there are neither. This can shift the layout a little on load.
+- **Paused, it is the still row.** 'Pause' takes the keyframe off, and the row scrolls sideways from where it stopped. So Tab and the arrow keys reach every card. 'Play' goes on from the same place.
+- **It is named with a required `aria-label`**, like `TabbedPanels` and `LinkRows`.
 - **`customer-quotes` keeps its rule against a moving carousel.** `CardStrip` is for cards, not quotes.
 
 ### Tabs and panels together: `TabbedPanels` (new)
 
-The design named a `TabbedPanels` part, but none existed. `tabbed-panels` was a case built from `TabsContainer`, `Tab` and `TabPanel`. Batch 4 adds the part. It puts the tabs and their panels together, with `layout="top"` (default) or `layout="side"`. The side layout puts the tabs down the left from `md`, with a row of chips that scrolls sideways on a phone, and the panel beside them. To draw the side list, `TabsContainer` gains `layout: 'row' | 'side'`. Released `TabsContainer` and `Tab` markup stays byte-identical without it. Case examples cannot use `className`, so the layout has to live in a part.
+The design named a `TabbedPanels` part, but none existed. `tabbed-panels` was a case built from `TabsContainer`, `Tab` and `TabPanel`. Batch 4 adds the part. It puts the tabs and their panels together, with `layout="top"` (default) or `layout="side"`. The side layout puts the tabs down the left from `md`, with a row of chips that scrolls sideways on a phone, and the panel beside them. To draw the side list, `TabsContainer` gains `layout: 'top' | 'side'`. Released `TabsContainer` and `Tab` markup stays byte-identical without it. Case examples cannot use `className`, so the layout has to live in a part.
 
 ### Steps on a timer: `useAutoAdvance` (new)
 

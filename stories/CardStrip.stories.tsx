@@ -37,7 +37,7 @@ const cards = [
 
 const Strip = ({ count = cards.length }: { count?: number }) => (
   <div style={{ padding: "48px 0" }}>
-    <CardStrip label="What Acme can do">
+    <CardStrip aria-label="What Acme can do">
       {cards.slice(0, count).map((c) => (
         <Card key={c.id} look="open" href={`#${c.id}`} picture={mock(c.tag, c.line, c.meta)} label={c.label} title={c.title} body={c.body} />
       ))}

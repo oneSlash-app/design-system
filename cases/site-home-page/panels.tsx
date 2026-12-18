@@ -54,12 +54,12 @@ const columns = [
 export default function SiteHomePagePanels() {
   return (
     <>
-      {/* A clear bar over the hero panel. It takes the tone of the section under it, and its links roll on hover and focus. */}
+      {/* Clear over the hero panel at the top, glass once the page scrolls under it. It takes the tone of the section under it, and its links roll on hover and focus. */}
       <SiteHeader
         brand={{ href: '#top', name: 'Acme' }}
         links={[{ label: 'Products', href: '#panels-products' }, { label: 'Customers', href: '#panels-customers' }, { label: 'Questions', href: '#panels-questions' }]}
         phoneAction={<Button size="medium" type="primary" state="enabled" label="Sign Up" href="#sign-up" />}
-        surface="clear"
+        surface="clear-until-scrolled"
         followTone
         linkMotion="roll"
         mainId="panels-main"
