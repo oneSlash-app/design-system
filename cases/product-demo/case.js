@@ -34,7 +34,7 @@ module.exports = {
   ],
   do: [
     "Follow the rule 'A site promises only what the app does, in the app's words': show only the controls, labels and features the app has.",
-    "Mark the demo as an example. Put a `Tag` 'Example' on a scripted demo, and say it in the caption of a picture.",
+    "Mark the demo as an example. Put a `Tag` 'Example' on every demo built from parts, and say it in the caption of a picture.",
     'Use made-up people and made-up work in the demo, never a real customer.',
     "Put a picture in a `Figure` with a caption that says what it shows. Give the `Image` an `alt` that says the same for a screen reader.",
     'Build a scripted demo from the real parts, such as `Message`, `StepList` and `SourceCard`, in a `Surface`. Then it looks like the app and changes with it.',

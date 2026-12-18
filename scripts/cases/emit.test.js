@@ -234,6 +234,13 @@ test('a story whose example has a table that stacks on a phone is tagged shell t
   assert.match(emitCaseStories([stacks]), /export const OtherCase_ProviderFirst: Story = \{ tags: \["shell"\], render:/);
 });
 
+test('a story whose example moves on a useAutoAdvance timer is tagged reduced-motion, so it is shot stopped', () => {
+  const moves = { ...design, id: 'other-case', area: 'menu', options: design.options.map((o) => ({ ...o, source: 'const a = useAutoAdvance(5);' })) };
+  assert.match(emitCaseStories([moves]), /export const OtherCase_ProviderFirst: Story = \{ tags: \["reduced-motion"\], render:/);
+  const page = { ...moves, area: 'marketing' };
+  assert.match(emitCaseStories([page]), /export const OtherCase_ProviderFirst: Story = \{ tags: \["shell","reduced-motion"\], render:/);
+});
+
 test('a story of a dashboard case is tagged shell too, so it is also shot at 375px', () => {
   const out = emitCaseStories([{ ...design, area: 'dashboard' }]);
   assert.match(out, /export const LoginPage_ProviderFirst: Story = \{ tags: \["shell"\], render:/);

@@ -558,7 +558,7 @@ export const ProductDemo_Still: Story = { tags: ["shell"], render: () => <Produc
 export const ProductDemo_Scripted: Story = { tags: ["shell"], render: () => <ProductDemo_ScriptedExample /> };
 export const ProductDemo_Prompts: Story = { tags: ["shell"], render: () => <ProductDemo_PromptsExample /> };
 export const ProductDemo_ClickableApp: Story = { tags: ["shell"], render: () => <ProductDemo_ClickableAppExample /> };
-export const ProductSteps_Beside: Story = { tags: ["shell"], render: () => <ProductSteps_BesideExample /> };
+export const ProductSteps_Beside: Story = { tags: ["shell","reduced-motion"], render: () => <ProductSteps_BesideExample /> };
 export const ProfileForm_Form: Story = { render: () => <ProfileForm_FormExample /> };
 export const QuickSwitcher_Modal: Story = { render: () => <QuickSwitcher_ModalExample /> };
 export const RangeSwitch_Segmented: Story = { render: () => <RangeSwitch_SegmentedExample /> };

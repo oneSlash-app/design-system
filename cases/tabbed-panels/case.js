@@ -28,8 +28,8 @@ module.exports = {
   ],
   dont: [
     'Do not hide something a visitor must read behind a tab.',
-    "Do not use these tabs for a site's sections or an app's areas. Those are `Tab`s with `href`, as the cases 'Site header' and 'Settings page' say.",
-    'Do not give a tab an icon or a long label. It will not fit on a phone.',
+    "Do not use these tabs for a site's sections or an app's areas. Those are `Tab`s with `href`, as the cases 'Site header' and 'Settings page' say. The one exception is a product demo, which may show an app's areas as side tabs, as the case 'Product demo on a site' says.",
+    "Do not give a tab an icon or a long label. It will not fit on a phone. Side tabs in a product demo may have an icon, as the cases 'Product demo on a site' and 'Product steps' say, because on a phone they are a row that scrolls.",
     "Do not change the tab on a timer. The one exception is a product demo with a 'Pause' Button first, as the case 'Product steps' says, with each step shown for at least 6 seconds.",
     'Do not nest tabs inside a panel.',
   ],
