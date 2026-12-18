@@ -282,7 +282,7 @@ Changes made in batch 3:
 
 - **`grow` takes 600ms, not 500ms.** There is no 500ms duration token, and the batch adds no token. It uses the section duration and the `ease-section` easing.
 - **The growing grid sits inside the answer's region, and `hidden` stays on the region.** In Tailwind v3, a `grid` class wins over `[hidden]`, so a closed answer would show. In server HTML and with no script, a closed answer is `hidden`, as without `grow`. Once the script runs it closes by height and is `inert`.
-- **A boxed item takes `Card`'s box padding** (`p-large md:p-xxlarge`) and keeps the panel fill. The owner picked this in review.
+- **A boxed item has `Card`'s box padding** (`p-large md:p-xxlarge`) on the parts that act, so the whole top of a box toggles. The box keeps its fill and corners with no padding of its own. The button takes the top and sides, and the bottom too when closed. The answer takes the sides and bottom, with `Card`'s title-to-body gap above it. The owner picked this in review.
 - **The `faq` case gets a `boxed` option**: `SectionIntro layout="beside"` with a boxed `Accordion` that grows, with the plus. It sits in `PageShell sections` with a `SiteSection`, for the same reason as `flow`.
 
 ### Closing: `Closing` (new)
