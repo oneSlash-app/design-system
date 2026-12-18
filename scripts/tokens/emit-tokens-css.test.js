@@ -15,11 +15,13 @@ test('tokens.css carries non-color tokens', () => {
   assert.doesNotMatch(t, /font/i);
 });
 
-test('tokens.css has the section easing, duration and the three keyframes', () => {
+test('tokens.css has the section easing, duration and the five keyframes', () => {
   const css = emitTokensCss(tokens);
   assert.match(css, /--os-ease-section: cubic-bezier\(0\.625, 0\.05, 0, 1\);/);
   assert.match(css, /--os-duration-section: 600ms;/);
   assert.match(css, /@keyframes os-glow-drift \{/);
   assert.match(css, /@keyframes os-rings-turn \{/);
   assert.match(css, /@keyframes os-line-rise \{\s*from \{ transform: translateY\(100%\); \}\s*to \{ transform: translateY\(0\); \}/);
+  assert.match(css, /@keyframes os-strip-move \{\s*from \{ transform: translateX\(0\); \}\s*to \{ transform: translateX\(-50%\); \}/);
+  assert.match(css, /@keyframes os-fade-under-header \{\s*from \{ filter: none; \}\s*to \{ filter: blur\(8px\) opacity\(0\); \}/);
 });
