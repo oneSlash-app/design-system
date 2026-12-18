@@ -71,19 +71,24 @@ export default function MediaRow({ title, body, items, proof, media, side = 'end
 }
 
 export interface MediaRowsProps {
-  /** Every second row puts its media on the other side, so the rows zigzag. A row's own `side` wins. */
+  /**
+   * Every second `MediaRow` puts its media on the other side, so the rows zigzag. A row's own `side` wins. Only `MediaRow`
+   * children count and change; any other child is left as it is.
+   */
   alternate?: boolean;
   children: React.ReactNode;
+  className?: string;
 }
 
 // A stack of rows. With `alternate` the first row keeps its media at the end, the second at the start, and so on.
-export function MediaRows({ alternate = false, children }: MediaRowsProps) {
-  const rows = React.Children.toArray(children).map((child, i) =>
-    alternate && React.isValidElement<MediaRowProps>(child)
-      ? React.cloneElement(child, { side: child.props.side ?? (i % 2 === 1 ? 'start' : 'end') })
-      : child,
-  );
-  return <div className="flex flex-col gap-giant">{rows}</div>;
+export function MediaRows({ alternate = false, children, className = '' }: MediaRowsProps) {
+  let n = 0;
+  const rows = React.Children.toArray(children).map((child) => {
+    if (!alternate || !React.isValidElement<MediaRowProps>(child) || child.type !== MediaRow) return child;
+    const i = n++;
+    return React.cloneElement(child, { side: child.props.side ?? (i % 2 === 1 ? 'start' : 'end') });
+  });
+  return <div className={`flex flex-col gap-giant ${className}`.trim()}>{rows}</div>;
 }
 
 export { MediaRow };

@@ -23,9 +23,13 @@ export interface MediaRowProps {
 }
 export default function MediaRow({ title, body, items, proof, media, side, headingLevel, className }: MediaRowProps): React.JSX.Element;
 export interface MediaRowsProps {
-    /** Every second row puts its media on the other side, so the rows zigzag. A row's own `side` wins. */
+    /**
+     * Every second `MediaRow` puts its media on the other side, so the rows zigzag. A row's own `side` wins. Only `MediaRow`
+     * children count and change; any other child is left as it is.
+     */
     alternate?: boolean;
     children: React.ReactNode;
+    className?: string;
 }
-export declare function MediaRows({ alternate, children }: MediaRowsProps): React.JSX.Element;
+export declare function MediaRows({ alternate, children, className }: MediaRowsProps): React.JSX.Element;
 export { MediaRow };

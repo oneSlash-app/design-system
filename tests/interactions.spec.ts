@@ -766,6 +766,25 @@ test.describe('Accordion', () => {
     await expect(page.getByRole('button', { name: 'Can I get a refund?' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('with grow, a hashchange to an item under an open one lands the heading under the bar once the open one has shrunk', async ({ page }) => {
+    await page.goto(`${faqUrl('deep-link-grow')}#faq-plans`);
+    // Chromium's scroll anchoring would hide the shrink above; a browser without it (Safari) would not
+    await page.addStyleTag({ content: 'html, body, main { overflow-anchor: none !important; }' });
+    await expect(page.getByRole('button', { name: 'What is the difference between the plans?' })).toHaveAttribute('aria-expanded', 'true');
+    // Let the first answer finish growing
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => { window.location.hash = '#faq-export'; });
+    await expect(page.getByRole('button', { name: 'Can I export my data?' })).toHaveAttribute('aria-expanded', 'true');
+    // Past the shrink of the 600px answer above it
+    await page.waitForTimeout(1200);
+    const { top, margin } = await page.locator('#faq-export').evaluate((el) => ({
+      top: el.getBoundingClientRect().top,
+      margin: parseFloat(getComputedStyle(el).scrollMarginTop),
+    }));
+    expect(margin).toBeGreaterThan(0);
+    expect(Math.abs(top - margin)).toBeLessThanOrEqual(2);
+  });
+
   test('a #hash that names no item opens nothing', async ({ page }) => {
     await page.goto(`${faqUrl('deep-link')}#faq-nope`);
     await page.getByRole('button', { name: 'Can I get a refund?' }).waitFor();
@@ -12270,17 +12289,17 @@ test.describe('PlanGrid', () => {
   const longPrice = '/iframe.html?id=components-plangrid--long-price&viewMode=story';
   const boxes = '/iframe.html?id=components-plangrid--boxes-border&viewMode=story';
 
-  test('a long price wraps and nothing scrolls sideways at 375', async ({ page }) => {
+  test('a long price, name and feature wrap and nothing scrolls sideways at 375', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(longPrice);
     await expect(page.locator('#storybook-root li').first()).toBeVisible();
     const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
     expect(doc.scroll).toBeLessThanOrEqual(doc.client);
-    // Every price stays inside its plan
+    // Every price, name and feature stays inside its plan
     const inside = await page.locator('#storybook-root li[class*="flex-col"]').evaluateAll((plans) =>
       plans.every((li) => {
         const box = li.getBoundingClientRect();
-        return Array.from(li.querySelectorAll('span')).every((s) => s.getBoundingClientRect().right <= box.right + 0.5);
+        return Array.from(li.querySelectorAll('span, h3, li')).every((s) => s.getBoundingClientRect().right <= box.right + 0.5);
       }),
     );
     expect(inside).toBe(true);

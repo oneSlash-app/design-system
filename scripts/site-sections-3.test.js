@@ -130,6 +130,15 @@ test('Card picture sits on top by default and at the foot when asked', () => {
   assert.doesNotMatch(top, /mt-auto/);
 });
 
+test('Card wordsAt foot with the picture at the foot: only the words take mt-auto, so the free space sits above the words', () => {
+  const out = html(h(Card, { ...base, picture, wordsAt: 'foot', picturePlacement: 'foot' }));
+  assert.equal((out.match(/mt-auto/g) || []).length, 1);
+  assert.match(out, /<div class="flex flex-col gap-medium mt-auto"><h3/);
+  assert.match(out, /<div class="overflow-hidden rounded-container">/);
+  // Words first, then the picture
+  assert.ok(out.indexOf('<h3') < out.indexOf('data-testid="picture"'));
+});
+
 test('Card picture keeps its shape, or is cropped with pictureRatio', () => {
   const own = html(h(Card, { ...base, picture }));
   assert.match(own, /<div class="overflow-hidden rounded-container"><div><img/);
@@ -390,12 +399,29 @@ test('MediaRows alternate switches the media of every second row', () => {
   assert.deepEqual(own.split('<article').slice(1).map((a) => a.includes('lg:order-1')), [true, true]);
 });
 
+test('MediaRows alternate counts and changes only MediaRow children; other children pass through as they are', () => {
+  const row = (n) => h(MediaRow, { key: `r${n}`, title: `Row ${n}`, media: 'm' });
+  const out = html(h(MediaRows, { alternate: true }, row(1), 'Some text', h('div', { key: 'd', 'data-testid': 'other' }, 'Other'), row(2), row(3)));
+  // The text and the div do not shift the zigzag
+  assert.deepEqual(out.split('<article').slice(1).map((a) => a.includes('lg:order-1')), [false, true, false]);
+  // The div gets no side attribute, and the text is still there
+  assert.match(out, /<div data-testid="other">Other<\/div>/);
+  assert.doesNotMatch(out, /side=/);
+  assert.match(out, /Some text/);
+});
+
+test('MediaRows takes a className and adds none without one', () => {
+  const rows = [h(MediaRow, { key: 1, title: 'A', media: 'm' })];
+  assert.match(html(h(MediaRows, { className: 'mt-giant' }, ...rows)), /^<div class="flex flex-col gap-giant mt-giant">/);
+  assert.match(html(h(MediaRows, null, ...rows)), /^<div class="flex flex-col gap-giant">/);
+});
+
 // LogoRow
 const logoModule = require(path.join(dist, 'components', 'logoRow.jsx'));
 const LogoRow = logoModule.default;
 const logos = [
-  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Northwind' },
-  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Lumen' },
+  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Kestrelby' },
+  { logo: h('svg', { 'data-testid': 'logo' }), name: 'Velloway' },
   { logo: h('svg', { 'data-testid': 'logo' }), name: 'Paperline' },
 ];
 const listClasses = (markup) => markup.match(/^<ul class="([^"]*)"/)[1].split(/\s+/);
@@ -436,30 +462,30 @@ test('LogoRow ruled is one row from sm, three across on a phone, with hairlines 
 
 test('LogoRow names are text and logos are hidden from screen readers', () => {
   const out = html(h(LogoRow, { items: logos }));
-  for (const name of ['Northwind', 'Lumen', 'Paperline']) assert.match(out, new RegExp(`<span class="[^"]*">${name}</span>`));
+  for (const name of ['Kestrelby', 'Velloway', 'Paperline']) assert.match(out, new RegExp(`<span class="[^"]*">${name}</span>`));
   assert.equal((out.match(/<span aria-hidden="true"[^>]*><svg data-testid="logo"/g) || []).length, 3);
   // The name sits beside the hidden wrapper, in the same box, not inside it
-  assert.match(out, /<div class="[^"]*"><span aria-hidden="true"[^>]*><svg data-testid="logo"><\/svg><\/span><span class="[^"]*">Northwind<\/span><\/div>/);
+  assert.match(out, /<div class="[^"]*"><span aria-hidden="true"[^>]*><svg data-testid="logo"><\/svg><\/span><span class="[^"]*">Kestrelby<\/span><\/div>/);
 });
 
 test('LogoRow names wrap: a long name cannot widen its box', () => {
-  const out = html(h(LogoRow, { items: [{ logo: null, name: 'Northwindindustrialholdings' }] }));
-  assert.match(out, /<span class="[^"]*min-w-0[^"]*break-words[^"]*">Northwindindustrialholdings/);
+  const out = html(h(LogoRow, { items: [{ logo: null, name: 'Kestrelbyindustrialholdings' }] }));
+  assert.match(out, /<span class="[^"]*min-w-0[^"]*break-words[^"]*">Kestrelbyindustrialholdings/);
   assert.match(out, /<li class="min-w-0">/);
 });
 
 test('LogoRow item with href is one link named by the name, with a focus ring', () => {
-  const out = html(h(LogoRow, { items: [{ logo: h('svg'), name: 'Northwind', href: '/customers/northwind' }, logos[1]] }));
+  const out = html(h(LogoRow, { items: [{ logo: h('svg'), name: 'Kestrelby', href: '/customers/kestrelby' }, logos[1]] }));
   assert.equal((out.match(/<a /g) || []).length, 1);
-  assert.match(out, /<a class="[^"]*focus-visible:outline-2[^"]*" href="\/customers\/northwind">/);
-  assert.match(out, /<a [^>]*>[^]*Northwind<\/span><\/a>/);
+  assert.match(out, /<a class="[^"]*focus-visible:outline-2[^"]*" href="\/customers\/kestrelby">/);
+  assert.match(out, /<a [^>]*>[^]*Kestrelby<\/span><\/a>/);
   // The item without href is not a link and takes no focus ring
   assert.doesNotMatch(out.split('</li>')[1], /<a |focus-visible/);
 });
 
 test('LogoRow web address opens in a new tab and says so', () => {
-  const out = html(h(LogoRow, { items: [{ logo: h('svg'), name: 'Northwind', href: 'https://example.com/northwind' }] }));
-  assert.match(out, /<a href="https:\/\/example.com\/northwind" target="_blank" rel="noopener noreferrer"/);
+  const out = html(h(LogoRow, { items: [{ logo: h('svg'), name: 'Kestrelby', href: 'https://example.com/kestrelby' }] }));
+  assert.match(out, /<a href="https:\/\/example.com\/kestrelby" target="_blank" rel="noopener noreferrer"/);
   assert.match(out, /<span class="sr-only">, opens in a new tab<\/span>/);
 });
 
@@ -527,6 +553,23 @@ test('PlanGrid border and raised classes land on the highlighted plan only', () 
   assert.ok(none.every((c) => !c.includes('shadow-overlay') && !c.includes('border-fg-primary')));
 });
 
+test('PlanGrid columns with raised: only the raised plan gets corners and the shadow, every plan keeps its top rule', () => {
+  const items = planItems(html(h(PlanGrid, { plans: planList, layout: 'columns', highlight: 'raised' })));
+  assert.deepEqual(items.map((c) => c.includes('rounded-container')), [false, true, false]);
+  assert.deepEqual(items.map((c) => c.includes('shadow-overlay')), [false, true, false]);
+  assert.ok(items.every((c) => c.includes('border-t-2') && !c.includes('border-fg-primary') && !c.includes('bg-background-panel')));
+});
+
+test('PlanGrid with 1 plan is one column, and with 4 plans is four across from md', () => {
+  const make = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Plan ${i}`, price: '$1', features: ['One'] }));
+  const one = html(h(PlanGrid, { plans: make(1) }));
+  assert.ok(one.match(/^<ul class="([^"]*)"/)[1].split(/\s+/).includes('md:grid-cols-1'));
+  assert.equal(planItems(one).length, 1);
+  const four = html(h(PlanGrid, { plans: make(4) }));
+  assert.ok(four.match(/^<ul class="([^"]*)"/)[1].split(/\s+/).includes('md:grid-cols-4'));
+  assert.equal(planItems(four).length, 4);
+});
+
 test('PlanGrid tag and period show, and a plan without an action has no empty wrapper', () => {
   const out = html(h(PlanGrid, { plans: planList }));
   assert.match(out, /Save 33%/);
@@ -543,7 +586,7 @@ test('PlanGrid prices wrap, and it keeps a class on the list and adds none witho
 });
 
 test('LogoRow ruled linked items draw the focus ring inside; other layouts keep it outside', () => {
-  const linked = [{ logo: null, name: 'Northwind', href: '/n' }];
+  const linked = [{ logo: null, name: 'Kestrelby', href: '/n' }];
   assert.match(html(h(LogoRow, { items: linked, layout: 'ruled' })), /focus-visible:-outline-offset-4/);
   assert.doesNotMatch(html(h(LogoRow, { items: linked, layout: 'ruled' })), /focus-visible:outline-offset-2/);
   for (const layout of ['wrap', 'boxed']) assert.match(html(h(LogoRow, { items: linked, layout })), /focus-visible:outline-offset-2/);

@@ -14,7 +14,7 @@ export interface CardGridProps {
      * arrow at the end of a row shows only in the column. The arrows are hidden from a screen reader. Default `grid`.
      */
     arrangement?: 'grid' | 'masonry' | 'flow';
-    /** The cards, in reading order. Tab and a screen reader follow this order. */
+    /** The cards, in reading order. Tab and a screen reader follow this order. Give each card a `key`, so masonry knows when a card comes in or goes out and measures the cards again. */
     children: React.ReactNode;
     /** `ul` reads the cards as a list, each in an `li`. Use `div` when the cards are not a list. Default `ul`. */
     as?: 'div' | 'ul';

@@ -66,12 +66,15 @@ const JumpToHash = ({ scrolledOn = false }: { scrolledOn?: boolean }) => {
   return null;
 };
 
-const Page = ({ scrolledOn, jump }: { scrolledOn?: boolean; jump?: boolean }) => (
+// With grow, the first answer is tall, so a deep link to an item under it has to wait for it to shrink
+const tallFirst = faq.map((item, i) => (i === 0 ? { ...item, content: <div style={{ height: 600 }}>{item.content}</div> } : item));
+
+const Page = ({ scrolledOn, jump, grow }: { scrolledOn?: boolean; jump?: boolean; grow?: boolean }) => (
   <div style={{ margin: "-1rem" }}>
     <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Features", href: "#features" }]} />
     <main id="main" tabIndex={-1} style={{ padding: 16 }}>
       <div style={{ height: 1400 }}>Tall page above</div>
-      <Accordion id="faq" items={faq} linkable multiple={false} />
+      <Accordion id="faq" items={grow ? tallFirst : faq} linkable multiple={false} grow={grow} look={grow ? "boxed" : undefined} />
       <div style={{ height: 1400 }}>Tall page below</div>
     </main>
     {jump && <JumpToHash scrolledOn={scrolledOn} />}
@@ -84,6 +87,14 @@ export const DeepLink: Story = {
   parameters: { layout: "fullscreen" },
   decorators: [],
   render: () => <Page />,
+};
+
+// For tests/interactions.spec.ts only: as DeepLink, with answers that grow, as in the case 'FAQ' boxed
+export const DeepLinkGrow: Story = {
+  tags: ["!dev", "!autodocs", "test-only"],
+  parameters: { layout: "fullscreen" },
+  decorators: [],
+  render: () => <Page grow />,
 };
 
 // For tests/interactions.spec.ts only: the browser's own jump to the #hash happens first, as on a server-rendered page

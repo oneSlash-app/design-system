@@ -1,10 +1,26 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import { focusRing } from './sharedStyles';
 import { hashItem, nextHeading, normalizeOpen, toggleOpen } from '../internal/accordion';
 // More than this many open-able regions are noise for a screen reader's landmark list
 var MAX_REGIONS = 6;
+var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+// The longest transition on an element, in ms: 0 with reduced motion, where the answer has no transition
+var transitionMs = function (el) {
+    return Math.max.apply(Math, __spreadArray([0], getComputedStyle(el)
+        .transitionDuration.split(',')
+        .map(function (d) { return parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000) || 0; }), false));
+};
 /**
  * Headings that each hold a full-width button opening a panel under it, with hairlines between and no box, or each in
  * its own box with `look="boxed"`.
@@ -25,8 +41,9 @@ export default function Accordion(_a) {
         if (grow)
             setReady(true);
     }, [grow]);
-    // React 18 and 19 treat the `inert` prop differently, so it is set on the element here
-    useEffect(function () {
+    // React 18 and 19 treat the `inert` prop differently, so it is set on the element here, before paint, so a closed answer
+    // never takes Tab for a frame
+    useIsomorphicLayoutEffect(function () {
         panels.current.forEach(function (panel, index) {
             if (!panel)
                 return;
@@ -37,8 +54,8 @@ export default function Accordion(_a) {
         });
     });
     // The effect below reads the latest values through here, so the hashchange listener is not re-bound on every render
-    var latest = useRef({ current: current, controlled: controlled, multiple: multiple, onOpenChange: onOpenChange });
-    latest.current = { current: current, controlled: controlled, multiple: multiple, onOpenChange: onOpenChange };
+    var latest = useRef({ current: current, controlled: controlled, multiple: multiple, onOpenChange: onOpenChange, grow: grow });
+    latest.current = { current: current, controlled: controlled, multiple: multiple, onOpenChange: onOpenChange, grow: grow };
     var change = function (next) {
         var _a, _b;
         if (!latest.current.controlled)
@@ -50,6 +67,8 @@ export default function Accordion(_a) {
         if (!linkable)
             return;
         var frame = 0;
+        // Undoes the wait for a shrinking answer, when a new hash comes first or the accordion goes
+        var stopWaiting = function () { };
         // On mount the browser has already jumped to a server-rendered #hash, so scroll again only when the heading sits
         // under the header (where that jump put it). A reload or back that restored a scroll position far from it stays.
         var first = true;
@@ -66,22 +85,54 @@ export default function Accordion(_a) {
                 scroll = (top_1 > -2 && top_1 <= offset + 2) || (window.scrollY === 0 && top_1 > offset + 2);
             }
             first = false;
-            var _a = latest.current, now = _a.current, many = _a.multiple;
-            if (!now.includes(item))
-                change(toggleOpen(now, item, many));
+            var _a = latest.current, now = _a.current, many = _a.multiple, growing = _a.grow;
+            var next = now.includes(item) ? now : toggleOpen(now, item, many);
+            if (next !== now)
+                change(next);
             if (!scroll)
                 return;
-            // After the panels that close have left the layout, bring the heading just under the header (scroll-margin-top)
+            // The answers that close. Without grow they leave the layout at once; with grow they shrink over the section duration.
+            var closing = now.filter(function (other) { return !next.includes(other); });
+            var toHeading = function () { var _a; return (_a = document.getElementById("".concat(id, "-").concat(item))) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+            // Bring the heading just under the header (scroll-margin-top), after the next render
             cancelAnimationFrame(frame);
+            stopWaiting();
             frame = requestAnimationFrame(function () {
-                var _a;
-                (_a = document.getElementById("".concat(id, "-").concat(item))) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ block: 'start', behavior: 'instant' });
+                toHeading();
+                if (!growing || closing.length === 0)
+                    return;
+                // A growing answer above the heading is still shrinking, so the heading moves up past the header as it does.
+                // Scroll again once the shrink ends, or after its duration if no transitionend comes.
+                var grids = closing
+                    .map(function (other) { var _a; return (_a = document.getElementById("".concat(id, "-").concat(other, "-panel"))) === null || _a === void 0 ? void 0 : _a.firstElementChild; })
+                    // A hidden answer (before the script is ready) has no height and no shrink to wait for
+                    .filter(function (el) { return el instanceof HTMLElement && el.getBoundingClientRect().height > 0; });
+                var wait = Math.max.apply(Math, __spreadArray([0], grids.map(transitionMs), false));
+                if (wait === 0)
+                    return;
+                var timer = 0;
+                var onEnd = function (e) {
+                    if (grids.includes(e.target))
+                        done();
+                };
+                var done = function () {
+                    stopWaiting();
+                    toHeading();
+                };
+                stopWaiting = function () {
+                    window.clearTimeout(timer);
+                    grids.forEach(function (grid) { return grid.removeEventListener('transitionend', onEnd); });
+                    stopWaiting = function () { };
+                };
+                grids.forEach(function (grid) { return grid.addEventListener('transitionend', onEnd); });
+                timer = window.setTimeout(done, wait + 100);
             });
         };
         apply();
         window.addEventListener('hashchange', apply);
         return function () {
             cancelAnimationFrame(frame);
+            stopWaiting();
             window.removeEventListener('hashchange', apply);
         };
     }, [linkable, id, key]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -8,7 +8,7 @@ export function CheckList(_a) {
     return (<ul className={"flex flex-col gap-medium ".concat(sizes[size], " text-fg-primary")}>
       {items.map(function (item, i) { return (<li key={i} className="flex items-start gap-medium">
           <Icon icon={Check} size="small" color="success" className="mt-0.5 shrink-0"/>
-          <span className="min-w-0">{item}</span>
+          <span className="min-w-0 break-words">{item}</span>
         </li>); })}
     </ul>);
 }

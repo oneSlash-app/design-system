@@ -11,7 +11,7 @@ export function CheckList({ items, size = 'body2' }: { items: React.ReactNode[];
       {items.map((item, i) => (
         <li key={i} className="flex items-start gap-medium">
           <Icon icon={Check} size="small" color="success" className="mt-0.5 shrink-0" />
-          <span className="min-w-0">{item}</span>
+          <span className="min-w-0 break-words">{item}</span>
         </li>
       ))}
     </ul>

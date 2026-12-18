@@ -7,7 +7,7 @@ export interface LogoRowItem {
   /** The mark. It is decorative: the name is the text. */
   logo: React.ReactNode;
   name: string;
-  /** Makes the item a link named by its name. A full web address opens in a new tab. */
+  /** Makes the item a link named by its name. A full web address (`http` or `https`) opens in a new tab. Any other address, `mailto:` and `tel:` included, opens in the same tab through Next's `Link`. */
   href?: string;
 }
 

@@ -16,7 +16,7 @@ export interface CardProps {
   look?: 'box' | 'open';
   /** `foot` puts the words at the bottom of the card, so cards in a row line their words up. Default `top`. */
   wordsAt?: 'top' | 'foot';
-  /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. Default `top`. */
+  /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. With `wordsAt="foot"` too, the words sit over the picture at the bottom, with the free space above them. Default `top`. */
   picturePlacement?: 'top' | 'foot';
   /** An icon at the top of the card. Give this or `number`. */
   icon?: IconName;
@@ -93,8 +93,9 @@ export default function Card({
   const hoverFill = href && look === 'box' && !accent && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none';
   // Only a link card's picture grows: motion on a card that does nothing would suggest a link
   const pictureGrow = href ? grow : undefined;
-  // At the foot the picture sits on the card's bottom, so pictures in a row line up
-  const foot = picturePlacement === 'foot' && 'mt-auto';
+  // At the foot the picture sits on the card's bottom, so pictures in a row line up. With the words at the foot too, the words
+  // take the free space above them and the picture follows them, so only one of the two gets mt-auto.
+  const foot = picturePlacement === 'foot' && wordsAt !== 'foot' && 'mt-auto';
 
   const frame = picture ? (
     pictureRatio ? (

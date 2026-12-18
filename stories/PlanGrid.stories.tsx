@@ -80,7 +80,7 @@ export const NoActions: Story = {
   ),
 };
 
-// A long price for the test that nothing scrolls sideways on a phone
+// A long price, name and feature for the test that nothing scrolls sideways on a phone
 export const LongPrice: Story = {
   tags: ["test-only"],
   render: () => (
@@ -88,10 +88,10 @@ export const LongPrice: Story = {
       <PlanGrid
         plans={[
           { id: "a", name: "Enterprise", price: "$1,234,567,890,123,456,789.00/seat/year/billed/annually", period: "Averyveryverylongperiodwithoutanyspaces", features: ["Unlimited members"] },
-          { id: "b", name: "Pro", price: "$8", features: ["Unlimited members"], highlight: true },
+          { id: "b", name: "Professionalplanforgrowingteamsandorganizations", price: "$8", features: ["Unlimitedmembersandunlimitedguestsandunlimitedprojects"], highlight: true },
         ]}
       />
-      <PlanGrid layout="columns" plans={[{ id: "c", name: "Enterprise", price: "$1234567890123456789012345678901234567890", features: ["Unlimited members"] }]} />
+      <PlanGrid layout="columns" plans={[{ id: "c", name: "Enterprisewithsinglesignonandauditlogs", price: "$1234567890123456789012345678901234567890", features: ["Tenthousandagentresponsesamonthwithprioritysupport"] }]} />
     </Page>
   ),
 };

@@ -34,8 +34,9 @@ export default function Card(_a) {
     var hoverFill = href && look === 'box' && !accent && 'transition-colors hover:bg-background-accent200 motion-reduce:transition-none';
     // Only a link card's picture grows: motion on a card that does nothing would suggest a link
     var pictureGrow = href ? grow : undefined;
-    // At the foot the picture sits on the card's bottom, so pictures in a row line up
-    var foot = picturePlacement === 'foot' && 'mt-auto';
+    // At the foot the picture sits on the card's bottom, so pictures in a row line up. With the words at the foot too, the words
+    // take the free space above them and the picture follows them, so only one of the two gets mt-auto.
+    var foot = picturePlacement === 'foot' && wordsAt !== 'foot' && 'mt-auto';
     var frame = picture ? (pictureRatio ? (<div className={cx(foot, 'relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover')} style={{ aspectRatio: pictureRatio }}>
         <div className={cx('absolute inset-0', pictureGrow)}>{picture}</div>
       </div>) : (<div className={cx(foot, 'overflow-hidden rounded-container')}>

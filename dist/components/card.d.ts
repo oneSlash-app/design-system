@@ -6,7 +6,7 @@ export interface CardProps {
     look?: 'box' | 'open';
     /** `foot` puts the words at the bottom of the card, so cards in a row line their words up. Default `top`. */
     wordsAt?: 'top' | 'foot';
-    /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. Default `top`. */
+    /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. With `wordsAt="foot"` too, the words sit over the picture at the bottom, with the free space above them. Default `top`. */
     picturePlacement?: 'top' | 'foot';
     /** An icon at the top of the card. Give this or `number`. */
     icon?: IconName;

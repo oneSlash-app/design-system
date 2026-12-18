@@ -71,13 +71,15 @@ var JumpToHash = function (_a) {
     }, [scrolledOn]);
     return null;
 };
+// With grow, the first answer is tall, so a deep link to an item under it has to wait for it to shrink
+var tallFirst = faq.map(function (item, i) { return (i === 0 ? __assign(__assign({}, item), { content: <div style={{ height: 600 }}>{item.content}</div> }) : item); });
 var Page = function (_a) {
-    var scrolledOn = _a.scrolledOn, jump = _a.jump;
+    var scrolledOn = _a.scrolledOn, jump = _a.jump, grow = _a.grow;
     return (<div style={{ margin: "-1rem" }}>
     <SiteHeader brand={{ href: "/", name: "Acme" }} links={[{ label: "Features", href: "#features" }]}/>
     <main id="main" tabIndex={-1} style={{ padding: 16 }}>
       <div style={{ height: 1400 }}>Tall page above</div>
-      <Accordion id="faq" items={faq} linkable multiple={false}/>
+      <Accordion id="faq" items={grow ? tallFirst : faq} linkable multiple={false} grow={grow} look={grow ? "boxed" : undefined}/>
       <div style={{ height: 1400 }}>Tall page below</div>
     </main>
     {jump && <JumpToHash scrolledOn={scrolledOn}/>}
@@ -89,6 +91,13 @@ export var DeepLink = {
     parameters: { layout: "fullscreen" },
     decorators: [],
     render: function () { return <Page />; },
+};
+// For tests/interactions.spec.ts only: as DeepLink, with answers that grow, as in the case 'FAQ' boxed
+export var DeepLinkGrow = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    parameters: { layout: "fullscreen" },
+    decorators: [],
+    render: function () { return <Page grow/>; },
 };
 // For tests/interactions.spec.ts only: the browser's own jump to the #hash happens first, as on a server-rendered page
 export var DeepLinkJumped = {

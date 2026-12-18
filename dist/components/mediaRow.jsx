@@ -36,13 +36,15 @@ export default function MediaRow(_a) {
 }
 // A stack of rows. With `alternate` the first row keeps its media at the end, the second at the start, and so on.
 export function MediaRows(_a) {
-    var _b = _a.alternate, alternate = _b === void 0 ? false : _b, children = _a.children;
-    var rows = React.Children.toArray(children).map(function (child, i) {
+    var _b = _a.alternate, alternate = _b === void 0 ? false : _b, children = _a.children, _c = _a.className, className = _c === void 0 ? '' : _c;
+    var n = 0;
+    var rows = React.Children.toArray(children).map(function (child) {
         var _a;
-        return alternate && React.isValidElement(child)
-            ? React.cloneElement(child, { side: (_a = child.props.side) !== null && _a !== void 0 ? _a : (i % 2 === 1 ? 'start' : 'end') })
-            : child;
+        if (!alternate || !React.isValidElement(child) || child.type !== MediaRow)
+            return child;
+        var i = n++;
+        return React.cloneElement(child, { side: (_a = child.props.side) !== null && _a !== void 0 ? _a : (i % 2 === 1 ? 'start' : 'end') });
     });
-    return <div className="flex flex-col gap-giant">{rows}</div>;
+    return <div className={"flex flex-col gap-giant ".concat(className).trim()}>{rows}</div>;
 }
 export { MediaRow };

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import { focusRing } from './sharedStyles';
 import { hashItem, nextHeading, normalizeOpen, toggleOpen } from '../internal/accordion';
@@ -47,6 +47,17 @@ interface AccordionProps {
 // More than this many open-able regions are noise for a screen reader's landmark list
 const MAX_REGIONS = 6;
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+// The longest transition on an element, in ms: 0 with reduced motion, where the answer has no transition
+const transitionMs = (el: Element) =>
+  Math.max(
+    0,
+    ...getComputedStyle(el)
+      .transitionDuration.split(',')
+      .map((d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000) || 0),
+  );
+
 /**
  * Headings that each hold a full-width button opening a panel under it, with hairlines between and no box, or each in
  * its own box with `look="boxed"`.
@@ -77,8 +88,9 @@ export default function Accordion({
   useEffect(() => {
     if (grow) setReady(true);
   }, [grow]);
-  // React 18 and 19 treat the `inert` prop differently, so it is set on the element here
-  useEffect(() => {
+  // React 18 and 19 treat the `inert` prop differently, so it is set on the element here, before paint, so a closed answer
+  // never takes Tab for a frame
+  useIsomorphicLayoutEffect(() => {
     panels.current.forEach((panel, index) => {
       if (!panel) return;
       if (grow && ready && !current.includes(ids[index])) panel.setAttribute('inert', '');
@@ -86,8 +98,8 @@ export default function Accordion({
     });
   });
   // The effect below reads the latest values through here, so the hashchange listener is not re-bound on every render
-  const latest = useRef({ current, controlled, multiple, onOpenChange });
-  latest.current = { current, controlled, multiple, onOpenChange };
+  const latest = useRef({ current, controlled, multiple, onOpenChange, grow });
+  latest.current = { current, controlled, multiple, onOpenChange, grow };
 
   const change = (next: string[]) => {
     if (!latest.current.controlled) setInner(next);
@@ -98,6 +110,8 @@ export default function Accordion({
   useEffect(() => {
     if (!linkable) return;
     let frame = 0;
+    // Undoes the wait for a shrinking answer, when a new hash comes first or the accordion goes
+    let stopWaiting = () => {};
     // On mount the browser has already jumped to a server-rendered #hash, so scroll again only when the heading sits
     // under the header (where that jump put it). A reload or back that restored a scroll position far from it stays.
     let first = true;
@@ -113,19 +127,50 @@ export default function Accordion({
         scroll = (top > -2 && top <= offset + 2) || (window.scrollY === 0 && top > offset + 2);
       }
       first = false;
-      const { current: now, multiple: many } = latest.current;
-      if (!now.includes(item)) change(toggleOpen(now, item, many));
+      const { current: now, multiple: many, grow: growing } = latest.current;
+      const next = now.includes(item) ? now : toggleOpen(now, item, many);
+      if (next !== now) change(next);
       if (!scroll) return;
-      // After the panels that close have left the layout, bring the heading just under the header (scroll-margin-top)
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
+      // The answers that close. Without grow they leave the layout at once; with grow they shrink over the section duration.
+      const closing = now.filter((other) => !next.includes(other));
+      const toHeading = () =>
         document.getElementById(`${id}-${item}`)?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+      // Bring the heading just under the header (scroll-margin-top), after the next render
+      cancelAnimationFrame(frame);
+      stopWaiting();
+      frame = requestAnimationFrame(() => {
+        toHeading();
+        if (!growing || closing.length === 0) return;
+        // A growing answer above the heading is still shrinking, so the heading moves up past the header as it does.
+        // Scroll again once the shrink ends, or after its duration if no transitionend comes.
+        const grids = closing
+          .map((other) => document.getElementById(`${id}-${other}-panel`)?.firstElementChild)
+          // A hidden answer (before the script is ready) has no height and no shrink to wait for
+          .filter((el): el is HTMLElement => el instanceof HTMLElement && el.getBoundingClientRect().height > 0);
+        const wait = Math.max(0, ...grids.map(transitionMs));
+        if (wait === 0) return;
+        let timer = 0;
+        const onEnd = (e: TransitionEvent) => {
+          if (grids.includes(e.target as HTMLElement)) done();
+        };
+        const done = () => {
+          stopWaiting();
+          toHeading();
+        };
+        stopWaiting = () => {
+          window.clearTimeout(timer);
+          grids.forEach((grid) => grid.removeEventListener('transitionend', onEnd));
+          stopWaiting = () => {};
+        };
+        grids.forEach((grid) => grid.addEventListener('transitionend', onEnd));
+        timer = window.setTimeout(done, wait + 100);
       });
     };
     apply();
     window.addEventListener('hashchange', apply);
     return () => {
       cancelAnimationFrame(frame);
+      stopWaiting();
       window.removeEventListener('hashchange', apply);
     };
   }, [linkable, id, key]); // eslint-disable-line react-hooks/exhaustive-deps
