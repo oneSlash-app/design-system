@@ -1,0 +1,17 @@
+/** Marks on a row's parts: its handle, the face that a swipe moves, and what shows behind the face */
+export declare const GRIP = "data-ods-grip";
+export declare const FACE = "data-ods-face";
+export declare const UNDER = "data-ods-under";
+interface RowMotion {
+    ids: string[];
+    /** The row at `id` was dropped at place `to` */
+    onMove?: (id: string, to: number) => void;
+    /** The row was swiped away */
+    onAway?: (id: string) => void;
+}
+export declare function useRowMotion({ ids, onMove, onAway }: RowMotion): {
+    rowRef: (id: string) => (el: HTMLElement | null) => void;
+    /** The row's button was pressed: if the app takes the row out, it leaves to the end side */
+    press: (id: string) => void;
+};
+export {};

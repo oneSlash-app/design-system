@@ -31,18 +31,20 @@ export function visibleToasts(state: ToastItem[]): ToastItem[] {
   return state.slice(-MAX_VISIBLE);
 }
 
-// The timer pauses while the pointer or focus is on the toast; each is tracked on its own
-type PauseState = { hovered: boolean; focused: boolean };
-type PauseEvent = 'pointerEnter' | 'pointerLeave' | 'focus' | 'blur';
+// The timer pauses while the pointer or focus is on the toast, or a finger holds it; each is tracked on its own
+type PauseState = { hovered: boolean; focused: boolean; held?: boolean };
+type PauseEvent = 'pointerEnter' | 'pointerLeave' | 'focus' | 'blur' | 'hold' | 'letGo';
 export function pauseReducer(state: PauseState, event: PauseEvent): PauseState {
   switch (event) {
     case 'pointerEnter': return { ...state, hovered: true };
     case 'pointerLeave': return { ...state, hovered: false };
     case 'focus': return { ...state, focused: true };
     case 'blur': return { ...state, focused: false };
+    case 'hold': return { ...state, held: true };
+    case 'letGo': return { ...state, held: false };
   }
 }
-export const isPaused = ({ hovered, focused }: PauseState) => hovered || focused;
+export const isPaused = ({ hovered, focused, held }: PauseState) => hovered || focused || !!held;
 
 // What a screen reader hears for a toast: the message, then the second line as its own sentence
 export function announcementText(item: ToastItem): string {

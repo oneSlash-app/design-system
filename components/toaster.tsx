@@ -1,7 +1,13 @@
 'use client';
-import React, { useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import Alert from './alert';
+import { drag, ownsSwipe } from '../internal/drag';
+import { flip } from '../internal/flip';
+import { mover } from '../internal/mover';
 import { addToast, removeToast, visibleToasts, pauseReducer, isPaused, announcementText, liveRegionFor, type ToastItem } from '../internal/toaster';
+
+// useLayoutEffect warns during server rendering on React 18
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type ToastInput = {
   type?: 'success' | 'warning' | 'error' | 'info' | 'default';
@@ -17,6 +23,12 @@ const EXIT_MS = 150;
 const ANNOUNCE_EVERY_MS = 150;
 // An announced text leaves its region, so a reader browsing the page later does not find it
 const ANNOUNCE_CLEAR_MS = 5000;
+
+/** A toast let go past this much of its width, or thrown this fast in px per second, leaves */
+const AWAY_AT = 0.42;
+const THROWN = 550;
+/** The slowest it leaves, in px per second */
+const LEAVE = 900;
 
 // One store per bundle, shared by every importer
 type Store = { toasts: ToastItem[]; mounts: symbol[] };
@@ -71,9 +83,41 @@ function Toast({ item }: { item: ToastItem }) {
     return () => clearTimeout(timer);
   }, [open, item.id]);
 
+  // A finger or a pen swipes it away to either side. A mouse has the Close button.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const x = mover((at) => { el.style.translate = at === 0 ? '' : `${at}px`; });
+    let from = 0;
+    const stop = drag(el, {
+      axis: 'x',
+      canStart: (e) => e.pointerType !== 'mouse' && !ownsSwipe(e.target, el),
+      onStart: () => {
+        x.stop();
+        from = x.at;
+        dispatch('hold');
+      },
+      onMove: (delta) => x.put(from + delta),
+      onEnd: (_, velocity, cancelled) => {
+        dispatch('letGo');
+        const way = Math.sign(x.at) || 1;
+        const leaves = !cancelled && (Math.abs(x.at) > el.offsetWidth * AWAY_AT || velocity * way > THROWN);
+        if (!leaves) return x.go(0, 'settle', { velocity });
+        const { left, right } = el.getBoundingClientRect();
+        const out = way > 0 ? x.at + window.innerWidth - left : x.at - right;
+        x.go(out, 'sheet', { velocity: way * Math.max(LEAVE, velocity * way), past: true, onEnd: () => dismissToast(item.id) });
+      },
+    });
+    return () => {
+      stop();
+      x.stop();
+    };
+  }, [item.id]);
+
   return (
     <div
-      className="pointer-events-auto"
+      ref={ref}
+      className="pointer-events-auto touch-pan-y"
       onMouseEnter={() => dispatch('pointerEnter')}
       onMouseLeave={() => dispatch('pointerLeave')}
       onFocus={() => dispatch('focus')}
@@ -165,8 +209,16 @@ export default function Toaster() {
     };
   }, [first]);
 
-  if (!first) return null;
   const shown = visibleToasts(toasts);
+  // When a toast comes or goes, the others slide to their new places
+  const column = useRef<HTMLDivElement>(null);
+  const [slide] = useState(() => flip((_, el, y) => { el.style.transform = y === 0 ? '' : `translateY(${y}px)`; }));
+  useIsomorphicLayoutEffect(() => {
+    slide.place(column.current ? shown.map((item, i) => [item.id, column.current!.children[i] as HTMLElement]) : []);
+  });
+  useEffect(() => () => slide.stop(), [slide]);
+
+  if (!first) return null;
 
   return (
     <>
@@ -175,7 +227,7 @@ export default function Toaster() {
       {shown.length > 0 && (
         // Above modals; the column lets clicks through beside and between the toasts
         <div className="fixed top-4 inset-x-0 z-[var(--os-z-tooltip)] flex justify-center px-4 pointer-events-none">
-          <div className="flex flex-col gap-2 w-full max-w-md">
+          <div ref={column} className="flex flex-col gap-2 w-full max-w-md">
             {shown.map((item) => <Toast key={item.id} item={item} />)}
           </div>
         </div>

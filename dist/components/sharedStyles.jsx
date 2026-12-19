@@ -24,3 +24,8 @@ export var listHidden = 'opacity-0 scale-y-[0.5]';
 export var listVisible = 'opacity-100 scale-y-100';
 // Small marks (checkbox tick, radio dot) pop in with a slight overshoot
 export var popTransition = 'transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none';
+// A box that files are held over swells a little, and settles back when they drop or leave. Its icon lifts.
+// `scale` and `translate` are listed beside `transform` for Tailwind v4.
+var settle = 'duration-[var(--os-spring-settle-duration)] ease-[var(--os-spring-settle)] motion-reduce:transition-none';
+export var dropBox = function (over) { return "transition-[transform,scale] ".concat(settle).concat(over ? ' motion-safe:scale-[1.01]' : ''); };
+export var dropIcon = function (over) { return "transition-[transform,translate] ".concat(settle).concat(over ? ' motion-safe:-translate-y-1' : ''); };

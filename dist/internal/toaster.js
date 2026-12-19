@@ -42,11 +42,13 @@ export function pauseReducer(state, event) {
         case 'pointerLeave': return __assign(__assign({}, state), { hovered: false });
         case 'focus': return __assign(__assign({}, state), { focused: true });
         case 'blur': return __assign(__assign({}, state), { focused: false });
+        case 'hold': return __assign(__assign({}, state), { held: true });
+        case 'letGo': return __assign(__assign({}, state), { held: false });
     }
 }
 export var isPaused = function (_a) {
-    var hovered = _a.hovered, focused = _a.focused;
-    return hovered || focused;
+    var hovered = _a.hovered, focused = _a.focused, held = _a.held;
+    return hovered || focused || !!held;
 };
 // What a screen reader hears for a toast: the message, then the second line as its own sentence
 export function announcementText(item) {

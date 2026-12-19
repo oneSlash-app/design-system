@@ -1,3 +1,5 @@
+/** Whether a sideways swipe that starts on `target` belongs to something inside `root`: a field, a slider, a player, a strip that scrolls */
+export declare function ownsSwipe(target: EventTarget | null, root: Element): boolean;
 interface DragOptions {
     axis: 'x' | 'y';
     /** A small control has no swipe to mix up with the phone's, so it can be dragged at the window's side too */
@@ -5,8 +7,8 @@ interface DragOptions {
     /** Return false to leave this press alone */
     canStart?: (e: PointerEvent) => boolean;
     onStart?: () => void;
-    /** `delta` is in px from where the drag took hold, `velocity` in px per second */
-    onMove: (delta: number, velocity: number) => void;
+    /** `delta` is in px from where the drag took hold, `velocity` in px per second, `at` is the pointer's place in the window */
+    onMove: (delta: number, velocity: number, at: number) => void;
     /** `cancelled`: the browser took the pointer, to scroll for example, so nothing should change */
     onEnd: (delta: number, velocity: number, cancelled: boolean) => void;
 }

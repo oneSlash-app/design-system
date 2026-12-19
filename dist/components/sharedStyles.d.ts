@@ -10,3 +10,5 @@ export declare const anchoredHidden = "opacity-0 scale-[0.5]";
 export declare const listHidden = "opacity-0 scale-y-[0.5]";
 export declare const listVisible = "opacity-100 scale-y-100";
 export declare const popTransition = "transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none";
+export declare const dropBox: (over: boolean) => string;
+export declare const dropIcon: (over: boolean) => string;

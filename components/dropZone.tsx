@@ -2,6 +2,7 @@
 import React, { useRef, useState, type ReactNode } from 'react';
 import { Upload } from 'lucide-react';
 import Button from './button';
+import { dropBox, dropIcon } from './sharedStyles';
 import { checkFiles, useFileDrag, type FileRejection } from '../internal/dropZone';
 
 export type { FileRejection };
@@ -144,7 +145,7 @@ export default function DropZone({
         aria-labelledby={labelId}
       aria-describedby={describedBy}
       aria-invalid={invalid}
-        className={`flex flex-row flex-wrap items-center gap-3 rounded-control border-2 border-dashed p-2 ${border}`}
+        className={`flex flex-row flex-wrap items-center gap-3 rounded-control border-2 border-dashed p-2 ${dropBox(dragging)} ${border}`}
         {...dropProps}
       >
         {children}
@@ -172,10 +173,10 @@ export default function DropZone({
       aria-labelledby={labelId}
       aria-describedby={describedBy}
       aria-invalid={invalid}
-      className={`flex flex-col items-center gap-2 rounded-control border-2 border-dashed px-4 py-6 text-center ${border}`}
+      className={`flex flex-col items-center gap-2 rounded-control border-2 border-dashed px-4 py-6 text-center ${dropBox(dragging)} ${border}`}
       {...dropProps}
     >
-      <Upload aria-hidden="true" className="h-6 w-6 text-fg-secondary" />
+      <Upload aria-hidden="true" className={`h-6 w-6 text-fg-secondary ${dropIcon(dragging)}`} />
       <span id={labelId} className="text-subtitle1 text-fg-primary">
         {dragging ? 'Drop to upload' : label}
       </span>

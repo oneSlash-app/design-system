@@ -71,7 +71,7 @@
     "test:visual": "playwright test tests/stories.spec.ts",
     "test:visual:update": "playwright test tests/stories.spec.ts --update-snapshots",
     "test:interactions": "playwright test tests/interactions.spec.ts",
-    "test:motion": "playwright test tests/motion.spec.ts",
+    "test:motion": "playwright test tests/motion",
     "test:browser-bundle": "playwright test tests/browser-bundle.spec.ts"
   },
   "dependencies": {

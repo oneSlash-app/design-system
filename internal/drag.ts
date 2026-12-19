@@ -9,6 +9,18 @@ const EDGE = 24;
 /** A touch can send its click late. After this it is a new one. */
 const CLICK_AFTER = 400;
 
+// A press belongs to the innermost thing that can be dragged along an axis: a Switch inside a page that slides keeps its own
+const claims = new WeakMap<Event, string>();
+
+/** Whether a sideways swipe that starts on `target` belongs to something inside `root`: a field, a slider, a player, a strip that scrolls */
+export function ownsSwipe(target: EventTarget | null, root: Element): boolean {
+  for (let el = target instanceof Element ? target : null; el && el !== root; el = el.parentElement) {
+    if (el.matches('input, textarea, select, video, audio, [role="slider"]') || (el as HTMLElement).isContentEditable) return true;
+    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
+}
+
 interface DragOptions {
   axis: 'x' | 'y';
   /** A small control has no swipe to mix up with the phone's, so it can be dragged at the window's side too */
@@ -16,8 +28,8 @@ interface DragOptions {
   /** Return false to leave this press alone */
   canStart?: (e: PointerEvent) => boolean;
   onStart?: () => void;
-  /** `delta` is in px from where the drag took hold, `velocity` in px per second */
-  onMove: (delta: number, velocity: number) => void;
+  /** `delta` is in px from where the drag took hold, `velocity` in px per second, `at` is the pointer's place in the window */
+  onMove: (delta: number, velocity: number, at: number) => void;
   /** `cancelled`: the browser took the pointer, to scroll for example, so nothing should change */
   onEnd: (delta: number, velocity: number, cancelled: boolean) => void;
 }
@@ -48,6 +60,9 @@ export function drag(el: HTMLElement, { axis, atEdge = false, canStart, onStart,
     allowClick?.();
     if (stop || down.button !== 0 || canStart?.(down) === false) return;
     if (!atEdge && axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE)) return;
+    const claimed = claims.get(down) ?? '';
+    if (claimed.includes(axis)) return;
+    claims.set(down, claimed + axis);
     const along = (e: PointerEvent) => (axis === 'x' ? e.clientX : e.clientY);
     const across = (e: PointerEvent) => (axis === 'x' ? e.clientY : e.clientX);
     let origin = 0;
@@ -77,7 +92,7 @@ export function drag(el: HTMLElement, { axis, atEdge = false, canStart, onStart,
         return;
       }
       recent = [...recent.filter(([t]) => e.timeStamp - t <= RECENT), [e.timeStamp, along(e)]];
-      onMove(along(e) - origin, velocityAt(e.timeStamp));
+      onMove(along(e) - origin, velocityAt(e.timeStamp), along(e));
     };
     const end = (e: PointerEvent) => {
       if (e.pointerId !== down.pointerId) return;
@@ -88,7 +103,8 @@ export function drag(el: HTMLElement, { axis, atEdge = false, canStart, onStart,
       onEnd(recent[recent.length - 1][1] - origin, cancelled ? 0 : velocityAt(e.timeStamp), cancelled);
     };
     // Something around the element is being dragged by the browser. Safari then sends no pointercancel.
-    const taken = () => {
+    const taken = (e: Event) => {
+      if (e.defaultPrevented) return;
       stop?.();
       if (dragging) onEnd(recent[recent.length - 1][1] - origin, 0, true);
     };
