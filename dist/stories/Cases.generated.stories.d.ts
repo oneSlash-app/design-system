@@ -302,6 +302,7 @@ export declare const StatRow_Tiles: Story;
 export declare const StatRow_Featured: Story;
 export declare const StatusLabel_Dot: Story;
 export declare const StatusLabel_Text: Story;
+export declare const SupportPage_Questions: Story;
 export declare const TabbedPanels_Tabs: Story;
 export declare const TagFilter_Tags: Story;
 export declare const TaskHeader_PeopleChangeStatus: Story;

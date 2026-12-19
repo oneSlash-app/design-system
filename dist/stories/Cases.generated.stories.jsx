@@ -300,6 +300,7 @@ import StatRow_TilesExample from "../cases/stat-row/tiles";
 import StatRow_FeaturedExample from "../cases/stat-row/featured";
 import StatusLabel_DotExample from "../cases/status-label/dot";
 import StatusLabel_TextExample from "../cases/status-label/text";
+import SupportPage_QuestionsExample from "../cases/support-page/questions";
 import TabbedPanels_TabsExample from "../cases/tabbed-panels/tabs";
 import TagFilter_TagsExample from "../cases/tag-filter/tags";
 import TaskHeader_PeopleChangeStatusExample from "../cases/task-header/people-change-status";
@@ -631,6 +632,7 @@ export var StatRow_Tiles = { tags: ["shell"], render: function () { return <Stat
 export var StatRow_Featured = { tags: ["shell"], render: function () { return <StatRow_FeaturedExample />; } };
 export var StatusLabel_Dot = { tags: ["shell"], render: function () { return <StatusLabel_DotExample />; } };
 export var StatusLabel_Text = { tags: ["shell"], render: function () { return <StatusLabel_TextExample />; } };
+export var SupportPage_Questions = { tags: ["shell"], render: function () { return <SupportPage_QuestionsExample />; } };
 export var TabbedPanels_Tabs = { tags: ["shell"], render: function () { return <TabbedPanels_TabsExample />; } };
 export var TagFilter_Tags = { render: function () { return <TagFilter_TagsExample />; } };
 export var TaskHeader_PeopleChangeStatus = { tags: ["shell"], render: function () { return <TaskHeader_PeopleChangeStatusExample />; } };

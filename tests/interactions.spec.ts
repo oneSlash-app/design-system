@@ -14010,3 +14010,33 @@ test.describe('comparison-page highlight', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test.describe('support-page questions', () => {
+  const url = '/iframe.html?id=cases--support-page-questions&viewMode=story';
+
+  test('a link to one answer opens that answer and no other, on load and on change', async ({ page }) => {
+    await page.goto(`${url}#support-page-list-cancel`);
+    const questions = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await expect(questions).toHaveCount(6);
+    const cancel = page.locator('#support-page-list-cancel-button');
+    await expect(cancel).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#support-page-list-cancel-panel')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('#support-page-list-cancel-panel').getByText('End Plan')).toBeVisible();
+    await expect(page.locator('#storybook-root [aria-expanded="true"]')).toHaveCount(1);
+    // A second answer opens beside the first, so a person can keep both
+    await page.evaluate(() => { window.location.hash = 'support-page-list-loading'; });
+    await expect(page.locator('#support-page-list-loading-button')).toHaveAttribute('aria-expanded', 'true');
+    await expect(cancel).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('at 375 nothing scrolls sideways with every answer open', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url);
+    const questions = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await expect(questions).toHaveCount(6);
+    for (const q of await questions.all()) await q.click();
+    await expect(page.locator('#storybook-root [aria-expanded="true"]')).toHaveCount(6);
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

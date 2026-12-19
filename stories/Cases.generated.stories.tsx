@@ -301,6 +301,7 @@ import StatRow_TilesExample from "../cases/stat-row/tiles";
 import StatRow_FeaturedExample from "../cases/stat-row/featured";
 import StatusLabel_DotExample from "../cases/status-label/dot";
 import StatusLabel_TextExample from "../cases/status-label/text";
+import SupportPage_QuestionsExample from "../cases/support-page/questions";
 import TabbedPanels_TabsExample from "../cases/tabbed-panels/tabs";
 import TagFilter_TagsExample from "../cases/tag-filter/tags";
 import TaskHeader_PeopleChangeStatusExample from "../cases/task-header/people-change-status";
@@ -635,6 +636,7 @@ export const StatRow_Tiles: Story = { tags: ["shell"], render: () => <StatRow_Ti
 export const StatRow_Featured: Story = { tags: ["shell"], render: () => <StatRow_FeaturedExample /> };
 export const StatusLabel_Dot: Story = { tags: ["shell"], render: () => <StatusLabel_DotExample /> };
 export const StatusLabel_Text: Story = { tags: ["shell"], render: () => <StatusLabel_TextExample /> };
+export const SupportPage_Questions: Story = { tags: ["shell"], render: () => <SupportPage_QuestionsExample /> };
 export const TabbedPanels_Tabs: Story = { tags: ["shell"], render: () => <TabbedPanels_TabsExample /> };
 export const TagFilter_Tags: Story = { render: () => <TagFilter_TagsExample /> };
 export const TaskHeader_PeopleChangeStatus: Story = { tags: ["shell"], render: () => <TaskHeader_PeopleChangeStatusExample /> };

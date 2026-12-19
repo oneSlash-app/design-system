@@ -1,0 +1,40 @@
+module.exports = {
+  id: 'support-page',
+  title: 'Support page',
+  kind: 'design',
+  level: 'page',
+  area: 'content',
+  surface: ['site'],
+  situation: 'Someone who already has the product is stuck, and looks for an answer or a person to ask.',
+  options: [
+    {
+      id: 'questions',
+      title: 'An address, then questions in boxes',
+      useWhen: 'People who already have the product need help with it.',
+      example: 'questions.tsx',
+    },
+  ],
+  do: [
+    "Pick this page for people who have the product. For what a visitor asks before they sign up, use the case 'FAQ'. For a visitor who wants to reach the person behind a site, use the case 'Contact page'.",
+    "Put the address first, in a `Surface` right under a `PageHeader` with `level={1}` and the title 'Support'. Make the address itself the words of a `Link` with `mailto:`, so a person with no mail app can copy it.",
+    "Say how long a reply takes, beside the address: 'We answer within two working days.' Give a time you can keep.",
+    'Say what to include, in a `List` under the address: what the person did and saw, the app version and the system version. Then the first reply can help, and does not have to ask.',
+    "Name a question by what the person sees, in their own words: 'My messages stopped loading', not 'Connection issues'. These are problems, so they need no question mark.",
+    'Write each answer as steps or a fact, in four short sentences at most. Name pages and Buttons with the words the app shows.',
+    "Put the questions under a `SectionIntro` with the name 'Common questions', in an `Accordion` with `look=\"boxed\"`, `icon=\"plus\"`, `grow` and `headingLevel={3}`. Keep `multiple` on, its default, so a person can keep two answers open while they try the steps.",
+    'Add `linkable` to the Accordion, so each answer has a link, such as `#support-page-list-cancel`. A reply by email can then send a person to the one answer they need.',
+    'Keep to about six questions, with the problem most people have first.',
+    'End with a line that links to the privacy policy, because a message to support can hold personal details.',
+  ],
+  dont: [
+    'Do not ask for a login to get help. A person who cannot log in needs this page too.',
+    'Do not put the address only at the end. A person who finds no answer should not have to look for it.',
+    "Do not repeat the sales FAQ, such as 'Is there a yearly price?'. People here already have the product.",
+    "Do not use `<details>`, which has no heading and no link to one answer. Use `Accordion`, as the case 'FAQ' says.",
+  ],
+  native: 'On Apple use a `Link` with a `mailto:` address over a `List` of `DisclosureGroup` rows. On Android open the mail app with `ACTION_SENDTO`, and use a list with expandable rows. The app knows its own version and the system version, so put both in the message for the person.',
+  notBuiltYet: "From the site sections inventory (docs/superpowers/specs/2026-12-17-site-sections-inventory.md). Q/T's support page is a note with an address, then questions in separate boxes with the browser's own triangle. They use `<details>`, not `Accordion`, as the inner pages design says. It is the only one of the seven sites the inventory lists with a support page.",
+  seenIn: [
+    { product: 'Q/T website' },
+  ],
+};

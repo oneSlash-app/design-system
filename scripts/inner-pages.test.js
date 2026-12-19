@@ -336,3 +336,34 @@ test('month-row and highlight pass validate, last in their cases, and use ODS on
     assert.deepEqual(odsViolations(fs.readFileSync(file, 'utf8'), file), [], id);
   }
 });
+
+// Case: support-page questions
+test('support-page questions has the address before the first question, and headings in order', async () => {
+  const out = await render('support-page', 'questions');
+  assert.deepEqual(headings(out, 1), ['Support']);
+  assert.deepEqual(headings(out, 2), ['Common questions']);
+  assert.equal(headings(out, 3).length, 6);
+  assert.equal([...out.matchAll(/<h([1-6])[ >]/g)].map((m) => m[1]).join(''), '12333333');
+  // The words of the link are the address, so a person can copy it
+  const address = out.match(/<a [^>]*href="mailto:help@acme\.example"[^>]*>([^<]*)<\/a>/);
+  assert.equal(address[1], 'help@acme.example');
+  assert.ok(address.index < out.indexOf('<h3'));
+  assert.match(out, /id="support-page-list-cancel"/);
+  assert.doesNotMatch(out, /<details/);
+  // Each question says what a person sees, so none is asked as a question
+  for (const q of headings(out, 3)) assert.doesNotMatch(q, /\?$/);
+  const links = [...out.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(links[links.length - 1], '#privacy');
+});
+
+test('support-page passes validate with one option, and uses ODS only', () => {
+  const fs = require('node:fs');
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const { odsViolations } = require('./cases/ods-only');
+  const c = loadCases(casesDir).find((x) => x.id === 'support-page');
+  assert.doesNotThrow(() => validateCases([c]));
+  assert.deepEqual(c.options.map((o) => o.id), ['questions']);
+  const file = path.join(casesDir, 'support-page', 'questions.tsx');
+  assert.deepEqual(odsViolations(fs.readFileSync(file, 'utf8'), file), []);
+});
