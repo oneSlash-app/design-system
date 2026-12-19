@@ -15,7 +15,7 @@ import IconSlot from './iconSlot';
 import { ChevronDown } from 'lucide-react';
 import Menu from './menu';
 import MenuItem from './menuItem';
-import { focusRing, overlayHidden, overlayTransition, overlayVisible, stateTransition } from './sharedStyles';
+import { anchoredTransition, focusRing, listHidden, listVisible, stateTransition } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 // Module-level so the options keep one identity: react-popper re-runs on every
 // render when a modifier's functions are new, which loops with its own state updates.
@@ -235,7 +235,7 @@ export default function Select(_a) {
       {/* Dropdown Menu: portaled to the body, positioned by Popper (flips above when there is no room below) */}
       {menuMounted && createPortal(<div id={listboxId} ref={setListElement} role="listbox" aria-multiselectable={multiple || undefined} style={styles.popper} {...attributes.popper} className="z-[var(--os-z-overlay)]">
           {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
-          <div className={"".concat(((_c = (_b = attributes.popper) === null || _b === void 0 ? void 0 : _b['data-popper-placement']) === null || _c === void 0 ? void 0 : _c.startsWith('top')) ? 'origin-bottom' : 'origin-top', " ").concat(overlayTransition, " ").concat(menuVisible ? overlayVisible : overlayHidden)}>
+          <div className={"".concat(((_c = (_b = attributes.popper) === null || _b === void 0 ? void 0 : _b['data-popper-placement']) === null || _c === void 0 ? void 0 : _c.startsWith('top')) ? 'origin-bottom' : 'origin-top', " ").concat(anchoredTransition, " ").concat(menuVisible ? listVisible : listHidden)}>
             <Menu ref={menuRef} width="100%" className="max-h-[320px] overflow-y-auto">
               {options.map(function (option, index) { return (<MenuItem key={option.value} id={optionId(index)} role="option" tabIndex={-1} isActive={index === activeIndex} label={option.label} iconName={option.iconName} isSelected={isSelected(option.value)} onClick={function () { return handleSelect(option.value); }} className="w-full"/>); })}
             </Menu>

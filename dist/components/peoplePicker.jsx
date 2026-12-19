@@ -15,7 +15,7 @@ import { AtSign, X } from 'lucide-react';
 import Menu from './menu';
 import MenuItem from './menuItem';
 import UserImage from './userImage';
-import { focusRing, overlayHidden, overlayTransition, overlayVisible, stateTransition } from './sharedStyles';
+import { anchoredTransition, focusRing, listHidden, listVisible, stateTransition } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import { comboboxProps } from '../internal/combobox';
 import { looksLikeEmail, matchPeople, pastedAddresses } from '../internal/people';
@@ -267,7 +267,7 @@ var PeoplePicker = React.forwardRef(function PeoplePicker(_a, ref) {
       {mounted && createPortal(<div ref={setListElement} style={styles.popper} {...attributes.popper} className="z-[var(--os-z-overlay)]" 
         // A press on a row keeps focus in the field
         onMouseDown={function (e) { return e.preventDefault(); }}>
-          <div className={"".concat(((_c = (_b = attributes.popper) === null || _b === void 0 ? void 0 : _b['data-popper-placement']) === null || _c === void 0 ? void 0 : _c.startsWith('top')) ? 'origin-bottom' : 'origin-top', " ").concat(overlayTransition, " ").concat(visible ? overlayVisible : overlayHidden)}>
+          <div className={"".concat(((_c = (_b = attributes.popper) === null || _b === void 0 ? void 0 : _b['data-popper-placement']) === null || _c === void 0 ? void 0 : _c.startsWith('top')) ? 'origin-bottom' : 'origin-top', " ").concat(anchoredTransition, " ").concat(visible ? listVisible : listHidden)}>
             {rows.length > 0 ? (<Menu role="listbox" id={listId} aria-label={label} width="100%" className="max-h-[320px] overflow-y-auto">
                 {rows.map(function (row, i) { return (<MenuItem key={row.id} id={optionId(i)} role="option" tabIndex={-1} size="small" isActive={i === activeIndex} aria-selected={i === activeIndex} disabled={Boolean(row.unavailable)} icon={row.isAddress ? <UserImage userHandle={row.name} icon={AtSign} size={20} decorative/> : <UserImage userHandle={row.name} userImgUrl={row.imgUrl} size={20} decorative/>} label={row.name} 
                 // A person known only by an address has it as their name: it is not shown twice

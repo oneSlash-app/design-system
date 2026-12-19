@@ -8,6 +8,7 @@ import Heading from './heading';
 import Paragraph from './paragraph';
 import Tag from './tag';
 import { CheckList } from '../internal/checkList';
+import { pressable } from '../internal/press';
 
 type IconName = keyof typeof icons;
 
@@ -191,6 +192,7 @@ export default function Card({
         hoverFill,
         className,
       )}
+      {...(href ? pressable('flat') : {})}
     >
       {(picturePlacement === 'top' || lead) && frame}
       {beside ? <div className="flex min-w-0 flex-col gap-large">{content}</div> : content}

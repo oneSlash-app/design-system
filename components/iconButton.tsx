@@ -4,7 +4,8 @@ import type * as LucideIcons from 'lucide-react';
 import NextLink from 'next/link';
 import IconSlot, { type IconComponent } from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
-import { focusRing, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, stateTransition } from './sharedStyles';
 
 /** `aria-*`, `data-*`, `id` and `title` are forwarded to the rendered `<button>` (or `<a>` when `href` is set) */
 interface IconButtonProps extends React.AriaAttributes {
@@ -125,10 +126,10 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
     ? 'cursor-pointer'
     : 'cursor-pointer';
 
-  // A <button> shrinks to its content and `enabled:` matches it. An <a> does neither, so a link
-  // gets the press feedback for non-buttons and a zero-specificity fit width a width class overrides.
-  const press = isLink ? `[:where(&)]:w-fit ${isDisabled || loading ? '' : pressFeedbackAny}` : loading ? '' : pressFeedback;
-  const className = `${baseClasses} ${bgColor} ${iconColor} ${bgColorHover} ${stateClasses} ${stateTransition} ${press} ${focusRing} flex items-center justify-center`;
+  // A <button> shrinks to its content. An <a> does not, so a link gets a zero-specificity fit width a width class overrides.
+  const fit = isLink ? '[:where(&)]:w-fit' : '';
+  const press = isDisabled || loading ? undefined : pressable('lean');
+  const className = `${baseClasses} ${bgColor} ${iconColor} ${bgColorHover} ${stateClasses} ${stateTransition} ${fit} ${focusRing} flex items-center justify-center`;
 
   const content = loading ? (
     // The spinner's own "Loading" status is hidden: the button keeps its name and says it is busy
@@ -152,6 +153,7 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
       onClick,
       'aria-label': label,
       ...(openInNewTab && { target: '_blank', rel: 'noopener noreferrer' }),
+      ...press,
     };
     // Same rule as Link: next/link for paths, a plain <a> for another site
     if (href.startsWith('http://') || href.startsWith('https://')) {
@@ -172,6 +174,7 @@ const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonP
       // While loading the button stays focusable but ignores presses
       onClick={loading ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClick}
       aria-label={label}
+      {...press}
     >
       {content}
     </button>

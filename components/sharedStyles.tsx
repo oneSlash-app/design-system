@@ -12,12 +12,10 @@ export const focusRingDanger =
 
 // Motion is quick and snappy everywhere, and off for prefers-reduced-motion.
 
-// Hover/selected/disabled changes plus press feedback: colors, opacity and transform
+// Hover/selected/disabled changes: colors, opacity and transform
 export const stateTransition = 'transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none';
 
-// Pressed controls dip slightly. `enabled:` skips disabled <button>s.
-export const pressFeedback = 'enabled:active:scale-[0.97]';
-// For clickable elements that aren't <button>s
+// A picked tab or segment dips slightly. Other pressed parts use `pressable` in internal/press.ts.
 export const pressFeedbackAny = 'active:scale-[0.97]';
 
 // Overlays (Modal, Popover, Select menu) fade and scale in
@@ -25,11 +23,15 @@ export const overlayTransition =
   'transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none';
 export const overlayHidden = 'opacity-0 scale-[0.96]';
 export const overlayVisible = 'opacity-100 scale-100';
-// A Popover starts smaller and grows out of its trigger, so the scale reads as movement.
-// It runs quicker than the other overlays, since it opens on every click of its trigger.
+// Popover, Select and PeoplePicker open on the `open` spring: in place in about a tenth of a second, with no bounce.
+// `scale` is listed beside `transform` because Tailwind v4 moves `scale-*` by the `scale` property.
 export const anchoredTransition =
-  'transition-[opacity,transform] duration-100 ease-emphasized motion-reduce:transition-none';
-export const anchoredHidden = 'opacity-0 scale-[0.85]';
+  'transition-[opacity,transform,scale] duration-[var(--os-spring-open-duration)] ease-[var(--os-spring-open)] motion-reduce:transition-none';
+// A Popover grows from half its size, out of the point pressed
+export const anchoredHidden = 'opacity-0 scale-[0.5]';
+// A list as wide as its field grows in height only, so its words do not stretch sideways
+export const listHidden = 'opacity-0 scale-y-[0.5]';
+export const listVisible = 'opacity-100 scale-y-100';
 
 // Small marks (checkbox tick, radio dot) pop in with a slight overshoot
 export const popTransition =

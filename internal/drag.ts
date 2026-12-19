@@ -1,0 +1,105 @@
+// Dragging with a mouse, a finger or a pen, along one axis.
+
+/** How far the pointer moves before a press becomes a drag */
+const START = 6;
+/** The end of the drag that its speed is read from, in ms */
+const RECENT = 90;
+/** A sideways touch this near the window's side belongs to the phone's own back swipe */
+const EDGE = 24;
+/** A touch can send its click late. After this it is a new one. */
+const CLICK_AFTER = 400;
+
+interface DragOptions {
+  axis: 'x' | 'y';
+  /** Return false to leave this press alone */
+  canStart?: (e: PointerEvent) => boolean;
+  onStart?: () => void;
+  /** `delta` is in px from where the drag took hold, `velocity` in px per second */
+  onMove: (delta: number, velocity: number) => void;
+  /** `cancelled`: the browser took the pointer, to scroll for example, so nothing should change */
+  onEnd: (delta: number, velocity: number, cancelled: boolean) => void;
+}
+
+/** Returns a function that stops listening. The element needs a `touch-action` that leaves this axis to the page's code. */
+export function drag(el: HTMLElement, { axis, canStart, onStart, onMove, onEnd }: DragOptions): () => void {
+  let stop: (() => void) | null = null;
+  let allowClick: (() => void) | null = null;
+
+  // The click that a browser sends when the drag ends. One from a key or a screen reader has no detail, and passes.
+  const stopClick = () => {
+    const onClick = (e: MouseEvent) => {
+      if (e.detail === 0 || !el.contains(e.target as Node)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      allowClick?.();
+    };
+    const timer = setTimeout(() => allowClick?.(), CLICK_AFTER);
+    window.addEventListener('click', onClick, { capture: true });
+    allowClick = () => {
+      clearTimeout(timer);
+      window.removeEventListener('click', onClick, { capture: true });
+      allowClick = null;
+    };
+  };
+
+  const onDown = (down: PointerEvent) => {
+    allowClick?.();
+    if (stop || down.button !== 0 || canStart?.(down) === false) return;
+    if (axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE)) return;
+    const along = (e: PointerEvent) => (axis === 'x' ? e.clientX : e.clientY);
+    const across = (e: PointerEvent) => (axis === 'x' ? e.clientY : e.clientX);
+    let origin = 0;
+    let dragging = false;
+    let recent: [time: number, at: number][] = [];
+
+    const velocityAt = (time: number) => {
+      const first = recent.find(([t]) => time - t <= RECENT);
+      const last = recent[recent.length - 1];
+      return first ? (last[1] - first[1]) / (Math.max(16, time - first[0]) / 1000) : 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== down.pointerId) return;
+      if (!dragging) {
+        const far = Math.abs(along(e) - along(down));
+        const off = Math.abs(across(e) - across(down));
+        if (Math.hypot(far, off) < START) return;
+        // Going the other way: the person is scrolling or selecting
+        if (off > far) {
+          stop?.();
+          return;
+        }
+        dragging = true;
+        origin = along(e);
+        recent = [[e.timeStamp, origin]];
+        onStart?.();
+        return;
+      }
+      recent = [...recent.filter(([t]) => e.timeStamp - t <= RECENT), [e.timeStamp, along(e)]];
+      onMove(along(e) - origin, velocityAt(e.timeStamp));
+    };
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== down.pointerId) return;
+      stop?.();
+      if (!dragging) return;
+      const cancelled = e.type === 'pointercancel';
+      if (!cancelled) stopClick();
+      onEnd(recent[recent.length - 1][1] - origin, cancelled ? 0 : velocityAt(e.timeStamp), cancelled);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      stop = null;
+    };
+  };
+
+  el.addEventListener('pointerdown', onDown);
+  return () => {
+    el.removeEventListener('pointerdown', onDown);
+    stop?.();
+    allowClick?.();
+  };
+}

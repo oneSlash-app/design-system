@@ -4,6 +4,7 @@ import NextLink from 'next/link';
 import Icon from './icon';
 import Figure from './figure';
 import Image from './image';
+import { pressable } from '../internal/press';
 import { focusRing } from './sharedStyles';
 // A link set as a card: the title, a caption, and an arrow that moves off the corner.
 export default function LinkCard(_a) {
@@ -32,11 +33,11 @@ export default function LinkCard(_a) {
     </>);
     var classes = image ? "group flex flex-col gap-medium ".concat(look) : "group flex items-center justify-between gap-xxlarge ".concat(look);
     if (external) {
-        return (<a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        return (<a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...pressable('flat')}>
         {content}
       </a>);
     }
-    return (<NextLink href={href} className={classes}>
+    return (<NextLink href={href} className={classes} {...pressable('flat')}>
       {content}
     </NextLink>);
 }

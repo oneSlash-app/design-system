@@ -2,7 +2,8 @@
 import React from 'react';
 import type { icons } from 'lucide-react';
 import IconSlot, { type IconComponent } from './iconSlot';
-import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, stateTransition } from './sharedStyles';
 
 type IconName = keyof typeof icons;
 
@@ -192,11 +193,12 @@ export default function Tag({
 
   return (
     <div
-      className={`${baseClasses} ${sizeClasses} ${bgClasses} ${fontClasses} ${borderClasses} ${hoverClasses} ${cursorClass} ${onClick ? focusRing : ''} ${onClick && !isDisabled ? pressFeedbackAny : ''}`}
+      className={`${baseClasses} ${sizeClasses} ${bgClasses} ${fontClasses} ${borderClasses} ${hoverClasses} ${cursorClass} ${onClick ? focusRing : ''}`}
       aria-label={ariaLabel}
       // A name on a plain div is not valid; a static tag with a name is an image of its label
       role={!onClick && ariaLabel ? 'img' : undefined}
       {...interactiveProps}
+      {...(onClick && !isDisabled ? pressable() : {})}
     >
       {variant === 'dot' && (
         <span className={`w-3 h-3 rounded-full flex-shrink-0 ${dotColor}`} />

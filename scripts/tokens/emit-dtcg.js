@@ -74,6 +74,11 @@ function emitDtcg(tokens, increased = withIncreased(tokens)) {
   addGroup('measure', tokens.measure, 'dimension', dimension);
   addGroup('duration', tokens.motion.duration, 'duration', duration);
   addGroup('easing', tokens.motion.easing, 'cubicBezier', bezier);
+  // The format has no spring type, so each one is two numbers
+  const number = ($value) => ({ $type: 'number', $value });
+  out.spring = Object.fromEntries(
+    Object.entries(tokens.motion.spring).map(([name, s]) => [name, { stiffness: number(s.stiffness), damping: number(s.damping) }]),
+  );
   addGroup('zIndex', tokens.zIndex, 'number', finite);
 
   // The format has a shadow type, but not for a layered CSS string; leave each one out.

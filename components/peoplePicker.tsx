@@ -6,7 +6,7 @@ import { AtSign, X } from 'lucide-react';
 import Menu from './menu';
 import MenuItem from './menuItem';
 import UserImage from './userImage';
-import { focusRing, overlayHidden, overlayTransition, overlayVisible, stateTransition } from './sharedStyles';
+import { anchoredTransition, focusRing, listHidden, listVisible, stateTransition } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import { comboboxProps } from '../internal/combobox';
 import { looksLikeEmail, matchPeople, pastedAddresses } from '../internal/people';
@@ -361,7 +361,7 @@ const PeoplePicker = React.forwardRef<HTMLInputElement, PeoplePickerProps>(funct
           // A press on a row keeps focus in the field
           onMouseDown={(e) => e.preventDefault()}
         >
-          <div className={`${attributes.popper?.['data-popper-placement']?.startsWith('top') ? 'origin-bottom' : 'origin-top'} ${overlayTransition} ${visible ? overlayVisible : overlayHidden}`}>
+          <div className={`${attributes.popper?.['data-popper-placement']?.startsWith('top') ? 'origin-bottom' : 'origin-top'} ${anchoredTransition} ${visible ? listVisible : listHidden}`}>
             {rows.length > 0 ? (
               <Menu role="listbox" id={listId} aria-label={label} width="100%" className="max-h-[320px] overflow-y-auto">
                 {rows.map((row, i) => (

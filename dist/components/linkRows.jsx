@@ -3,6 +3,7 @@ import React, { useRef } from 'react';
 import NextLink from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Icon from './icon';
+import { pressable } from '../internal/press';
 import { focusRing } from './sharedStyles';
 // The tile waits off the row at the top. It moves by an inline transform, not a class, so v3 and v4 (which move a class by `translate`) agree.
 var away = { top: 'translateY(-100%)', bottom: 'translateY(100%)' };
@@ -69,9 +70,9 @@ function Row(_a) {
         <Icon icon={external ? ArrowUpRight : ArrowRight} size="medium" color="inherit"/>
       </span>
     </>);
-    return external ? (<a href={href} target="_blank" rel="noopener noreferrer" className={rowClass} {...handlers}>
+    return external ? (<a href={href} target="_blank" rel="noopener noreferrer" className={rowClass} {...handlers} {...pressable('flat')}>
       {content}
-    </a>) : (<NextLink href={href} className={rowClass} {...handlers}>
+    </a>) : (<NextLink href={href} className={rowClass} {...handlers} {...pressable('flat')}>
       {content}
     </NextLink>);
 }

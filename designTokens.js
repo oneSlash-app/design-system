@@ -325,6 +325,16 @@ const base = {
       spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       section: 'cubic-bezier(0.625, 0.05, 0, 1)',
     },
+    // Mass 1. internal/spring.ts has the same numbers for motion that starts from a drag.
+    spring: {
+      press: { stiffness: 420, damping: 17 },
+      switch: { stiffness: 520, damping: 30 },
+      settle: { stiffness: 380, damping: 27 },
+      sheet: { stiffness: 260, damping: 26 },
+      slide: { stiffness: 420, damping: 39 },
+      zoom: { stiffness: 900, damping: 57 },
+      open: { stiffness: 2200, damping: 84 },
+    },
   },
 };
 

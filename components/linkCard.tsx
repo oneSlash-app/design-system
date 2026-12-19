@@ -4,6 +4,7 @@ import NextLink from 'next/link';
 import Icon from './icon';
 import Figure from './figure';
 import Image from './image';
+import { pressable } from '../internal/press';
 import { focusRing } from './sharedStyles';
 
 interface LinkCardProps {
@@ -61,13 +62,13 @@ export default function LinkCard({ href, title, caption, description, image, ext
 
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...pressable('flat')}>
         {content}
       </a>
     );
   }
   return (
-    <NextLink href={href} className={classes}>
+    <NextLink href={href} className={classes} {...pressable('flat')}>
       {content}
     </NextLink>
   );

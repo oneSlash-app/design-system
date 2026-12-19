@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { prefersReducedMotion, segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
+import { prefersReducedMotion } from '../internal/reducedMotion';
+import { segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
 import { focusRing } from './sharedStyles';
 import { hashId, isAtBottom, pickCurrent } from '../internal/scrollSpy';
 

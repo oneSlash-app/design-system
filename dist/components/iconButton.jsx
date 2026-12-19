@@ -25,7 +25,8 @@ import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
-import { focusRing, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, stateTransition } from './sharedStyles';
 /** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
 var IconButton = forwardRef(function IconButton(_a, ref) {
     var color = _a.color, state = _a.state, size = _a.size, iconName = _a.iconName, icon = _a.icon, onClick = _a.onClick, _b = _a.loading, loading = _b === void 0 ? false : _b, // Default to false
@@ -101,10 +102,10 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
             : state === 'selected'
                 ? 'cursor-pointer'
                 : 'cursor-pointer';
-    // A <button> shrinks to its content and `enabled:` matches it. An <a> does neither, so a link
-    // gets the press feedback for non-buttons and a zero-specificity fit width a width class overrides.
-    var press = isLink ? "[:where(&)]:w-fit ".concat(isDisabled || loading ? '' : pressFeedbackAny) : loading ? '' : pressFeedback;
-    var className = "".concat(baseClasses, " ").concat(bgColor, " ").concat(iconColor, " ").concat(bgColorHover, " ").concat(stateClasses, " ").concat(stateTransition, " ").concat(press, " ").concat(focusRing, " flex items-center justify-center");
+    // A <button> shrinks to its content. An <a> does not, so a link gets a zero-specificity fit width a width class overrides.
+    var fit = isLink ? '[:where(&)]:w-fit' : '';
+    var press = isDisabled || loading ? undefined : pressable('lean');
+    var className = "".concat(baseClasses, " ").concat(bgColor, " ").concat(iconColor, " ").concat(bgColorHover, " ").concat(stateClasses, " ").concat(stateTransition, " ").concat(fit, " ").concat(focusRing, " flex items-center justify-center");
     var content = loading ? (
     // The spinner's own "Loading" status is hidden: the button keeps its name and says it is busy
     <div aria-hidden="true"><LoadingSmall size={size}/></div>) : (<IconSlot icon={icon !== null && icon !== void 0 ? icon : iconName} className={iconSizeClasses[size]}/>);
@@ -115,7 +116,7 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
           {content}
         </a>);
         }
-        var linkProps = __assign(__assign(__assign({}, rest), { className: className, onClick: onClick, 'aria-label': label }), (openInNewTab && { target: '_blank', rel: 'noopener noreferrer' }));
+        var linkProps = __assign(__assign(__assign(__assign({}, rest), { className: className, onClick: onClick, 'aria-label': label }), (openInNewTab && { target: '_blank', rel: 'noopener noreferrer' })), press);
         // Same rule as Link: next/link for paths, a plain <a> for another site
         if (href.startsWith('http://') || href.startsWith('https://')) {
             return <a href={href} {...linkProps} ref={ref}>{content}</a>;
@@ -126,7 +127,7 @@ var IconButton = forwardRef(function IconButton(_a, ref) {
     // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
     {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : {})} 
     // While loading the button stays focusable but ignores presses
-    onClick={loading ? function (e) { return e.preventDefault(); } : onClick} aria-label={label}>
+    onClick={loading ? function (e) { return e.preventDefault(); } : onClick} aria-label={label} {...press}>
       {content}
     </button>);
 });

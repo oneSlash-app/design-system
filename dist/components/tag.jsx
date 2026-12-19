@@ -1,7 +1,8 @@
 'use client';
 import React from 'react';
 import IconSlot from './iconSlot';
-import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, stateTransition } from './sharedStyles';
 // Filled tags use the status `fill` with `onFill` text (the default tag: `secondary.main` with
 // `secondary.contrast`); text-only tags use the status `text` token.
 // Each pair is checked at 4.5:1 by `npm run check:contrast`.
@@ -142,9 +143,9 @@ export default function Tag(_a) {
             },
         }
         : {};
-    return (<div className={"".concat(baseClasses, " ").concat(sizeClasses, " ").concat(bgClasses, " ").concat(fontClasses, " ").concat(borderClasses, " ").concat(hoverClasses, " ").concat(cursorClass, " ").concat(onClick ? focusRing : '', " ").concat(onClick && !isDisabled ? pressFeedbackAny : '')} aria-label={ariaLabel} 
+    return (<div className={"".concat(baseClasses, " ").concat(sizeClasses, " ").concat(bgClasses, " ").concat(fontClasses, " ").concat(borderClasses, " ").concat(hoverClasses, " ").concat(cursorClass, " ").concat(onClick ? focusRing : '')} aria-label={ariaLabel} 
     // A name on a plain div is not valid; a static tag with a name is an image of its label
-    role={!onClick && ariaLabel ? 'img' : undefined} {...interactiveProps}>
+    role={!onClick && ariaLabel ? 'img' : undefined} {...interactiveProps} {...(onClick && !isDisabled ? pressable() : {})}>
       {variant === 'dot' && (<span className={"w-3 h-3 rounded-full flex-shrink-0 ".concat(dotColor)}/>)}
       {variant !== 'dot' && <IconSlot icon={icon !== null && icon !== void 0 ? icon : iconName} className={"".concat(size === 'tiny' ? 'w-3 h-3' : 'w-4 h-4', " flex-shrink-0")}/>}
       <div className="flex flex-col text-center">
