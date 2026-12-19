@@ -1,9 +1,12 @@
-// Captured the 2.42.1 markup of Card, PageShell, OnThisPage and the table cells into inner-pages-2.42.1.json.
+// Captures the 2.42.1 markup of Card, PageShell, OnThisPage and the table cells into inner-pages-2.42.1.json.
 // Run once on the untouched 2.42.1 build. Do not re-run after the parts change: the fixture is the proof
 // that they render the same without the new props.
 const fs = require('node:fs');
 const path = require('node:path');
 const React = require('react');
+if (require('../../package.json').version !== '2.42.1') {
+  throw new Error('This fixture is of 2.42.1 markup. Do not capture it from another version.');
+}
 const { dist, htmlWhenReady } = require('../compile-dist');
 const { cardCases, pageShellCases, onThisPageCases, tableCases } = require('./inner-pages-props');
 

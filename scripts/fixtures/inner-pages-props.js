@@ -1,8 +1,8 @@
 // Props for Card, PageShell, OnThisPage and the table cells as released in 2.42.1. Each case is [name, factory].
-// The fixture inner-pages-2.42.1.json holds what 2.42.1 rendered for them. Later versions must match it
+// A factory returns an element, built from the part (or, for tables, the parts) passed in.
+// The fixture inner-pages-2.42.1.json holds what 2.42.1 rendered. Later versions must match it
 // byte for byte when the new props are not used.
-// Card, PageShell and OnThisPage factories return an element, built from the part passed in.
-// Table factories return an element, built from the parts passed in.
+// OnThisPage root and keepInView are not cases: they act only in effects and handlers, not in the markup.
 const React = require('react');
 const h = React.createElement;
 
@@ -16,6 +16,15 @@ const cardCases = [
   ['accentChecks', (Card) => h(Card, { accent: true, title: 'Acme Team', checks: ['Ten seats', 'Shared notes'] })],
   ['locked', (Card) => h(Card, { look: 'open', picture: picture(), locked: 'Password', title: 'Tindrel Labs', href: '/tindrel' })],
   ['pictureRatio', (Card) => h(Card, { look: 'open', picture: picture(), pictureRatio: 1.5, title: 'Plumvale', headingLevel: 2 })],
+  ['number', (Card) => h(Card, { number: 3, title: 'Acme Steps', body: 'Step three.' })],
+  ['tag', (Card) => h(Card, { tag: h('span', null, 'Pro'), title: 'Acme Pro' })],
+  ['external', (Card) => h(Card, { href: 'https://example.com', external: true, title: 'Acme Docs' })],
+  ['headingLevel4', (Card) => h(Card, { headingLevel: 4, title: 'Tindrel Labs' })],
+  ['boxLink', (Card) => h(Card, { href: '/plans', title: 'Acme Plans', body: 'Pick one.' })],
+  ['accentLink', (Card) => h(Card, { accent: true, href: '/team', title: 'Acme Team' })],
+  ['labelTag', (Card) => h(Card, { label: 'New', tag: h('span', null, 'Pro'), title: 'Plumvale' })],
+  ['boxPictureBodyChecks', (Card) => h(Card, { picture: picture(), title: 'Acme Team', body: 'For small teams.', checks: ['Ten seats', 'Shared notes'] })],
+  ['wordsFootPictureFoot', (Card) => h(Card, { wordsAt: 'foot', picturePlacement: 'foot', picture: picture(), title: 'Tindrel Labs', body: 'Words over the picture.' })],
 ];
 
 const page = () => h('h2', { id: 'plans' }, 'Plans for Acme');
@@ -27,6 +36,8 @@ const pageShellCases = [
   ['fluid', (PageShell) => h(PageShell, { fluid: true }, page())],
   ['aside', (PageShell) => h(PageShell, { aside: rail() }, page())],
   ['asideWide', (PageShell) => h(PageShell, { aside: rail(), wide: true, id: 'top' }, page())],
+  ['asideFluid', (PageShell) => h(PageShell, { aside: rail(), fluid: true }, page())],
+  ['sectionsAside', (PageShell) => h(PageShell, { sections: true, aside: rail() }, page())],
   ['sections', (PageShell) => h(PageShell, { sections: true, 'data-page': 'home' }, page())],
 ];
 
@@ -65,6 +76,10 @@ const tableCases = [
   ['headerSort', (p) => table(p, {
     head: [h(p.TableHeaderCell, { key: 'a', sort: 'ascending' }, 'Name'), h(p.TableHeaderCell, { key: 'b', sort: 'none', align: 'right' }, 'Seats')],
     cells: [h(p.TableCell, { key: 'a' }, 'Tindrel Labs'), h(p.TableCell, { key: 'b', align: 'right' }, '9')],
+  })],
+  ['headerSortDescending', (p) => table(p, {
+    head: [h(p.TableHeaderCell, { key: 'a', sort: 'descending' }, 'Name')],
+    cells: [h(p.TableCell, { key: 'a' }, 'Dana Lee')],
   })],
   ['stacked', (p) => table(p, {
     container: { stackOnPhone: true, minWidth: '640px' },
