@@ -10,7 +10,7 @@ import Modal from "../components/modal";
 import Toaster, { toast } from "../components/toaster";
 
 // Probes for tests/motion-hold.spec.ts. They are not part of the docs.
-const meta: Meta = { title: "MotionHold", tags: ["test-only"] };
+const meta: Meta = { title: "MotionHold", tags: ["!dev", "!autodocs", "test-only"] };
 export default meta;
 type Story = StoryObj;
 

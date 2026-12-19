@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, Play, VideoOff, X } from 'lucide-react';
 import Modal from './modal';
 import IconButton from './iconButton';
@@ -8,6 +8,7 @@ import Image from './image';
 import Figure from './figure';
 import { formatCount } from './formatNumber';
 import { focusRing } from './sharedStyles';
+import { usePages } from '../internal/pages';
 
 // useLayoutEffect warns during server rendering on React 18
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -49,19 +50,19 @@ interface LightboxProps {
   'aria-label'?: string;
 }
 
-// A horizontal move this long on touch steps to the next or previous item
-const SWIPE_PX = 40;
+// A 40px swipe steps. The first 6 tell it from a press.
+const SWIPE_PX = 34;
 
 // The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
 // its layout effect attaches the error listener before the browser can report a failure.
-function Frame({ image, broken, onBroken, onSwipe }: {
+const Frame = React.forwardRef<HTMLDivElement, {
   image: LightboxItem;
+  current: boolean;
   broken: boolean;
   onBroken: () => void;
-  onSwipe: (direction: 'prev' | 'next') => void;
-}) {
+}>(function Frame({ image, current, broken, onBroken }, frameRef) {
   const ref = useRef<HTMLDivElement>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  useImperativeHandle(frameRef, () => ref.current!);
   const onBrokenRef = useRef(onBroken);
   onBrokenRef.current = onBroken;
 
@@ -73,32 +74,22 @@ function Frame({ image, broken, onBroken, onSwipe }: {
     if (media instanceof HTMLVideoElement && media.error) fail();
     return () => {
       media.removeEventListener('error', fail);
-      // A video stops when the viewer steps to another item
       if (media instanceof HTMLVideoElement) media.pause();
     };
   }, []);
+
+  // A video stops as the viewer steps to another item, not when it has slid out
+  useEffect(() => {
+    if (!current) ref.current?.querySelector('video')?.pause();
+  }, [current]);
 
   const video = image.kind === 'video';
 
   return (
     <div
       ref={ref}
-      className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full"
-      onPointerDown={(e) => {
-        // A swipe that starts on a video is left to the video's controls
-        start.current = e.pointerType === 'touch' && !(e.target instanceof HTMLVideoElement) ? { x: e.clientX, y: e.clientY } : null;
-      }}
-      onPointerUp={(e) => {
-        const s = start.current;
-        start.current = null;
-        if (!s) return;
-        const dx = e.clientX - s.x;
-        if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) <= Math.abs(e.clientY - s.y)) return;
-        onSwipe(dx < 0 ? 'next' : 'prev');
-      }}
-      onPointerCancel={() => {
-        start.current = null;
-      }}
+      tabIndex={-1}
+      className="absolute inset-0 outline-none [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full"
     >
       {broken ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-small rounded-control bg-background-panel p-large text-center">
@@ -123,13 +114,59 @@ function Frame({ image, broken, onBroken, onSwipe }: {
       )}
     </div>
   );
+});
+
+// The item shown, and while it moves the one beside it. It follows a finger, and a swipe on a video is left to its controls.
+function Frames({ images, at, broken, onBroken, onSwipe }: {
+  images: LightboxItem[];
+  at: number;
+  broken: Record<string, true>;
+  onBroken: (src: string) => void;
+  onSwipe: (to: number) => void;
+}) {
+  const view = useRef<HTMLDivElement>(null);
+  const frames = useRef(new Map<number, HTMLElement>());
+  const [beside, setBeside] = useState<number | null>(null);
+  const [last, setLast] = useState(at);
+  if (last !== at) {
+    setLast(at);
+    setBeside(last < images.length ? last : null);
+  }
+  usePages({
+    index: at,
+    count: images.length,
+    view: () => view.current,
+    page: (i) => frames.current.get(i) ?? null,
+    show: setBeside,
+    onStep: onSwipe,
+    past: SWIPE_PX,
+  });
+  const drawn = beside === null || beside === at || beside >= images.length ? [at] : [at, beside].sort((a, b) => a - b);
+  return (
+    <div ref={view} className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom">
+      {drawn.map((i) => (
+        <Frame
+          key={`${i} ${images[i].src}`}
+          ref={(el) => {
+            if (el) frames.current.set(i, el);
+            else frames.current.delete(i);
+          }}
+          image={images[i]}
+          current={i === at}
+          broken={!!broken[images[i].src]}
+          onBroken={() => onBroken(images[i].src)}
+        />
+      ))}
+    </div>
+  );
 }
 
 /**
  * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
  * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
- * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
- * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
+ * ArrowLeft and ArrowRight, and a 40px swipe by touch or pen step one item and stop at
+ * the ends. The item follows the finger and the next one comes in beside it, while the title, the caption and the Buttons
+ * stay still; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
  * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
  * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses
  * when the viewer steps away or closes.
@@ -216,12 +253,12 @@ export default function Lightbox({
     >
       <div ref={viewRef} className="flex h-full min-h-0 flex-col gap-medium">
         <figure className="flex min-h-0 flex-1 flex-col gap-medium">
-          <Frame
-            key={image.src}
-            image={image}
-            broken={!!broken[image.src]}
-            onBroken={() => setBroken((b) => ({ ...b, [image.src]: true }))}
-            onSwipe={(direction) => (direction === 'next' ? go(at + 1, 'next') : go(at - 1, 'prev'))}
+          <Frames
+            images={images}
+            at={at}
+            broken={broken}
+            onBroken={(src) => setBroken((b) => ({ ...b, [src]: true }))}
+            onSwipe={(to) => go(to, to > at ? 'next' : 'prev')}
           />
           {image.caption && <figcaption aria-hidden="true" className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
         </figure>
