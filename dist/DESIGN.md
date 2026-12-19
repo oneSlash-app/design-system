@@ -522,9 +522,17 @@ File: cases/form-errors.md
 
 A page or a screen has something that moves: a reveal on scroll, a slide, a tilt, a demo that plays on its own, or words that change by themselves.
 
-Answer: Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.
+Answer: Under the reduced-motion setting, nothing slides, springs, fades in on scroll, tilts or swaps by itself. The content is simply there. A thing a person is holding may still follow the finger, and it lands at once when they let go. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.
 
 File: cases/motion-can-stop.md
+
+### Motion answers the hand: what you hold follows you, and what you open is quick
+
+Something moves because a person pressed, dragged, swiped, dropped or opened it, or went to the next page.
+
+Answer: A thing a person holds moves with the finger, can be caught while it moves, and keeps its speed when they let go. A thing they open is in place in about 0.15 seconds and does not bounce. A drawer or a sheet may take 0.2, because it is also held. What both pages share, such as a header or a row of buttons, stays still while the content moves. Things come from where the person pressed. Every swipe or drag also has a button and a key. Under the reduced-motion setting things land at once. ODS parts already press, spring and open this way, so use the part and add no motion of your own to it.
+
+File: cases/motion-in-your-hand.md
 
 ### A number shows its unit and never shows 0 for unknown
 

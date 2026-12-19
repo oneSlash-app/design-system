@@ -7233,13 +7233,14 @@
         "app"
       ],
       "situation": "A page or a screen has something that moves: a reveal on scroll, a slide, a tilt, a demo that plays on its own, or words that change by themselves.",
-      "answer": "Under the reduced-motion setting, nothing slides, fades in on scroll, tilts or swaps by itself. The content is simply there. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.",
+      "answer": "Under the reduced-motion setting, nothing slides, springs, fades in on scroll, tilts or swaps by itself. The content is simply there. A thing a person is holding may still follow the finger, and it lands at once when they let go. A spinner is the one thing that keeps turning, and a `Skeleton` stops. Anything that starts by itself and runs for more than 5 seconds has a 'Pause' control that a keyboard can reach. A spinner, a `Skeleton` and a progress bar show real work and need no 'Pause'.",
       "why": "Some people feel sick or lose their place when a page moves, so they ask their device for less motion. Others need more time to read than a timer gives them. A still ring reads as stuck, so a spinner keeps turning.",
       "do": [
         "Read the setting with `useReducedMotion`. Turn CSS motion off with `motion-reduce:`.",
         "Show the end state at once when the reader asks for reduced motion.",
         "Put a Button first that reads 'Pause' while it moves and 'Play' while it does not.",
         "Let the label say what a press does next, so it may change. It is not a status.",
+        "Let a held thing follow the finger under reduced motion, then put it in its place at once on release.",
         "Keep the spinner turning under reduced motion, because a still ring reads as stuck.",
         "`SiteSection fadeUnderHeader` may blur and fade a block as it leaves under the header. It is off with reduced motion and fades only the last 160px of a block, so nothing a reader still needs is hidden."
       ],
@@ -7247,9 +7248,42 @@
         "Do not pause on hover only. A keyboard or touch reader cannot hover.",
         "Do not swap the words of a heading on a timer.",
         "Do not tie content to scroll, so that it cannot be read with motion off.",
+        "Do not take a drag away under reduced motion. Take away only what moves by itself.",
         "Do not flash anything more than three times a second."
       ],
       "native": "On Apple, read `accessibilityReduceMotion` and show the end state at once. On Android, follow the animator duration scale, which 'Remove animations' sets to zero. Keep a spinner turning on both, and check it on Android with animations removed."
+    },
+    {
+      "id": "motion-in-your-hand",
+      "title": "Motion answers the hand: what you hold follows you, and what you open is quick",
+      "kind": "rule",
+      "level": "rule",
+      "area": "state",
+      "surface": [
+        "site",
+        "app"
+      ],
+      "situation": "Something moves because a person pressed, dragged, swiped, dropped or opened it, or went to the next page.",
+      "answer": "A thing a person holds moves with the finger, can be caught while it moves, and keeps its speed when they let go. A thing they open is in place in about 0.15 seconds and does not bounce. A drawer or a sheet may take 0.2, because it is also held. What both pages share, such as a header or a row of buttons, stays still while the content moves. Things come from where the person pressed. Every swipe or drag also has a button and a key. Under the reduced-motion setting things land at once. ODS parts already press, spring and open this way, so use the part and add no motion of your own to it.",
+      "why": "Motion that follows the hand tells a person that the app heard them. Motion that plays after the act makes them wait for it, and a person opens a menu many times a day. A control that slides with its page looks like a second copy of the control.",
+      "do": [
+        "Use `Button`, `IconButton`, `MenuItem`, `Tag`, `Card` with a link and `LinkCard`. They give way under the point pressed and spring back.",
+        "Open a menu with `Popover` and pass the button as `anchorEl`. It grows out of the point pressed.",
+        "Use the spring made for the job in your own CSS: `--os-spring-press` for a thing that comes back, `--os-spring-open` for a menu. Each has a time, such as `--os-spring-open-duration`.",
+        "Keep a header, a row of buttons, a tab bar and a title still in a page change. Move only the content between them.",
+        "Give every swipe and drag a button that does the same thing, and a key that reaches it.",
+        "Do the change once, when the person lets go. If the change is not allowed, put the thing back where it was.",
+        "Animate only `transform`, `translate`, `scale`, `opacity` and `clip-path`, so it stays smooth on an ordinary phone."
+      ],
+      "dont": [
+        "Do not add a bounce to a menu, a dialog or a page that opens.",
+        "Do not make a person wait for a motion to end before they can press the next thing.",
+        "Do not slide a row of buttons along with the page it belongs to.",
+        "Do not start a swipe at the side edge of a phone. That is where its own back swipe starts.",
+        "Do not put a press or hover motion on something that does nothing.",
+        "Do not use a swipe as the only way to do something."
+      ],
+      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Both read the reduced-motion setting first."
     },
     {
       "id": "move-to-folder",

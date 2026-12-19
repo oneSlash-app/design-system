@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.44.0] - 2026-12-19
+
+Motion, batch 1: press and open. Pressed parts give way under the finger and spring back, the Switch can be dragged, and menus grow out of the point pressed. Apps get this with no change to their code.
+
+### Added
+
+- Seven springs: `motion.spring` in the tokens, `--os-spring-<name>` and `--os-spring-<name>-duration` in CSS, and `spring` in `tokens.json`. The names are `press`, `switch`, `settle`, `sheet`, `slide`, `zoom` and `open`. A browser without `linear()` gets the nearest plain easing.
+- `Switch`: the knob can be dragged or flicked. `onChange` is called once, on release. If the parent does not change `checked` within 0.1 seconds, the knob goes back. A later change still moves it.
+- `Card` with an `href`, `LinkCard` and `LinkRows` give way a little when pressed.
+- Rule `motion-in-your-hand`.
+
+### Changed
+
+- `Button`, `IconButton`, `MenuItem` and `Tag` shrink around the point pressed and spring back. `Button` and `IconButton` also lean with the pointer, by 9px at most. The motion adds to a position your app gave the control. It starts once the page's script has loaded. It is marked by a `data-os-press` attribute in place of the `active:scale-[0.97]` class.
+- A button that is `focusableWhenDisabled` no longer moves when pressed.
+- `Popover` grows from half its size, out of the point pressed, or out of the trigger's center from a key. `Select` and `PeoplePicker` lists grow in height only. All are in place in about 0.1 seconds. In a Tailwind v4 app they now grow. Before, they only faded.
+- Rule `motion-can-stop`: a held thing may still follow the finger under reduced motion.
+
 ### Fixed
 
 - `TabsContainer`, `TabbedPanels` and `SegmentedControl`: with reduced motion, a row too wide for its space jumps to the picked item. Before, it still glided sideways.
