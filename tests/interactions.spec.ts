@@ -602,6 +602,51 @@ test.describe('Switch', () => {
   });
 });
 
+// A row of tabs or options wider than its track scrolls a newly picked item into view
+test.describe('Picked item scrolls into view', () => {
+  // Picks the last item from script, since a Playwright click scrolls first, and returns where the track is on each frame
+  const pickLast = (page: Page, role: string) =>
+    page.evaluate(async (r) => {
+      const track = document.querySelector<HTMLElement>(`[role="${r}"]`)!;
+      // Options that fit get a track they do not fit
+      if (track.scrollWidth <= track.clientWidth) track.style.width = '100px';
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      track.scrollLeft = 0;
+      (track.querySelector('[role]:last-of-type') as HTMLElement).click();
+      const seen: number[] = [];
+      for (let i = 0; i < 60; i++) {
+        await new Promise((done) => requestAnimationFrame(done));
+        seen.push(track.scrollLeft);
+      }
+      return { seen, max: track.scrollWidth - track.clientWidth };
+    }, role);
+
+  for (const [name, story, role] of [
+    ['TabsContainer', 'components-tabscontainer--overflowing', 'tablist'],
+    ['SegmentedControl', 'components-segmentedcontrol--default', 'radiogroup'],
+  ] as const) {
+    test(`${name}: with reduced motion it jumps`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await page.locator(`[role="${role}"]`).waitFor();
+      const { seen, max } = await pickLast(page, role);
+      expect(max).toBeGreaterThan(20);
+      expect(seen[seen.length - 1]).toBeGreaterThan(max - 2);
+      // There by the second frame, and no frame in between
+      expect(seen[1]).toBe(seen[seen.length - 1]);
+    });
+
+    test(`${name}: without it the track glides`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await page.locator(`[role="${role}"]`).waitFor();
+      const { seen, max } = await pickLast(page, role);
+      expect(seen[seen.length - 1]).toBeGreaterThan(max - 2);
+      expect(seen.some((x) => x > 1 && x < max - 2)).toBe(true);
+    });
+  }
+});
+
 test.describe('SegmentedControl', () => {
   test('arrow keys move and select; only the selected option is in the tab order', async ({ page }) => {
     await page.goto('/iframe.html?id=components-segmentedcontrol--default&viewMode=story');

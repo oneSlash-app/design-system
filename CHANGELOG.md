@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `TabsContainer`, `TabbedPanels` and `SegmentedControl`: with reduced motion, a row too wide for its space jumps to the picked item. Before, it still glided sideways.
+
 ## [2.43.0] - 2026-12-19
 
 Site sections, batch 5: inner pages. Layouts for a blog, a post, a changelog, a comparison, guides and legal text, and a new support page. Released markup is unchanged when the new props are not used.
