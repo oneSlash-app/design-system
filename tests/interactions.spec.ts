@@ -13919,3 +13919,94 @@ test.describe('A stacked highlighted cell', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test.describe('changelog month-row', () => {
+  for (const [width, height] of [[1024, 768], [1440, 1080], [375, 812]]) {
+    test(`a month link changes the address, marks the month and lands its heading below the row (${width} by ${height})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/iframe.html?id=cases--changelog-month-row&viewMode=story');
+      const row = page.getByRole('navigation', { name: 'Months' });
+      const link = row.getByRole('link', { name: 'October 2026' });
+      await expect(row.getByRole('link')).toHaveCount(3);
+      await expect(row.getByRole('link', { name: 'November 2026' })).toHaveAttribute('aria-current', 'location');
+      await link.click();
+      await expect(page).toHaveURL(/#changelog-month-2026-10$/);
+      const top = () => page.locator('#changelog-month-2026-10').evaluate((el) => el.getBoundingClientRect().top);
+      const under = () => row.evaluate((el) => el.getBoundingClientRect().bottom);
+      // 16px under the row, with the row at the top of the window
+      await expect.poll(async () => Math.round((await top()) - (await under()))).toBe(16);
+      expect(await row.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
+      await settled(page);
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      await expect(row.locator('[aria-current]')).toHaveCount(1);
+      // The last month is marked too, and the first one again on the way up
+      await row.getByRole('link', { name: 'September 2026' }).click();
+      await expect(row.getByRole('link', { name: 'September 2026' })).toHaveAttribute('aria-current', 'location');
+      await page.goBack();
+      await expect(page).toHaveURL(/#changelog-month-2026-10$/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+
+  test('each entry has the scroll margin that lands it below the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--changelog-month-row&viewMode=story');
+    const row = page.getByRole('navigation', { name: 'Months' });
+    await row.waitFor();
+    const margins = () =>
+      page.locator('#storybook-root :is(h2, h3)').evaluateAll((els) => els.map((el) => Math.round(parseFloat(getComputedStyle(el).scrollMarginTop))));
+    const height = await row.evaluate((el) => el.getBoundingClientRect().height);
+    await expect.poll(async () => [...new Set(await margins())]).toEqual([Math.round(height + 16)]);
+    expect((await margins()).length).toBe(11);
+  });
+});
+
+test.describe('comparison-page highlight', () => {
+  const open = async (page: Page, width = 1024) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/iframe.html?id=cases--comparison-page-highlight&viewMode=story');
+    await expect(page.getByRole('radio', { name: 'Both' })).toHaveAttribute('aria-checked', 'true');
+  };
+  // For each row of the table, which of its three cells are filled
+  const filled = (page: Page) =>
+    page.locator('[role="table"] [role="row"]').evaluateAll((rows) =>
+      rows.map((row) => Array.from(row.children).map((cell) => getComputedStyle(cell).backgroundColor !== 'rgba(0, 0, 0, 0)')),
+    );
+  const all = (cells: boolean[]) => Array(8).fill(cells);
+
+  test('Arrow Right picks Acme and fills its header and every cell in the column, and no cell is faded or hidden', async ({ page }) => {
+    await open(page);
+    expect(await filled(page)).toEqual(all([false, false, false]));
+    await page.getByRole('radio', { name: 'Both' }).focus();
+    for (const [name, cells] of [['Acme', [false, true, false]], ['Plumvale', [false, false, true]], ['Both', [false, false, false]]] as const) {
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('radio', { name })).toBeFocused();
+      await expect(page.getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true');
+      await settled(page);
+      expect(await filled(page), name).toEqual(all([...cells]));
+      const seen = await page.locator('[role="table"] [role="row"] > *').evaluateAll((els) =>
+        els.map((el) => {
+          let opacity = 1;
+          for (let e: Element | null = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+          return opacity === 1 && el.checkVisibility({ visibilityProperty: true });
+        }),
+      );
+      expect(seen, name).toEqual(Array(24).fill(true));
+    }
+  });
+
+  test('at 375 both products are in view beside the switch, a pick moves nothing, and nothing scrolls sideways', async ({ page }) => {
+    await open(page, 375);
+    const region = page.getByRole('region', { name: 'Acme and Plumvale compared' });
+    expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const boxes = () =>
+      page.locator('[role="table"] [role="row"] > *').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }));
+    await page.getByRole('radiogroup', { name: 'Highlight' }).evaluate((el) => el.scrollIntoView());
+    const before = await boxes();
+    await page.getByRole('radio', { name: 'Plumvale' }).click();
+    await settled(page);
+    expect(await boxes()).toEqual(before);
+    await expect(page.getByRole('radio', { name: 'Plumvale' })).toBeInViewport();
+    for (const cell of await page.locator('[role="table"] [role="row"]:nth-child(-n+3) > :last-child').all()) await expect(cell).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

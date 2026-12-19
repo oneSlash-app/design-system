@@ -56,6 +56,7 @@ import CategoryFilter_FewExample from "../cases/category-filter/few";
 import CategoryFilter_ManyExample from "../cases/category-filter/many";
 import Changelog_OnePageExample from "../cases/changelog/one-page";
 import Changelog_ByMonthExample from "../cases/changelog/by-month";
+import Changelog_MonthRowExample from "../cases/changelog/month-row";
 import Chart_BarsExample from "../cases/chart/bars";
 import Chart_LinesExample from "../cases/chart/lines";
 import CheckYourEmail_PageExample from "../cases/check-your-email/page";
@@ -66,6 +67,7 @@ import CollapsibleSearch_PopoverExample from "../cases/collapsible-search/popove
 import CommentThread_CardExample from "../cases/comment-thread/card";
 import CommentThread_ThreadExample from "../cases/comment-thread/thread";
 import ComparisonPage_TableExample from "../cases/comparison-page/table";
+import ComparisonPage_HighlightExample from "../cases/comparison-page/highlight";
 import ComposerLimit_NoticeExample from "../cases/composer-limit/notice";
 import ComposerLimit_NoticeWithActionExample from "../cases/composer-limit/notice-with-action";
 import ConfirmDestructiveAction_ModalExample from "../cases/confirm-destructive-action/modal";
@@ -385,6 +387,7 @@ export var CategoryFilter_Few = { tags: ["shell"], render: function () { return 
 export var CategoryFilter_Many = { tags: ["shell"], render: function () { return <CategoryFilter_ManyExample />; } };
 export var Changelog_OnePage = { tags: ["shell"], render: function () { return <Changelog_OnePageExample />; } };
 export var Changelog_ByMonth = { tags: ["shell"], render: function () { return <Changelog_ByMonthExample />; } };
+export var Changelog_MonthRow = { tags: ["shell"], render: function () { return <Changelog_MonthRowExample />; } };
 export var Chart_Bars = { tags: ["shell"], render: function () { return <Chart_BarsExample />; } };
 export var Chart_Lines = { tags: ["shell"], render: function () { return <Chart_LinesExample />; } };
 export var CheckYourEmail_Page = { render: function () { return <CheckYourEmail_PageExample />; } };
@@ -395,6 +398,7 @@ export var CollapsibleSearch_Popover = { render: function () { return <Collapsib
 export var CommentThread_Card = { render: function () { return <CommentThread_CardExample />; } };
 export var CommentThread_Thread = { render: function () { return <CommentThread_ThreadExample />; } };
 export var ComparisonPage_Table = { tags: ["shell"], render: function () { return <ComparisonPage_TableExample />; } };
+export var ComparisonPage_Highlight = { tags: ["shell"], render: function () { return <ComparisonPage_HighlightExample />; } };
 export var ComposerLimit_Notice = { render: function () { return <ComposerLimit_NoticeExample />; } };
 export var ComposerLimit_NoticeWithAction = { render: function () { return <ComposerLimit_NoticeWithActionExample />; } };
 export var ConfirmDestructiveAction_Modal = { render: function () { return <ConfirmDestructiveAction_ModalExample />; } };

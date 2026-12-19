@@ -269,3 +269,70 @@ test('newer-older and with-posts pass validate, last in their cases, and use ODS
     assert.deepEqual(odsViolations(fs.readFileSync(file, 'utf8'), file), [], id);
   }
 });
+
+// Cases: changelog month-row, comparison-page highlight
+test('changelog month-row has three months at level 2 and their entries at level 3, newest first, under a nav of months', async () => {
+  const out = await render('changelog', 'month-row');
+  const found = [...out.matchAll(/<h([123])[^>]*?(?: id="([^"]*)")?[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => ({ level: Number(m[1]), id: m[0].match(/ id="([^"]*)"/)?.[1], text: plainText(m[3]) }));
+  assert.equal(found[0].level, 1);
+  const months = found.filter((x) => x.level === 2);
+  assert.deepEqual(months.map((x) => x.id), ['changelog-month-2026-11', 'changelog-month-2026-10', 'changelog-month-2026-09']);
+  assert.deepEqual(months.map((x) => x.text), ['November 2026', 'October 2026', 'September 2026']);
+  const entries = found.filter((x) => x.level === 3);
+  for (const x of entries) assert.match(x.id, /^changelog-month-row-/);
+  assert.equal(new Set(found.map((x) => x.id)).size, found.length);
+
+  // Each entry's date is in the month it is under, and no entry is older than the next
+  const parts = out.split(/<h2 /).slice(1);
+  const dates = parts.map((part) => [...part.matchAll(/>((?:Nov|Oct|Sep) \d+, 2026)</g)].map((m) => m[1]));
+  assert.equal(dates.flat().length, entries.length);
+  ['Nov', 'Oct', 'Sep'].forEach((m, i) => assert.ok(dates[i].length && dates[i].every((d) => d.startsWith(m)), m));
+  const times = dates.flat().map((d) => Date.parse(d));
+  assert.deepEqual(times, [...times].sort((a, b) => b - a));
+
+  const nav = out.match(/<nav aria-label="Months"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual([...nav.matchAll(/href="#([^"]*)"/g)].map((m) => m[1]), months.map((x) => x.id));
+  assert.ok(out.indexOf('<h1') < out.indexOf(nav) && out.indexOf(nav) < out.indexOf('<h2'));
+});
+
+test('comparison-page highlight starts on Both with no fill, and has three cards with the middle one in accent', async () => {
+  const out = await render('comparison-page', 'highlight');
+  const group = out.match(/<div role="radiogroup" aria-label="Highlight"[\s\S]*?<\/div><\/button><\/div>/)[0];
+  assert.deepEqual([...group.matchAll(/<button [^>]*aria-checked="(true|false)"[^>]*>([\s\S]*?)<\/button>/g)].map((m) => [plainText(m[2]), m[1]]), [['Both', 'true'], ['Acme', 'false'], ['Plumvale', 'false']]);
+  const table = out.match(/<div role="table"[\s\S]*?<h2/)[0];
+  assert.doesNotMatch(table, /bg-background-accent200/);
+  assert.ok(out.indexOf(group) < out.indexOf('role="table"'));
+
+  const cards = [...out.matchAll(/<article class="([^"]*)"[\s\S]*?<\/article>/g)];
+  assert.deepEqual(cards.map((m) => headings(m[0], 3)[0]), ['Pick Acme when', 'Pick both when', 'Pick Plumvale when']);
+  assert.deepEqual(cards.map((m) => m[1].includes('bg-background-accent200')), [false, true, false]);
+  assert.ok(out.indexOf('role="table"') < out.indexOf('<article'));
+});
+
+test('comparison-page highlight has the rows, the sources and the date of table', async () => {
+  const facts = (out) => ({
+    cells: [...out.matchAll(/<div role="(columnheader|rowheader|cell)"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => [m[1], plainText(m[2])]),
+    sources: [...out.matchAll(/<a [^>]*href="(https:[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], plainText(m[2])]),
+    checked: out.match(/Checked on [^<]*/)[0],
+  });
+  const table = facts(await render('comparison-page', 'table'));
+  assert.equal(table.cells.length, 24);
+  assert.equal(table.sources.length, 6);
+  assert.deepEqual(facts(await render('comparison-page', 'highlight')), table);
+});
+
+test('month-row and highlight pass validate, last in their cases, and use ODS only', () => {
+  const fs = require('node:fs');
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const { odsViolations } = require('./cases/ods-only');
+  const all = loadCases(casesDir);
+  for (const [id, option, count] of [['changelog', 'month-row', 3], ['comparison-page', 'highlight', 2]]) {
+    const c = all.find((x) => x.id === id);
+    assert.doesNotThrow(() => validateCases([c]), id);
+    assert.equal(c.options.length, count);
+    assert.equal(c.options[count - 1].id, option);
+    const file = path.join(casesDir, id, `${option}.tsx`);
+    assert.deepEqual(odsViolations(fs.readFileSync(file, 'utf8'), file), [], id);
+  }
+});

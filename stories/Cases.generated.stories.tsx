@@ -57,6 +57,7 @@ import CategoryFilter_FewExample from "../cases/category-filter/few";
 import CategoryFilter_ManyExample from "../cases/category-filter/many";
 import Changelog_OnePageExample from "../cases/changelog/one-page";
 import Changelog_ByMonthExample from "../cases/changelog/by-month";
+import Changelog_MonthRowExample from "../cases/changelog/month-row";
 import Chart_BarsExample from "../cases/chart/bars";
 import Chart_LinesExample from "../cases/chart/lines";
 import CheckYourEmail_PageExample from "../cases/check-your-email/page";
@@ -67,6 +68,7 @@ import CollapsibleSearch_PopoverExample from "../cases/collapsible-search/popove
 import CommentThread_CardExample from "../cases/comment-thread/card";
 import CommentThread_ThreadExample from "../cases/comment-thread/thread";
 import ComparisonPage_TableExample from "../cases/comparison-page/table";
+import ComparisonPage_HighlightExample from "../cases/comparison-page/highlight";
 import ComposerLimit_NoticeExample from "../cases/composer-limit/notice";
 import ComposerLimit_NoticeWithActionExample from "../cases/composer-limit/notice-with-action";
 import ConfirmDestructiveAction_ModalExample from "../cases/confirm-destructive-action/modal";
@@ -389,6 +391,7 @@ export const CategoryFilter_Few: Story = { tags: ["shell"], render: () => <Categ
 export const CategoryFilter_Many: Story = { tags: ["shell"], render: () => <CategoryFilter_ManyExample /> };
 export const Changelog_OnePage: Story = { tags: ["shell"], render: () => <Changelog_OnePageExample /> };
 export const Changelog_ByMonth: Story = { tags: ["shell"], render: () => <Changelog_ByMonthExample /> };
+export const Changelog_MonthRow: Story = { tags: ["shell"], render: () => <Changelog_MonthRowExample /> };
 export const Chart_Bars: Story = { tags: ["shell"], render: () => <Chart_BarsExample /> };
 export const Chart_Lines: Story = { tags: ["shell"], render: () => <Chart_LinesExample /> };
 export const CheckYourEmail_Page: Story = { render: () => <CheckYourEmail_PageExample /> };
@@ -399,6 +402,7 @@ export const CollapsibleSearch_Popover: Story = { render: () => <CollapsibleSear
 export const CommentThread_Card: Story = { render: () => <CommentThread_CardExample /> };
 export const CommentThread_Thread: Story = { render: () => <CommentThread_ThreadExample /> };
 export const ComparisonPage_Table: Story = { tags: ["shell"], render: () => <ComparisonPage_TableExample /> };
+export const ComparisonPage_Highlight: Story = { tags: ["shell"], render: () => <ComparisonPage_HighlightExample /> };
 export const ComposerLimit_Notice: Story = { render: () => <ComposerLimit_NoticeExample /> };
 export const ComposerLimit_NoticeWithAction: Story = { render: () => <ComposerLimit_NoticeWithActionExample /> };
 export const ConfirmDestructiveAction_Modal: Story = { render: () => <ConfirmDestructiveAction_ModalExample /> };
