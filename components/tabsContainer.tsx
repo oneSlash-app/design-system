@@ -29,7 +29,7 @@ export const TabsContainerContext = createContext(false);
 // Lets a Tab know every tab in the container takes an equal share of the width
 export const TabsFillContext = createContext(false);
 // Lets a Tab know the container stacks its tabs from md
-export const TabsLayoutContext = createContext<'top' | 'side'>('top');
+export const TabsLayoutContext: React.Context<'top' | 'side'> = createContext<'top' | 'side'>('top');
 
 export default function TabsContainer({
   children,

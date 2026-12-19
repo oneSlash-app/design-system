@@ -57,7 +57,7 @@ interface TextFieldProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria
  * A ref lands on the `<input>`, or on the `<textarea>` when `multiline`, so a screen can move focus to the field,
  * for example after a button clears it. Focus moved this way is announced with the field's own name and description.
  */
-const TextField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, TextFieldProps>(function TextField({
+const TextField: React.ForwardRefExoticComponent<TextFieldProps & React.RefAttributes<HTMLInputElement | HTMLTextAreaElement>> = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, TextFieldProps>(function TextField({
   id,
   label,
   value,
