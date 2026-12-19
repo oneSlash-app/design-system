@@ -17,7 +17,7 @@ import MenuItem from "../components/menuItem";
 import Modal from "../components/modal";
 import Toaster, { toast } from "../components/toaster";
 // Probes for tests/motion-hold.spec.ts. They are not part of the docs.
-var meta = { title: "MotionHold", tags: ["test-only"] };
+var meta = { title: "MotionHold", tags: ["!dev", "!autodocs", "test-only"] };
 export default meta;
 var answering = function (answer, change) {
     if (answer === "now")

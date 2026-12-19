@@ -151,6 +151,8 @@ Left out from the try-out: the page behind a sheet does not step back. The Drawe
 
 Both are for pages that live in one screen. **Moving between real addresses** (Next.js routes) needs the browser's view transitions, which freeze the screen until the new page is ready. That can break "nothing makes them wait" on a slow page, so batch 3 starts with a short test in the docs site. If it holds, it ships as a small helper that skips the motion when the next page takes longer than 0.2 seconds to be ready. If not, it is left out and the owner is told.
 
+**Result, 2026-12-19: left out.** On the docs site a page that took 0.6 seconds froze the screen for 0.215 seconds in Chromium and 0.262 in WebKit, and then showed no motion. The browser also moves the whole window, so buttons and the site header slide too.
+
 **Parts that use the same slide:** Lightbox; Calendar (the days slide, the month name and arrows stay still); TabbedPanels (with tabs on top, the panel slides toward the tab picked, and can be swiped). When TabbedPanels steps by itself, or has its tabs at the side, panels swap as they do today. `TabPanel` used on its own does not change.
 
 ### Native

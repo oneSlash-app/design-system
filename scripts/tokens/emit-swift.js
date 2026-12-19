@@ -93,6 +93,9 @@ function metricEnum(name, type, entries) {
 function emitSwiftMetrics(tokens) {
   const lengths = (prefix, obj) => Object.entries(obj).map(([k, v]) => [k, number(`${prefix}.${k}`, v, 'px')]);
   const durations = Object.entries(tokens.motion.duration).map(([k, v]) => [k, number(`motion.duration.${k}`, v, 'ms') / 1000]);
+  const springs = Object.entries(tokens.motion.spring).map(
+    ([k, s]) => `  public static let ${id(k)} = Animation.spring(Spring(mass: 1, stiffness: ${s.stiffness}, damping: ${s.damping}))`,
+  );
   return [
     SWIFT_HEADER,
     'import SwiftUI',
@@ -102,6 +105,9 @@ function emitSwiftMetrics(tokens) {
     metricEnum('ODSRadius', 'CGFloat', lengths('radius', tokens.radius)),
     '',
     metricEnum('ODSDuration', 'Double', durations),
+    '',
+    '/// The oneSlash springs, for our own content. System controls keep their own motion.',
+    `public enum ODSSpring {\n${springs.join('\n')}\n}`,
   ].join('\n') + '\n';
 }
 

@@ -30,6 +30,11 @@ test('metrics: px to CGFloat, ms to seconds', () => {
   assert.match(metrics, /public enum ODSRadius \{[\s\S]*static let container: CGFloat = 12\b[\s\S]*static let full: CGFloat = 9999\b/);
   assert.match(metrics, /public enum ODSDuration \{[\s\S]*static let fast: Double = 0\.15\b/);
 });
+test('metrics: every spring, with a mass of 1', () => {
+  for (const [name, s] of Object.entries(tokens.motion.spring)) {
+    assert.ok(metrics.includes(`public static let ${['switch', 'open'].includes(name) ? `\`${name}\`` : name} = Animation.spring(Spring(mass: 1, stiffness: ${s.stiffness}, damping: ${s.damping}))`), name);
+  }
+});
 test('a non-px spacing value is refused', () => {
   const t = structuredClone(tokens); t.spacing.small = '1rem';
   assert.throws(() => emitSwiftMetrics(t), /spacing\.small/);

@@ -1,9 +1,21 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import IconButton from './iconButton';
 import { focusRing, stateTransition } from './sharedStyles';
+import { mover } from '../internal/mover';
 import { addDays, addMonths, compare, formatLong, inRange, monthGrid, monthLabel, todayIso, weekday } from '../internal/date';
+// useLayoutEffect warns during server rendering on React 18
+var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 var WEEKDAYS = [
     ['Su', 'Sunday'], ['Mo', 'Monday'], ['Tu', 'Tuesday'], ['We', 'Wednesday'], ['Th', 'Thursday'], ['Fr', 'Friday'], ['Sa', 'Saturday'],
 ];
@@ -18,18 +30,79 @@ function startDay(value, min, max) {
         return max;
     return today;
 }
+// The days slide when the month changes: the old month is a copy that leaves as the new one comes in from its side. The
+// month's name, its arrows and the days of the week stay still.
+function useMonthSlide(month) {
+    var root = useRef(null);
+    var table = useRef(null);
+    var before = useRef(null);
+    var clean = useRef(function () { });
+    var draw = useRef(function () { });
+    var x = useState(function () { return mover(function (at) { return draw.current(at); }); })[0];
+    useIsomorphicLayoutEffect(function () {
+        var old = before.current;
+        before.current = null;
+        var _a = [root.current, table.current], box = _a[0], now = _a[1];
+        if (!old || old.month === month || !box || !now)
+            return;
+        var way = month > old.month ? 1 : -1;
+        var speed = x.speed;
+        x.stop();
+        clean.current();
+        var width = now.offsetWidth;
+        var copy = old.copy;
+        __spreadArray([copy], Array.from(copy.querySelectorAll('[id]')), true).forEach(function (el) { return el.removeAttribute('id'); });
+        copy.setAttribute('aria-hidden', 'true');
+        copy.setAttribute('inert', '');
+        copy.tHead.style.visibility = 'hidden';
+        Object.assign(box.style, { position: 'relative', overflow: 'hidden' });
+        Object.assign(copy.style, { position: 'absolute', top: "".concat(now.offsetTop, "px"), left: "".concat(now.offsetLeft, "px"), width: "".concat(width, "px"), pointerEvents: 'none' });
+        box.appendChild(copy);
+        box.style.minHeight = "".concat(now.offsetTop + Math.max(now.offsetHeight, copy.offsetHeight), "px");
+        var _b = [now.tBodies[0], copy.tBodies[0]], days = _b[0], oldDays = _b[1];
+        draw.current = function (at) {
+            days.style.transform = "translateX(".concat(at, "px)");
+            oldDays.style.transform = "translateX(".concat(at - way * width, "px)");
+        };
+        clean.current = function () {
+            copy.remove();
+            days.style.transform = '';
+            box.style.position = box.style.overflow = box.style.minHeight = '';
+            clean.current = function () { };
+        };
+        x.at += way * width;
+        draw.current(x.at);
+        x.go(0, 'slide', { velocity: speed, onEnd: function () { return clean.current(); } });
+    }, [month, x]);
+    useEffect(function () { return function () { return x.stop(); }; }, [x]);
+    return {
+        root: root,
+        table: table,
+        /** Before a change, while the old month is still drawn */
+        keep: function () {
+            if (table.current)
+                before.current = { month: month, copy: table.current.cloneNode(true) };
+        },
+    };
+}
 // One month of days in a grid. The arrows move a day or a week, Home and End go to the start and end of the
 // week, PageUp and PageDown a month (with Shift, a year). Weeks start on Sunday.
 export default function Calendar(_a) {
     var id = _a.id, value = _a.value, onChange = _a.onChange, min = _a.min, max = _a.max, ariaLabel = _a["aria-label"], _b = _a.autoFocus, autoFocus = _b === void 0 ? false : _b;
-    var _c = useState(function () { return startDay(value, min, max); }), active = _c[0], setActive = _c[1];
+    var _c = useState(function () { return startDay(value, min, max); }), active = _c[0], showDay = _c[1];
+    var slide = useMonthSlide(active.slice(0, 7));
+    var setActive = function (day) {
+        if (day.slice(0, 7) !== active.slice(0, 7))
+            slide.keep();
+        showDay(day);
+    };
     var moved = useRef(autoFocus);
     var today = todayIso();
     // A new value from outside moves the tab stop to it
     useEffect(function () {
         if (value)
             setActive(value);
-    }, [value]);
+    }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
     // After a key moves the tab stop, focus follows it
     useEffect(function () {
         var _a;
@@ -86,13 +159,13 @@ export default function Calendar(_a) {
         (_a = order[to]) === null || _a === void 0 ? void 0 : _a.focus();
     };
     var headingId = "".concat(id, "-heading");
-    return (<div id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
+    return (<div ref={slide.root} id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
       <div className="flex items-center justify-between">
         <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronLeft} id={"".concat(id, "-prev")} ariaLabel="Previous month" onClick={function () { return setActive(addMonths(active, -1)); }}/>
         <div id={headingId} aria-live="polite" className="text-subtitle2 text-fg-primary">{monthLabel(active)}</div>
         <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronRight} id={"".concat(id, "-next")} ariaLabel="Next month" onClick={function () { return setActive(addMonths(active, 1)); }}/>
       </div>
-      <table role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
+      <table ref={slide.table} role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
         <thead>
           <tr>
             {WEEKDAYS.map(function (_a) {

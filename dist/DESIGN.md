@@ -228,7 +228,7 @@ Platforms: iOS 26 and macOS 26 and later.
 3. In the app's asset catalog, define the `AccentColor` color set with an "Any Appearance" value and a "Dark" value, both sRGB, replacing the empty default Xcode creates. Take the two values from the chosen theme's `accent.main` row in the color table above (its light and dark columns). Name it as the app's global accent color (the `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME` build setting, `AccentColor` by default in new Xcode projects). This is required: the package sets no tint, so this asset is what tints controls, alerts and selection. On macOS it yields to the user's system accent choice, by design.
 4. Apply one theme at the scene root: `.odsTheme(.forest)`. The themes are `ODSTheme.default`, `.forest`, `.clay`, `.indigo` and `.wine`. The modifier sets the `odsTheme` environment value and the primary, secondary and tertiary foreground styles from the theme's text colors. It sets no tint and no background. The foreground styles are fixed colors, resolved for the current appearance and resolved again when it changes: system toolbars and menus resolve a dynamic root color without the window's appearance, which draws dark glyphs on a dark toolbar. Under the modifier, text-like controls (borderless buttons, links) take `text.primary`, not the accent; to give one the accent, apply `.foregroundStyle(.tint)` to it (the tint is the `AccentColor` asset). For disabled text use `theme.text.disabled`, not `.foregroundStyle(.tertiary)`: the Mac fills bordered buttons with the tertiary level, so there it is a translucent step of `text.primary` that keeps their labels at 4.5:1 or more on `background.default` and `background.accent100`. On iPhone and iPad it is `text.disabled`. Apply `.odsToolbarMenuLabel()` to the label of a toolbar `Menu`: without it, an iPhone toolbar menu draws its label white in both appearances. Menu item icons take `text.primary`.
 5. Read the theme with `@Environment(\.odsTheme) private var theme` for backgrounds and status colors, for example `theme.background.default` and `theme.error.main`. Each color has the same group and key names as the color table above.
-6. Spacing, radius and motion are constants for our own content views: `ODSSpacing`, `ODSRadius` and `ODSDuration` (in seconds).
+6. Spacing, radius and motion are constants for our own content views: `ODSSpacing`, `ODSRadius`, `ODSDuration` (in seconds) and `ODSSpring`. See "Motion" below.
 7. Prominent buttons: use `.odsProminentButton()` (or `.odsProminentButton(.glass)`) instead of `.buttonStyle(.borderedProminent)`. Under `.odsTheme` a prominent label takes `text.primary`, which is unreadable on the accent in most themes; the modifier keeps the system style and sets the label to `accent.contrast`. On the Mac, while the user has chosen their own system accent, the label is white. In a Mac window that is not the active one the system drops the accent fill, and the label is `text.primary`.
 8. Parts: `ODSBanner`, `ODSTag` and `ODSAvatar` cover what SwiftUI has no control for. See "Parts" below. For an empty state use the system `ContentUnavailableView`.
 9. Fonts: `Font.ods(_ role: ODSTextRole)` returns the system text style for a type role. See the type roles table below. Native apps use the system fonts with Dynamic Type; Inter and Fira Code stay on the web.
@@ -238,7 +238,7 @@ Limits to know:
 - The package cannot set or check the accent: it is the app's `AccentColor` asset, which the app keeps equal to its theme's `accent.main`.
 - The root text levels are fixed for the environment at the point `.odsTheme` is applied. A subtree or presentation that overrides the color scheme does not re-resolve them, so apply `.odsTheme` again inside it.
 - Each scene needs its own `.odsTheme`, for example a macOS `Settings` scene as well as the main window.
-- For motion, prefer the platform's springs. Use `ODSDuration` only for our own content views.
+- System controls keep their own motion. Use `ODSSpring` and `ODSDuration` only for our own content views.
 
 ### The Android rules
 
@@ -261,7 +261,7 @@ Kotlin and Jetpack Compose with Material 3. The library is `io.github.oneslash-a
 1. Wrap the app's content once: `OneSlashTheme(theme = OdsTheme.Forest) { … }`. The themes are `OdsTheme.Default`, `Forest`, `Clay`, `Indigo` and `Wine`. It follows the system's dark mode, and takes the increased-contrast colors when the system's contrast setting is medium or high (Android 14 and later).
 2. Use Material 3 components as they are. `MaterialTheme.colorScheme` is filled from the theme: the surfaces are `background.default` and `background.accent100`, `onSurfaceVariant` is `text.secondary`, `error` is `error.text`. `primary` is `accent.main` with `accent.contrast` on it, except in the default and clay themes in light mode: Material draws `primary` as text as well as a fill, and those accents are too faint as text (about 1.6:1 in default, 2.3:1 in clay), so there `primary` is the neutral strong color (`primary.dark`). The accent is a fill in every theme through `tertiaryContainer`, for example a floating action button's container color.
 3. Read the colors Material has no role for from `OneSlashTheme.colors`, for example `OneSlashTheme.colors.warningFill` or `backgroundAccent300`. The names are the color table's, in camel case.
-4. Shapes and type are Material's defaults. `OdsSpacing`, `OdsRadius` and `OdsDuration` are for our own content.
+4. Shapes and type are Material's defaults. `OdsSpacing`, `OdsRadius`, `OdsDuration` and `OdsSpring` are for our own content. See "Motion" below.
 5. Parts: `OdsBanner`, `OdsTag`, `OdsAvatar` and `OdsEmptyState`. `OdsAvatar` takes a `Painter`; load the picture with the app's own image library.
 6. Do not use dynamic color (Material You): the theme is the brand.
 
@@ -269,6 +269,40 @@ Limits to know:
 
 - Material's surface containers stop at `background.accent100`. The lighter ODS surfaces are for our own content, where we choose the text on them: secondary text fails on them in dark mode.
 - Outlined borders (`outline`) are the web's outlined border, which is below 3:1 on the page in light mode and reaches it under increased contrast.
+
+### Motion
+
+ODS motion feels like things in your hand. The system's sheets, lists, menus and page changes already move this way, so keep them and add no gesture of our own to them. For our own content, follow the same six rules as the web:
+
+1. What you hold follows you. Move it with the finger (`DragGesture`; `Modifier.draggable`), let it be caught while it moves, and pass its speed on when it is let go. On Apple, `ODSSpring` keeps the speed of a value that is already moving. On Android, pass `initialVelocity` to `Animatable.animateTo`.
+2. What you open is quick and does not bounce. Use `.sheet`, `.popover`, `Menu` and `ModalBottomSheet` as they are. For our own, use the `open` spring.
+3. What both pages share stays still. Keep toolbars, tab bars and Previous and Next buttons outside the part that moves.
+4. Things come from where you pressed. On Apple, a page that opens from a card uses `.navigationTransition(.zoom(sourceID:in:))` with `.matchedTransitionSource(id:in:)`. On Android, use `SharedTransitionLayout` once it is a stable API, and the system's own transition until then.
+5. There is always another way. Every swipe or drag also has a button or a menu item.
+6. Less motion means less motion. Read `@Environment(\.accessibilityReduceMotion)` and change the value without an animation when it is on. On Android, Compose follows the system's animation scale by itself.
+
+The springs, in Swift as `withAnimation(ODSSpring.settle) { … }` and in Kotlin as `animationSpec = OdsSpring.settle()`:
+
+| Spring | For |
+| --- | --- |
+| `press` | A pressed thing coming back, with a small overshoot |
+| `switch` | A knob that is dragged |
+| `settle` | A row or a card landing after a drag |
+| `sheet` | A panel that slides in from an edge |
+| `slide` | Pages side by side |
+| `zoom` | A page opening from its card |
+| `open` | A menu or a popover |
+
+Touch feedback goes with a moment, not with every press. On Apple use `.sensoryFeedback(_:trigger:)`, on Android `LocalHapticFeedback.current.performHapticFeedback(_:)`. Both follow the person's own settings. Add it only where the system control has none of its own.
+
+| Moment | Apple | Android |
+| --- | --- | --- |
+| A row is picked up to be moved | `.impact(weight: .light)` | `HapticFeedbackType.LongPress` |
+| The row passes another one | `.selection` | `HapticFeedbackType.SegmentTick` |
+| A swipe is far enough to act | `.impact(weight: .light)` | `HapticFeedbackType.GestureThresholdActivate` |
+| It worked, after a wait | `.success` | `HapticFeedbackType.Confirm` |
+| It failed | `.error` | `HapticFeedbackType.Reject` |
+| An ordinary press | None | None |
 
 ### Type roles
 
