@@ -9,7 +9,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
+import { prefersReducedMotion, segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
 import { focusRing } from './sharedStyles';
 import { hashId, isAtBottom, pickCurrent } from '../internal/scrollSpy';
 // A click or a #hash pins its item as current while the page scrolls there, so the items in between don't flash past
@@ -27,7 +27,6 @@ var scrollMetrics = function (rootEl) {
         ? { scrollTop: rootEl.scrollTop, clientHeight: rootEl.clientHeight, scrollHeight: rootEl.scrollHeight }
         : { scrollTop: window.scrollY, clientHeight: window.innerHeight, scrollHeight: document.documentElement.scrollHeight };
 };
-var prefersReducedMotion = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
 // The space between a row and the heading a jump lands on
 var ROW_GAP = 16;
 // The focus ring ends 4px outside a link; one more for a link whose width is not a whole number of pixels
