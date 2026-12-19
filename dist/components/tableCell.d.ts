@@ -18,5 +18,13 @@ export interface TableCellProps {
      * row. While the row is stacked it stays at the start and the other cells stack beside it. Default false.
      */
     lead?: boolean;
+    /**
+     * Fills the cell, so a whole column stands out. Set it on every cell of the column, and on its `TableHeaderCell`.
+     * Pass false, not nothing, on the cells that can lose the fill, so the change fades (off for a reader who asks
+     * for less motion). Plain words and a Link are fine on it. Use the primary color for words in a highlighted cell (the
+     * stacked label does): the secondary color falls just under 4.5:1 on this fill in the dark theme. Default unset: no
+     * fill and no fade.
+     */
+    highlighted?: boolean;
 }
-export default function TableCell({ children, width, minWidth, align, rowHeader, label, lead }: TableCellProps): React.JSX.Element;
+export default function TableCell({ children, width, minWidth, align, rowHeader, label, lead, highlighted }: TableCellProps): React.JSX.Element;

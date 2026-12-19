@@ -13,3 +13,5 @@ export declare const ADemoCard: Story;
 export declare const ALinkCard: Story;
 export declare const LongTitleOnAPhone: Story;
 export declare const LinkCardsWithPicturesAtTheFoot: Story;
+export declare const LeadCard: Story;
+export declare const LeadCardWithLongWords: Story;

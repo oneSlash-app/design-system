@@ -32,12 +32,25 @@ export var segmentSelectedClasses = 'text-primary-contrast';
 export var segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200';
 export var segmentDisabledSelectedClasses = 'text-fg-contrast';
 export var segmentDisabledIdleClasses = 'text-fg-disabled';
+// Glides the container sideways until the item is in view
+var glideTo = function (container, item) {
+    var left = item.offsetLeft;
+    var right = left + item.offsetWidth;
+    if (left < container.scrollLeft) {
+        container.scrollTo({ left: left - 4, behavior: 'smooth' });
+    }
+    else if (right > container.scrollLeft + container.clientWidth) {
+        container.scrollTo({ left: right - container.clientWidth + 4, behavior: 'smooth' });
+    }
+};
 /**
  * Places a pill behind the item marked `data-tab-selected="true"` inside the container, keeps it
  * there as items resize, and scrolls a newly selected item into view. Pass the container's `ref`
- * and `children` (the effect runs again when they change).
+ * and `children` (the effect runs again when they change). `reveal` replaces how a newly
+ * selected item is scrolled into view.
  */
-export function useSlidingIndicator(children) {
+export function useSlidingIndicator(children, reveal) {
+    if (reveal === void 0) { reveal = glideTo; }
     var containerRef = useRef(null);
     var selectedRef = useRef(null);
     var _a = useState(null), indicator = _a[0], setIndicator = _a[1];
@@ -63,14 +76,7 @@ export function useSlidingIndicator(children) {
             // Items scroll horizontally instead of wrapping; keep a newly selected item in view
             if (selected !== selectedRef.current) {
                 selectedRef.current = selected;
-                var left = selected.offsetLeft;
-                var right = left + selected.offsetWidth;
-                if (left < container.scrollLeft) {
-                    container.scrollTo({ left: left - 4, behavior: 'smooth' });
-                }
-                else if (right > container.scrollLeft + container.clientWidth) {
-                    container.scrollTo({ left: right - container.clientWidth + 4, behavior: 'smooth' });
-                }
+                reveal(container, selected);
             }
         };
         update();

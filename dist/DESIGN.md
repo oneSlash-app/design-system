@@ -725,6 +725,7 @@ File: cases/success-feedback.md
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Stat row | A page opens with the few numbers that say how things are going, counted over one range. | cases/stat-row.md |
 | Status in a row | A row in a table or a list says what state its thing is in, such as an invoice, a plan or a connection. ODS has no separate Badge part, because `Tag` does a Badge's job. | cases/status-label.md |
+| Support page | Someone who already has the product is stuck, and looks for an answer or a person to ask. | cases/support-page.md |
 | Tabbed panels | A page shows several views of one thing, and a visitor reads one of them at a time. | cases/tabbed-panels.md |
 | Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |
 | Task header | A task page shows its name, its state, who is on it and when it is due, with the panes and actions for it. | cases/task-header.md |

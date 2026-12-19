@@ -6,8 +6,11 @@ export interface CardProps {
     look?: 'box' | 'open';
     /** `foot` puts the words at the bottom of the card, so cards in a row line their words up. Default `top`. */
     wordsAt?: 'top' | 'foot';
-    /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. With `wordsAt="foot"` too, the words sit over the picture at the bottom, with the free space above them. Default `top`. */
-    picturePlacement?: 'top' | 'foot';
+    /**
+     * Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. With `wordsAt="foot"` too, the words sit over the picture at the bottom, with the free space above them.
+     * `start` is a lead card: from `md` the picture sits beside the words in two equal columns, on a phone above them. The title is h4 size and the body is body1. The icon, the number and the words share the second column, and `wordsAt="foot"` puts the words at the bottom of that column. Without a `picture` it is one column. Default `top`.
+     */
+    picturePlacement?: 'top' | 'foot' | 'start';
     /** An icon at the top of the card. Give this or `number`. */
     icon?: IconName;
     /** A number at the top of the card, shown with two digits: 1 is 01. */

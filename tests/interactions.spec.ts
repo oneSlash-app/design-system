@@ -1841,6 +1841,22 @@ test.describe('OnThisPage', () => {
     await expect(nav(page)).toBeHidden();
   });
 
+  test('aside at the start: left of the page at 1440, hidden at 1024', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--aside-start-probe&viewMode=story');
+    await page.locator('#overview').waitFor();
+    const aside = await nav(page).boundingBox();
+    const heading = await page.locator('#overview').boundingBox();
+    expect(aside!.x + aside!.width).toBeLessThanOrEqual(heading!.x);
+    // Still centered together: the same space on the left of the aside and the right of the page. The left side is measured
+    // from the aside's outer edge, its margin included; the right side from the page column's edge to the window's.
+    const column = await page.locator('main > div > div').nth(1).boundingBox();
+    const margin = await nav(page).evaluate((el) => parseFloat(getComputedStyle(el.closest('main > div > div')!).marginLeft));
+    expect(Math.abs(aside!.x - margin - (1440 - (column!.x + column!.width)))).toBeLessThan(20);
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await expect(nav(page)).toBeHidden();
+  });
+
   test('follows the last heading above the offset, and the last item at the bottom of a page whose last sections are short', async ({ page }) => {
     await goto(page);
     await page.evaluate(() => document.getElementById('set-up')!.scrollIntoView());
@@ -2206,6 +2222,281 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
     }));
     expect(at.end).toBe(true);
     expect(at.top).toBeLessThan(-100);
+  });
+});
+
+test.describe('OnThisPage in a row', () => {
+  const nav = (page: Page) => page.getByRole('navigation', { name: 'Months' });
+  const link = (page: Page, name: string) => nav(page).getByRole('link', { name });
+  const current = (page: Page) => nav(page).locator('[aria-current="location"]');
+  const goto = async (page: Page, { args = '', hash = '', width = 1280 } = {}) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(`/iframe.html?id=components-onthispage--row-probe&viewMode=story${args ? `&args=${args}` : ''}${hash}`);
+    await nav(page).waitFor();
+  };
+  const top = (page: Page, id: string) => page.evaluate((i) => document.getElementById(i)!.getBoundingClientRect().top, id);
+  const navBottom = (page: Page) => nav(page).evaluate((n) => n.getBoundingClientRect().bottom);
+  const headerHeight = (page: Page) => page.evaluate(() => document.querySelector('header')?.getBoundingClientRect().height ?? 0);
+  // 16px below the row, which is itself stuck under the header
+  const expectLanded = async (page: Page, id: string) => {
+    await expect.poll(async () => Math.abs((await top(page, id)) - (await navBottom(page)) - 16)).toBeLessThan(2);
+    expect(Math.abs((await nav(page).evaluate((n) => n.getBoundingClientRect().top)) - (await headerHeight(page)))).toBeLessThan(1);
+  };
+  const inside = (page: Page) =>
+    nav(page).evaluate((n) => {
+      const row = n.getBoundingClientRect();
+      const a = n.querySelector('[aria-current]')!.getBoundingClientRect();
+      return a.left >= row.left && a.right <= row.right;
+    });
+  const margin = (page: Page, id: string) =>
+    page.evaluate((i) => {
+      const el = document.getElementById(i)!;
+      return { inline: el.style.scrollMarginTop, px: parseFloat(getComputedStyle(el).scrollMarginTop) };
+    }, id);
+
+  test('row: a click puts the heading below the header and the row', async ({ page }) => {
+    await goto(page);
+    await link(page, 'September 2026').click();
+    await expectLanded(page, 'september');
+    await expect(current(page)).toHaveText('September 2026');
+    expect(await page.evaluate(() => location.hash)).toBe('#september');
+    // And back up
+    await link(page, 'October 2026').click();
+    await expectLanded(page, 'october');
+    await expect(current(page)).toHaveText('October 2026');
+  });
+
+  for (const args of ['jump:!true', 'jump:!true;strict:!true', 'jump:!true;header:absent', 'jump:!true;aside:!true']) {
+    test(`row: opening with a #hash does the same (${args})`, async ({ page }) => {
+      await goto(page, { args, hash: '#september' });
+      await expectLanded(page, 'september');
+      await expect(current(page)).toHaveText('September 2026');
+      // Once only: a reader who then scrolls back to where the browser's own jump left the page is left alone, also when
+      // the list changes
+      const jumpedTo = args.includes('aside') ? await headerHeight(page) : 0;
+      await page.evaluate((to) => window.scrollBy({ top: document.getElementById('september')!.getBoundingClientRect().top - to, behavior: 'instant' }), jumpedTo);
+      const y = await page.evaluate(() => window.scrollY);
+      await page.getByRole('button', { name: 'Fewer months' }).click();
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    });
+  }
+
+  test('row: an entry under a month is not a link in the row, but its #hash lands below the row, in its month', async ({ page }) => {
+    await goto(page, { args: 'jump:!true', hash: '#filters' });
+    await expect(nav(page).getByRole('link')).toHaveCount(5);
+    await expectLanded(page, 'filters');
+    await expect(current(page)).toHaveText('September 2026');
+  });
+
+  test('row: opened with a #hash that is not one of the items, the page stays at the top', async ({ page }) => {
+    await goto(page, { args: 'jump:!true', hash: '#main' });
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(80);
+    await expect(current(page)).toHaveText('November 2026');
+  });
+
+  // 60px keeps the heading near the header, where a wide guess would take the reader back
+  for (const scrolledOn of [-30, 60, 400]) {
+    test(`row: opened with a #hash, a reader who has scrolled on by ${scrolledOn}px is not pulled back`, async ({ page }) => {
+      await goto(page, { args: `jump:!true;header:absent;scrolledOn:${scrolledOn}`, hash: '#september' });
+      await page.waitForTimeout(300);
+      expect(Math.abs((await top(page, 'september')) + scrolledOn)).toBeLessThan(2);
+    });
+  }
+
+  test('row: Back to a page with a #hash leaves the position the browser restored', async ({ page }) => {
+    await goto(page, { args: 'jump:!true;header:absent', hash: '#september' });
+    await expectLanded(page, 'september');
+    await page.goto('/iframe.html?id=components-onthispage--long-page&viewMode=story');
+    await page.goBack();
+    await nav(page).waitFor();
+    test.skip((await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type)) !== 'back_forward', 'restored from the back/forward cache');
+    // The story puts the heading at the very top, as a restored position could; the row must not move it
+    await page.waitForTimeout(300);
+    expect(Math.abs(await top(page, 'september'))).toBeLessThan(2);
+  });
+
+  test('row: the heading margin follows a header that arrives, grows and goes', async ({ page }) => {
+    await goto(page, { args: 'header:late' });
+    const row = await nav(page).evaluate((n) => n.getBoundingClientRect().height);
+    const expectMargin = async () => {
+      await expect.poll(async () => Math.abs((await margin(page, 'october')).px - (await headerHeight(page)) - row - 16)).toBeLessThan(1);
+    };
+    await expectMargin();
+    await page.getByRole('button', { name: 'Add header' }).click();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expectMargin();
+    const before = await headerHeight(page);
+    await page.getByRole('button', { name: 'Grow header' }).click();
+    await expect.poll(() => headerHeight(page)).toBeGreaterThan(before + 30);
+    await expectMargin();
+    await link(page, 'October 2026').click();
+    await expectLanded(page, 'october');
+    await page.getByRole('button', { name: 'Remove header' }).click();
+    await expect(page.getByRole('banner')).toHaveCount(0);
+    await expectMargin();
+  });
+
+  test('row: the margin beats the one PageShell sets with an aside, and follows the height of the row', async ({ page }) => {
+    await goto(page, { args: 'aside:!true' });
+    const height = () => nav(page).evaluate((n) => n.getBoundingClientRect().height);
+    const header = await headerHeight(page);
+    expect((await margin(page, 'october')).px).toBeCloseTo(header + (await height()) + 16, 0);
+    const before = await height();
+    await page.addStyleTag({ content: 'nav[aria-label="Months"] a { font-size: 32px; line-height: 40px; }' });
+    expect(await height()).toBeGreaterThan(before + 10);
+    await expect.poll(async () => Math.abs((await margin(page, 'october')).px - header - (await height()) - 16)).toBeLessThan(1);
+  });
+
+  for (const strict of [false, true]) {
+    test(`row: a heading gets its own inline margin back${strict ? ' under StrictMode' : ''}`, async ({ page }) => {
+      await goto(page, { args: `ownMargin:7px${strict ? ';strict:!true' : ''}` });
+      expect((await margin(page, 'july')).inline).not.toBe('7px');
+      await page.getByRole('button', { name: 'Fewer months' }).click();
+      await expect(nav(page).getByRole('link')).toHaveCount(3);
+      expect((await margin(page, 'july')).inline).toBe('7px');
+      expect((await margin(page, 'october')).inline).not.toBe('7px');
+      await page.getByRole('button', { name: 'Remove row' }).click();
+      await expect(nav(page)).toHaveCount(0);
+      for (const id of ['november', 'october', 'september']) expect((await margin(page, id)).inline).toBe('7px');
+    });
+  }
+
+  test('row: a heading that comes to the page later gets the margin too', async ({ page }) => {
+    await goto(page);
+    await page.evaluate(() => {
+      const old = document.getElementById('october')!;
+      const late = old.cloneNode(true) as HTMLElement;
+      late.style.scrollMarginTop = '';
+      old.replaceWith(late, Object.assign(document.createElement('p'), { style: 'height: 120vh' }));
+    });
+    await expect.poll(async () => (await margin(page, 'october')).inline).not.toBe('');
+  });
+
+  for (const reduced of [false, true]) {
+    test(`row: scrolling moves aria-current and keeps that link inside the row at 375${reduced ? ' with reduced motion' : ''}`, async ({ page }) => {
+      if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
+      await goto(page, { width: 375 });
+      expect(await nav(page).evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+      for (const [id, name] of [['october', 'October 2026'], ['september', 'September 2026'], ['august', 'August 2026'], ['november', 'November 2026']]) {
+        await page.evaluate((i) => document.getElementById(i)!.scrollIntoView({ behavior: 'instant' }), id);
+        const y = await page.evaluate(() => window.scrollY);
+        await expect(current(page)).toHaveText(name);
+        if (!reduced) await expect.poll(() => inside(page)).toBe(true);
+        else {
+          // It jumps: the link is in view two frames later, with no glide
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          expect(await inside(page)).toBe(true);
+        }
+        await page.waitForTimeout(400);
+        // Only the row moved, sideways
+        expect(await page.evaluate(() => window.scrollY)).toBe(y);
+      }
+      // The last month is too short to reach the row: the end of the page marks it
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await expect(current(page)).toHaveText('July 2026');
+      await expect.poll(() => inside(page)).toBe(true);
+      expect(await top(page, 'july')).toBeGreaterThan((await navBottom(page)) + 40);
+    });
+  }
+
+  test('row: a fast scroll on to another month leaves that month in view, not the one before it', async ({ page }) => {
+    await goto(page, { width: 375 });
+    await page.evaluate(async () => {
+      for (const id of ['july', 'october']) {
+        document.getElementById(id)!.scrollIntoView({ behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    });
+    await expect(current(page)).toHaveText('October 2026');
+    await page.waitForTimeout(800);
+    expect(await inside(page)).toBe(true);
+  });
+
+  test('row: the page does not scroll sideways at 375', async ({ page }) => {
+    await goto(page, { width: 375 });
+    const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(size.scroll).toBeLessThanOrEqual(size.client);
+  });
+
+  test('row: with reduced motion a click jumps', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await goto(page);
+    await link(page, 'August 2026').click();
+    expect(Math.abs((await top(page, 'august')) - (await navBottom(page)) - 16)).toBeLessThan(2);
+    await expect(current(page)).toHaveText('August 2026');
+  });
+
+  test('row: Tab reaches each link and Enter follows it', async ({ page }) => {
+    await goto(page, { width: 375 });
+    await page.evaluate(() => document.getElementById('october')!.scrollIntoView({ behavior: 'instant' }));
+    await link(page, 'November 2026').focus();
+    const y = await page.evaluate(() => window.scrollY);
+    for (const name of ['November 2026', 'October 2026', 'September 2026', 'August 2026', 'July 2026']) {
+      await expect(link(page, name)).toBeFocused();
+      // The ring is 2px, 2px outside the link: none of it may fall outside the part of the row that shows
+      await expect
+        .poll(() =>
+          link(page, name).evaluate((a) => {
+            const n = a.closest('nav')!;
+            const row = n.getBoundingClientRect();
+            const box = a.getBoundingClientRect();
+            return Math.min(box.left - row.left, row.left + n.clientWidth - box.right, box.top - row.top, row.top + n.clientHeight - box.bottom);
+          }),
+        )
+        .toBeGreaterThanOrEqual(4);
+      expect(await page.evaluate(() => window.scrollY)).toBe(y);
+      if (name !== 'July 2026') await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await expectLanded(page, 'august');
+    await expect(link(page, 'August 2026')).toBeFocused();
+  });
+
+  test('row: a click on a link that is partly out of view follows it, and brings it into view', async ({ page }) => {
+    await goto(page, { width: 375 });
+    const box = (await link(page, 'September 2026').boundingBox())!;
+    expect(box.x + box.width).toBeGreaterThan(375 - 24);
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.mouse.down();
+    // It takes focus, but does not move from under the pointer before the click
+    await expect(link(page, 'September 2026')).toBeFocused();
+    expect((await link(page, 'September 2026').boundingBox())!.x).toBe(box.x);
+    await page.mouse.up();
+    await expectLanded(page, 'september');
+    await expect(current(page)).toHaveText('September 2026');
+    await expect.poll(() => inside(page)).toBe(true);
+  });
+
+  test('row: it covers the page and stays under the header and its menu', async ({ page }) => {
+    await goto(page, { width: 375 });
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
+    const z = await nav(page).evaluate((n) => Number(getComputedStyle(n).zIndex));
+    const header = await page.getByRole('banner').evaluate((n) => Number(getComputedStyle(n).zIndex));
+    expect(z).toBeGreaterThan(1);
+    expect(z).toBeLessThan(header);
+    const background = await nav(page).evaluate((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+    expect(background[0]).toBe(background[1]);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog').waitFor();
+    const covered = await nav(page).evaluate((n) => {
+      const r = n.getBoundingClientRect();
+      return !n.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2));
+    });
+    expect(covered).toBe(true);
+  });
+
+  test('row: inside a root it sticks to the top of it, and a click lands below the row', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--row-root-probe&viewMode=story');
+    await link(page, 'September 2026').click();
+    await expect.poll(async () => Math.abs((await top(page, 'september')) - (await navBottom(page)) - 16)).toBeLessThan(2);
+    await expect(current(page)).toHaveText('September 2026');
+    const offset = await nav(page).evaluate((n) => n.getBoundingClientRect().top - document.getElementById('pane')!.getBoundingClientRect().top);
+    expect(Math.abs(offset)).toBeLessThan(1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
 
@@ -11883,6 +12174,37 @@ test.describe('Card', () => {
     }
   });
 
+  test('lead card: picture beside the words at 1024, above them at 375, and a click on the picture follows the link', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/iframe.html?id=components-card--lead-card&viewMode=story');
+    const card = page.locator('article');
+    const img = card.locator('img');
+    const title = card.getByRole('heading');
+    await expect(img).toBeVisible();
+    let pic = (await img.boundingBox())!;
+    let words = (await title.boundingBox())!;
+    expect(pic.x + pic.width).toBeLessThanOrEqual(words.x);
+    await page.setViewportSize({ width: 375, height: 800 });
+    pic = (await img.boundingBox())!;
+    words = (await title.boundingBox())!;
+    expect(pic.y + pic.height).toBeLessThanOrEqual(words.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.setViewportSize({ width: 1024, height: 800 });
+    pic = (await img.boundingBox())!;
+    await page.mouse.click(pic.x + pic.width / 2, pic.y + pic.height / 2);
+    await expect(page).toHaveURL(/#newest-post$/);
+  });
+
+  test('lead card: the picture fills its column when the words are taller', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/iframe.html?id=components-card--lead-card-with-long-words&viewMode=story');
+    const card = (await page.locator('article').boundingBox())!;
+    const pic = (await page.locator('article img').boundingBox())!;
+    const padding = await page.locator('article').evaluate((el) => parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).paddingBottom));
+    // Card padding is the only space above and below the picture
+    expect(Math.abs(pic.height - (card.height - padding))).toBeLessThanOrEqual(2);
+  });
+
   test('pictures at the foot line up on the bottom of the row', async ({ page }) => {
     await page.goto('/iframe.html?id=components-card--picture-at-the-foot-with-a-pro-tag&viewMode=story');
     await expect(page.locator('article img')).toHaveCount(3);
@@ -13483,5 +13805,262 @@ test.describe('Content home page', () => {
       }),
     );
     expect(wordsFirst).toBe(true);
+  });
+});
+
+test.describe('blog-index lead', () => {
+  test('page two has four cards, all level 2, none with the picture beside the words, and no sideways scroll at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--blog-index-lead&viewMode=story');
+    await expect(page.locator('#storybook-root article')).toHaveCount(10);
+    await page.getByRole('navigation', { name: 'Blog pages' }).getByText('Next').click();
+    const cards = page.locator('#storybook-root article');
+    await expect(cards).toHaveCount(4);
+    await expect(page.locator('#storybook-root article h2')).toHaveCount(4);
+    await expect(page.locator('#storybook-root article h3')).toHaveCount(0);
+    for (const cls of await cards.evaluateAll((els) => els.map((el) => el.className))) expect(cls).not.toContain('md:grid-cols-2');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
+test.describe('long-form-page with-posts', () => {
+  const open = async (page: Page, width = 1440) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/iframe.html?id=cases--long-form-page-with-posts&viewMode=story');
+    await expect(page.locator('#storybook-root h1')).toHaveCount(1);
+  };
+  const filter = (page: Page) => page.getByRole('searchbox', { name: 'Filter posts' });
+  const links = (page: Page) => page.getByRole('navigation', { name: 'Posts' }).getByRole('link');
+
+  test('typing narrows the list, and Escape brings it back', async ({ page }) => {
+    await open(page);
+    await expect(links(page)).toHaveCount(14);
+    await filter(page).fill('NOTES');
+    await expect(links(page)).toHaveText(['Take your notes with you']);
+    await filter(page).press('Escape');
+    await expect(filter(page)).toHaveValue('');
+    await expect(links(page)).toHaveCount(14);
+    await expect(links(page).and(page.locator('[aria-current="page"]'))).toHaveCount(1);
+  });
+
+  test('no match shows the words searched for in a status and the article stays', async ({ page }) => {
+    await open(page);
+    const status = page.getByRole('status');
+    await expect(status).toBeEmpty();
+    // The same element keeps its place, so a screen reader hears its words change
+    await status.evaluate((el) => el.setAttribute('data-kept', ''));
+    await filter(page).fill('  Zzz top ');
+    await expect(status).toHaveText('No posts match "Zzz top"');
+    await expect(status).toHaveAttribute('data-kept', '');
+    await expect(links(page)).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await filter(page).fill('');
+    await expect(status).toBeEmpty();
+    await expect(links(page)).toHaveCount(14);
+    // Spaces alone are not a search
+    await filter(page).fill('   ');
+    await expect(filter(page)).toHaveValue('   ');
+    await expect(status).toBeEmpty();
+    await expect(links(page)).toHaveCount(14);
+  });
+
+  test('at 1280 a long word that matches nothing wraps inside the list', async ({ page }) => {
+    await open(page, 1280);
+    const word = 'internationalization'.repeat(4);
+    await filter(page).fill(word);
+    const status = page.getByRole('status');
+    await expect(status).toHaveText(`No posts match "${word}"`);
+    const box = await status.evaluate((el) => {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      let aside = el.parentElement!;
+      while (getComputedStyle(aside).overflowY !== 'auto') aside = aside.parentElement!;
+      return { words: words.getBoundingClientRect().right, line: el.getBoundingClientRect().right, sideways: aside.scrollWidth - aside.clientWidth };
+    });
+    expect(box.words).toBeLessThanOrEqual(box.line + 0.5);
+    expect(box.sideways).toBe(0);
+  });
+
+  test('Cmd+K does not move focus to the filter', async ({ page }) => {
+    await open(page);
+    for (const key of ['Meta+k', 'Control+k']) {
+      await page.keyboard.press(key);
+      await expect(filter(page)).not.toBeFocused();
+    }
+  });
+
+  test('the focus outline of the filter is not cut off by the aside', async ({ page }) => {
+    await open(page);
+    await filter(page).focus();
+    const room = await filter(page).evaluate((el) => {
+      let box = el.parentElement!;
+      while (getComputedStyle(box).overflowY !== 'auto') box = box.parentElement!;
+      const [a, b] = [el.getBoundingClientRect(), box.getBoundingClientRect()];
+      return Math.min(a.left - b.left, b.right - a.right, a.top - b.top);
+    });
+    // 1px of outline, 2px away from the field
+    expect(room).toBeGreaterThanOrEqual(3);
+  });
+
+  test('Back to top goes to the top, and Tab goes on from there', async ({ page }) => {
+    await open(page);
+    await page.getByRole('link', { name: 'Back to top' }).focus();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.keyboard.press('Enter');
+    // Storybook pads the body by 16px, so the top of the page is the top of <main> and not scrollY 0
+    await expect.poll(() => page.locator('main').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
+    await page.keyboard.press('Tab');
+    await expect(filter(page)).toBeFocused();
+  });
+
+  test('at 375 the list is hidden, the cards and Back to top are there, and the page does not scroll sideways', async ({ page }) => {
+    await open(page, 375);
+    await expect(filter(page)).toBeHidden();
+    await expect(page.locator('nav[aria-label="Posts"]')).toBeHidden();
+    await expect(page.getByRole('link', { name: /Newer$/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Older$/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to top' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
+test.describe('A stacked highlighted cell', () => {
+  test('at 375 its fill has 8px on each side of the words, which stay in line, and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-table--highlighted-column&viewMode=story');
+    const cell = (name: string) =>
+      page.locator('[role="cell"]', { hasText: name }).first().evaluate((el) => {
+        const [box, label, row] = [el, el.firstElementChild!, el.parentElement!].map((e) => e.getBoundingClientRect());
+        return { left: box.left, right: box.right, words: label.left, row: [row.left, row.right] };
+      });
+    const on = await cell('Up to 10');
+    const off = await cell('Unlimited');
+    expect(on.words).toBe(off.words);
+    expect(on.words - on.left).toBe(8);
+    expect([on.left, on.right]).toEqual(on.row);
+    const region = page.getByRole('region', { name: 'Plans' });
+    expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
+test.describe('changelog month-row', () => {
+  for (const [width, height] of [[1024, 768], [1440, 1080], [375, 812]]) {
+    test(`a month link changes the address, marks the month and lands its heading below the row (${width} by ${height})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/iframe.html?id=cases--changelog-month-row&viewMode=story');
+      const row = page.getByRole('navigation', { name: 'Months' });
+      const link = row.getByRole('link', { name: 'October 2026' });
+      await expect(row.getByRole('link')).toHaveCount(3);
+      await expect(row.getByRole('link', { name: 'November 2026' })).toHaveAttribute('aria-current', 'location');
+      await link.click();
+      await expect(page).toHaveURL(/#changelog-month-2026-10$/);
+      const top = () => page.locator('#changelog-month-2026-10').evaluate((el) => el.getBoundingClientRect().top);
+      const under = () => row.evaluate((el) => el.getBoundingClientRect().bottom);
+      // 16px under the row, with the row at the top of the window
+      await expect.poll(async () => Math.round((await top()) - (await under()))).toBe(16);
+      expect(await row.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
+      await settled(page);
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      await expect(row.locator('[aria-current]')).toHaveCount(1);
+      // The last month is marked too, and the first one again on the way up
+      await row.getByRole('link', { name: 'September 2026' }).click();
+      await expect(row.getByRole('link', { name: 'September 2026' })).toHaveAttribute('aria-current', 'location');
+      await page.goBack();
+      await expect(page).toHaveURL(/#changelog-month-2026-10$/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+
+  test('each entry has the scroll margin that lands it below the row', async ({ page }) => {
+    await page.goto('/iframe.html?id=cases--changelog-month-row&viewMode=story');
+    const row = page.getByRole('navigation', { name: 'Months' });
+    await row.waitFor();
+    const margins = () =>
+      page.locator('#storybook-root :is(h2, h3)').evaluateAll((els) => els.map((el) => Math.round(parseFloat(getComputedStyle(el).scrollMarginTop))));
+    const height = await row.evaluate((el) => el.getBoundingClientRect().height);
+    await expect.poll(async () => [...new Set(await margins())]).toEqual([Math.round(height + 16)]);
+    expect((await margins()).length).toBe(11);
+  });
+});
+
+test.describe('comparison-page highlight', () => {
+  const open = async (page: Page, width = 1024) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/iframe.html?id=cases--comparison-page-highlight&viewMode=story');
+    await expect(page.getByRole('radio', { name: 'Both' })).toHaveAttribute('aria-checked', 'true');
+  };
+  // For each row of the table, which of its three cells are filled
+  const filled = (page: Page) =>
+    page.locator('[role="table"] [role="row"]').evaluateAll((rows) =>
+      rows.map((row) => Array.from(row.children).map((cell) => getComputedStyle(cell).backgroundColor !== 'rgba(0, 0, 0, 0)')),
+    );
+  const all = (cells: boolean[]) => Array(8).fill(cells);
+
+  test('Arrow Right picks Acme and fills its header and every cell in the column, and no cell is faded or hidden', async ({ page }) => {
+    await open(page);
+    expect(await filled(page)).toEqual(all([false, false, false]));
+    await page.getByRole('radio', { name: 'Both' }).focus();
+    for (const [name, cells] of [['Acme', [false, true, false]], ['Plumvale', [false, false, true]], ['Both', [false, false, false]]] as const) {
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('radio', { name })).toBeFocused();
+      await expect(page.getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true');
+      await settled(page);
+      expect(await filled(page), name).toEqual(all([...cells]));
+      const seen = await page.locator('[role="table"] [role="row"] > *').evaluateAll((els) =>
+        els.map((el) => {
+          let opacity = 1;
+          for (let e: Element | null = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+          return opacity === 1 && el.checkVisibility({ visibilityProperty: true });
+        }),
+      );
+      expect(seen, name).toEqual(Array(24).fill(true));
+    }
+  });
+
+  test('at 375 both products are in view beside the switch, a pick moves nothing, and nothing scrolls sideways', async ({ page }) => {
+    await open(page, 375);
+    const region = page.getByRole('region', { name: 'Acme and Plumvale compared' });
+    expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const boxes = () =>
+      page.locator('[role="table"] [role="row"] > *').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }));
+    await page.getByRole('radiogroup', { name: 'Highlight' }).evaluate((el) => el.scrollIntoView());
+    const before = await boxes();
+    await page.getByRole('radio', { name: 'Plumvale' }).click();
+    await settled(page);
+    expect(await boxes()).toEqual(before);
+    await expect(page.getByRole('radio', { name: 'Plumvale' })).toBeInViewport();
+    for (const cell of await page.locator('[role="table"] [role="row"]:nth-child(-n+3) > :last-child').all()) await expect(cell).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
+test.describe('support-page questions', () => {
+  const url = '/iframe.html?id=cases--support-page-questions&viewMode=story';
+
+  test('a link to one answer opens that answer and no other, on load and on change', async ({ page }) => {
+    await page.goto(`${url}#support-page-list-cancel`);
+    const questions = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await expect(questions).toHaveCount(6);
+    const cancel = page.locator('#support-page-list-cancel-button');
+    await expect(cancel).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#support-page-list-cancel-panel')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('#support-page-list-cancel-panel').getByText('End Plan')).toBeVisible();
+    await expect(page.locator('#storybook-root [aria-expanded="true"]')).toHaveCount(1);
+    // A second answer opens beside the first, so a person can keep both
+    await page.evaluate(() => { window.location.hash = 'support-page-list-loading'; });
+    await expect(page.locator('#support-page-list-loading-button')).toHaveAttribute('aria-expanded', 'true');
+    await expect(cancel).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('at 375 nothing scrolls sideways with every answer open', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(url);
+    const questions = page.getByRole('heading', { level: 3 }).getByRole('button');
+    await expect(questions).toHaveCount(6);
+    for (const q of await questions.all()) await q.click();
+    await expect(page.locator('#storybook-root [aria-expanded="true"]')).toHaveCount(6);
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });

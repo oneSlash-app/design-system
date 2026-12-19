@@ -37,10 +37,14 @@ export default function Card(_a) {
     // At the foot the picture sits on the card's bottom, so pictures in a row line up. With the words at the foot too, the words
     // take the free space above them and the picture follows them, so only one of the two gets mt-auto.
     var foot = picturePlacement === 'foot' && wordsAt !== 'foot' && 'mt-auto';
-    var frame = picture ? (pictureRatio ? (<div className={cx(foot, 'relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover')} style={{ aspectRatio: pictureRatio }}>
+    // A lead card with a picture has two columns from md. In a row that stretches the card, the picture fills its column and crops.
+    var lead = picturePlacement === 'start';
+    var beside = lead && !!picture;
+    var fillColumn = beside && 'md:h-full';
+    var frame = picture ? (pictureRatio ? (<div className={cx(foot, fillColumn, 'relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover')} style={{ aspectRatio: pictureRatio }}>
         <div className={cx('absolute inset-0', pictureGrow)}>{picture}</div>
-      </div>) : (<div className={cx(foot, 'overflow-hidden rounded-container')}>
-        <div className={pictureGrow}>{picture}</div>
+      </div>) : (<div className={cx(foot, fillColumn, 'overflow-hidden rounded-container')}>
+        <div className={pictureGrow || beside ? cx(fillColumn, beside && 'md:[&_img]:h-full md:[&_img]:object-cover', pictureGrow) : undefined}>{picture}</div>
       </div>)) : null;
     var titleText = href ? (external ? (<a href={href} target="_blank" rel="noopener noreferrer" className={cover}>
         {title}
@@ -48,11 +52,11 @@ export default function Card(_a) {
       </a>) : (<NextLink href={href} className={cover}>
         {title}
       </NextLink>)) : (title);
-    var heading = (<Heading level={headingLevel} size="h6" className="min-w-0 break-words">
+    var heading = (<Heading level={headingLevel} size={lead ? 'h4' : 'h6'} className="min-w-0 break-words">
       {titleText}
     </Heading>);
-    return (<article className={cx('group/card relative flex min-w-0 flex-col gap-large', fill, boxed && 'rounded-container p-large md:p-xxlarge', hoverFill, className)}>
-      {picturePlacement === 'top' && frame}
+    // Beside the picture, the icon, the number and the words are one column
+    var content = (<>
       {icon && <Icon name={icon} color="primary"/>}
       {number !== undefined && (<span className={"font-mono text-body2 ".concat(quiet)}>{String(number).padStart(2, '0')}</span>)}
       <div className={cx('flex flex-col gap-medium', wordsAt === 'foot' && 'mt-auto')}>
@@ -67,7 +71,7 @@ export default function Card(_a) {
         {meta && (<Paragraph size="caption" tone={tone} measure="none">
             {meta}
           </Paragraph>)}
-        {body && (<Paragraph size="body2" tone={tone} measure="none">
+        {body && (<Paragraph size={lead ? 'body1' : 'body2'} tone={tone} measure="none">
             {body}
           </Paragraph>)}
         {locked && (<div>
@@ -75,6 +79,10 @@ export default function Card(_a) {
           </div>)}
         {checks && checks.length > 0 && <CheckList items={checks}/>}
       </div>
+    </>);
+    return (<article className={cx('group/card relative flex min-w-0 flex-col gap-large', fill, beside && 'md:grid md:grid-cols-2 md:gap-xxlarge', boxed && 'rounded-container p-large md:p-xxlarge', hoverFill, className)}>
+      {(picturePlacement === 'top' || lead) && frame}
+      {beside ? <div className="flex min-w-0 flex-col gap-large">{content}</div> : content}
       {picturePlacement === 'foot' && frame}
     </article>);
 }

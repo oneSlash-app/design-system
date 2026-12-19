@@ -6,12 +6,13 @@ For: a marketing site, an app
 
 ## Do
 
-- Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.
+- Unless it is a row, put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.
+- Put a few short labels, such as months, in one sticky line with `layout="row"`, as the case 'Changelog' does. A phone shows it too.
 - Build `items` from the headings of the page, in page order: the level 2 headings and the level 3 headings under them. Give each heading an `id`.
 - Use it when the page has two items or more. With fewer it renders nothing.
 - Keep the labels the same as the headings, in the same case.
 - Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.
-- Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.
+- Let a click scroll the heading to just under the header, or the row, and keep its item current until the scroll ends. With reduced motion it jumps.
 - Pass `history="replace"` when Back should leave the page, such as a page that closes by going back. Keep the default when a person should be able to go back to where they were reading.
 - Pass `keepInView` when images or other content above a section can load late and push it down.
 - Keep the aside to the list. A phone does not show it, so the page must read in order without it. The sections are not places: on a phone the person scrolls to them.
@@ -21,7 +22,7 @@ For: a marketing site, an app
 - Do not take the arrow keys to jump between sections. They scroll the page and move the cursor in a field.
 - Do not list a page with one section.
 - Do not add the items by hand for a page whose headings change. Build them from the headings.
-- Do not mark the current item with color only. The bar beside it moves too.
+- Do not mark the current item with color only. The bar moves too.
 - Do not put a second contents list in the page.
 
 ## Example: List of sections beside the page
