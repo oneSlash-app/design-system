@@ -133,3 +133,58 @@ test('highlighted false has no fill but keeps the transition, undefined is relea
   }
   assert.ok(cellClasses(await htmlWhenReady(h(load('tableHeaderCell'), { highlighted: false }, 'x'))).includes('text-fg-secondary'));
 });
+
+// Cases: blog-index lead, section-index pictures, legal-page plain
+const casesDir = path.join(__dirname, '..', 'cases');
+const render = (id, option) => htmlWhenReady(h(require(path.join(dist, 'cases', id, `${option}.jsx`)).default));
+const headings = (out, level) => [...out.matchAll(new RegExp(`<h${level}[ >][\\s\\S]*?</h${level}>`, 'g'))].map((m) => m[0].replace(/<[^>]+>/g, ''));
+
+test('blog-index lead shows ten posts on page one, all level 2 headings, with no count or label', async () => {
+  const out = await render('blog-index', 'lead');
+  assert.equal(headings(out, 2).length, 10);
+  assert.equal(headings(out, 3).length, 0);
+  assert.equal(headings(out, 1).length, 1);
+  assert.equal((out.match(/<article /g) || []).length, 10);
+  assert.ok(out.indexOf('How task threads work') < out.indexOf('Pin what people need'));
+  assert.match(out.match(/<article class="([^"]*)"/)[1], /\bmd:grid-cols-2\b/);
+  assert.doesNotMatch(out, /Latest|Try|\d+ posts/);
+  assert.match(out, /aria-label="Blog pages"/);
+  assert.match(out, /1 of 2|page 1/i);
+});
+
+test('section-index pictures has six links named by their titles, and every picture is decoration', async () => {
+  const out = await render('section-index', 'pictures');
+  const links = [...out.matchAll(/<a [^>]*href="#[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+  assert.deepEqual(links, ['Get started', 'Channels', 'Tasks', 'Notes', 'The agent', 'Plans and billing']);
+  const imgs = out.match(/<img [^>]*>/g) || [];
+  assert.equal(imgs.length, 6);
+  for (const img of imgs) assert.match(img, /alt=""/);
+});
+
+test('legal-page plain has five level 2 headings, no list of sections, and the sample text first', async () => {
+  const out = await render('legal-page', 'plain');
+  assert.equal(headings(out, 2).length, 5);
+  assert.doesNotMatch(out, /<nav/);
+  // The Alert shows after mount, so server markup has none. Its place in the source is the first child.
+  const source = require('node:fs').readFileSync(path.join(casesDir, 'legal-page', 'plain.tsx'), 'utf8');
+  assert.match(source, /<Alert type="info"[^>]*message="Sample text\. This is not a real agreement\."[^>]*autoDismiss=\{false\}/);
+  assert.ok(source.indexOf('<Alert') < source.indexOf('<PageHeader'));
+});
+
+test('the three new options pass validate, last in their cases, and use ODS only', () => {
+  const fs = require('node:fs');
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const { odsViolations } = require('./cases/ods-only');
+  const all = loadCases(casesDir);
+  for (const [id, option, count] of [['blog-index', 'lead', 3], ['section-index', 'pictures', 3], ['legal-page', 'plain', 2]]) {
+    const c = all.find((x) => x.id === id);
+    assert.doesNotThrow(() => validateCases([c]), id);
+    assert.equal(c.options.length, count);
+    assert.equal(c.options[c.options.length - 1].id, option);
+    const file = path.join(casesDir, id, `${option}.tsx`);
+    const source = fs.readFileSync(file, 'utf8');
+    assert.deepEqual(odsViolations(source, file), [], id);
+    assert.doesNotMatch(source, /className/, id);
+  }
+});

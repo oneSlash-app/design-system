@@ -46,6 +46,7 @@ import BillingPage_BilledElsewhereExample from "../cases/billing-page/billed-els
 import BillingPage_TrialExample from "../cases/billing-page/trial";
 import BlogIndex_ListExample from "../cases/blog-index/list";
 import BlogIndex_CardsExample from "../cases/blog-index/cards";
+import BlogIndex_LeadExample from "../cases/blog-index/lead";
 import Breadcrumb_TrailExample from "../cases/breadcrumb/trail";
 import Breadcrumb_BackLinkExample from "../cases/breadcrumb/back-link";
 import BreakdownList_BarsExample from "../cases/breakdown-list/bars";
@@ -143,6 +144,7 @@ import LandingHero_WindowExample from "../cases/landing-hero/window";
 import Leaderboard_RankedExample from "../cases/leaderboard/ranked";
 import Leaderboard_TableExample from "../cases/leaderboard/table";
 import LegalPage_SectionsExample from "../cases/legal-page/sections";
+import LegalPage_PlainExample from "../cases/legal-page/plain";
 import LinkedItemArrival_InAListExample from "../cases/linked-item-arrival/in-a-list";
 import LinkedItemArrival_InAThreadExample from "../cases/linked-item-arrival/in-a-thread";
 import ListOrder_DragExample from "../cases/list-order/drag";
@@ -256,6 +258,7 @@ import RouteLoading_RegionExample from "../cases/route-loading/region";
 import ScopePicker_MenuExample from "../cases/scope-picker/menu";
 import SectionIndex_CardsExample from "../cases/section-index/cards";
 import SectionIndex_ListExample from "../cases/section-index/list";
+import SectionIndex_PicturesExample from "../cases/section-index/pictures";
 import SectionStatement_StackedExample from "../cases/section-statement/stacked";
 import SectionStatement_BesideExample from "../cases/section-statement/beside";
 import SectionStatement_CenteredExample from "../cases/section-statement/centered";
@@ -373,6 +376,7 @@ export const BillingPage_BilledElsewhere: Story = { tags: ["shell"], render: () 
 export const BillingPage_Trial: Story = { tags: ["shell"], render: () => <BillingPage_TrialExample /> };
 export const BlogIndex_List: Story = { tags: ["shell"], render: () => <BlogIndex_ListExample /> };
 export const BlogIndex_Cards: Story = { tags: ["shell"], render: () => <BlogIndex_CardsExample /> };
+export const BlogIndex_Lead: Story = { tags: ["shell"], render: () => <BlogIndex_LeadExample /> };
 export const Breadcrumb_Trail: Story = { tags: ["shell"], render: () => <Breadcrumb_TrailExample /> };
 export const Breadcrumb_BackLink: Story = { tags: ["shell"], render: () => <Breadcrumb_BackLinkExample /> };
 export const BreakdownList_Bars: Story = { tags: ["shell"], render: () => <BreakdownList_BarsExample /> };
@@ -470,6 +474,7 @@ export const LandingHero_Window: Story = { tags: ["shell"], render: () => <Landi
 export const Leaderboard_Ranked: Story = { tags: ["shell"], render: () => <Leaderboard_RankedExample /> };
 export const Leaderboard_Table: Story = { tags: ["shell"], render: () => <Leaderboard_TableExample /> };
 export const LegalPage_Sections: Story = { tags: ["shell"], render: () => <LegalPage_SectionsExample /> };
+export const LegalPage_Plain: Story = { tags: ["shell"], render: () => <LegalPage_PlainExample /> };
 export const LinkedItemArrival_InAList: Story = { render: () => <LinkedItemArrival_InAListExample /> };
 export const LinkedItemArrival_InAThread: Story = { render: () => <LinkedItemArrival_InAThreadExample /> };
 export const ListOrder_Drag: Story = { tags: ["shell"], render: () => <ListOrder_DragExample /> };
@@ -583,6 +588,7 @@ export const RouteLoading_Region: Story = { render: () => <RouteLoading_RegionEx
 export const ScopePicker_Menu: Story = { render: () => <ScopePicker_MenuExample /> };
 export const SectionIndex_Cards: Story = { tags: ["shell"], render: () => <SectionIndex_CardsExample /> };
 export const SectionIndex_List: Story = { tags: ["shell"], render: () => <SectionIndex_ListExample /> };
+export const SectionIndex_Pictures: Story = { tags: ["shell"], render: () => <SectionIndex_PicturesExample /> };
 export const SectionStatement_Stacked: Story = { tags: ["shell"], render: () => <SectionStatement_StackedExample /> };
 export const SectionStatement_Beside: Story = { tags: ["shell"], render: () => <SectionStatement_BesideExample /> };
 export const SectionStatement_Centered: Story = { tags: ["shell"], render: () => <SectionStatement_CenteredExample /> };

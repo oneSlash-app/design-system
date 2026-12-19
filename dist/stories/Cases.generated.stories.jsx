@@ -45,6 +45,7 @@ import BillingPage_BilledElsewhereExample from "../cases/billing-page/billed-els
 import BillingPage_TrialExample from "../cases/billing-page/trial";
 import BlogIndex_ListExample from "../cases/blog-index/list";
 import BlogIndex_CardsExample from "../cases/blog-index/cards";
+import BlogIndex_LeadExample from "../cases/blog-index/lead";
 import Breadcrumb_TrailExample from "../cases/breadcrumb/trail";
 import Breadcrumb_BackLinkExample from "../cases/breadcrumb/back-link";
 import BreakdownList_BarsExample from "../cases/breakdown-list/bars";
@@ -142,6 +143,7 @@ import LandingHero_WindowExample from "../cases/landing-hero/window";
 import Leaderboard_RankedExample from "../cases/leaderboard/ranked";
 import Leaderboard_TableExample from "../cases/leaderboard/table";
 import LegalPage_SectionsExample from "../cases/legal-page/sections";
+import LegalPage_PlainExample from "../cases/legal-page/plain";
 import LinkedItemArrival_InAListExample from "../cases/linked-item-arrival/in-a-list";
 import LinkedItemArrival_InAThreadExample from "../cases/linked-item-arrival/in-a-thread";
 import ListOrder_DragExample from "../cases/list-order/drag";
@@ -255,6 +257,7 @@ import RouteLoading_RegionExample from "../cases/route-loading/region";
 import ScopePicker_MenuExample from "../cases/scope-picker/menu";
 import SectionIndex_CardsExample from "../cases/section-index/cards";
 import SectionIndex_ListExample from "../cases/section-index/list";
+import SectionIndex_PicturesExample from "../cases/section-index/pictures";
 import SectionStatement_StackedExample from "../cases/section-statement/stacked";
 import SectionStatement_BesideExample from "../cases/section-statement/beside";
 import SectionStatement_CenteredExample from "../cases/section-statement/centered";
@@ -369,6 +372,7 @@ export var BillingPage_BilledElsewhere = { tags: ["shell"], render: function () 
 export var BillingPage_Trial = { tags: ["shell"], render: function () { return <BillingPage_TrialExample />; } };
 export var BlogIndex_List = { tags: ["shell"], render: function () { return <BlogIndex_ListExample />; } };
 export var BlogIndex_Cards = { tags: ["shell"], render: function () { return <BlogIndex_CardsExample />; } };
+export var BlogIndex_Lead = { tags: ["shell"], render: function () { return <BlogIndex_LeadExample />; } };
 export var Breadcrumb_Trail = { tags: ["shell"], render: function () { return <Breadcrumb_TrailExample />; } };
 export var Breadcrumb_BackLink = { tags: ["shell"], render: function () { return <Breadcrumb_BackLinkExample />; } };
 export var BreakdownList_Bars = { tags: ["shell"], render: function () { return <BreakdownList_BarsExample />; } };
@@ -466,6 +470,7 @@ export var LandingHero_Window = { tags: ["shell"], render: function () { return 
 export var Leaderboard_Ranked = { tags: ["shell"], render: function () { return <Leaderboard_RankedExample />; } };
 export var Leaderboard_Table = { tags: ["shell"], render: function () { return <Leaderboard_TableExample />; } };
 export var LegalPage_Sections = { tags: ["shell"], render: function () { return <LegalPage_SectionsExample />; } };
+export var LegalPage_Plain = { tags: ["shell"], render: function () { return <LegalPage_PlainExample />; } };
 export var LinkedItemArrival_InAList = { render: function () { return <LinkedItemArrival_InAListExample />; } };
 export var LinkedItemArrival_InAThread = { render: function () { return <LinkedItemArrival_InAThreadExample />; } };
 export var ListOrder_Drag = { tags: ["shell"], render: function () { return <ListOrder_DragExample />; } };
@@ -579,6 +584,7 @@ export var RouteLoading_Region = { render: function () { return <RouteLoading_Re
 export var ScopePicker_Menu = { render: function () { return <ScopePicker_MenuExample />; } };
 export var SectionIndex_Cards = { tags: ["shell"], render: function () { return <SectionIndex_CardsExample />; } };
 export var SectionIndex_List = { tags: ["shell"], render: function () { return <SectionIndex_ListExample />; } };
+export var SectionIndex_Pictures = { tags: ["shell"], render: function () { return <SectionIndex_PicturesExample />; } };
 export var SectionStatement_Stacked = { tags: ["shell"], render: function () { return <SectionStatement_StackedExample />; } };
 export var SectionStatement_Beside = { tags: ["shell"], render: function () { return <SectionStatement_BesideExample />; } };
 export var SectionStatement_Centered = { tags: ["shell"], render: function () { return <SectionStatement_CenteredExample />; } };

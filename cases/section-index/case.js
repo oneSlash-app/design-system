@@ -19,6 +19,12 @@ module.exports = {
       useWhen: 'More places than nine, or names that say enough without a line of their own.',
       example: 'list.tsx',
     },
+    {
+      id: 'pictures',
+      title: 'Open cards with a picture on top',
+      useWhen: 'Each place is easier to know by its look than by its line.',
+      example: 'pictures.tsx',
+    },
   ],
   do: [
     "Use `PageHeader` with `level={1}`: the section's name is the one level 1 heading, with a `lede` of one sentence.",
@@ -27,7 +33,7 @@ module.exports = {
     'Keep a card that leaves the site, a `LinkCard` with `external`, in a group of its own, so a person is not sent away by surprise.',
     'Group the places under level 2 `SectionIntro`s for `list`, and put the places of each group in a `List`, each a `Link` with `size="subtitle1"` and a `Paragraph` line under it. Put the places a new person needs first.',
     'Order the places the way a person does the work, not alphabetically, unless there are more than about twenty.',
-    "Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=\"\"` when the title says it all.",
+    "Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=\"\"` when the title says it all. `pictures` uses `Card look=\"open\"` with `picture`, `pictureRatio={16 / 10}` and `headingLevel={2}` in `CardGrid columns={3}`, not `LinkCard`.",
   ],
   dont: [
     'Do not put more than about nine cards in a grid. A person cannot compare more, so use `list`.',
