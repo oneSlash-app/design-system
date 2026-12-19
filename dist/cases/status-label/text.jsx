@@ -9,7 +9,7 @@ import TableCell from '../../components/tableCell';
 import { formatMoney } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 // A real app reads these from the server.
-var payments = [
+const payments = [
     { id: 'p0', date: 'Dec 1, 2026', amount: 24, status: 'Upcoming' },
     { id: 'p1', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
     { id: 'p2', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
@@ -27,7 +27,7 @@ export default function StatusLabelText() {
               <TableHeaderCell width="160px">Status</TableHeaderCell>
             </TableRow>
           </TableHeader>
-          {payments.map(function (p) { return (<TableRow key={p.id}>
+          {payments.map((p) => (<TableRow key={p.id}>
               <TableCell>{p.date}</TableCell>
               <TableCell width="120px" align="right">{formatMoney(p.amount)}</TableCell>
               <TableCell width="160px">
@@ -37,7 +37,7 @@ export default function StatusLabelText() {
             // A settled record is a word with no dot and no color.
             <Tag variant="textOnly" size="small" label={p.status}/>)}
               </TableCell>
-            </TableRow>); })}
+            </TableRow>))}
         </TableContainer>
       </Stack>
     </Center>);

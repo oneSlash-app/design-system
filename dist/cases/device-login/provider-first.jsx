@@ -12,23 +12,23 @@ import BrandIcon from '../../components/brandIcon';
 import LoadingScreen from '../../components/loadingScreen';
 import { Center, Stack } from '../../components/layout';
 // The product's mark. A real app passes its own file.
-var productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
+const productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
 // A small check: some text, an @, then some text.
 function looksLikeEmail(value) {
     return /^[^@\s]+@[^@\s]+$/.test(value);
 }
 export default function DeviceLoginProviderFirst() {
-    var _a = useState('ada@example.com'), email = _a[0], setEmail = _a[1];
-    var _b = useState(''), password = _b[0], setPassword = _b[1];
-    var _c = useState(''), error = _c[0], setError = _c[1];
-    var _d = useState(''), emailError = _d[0], setEmailError = _d[1];
-    var _e = useState(''), passwordError = _e[0], setPasswordError = _e[1];
-    var _f = useState(false), loading = _f[0], setLoading = _f[1];
+    const [email, setEmail] = useState('ada@example.com');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+    const [loading, setLoading] = useState(false);
     // 'form', then 'waiting' for the device to answer, then 'done'.
-    var _g = useState('form'), step = _g[0], setStep = _g[1];
-    var timer = useRef();
+    const [step, setStep] = useState('form');
+    const timer = useRef();
     // Stops the requests if the example goes away before they end.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleSubmit() {
         if (loading)
             return;
@@ -50,14 +50,14 @@ export default function DeviceLoginProviderFirst() {
         setLoading(true);
         // Stands in for the request to the server.
         // A refused login calls setError instead: 'That email and password do not match.'
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setStep('waiting');
             // Stands in for the request to the server.
             // This one hands the login to Acme CLI and waits for it to answer that it has it.
             // If it does not answer, go back to the form with setStep('form') and
             // setError('Acme CLI did not answer. Make sure acme login is still running, then try again.').
-            timer.current = setTimeout(function () { return setStep('done'); }, 1200);
+            timer.current = setTimeout(() => setStep('done'), 1200);
         }, 1200);
     }
     // Success shows only after the device has answered.
@@ -88,9 +88,9 @@ export default function DeviceLoginProviderFirst() {
       </Stack>
       <Line label="or"/>
       <Form aria-label="Log in with email" onSubmit={handleSubmit}>
-        {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={function () { return setError(''); }}/>}
-        <TextField id="device-login-provider-first-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={function (e) { setEmail(e.target.value); setEmailError(''); }}/>
-        <TextField id="device-login-provider-first-password" label="Password" type="password" autoComplete="current-password" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} onChange={function (e) { setPassword(e.target.value); setPasswordError(''); }}/>
+        {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={() => setError('')}/>}
+        <TextField id="device-login-provider-first-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}/>
+        <TextField id="device-login-provider-first-password" label="Password" type="password" autoComplete="current-password" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} onChange={(e) => { setPassword(e.target.value); setPasswordError(''); }}/>
         <Button size="medium" type="primary" state="enabled" label="Log In" htmlType="submit" loading={loading}/>
         <Button size="medium" type="textOnly" state="enabled" label="Forgot Password?"/>
       </Form>

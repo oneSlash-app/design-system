@@ -13,9 +13,9 @@ import Link from '../../components/link';
 import LinkCard from '../../components/linkCard';
 import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
 // A stand-in for the hero picture. A real page passes its own.
-var hero = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23f1ece4'/%3E%3Crect x='200' y='110' width='880' height='300' rx='24' fill='%23ffffff'/%3E%3Crect x='250' y='170' width='620' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='250' y='225' width='720' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='250' y='265' width='560' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='200' y='450' width='420' height='160' rx='24' fill='%232f6b4f'/%3E%3Crect x='660' y='450' width='420' height='160' rx='24' fill='%23dfe7ef'/%3E%3C/svg%3E";
+const hero = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23f1ece4'/%3E%3Crect x='200' y='110' width='880' height='300' rx='24' fill='%23ffffff'/%3E%3Crect x='250' y='170' width='620' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='250' y='225' width='720' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='250' y='265' width='560' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='200' y='450' width='420' height='160' rx='24' fill='%232f6b4f'/%3E%3Crect x='660' y='450' width='420' height='160' rx='24' fill='%23dfe7ef'/%3E%3C/svg%3E";
 // Made-up posts, newest first. A real site loads them from its own data.
-var posts = [
+const posts = [
     { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work' },
     { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again' },
     { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources' },
@@ -32,23 +32,23 @@ var posts = [
     { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team' },
 ];
 // The open post. Its neighbors by date are the ones beside it in the list.
-var index = posts.findIndex(function (post) { return post.id === 'agent-sources'; });
-var open = posts[index];
-var newer = posts[index - 1];
-var older = posts[index + 1];
+const index = posts.findIndex((post) => post.id === 'agent-sources');
+const open = posts[index];
+const newer = posts[index - 1];
+const older = posts[index + 1];
 export default function LongFormPageWithPosts() {
-    var _a = useState(''), query = _a[0], setQuery = _a[1];
-    var words = query.trim().toLowerCase();
-    var shown = posts.filter(function (post) { return post.title.toLowerCase().includes(words); });
+    const [query, setQuery] = useState('');
+    const words = query.trim().toLowerCase();
+    const shown = posts.filter((post) => post.title.toLowerCase().includes(words));
     return (<PageShell id="long-form-page-top" asideSide="start" aside={<Navigation aria-label="Posts">
           <Stack gap="medium">
             {/* Inside the Navigation, whose padding leaves room for the focus outline. The aside scrolls, so it cuts off what reaches past its edge. */}
-            <TextField id="long-form-page-filter" type="search" size="small" aria-label="Filter posts" placeholder="Filter posts" value={query} onChange={function (e) { return setQuery(e.target.value); }}/>
+            <TextField id="long-form-page-filter" type="search" size="small" aria-label="Filter posts" placeholder="Filter posts" value={query} onChange={(e) => setQuery(e.target.value)}/>
             {shown.length > 0 && (<Stack gap="small">
-                {shown.map(function (post) { return (<MenuItem key={post.id} size="small" href={"#".concat(post.id)} label={post.title} isSelected={post === open} aria-current={post === open ? 'page' : undefined}/>); })}
+                {shown.map((post) => (<MenuItem key={post.id} size="small" href={`#${post.id}`} label={post.title} isSelected={post === open} aria-current={post === open ? 'page' : undefined}/>))}
               </Stack>)}
             {/* Always on the page, so a screen reader hears its words when they change */}
-            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? "No posts match \"".concat(query.trim(), "\"") : ''}</Paragraph>
+            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? `No posts match "${query.trim()}"` : ''}</Paragraph>
           </Stack>
         </Navigation>}>
       <Stack gap="giant">
@@ -74,8 +74,8 @@ export default function LongFormPageWithPosts() {
         {/* The end of the post. The newest post has only an older card and the oldest only a newer one, so a missing card is left out. */}
         <Stack gap="xlarge">
           <Grid columns={2}>
-            {newer && <LinkCard href={"#".concat(newer.id)} title={newer.title} caption="Newer"/>}
-            {older && <LinkCard href={"#".concat(older.id)} title={older.title} caption="Older"/>}
+            {newer && <LinkCard href={`#${newer.id}`} title={newer.title} caption="Newer"/>}
+            {older && <LinkCard href={`#${older.id}`} title={older.title} caption="Older"/>}
           </Grid>
           {/* The id is on the whole page, so the next Tab starts from the top too. With a SiteHeader, put it on what holds the header and the page. */}
           <Cluster>

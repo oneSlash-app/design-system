@@ -16,13 +16,13 @@ import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
 import { formatCount } from '../../components/formatNumber';
 import { Cluster, Grid, Stack } from '../../components/layout';
-var ranges = [
+const ranges = [
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month' },
     { value: 'quarter', label: 'Quarter' },
 ];
 // A real app counts these on the server. One range drives every number on the page.
-var data = {
+const data = {
     week: {
         stats: { comments: [1240, 1106], done: [312, 280], people: [18, 18], reply: [8640000, 9200000] },
         projects: [['Website', 540], ['Mobile App', 380], ['Docs', 320]],
@@ -57,57 +57,54 @@ var data = {
         questions: [['Is the new pricing public before Friday?', '/questions/1'], ['Who approves the final copy?', '/questions/2'], ['Which logo should the launch page use?', '/questions/3']],
     },
 };
-var noun = { week: 'this week', month: 'this month', quarter: 'this quarter' };
+const noun = { week: 'this week', month: 'this month', quarter: 'this quarter' };
 export default function DashboardWorkFirst() {
-    var _a = useState('week'), range = _a[0], setRange = _a[1];
+    const [range, setRange] = useState('week');
     // The numbers load again when the range changes.
-    var _b = useState(false), loading = _b[0], setLoading = _b[1];
+    const [loading, setLoading] = useState(false);
     // The projects section fails first, so the rest of the page shows that one section can fail alone.
-    var _c = useState(true), projectsFailed = _c[0], setProjectsFailed = _c[1];
-    var _d = useState(false), retrying = _d[0], setRetrying = _d[1];
-    var _e = useState(false), navOpen = _e[0], setNavOpen = _e[1];
-    var timer = useRef();
-    var retryTimer = useRef();
+    const [projectsFailed, setProjectsFailed] = useState(true);
+    const [retrying, setRetrying] = useState(false);
+    const [navOpen, setNavOpen] = useState(false);
+    const timer = useRef();
+    const retryTimer = useRef();
     // Stops the requests if the example goes away before they end.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearTimeout(timer.current);
         clearTimeout(retryTimer.current);
-    }; }, []);
+    }, []);
     function changeRange(next) {
         clearTimeout(timer.current);
         setRange(next);
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () { return setLoading(false); }, 600);
+        timer.current = setTimeout(() => setLoading(false), 600);
     }
     function tryAgain() {
         if (retrying)
             return;
         setRetrying(true);
-        retryTimer.current = setTimeout(function () {
+        retryTimer.current = setTimeout(() => {
             setRetrying(false);
             setProjectsFailed(false);
         }, 1200);
     }
-    var d = data[range];
-    var period = range;
-    var projectTotal = d.projects.reduce(function (sum, p) { return sum + p[1]; }, 0);
-    var waitingCount = d.waiting.length;
-    var sidebar = (<Navigation aria-label="Main">
+    const d = data[range];
+    const period = range;
+    const projectTotal = d.projects.reduce((sum, p) => sum + p[1], 0);
+    const waitingCount = d.waiting.length;
+    const sidebar = (<Navigation aria-label="Main">
       <Paragraph size="body1" measure="none">Acme</Paragraph>
       {[
             ['Dashboard', 'LayoutDashboard', '/dashboard'],
             ['Comments', 'MessageSquare', '/comments'],
             ['Projects', 'FolderKanban', '/projects'],
-        ].map(function (_a) {
-            var label = _a[0], icon = _a[1], href = _a[2];
-            return (<MenuItem key={href} size="small" label={label} iconName={icon} href={href} isSelected={href === '/dashboard'} aria-current={href === '/dashboard' ? 'page' : undefined} onClick={function (event) {
-                    // A real app lets the link go to its page. The example stays here.
-                    event.preventDefault();
-                }}/>);
-        })}
+        ].map(([label, icon, href]) => (<MenuItem key={href} size="small" label={label} iconName={icon} href={href} isSelected={href === '/dashboard'} aria-current={href === '/dashboard' ? 'page' : undefined} onClick={(event) => {
+                // A real app lets the link go to its page. The example stays here.
+                event.preventDefault();
+            }}/>))}
     </Navigation>);
-    var statRow = (<SettingsSection key="stats" title={"Numbers ".concat(noun[range])} id="dashboard-stats">
+    const statRow = (<SettingsSection key="stats" title={`Numbers ${noun[range]}`} id="dashboard-stats">
       <Grid compact columns={4} from="lg">
         <StatTile label="New comments" value={d.stats.comments[0]} previous={d.stats.comments[1]} period={period} loading={loading}/>
         <StatTile label="Marked done" value={d.stats.done[0]} previous={d.stats.done[1]} period={period} loading={loading}/>
@@ -115,40 +112,31 @@ export default function DashboardWorkFirst() {
         <StatTile label="Average reply time" value={d.stats.reply[0]} format="duration" previous={d.stats.reply[1]} period={period} loading={loading}/>
       </Grid>
     </SettingsSection>);
-    var projects = (<SettingsSection key="projects" title="Projects" description={"".concat(formatCount(projectTotal), " comments ").concat(noun[range], ", by project")} id="dashboard-projects">
+    const projects = (<SettingsSection key="projects" title="Projects" description={`${formatCount(projectTotal)} comments ${noun[range]}, by project`} id="dashboard-projects">
       {projectsFailed ? (<>
           {/* Only this section failed. The rest of the page still shows. */}
           <Alert type="error" variant="inline" message="Could not load projects." autoDismiss={false}/>
           <Cluster>
             <Button size="small" type="primary" state="enabled" label="Try Again" loading={retrying} onClickButton={tryAgain}/>
           </Cluster>
-        </>) : loading ? (<Skeleton variant="text" lines={3} label="Loading projects"/>) : (<List size="body2" items={d.projects.map(function (_a) {
-                var name = _a[0], count = _a[1];
-                return (<Progress key={name} kind="share" label={name} value={count} max={projectTotal} unit="comments"/>);
-            })}/>)}
+        </>) : loading ? (<Skeleton variant="text" lines={3} label="Loading projects"/>) : (<List size="body2" items={d.projects.map(([name, count]) => (<Progress key={name} kind="share" label={name} value={count} max={projectTotal} unit="comments"/>))}/>)}
     </SettingsSection>);
-    var waiting = (<SettingsSection key="waiting" title={loading ? 'Waiting on you' : "".concat(formatCount(waitingCount), " ").concat(waitingCount === 1 ? 'comment' : 'comments', " waiting on you")} description={"Asked of you ".concat(noun[range])} id="dashboard-waiting">
+    const waiting = (<SettingsSection key="waiting" title={loading ? 'Waiting on you' : `${formatCount(waitingCount)} ${waitingCount === 1 ? 'comment' : 'comments'} waiting on you`} description={`Asked of you ${noun[range]}`} id="dashboard-waiting">
       {loading ? (<Skeleton variant="text" lines={3} label="Loading what waits on you"/>) : (<Stack gap="small">
-        {d.waiting.map(function (_a) {
-                var text = _a[0], href = _a[1];
-                return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
-                        // A real app lets the link go to its page. The example stays here.
-                        event.preventDefault();
-                    }}/>);
-            })}
+        {d.waiting.map(([text, href]) => (<MenuItem key={href} size="medium" label={text} href={href} onClick={(event) => {
+                    // A real app lets the link go to its page. The example stays here.
+                    event.preventDefault();
+                }}/>))}
       </Stack>)}
     </SettingsSection>);
-    var questions = (<SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
+    const questions = (<SettingsSection key="questions" title="Questions from your agents" id="dashboard-questions">
       {loading ? (<Skeleton variant="text" lines={2} label="Loading questions"/>) : d.questions.length === 0 ? (
         // A section with nothing keeps its place and says what will fill it.
-        <EmptyBox size="small" text={"No questions from your agents ".concat(noun[range])} secondText="Questions your agents ask you appear here."/>) : (<Stack gap="small">
-          {d.questions.map(function (_a) {
-                var text = _a[0], href = _a[1];
-                return (<MenuItem key={href} size="medium" label={text} href={href} onClick={function (event) {
-                        // A real app lets the link go to its page. The example stays here.
-                        event.preventDefault();
-                    }}/>);
-            })}
+        <EmptyBox size="small" text={`No questions from your agents ${noun[range]}`} secondText="Questions your agents ask you appear here."/>) : (<Stack gap="small">
+          {d.questions.map(([text, href]) => (<MenuItem key={href} size="medium" label={text} href={href} onClick={(event) => {
+                    // A real app lets the link go to its page. The example stays here.
+                    event.preventDefault();
+                }}/>))}
         </Stack>)}
     </SettingsSection>);
     return (<AppShell title="Dashboard" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>

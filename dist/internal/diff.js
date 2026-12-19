@@ -1,7 +1,7 @@
 /** Past this many lines on either side nothing is matched, so the work stays small */
-export var MAX_DIFF_LINES = 2000;
+export const MAX_DIFF_LINES = 2000;
 // One trailing newline ends the last line and adds none. Windows line ends count as one
-var split = function (text) { return (text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/)); };
+const split = (text) => (text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/));
 /**
  * Walks two lists in order by longest common subsequence and reports each item once, by index: `same` for a
  * match, `removed` for an item only in `a`, `added` for an item only in `b`. When both are possible the
@@ -9,14 +9,14 @@ var split = function (text) { return (text === '' ? [] : text.replace(/\r?\n$/, 
  */
 function walk(a, b, same, removed, added) {
     // lcs[i][j]: the longest common run of a[i..] and b[j..]
-    var lcs = Array.from({ length: a.length + 1 }, function () { return new Array(b.length + 1).fill(0); });
-    for (var i_1 = a.length - 1; i_1 >= 0; i_1--) {
-        for (var j_1 = b.length - 1; j_1 >= 0; j_1--) {
-            lcs[i_1][j_1] = a[i_1] === b[j_1] ? lcs[i_1 + 1][j_1 + 1] + 1 : Math.max(lcs[i_1 + 1][j_1], lcs[i_1][j_1 + 1]);
+    const lcs = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i--) {
+        for (let j = b.length - 1; j >= 0; j--) {
+            lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
         }
     }
-    var i = 0;
-    var j = 0;
+    let i = 0;
+    let j = 0;
     while (i < a.length || j < b.length) {
         if (i < a.length && j < b.length && a[i] === b[j]) {
             same(i++, j++);
@@ -35,24 +35,24 @@ function walk(a, b, same, removed, added) {
  * Past 2,000 lines on either side every old line is removed and every new line is added.
  */
 export function diffLines(before, after) {
-    var a = split(before);
-    var b = split(after);
-    var out = [];
+    const a = split(before);
+    const b = split(after);
+    const out = [];
     if (a.length > MAX_DIFF_LINES || b.length > MAX_DIFF_LINES) {
-        a.forEach(function (text, i) { return out.push({ kind: 'removed', text: text, oldNumber: i + 1 }); });
-        b.forEach(function (text, i) { return out.push({ kind: 'added', text: text, newNumber: i + 1 }); });
+        a.forEach((text, i) => out.push({ kind: 'removed', text, oldNumber: i + 1 }));
+        b.forEach((text, i) => out.push({ kind: 'added', text, newNumber: i + 1 }));
         return out;
     }
-    walk(a, b, function (i, j) { return out.push({ kind: 'same', text: a[i], oldNumber: i + 1, newNumber: j + 1 }); }, function (i) { return out.push({ kind: 'removed', text: a[i], oldNumber: i + 1 }); }, function (j) { return out.push({ kind: 'added', text: b[j], newNumber: j + 1 }); });
+    walk(a, b, (i, j) => out.push({ kind: 'same', text: a[i], oldNumber: i + 1, newNumber: j + 1 }), (i) => out.push({ kind: 'removed', text: a[i], oldNumber: i + 1 }), (j) => out.push({ kind: 'added', text: b[j], newNumber: j + 1 }));
     return out;
 }
 /**
  * Past this many tokens on either side nothing is matched, so the work stays small. The unit is tokens, not words:
  * each word and each run of white space between two words is one token, so 2,000 tokens is about 1,000 words.
  */
-export var MAX_DIFF_WORDS = 2000;
+export const MAX_DIFF_WORDS = 2000;
 // Spaces are tokens, so the pieces join back to the text. A text with no token gives none.
-var tokens = function (text) { return text.split(/(\s+)/).filter(function (token) { return token !== ''; }); };
+const tokens = (text) => text.split(/(\s+)/).filter((token) => token !== '');
 /**
  * A word-based diff by longest common subsequence. The texts are split at white space and the spaces are
  * tokens of their own, so joining the same and removed words gives `before` and joining the same and added
@@ -62,17 +62,17 @@ var tokens = function (text) { return text.split(/(\s+)/).filter(function (token
  * change to it removes the whole text and adds the whole new one.
  */
 export function diffWords(before, after) {
-    var a = tokens(before);
-    var b = tokens(after);
-    var out = [];
-    var push = function (kind, text) {
+    const a = tokens(before);
+    const b = tokens(after);
+    const out = [];
+    const push = (kind, text) => {
         if (text === '')
             return;
-        var last = out[out.length - 1];
+        const last = out[out.length - 1];
         if (last && last.kind === kind)
             last.text += text;
         else
-            out.push({ kind: kind, text: text });
+            out.push({ kind, text });
     };
     if (a.length > MAX_DIFF_WORDS || b.length > MAX_DIFF_WORDS) {
         push('removed', a.join(''));
@@ -80,20 +80,20 @@ export function diffWords(before, after) {
         return out;
     }
     // Between two matches the removed and the added tokens are gathered, then the removed ones go first
-    var removed = '';
-    var added = '';
-    var flush = function () {
+    let removed = '';
+    let added = '';
+    const flush = () => {
         push('removed', removed);
         push('added', added);
         removed = '';
         added = '';
     };
-    walk(a, b, function (i) {
+    walk(a, b, (i) => {
         flush();
         push('same', a[i]);
-    }, function (i) {
+    }, (i) => {
         removed += a[i];
-    }, function (j) {
+    }, (j) => {
         added += b[j];
     });
     flush();

@@ -10,24 +10,22 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you check the pricing page against the new plans?' };
-var runStartedAt = new Date('2025-01-15T11:41:00Z');
+const agentName = 'Acme Agent';
+const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you check the pricing page against the new plans?' };
+const runStartedAt = new Date('2025-01-15T11:41:00Z');
 // Each step in plain words: what the agent is doing now, and what it did once the step is done.
-var plan = [
+const plan = [
     { doing: 'Reading the thread', done: 'Read the thread' },
     { doing: 'Reading the pricing page', done: 'Read the pricing page' },
     { doing: 'Writing the reply', done: 'Wrote the reply' },
 ];
-var writing = plan.length - 1;
-var words = "The pricing page still shows last year's prices. Pro is $12 there, and the new plans set it at $15. The Team plan is missing too.".split(' ');
+const writing = plan.length - 1;
+const words = "The pricing page still shows last year's prices. Pro is $12 there, and the new plans set it at $15. The Team plan is missing too.".split(' ');
 function stepsUpTo(current) {
-    return plan.slice(0, current + 1).map(function (s, i) {
-        return i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' };
-    });
+    return plan.slice(0, current + 1).map((s, i) => i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' });
 }
 function secondsLine(seconds) {
-    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+    return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
@@ -40,27 +38,27 @@ function agentMeta(at) {
 export default function AgentPendingReplyStreaming() {
     // Opens on a still of a run that is writing its reply, 18 seconds in, so the picture in the docs does not move.
     // 'Run Again' runs it live: the seconds tick and the reply grows word by word.
-    var _a = useState('running'), phase = _a[0], setPhase = _a[1];
-    var _b = useState(writing), current = _b[0], setCurrent = _b[1];
-    var _c = useState(10), shown = _c[0], setShown = _c[1];
-    var _d = useState(18), seconds = _d[0], setSeconds = _d[1];
-    var _e = useState(runStartedAt), startedAt = _e[0], setStartedAt = _e[1];
-    var tick = useRef();
-    var step = useRef();
-    var cancel = useRef();
-    var runAgainButton = useRef(null);
+    const [phase, setPhase] = useState('running');
+    const [current, setCurrent] = useState(writing);
+    const [shown, setShown] = useState(10);
+    const [seconds, setSeconds] = useState(18);
+    const [startedAt, setStartedAt] = useState(runStartedAt);
+    const tick = useRef();
+    const step = useRef();
+    const cancel = useRef();
+    const runAgainButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // On unmount it stops the run, its clock and the cancel request.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearInterval(tick.current);
         clearTimeout(step.current);
         clearTimeout(cancel.current);
-    }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    }, []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     function stopTimers() {
         clearInterval(tick.current);
@@ -69,13 +67,13 @@ export default function AgentPendingReplyStreaming() {
     // Stands in for the agent's run: a step every 1.5 seconds, then a word of the reply every 0.2 seconds.
     function advance(at, count) {
         if (at < writing) {
-            step.current = setTimeout(function () {
+            step.current = setTimeout(() => {
                 setCurrent(at + 1);
                 advance(at + 1, 0);
             }, 1500);
             return;
         }
-        step.current = setTimeout(function () {
+        step.current = setTimeout(() => {
             if (count === words.length) {
                 stopTimers();
                 setPhase('done');
@@ -92,7 +90,7 @@ export default function AgentPendingReplyStreaming() {
         setShown(0);
         setSeconds(0);
         setStartedAt(new Date());
-        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
         advance(0, 0);
     }
     // Stop asks the server to end the run. The row says it stopped only once the run has ended.
@@ -102,15 +100,15 @@ export default function AgentPendingReplyStreaming() {
         clearTimeout(step.current);
         setPhase('stopping');
         // Stands in for the request to the server.
-        cancel.current = setTimeout(function () {
+        cancel.current = setTimeout(() => {
             clearInterval(tick.current);
             setPhase('stopped');
             // 'Stop' had focus and is gone. Here 'Run Again' takes its place; in a real app, the message box.
-            focusNext.current = function () { var _a; return (_a = runAgainButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+            focusNext.current = () => runAgainButton.current?.focus();
         }, 1200);
     }
-    var working = phase === 'running' || phase === 'stopping';
-    var text = words.slice(0, shown).join(' ');
+    const working = phase === 'running' || phase === 'stopping';
+    const text = words.slice(0, shown).join(' ');
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
@@ -119,7 +117,7 @@ export default function AgentPendingReplyStreaming() {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
         // The only Stop, under the reply while it is written. It shows loading while the run is stopping.
         <Cluster>
                   <Button size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>

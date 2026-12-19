@@ -1,36 +1,34 @@
 'use client';
 import React from 'react';
-export default function TimeStamp(_a) {
-    var createdAt = _a.createdAt, dateFormat = _a.dateFormat, _b = _a.textSize, textSize = _b === void 0 ? 'small' : _b, _c = _a.textColor, textColor = _c === void 0 ? 'secondary' : _c, _d = _a.data, data = _d === void 0 ? 'date-and-time' : _d, hourCycle = _a.hourCycle, timeZone = _a.timeZone;
-    var cycle = hourCycle !== null && hourCycle !== void 0 ? hourCycle : (dateFormat === 'written' ? '12' : '24');
-    var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export default function TimeStamp({ createdAt, dateFormat, textSize = 'small', textColor = 'secondary', data = 'date-and-time', hourCycle, timeZone, }) {
+    const cycle = hourCycle ?? (dateFormat === 'written' ? '12' : '24');
+    const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     // The date's parts on the reader's clock, or on the clock of `timeZone`
-    var partsOf = function (date) {
+    const partsOf = (date) => {
         if (!timeZone) {
             return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate(), weekday: date.getDay(), hours: date.getHours(), minutes: date.getMinutes() };
         }
-        var parts = new Intl.DateTimeFormat('en-US', {
-            timeZone: timeZone,
-            hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric',
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric',
         }).formatToParts(date);
-        var part = function (type) { var _a, _b; return (_b = (_a = parts.find(function (p) { return p.type === type; })) === null || _a === void 0 ? void 0 : _a.value) !== null && _b !== void 0 ? _b : ''; };
+        const part = (type) => parts.find((p) => p.type === type)?.value ?? '';
         return { year: Number(part('year')), month: Number(part('month')) - 1, day: Number(part('day')), weekday: daysOfWeek.indexOf(part('weekday')), hours: Number(part('hour')), minutes: Number(part('minute')) };
     };
     // absolute timestamp
-    var absoluteTimeStamp = function (createdAt) {
-        var date = partsOf(new Date(createdAt));
-        var month = (date.month + 1).toString().padStart(2, '0');
-        var day = date.day.toString().padStart(2, '0');
-        var year = date.year;
-        var hours = date.hours;
-        var minutes = date.minutes;
-        var formattedHours = hours.toString().padStart(2, '0');
-        var formattedMinutes = minutes.toString().padStart(2, '0');
-        var dayOfWeek = daysOfWeek[date.weekday];
-        var dateString = "".concat(month, "/").concat(day, "/").concat(year, " ").concat(dayOfWeek);
-        var timeString = cycle === '12'
-            ? "".concat(hours % 12 || 12, ":").concat(formattedMinutes, " ").concat(hours < 12 ? 'AM' : 'PM')
-            : "".concat(formattedHours, ":").concat(formattedMinutes);
+    const absoluteTimeStamp = (createdAt) => {
+        const date = partsOf(new Date(createdAt));
+        const month = (date.month + 1).toString().padStart(2, '0');
+        const day = date.day.toString().padStart(2, '0');
+        const year = date.year;
+        const hours = date.hours;
+        const minutes = date.minutes;
+        const formattedHours = hours.toString().padStart(2, '0');
+        const formattedMinutes = minutes.toString().padStart(2, '0');
+        const dayOfWeek = daysOfWeek[date.weekday];
+        const dateString = `${month}/${day}/${year} ${dayOfWeek}`;
+        const timeString = cycle === '12'
+            ? `${hours % 12 || 12}:${formattedMinutes} ${hours < 12 ? 'AM' : 'PM'}`
+            : `${formattedHours}:${formattedMinutes}`;
         if (data === 'date') {
             return dateString;
         }
@@ -38,50 +36,50 @@ export default function TimeStamp(_a) {
             return timeString;
         }
         else {
-            return "".concat(dateString, " ").concat(timeString);
+            return `${dateString} ${timeString}`;
         }
     };
     // written timestamp: Nov 16, 2026, 2:40 PM
-    var writtenTimeStamp = function (createdAt) {
-        var date = partsOf(new Date(createdAt));
-        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        var hours = date.hours;
-        var minutes = date.minutes.toString().padStart(2, '0');
-        var dateString = "".concat(months[date.month], " ").concat(date.day, ", ").concat(date.year);
-        var timeString = cycle === '12'
-            ? "".concat(hours % 12 || 12, ":").concat(minutes, " ").concat(hours < 12 ? 'AM' : 'PM')
-            : "".concat(hours.toString().padStart(2, '0'), ":").concat(minutes);
+    const writtenTimeStamp = (createdAt) => {
+        const date = partsOf(new Date(createdAt));
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const hours = date.hours;
+        const minutes = date.minutes.toString().padStart(2, '0');
+        const dateString = `${months[date.month]} ${date.day}, ${date.year}`;
+        const timeString = cycle === '12'
+            ? `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'AM' : 'PM'}`
+            : `${hours.toString().padStart(2, '0')}:${minutes}`;
         if (data === 'date')
             return dateString;
         if (data === 'time')
             return timeString;
-        return "".concat(dateString, ", ").concat(timeString);
+        return `${dateString}, ${timeString}`;
     };
     // relative timestamp
-    var relativeTimeStamp = function (createdAt) {
-        var date = new Date(createdAt);
-        var now = new Date();
-        var diff = now.getTime() - date.getTime();
-        var seconds = Math.floor(diff / 1000);
-        var minutes = Math.floor(seconds / 60);
-        var hours = Math.floor(minutes / 60);
-        var days = Math.floor(hours / 24);
-        var weeks = Math.floor(days / 7);
-        var months = Math.floor(days / 30);
-        var years = Math.floor(days / 365);
+    const relativeTimeStamp = (createdAt) => {
+        const date = new Date(createdAt);
+        const now = new Date();
+        const diff = now.getTime() - date.getTime();
+        const seconds = Math.floor(diff / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+        const weeks = Math.floor(days / 7);
+        const months = Math.floor(days / 30);
+        const years = Math.floor(days / 365);
         // Date-based relativity (years, months, weeks, days)
         if (data === 'date') {
             if (years > 0) {
-                return "".concat(years, " year").concat(years > 1 ? 's' : '', " ago");
+                return `${years} year${years > 1 ? 's' : ''} ago`;
             }
             else if (months > 0) {
-                return "".concat(months, " month").concat(months > 1 ? 's' : '', " ago");
+                return `${months} month${months > 1 ? 's' : ''} ago`;
             }
             else if (weeks > 0) {
-                return "".concat(weeks, " week").concat(weeks > 1 ? 's' : '', " ago");
+                return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
             }
             else if (days > 0) {
-                return "".concat(days, " day").concat(days > 1 ? 's' : '', " ago");
+                return `${days} day${days > 1 ? 's' : ''} ago`;
             }
             else {
                 return 'today';
@@ -90,10 +88,10 @@ export default function TimeStamp(_a) {
         // Time-based relativity (hours, minutes, seconds)
         if (data === 'time') {
             if (hours > 0) {
-                return "".concat(hours, " hour").concat(hours > 1 ? 's' : '', " ago");
+                return `${hours} hour${hours > 1 ? 's' : ''} ago`;
             }
             else if (minutes > 0) {
-                return "".concat(minutes, " minute").concat(minutes > 1 ? 's' : '', " ago");
+                return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
             }
             else {
                 return 'just now';
@@ -101,39 +99,39 @@ export default function TimeStamp(_a) {
         }
         // Default: date-and-time (full relativity)
         if (years > 0) {
-            return "".concat(years, " year").concat(years > 1 ? 's' : '', " ago");
+            return `${years} year${years > 1 ? 's' : ''} ago`;
         }
         else if (months > 0) {
-            return "".concat(months, " month").concat(months > 1 ? 's' : '', " ago");
+            return `${months} month${months > 1 ? 's' : ''} ago`;
         }
         else if (weeks > 0) {
-            return "".concat(weeks, " week").concat(weeks > 1 ? 's' : '', " ago");
+            return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
         }
         else if (days > 0) {
-            return "".concat(days, " day").concat(days > 1 ? 's' : '', " ago");
+            return `${days} day${days > 1 ? 's' : ''} ago`;
         }
         else if (hours > 0) {
-            return "".concat(hours, " hour").concat(hours > 1 ? 's' : '', " ago");
+            return `${hours} hour${hours > 1 ? 's' : ''} ago`;
         }
         else if (minutes > 0) {
-            return "".concat(minutes, " minute").concat(minutes > 1 ? 's' : '', " ago");
+            return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
         }
         else {
             return 'just now';
         }
     };
-    var timeStamp = dateFormat === 'absolute'
+    const timeStamp = dateFormat === 'absolute'
         ? absoluteTimeStamp(createdAt)
         : dateFormat === 'written' ? writtenTimeStamp(createdAt) : relativeTimeStamp(createdAt);
     // Determine text size class
-    var sizeClass = textSize === 'medium' ? 'text-body2' : textSize === 'large' ? 'text-body1' : 'text-caption';
+    const sizeClass = textSize === 'medium' ? 'text-body2' : textSize === 'large' ? 'text-body1' : 'text-caption';
     // Determine text color classes
-    var colorClass = textColor === 'primary'
+    const colorClass = textColor === 'primary'
         ? 'text-fg-primary'
         : 'text-fg-secondary';
     return (
     // Relative times differ between server and client render, which is expected
-    <time dateTime={isNaN(new Date(createdAt).getTime()) ? undefined : new Date(createdAt).toISOString()} className={"block ".concat(sizeClass, " ").concat(colorClass)} suppressHydrationWarning>
+    <time dateTime={isNaN(new Date(createdAt).getTime()) ? undefined : new Date(createdAt).toISOString()} className={`block ${sizeClass} ${colorClass}`} suppressHydrationWarning>
             {timeStamp}
         </time>);
 }

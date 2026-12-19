@@ -4,14 +4,14 @@ import Heading from '../../components/heading';
 import SettingsSection from '../../components/settingsSection';
 import SegmentedControl from '../../components/segmentedControl';
 import { Center, Cluster, Stack } from '../../components/layout';
-var options = [
+const options = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
     { value: 'system', label: 'System' },
 ];
 export default function ThemeSwitcherSegmented() {
     // The example keeps the choice in state. A real app keeps it for the person and sets the `dark` class on <html>.
-    var _a = useState('system'), mode = _a[0], setMode = _a[1];
+    const [mode, setMode] = useState('system');
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Settings</Heading>

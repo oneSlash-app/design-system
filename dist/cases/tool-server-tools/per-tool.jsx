@@ -1,15 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
@@ -27,10 +16,10 @@ import TableCell from '../../components/tableCell';
 import EmptyBox from '../../components/emptyBox';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var server = { name: 'Plumvale CRM', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
+const server = { name: 'Plumvale CRM', connected: 'Connected by Ben Carter on Oct 3, 2026.' };
 // A real app reads the tools from the server, and keeps each setting itself.
 // A tool counts as risky unless the server says it only reads.
-var tools = [
+const tools = [
     { id: 'search', name: 'Search contacts', does: 'Finds contacts by name, company or email.' },
     { id: 'read', name: 'Read a deal', does: 'Reads the stage, the value and the notes of a deal.' },
     { id: 'note', name: 'Add a note', does: 'Risky: it adds a note that the whole sales team sees, so it cannot be set to Allow.', risky: true },
@@ -38,48 +27,47 @@ var tools = [
     { id: 'delete', name: 'Delete a contact', does: 'Risky: it deletes a contact for good, so it cannot be set to Allow.', risky: true },
 ];
 // The server added these since the last visit. Nobody has seen them, so they start on Never.
-var newTools = [
+const newTools = [
     { id: 'export', name: 'Export contacts', does: 'Reads every contact into one file. New on Nov 14, 2026.' },
     { id: 'merge', name: 'Merge contacts', does: 'Risky: it joins two contacts into one, so it cannot be set to Allow. New on Nov 14, 2026.', risky: true },
 ];
-var allOptions = [
+const allOptions = [
     { value: 'allow', label: 'Allow' },
     { value: 'ask', label: 'Ask' },
     { value: 'never', label: 'Never' },
 ];
 // A risky tool offers no 'Allow'.
-var riskyOptions = allOptions.filter(function (o) { return o.value !== 'allow'; });
+const riskyOptions = allOptions.filter((o) => o.value !== 'allow');
 // The example shows an admin's view. A real app passes `canChange` from the person's role.
-export default function ToolServerToolsPerTool(_a) {
-    var _b = _a === void 0 ? {} : _a, _c = _b.canChange, canChange = _c === void 0 ? true : _c;
-    var _d = useState({ search: 'allow', read: 'allow', note: 'ask', update: 'ask', delete: 'never', export: 'never', merge: 'never' }), settings = _d[0], setSettings = _d[1];
-    var _e = useState(null), savingTool = _e[0], setSavingTool = _e[1];
+export default function ToolServerToolsPerTool({ canChange = true } = {}) {
+    const [settings, setSettings] = useState({ search: 'allow', read: 'allow', note: 'ask', update: 'ask', delete: 'never', export: 'never', merge: 'never' });
+    const [savingTool, setSavingTool] = useState(null);
     // Opens on a server that stopped answering, as if the person came to see why a run failed.
-    var _f = useState('Not responding'), status = _f[0], setStatus = _f[1];
-    var _g = useState(false), gone = _g[0], setGone = _g[1];
-    var _h = useState(false), retrying = _h[0], setRetrying = _h[1];
-    var _j = useState(false), confirming = _j[0], setConfirming = _j[1];
-    var _k = useState(false), disconnecting = _k[0], setDisconnecting = _k[1];
+    const [status, setStatus] = useState('Not responding');
+    const [gone, setGone] = useState(false);
+    const [retrying, setRetrying] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [disconnecting, setDisconnecting] = useState(false);
     // The minutes below count back from when the page opened.
-    var openedAt = useState(function () { return Date.now(); })[0];
-    var _l = useState(35), checkedMinutesAgo = _l[0], setCheckedMinutesAgo = _l[1];
-    var timers = useRef([]);
-    var toastIds = useRef([]);
-    var connectButton = useRef(null);
-    var disconnectButton = useRef(null);
-    var cancelDisconnect = useRef(null);
+    const [openedAt] = useState(() => Date.now());
+    const [checkedMinutesAgo, setCheckedMinutesAgo] = useState(35);
+    const timers = useRef([]);
+    const toastIds = useRef([]);
+    const connectButton = useRef(null);
+    const disconnectButton = useRef(null);
+    const cancelDisconnect = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // On unmount it stops every request and closes every toast it opened.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         timers.current.forEach(clearTimeout);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
+        toastIds.current.forEach((id) => dismissToast(id));
         toastIds.current = [];
-    }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    }, []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Stands in for the request to the server.
     function later(callback, ms) {
@@ -90,53 +78,50 @@ export default function ToolServerToolsPerTool(_a) {
     function choose(tool, next) {
         if (!canChange || savingTool === tool.id || next === settings[tool.id])
             return;
-        setSettings(function (current) {
-            var _a;
-            return (__assign(__assign({}, current), (_a = {}, _a[tool.id] = next, _a)));
-        });
+        setSettings((current) => ({ ...current, [tool.id]: next }));
         setSavingTool(tool.id);
-        later(function () { return setSavingTool(function (id) { return (id === tool.id ? null : id); }); }, 900);
+        later(() => setSavingTool((id) => (id === tool.id ? null : id)), 900);
     }
     // 'Try Again' asks the server at once. It answers here.
     function tryAgain() {
         if (retrying)
             return;
         setRetrying(true);
-        later(function () {
+        later(() => {
             setRetrying(false);
             setStatus('Connected');
             setCheckedMinutesAgo(0);
             // The new status says it works again, so no toast. 'Try Again' is gone, so focus goes to 'Disconnect'.
-            focusNext.current = function () { var _a; return (_a = disconnectButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+            focusNext.current = () => disconnectButton.current?.focus();
         }, 1200);
     }
     // The confirm opens in the server's row, with focus on 'Cancel'.
     function askToDisconnect() {
         setConfirming(true);
-        focusNext.current = function () { var _a; return (_a = cancelDisconnect.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => cancelDisconnect.current?.focus();
     }
     // 'Cancel' goes away with the confirm, so focus goes back to 'Disconnect'.
     function keepServer() {
         if (disconnecting)
             return;
         setConfirming(false);
-        focusNext.current = function () { var _a; return (_a = disconnectButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => disconnectButton.current?.focus();
     }
     function disconnect() {
         if (disconnecting)
             return;
         setDisconnecting(true);
-        later(function () {
+        later(() => {
             setDisconnecting(false);
             setConfirming(false);
             setGone(true);
             // The server and its tools are gone, so a toast names it. Focus goes to 'Connect Tool Server'.
-            focusNext.current = function () { var _a; return (_a = connectButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
-            toastIds.current.push(toast({ type: 'success', message: "".concat(server.name, " disconnected.") }));
+            focusNext.current = () => connectButton.current?.focus();
+            toastIds.current.push(toast({ type: 'success', message: `${server.name} disconnected.` }));
         }, 1200);
     }
     function renderRows(list) {
-        return list.map(function (t) { return (<TableRow key={t.id}>
+        return list.map((t) => (<TableRow key={t.id}>
         <TableCell>
           <Stack gap="small">
             {t.name}
@@ -144,15 +129,15 @@ export default function ToolServerToolsPerTool(_a) {
           </Stack>
         </TableCell>
         <TableCell width="184px">
-          <SegmentedControl size="small" aria-label={t.name} options={t.risky ? riskyOptions : allOptions} value={settings[t.id]} disabled={!canChange} onChange={function (next) { return choose(t, next); }}/>
+          <SegmentedControl size="small" aria-label={t.name} options={t.risky ? riskyOptions : allOptions} value={settings[t.id]} disabled={!canChange} onChange={(next) => choose(t, next)}/>
         </TableCell>
-      </TableRow>); });
+      </TableRow>));
     }
-    var toolCount = tools.length + newTools.length;
-    var line = confirming
-        ? "Disconnect ".concat(server.name, "? Acme Agent loses its ").concat(toolCount, " tools at once. You can connect it again.")
+    const toolCount = tools.length + newTools.length;
+    const line = confirming
+        ? `Disconnect ${server.name}? Acme Agent loses its ${toolCount} tools at once. You can connect it again.`
         : status === 'Not responding'
-            ? "".concat(server.name, " has not answered since 2:05 PM. Acme Agent cannot use its tools until it does. Acme tries again every 10 minutes.")
+            ? `${server.name} has not answered since 2:05 PM. Acme Agent cannot use its tools until it does. Acme tries again every 10 minutes.`
             : server.connected;
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
@@ -162,7 +147,7 @@ export default function ToolServerToolsPerTool(_a) {
           <Cluster justify="between">
             <Heading level={1} size="h5">Tool servers</Heading>
             {/* It opens the case 'Connect a tool server'. */}
-            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon="Plus" onClickButton={function () { return console.info('Open Connect Tool Server'); }}/>}
+            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon="Plus" onClickButton={() => console.info('Open Connect Tool Server')}/>}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">Tools that Acme Agent gets from other servers, for everyone in Acme.</Paragraph>
         </Stack>
@@ -184,15 +169,15 @@ export default function ToolServerToolsPerTool(_a) {
                 <Paragraph size="body2" tone={confirming ? 'primary' : 'secondary'} measure="none">{line}</Paragraph>
               </Stack>
               {canChange && (confirming ? (<Cluster gap="small">
-                    <Button ref={cancelDisconnect} size="small" type="tertiary" state={disconnecting ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel disconnecting ".concat(server.name)} onClickButton={keepServer}/>
-                    <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={"Disconnect ".concat(server.name)} loading={disconnecting} onClickButton={disconnect}/>
+                    <Button ref={cancelDisconnect} size="small" type="tertiary" state={disconnecting ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel disconnecting ${server.name}`} onClickButton={keepServer}/>
+                    <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={`Disconnect ${server.name}`} loading={disconnecting} onClickButton={disconnect}/>
                   </Cluster>) : (<Cluster gap="small">
-                    {status === 'Not responding' && (<Button size="small" type="secondary" state="enabled" label="Try Again" aria-label={"Try again to reach ".concat(server.name)} loading={retrying} onClickButton={tryAgain}/>)}
-                    <Button ref={disconnectButton} size="small" type="tertiary" state={retrying ? 'disabled' : 'enabled'} label="Disconnect" aria-label={"Disconnect ".concat(server.name)} onClickButton={askToDisconnect}/>
+                    {status === 'Not responding' && (<Button size="small" type="secondary" state="enabled" label="Try Again" aria-label={`Try again to reach ${server.name}`} loading={retrying} onClickButton={tryAgain}/>)}
+                    <Button ref={disconnectButton} size="small" type="tertiary" state={retrying ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${server.name}`} onClickButton={askToDisconnect}/>
                   </Cluster>))}
             </Stack>
 
-            <SettingsSection level={3} title="New tools" description={"".concat(server.name, " added these on Nov 14, 2026. They stay on Never until you set them.")}>
+            <SettingsSection level={3} title="New tools" description={`${server.name} added these on Nov 14, 2026. They stay on Never until you set them.`}>
               <TableContainer stackOnPhone>
                 <TableHeader>
                   <TableRow>

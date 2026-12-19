@@ -1,18 +1,7 @@
 "use strict";
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 // design tokens definitions
-var _a = require('./internal/color'), contrastRatio = _a.contrastRatio, tintLike = _a.tintLike;
-var base = {
+const { contrastRatio, tintLike } = require('./internal/color');
+const base = {
     colors: {
         // light
         light: {
@@ -346,18 +335,38 @@ var base = {
  * @param {'light' | 'dark'} mode
  */
 function withSemanticKeys(set, mode) {
-    var isLight = mode === 'light';
+    const isLight = mode === 'light';
     /** @param {typeof set.error} g @param {boolean} isError */
-    var status = function (g, isError) { return (__assign(__assign({}, g), { fill: isLight ? g.dark : g.main, onFill: isLight ? '#FFFFFF' : '#000000', text: isLight ? g.dark : isError ? g.light : g.main, textHover: isLight ? g.dark : g.light, tint: isLight ? g.light : g.dark })); };
-    return __assign(__assign({}, set), { primary: __assign(__assign({}, set.primary), { contrast: isLight ? '#ffffff' : '#000000' }), 
+    const status = (g, isError) => ({
+        ...g,
+        fill: isLight ? g.dark : g.main,
+        onFill: isLight ? '#FFFFFF' : '#000000',
+        text: isLight ? g.dark : isError ? g.light : g.main,
+        textHover: isLight ? g.dark : g.light,
+        tint: isLight ? g.light : g.dark,
+    });
+    return {
+        ...set,
+        primary: { ...set.primary, contrast: isLight ? '#ffffff' : '#000000' },
         // Secondary buttons use text.primary as their label; a theme whose secondary.main is mid-tone sets its own.
-        secondary: __assign(__assign({}, set.secondary), { contrast: set.text.primary }), background: __assign(__assign({}, set.background), { elevated: isLight ? set.background.default : set.background.accent100, overlay: isLight ? set.background.accent300 : set.background.accent100, 
+        secondary: { ...set.secondary, contrast: set.text.primary },
+        background: {
+            ...set.background,
+            elevated: isLight ? set.background.default : set.background.accent100,
+            overlay: isLight ? set.background.accent300 : set.background.accent100,
             // The surface a panel of content sits on, and a sheet of paper that stays
             // light in dark mode, for scans, drawings and specimens drawn in black.
-            panel: set.background.accent100, 
+            panel: set.background.accent100,
             // Opaque rows of a grouped list: they sit on `default` and stay readable in dark,
             // where accent200 would leave secondary and error text under 4.5:1.
-            row: isLight ? set.background.accent200 : set.background.accent100, paper: '#FFFFFF' }), error: status(set.error, true), warning: status(set.warning, false), info: status(set.info, false), success: status(set.success, false) });
+            row: isLight ? set.background.accent200 : set.background.accent100,
+            paper: '#FFFFFF',
+        },
+        error: status(set.error, true),
+        warning: status(set.warning, false),
+        info: status(set.info, false),
+        success: status(set.success, false),
+    };
 }
 // Forest: the default set with these values replaced (group by group).
 /**
@@ -367,17 +376,15 @@ function withSemanticKeys(set, mode) {
  * @returns {T}
  */
 function override(set, changes) {
-    var out = __assign({}, set);
-    for (var _i = 0, /** @type {(keyof T)[]} */ _a = (Object.keys(changes)); _i < _a.length; _i++) {
-        var group = _a[_i];
-        out[group] = __assign(__assign({}, set[group]), changes[group]);
-    }
+    const out = { ...set };
+    for (const group of /** @type {(keyof T)[]} */ (Object.keys(changes)))
+        out[group] = { ...set[group], ...changes[group] };
     return out;
 }
-var baseColors = base.colors;
+const baseColors = base.colors;
 // The grays a brand theme tints. Not picked by hand: each takes the hue of the theme's page at the
 // contrast with the page that the gray has in default.
-var TINTED = {
+const TINTED = {
     primary: ['main', 'light'],
     misc: ['divider'],
     action: ['hover', 'selected'],
@@ -389,35 +396,29 @@ var TINTED = {
  * @returns {typeof base.colors.light}
  */
 function brandSet(mode, changes) {
-    var gray = baseColors[mode];
-    var set = override(gray, changes);
-    var page = set.background.default;
-    var grayPage = gray.background.default;
+    const gray = baseColors[mode];
+    const set = override(gray, changes);
+    const page = set.background.default;
+    const grayPage = gray.background.default;
     // Lines, borders and hover fills are faint, so they also never drop below what the plain gray gives on this page.
     /** @param {string} hex @param {boolean} faint */
-    var tint = function (hex, faint) {
-        return tintLike(page, page, hex, faint && contrastRatio(hex, page) > contrastRatio(hex, grayPage) ? page : grayPage);
-    };
+    const tint = (hex, faint) => tintLike(page, page, hex, faint && contrastRatio(hex, page) > contrastRatio(hex, grayPage) ? page : grayPage);
     /** @type {any} */
-    var tinted = {};
-    var _loop_1 = function (group, keys) {
-        tinted[group] = Object.fromEntries(keys.map(function (key) { return [key, tint(/** @type {any} */ (gray)[group][key], group !== 'primary')]; }));
-    };
-    for (var _i = 0, _a = Object.entries(TINTED); _i < _a.length; _i++) {
-        var _b = _a[_i], group = _b[0], keys = _b[1];
-        _loop_1(group, keys);
+    const tinted = {};
+    for (const [group, keys] of Object.entries(TINTED)) {
+        tinted[group] = Object.fromEntries(keys.map((key) => [key, tint(/** @type {any} */ (gray)[group][key], group !== 'primary')]));
     }
     // A selected item takes the hue of the theme's text.
     tinted.primary.dark = tintLike(set.text.primary, page, gray.primary.dark, grayPage);
     return override(set, tinted);
 }
-var forestLight = brandSet('light', {
+const forestLight = brandSet('light', {
     text: { primary: '#1C2213', secondary: '#515E3C', disabled: '#8A9670' },
     accent: { main: '#3A5018', dark: '#2F4213', light: '#4F6B28', contrast: '#E7ECDA' },
     secondary: { main: '#5D6849', dark: '#3B4628', light: '#6E7A5A' },
     background: { default: '#D9E5C7', accent100: '#E2ECD4', accent200: '#EBF1E0', accent300: '#F4F7EC' },
 });
-var forestDark = brandSet('dark', {
+const forestDark = brandSet('dark', {
     text: { primary: '#D9E5C7', secondary: '#9DAA85', disabled: '#6D7956' },
     accent: { main: '#B9D283', dark: '#A3BE6B', light: '#CFE3A3', contrast: '#1C2213' },
     secondary: { main: '#5D6849', dark: '#3B4628', light: '#6E7A5A' },
@@ -425,51 +426,51 @@ var forestDark = brandSet('dark', {
 });
 // Clay, Indigo and Wine follow default's shape (tinted secondary per mode, so secondary buttons keep the
 // text.primary label) with the brand hue in text, accent, secondary and background.
-var clayLight = brandSet('light', {
+const clayLight = brandSet('light', {
     text: { primary: '#2B1F12', secondary: '#6B5640', disabled: '#A8957C' },
     accent: { main: '#C8873A', dark: '#B97A30', light: '#DDA661', contrast: '#1C130A' },
     secondary: { main: '#CDB49A', dark: '#B89A7C', light: '#E2D1BE' },
     background: { default: '#EDE0CC', accent100: '#F2E8D9', accent200: '#F7F0E6', accent300: '#FCF8F2' },
 });
-var clayDark = brandSet('dark', {
+const clayDark = brandSet('dark', {
     text: { primary: '#F2E2CE', secondary: '#C2AD93', disabled: '#7A6A57' },
     accent: { main: '#F2D57E', dark: '#D9B26A', light: '#F7E4A8', contrast: '#2B1F12' },
     secondary: { main: '#5C4630', dark: '#4D3A27', light: '#75593D' },
     background: { default: '#2A2119', accent100: '#362A1F', accent200: '#45362A', accent300: '#514034' },
 });
-var indigoLight = brandSet('light', {
+const indigoLight = brandSet('light', {
     text: { primary: '#111A2E', secondary: '#4A5670', disabled: '#8F99AD' },
     accent: { main: '#204F8C', dark: '#162D59', light: '#548DBF', contrast: '#FFFFFF' },
     secondary: { main: '#B4C6DC', dark: '#8EA6C4', light: '#CFDCEA' },
     background: { default: '#DDE6F0', accent100: '#E6EDF5', accent200: '#EEF3F9', accent300: '#F7F9FC' },
 });
-var indigoDark = brandSet('dark', {
+const indigoDark = brandSet('dark', {
     text: { primary: '#E3ECF5', secondary: '#A3B2C8', disabled: '#637089' },
     accent: { main: '#C2E0F2', dark: '#9FC6E3', light: '#DCEEF8', contrast: '#162D59' },
     secondary: { main: '#344566', dark: '#2B3A57', light: '#44587F' },
     background: { default: '#141C2E', accent100: '#1C263B', accent200: '#29354D', accent300: '#33405A' },
 });
-var wineLight = brandSet('light', {
+const wineLight = brandSet('light', {
     text: { primary: '#2A1622', secondary: '#6A4A5C', disabled: '#A68B99' },
     accent: { main: '#834463', dark: '#6B3550', light: '#A0657F', contrast: '#F2EDE4' },
     secondary: { main: '#D5BCC8', dark: '#BF93A8', light: '#E6D4DC' },
     background: { default: '#EEE4E4', accent100: '#F3EBEA', accent200: '#F7F2F0', accent300: '#FCF9F7' },
 });
-var wineDark = brandSet('dark', {
+const wineDark = brandSet('dark', {
     text: { primary: '#F2EDE4', secondary: '#C2AAB6', disabled: '#7D6672' },
     accent: { main: '#E2B4CC', dark: '#BF93A8', light: '#F0D2E1', contrast: '#2C1A26' },
     secondary: { main: '#4E3346', dark: '#43293C', light: '#634257' },
     background: { default: '#2A1F28', accent100: '#352833', accent200: '#453541', accent300: '#51404D' },
 });
 /** @param {typeof base.colors.light} light @param {typeof base.colors.light} dark */
-var themeSets = function (light, dark) { return withTooltips(withSemanticKeys(light, 'light'), withSemanticKeys(dark, 'dark')); };
+const themeSets = (light, dark) => withTooltips(withSemanticKeys(light, 'light'), withSemanticKeys(dark, 'dark'));
 // The derived light info.text (#006BAB) is 4.33:1 on forest's background (4.37 on clay's); #0068A3 is the lightest step that reaches 4.5.
 /**
  * @template {typeof base.colors.light} S
  * @param {S} set
  * @returns {S}
  */
-var withForestInfoText = function (set) { return (__assign(__assign({}, set), { info: __assign(__assign({}, set.info), { text: '#0068A3', textHover: '#0068A3' }) })); };
+const withForestInfoText = (set) => ({ ...set, info: { ...set.info, text: '#0068A3', textHover: '#0068A3' } });
 // Forest's secondary.main (#5D6849) takes a white label (5.93:1) in both modes: text.primary gives 2.75:1 on it
 // in light. The ramp was one step lighter until 2.12.0 (main #6E7A5A, 4.57:1).
 /**
@@ -478,7 +479,7 @@ var withForestInfoText = function (set) { return (__assign(__assign({}, set), { 
  * @param {string} contrast
  * @returns {S}
  */
-var withSecondaryContrast = function (set, contrast) { return (__assign(__assign({}, set), { secondary: __assign(__assign({}, set.secondary), { contrast: contrast }) })); };
+const withSecondaryContrast = (set, contrast) => ({ ...set, secondary: { ...set.secondary, contrast } });
 // Tooltips are inverted surfaces: each mode takes the other mode's accent300 and text.primary of the same theme.
 /**
  * @template {typeof base.colors.light} S
@@ -486,15 +487,19 @@ var withSecondaryContrast = function (set, contrast) { return (__assign(__assign
  * @param {S} dark
  * @returns {{ light: S, dark: S }}
  */
-var withTooltips = function (light, dark) { return ({
-    light: __assign(__assign({}, light), { misc: __assign(__assign({}, light.misc), { tooltipBg: dark.background.accent300, tooltipText: dark.text.primary }) }),
-    dark: __assign(__assign({}, dark), { misc: __assign(__assign({}, dark.misc), { tooltipBg: light.background.accent300, tooltipText: light.text.primary }) }),
-}); };
-var defaultSets = withTooltips(withSemanticKeys(baseColors.light, 'light'), withSemanticKeys(baseColors.dark, 'dark'));
-var forestSets = withTooltips(withSecondaryContrast(withForestInfoText(withSemanticKeys(forestLight, 'light')), '#FFFFFF'), withSecondaryContrast(withSemanticKeys(forestDark, 'dark'), '#FFFFFF'));
-module.exports = __assign(__assign({}, base), { colors: defaultSets, themes: {
+const withTooltips = (light, dark) => ({
+    light: { ...light, misc: { ...light.misc, tooltipBg: dark.background.accent300, tooltipText: dark.text.primary } },
+    dark: { ...dark, misc: { ...dark.misc, tooltipBg: light.background.accent300, tooltipText: light.text.primary } },
+});
+const defaultSets = withTooltips(withSemanticKeys(baseColors.light, 'light'), withSemanticKeys(baseColors.dark, 'dark'));
+const forestSets = withTooltips(withSecondaryContrast(withForestInfoText(withSemanticKeys(forestLight, 'light')), '#FFFFFF'), withSecondaryContrast(withSemanticKeys(forestDark, 'dark'), '#FFFFFF'));
+module.exports = {
+    ...base,
+    colors: defaultSets,
+    themes: {
         forest: forestSets,
         clay: withTooltips(withForestInfoText(withSemanticKeys(clayLight, 'light')), withSemanticKeys(clayDark, 'dark')),
         indigo: themeSets(indigoLight, indigoDark),
         wine: themeSets(wineLight, wineDark),
-    } });
+    },
+};

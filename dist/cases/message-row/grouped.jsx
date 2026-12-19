@@ -9,7 +9,7 @@ import { Center, Stack } from '../../components/layout';
 // A real app builds each date line from the message times, in the reader's time zone, and labels the
 // days 'Today', 'Yesterday', or the full date with the year. These lines are fixed, so the times sit
 // near midday UTC, where the date is the same in most time zones.
-var days = [
+const days = [
     {
         label: 'Monday, January 13, 2025',
         rows: [
@@ -27,10 +27,10 @@ var days = [
         ],
     },
 ];
-var FIVE_MINUTES = 5 * 60 * 1000;
+const FIVE_MINUTES = 5 * 60 * 1000;
 // A follow-on row: the same sender as the row above, less than 5 minutes later and on the same day.
 function followsOn(rows, i) {
-    var prev = rows[i - 1];
+    const prev = rows[i - 1];
     return (!!prev &&
         prev.from === rows[i].from &&
         rows[i].at.getTime() - prev.at.getTime() < FIVE_MINUTES &&
@@ -42,14 +42,14 @@ export default function MessageRowGrouped() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="medium">
-          {days.map(function (day) { return (<Stack key={day.label} gap="small">
+          {days.map((day) => (<Stack key={day.label} gap="small">
               <Line label={day.label}/>
-              {day.rows.map(function (m, i) { return (<Message key={m.id} 
+              {day.rows.map((m, i) => (<Message key={m.id} 
             // A compact row shows no name, so its aria-label carries it.
             aria-label={m.from} compact={followsOn(day.rows, i)} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>
                   <Paragraph measure="none">{m.text}</Paragraph>
-                </Message>); })}
-            </Stack>); })}
+                </Message>))}
+            </Stack>))}
         </Stack>
       </Stack>
     </Center>);

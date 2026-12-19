@@ -7,13 +7,9 @@ import Image from '../../components/image';
 import Tag from '../../components/tag';
 import { PageSection } from '../../components/layout';
 // Stand-ins for pictures of the product. A real page passes screenshots.
-var picture = function (shapes, fill) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 270'%3E%3Crect width='480' height='270' fill='%23".concat(fill, "'/%3E").concat(shapes, "%3C/svg%3E");
-};
-var box = function (x, y, w, h, fill) {
-    return "%3Crect x='".concat(x, "' y='").concat(y, "' width='").concat(w, "' height='").concat(h, "' rx='10' fill='%23").concat(fill, "'/%3E");
-};
-var features = [
+const picture = (shapes, fill) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 270'%3E%3Crect width='480' height='270' fill='%23${fill}'/%3E${shapes}%3C/svg%3E`;
+const box = (x, y, w, h, fill) => `%3Crect x='${x}' y='${y}' width='${w}' height='${h}' rx='10' fill='%23${fill}'/%3E`;
+const features = [
     {
         title: 'Channels',
         body: 'A channel for each subject, open to the whole team.',
@@ -60,7 +56,7 @@ export default function FeatureGridPictures() {
         {/* Three across from lg, two on a tablet, one on a phone, with hairlines between the cards. No card is a link, so no picture grows.
             Two features come with the paid plan and say so with a 'Pro' tag beside the title. */}
         <CardGrid columns={3} ruled>
-          {features.map(function (f) { return (<Card key={f.title} look="open" picture={<Image src={f.src} alt={f.alt} width={480} height={270}/>} pictureRatio={16 / 9} title={f.title} tag={f.pro ? <Tag variant="contained" size="small" label="Pro"/> : undefined} body={f.body}/>); })}
+          {features.map((f) => (<Card key={f.title} look="open" picture={<Image src={f.src} alt={f.alt} width={480} height={270}/>} pictureRatio={16 / 9} title={f.title} tag={f.pro ? <Tag variant="contained" size="small" label="Pro"/> : undefined} body={f.body}/>))}
         </CardGrid>
       </PageSection>
     </PageShell>);

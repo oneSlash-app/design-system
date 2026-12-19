@@ -6,18 +6,18 @@ import Paragraph from '../../components/paragraph';
 import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var savedText = 'Ship the new onboarding in October.';
+const savedText = 'Ship the new onboarding in October.';
 export default function UnsavedChangesSaveOrDiscard() {
-    var _a = useState(savedText), saved = _a[0], setSaved = _a[1];
-    var _b = useState('Ship the new onboarding in October. Hire two designers by November.'), draft = _b[0], setDraft = _b[1];
-    var _c = useState(true), editorOpen = _c[0], setEditorOpen = _c[1];
+    const [saved, setSaved] = useState(savedText);
+    const [draft, setDraft] = useState('Ship the new onboarding in October. Hire two designers by November.');
+    const [editorOpen, setEditorOpen] = useState(true);
     // Opens on the question, as if the person just chose Close with changes not saved.
-    var _d = useState(true), asking = _d[0], setAsking = _d[1];
-    var _e = useState(false), saving = _e[0], setSaving = _e[1];
-    var timer = useRef();
+    const [asking, setAsking] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    var changed = draft !== saved;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const changed = draft !== saved;
     function handleOpenEditor() {
         setDraft(saved);
         setEditorOpen(true);
@@ -46,7 +46,7 @@ export default function UnsavedChangesSaveOrDiscard() {
             return;
         setSaving(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setSaving(false);
             setSaved(draft);
             setAsking(false);
@@ -67,7 +67,7 @@ export default function UnsavedChangesSaveOrDiscard() {
     return (<Center width="page">
       <Stack gap="medium">
         <Heading level={1} size="h5">Q3 plan</Heading>
-        <TextField id="unsaved-changes-guard-body" label="Plan" multiline maxRows={4} value={draft} onChange={function (e) { return setDraft(e.target.value); }}/>
+        <TextField id="unsaved-changes-guard-body" label="Plan" multiline maxRows={4} value={draft} onChange={(e) => setDraft(e.target.value)}/>
         <Cluster gap="small">
           <Button size="small" type="tertiary" state="enabled" label="Close Draft" onClickButton={handleCloseEditor}/>
         </Cluster>

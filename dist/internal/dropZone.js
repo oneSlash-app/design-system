@@ -2,16 +2,16 @@
 // the drag state DropZone and Composer share.
 import { useEffect, useRef, useState } from 'react';
 function matchesType(file, pattern) {
-    var p = pattern.trim().toLowerCase();
+    const p = pattern.trim().toLowerCase();
     if (!p)
         return false;
-    var name = file.name.toLowerCase();
+    const name = file.name.toLowerCase();
     if (p.startsWith('.'))
         return name.endsWith(p);
     // A file with no type (some systems give none) is matched by extension only
     if (!file.type)
         return false;
-    var type = file.type.toLowerCase();
+    const type = file.type.toLowerCase();
     if (p.endsWith('/*'))
         return type.startsWith(p.slice(0, -1));
     return type === p;
@@ -21,13 +21,12 @@ function matchesType(file, pattern) {
  * `maxBytes` is refused as `type` or `size`. A good file past the number allowed (one, unless `multiple`; then
  * `maxFiles`) is refused as `count`, in order.
  */
-export function checkFiles(files, _a) {
-    var accept = _a.accept, maxBytes = _a.maxBytes, multiple = _a.multiple, maxFiles = _a.maxFiles;
-    var limit = multiple ? (maxFiles !== null && maxFiles !== void 0 ? maxFiles : Infinity) : 1;
-    var accepted = [];
-    var rejected = [];
-    files.forEach(function (file, index) {
-        if (accept && accept.length > 0 && !accept.some(function (p) { return matchesType(file, p); })) {
+export function checkFiles(files, { accept, maxBytes, multiple, maxFiles }) {
+    const limit = multiple ? (maxFiles ?? Infinity) : 1;
+    const accepted = [];
+    const rejected = [];
+    files.forEach((file, index) => {
+        if (accept && accept.length > 0 && !accept.some((p) => matchesType(file, p))) {
             rejected.push({ name: file.name, reason: 'type' });
         }
         else if (maxBytes !== undefined && file.size > maxBytes) {
@@ -40,45 +39,44 @@ export function checkFiles(files, _a) {
             accepted.push(index);
         }
     });
-    return { accepted: accepted, rejected: rejected };
+    return { accepted, rejected };
 }
-var hasFiles = function (e) { var _a, _b; return Array.from((_b = (_a = e.dataTransfer) === null || _a === void 0 ? void 0 : _a.types) !== null && _b !== void 0 ? _b : []).includes('Files'); };
+const hasFiles = (e) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 /**
  * The handlers for a box that takes dropped files, and whether a file drag is over it. Only a drag whose types
  * include 'Files' is handled, so a text drag stays native. The state clears on drag leave, on drop and when the
  * drag is cancelled.
  */
-export function useFileDrag(_a) {
-    var off = _a.off, ignore = _a.ignore, onFiles = _a.onFiles;
+export function useFileDrag({ off, ignore, onFiles }) {
     // Entering a child fires dragenter before the parent's dragleave, so count them to keep the state steady
-    var depth = useRef(0);
-    var _b = useState(false), dragging = _b[0], setDragging = _b[1];
-    var stop = function () {
+    const depth = useRef(0);
+    const [dragging, setDragging] = useState(false);
+    const stop = () => {
         depth.current = 0;
         setDragging(false);
     };
     // A drag cancelled with Escape, or dropped somewhere else, may not reach the box: clear on the page's events
-    useEffect(function () {
+    useEffect(() => {
         if (!dragging)
             return;
-        var onKey = function (e) {
+        const onKey = (e) => {
             if (e.key === 'Escape')
                 stop();
         };
         window.addEventListener('drop', stop);
         window.addEventListener('dragend', stop);
         window.addEventListener('keydown', onKey);
-        return function () {
+        return () => {
             window.removeEventListener('drop', stop);
             window.removeEventListener('dragend', stop);
             window.removeEventListener('keydown', onKey);
         };
     }, [dragging]);
-    useEffect(function () {
+    useEffect(() => {
         if (off || ignore)
             stop();
     }, [off, ignore]);
-    var onDragEnter = function (e) {
+    const onDragEnter = (e) => {
         if (off || !hasFiles(e))
             return;
         e.preventDefault();
@@ -87,19 +85,19 @@ export function useFileDrag(_a) {
         depth.current += 1;
         setDragging(true);
     };
-    var onDragOver = function (e) {
+    const onDragOver = (e) => {
         if (off || !hasFiles(e))
             return;
         e.preventDefault();
     };
-    var onDragLeave = function (e) {
+    const onDragLeave = (e) => {
         if (off || !hasFiles(e))
             return;
         depth.current = Math.max(0, depth.current - 1);
         if (depth.current === 0)
             setDragging(false);
     };
-    var onDrop = function (e) {
+    const onDrop = (e) => {
         if (off || !hasFiles(e))
             return;
         e.preventDefault();
@@ -108,5 +106,5 @@ export function useFileDrag(_a) {
             return;
         onFiles(Array.from(e.dataTransfer.files));
     };
-    return { dragging: dragging, dropProps: { onDragEnter: onDragEnter, onDragOver: onDragOver, onDragLeave: onDragLeave, onDrop: onDrop } };
+    return { dragging, dropProps: { onDragEnter, onDragOver, onDragLeave, onDrop } };
 }

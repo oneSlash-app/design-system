@@ -15,48 +15,47 @@ import { Stack } from '../../components/layout';
 // The example checks nothing real and sends nothing. It accepts one made-up passphrase, 'acme-demo', so you can see both outcomes.
 // A real page asks its server. The server checks the password and sets a cookie, and it sends the private content only to a visitor with that cookie. The page never holds the secret.
 // A stand-in for a screen. A real page passes its own picture.
-var screen = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3C/svg%3E";
-var PASSPHRASE = 'acme-demo';
+const screen = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23eef2f6'/%3E%3Crect x='120' y='120' width='460' height='480' rx='24' fill='%23ffffff'/%3E%3Crect x='680' y='120' width='480' height='220' rx='24' fill='%23dfe7ef'/%3E%3Crect x='680' y='380' width='480' height='220' rx='24' fill='%232f6b4f'/%3E%3C/svg%3E";
+const PASSPHRASE = 'acme-demo';
 export default function PasswordGateInline() {
-    var _a = useState(''), password = _a[0], setPassword = _a[1];
-    var _b = useState(''), error = _b[0], setError = _b[1];
-    var _c = useState(false), checking = _c[0], setChecking = _c[1];
-    var _d = useState(false), unlocked = _d[0], setUnlocked = _d[1];
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [checking, setChecking] = useState(false);
+    const [unlocked, setUnlocked] = useState(false);
     // A new key remounts the field with focus, so a wrong password leaves the cursor in the field, even after a click on the Button.
-    var _e = useState(0), attempt = _e[0], setAttempt = _e[1];
-    var timer = useRef();
-    var lockAgain = useRef(null);
+    const [attempt, setAttempt] = useState(0);
+    const timer = useRef();
+    const lockAgain = useRef(null);
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // The field is gone once the work shows, so focus moves to the first control in it.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (unlocked)
-            (_a = lockAgain.current) === null || _a === void 0 ? void 0 : _a.focus();
+            lockAgain.current?.focus();
     }, [unlocked]);
     function handleSubmit() {
         if (checking)
             return;
         if (!password.trim()) {
             setError('Enter the password.');
-            setAttempt(function (n) { return n + 1; });
+            setAttempt((n) => n + 1);
             return;
         }
         setError('');
         setChecking(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setChecking(false);
             if (password === PASSPHRASE) {
                 setUnlocked(true);
             }
             else {
                 setError('That password is not right.');
-                setAttempt(function (n) { return n + 1; });
+                setAttempt((n) => n + 1);
             }
         }, 600);
     }
-    var header = (<PageHeader level={1} title="Plan changes, a case study" lede="How we made a plan change clear before anyone pays." facts={[
+    const header = (<PageHeader level={1} title="Plan changes, a case study" lede="How we made a plan change clear before anyone pays." facts={[
             { label: 'Role', value: 'Lead designer' },
             { label: 'Team', value: '4 people' },
             { label: 'Year', value: '2026' },
@@ -73,7 +72,7 @@ export default function PasswordGateInline() {
               <Image src={screen} alt="A plan change screen: the current plan beside the new plan, with the new price in green" width={1280} height={720}/>
             </Figure>
             <Stack align="start">
-              <Button ref={lockAgain} size="medium" type="secondary" state="enabled" label="Lock Again" onClickButton={function () { setUnlocked(false); setPassword(''); }}/>
+              <Button ref={lockAgain} size="medium" type="secondary" state="enabled" label="Lock Again" onClickButton={() => { setUnlocked(false); setPassword(''); }}/>
             </Stack>
           </Stack>) : (<Surface padding="large">
             <Stack gap="large">
@@ -82,7 +81,7 @@ export default function PasswordGateInline() {
                 The password comes by email. <Link href="#contact">Ask for the password</Link>.
               </Paragraph>
               <Form aria-label="Private work" onSubmit={handleSubmit}>
-                <TextField key={attempt} id="password-gate-inline-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={function (e) { setPassword(e.target.value); setError(''); }}/>
+                <TextField key={attempt} id="password-gate-inline-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }}/>
                 <Stack align="start">
                   <Button size="medium" type="primary" state="enabled" label="View Work" htmlType="submit" loading={checking}/>
                 </Stack>

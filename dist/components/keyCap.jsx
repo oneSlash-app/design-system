@@ -1,5 +1,5 @@
 import React from 'react';
-var sizes = {
+const sizes = {
     small: 'min-w-5 h-5 px-1 text-caption',
     medium: 'min-w-6 h-6 px-1.5 text-body2',
 };
@@ -9,12 +9,11 @@ var sizes = {
  * reads ('Cmd', 'Ctrl', 'Shift', 'Enter'), never as symbols alone. A menu row shows its shortcut as text in
  * `MenuItem`'s `tag`, not as caps.
  */
-export default function KeyCap(_a) {
-    var keys = _a.keys, _b = _a.size, size = _b === void 0 ? 'small' : _b;
+export default function KeyCap({ keys, size = 'small' }) {
     return (<kbd className="inline-flex items-center gap-1 font-mono">
-      {keys.map(function (key, i) { return (<kbd key={"".concat(key, "-").concat(i)} className={"inline-flex items-center justify-center rounded-control border border-b-2 border-misc-divider bg-background-panel font-mono text-fg-primary ".concat(sizes[size])}>
+      {keys.map((key, i) => (<kbd key={`${key}-${i}`} className={`inline-flex items-center justify-center rounded-control border border-b-2 border-misc-divider bg-background-panel font-mono text-fg-primary ${sizes[size]}`}>
           {key}
-        </kbd>); })}
+        </kbd>))}
     </kbd>);
 }
 export { KeyCap };

@@ -19,29 +19,29 @@ import TableCell from '../../components/tableCell';
 import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app reads this from the person's role. Only an admin can change billing.
-var isAdmin = true;
+const isAdmin = true;
 // A real app reads this from the server: set when the last payment failed.
-var failedPayment = { fixBy: 'Nov 30, 2026' };
-var invoices = [
+const failedPayment = { fixBy: 'Nov 30, 2026' };
+const invoices = [
     { id: 'inv-0', kind: 'charge', date: 'Nov 1, 2026', amount: 24, status: 'Paid' },
     { id: 'ref-1', kind: 'refund', date: 'Oct 16, 2026', amount: -12, status: 'Issued' },
     { id: 'inv-1', kind: 'charge', date: 'Oct 1, 2026', amount: 24, status: 'Paid' },
 ];
 export default function BillingPageSelfServe() {
-    var _a = useState(false), canceling = _a[0], setCanceling = _a[1];
-    var _b = useState(false), confirmOpen = _b[0], setConfirmOpen = _b[1];
-    var _c = useState(false), busy = _c[0], setBusy = _c[1];
-    var timer = useRef();
+    const [canceling, setCanceling] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // Stands in for the request to the server.
     function request(done) {
         if (busy)
             return;
         setBusy(true);
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setBusy(false);
             done();
         }, 1200);
@@ -55,7 +55,7 @@ export default function BillingPageSelfServe() {
     return (<Center width="page">
       <Stack gap="xlarge">
         <TitleBar title="Billing"/>
-        {failedPayment && (<Alert type="error" variant="inline" autoDismiss={false} message={"Your last payment did not go through. Update the payment method by ".concat(failedPayment.fixBy, " to keep Pro.")}/>)}
+        {failedPayment && (<Alert type="error" variant="inline" autoDismiss={false} message={`Your last payment did not go through. Update the payment method by ${failedPayment.fixBy} to keep Pro.`}/>)}
         <SettingsSection id="billing-page-plan" title="Plan" description="What Acme pays for.">
           <Stack gap="small">
             <Cluster gap="small">
@@ -63,11 +63,11 @@ export default function BillingPageSelfServe() {
               {failedPayment && <Tag variant="dot" size="small" color="error" label="Past due"/>}
               {canceling && <Tag variant="dot" size="small" color="warning" label="Canceling"/>}
             </Cluster>
-            <Paragraph size="body2" measure="none">{"".concat(formatMoney(8), " per member per month")}</Paragraph>
+            <Paragraph size="body2" measure="none">{`${formatMoney(8)} per member per month`}</Paragraph>
             <Paragraph tone="secondary" size="body2" measure="none">{canceling ? 'Pro ends on Dec 1, 2026.' : 'Renews on Dec 1, 2026.'}</Paragraph>
           </Stack>
           {isAdmin ? (<Cluster gap="small">
-              {canceling ? (<Button size="small" type="primary" state="enabled" label="Resume Plan" loading={busy} onClickButton={function () { return request(function () { return setCanceling(false); }); }}/>) : (<Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={function () { return router.push('/settings/billing/plans'); }}/>)}
+              {canceling ? (<Button size="small" type="primary" state="enabled" label="Resume Plan" loading={busy} onClickButton={() => request(() => setCanceling(false))}/>) : (<Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={() => router.push('/settings/billing/plans')}/>)}
             </Cluster>) : (<Paragraph tone="secondary" size="body2" measure="none">Only admins can change billing.</Paragraph>)}
         </SettingsSection>
         <SettingsSection id="billing-page-usage" title="Usage" description="This month.">
@@ -102,15 +102,15 @@ export default function BillingPageSelfServe() {
                 <TableHeaderCell width="130px">Download</TableHeaderCell>
               </TableRow>
             </TableHeader>
-            {invoices.map(function (inv) { return (<TableRow key={inv.id}>
+            {invoices.map((inv) => (<TableRow key={inv.id}>
                 <TableCell width="140px">{inv.date}</TableCell>
                 <TableCell width="110px" align="right">{formatMoney(inv.amount)}</TableCell>
                 <TableCell><Tag variant="textOnly" size="small" label={inv.status}/></TableCell>
                 <TableCell width="130px">
                   {/* A real app links to the file on its own server. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={"Download ".concat(inv.kind === 'refund' ? 'refund' : 'invoice', " for ").concat(inv.date, ", opens in a new tab")} actionIcon="ExternalLink" href={"https://acme.example/invoices/".concat(inv.id, ".pdf")} openInNewTab/>
+                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab/>
                 </TableCell>
-              </TableRow>); })}
+              </TableRow>))}
           </TableContainer>
           <Link href="/settings/billing/invoices" size="body2">See All Invoices</Link>
         </SettingsSection>
@@ -119,13 +119,13 @@ export default function BillingPageSelfServe() {
         <SettingsSection id="billing-page-cancel" tone="danger" title="End plan" description="Pro stays on until Dec 1, 2026.">
             <Paragraph size="body2" measure="none">Acme goes back to Free on Dec 1, 2026. Its members and messages stay.</Paragraph>
             <Cluster>
-              <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={function () { return setConfirmOpen(true); }}/>
+              <Button size="small" type="secondary" state="enabled" label="End Plan" onClickButton={() => setConfirmOpen(true)}/>
             </Cluster>
           </SettingsSection>)}
       </Stack>
       <Modal isOpen={confirmOpen} size="small" title="End Plan" onClose={handleClose} actions={<>
             <Button size="small" type="tertiary" state={busy ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
-            <Button size="small" type="primary" state="enabled" label="End Plan" loading={busy} onClickButton={function () { return request(function () { setConfirmOpen(false); setCanceling(true); }); }}/>
+            <Button size="small" type="primary" state="enabled" label="End Plan" loading={busy} onClickButton={() => request(() => { setConfirmOpen(false); setCanceling(true); })}/>
           </>}>
         <Paragraph measure="none">Pro stays on until Dec 1, 2026. After that Acme is on Free, which allows 3 members and 50 AI agent responses a month.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">Nothing is deleted. You can resume the plan until then.</Paragraph>

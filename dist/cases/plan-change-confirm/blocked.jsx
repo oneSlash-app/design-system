@@ -8,23 +8,23 @@ import Link from '../../components/link';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app counts these on the server. Free allows 3 members and 1 connected repository.
-var exceeded = [
+const exceeded = [
     { id: 'members', text: 'Free allows 3 members. Acme has 7.', fix: 'Manage Members', href: '/settings/members' },
     { id: 'repos', text: 'Free allows 1 connected repository. Acme has 2.', fix: 'Manage Repositories', href: '/settings/repositories' },
 ];
 export default function PlanChangeConfirmBlocked() {
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
-    var _b = useState(false), checking = _b[0], setChecking = _b[1];
-    var timer = useRef();
+    const [open, setOpen] = useState(true);
+    const [checking, setChecking] = useState(false);
+    const timer = useRef();
     // Stops the check if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // The limits are checked before the Modal opens, so the person never reads 'Downgrade' and then a refusal.
     function handleCheck() {
         if (checking)
             return;
         setChecking(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setChecking(false);
             setOpen(true);
         }, 600);
@@ -37,12 +37,12 @@ export default function PlanChangeConfirmBlocked() {
           <Button size="small" type="tertiary" state="enabled" label="Downgrade to Free" loading={checking} onClickButton={handleCheck}/>
         </Cluster>
       </Stack>
-      <Modal isOpen={open} size="small" title="Downgrade to Free" onClose={function () { return setOpen(false); }} actions={<Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={function () { return setOpen(false); }}/>}>
+      <Modal isOpen={open} size="small" title="Downgrade to Free" onClose={() => setOpen(false)} actions={<Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={() => setOpen(false)}/>}>
         <Paragraph measure="none">Acme cannot move to Free yet. It is over two limits.</Paragraph>
-        <List size="body2" marker="dot" items={exceeded.map(function (e) { return (<Stack key={e.id} gap="small" align="start">
+        <List size="body2" marker="dot" items={exceeded.map((e) => (<Stack key={e.id} gap="small" align="start">
               <Paragraph size="body2" measure="none">{e.text}</Paragraph>
               <Link href={e.href} size="body2">{e.fix}</Link>
-            </Stack>); })}/>
+            </Stack>))}/>
       </Modal>
     </Center>);
 }

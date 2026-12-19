@@ -20,27 +20,32 @@ import Heading from '../../components/heading';
 import List from '../../components/list';
 import { Grid, PageSection, Stack } from '../../components/layout';
 // One part, documented. A real site builds the props and the code from the part's own source.
-var sections = [
+const sections = [
     { id: 'docs-component-page-example', label: 'Example' },
     { id: 'docs-component-page-props', label: 'Props' },
     { id: 'docs-component-page-use', label: 'When to use it' },
 ];
-var code = "<Tag\n  variant=\"contained\"\n  size=\"medium\"\n  color=\"success\"\n  label=\"Paid\"\n/>";
+const code = `<Tag
+  variant="contained"
+  size="medium"
+  color="success"
+  label="Paid"
+/>`;
 // The page's place, from the top level down. The last level is this page, so it is not a link.
-var trail = [
+const trail = [
     { label: 'Docs', href: '/docs' },
     { label: 'Components', href: '/docs/components' },
     { label: 'Tag' },
 ];
 // Prop, Type, Default, Description
-var props = [
+const props = [
     { name: 'variant', type: "'contained' | 'textOnly' | 'dot'", initial: 'None, required', text: 'How it is drawn: a filled pill, text only, or a dot before the text.' },
     { name: 'size', type: "'medium' | 'small' | 'tiny'", initial: 'None, required', text: 'How large it is set.' },
     { name: 'state', type: "'enabled' | 'selected'", initial: "'enabled'", text: 'Selected draws the tag as chosen, such as an active filter.' },
     { name: 'label', type: 'ReactNode', initial: 'None, required', text: 'The words in the tag.' },
 ];
 export default function DocsComponentPageReference() {
-    var _a = useState('example'), view = _a[0], setView = _a[1];
+    const [view, setView] = useState('example');
     return (<PageShell aside={<OnThisPage items={sections}/>}>
       <Stack gap="giant">
         <Stack gap="large">
@@ -52,8 +57,8 @@ export default function DocsComponentPageReference() {
           <Stack gap="large">
             {/* The tabs only switch what is shown. Both panels are in the server HTML. */}
             <TabsContainer aria-label="Example views">
-              <Tab id="docs-component-page-tab-example" controls="docs-component-page-panel-example" size="small" label="Example" isSelected={view === 'example'} onClickTab={function () { return setView('example'); }}/>
-              <Tab id="docs-component-page-tab-code" controls="docs-component-page-panel-code" size="small" label="Code" isSelected={view === 'code'} onClickTab={function () { return setView('code'); }}/>
+              <Tab id="docs-component-page-tab-example" controls="docs-component-page-panel-example" size="small" label="Example" isSelected={view === 'example'} onClickTab={() => setView('example')}/>
+              <Tab id="docs-component-page-tab-code" controls="docs-component-page-panel-code" size="small" label="Code" isSelected={view === 'code'} onClickTab={() => setView('code')}/>
             </TabsContainer>
             <TabPanel id="docs-component-page-panel-example" labelledBy="docs-component-page-tab-example" selected={view === 'example'}>
               <Surface align="center" minHeight="short">
@@ -77,12 +82,12 @@ export default function DocsComponentPageReference() {
                 <TableHeaderCell>Description</TableHeaderCell>
               </TableRow>
             </TableHeader>
-            {props.map(function (p) { return (<TableRow key={p.name}>
+            {props.map((p) => (<TableRow key={p.name}>
                 <TableCell width="120px">{p.name}</TableCell>
                 <TableCell width="260px">{p.type}</TableCell>
                 <TableCell width="140px">{p.initial}</TableCell>
                 <TableCell>{p.text}</TableCell>
-              </TableRow>); })}
+              </TableRow>))}
           </TableContainer>
         </PageSection>
         <PageSection gap="xlarge">

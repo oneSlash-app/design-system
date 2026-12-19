@@ -11,39 +11,38 @@ import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads this from the session.
-var me = 'Dana Lee';
-var question = { from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'When does the launch email go out?' };
-var mine = { from: me, at: new Date('2025-01-15T11:42:00Z') };
+const me = 'Dana Lee';
+const question = { from: 'Ben Carter', at: new Date('2025-01-15T11:40:00Z'), text: 'When does the launch email go out?' };
+const mine = { from: me, at: new Date('2025-01-15T11:42:00Z') };
 export default function MessageEditInPlace() {
-    var _a = useState('Thursday at 9:00.'), text = _a[0], setText = _a[1];
-    var _b = useState(false), edited = _b[0], setEdited = _b[1];
+    const [text, setText] = useState('Thursday at 9:00.');
+    const [edited, setEdited] = useState(false);
     // Opens with the message in edit mode, as if the person just chose Edit.
-    var _c = useState(true), editing = _c[0], setEditing = _c[1];
-    var _d = useState('Thursday at 9:00.'), draft = _d[0], setDraft = _d[1];
-    var _e = useState(false), saving = _e[0], setSaving = _e[1];
-    var timer = useRef();
-    var field = useRef(null);
-    var editButton = useRef(null);
+    const [editing, setEditing] = useState(true);
+    const [draft, setDraft] = useState('Thursday at 9:00.');
+    const [saving, setSaving] = useState(false);
+    const timer = useRef();
+    const field = useRef(null);
+    const editButton = useRef(null);
     // On unmount it stops the request.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // Set when the person presses Edit. The example opens in edit mode without it, so nothing takes focus on load.
-    var pressedEdit = useRef(false);
+    const pressedEdit = useRef(false);
     // When the person opens the field, focus it with the caret after the text. When it closes, the field
     // that had focus is gone, so focus goes to the row's Edit button.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (!editing) {
-            (_a = editButton.current) === null || _a === void 0 ? void 0 : _a.focus();
+            editButton.current?.focus();
             return;
         }
         if (!pressedEdit.current || !field.current)
             return;
-        var end = field.current.value.length;
+        const end = field.current.value.length;
         field.current.focus();
         field.current.setSelectionRange(end, end);
     }, [editing]);
     // An empty or unchanged text has nothing to save.
-    var canSave = draft.trim() !== '' && draft.trim() !== text;
+    const canSave = draft.trim() !== '' && draft.trim() !== text;
     function startEditing() {
         pressedEdit.current = true;
         setDraft(text);
@@ -59,7 +58,7 @@ export default function MessageEditInPlace() {
             return;
         setSaving(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setSaving(false);
             setText(draft.trim());
             setEdited(true);
@@ -82,7 +81,7 @@ export default function MessageEditInPlace() {
                 </Tooltip>)}>
             {editing ? (
         // The body becomes a Composer in place. Enter saves and Escape cancels.
-        <Composer ref={field} id="message-edit-text" aria-label="Edit message" value={draft} onChange={setDraft} onSubmit={save} canSubmit={canSave} disabled={saving} onKeyDown={function (e) {
+        <Composer ref={field} id="message-edit-text" aria-label="Edit message" value={draft} onChange={setDraft} onSubmit={save} canSubmit={canSave} disabled={saving} onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                     e.preventDefault();
                     e.stopPropagation();

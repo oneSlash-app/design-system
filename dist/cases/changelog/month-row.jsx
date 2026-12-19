@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import OnThisPage from '../../components/onThisPage';
@@ -18,7 +9,7 @@ import List from '../../components/list';
 import { Cluster, Stack } from '../../components/layout';
 // Made-up entries, newest first, under the month they came out in.
 // The prefix keeps ids unique where several examples share a page. A real site uses the slug: '/changelog#pin-a-message'.
-var months = [
+const months = [
     {
         id: 'changelog-month-2026-11',
         label: 'November 2026',
@@ -46,33 +37,31 @@ var months = [
         ],
     },
 ];
-var kindColor = { New: 'success', Improved: 'info', Fixed: 'default' };
+const kindColor = { New: 'success', Improved: 'info', Fixed: 'default' };
 // The row draws the months only. With the entries in it too, a link to an entry lands below the row.
-var items = months.flatMap(function (month) { return __spreadArray([
-    { id: month.id, label: month.label }
-], month.entries.map(function (_a) {
-    var id = _a.id, title = _a.title;
-    return ({ id: id, label: title, level: 3 });
-}), true); });
+const items = months.flatMap((month) => [
+    { id: month.id, label: month.label },
+    ...month.entries.map(({ id, title }) => ({ id, label: title, level: 3 })),
+]);
 export default function ChangelogMonthRow() {
     return (<PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Changelog" lede="What changed in Acme, newest first."/>
         {/* Right inside the element that holds the months, so it stays in view until the last one ends. */}
         <OnThisPage layout="row" items={items} aria-label="Months"/>
-        {months.map(function (month) { return (<Stack key={month.id} gap="xxlarge">
+        {months.map((month) => (<Stack key={month.id} gap="xxlarge">
             <Heading level={2} size="h4" id={month.id}>{month.label}</Heading>
             <Stack gap="huge">
-              {month.entries.map(function (entry) { return (<Stack key={entry.id} gap="large">
+              {month.entries.map((entry) => (<Stack key={entry.id} gap="large">
                   <Heading level={3} size="h5" id={entry.id}>{entry.title}</Heading>
                   <Cluster>
                     <Tag variant="contained" size="small" color={kindColor[entry.kind]} label={entry.kind}/>
                     <Paragraph tone="secondary" size="body2" measure="none">{entry.date}</Paragraph>
                   </Cluster>
                   <List marker="dot" size="body1" items={entry.changes}/>
-                </Stack>); })}
+                </Stack>))}
             </Stack>
-          </Stack>); })}
+          </Stack>))}
       </Stack>
     </PageShell>);
 }

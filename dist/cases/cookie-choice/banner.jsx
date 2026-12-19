@@ -9,24 +9,23 @@ import Switch from '../../components/switch';
 import SiteHeader from '../../components/siteHeader';
 import PageShell from '../../components/pageShell';
 import { Center, Cluster, Stack } from '../../components/layout';
-var links = [
+const links = [
     { label: 'Features', href: '#features' },
     { label: 'Pricing', href: '#pricing' },
     { label: 'Docs', href: '#docs' },
 ];
 export default function CookieChoiceBanner() {
-    var _a = useState(false), chosen = _a[0], setChosen = _a[1];
-    var _b = useState(false), choosing = _b[0], setChoosing = _b[1];
+    const [chosen, setChosen] = useState(false);
+    const [choosing, setChoosing] = useState(false);
     // Every optional cookie starts off. Only the visitor turns one on.
-    var _c = useState(false), visits = _c[0], setVisits = _c[1];
-    var _d = useState(false), marketing = _d[0], setMarketing = _d[1];
-    var main = useRef(null);
+    const [visits, setVisits] = useState(false);
+    const [marketing, setMarketing] = useState(false);
+    const main = useRef(null);
     // The banner is gone, so focus moves to the page the visitor came to read.
     // This runs after the Modal has tried to give focus back to 'Choose Cookies', which is gone too.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (chosen)
-            (_a = main.current) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true });
+            main.current?.focus({ preventScroll: true });
     }, [chosen]);
     // A real site keeps the choice in the browser, and sets a visit count or marketing cookie only when it is on.
     function choose(next) {
@@ -52,9 +51,9 @@ export default function CookieChoiceBanner() {
               </Stack>
               {/* Accept and Reject have the same weight, side by side. Neither is the page's main action. */}
               <Cluster gap="small">
-                <Button size="medium" type="secondary" state="enabled" label="Accept All" onClickButton={function () { return choose({ visits: true, marketing: true }); }}/>
-                <Button size="medium" type="secondary" state="enabled" label="Reject All" onClickButton={function () { return choose({ visits: false, marketing: false }); }}/>
-                <Button size="medium" type="tertiary" state="enabled" label="Choose Cookies" onClickButton={function () { return setChoosing(true); }}/>
+                <Button size="medium" type="secondary" state="enabled" label="Accept All" onClickButton={() => choose({ visits: true, marketing: true })}/>
+                <Button size="medium" type="secondary" state="enabled" label="Reject All" onClickButton={() => choose({ visits: false, marketing: false })}/>
+                <Button size="medium" type="tertiary" state="enabled" label="Choose Cookies" onClickButton={() => setChoosing(true)}/>
               </Cluster>
             </Stack>
           </Surface>
@@ -70,10 +69,10 @@ export default function CookieChoiceBanner() {
       <Modal isOpen={choosing} size="small" title="Cookie Settings" onClose={handleCancel} actions={<>
             <Button size="small" type="tertiary" state="enabled" label="Cancel" onClickButton={handleCancel}/>
             {/* No choice is saved yet, so Save is enabled at once: saving every switch off is a choice. */}
-            <Button size="small" type="primary" state="enabled" label="Save Choices" onClickButton={function () { return choose({ visits: visits, marketing: marketing }); }}/>
+            <Button size="small" type="primary" state="enabled" label="Save Choices" onClickButton={() => choose({ visits, marketing })}/>
           </>}>
         <Stack gap="medium">
-          <Switch id="cookie-choice-banner-needed" label="Needed to run the site" description="Keeps you logged in. Always on." checked disabled onChange={function () { }}/>
+          <Switch id="cookie-choice-banner-needed" label="Needed to run the site" description="Keeps you logged in. Always on." checked disabled onChange={() => { }}/>
           <Switch id="cookie-choice-banner-visits" label="Visit counts" checked={visits} onChange={setVisits}/>
           <Switch id="cookie-choice-banner-marketing" label="Marketing" checked={marketing} onChange={setMarketing}/>
         </Stack>

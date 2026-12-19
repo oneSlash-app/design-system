@@ -7,20 +7,20 @@ import RadioGroup from '../../components/radioGroup';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import { Cluster, Stack } from '../../components/layout';
-var people = [
+const people = [
     { label: 'Dana Lee', value: 'dana' },
     { label: 'Ben Carter', value: 'ben' },
     { label: 'Omar Reyes', value: 'omar' },
 ];
 export default function SidePaneOver() {
-    var _a = useState(false), open = _a[0], setOpen = _a[1];
+    const [open, setOpen] = useState(false);
     // The person on the task, and the one picked in the sheet before Assign.
-    var _b = useState(''), assigned = _b[0], setAssigned = _b[1];
-    var _c = useState('dana'), picked = _c[0], setPicked = _c[1];
-    var _d = useState(false), saving = _d[0], setSaving = _d[1];
-    var timer = useRef();
+    const [assigned, setAssigned] = useState('');
+    const [picked, setPicked] = useState('dana');
+    const [saving, setSaving] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // Escape, the scrim, Close and Cancel all close it, except while the request runs.
     function close() {
         if (saving)
@@ -32,18 +32,17 @@ export default function SidePaneOver() {
             return;
         setSaving(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
-            var _a, _b;
+        timer.current = setTimeout(() => {
             setSaving(false);
-            setAssigned((_b = (_a = people.find(function (p) { return p.value === picked; })) === null || _a === void 0 ? void 0 : _a.label) !== null && _b !== void 0 ? _b : '');
+            setAssigned(people.find((p) => p.value === picked)?.label ?? '');
             setOpen(false);
         }, 1200);
     }
     return (<PageShell>
       <Stack gap="large">
-        <TitleBar title="Launch plan" actions={<Button size="medium" type="secondary" state="enabled" label="Assign" decoIcon="UserPlus" onClickButton={function () { return setOpen(true); }}/>}/>
+        <TitleBar title="Launch plan" actions={<Button size="medium" type="secondary" state="enabled" label="Assign" decoIcon="UserPlus" onClickButton={() => setOpen(true)}/>}/>
         {/* The result shows here, where the person is looking, so there is no toast. */}
-        <Paragraph tone="secondary" measure="none">{assigned ? "Assigned to ".concat(assigned, ".") : 'Nobody is assigned yet.'}</Paragraph>
+        <Paragraph tone="secondary" measure="none">{assigned ? `Assigned to ${assigned}.` : 'Nobody is assigned yet.'}</Paragraph>
       </Stack>
       <Drawer isOpen={open} onClose={close} side="end" size="small" title="Assign Task" initialFocus="body">
         <Stack gap="large">

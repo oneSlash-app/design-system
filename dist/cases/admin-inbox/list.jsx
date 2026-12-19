@@ -1,15 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import { useEffect, useRef, useState } from 'react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
@@ -23,7 +12,7 @@ import Tooltip from '../../components/tooltip';
 import Skeleton from '../../components/skeleton';
 import EmptyBox from '../../components/emptyBox';
 import { Cluster, Stack } from '../../components/layout';
-var first = [
+const first = [
     { id: 'm1', from: 'Ben Carter', date: 'Nov 16, 2026', text: 'I saw your page about error messages. Do you give talks? We are planning a day for our design team in January.', read: false },
     { id: 'm2', from: 'Omar Reyes', date: 'Nov 15, 2026', text: 'Is the plan changes case study open to everyone? I would like to share it with my team.', read: false },
     { id: 'm3', from: 'Maya Brooks', date: 'Nov 14, 2026', text: 'Thank you for the reading list. I read the piece on poor connections twice.', read: false },
@@ -38,25 +27,25 @@ var first = [
     { id: 'm12', from: 'Raj Patel', date: 'Oct 22, 2026', text: 'Is the About page available as a printable resume?', read: true },
 ];
 export default function AdminInboxList() {
-    var _a = useState(first), messages = _a[0], setMessages = _a[1];
-    var _b = useState(false), failed = _b[0], setFailed = _b[1];
-    var _c = useState(false), busy = _c[0], setBusy = _c[1];
-    var _d = useState(0), refreshes = _d[0], setRefreshes = _d[1];
-    var timer = useRef();
+    const [messages, setMessages] = useState(first);
+    const [failed, setFailed] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [refreshes, setRefreshes] = useState(0);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    var unread = messages.filter(function (m) { return !m.read; }).length;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const unread = messages.filter((m) => !m.read).length;
     function toggle(id) {
-        setMessages(function (list) { return list.map(function (m) { return (m.id === id ? __assign(__assign({}, m), { read: !m.read }) : m); }); });
+        setMessages((list) => list.map((m) => (m.id === id ? { ...m, read: !m.read } : m)));
     }
     function load() {
         if (busy)
             return;
-        var attempt = refreshes + 1;
+        const attempt = refreshes + 1;
         setRefreshes(attempt);
         setBusy(true);
         // Stands in for the request to the server. The second refresh fails, so you can see Try Again.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setBusy(false);
             setFailed(attempt === 2);
         }, 1000);
@@ -64,7 +53,7 @@ export default function AdminInboxList() {
     return (<PageShell>
       <Stack gap="xlarge">
         {/* The header stays while the list loads or fails. */}
-        <PageHeader level={1} title="Messages" lede={"".concat(unread, " of ").concat(messages.length, " unread")}/>
+        <PageHeader level={1} title="Messages" lede={`${unread} of ${messages.length} unread`}/>
         <Cluster>
           <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon="RefreshCw" loading={busy && !failed} onClickButton={load}/>
         </Cluster>
@@ -80,7 +69,7 @@ export default function AdminInboxList() {
           </Surface>)}
         {!busy && !failed && messages.length === 0 && <EmptyBox size="large" text="No messages yet" secondText="Messages from the contact form appear here."/>}
         {!busy && !failed && (<Stack gap="small">
-            {messages.map(function (m) { return (<Surface key={m.id} padding="small" align="start">
+            {messages.map((m) => (<Surface key={m.id} padding="small" align="start">
                 <Stack gap="small">
                   <Cluster justify="between">
                     <Cluster gap="small">
@@ -90,14 +79,14 @@ export default function AdminInboxList() {
                     <Cluster gap="small">
                       <Paragraph tone="secondary" size="caption">{m.date}</Paragraph>
                       {/* The icon shows what the Button does: an open envelope marks the message read, a closed one marks it unread. */}
-                      <Tooltip title={"Mark message from ".concat(m.from, " as ").concat(m.read ? 'unread' : 'read')}>
-                        <IconButton iconName={m.read ? 'Mail' : 'MailOpen'} ariaLabel={"Mark message from ".concat(m.from, " as ").concat(m.read ? 'unread' : 'read')} color={m.read ? 'iconOnly' : 'primary'} state="enabled" size="medium" onClick={function () { return toggle(m.id); }}/>
+                      <Tooltip title={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}>
+                        <IconButton iconName={m.read ? 'Mail' : 'MailOpen'} ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`} color={m.read ? 'iconOnly' : 'primary'} state="enabled" size="medium" onClick={() => toggle(m.id)}/>
                       </Tooltip>
                     </Cluster>
                   </Cluster>
                   <Paragraph size="body2" measure="none">{m.text}</Paragraph>
                 </Stack>
-              </Surface>); })}
+              </Surface>))}
           </Stack>)}
       </Stack>
     </PageShell>);

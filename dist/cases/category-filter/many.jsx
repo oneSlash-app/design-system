@@ -13,7 +13,7 @@ import Button from '../../components/button';
 import Surface from '../../components/surface';
 import { Stack } from '../../components/layout';
 // A fixed set that the site's owner names, each one short word in Title Case. 'All' is first, and one is always on.
-var categories = [
+const categories = [
     { value: 'all', label: 'All' },
     { value: 'guides', label: 'Guides' },
     { value: 'updates', label: 'Updates' },
@@ -22,7 +22,7 @@ var categories = [
     { value: 'events', label: 'Events' },
 ];
 // Made-up articles, newest first. A real site loads them from its own data. 'Events' has none yet.
-var articles = [
+const articles = [
     { id: 'task-threads', category: 'guides', kind: 'Guide', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
     { id: 'faster-search', category: 'updates', kind: 'Update', date: 'Nov 10, 2026', title: 'Search is twice as fast', line: 'Results now show as you type.' },
     { id: 'studio-north', category: 'stories', kind: 'Story', date: 'Nov 6, 2026', title: 'How a studio of six plans its week', line: 'One channel for each client, and one task for each job.' },
@@ -36,23 +36,23 @@ var articles = [
     { id: 'plans', category: 'guides', kind: 'Guide', date: 'Oct 8, 2026', title: 'Choosing a plan', line: 'What each plan includes, and when to move up.' },
     { id: 'setup-video', category: 'videos', kind: 'Video', date: 'Oct 1, 2026', title: 'Set up a workspace', line: 'From the first channel to the first invite.' },
 ];
-var inCategory = function (value) { return (value === 'all' ? articles : articles.filter(function (a) { return a.category === value; })); };
+const inCategory = (value) => (value === 'all' ? articles : articles.filter((a) => a.category === value));
 export default function CategoryFilterMany() {
     // A real site keeps the choice in the address, such as '?category=guides', so a link opens on the same category
     // and a reload keeps it. The example has no router, so it holds the choice in state.
-    var _a = useState('all'), category = _a[0], setCategory = _a[1];
-    var heading = useRef(null);
+    const [category, setCategory] = useState('all');
+    const heading = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
-    useEffect(function () {
-        var move = focusNext.current;
+    const focusNext = useRef();
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // 'Clear Filter' goes away with the empty text, so focus goes to the heading of the list.
     function clearFilter() {
         setCategory('all');
-        focusNext.current = function () { var _a; return (_a = heading.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => heading.current?.focus();
     }
     return (<PageShell>
       <Stack gap="giant">
@@ -63,25 +63,25 @@ export default function CategoryFilterMany() {
             {/* Small tabs, as the case 'Tabbed panels' says. On a phone the row scrolls inside itself and the page does not.
             The tablist is named by the heading, and each Tab controls its panel. */}
             <TabsContainer aria-labelledby="category-filter-many-heading">
-              {categories.map(function (c) { return (<Tab key={c.value} id={"category-filter-many-tab-".concat(c.value)} controls={"category-filter-many-panel-".concat(c.value)} size="small" label={c.label} isSelected={c.value === category} onClickTab={function () { return setCategory(c.value); }}/>); })}
+              {categories.map((c) => (<Tab key={c.value} id={`category-filter-many-tab-${c.value}`} controls={`category-filter-many-panel-${c.value}`} size="small" label={c.label} isSelected={c.value === category} onClickTab={() => setCategory(c.value)}/>))}
             </TabsContainer>
             {/* A polite status: a screen reader hears the new count after each choice. */}
             <Paragraph role="status" tone="secondary" size="body2" measure="none">Showing {inCategory(category).length} of {articles.length}</Paragraph>
           </Stack>
           {/* Every panel is in the page. Only the selected one shows. */}
-          {categories.map(function (c) {
-            var shown = inCategory(c.value);
-            return (<TabPanel key={c.value} id={"category-filter-many-panel-".concat(c.value)} labelledBy={"category-filter-many-tab-".concat(c.value)} selected={c.value === category}>
+          {categories.map((c) => {
+            const shown = inCategory(c.value);
+            return (<TabPanel key={c.value} id={`category-filter-many-panel-${c.value}`} labelledBy={`category-filter-many-tab-${c.value}`} selected={c.value === category}>
                 {shown.length > 0 ? (<Stack gap="xlarge">
-                    {shown.map(function (a) { return (<Stack key={a.id} gap="small">
+                    {shown.map((a) => (<Stack key={a.id} gap="small">
                         <Paragraph tone="secondary" size="caption" measure="none">{a.kind}, {a.date}</Paragraph>
-                        <Link href={"#".concat(a.id)} size="subtitle1">{a.title}</Link>
+                        <Link href={`#${a.id}`} size="subtitle1">{a.title}</Link>
                         <Paragraph tone="secondary" size="body2">{a.line}</Paragraph>
-                      </Stack>); })}
+                      </Stack>))}
                   </Stack>) : (
                 // The case 'Empty search': what was looked for, and a way to clear it. Never the list's own empty text.
                 <Surface minHeight="short" align="center">
-                    <EmptyBox size="large" icon="Search" text={"No articles match \"".concat(c.label, "\"")} secondText="Choose another category, or clear the filter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter}/>}/>
+                    <EmptyBox size="large" icon="Search" text={`No articles match "${c.label}"`} secondText="Choose another category, or clear the filter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter}/>}/>
                   </Surface>)}
               </TabPanel>);
         })}

@@ -10,7 +10,7 @@ import Pagination from '../../components/pagination';
 import { Cluster, Stack } from '../../components/layout';
 // Made-up entries, newest month first. A real site loads the month named in the address.
 // The prefix keeps ids unique where several examples share a page. A real site uses the slug: '/changelog#pin-a-message'.
-var months = [
+const months = [
     {
         key: '2026-11',
         label: 'November 2026',
@@ -44,27 +44,26 @@ var months = [
         ],
     },
 ];
-var kindColor = { New: 'success', Improved: 'info', Fixed: 'default' };
+const kindColor = { New: 'success', Improved: 'info', Fixed: 'default' };
 export default function ChangelogByMonth() {
-    var _a;
     // Page 1 is the newest month. Next goes back in time.
-    var _b = useState(1), page = _b[0], setPage = _b[1];
-    var month = (_a = months[page - 1]) !== null && _a !== void 0 ? _a : months[0];
+    const [page, setPage] = useState(1);
+    const month = months[page - 1] ?? months[0];
     return (<PageShell>
       <Stack gap="giant">
-        <PageHeader level={1} title="Changelog" lede={"".concat(month.label, ", newest first.")}/>
+        <PageHeader level={1} title="Changelog" lede={`${month.label}, newest first.`}/>
         <Stack gap="giant">
-          {month.entries.map(function (entry) { return (<Stack key={entry.id} gap="large">
+          {month.entries.map((entry) => (<Stack key={entry.id} gap="large">
               <Heading level={2} size="h5" id={entry.id}>{entry.title}</Heading>
               <Cluster>
                 <Tag variant="contained" size="small" color={kindColor[entry.kind]} label={entry.kind}/>
                 <Paragraph tone="secondary" size="body2" measure="none">{entry.date}</Paragraph>
               </Cluster>
               <List marker="dot" size="body1" items={entry.changes}/>
-            </Stack>); })}
+            </Stack>))}
         </Stack>
         {/* A real site passes an address that works without script, such as '/changelog?month=2026-10'. The example keeps the month in its hash. */}
-        <Pagination page={page} pageCount={months.length} onPageChange={setPage} getHref={function (p) { return "#month-".concat(months[p - 1].key); }} aria-label="Months"/>
+        <Pagination page={page} pageCount={months.length} onPageChange={setPage} getHref={(p) => `#month-${months[p - 1].key}`} aria-label="Months"/>
       </Stack>
     </PageShell>);
 }

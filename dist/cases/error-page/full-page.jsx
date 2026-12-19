@@ -4,7 +4,7 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app passes the reset() its framework gives the error page, such as Next's error.tsx.
-var reset = function () { return console.info('Render the page again'); };
+const reset = () => console.info('Render the page again');
 export default function ErrorPageFullPage() {
     return (<Center fill>
       <Stack gap="medium">

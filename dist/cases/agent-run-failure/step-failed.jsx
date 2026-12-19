@@ -10,21 +10,21 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add the Business plan to the pricing page and open a pull request?' };
-var runStartedAt = new Date('2026-11-16T14:31:00Z');
-var plan = [
+const agentName = 'Acme Agent';
+const request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add the Business plan to the pricing page and open a pull request?' };
+const runStartedAt = new Date('2026-11-16T14:31:00Z');
+const plan = [
     'Read the pricing page',
     'Add the Business plan to plans.json',
     'Update the plan table',
     'Open a pull request',
 ];
 // The step that fails the first time, and why. A real app takes both from the server's answer.
-var failingStep = 2;
-var failReason = 'Could not save planTable.tsx. Another change was saving it at the same time.';
-var reply = 'The Business plan is on the pricing page, and the pull request is open for review.';
+const failingStep = 2;
+const failReason = 'Could not save planTable.tsx. Another change was saving it at the same time.';
+const reply = 'The Business plan is on the pricing page, and the pull request is open for review.';
 function secondsLine(seconds) {
-    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+    return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
@@ -35,34 +35,33 @@ function agentMeta(at) {
     </>);
 }
 // `live` is for tests only: the run starts at step 1 and fails at step 3, so focus can be seen to move when it stops.
-export default function AgentRunFailureStepFailed(_a) {
-    var _b = _a === void 0 ? {} : _a, _c = _b.live, live = _c === void 0 ? false : _c;
+export default function AgentRunFailureStepFailed({ live = false } = {}) {
     // Opens on a still of the failed run, so the picture in the docs does not move.
-    var _d = useState(live ? 'running' : 'failed'), phase = _d[0], setPhase = _d[1];
-    var _e = useState(live ? 0 : failingStep), current = _e[0], setCurrent = _e[1];
-    var _f = useState(0), seconds = _f[0], setSeconds = _f[1];
-    var _g = useState(runStartedAt), startedAt = _g[0], setStartedAt = _g[1];
-    var tick = useRef();
-    var step = useRef();
-    var cancel = useRef();
-    var firstButton = useRef(null);
-    var stopButton = useRef(null);
+    const [phase, setPhase] = useState(live ? 'running' : 'failed');
+    const [current, setCurrent] = useState(live ? 0 : failingStep);
+    const [seconds, setSeconds] = useState(0);
+    const [startedAt, setStartedAt] = useState(runStartedAt);
+    const tick = useRef();
+    const step = useRef();
+    const cancel = useRef();
+    const firstButton = useRef(null);
+    const stopButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // The failing step fails once. 'Try Step Again' then works.
-    var failed = useRef(!live);
+    const failed = useRef(!live);
     // Whether the run ended on the failed step ('Stop Here') or was stopped while a step ran ('Stop').
-    var _h = useState(false), endedOnFailure = _h[0], setEndedOnFailure = _h[1];
+    const [endedOnFailure, setEndedOnFailure] = useState(false);
     // On unmount it stops the run, its clock and the stop request.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearInterval(tick.current);
         clearTimeout(step.current);
         clearTimeout(cancel.current);
-    }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    }, []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     function stopTimers() {
         clearInterval(tick.current);
@@ -70,13 +69,13 @@ export default function AgentRunFailureStepFailed(_a) {
     }
     // Stands in for the agent's run: one step every 1.5 seconds.
     function advance(at) {
-        step.current = setTimeout(function () {
+        step.current = setTimeout(() => {
             if (at === failingStep && !failed.current) {
                 failed.current = true;
                 stopTimers();
                 setPhase('failed');
                 // 'Stop' had focus and is gone, so focus goes to the row's first Button.
-                focusNext.current = function () { var _a; return (_a = firstButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+                focusNext.current = () => firstButton.current?.focus();
                 return;
             }
             if (at === plan.length - 1) {
@@ -95,10 +94,10 @@ export default function AgentRunFailureStepFailed(_a) {
         setCurrent(from);
         setSeconds(0);
         setStartedAt(new Date());
-        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
         advance(from);
     }
-    useEffect(function () {
+    useEffect(() => {
         // Runs once, on mount.
         if (live)
             runFrom(0);
@@ -108,7 +107,7 @@ export default function AgentRunFailureStepFailed(_a) {
         if (phase !== 'failed')
             return;
         runFrom(current);
-        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => stopButton.current?.focus();
     }
     // The run ends where it is. The Buttons go and nothing takes their place: a real app moves focus to the message box.
     function stopHere() {
@@ -124,34 +123,34 @@ export default function AgentRunFailureStepFailed(_a) {
         clearTimeout(step.current);
         setPhase('stopping');
         // Stands in for the request to the server.
-        cancel.current = setTimeout(function () {
+        cancel.current = setTimeout(() => {
             clearInterval(tick.current);
             setPhase('stopped');
         }, 1200);
     }
     // Done steps keep a check, the step that stopped says why, and the steps after it wait, or are cancelled once the run is over.
-    var steps = plan.map(function (label, i) {
+    const steps = plan.map((label, i) => {
         if (i < current)
-            return { label: label, status: 'done' };
+            return { label, status: 'done' };
         if (i === current) {
             if (phase === 'failed')
-                return { label: label, status: 'failed', detail: failReason };
+                return { label, status: 'failed', detail: failReason };
             if (phase === 'stopped')
-                return { label: label, status: endedOnFailure ? 'failed' : 'cancelled' };
-            return { label: label, status: 'running' };
+                return { label, status: endedOnFailure ? 'failed' : 'cancelled' };
+            return { label, status: 'running' };
         }
-        return { label: label, status: phase === 'stopped' ? 'cancelled' : 'waiting' };
+        return { label, status: phase === 'stopped' ? 'cancelled' : 'waiting' };
     });
     // A real app takes the count, and what changed, from the server's answer.
-    var doneLine = "".concat(current, " of ").concat(plan.length, " steps are done.");
-    var changedLine = current === 0 ? 'Nothing was changed.' : "No files were changed after step ".concat(current, ".");
-    var leftLine = current === plan.length - 1 ? "Step ".concat(plan.length, " was not done.") : "Steps ".concat(current + 1, " to ").concat(plan.length, " were not done.");
-    var statusLine = phase === 'failed'
-        ? "".concat(doneLine, " ").concat(changedLine)
+    const doneLine = `${current} of ${plan.length} steps are done.`;
+    const changedLine = current === 0 ? 'Nothing was changed.' : `No files were changed after step ${current}.`;
+    const leftLine = current === plan.length - 1 ? `Step ${plan.length} was not done.` : `Steps ${current + 1} to ${plan.length} were not done.`;
+    const statusLine = phase === 'failed'
+        ? `${doneLine} ${changedLine}`
         : phase === 'stopped'
-            ? "Stopped at step ".concat(current + 1, ". ").concat(doneLine, " ").concat(changedLine, " ").concat(leftLine)
+            ? `Stopped at step ${current + 1}. ${doneLine} ${changedLine} ${leftLine}`
             : doneLine;
-    var working = phase === 'running' || phase === 'stopping';
+    const working = phase === 'running' || phase === 'stopping';
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
@@ -160,7 +159,7 @@ export default function AgentRunFailureStepFailed(_a) {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
         // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>

@@ -16,13 +16,13 @@ import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
 import { formatMoney } from '../../components/formatNumber';
 import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
-var sides = [
+const sides = [
     { value: 'both', label: 'Both' },
     { value: 'acme', label: 'Acme' },
     { value: 'plumvale', label: 'Plumvale' },
 ];
 // Every claim about Plumvale comes from one of its public pages, listed under the table by number.
-var sources = [
+const sources = [
     { label: 'Plumvale pricing', href: 'https://plumvale.example/pricing' },
     { label: 'Plumvale plan limits', href: 'https://plumvale.example/help/limits' },
     { label: 'Plumvale agent help', href: 'https://plumvale.example/help/agent' },
@@ -32,8 +32,8 @@ var sources = [
 ];
 // Acme's cells use the plan names, prices and limits of the cases 'Plan picker' and 'Pricing section'.
 // Each Plumvale cell names its source by number, in words a screen reader reads with the cell.
-var rows = [
-    { feature: 'Price', acme: "Pro, ".concat(formatMoney(8), " per member per month"), plumvale: "Team, ".concat(formatMoney(10), " per member per month"), source: 1 },
+const rows = [
+    { feature: 'Price', acme: `Pro, ${formatMoney(8)} per member per month`, plumvale: `Team, ${formatMoney(10)} per member per month`, source: 1 },
     { feature: 'Free plan', acme: 'Yes, up to 3 members', plumvale: 'No, a 30-day trial', source: 1 },
     { feature: 'AI agent responses', acme: '1,000 a month on Pro', plumvale: '500 a month on Team', source: 2 },
     { feature: 'Agent asks before it changes work', acme: 'Yes', plumvale: 'No', source: 3 },
@@ -42,7 +42,7 @@ var rows = [
     { feature: 'Desktop app that works offline', acme: 'No', plumvale: 'Yes', source: 6 },
 ];
 // Fair to both: each says when a visitor should pick it, and the middle card says when to use the two together.
-var picks = [
+const picks = [
     {
         title: 'Pick Acme when',
         checks: ['Your team plans its work in threads.', 'You want an agent that reads the thread and asks before it changes shared work.', 'A small team wants a free plan.'],
@@ -58,10 +58,10 @@ var picks = [
     },
 ];
 export default function ComparisonPageHighlight() {
-    var _a = useState('both'), side = _a[0], setSide = _a[1];
+    const [side, setSide] = useState('both');
     // True or false, never left out, so the fill fades in and out
-    var acme = side === 'acme';
-    var plumvale = side === 'plumvale';
+    const acme = side === 'acme';
+    const plumvale = side === 'plumvale';
     return (<PageShell>
       <Stack gap="giant">
         <Stack gap="xxlarge">
@@ -88,16 +88,16 @@ export default function ComparisonPageHighlight() {
                     <TableHeaderCell highlighted={plumvale}>Plumvale</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
-                {rows.map(function (row) { return (<TableRow key={row.feature}>
+                {rows.map((row) => (<TableRow key={row.feature}>
                     <TableCell rowHeader>{row.feature}</TableCell>
                     <TableCell highlighted={acme}>{row.acme}</TableCell>
-                    <TableCell highlighted={plumvale}>{"".concat(row.plumvale, " (Source ").concat(row.source, ")")}</TableCell>
-                  </TableRow>); })}
+                    <TableCell highlighted={plumvale}>{`${row.plumvale} (Source ${row.source})`}</TableCell>
+                  </TableRow>))}
               </TableContainer>
               {/* The sources sit under the table, out of its scroll region. Another site opens in a new tab and says so. */}
               <Stack gap="small">
                 <Paragraph size="body2" tone="secondary" measure="none">Sources for Plumvale. Checked on Nov 16, 2026, on Plumvale's public pages.</Paragraph>
-                <List size="body2" marker="number" items={sources.map(function (src) { return (<Link key={src.href} href={src.href} size="body2" openInNewTab announceNewTab>{src.label}</Link>); })}/>
+                <List size="body2" marker="number" items={sources.map((src) => (<Link key={src.href} href={src.href} size="body2" openInNewTab announceNewTab>{src.label}</Link>))}/>
               </Stack>
             </Stack>
           </Stack>
@@ -105,7 +105,7 @@ export default function ComparisonPageHighlight() {
         <PageSection gap="xxlarge">
           <SectionIntro id="comparison-page-highlight-pick" name="When to pick which"/>
           <Grid columns={3}>
-            {picks.map(function (pick) { return (<Card key={pick.title} title={pick.title} checks={pick.checks} accent={pick.accent}/>); })}
+            {picks.map((pick) => (<Card key={pick.title} title={pick.title} checks={pick.checks} accent={pick.accent}/>))}
           </Grid>
         </PageSection>
       </Stack>

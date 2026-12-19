@@ -12,26 +12,25 @@ function looksLikeEmail(value) {
     return /^[^@\s]+@[^@\s]+$/.test(value);
 }
 export default function NewsletterSignupSection() {
-    var _a = useState(''), email = _a[0], setEmail = _a[1];
-    var _b = useState(''), error = _b[0], setError = _b[1];
-    var _c = useState(false), sending = _c[0], setSending = _c[1];
-    var _d = useState(false), done = _d[0], setDone = _d[1];
-    var timer = useRef();
-    var doneLine = useRef(null);
+    const [email, setEmail] = useState('');
+    const [error, setError] = useState('');
+    const [sending, setSending] = useState(false);
+    const [done, setDone] = useState(false);
+    const timer = useRef();
+    const doneLine = useRef(null);
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // The form is gone, so focus moves to the line that took its place, and a screen reader reads it.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (done)
-            (_a = doneLine.current) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true });
+            doneLine.current?.focus({ preventScroll: true });
     }, [done]);
     // While it sends, the field is read-only, not disabled, so focus stays in it.
     function handleSubmit() {
         if (sending)
             return;
         // An empty field and a bad address get their own words. The Button stays enabled either way.
-        var value = email.trim();
+        const value = email.trim();
         if (!value) {
             setError('Enter your email.');
             return;
@@ -45,7 +44,7 @@ export default function NewsletterSignupSection() {
         // Stands in for the request to the server. It always sends an email: a link to confirm a new address,
         // or a note that an address already on the list is subscribed, with the link to leave.
         // A failed request shows an inline error Alert above the field instead, such as 'Could not subscribe. Try again.'
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setSending(false);
             // Both get an email, so the same line is true for both, and the form never tells who is subscribed.
             setDone(true);
@@ -61,7 +60,7 @@ export default function NewsletterSignupSection() {
             <Paragraph tone="secondary" size="body2" measure="none">One email a month with what shipped. Leave any time from the link in each email.</Paragraph>
           </Stack>
           {done ? (<Heading ref={doneLine} tabIndex={-1} level={3} size="subtitle1">Check your email to confirm.</Heading>) : (<Form aria-label="Get the Acme newsletter" onSubmit={handleSubmit}>
-              <TextField id="newsletter-signup-section-email" label="Email address" type="email" autoComplete="email" value={email} readOnly={sending} error={Boolean(error)} errorText={error} onChange={function (e) { setEmail(e.target.value); setError(''); }}/>
+              <TextField id="newsletter-signup-section-email" label="Email address" type="email" autoComplete="email" value={email} readOnly={sending} error={Boolean(error)} errorText={error} onChange={(e) => { setEmail(e.target.value); setError(''); }}/>
               <Stack align="start">
                 <Button size="medium" type="secondary" state="enabled" label="Subscribe" htmlType="submit" loading={sending}/>
               </Stack>

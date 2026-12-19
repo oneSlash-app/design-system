@@ -5,16 +5,16 @@ import StatTile from '../../components/statTile';
 import Button from '../../components/button';
 import { Center, Cluster, Grid, Stack } from '../../components/layout';
 export default function StatRowTiles() {
-    var _a = useState(false), loading = _a[0], setLoading = _a[1];
-    var timer = useRef();
+    const [loading, setLoading] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function reload() {
         if (loading)
             return;
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () { return setLoading(false); }, 1200);
+        timer.current = setTimeout(() => setLoading(false), 1200);
     }
     return (<Center width="page">
       <Stack gap="large">

@@ -11,30 +11,30 @@ import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Stack } from '../../components/layout';
 // The product's mark. A real app passes its own file.
-var productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
+const productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A small check: some text, an @, then some text.
 function looksLikeEmail(value) {
     return /^[^@\s]+@[^@\s]+$/.test(value);
 }
 export default function ForgotPasswordOwnPage() {
-    var _a = useState(''), email = _a[0], setEmail = _a[1];
-    var _b = useState(''), sentTo = _b[0], setSentTo = _b[1];
-    var _c = useState(''), error = _c[0], setError = _c[1];
-    var _d = useState(''), emailError = _d[0], setEmailError = _d[1];
-    var _e = useState(false), loading = _e[0], setLoading = _e[1];
-    var _f = useState(false), resending = _f[0], setResending = _f[1];
-    var _g = useState(false), resent = _g[0], setResent = _g[1];
-    var timer = useRef();
+    const [email, setEmail] = useState('');
+    const [sentTo, setSentTo] = useState('');
+    const [error, setError] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [resending, setResending] = useState(false);
+    const [resent, setResent] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // 'Sent' shows for 2 seconds, then the Button reads 'Send Again'.
-    useEffect(function () {
+    useEffect(() => {
         if (!resent)
             return;
-        var timer = setTimeout(function () { return setResent(false); }, 2000);
-        return function () { return clearTimeout(timer); };
+        const timer = setTimeout(() => setResent(false), 2000);
+        return () => clearTimeout(timer);
     }, [resent]);
     function handleSubmit() {
         if (loading)
@@ -50,10 +50,10 @@ export default function ForgotPasswordOwnPage() {
             return;
         }
         setLoading(true);
-        var address = email.trim();
+        const address = email.trim();
         // Stands in for the request to the server.
         // A failed request calls setError with one sentence instead, such as 'The link was not sent. Try again.'
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             // Every address gets the same confirmation, so the page never says whether it has an account.
             setSentTo(address);
@@ -65,7 +65,7 @@ export default function ForgotPasswordOwnPage() {
             return;
         setResending(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setResending(false);
             setResent(true);
         }, 1200);
@@ -79,7 +79,7 @@ export default function ForgotPasswordOwnPage() {
         </Stack>
         <Stack gap="large">
           <Button size="medium" type="secondary" state="enabled" label={resent ? 'Sent' : 'Send Again'} loading={resending} onClickButton={handleSendAgain}/>
-          <Button size="medium" type="textOnly" state="enabled" label="Back to Login" onClickButton={function () { return router.push('/login'); }}/>
+          <Button size="medium" type="textOnly" state="enabled" label="Back to Login" onClickButton={() => router.push('/login')}/>
         </Stack>
       </Center>);
     }
@@ -90,10 +90,10 @@ export default function ForgotPasswordOwnPage() {
         <Paragraph tone="secondary" measure="none">Enter your email and we will send you a link to set a new password.</Paragraph>
       </Stack>
       <Form aria-label="Reset password" onSubmit={handleSubmit}>
-        {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={function () { return setError(''); }}/>}
-        <TextField id="forgot-password-own-page-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={function (e) { setEmail(e.target.value); setEmailError(''); }}/>
+        {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={() => setError('')}/>}
+        <TextField id="forgot-password-own-page-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}/>
         <Button size="medium" type="primary" state="enabled" label="Send Reset Link" htmlType="submit" loading={loading}/>
-        <Button size="medium" type="textOnly" state={loading ? 'disabled' : 'enabled'} label="Back to Login" onClickButton={function () { return router.push('/login'); }}/>
+        <Button size="medium" type="textOnly" state={loading ? 'disabled' : 'enabled'} label="Back to Login" onClickButton={() => router.push('/login')}/>
       </Form>
     </Center>);
 }

@@ -1,15 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import { useEffect, useRef, useState } from 'react';
 import { Figma, Slack } from 'lucide-react';
 import Heading from '../../components/heading';
@@ -22,7 +11,7 @@ import Icon from '../../components/icon';
 import Tag from '../../components/tag';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var providers = [
+const providers = [
     { id: 'slack', name: 'Slack', does: 'Post the weekly digest and link previews in your channels.', stops: 'The weekly digest and link previews stop.', account: 'Acme workspace' },
     { id: 'github', name: 'GitHub', does: 'Link pull requests to tasks and close tasks when they merge.', stops: 'Pull requests stop linking to tasks.', account: 'acme', brand: 'github' },
     { id: 'google', name: 'Google Calendar', does: 'Show your calendar events beside your tasks.', stops: 'Calendar events stop showing beside tasks.', account: 'dana@acme.example', brand: 'google' },
@@ -35,27 +24,26 @@ function renderLogo(p) {
 }
 export default function IntegrationsListRows() {
     // Opens with GitHub needing attention, as if its access ran out.
-    var _a = useState({ github: true, google: true }), connected = _a[0], setConnected = _a[1];
-    var _b = useState({ github: true }), needsAttention = _b[0], setNeedsAttention = _b[1];
-    var _c = useState(null), working = _c[0], setWorking = _c[1];
+    const [connected, setConnected] = useState({ github: true, google: true });
+    const [needsAttention, setNeedsAttention] = useState({ github: true });
+    const [working, setWorking] = useState(null);
     // The provider whose row asks to confirm 'Disconnect'.
-    var _d = useState(null), confirming = _d[0], setConfirming = _d[1];
-    var timers = useRef([]);
+    const [confirming, setConfirming] = useState(null);
+    const timers = useRef([]);
     // Each row's Buttons by name, such as 'disconnect-slack', so focus can move when a Button goes away.
-    var buttons = useRef({});
+    const buttons = useRef({});
     // Where focus goes after the next render, once the Button it goes to is on screen.
-    var focusNext = useRef(null);
+    const focusNext = useRef(null);
     // Stops every request if the example goes away before they end.
-    useEffect(function () { return function () { return timers.current.forEach(clearTimeout); }; }, []);
-    useEffect(function () {
-        var _a;
-        var key = focusNext.current;
+    useEffect(() => () => timers.current.forEach(clearTimeout), []);
+    useEffect(() => {
+        const key = focusNext.current;
         focusNext.current = null;
         if (key)
-            (_a = buttons.current[key]) === null || _a === void 0 ? void 0 : _a.focus();
+            buttons.current[key]?.focus();
     });
     function keep(key) {
-        return function (el) {
+        return (el) => {
             buttons.current[key] = el;
         };
     }
@@ -67,16 +55,10 @@ export default function IntegrationsListRows() {
         if (working)
             return;
         setWorking(p.id);
-        later(function () {
+        later(() => {
             setWorking(null);
-            setConnected(function (current) {
-                var _a;
-                return (__assign(__assign({}, current), (_a = {}, _a[p.id] = true, _a)));
-            });
-            setNeedsAttention(function (current) {
-                var _a;
-                return (__assign(__assign({}, current), (_a = {}, _a[p.id] = false, _a)));
-            });
+            setConnected((current) => ({ ...current, [p.id]: true }));
+            setNeedsAttention((current) => ({ ...current, [p.id]: false }));
         }, 1200);
     }
     // The confirm opens in the provider's row, with focus on 'Cancel'.
@@ -84,32 +66,26 @@ export default function IntegrationsListRows() {
         if (working)
             return;
         setConfirming(p.id);
-        focusNext.current = "cancel-".concat(p.id);
+        focusNext.current = `cancel-${p.id}`;
     }
     // 'Cancel' goes away with the confirm, so focus goes back to the row's 'Disconnect'.
     function handleCancel(p) {
         if (working)
             return;
         setConfirming(null);
-        focusNext.current = "disconnect-".concat(p.id);
+        focusNext.current = `disconnect-${p.id}`;
     }
     // The row stays and now shows 'Connect', so focus goes there. The row itself says it worked.
     function handleDisconnect(p) {
         if (working)
             return;
         setWorking(p.id);
-        later(function () {
+        later(() => {
             setWorking(null);
             setConfirming(null);
-            setConnected(function (current) {
-                var _a;
-                return (__assign(__assign({}, current), (_a = {}, _a[p.id] = false, _a)));
-            });
-            setNeedsAttention(function (current) {
-                var _a;
-                return (__assign(__assign({}, current), (_a = {}, _a[p.id] = false, _a)));
-            });
-            focusNext.current = "connect-".concat(p.id);
+            setConnected((current) => ({ ...current, [p.id]: false }));
+            setNeedsAttention((current) => ({ ...current, [p.id]: false }));
+            focusNext.current = `connect-${p.id}`;
         }, 1200);
     }
     return (<Center width="page">
@@ -119,13 +95,13 @@ export default function IntegrationsListRows() {
           <Paragraph tone="secondary" size="body2" measure="none">Connect the tools your team already uses.</Paragraph>
         </Stack>
         <TableContainer stackOnPhone>
-          {providers.map(function (p) {
-            var isConnected = Boolean(connected[p.id]);
-            var attention = isConnected && Boolean(needsAttention[p.id]);
-            var busy = working === p.id;
-            var asking = confirming === p.id;
-            var line = asking
-                ? "Disconnect ".concat(p.name, "? ").concat(p.stops, " You can connect it again any time.")
+          {providers.map((p) => {
+            const isConnected = Boolean(connected[p.id]);
+            const attention = isConnected && Boolean(needsAttention[p.id]);
+            const busy = working === p.id;
+            const asking = confirming === p.id;
+            const line = asking
+                ? `Disconnect ${p.name}? ${p.stops} You can connect it again any time.`
                 : attention ? 'Access ran out. Reconnect to keep it working.' : p.does;
             return (<TableRow key={p.id}>
                 <TableCell width="56px" lead>{renderLogo(p)}</TableCell>
@@ -141,14 +117,14 @@ export default function IntegrationsListRows() {
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="340px">
                   {isConnected && asking ? (<Cluster gap="small" justify="end">
-                      <Button ref={keep("cancel-".concat(p.id))} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel disconnecting ".concat(p.name)} onClickButton={function () { return handleCancel(p); }}/>
-                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={"Disconnect ".concat(p.name)} loading={busy} onClickButton={function () { return handleDisconnect(p); }}/>
+                      <Button ref={keep(`cancel-${p.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel disconnecting ${p.name}`} onClickButton={() => handleCancel(p)}/>
+                      <Button size="small" type="primary" color="danger" state="enabled" label="Disconnect" aria-label={`Disconnect ${p.name}`} loading={busy} onClickButton={() => handleDisconnect(p)}/>
                     </Cluster>) : isConnected ? (<Cluster gap="small" justify="end">
                       <Paragraph size="body2" measure="none">{p.account}</Paragraph>
-                      {attention && <Button size="small" type="primary" state={working && !busy ? 'disabled' : 'enabled'} label="Reconnect" aria-label={"Reconnect ".concat(p.name)} loading={busy} onClickButton={function () { return handleConnect(p); }}/>}
-                      <Button ref={keep("disconnect-".concat(p.id))} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={"Disconnect ".concat(p.name)} onClickButton={function () { return askToDisconnect(p); }}/>
+                      {attention && <Button size="small" type="primary" state={working && !busy ? 'disabled' : 'enabled'} label="Reconnect" aria-label={`Reconnect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)}/>}
+                      <Button ref={keep(`disconnect-${p.id}`)} size="small" type="tertiary" state={working ? 'disabled' : 'enabled'} label="Disconnect" aria-label={`Disconnect ${p.name}`} onClickButton={() => askToDisconnect(p)}/>
                     </Cluster>) : (<Cluster gap="small" justify="end">
-                      <Button ref={keep("connect-".concat(p.id))} size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={"Connect ".concat(p.name)} loading={busy} onClickButton={function () { return handleConnect(p); }}/>
+                      <Button ref={keep(`connect-${p.id}`)} size="small" type="secondary" state={working && !busy ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${p.name}`} loading={busy} onClickButton={() => handleConnect(p)}/>
                     </Cluster>)}
                 </TableCell>
               </TableRow>);

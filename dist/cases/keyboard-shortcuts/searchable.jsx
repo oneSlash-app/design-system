@@ -1,15 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import { useEffect, useRef, useState } from 'react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -27,7 +16,7 @@ import KeyCap from '../../components/keyCap';
 import useHotkey from '../../components/useHotkey';
 import { Center, Cluster, Stack } from '../../components/layout';
 // Grouped by where the keys work. A real app lists every shortcut it has, and only those.
-var groups = [
+const groups = [
     {
         id: 'anywhere',
         title: 'Anywhere',
@@ -75,29 +64,29 @@ var groups = [
     },
 ];
 // The names printed on the person's own keyboard.
-var keyName = function (key, mac) { return (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key); };
+const keyName = (key, mac) => (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : key);
 // Each combination is one KeyCap: a cap per key, each the key's name as a word, which a screen reader reads.
 function keyCaps(s, mac) {
-    var caps = [];
-    s.keys.forEach(function (combination, i) {
+    const caps = [];
+    s.keys.forEach((combination, i) => {
         if (i > 0)
-            caps.push(<Paragraph key={"or-".concat(i)} size="caption" tone="secondary" measure="none">or</Paragraph>);
-        caps.push(<KeyCap key={i} keys={combination.map(function (key) { return keyName(key, mac); })}/>);
+            caps.push(<Paragraph key={`or-${i}`} size="caption" tone="secondary" measure="none">or</Paragraph>);
+        caps.push(<KeyCap key={i} keys={combination.map((key) => keyName(key, mac))}/>);
     });
     return <Cluster gap="small">{caps}</Cluster>;
 }
 export default function KeyboardShortcutsSearchable() {
     // Opens with the list showing, as if the person just pressed Cmd+/.
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
-    var _b = useState(''), query = _b[0], setQuery = _b[1];
-    var _c = useState(null), menuAnchor = _c[0], setMenuAnchor = _c[1];
-    var _d = useState(false), menuOpen = _d[0], setMenuOpen = _d[1];
+    const [open, setOpen] = useState(true);
+    const [query, setQuery] = useState('');
+    const [menuAnchor, setMenuAnchor] = useState(null);
+    const [menuOpen, setMenuOpen] = useState(false);
     // The server cannot know the keyboard, so the names are set once the page is in the browser.
     // In a real app the list is closed until then, so the person never sees them change.
-    var _e = useState(false), mac = _e[0], setMac = _e[1];
-    var helpButton = useRef(null);
-    var field = useRef(null);
-    useEffect(function () {
+    const [mac, setMac] = useState(false);
+    const helpButton = useRef(null);
+    const field = useRef(null);
+    useEffect(() => {
         setMac(/Macintosh|Mac OS X|iPhone|iPad/.test(navigator.userAgent));
     }, []);
     // It opens empty every time.
@@ -106,7 +95,7 @@ export default function KeyboardShortcutsSearchable() {
         setOpen(true);
     }
     // Cmd+/, or Ctrl+/. It does nothing while the person types in a field, so not in the list's own search field.
-    useHotkey('/', function () {
+    useHotkey('/', () => {
         if (!open)
             openList();
     });
@@ -116,16 +105,18 @@ export default function KeyboardShortcutsSearchable() {
         openList();
     }
     // A search finds an action by its words, or by a key's name as this keyboard prints it.
-    var words = query.trim().toLowerCase();
-    var found = groups
-        .map(function (g) { return (__assign(__assign({}, g), { shortcuts: g.shortcuts.filter(function (s) { return words === '' || s.action.toLowerCase().includes(words) || s.keys.some(function (c) { return c.some(function (k) { return keyName(k, mac).toLowerCase() === words; }); }); }) })); })
-        .filter(function (g) { return g.shortcuts.length > 0; });
-    var count = found.reduce(function (sum, g) { return sum + g.shortcuts.length; }, 0);
+    const words = query.trim().toLowerCase();
+    const found = groups
+        .map((g) => ({
+        ...g,
+        shortcuts: g.shortcuts.filter((s) => words === '' || s.action.toLowerCase().includes(words) || s.keys.some((c) => c.some((k) => keyName(k, mac).toLowerCase() === words))),
+    }))
+        .filter((g) => g.shortcuts.length > 0);
+    const count = found.reduce((sum, g) => sum + g.shortcuts.length, 0);
     // 'Clear Search' goes away with the empty text, so focus goes back to the field.
     function clearSearch() {
-        var _a;
         setQuery('');
-        (_a = field.current) === null || _a === void 0 ? void 0 : _a.focus();
+        field.current?.focus();
     }
     return (<Center width="page">
       <Stack gap="large">
@@ -133,9 +124,9 @@ export default function KeyboardShortcutsSearchable() {
           <Heading level={1} size="h5">Acme Design</Heading>
           {/* A key alone is not found by most people, so the Help menu opens the list too. */}
           <Tooltip title="Help">
-            <IconButton ref={helpButton} color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" iconName="CircleHelp" ariaLabel="Help" aria-haspopup="menu" aria-expanded={menuOpen} onClick={function (e) {
+            <IconButton ref={helpButton} color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" iconName="CircleHelp" ariaLabel="Help" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => {
             setMenuAnchor(e.currentTarget);
-            setMenuOpen(function (o) { return !o; });
+            setMenuOpen((o) => !o);
         }}/>
           </Tooltip>
         </Cluster>
@@ -143,10 +134,10 @@ export default function KeyboardShortcutsSearchable() {
           Press Cmd+/, or Ctrl+/ on Windows, to see the keyboard shortcuts. They are in the Help menu too.
         </Paragraph>
       </Stack>
-      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={function () { return setMenuOpen(false); }} returnFocus>
+      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label="Help" width={260}>
           {/* A real app opens its help pages here. */}
-          <MenuItem size="small" iconName="BookOpen" label="Help Center" onClick={function () { return setMenuOpen(false); }}/>
+          <MenuItem size="small" iconName="BookOpen" label="Help Center" onClick={() => setMenuOpen(false)}/>
           {/* The item shows the keys, so a person learns them from the menu. */}
           <MenuItem size="small" iconName="Keyboard" label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} 
     // A screen reader hears the keys with the item. useHotkey takes either one on any system.
@@ -155,26 +146,26 @@ export default function KeyboardShortcutsSearchable() {
       </Popover>
       <Modal isOpen={open} size="medium" title="Keyboard Shortcuts" 
     // Focus lands in the search field, not on Close.
-    initialFocus="body" onClose={function () { return setOpen(false); }} returnFocus={function () { return helpButton.current; }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setOpen(false); }}/>} 
+    initialFocus="body" onClose={() => setOpen(false)} returnFocus={() => helpButton.current} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setOpen(false)}/>} 
     // The field and the count stay at the top while the list scrolls under them.
     top={<Stack gap="small">
-            <TextField ref={field} id="keyboard-shortcuts-searchable-query" type="search" size="small" aria-label="Search shortcuts" placeholder="Search by action or key" value={query} onChange={function (e) { return setQuery(e.target.value); }}/>
+            <TextField ref={field} id="keyboard-shortcuts-searchable-query" type="search" size="small" aria-label="Search shortcuts" placeholder="Search by action or key" value={query} onChange={(e) => setQuery(e.target.value)}/>
             {/* One polite status, so a screen reader hears how many rows a search leaves. */}
             <Paragraph role="status" size="caption" tone="secondary" measure="none">
-              {words === '' ? "".concat(count, " shortcuts") : "".concat(count, " ").concat(count === 1 ? 'shortcut matches' : 'shortcuts match', " \"").concat(query.trim(), "\"")}
+              {words === '' ? `${count} shortcuts` : `${count} ${count === 1 ? 'shortcut matches' : 'shortcuts match'} "${query.trim()}"`}
             </Paragraph>
           </Stack>}>
         <Stack gap="large">
           {count === 0 ? (
         // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
-        <EmptyBox size="small" icon="Search" text={"No shortcuts match \"".concat(query.trim(), "\"")} secondText="Search for an action, such as send, or a key, such as Enter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>) : (found.map(function (g) { return (<Stack key={g.id} gap="small">
-                <Heading level={3} size="subtitle2" id={"keyboard-shortcuts-searchable-".concat(g.id)}>{g.title}</Heading>
+        <EmptyBox size="small" icon="Search" text={`No shortcuts match "${query.trim()}"`} secondText="Search for an action, such as send, or a key, such as Enter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>) : (found.map((g) => (<Stack key={g.id} gap="small">
+                <Heading level={3} size="subtitle2" id={`keyboard-shortcuts-searchable-${g.id}`}>{g.title}</Heading>
                 {g.note && <Paragraph size="caption" tone="secondary" measure="none">{g.note}</Paragraph>}
-                <List marker="none" size="body2" items={g.shortcuts.map(function (s) { return (<Cluster key={s.id} justify="between" gap="medium">
+                <List marker="none" size="body2" items={g.shortcuts.map((s) => (<Cluster key={s.id} justify="between" gap="medium">
                       {s.action}
                       {keyCaps(s, mac)}
-                    </Cluster>); })}/>
-              </Stack>); }))}
+                    </Cluster>))}/>
+              </Stack>)))}
         </Stack>
       </Modal>
     </Center>);

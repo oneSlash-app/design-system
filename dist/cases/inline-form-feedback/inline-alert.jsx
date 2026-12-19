@@ -8,14 +8,14 @@ import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 export default function InlineFormFeedbackInlineAlert() {
-    var _a = useState('Dana Reyes'), name = _a[0], setName = _a[1];
-    var _b = useState(''), nameError = _b[0], setNameError = _b[1];
+    const [name, setName] = useState('Dana Reyes');
+    const [nameError, setNameError] = useState('');
     // Starts failed, so the example opens on the state it shows.
-    var _c = useState('Your profile was not saved. Try again.'), error = _c[0], setError = _c[1];
-    var _d = useState(false), loading = _d[0], setLoading = _d[1];
-    var timer = useRef();
+    const [error, setError] = useState('Your profile was not saved. Try again.');
+    const [loading, setLoading] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleSubmit() {
         if (loading)
             return;
@@ -27,7 +27,7 @@ export default function InlineFormFeedbackInlineAlert() {
         }
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setError('Your profile was not saved. Try again.');
         }, 1200);
@@ -37,8 +37,8 @@ export default function InlineFormFeedbackInlineAlert() {
         <Stack gap="large">
           <Heading level={2} size="h6">Profile</Heading>
           <Form aria-label="Profile" onSubmit={handleSubmit}>
-            {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={function () { return setError(''); }}/>}
-            <TextField id="inline-form-feedback-alert-name" label="Display name" value={name} disabled={loading} error={Boolean(nameError)} errorText={nameError} onChange={function (e) { setName(e.target.value); setNameError(''); }}/>
+            {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={() => setError('')}/>}
+            <TextField id="inline-form-feedback-alert-name" label="Display name" value={name} disabled={loading} error={Boolean(nameError)} errorText={nameError} onChange={(e) => { setName(e.target.value); setNameError(''); }}/>
             <Cluster>
               <Button size="medium" type="primary" state="enabled" label="Save" htmlType="submit" loading={loading}/>
             </Cluster>

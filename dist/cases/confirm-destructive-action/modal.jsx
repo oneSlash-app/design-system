@@ -8,20 +8,20 @@ import Paragraph from '../../components/paragraph';
 import List from '../../components/list';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var otherProjects = ['Website refresh', 'Hiring plan', 'Office move'];
+const otherProjects = ['Website refresh', 'Hiring plan', 'Office move'];
 export default function ConfirmDestructiveActionModal() {
     // Opens on the confirm, as if the person just chose Delete Project.
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
-    var _b = useState(false), deleting = _b[0], setDeleting = _b[1];
-    var _c = useState(false), deleted = _c[0], setDeleted = _c[1];
-    var timer = useRef();
-    var toastIds = useRef([]);
+    const [open, setOpen] = useState(true);
+    const [deleting, setDeleting] = useState(false);
+    const [deleted, setDeleted] = useState(false);
+    const timer = useRef();
+    const toastIds = useRef([]);
     // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearTimeout(timer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
+        toastIds.current.forEach((id) => dismissToast(id));
         toastIds.current = [];
-    }; }, []);
+    }, []);
     // Escape, a click outside and Cancel all close it, except while the request runs.
     function handleClose() {
         if (deleting)
@@ -33,7 +33,7 @@ export default function ConfirmDestructiveActionModal() {
             return;
         setDeleting(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setDeleting(false);
             setOpen(false);
             setDeleted(true);
@@ -52,7 +52,7 @@ export default function ConfirmDestructiveActionModal() {
           <Heading level={2} size="h5">Q3 plan</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">12 tasks. Updated 2 days ago by Dana Lee.</Paragraph>
           <Cluster>
-            <Button size="small" type="secondary" color="danger" state="enabled" label="Delete Project" onClickButton={function () { return setOpen(true); }}/>
+            <Button size="small" type="secondary" color="danger" state="enabled" label="Delete Project" onClickButton={() => setOpen(true)}/>
           </Cluster>
         </Stack>)}
       <Modal isOpen={open} size="small" title="Delete Project" onClose={handleClose} actions={<>

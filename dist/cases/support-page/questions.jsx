@@ -10,7 +10,7 @@ import CopyField from '../../components/copyField';
 import Link from '../../components/link';
 import { PageSection, Stack } from '../../components/layout';
 // Made-up problems with Acme, the most common first. A real page uses the ones people write about, and the words the app shows.
-var questions = [
+const questions = [
     { id: 'loading', title: 'My messages stopped loading', content: 'Reload the page, or close the app and open it again. If Acme says you are offline, check your internet connection. Messages you send while offline go out when you are back.' },
     { id: 'password', title: 'The email to reset my password did not come', content: 'Look in your spam folder first. Then check that the address on the page is the one you use for Acme, and choose Send Again. We send a link only to an address that has an account.' },
     { id: 'phone', title: 'My phone does not show new mentions', content: 'Open Settings, then Notifications, and turn on Push on your phone. Then open the settings of the phone and check that Acme may send notifications.' },
@@ -38,7 +38,7 @@ export default function SupportPageQuestions() {
           <SectionIntro id="support-page-questions" name="Common questions"/>
           {/* The section's heading is an h2, so each question is an h3. A link such as #support-page-list-cancel opens that answer.
             More than one can stay open, so a person can try the steps of two answers. */}
-          <Accordion id="support-page-list" look="boxed" icon="plus" grow linkable headingLevel={3} items={questions.map(function (q) { return ({ id: q.id, title: q.title, content: <Paragraph tone="secondary">{q.content}</Paragraph> }); })}/>
+          <Accordion id="support-page-list" look="boxed" icon="plus" grow linkable headingLevel={3} items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone="secondary">{q.content}</Paragraph> }))}/>
         </PageSection>
         {/* A real page links to its own privacy policy. */}
         <Paragraph tone="secondary">Our <Link href="#privacy">privacy policy</Link> says what we keep about you, and for how long.</Paragraph>

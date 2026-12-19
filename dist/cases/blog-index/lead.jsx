@@ -8,12 +8,10 @@ import Image from '../../components/image';
 import Pagination from '../../components/pagination';
 import { Stack } from '../../components/layout';
 // Stand-ins for the covers. A real post has its own picture.
-var cover = function (fill) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='".concat(fill, "'/%3E%3Crect x='80' y='80' width='300' height='200' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='120' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E");
-};
-var fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];
+const cover = (fill) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='${fill}'/%3E%3Crect x='80' y='80' width='300' height='200' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='120' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E`;
+const fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];
 // Made-up posts, newest first. A real site loads one page of them from its own data.
-var posts = [
+const posts = [
     { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
     { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
     { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
@@ -30,29 +28,29 @@ var posts = [
     { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team', line: 'Who we are and why we started.' },
 ];
 // Page one is the newest post as a lead and nine more, so 10. Each later page has nine and no lead.
-var FIRST_PAGE = 10;
-var PAGE_SIZE = 9;
-var pageStart = function (page) { return (page === 1 ? 0 : FIRST_PAGE + (page - 2) * PAGE_SIZE); };
-var pageEnd = function (page) { return (page === 1 ? FIRST_PAGE : pageStart(page) + PAGE_SIZE); };
+const FIRST_PAGE = 10;
+const PAGE_SIZE = 9;
+const pageStart = (page) => (page === 1 ? 0 : FIRST_PAGE + (page - 2) * PAGE_SIZE);
+const pageEnd = (page) => (page === 1 ? FIRST_PAGE : pageStart(page) + PAGE_SIZE);
 export default function BlogIndexLead() {
-    var _a = useState(1), page = _a[0], setPage = _a[1];
-    var pageCount = 1 + Math.ceil((posts.length - FIRST_PAGE) / PAGE_SIZE);
-    var shown = posts.slice(pageStart(page), pageEnd(page));
-    var lead = page === 1 ? shown[0] : undefined;
-    var rest = lead ? shown.slice(1) : shown;
-    var picture = function (post) { return (<Image src={cover(fills[posts.indexOf(post) % fills.length])} alt="" width={640} height={360}/>); };
+    const [page, setPage] = useState(1);
+    const pageCount = 1 + Math.ceil((posts.length - FIRST_PAGE) / PAGE_SIZE);
+    const shown = posts.slice(pageStart(page), pageEnd(page));
+    const lead = page === 1 ? shown[0] : undefined;
+    const rest = lead ? shown.slice(1) : shown;
+    const picture = (post) => (<Image src={cover(fills[posts.indexOf(post) % fills.length])} alt="" width={640} height={360}/>);
     return (<PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why."/>
         {/* Every post is a peer, so every title is a level 2 heading, the lead too. Page two has no lead and the same levels. */}
         <Stack gap="large">
-          {lead && (<Card href={"#".concat(lead.id)} headingLevel={2} label={lead.date} title={lead.title} body={lead.line} picture={picture(lead)} picturePlacement="start"/>)}
+          {lead && (<Card href={`#${lead.id}`} headingLevel={2} label={lead.date} title={lead.title} body={lead.line} picture={picture(lead)} picturePlacement="start"/>)}
           <CardGrid columns={3}>
-            {rest.map(function (post) { return (<Card key={post.id} href={"#".concat(post.id)} headingLevel={2} label={post.date} title={post.title} body={post.line} picture={picture(post)} pictureRatio={16 / 9}/>); })}
+            {rest.map((post) => (<Card key={post.id} href={`#${post.id}`} headingLevel={2} label={post.date} title={post.title} body={post.line} picture={picture(post)} pictureRatio={16 / 9}/>))}
           </CardGrid>
         </Stack>
         {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}
-        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={function (p) { return "#page-".concat(p); }} aria-label="Blog pages"/>
+        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={(p) => `#page-${p}`} aria-label="Blog pages"/>
       </Stack>
     </PageShell>);
 }

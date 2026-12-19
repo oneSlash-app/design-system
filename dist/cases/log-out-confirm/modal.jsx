@@ -7,12 +7,12 @@ import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 export default function LogOutConfirmModal() {
     // Opens on the confirm, as if the person just chose Log Out.
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
-    var _b = useState(false), loggingOut = _b[0], setLoggingOut = _b[1];
-    var _c = useState(false), loggedOut = _c[0], setLoggedOut = _c[1];
-    var timer = useRef();
+    const [open, setOpen] = useState(true);
+    const [loggingOut, setLoggingOut] = useState(false);
+    const [loggedOut, setLoggedOut] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // Escape, a click outside and Cancel all close it, except while the request runs.
     function handleClose() {
         if (loggingOut)
@@ -24,7 +24,7 @@ export default function LogOutConfirmModal() {
             return;
         setLoggingOut(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoggingOut(false);
             setOpen(false);
             setLoggedOut(true);
@@ -35,7 +35,7 @@ export default function LogOutConfirmModal() {
         return (<Center fill>
         <Heading level={1} size="h5">You are logged out</Heading>
         <Cluster>
-          <Button size="medium" type="primary" state="enabled" label="Log In" onClickButton={function () { return setLoggedOut(false); }}/>
+          <Button size="medium" type="primary" state="enabled" label="Log In" onClickButton={() => setLoggedOut(false)}/>
         </Cluster>
       </Center>);
     }
@@ -44,7 +44,7 @@ export default function LogOutConfirmModal() {
         <Heading level={1} size="h5">Account</Heading>
         <Paragraph tone="secondary" size="body2" measure="none">Logged in as ada@example.com.</Paragraph>
         <Cluster>
-          <Button size="small" type="secondary" state="enabled" label="Log Out" onClickButton={function () { return setOpen(true); }}/>
+          <Button size="small" type="secondary" state="enabled" label="Log Out" onClickButton={() => setOpen(true)}/>
         </Cluster>
       </Stack>
       <Modal isOpen={open} size="small" title="Log Out" onClose={handleClose} actions={<>

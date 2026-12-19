@@ -12,8 +12,8 @@ import Link from '../../components/link';
 import LinkCard from '../../components/linkCard';
 import { Cluster, PageSection, Stack } from '../../components/layout';
 // A stand-in for the portrait. A real page passes its own picture.
-var portrait = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Crect width='1200' height='800' fill='%23eef2f6'/%3E%3Ccircle cx='600' cy='330' r='110' fill='%23c2cfdb'/%3E%3Cpath d='M380 700c0-130 100-220 220-220s220 90 220 220z' fill='%23aab8c6'/%3E%3C/svg%3E";
-var skills = ['Forms and errors', 'Billing and plans', 'Settings', 'Writing for interfaces', 'Field research', 'Workshops'];
+const portrait = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Crect width='1200' height='800' fill='%23eef2f6'/%3E%3Ccircle cx='600' cy='330' r='110' fill='%23c2cfdb'/%3E%3Cpath d='M380 700c0-130 100-220 220-220s220 90 220 220z' fill='%23aab8c6'/%3E%3C/svg%3E";
+const skills = ['Forms and errors', 'Billing and plans', 'Settings', 'Writing for interfaces', 'Field research', 'Workshops'];
 export default function AboutPageProfile() {
     return (<PageShell>
       <Stack gap="giant">
@@ -46,7 +46,7 @@ export default function AboutPageProfile() {
         <PageSection>
           <SectionIntro id="about-page-skills" name="Skills"/>
           <Cluster>
-            {skills.map(function (skill) { return (<Tag key={skill} variant="contained" size="medium" state="enabled" label={skill}/>); })}
+            {skills.map((skill) => (<Tag key={skill} variant="contained" size="medium" state="enabled" label={skill}/>))}
           </Cluster>
         </PageSection>
         <PageSection>

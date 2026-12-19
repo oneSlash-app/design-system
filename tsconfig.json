@@ -1,5 +1,8 @@
 {
   "compilerOptions": {
+    // The parts are shipped as modern JavaScript. An app compiles the package itself (transpilePackages),
+    // so its own browser list still decides what reaches the browser.
+    "target": "ES2020",
     "lib": [ "dom", "dom.iterable", "esnext" ],
     "allowJs": true,
     "skipLibCheck": true,

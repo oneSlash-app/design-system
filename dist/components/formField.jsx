@@ -1,10 +1,9 @@
 import React from 'react';
 /** A label, a control and its help or error text, tied together for screen readers */
-export default function FormField(_a) {
-    var id = _a.id, label = _a.label, help = _a.help, error = _a.error, _b = _a.required, required = _b === void 0 ? false : _b, children = _a.children;
-    var helpId = "".concat(id, "-help");
-    var errorId = "".concat(id, "-error");
-    var describedBy = error ? errorId : help ? helpId : undefined;
+export default function FormField({ id, label, help, error, required = false, children }) {
+    const helpId = `${id}-help`;
+    const errorId = `${id}-error`;
+    const describedBy = error ? errorId : help ? helpId : undefined;
     return (<div className="flex flex-col w-full">
       <label htmlFor={id} className="mb-1 text-body2 text-fg-secondary">
         {label}
@@ -14,7 +13,7 @@ export default function FormField(_a) {
           </>)}
       </label>
       {children({
-            id: id,
+            id,
             'aria-describedby': describedBy,
             'aria-invalid': error ? true : undefined,
         })}

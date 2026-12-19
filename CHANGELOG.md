@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.46.0] - 2026-12-19
+
+A smaller package. Apps that follow the README need no change.
+
+### Changed
+
+- **The built files use ES2020 syntax**, such as `?.` and `??`, in place of ES5 with helper functions. Each part is 8 to 14% smaller: `Button` is 4.5 KB gzip, from 5.1. An app that sets `transpilePackages: ["oneslash-design-system"]`, as the README says, still compiles the package for its own browsers. An app without it that must run in a browser from before 2020 has to add it.
+- `package.json` has a `sideEffects` field. A bundler can now drop the parts an app does not use when it imports from `oneslash-design-system` itself. One helper imported that way is 4.4 KB gzip, from 202 KB.
+
+### Removed
+
+- `dist/stories` is no longer in the package: 208 files that apps could not import. The package is 1202 files, from 1410.
+
 ## [2.45.0] - 2026-12-19
 
 Fixes from a review of speed and stability. Apps get them with no change to their code, apart from the scan glob below.

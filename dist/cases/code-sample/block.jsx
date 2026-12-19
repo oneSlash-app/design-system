@@ -5,7 +5,16 @@ import Paragraph from '../../components/paragraph';
 import CodeBlock from '../../components/codeBlock';
 import { PageSection } from '../../components/layout';
 // Made-up code for a made-up client. A real page shows code that runs.
-var code = "import { createClient } from '@acme/sdk';\n\nconst acme = createClient({ workspace: 'design' });\n\nconst answer = await acme.agent.ask({\n  channel: 'launch-plan',\n  question: 'What is left before the launch?',\n});\n\nconsole.log(answer.text, answer.sources);";
+const code = `import { createClient } from '@acme/sdk';
+
+const acme = createClient({ workspace: 'design' });
+
+const answer = await acme.agent.ask({
+  channel: 'launch-plan',
+  question: 'What is left before the launch?',
+});
+
+console.log(answer.text, answer.sources);`;
 export default function CodeSampleBlock() {
     return (<PageShell>
       <PageSection gap="xlarge">

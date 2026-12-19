@@ -9,7 +9,7 @@ import Skeleton from '../../components/skeleton';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server. The document was written on Nov 12, 2026, and five messages
 // have come into the thread since. Nobody edited it by hand, so 'Update' needs no confirm.
-var firstVersion = {
+const firstVersion = {
     line: 'Written from this thread on Nov 12, 2026. 5 messages are newer.',
     shownFrom: 'Nov 12, 2026',
     newer: 5,
@@ -17,7 +17,7 @@ var firstVersion = {
     steps: ['Finish the invoice list.', 'Test with ten customers.', 'Write the help page.'],
 };
 // What is written when the person asks again: it has read the five newer messages. Today is Nov 16, 2026.
-var nextVersion = {
+const nextVersion = {
     line: 'Written from this thread on Nov 16, 2026.',
     shownFrom: 'Nov 16, 2026',
     newer: 0,
@@ -25,29 +25,29 @@ var nextVersion = {
     steps: ['Finish the invoice list.', 'Test with five customers.', 'Write the help page.', 'Email every account owner.'],
 };
 export default function BehindItsSourceMadeHere() {
-    var _a = useState(firstVersion), version = _a[0], setVersion = _a[1];
+    const [version, setVersion] = useState(firstVersion);
     // Which Button is working. Only one of the two runs at a time.
-    var _b = useState(null), working = _b[0], setWorking = _b[1];
-    var _c = useState(false), failed = _c[0], setFailed = _c[1];
-    var failedOnce = useRef(false);
-    var request = useRef();
-    var heading = useRef(null);
+    const [working, setWorking] = useState(null);
+    const [failed, setFailed] = useState(false);
+    const failedOnce = useRef(false);
+    const request = useRef();
+    const heading = useRef(null);
     // A focus move that waits for the next render, when its target is on the page.
-    var focusNext = useRef();
-    useEffect(function () {
-        var move = focusNext.current;
+    const focusNext = useRef();
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Stops the request if the example goes away.
-    useEffect(function () { return function () { return clearTimeout(request.current); }; }, []);
+    useEffect(() => () => clearTimeout(request.current), []);
     // 'Update' and 'Try Again' both write the document again. Nothing updates without a press.
     function update(from) {
         if (working)
             return;
         setWorking(from);
         // Stands in for the request to the server.
-        request.current = setTimeout(function () {
+        request.current = setTimeout(() => {
             setWorking(null);
             // Stands in for a failure, once: the first request fails. The old text comes back, and 'Update' keeps focus.
             if (!failedOnce.current) {
@@ -58,7 +58,7 @@ export default function BehindItsSourceMadeHere() {
             setFailed(false);
             setVersion(nextVersion);
             // The Button that was pressed is gone, so focus goes to the document's heading.
-            focusNext.current = function () { var _a; return (_a = heading.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+            focusNext.current = () => heading.current?.focus();
         }, 1200);
     }
     return (<Center width="page">
@@ -71,11 +71,11 @@ export default function BehindItsSourceMadeHere() {
               {working ? 'Updating the document.' : version.line}
             </Paragraph>
             {/* 'Update' shows only while messages are newer. With nothing newer there is no Button: the line is the status. */}
-            {version.newer > 0 && (<Button size="small" type="secondary" state={working === 'try-again' ? 'disabled' : 'enabled'} label="Update" loading={working === 'update'} onClickButton={function () { return update('update'); }}/>)}
+            {version.newer > 0 && (<Button size="small" type="secondary" state={working === 'try-again' ? 'disabled' : 'enabled'} label="Update" loading={working === 'update'} onClickButton={() => update('update')}/>)}
           </Cluster>
         </Stack>
         {/* A failed update keeps the old text and says how old it is. The line stays until an update works. */}
-        {failed && (<Alert id="behind-its-source-made-here-alert" type="warning" variant="inline" autoDismiss={false} message={"Could not update. Showing the document from ".concat(version.shownFrom, ".")} action={<Button size="small" type="secondary" state={working === 'update' ? 'disabled' : 'enabled'} label="Try Again" loading={working === 'try-again'} onClickButton={function () { return update('try-again'); }}/>}/>)}
+        {failed && (<Alert id="behind-its-source-made-here-alert" type="warning" variant="inline" autoDismiss={false} message={`Could not update. Showing the document from ${version.shownFrom}.`} action={<Button size="small" type="secondary" state={working === 'update' ? 'disabled' : 'enabled'} label="Try Again" loading={working === 'try-again'} onClickButton={() => update('try-again')}/>}/>)}
         {working ? (
         // The line above says what is happening, so the Skeleton needs no label of its own.
         <Skeleton variant="text" lines={5}/>) : (<Stack gap="medium">

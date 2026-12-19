@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import { Bot, Link as LinkIcon, MessageSquare, Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
@@ -30,9 +21,9 @@ import SourceCard from '../../components/sourceCard';
 import VisuallyHidden from '../../components/visuallyHidden';
 import useReducedMotion from '../../components/useReducedMotion';
 import { Center, Cluster, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
+const agentName = 'Acme Agent';
 // A real app reads these from the server. The last three are newer than the first summary.
-var comments = [
+const comments = [
     { id: 'c1', from: 'Dana Lee', at: '2026-11-16T09:05:00Z', text: 'I am closing the budget review this week. Please post your numbers here.' },
     { id: 'c2', from: 'Omar Reyes', at: '2026-11-16T09:20:00Z', text: 'Design spent 96 percent of its plan. One invoice is still open.' },
     { id: 'c3', from: 'Mia Park', at: '2026-11-16T09:48:00Z', text: 'Support is at 91 percent. Can the money we did not spend move to next year?' },
@@ -44,7 +35,7 @@ var comments = [
     { id: 'c9', from: 'Ben Carter', at: '2026-11-16T14:20:00Z', text: 'I will add the note this afternoon.' },
 ];
 // The summary the agent wrote at 12:40 PM. It is 2:40 PM now, and three comments have come in since.
-var firstSummary = {
+const firstSummary = {
     at: '2026-11-16T12:40:00Z',
     age: 'Summarized 2 hours ago. 3 comments are newer.',
     shownFrom: '2 hours ago',
@@ -56,53 +47,53 @@ var firstSummary = {
     ],
 };
 // What the agent writes when it is asked again: it has read the three newer comments.
-var nextSummary = {
+const nextSummary = {
     at: '2026-11-16T14:40:00Z',
     age: 'Summarized just now.',
     shownFrom: 'just now',
     newer: 0,
     overview: 'The team is closing the budget review. Design and Support are under plan, and Marketing went over its plan by 4 percent.',
-    decisions: __spreadArray(__spreadArray([], firstSummary.decisions, true), [{ text: 'Ben Carter adds a note about the launch event to the report today.', comment: 'c9' }], false),
+    decisions: [...firstSummary.decisions, { text: 'Ben Carter adds a note about the launch event to the report today.', comment: 'c9' }],
 };
 // 'Nov 16, 2026, 10:12 AM', on the same clock as the comments. Some browsers put a narrow space before 'AM'.
-var format = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-var when = function (at) { return format.format(new Date(at)).replace(/ /g, ' '); };
+const format = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+const when = (at) => format.format(new Date(at)).replace(/ /g, ' ');
 export default function RecordSummaryTab() {
-    var _a = useState('comments'), tab = _a[0], setTab = _a[1];
-    var _b = useState(firstSummary), summary = _b[0], setSummary = _b[1];
+    const [tab, setTab] = useState('comments');
+    const [summary, setSummary] = useState(firstSummary);
     // Which Button asked for the summary that is being made. Only that one shows loading, and one runs at a time.
-    var _c = useState(null), working = _c[0], setWorking = _c[1];
-    var _d = useState(false), failed = _d[0], setFailed = _d[1];
+    const [working, setWorking] = useState(null);
+    const [failed, setFailed] = useState(false);
     // What a screen reader hears when an update ends.
-    var _e = useState(''), said = _e[0], setSaid = _e[1];
+    const [said, setSaid] = useState('');
     // The comment a source card pointed at. It is marked for 2 seconds, never for good.
-    var _f = useState(null), marked = _f[0], setMarked = _f[1];
-    var reducedMotion = useReducedMotion();
-    var failedOnce = useRef(false);
-    var request = useRef();
-    var markTimer = useRef();
-    var toastIds = useRef([]);
+    const [marked, setMarked] = useState(null);
+    const reducedMotion = useReducedMotion();
+    const failedOnce = useRef(false);
+    const request = useRef();
+    const markTimer = useRef();
+    const toastIds = useRef([]);
     // The clipboard answers later; by then the example may be gone.
-    var mounted = useRef(true);
-    var heading = useRef(null);
+    const mounted = useRef(true);
+    const heading = useRef(null);
     // Each comment's row and its first control, by comment id.
-    var rows = useRef({});
-    var linkButtons = useRef({});
+    const rows = useRef({});
+    const linkButtons = useRef({});
     // A focus move that waits for the next render, when its target is on the page.
-    var focusNext = useRef();
-    useEffect(function () {
-        var move = focusNext.current;
+    const focusNext = useRef();
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // On unmount it stops the timers and closes every toast it opened.
-    useEffect(function () {
+    useEffect(() => {
         mounted.current = true;
-        return function () {
+        return () => {
             mounted.current = false;
             clearTimeout(request.current);
             clearTimeout(markTimer.current);
-            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current.forEach((id) => dismissToast(id));
             toastIds.current = [];
         };
     }, []);
@@ -113,7 +104,7 @@ export default function RecordSummaryTab() {
         setWorking(from);
         setSaid('');
         // Stands in for the request to the server.
-        request.current = setTimeout(function () {
+        request.current = setTimeout(() => {
             setWorking(null);
             // Stands in for a failure, once: the first request fails. The old summary is back under a warning line.
             // 'Update' stays where it is and keeps focus, and the line says what happened.
@@ -127,7 +118,7 @@ export default function RecordSummaryTab() {
             // The line above the summary says its new age. A screen reader also hears it here.
             setSaid('Summary updated.');
             // 'Update', the line and 'Try Again' are gone, so focus goes to the panel's heading.
-            focusNext.current = function () { var _a; return (_a = heading.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+            focusNext.current = () => heading.current?.focus();
         }, 1200);
     }
     // Each card is a link to the comment's address. A real app does this on arrival at that address; the example
@@ -136,33 +127,32 @@ export default function RecordSummaryTab() {
         setTab('comments');
         setMarked(id);
         clearTimeout(markTimer.current);
-        markTimer.current = setTimeout(function () { return setMarked(null); }, 2000);
+        markTimer.current = setTimeout(() => setMarked(null), 2000);
         // The panel is hidden until the next render, so the scroll and the focus wait for it.
-        focusNext.current = function () {
-            var _a, _b;
+        focusNext.current = () => {
             // Under reduced motion the row is simply there: the scroll does not animate.
-            (_a = rows.current[id]) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+            rows.current[id]?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
             // `Message` is not a tab stop, so focus goes to the first control inside it.
-            (_b = linkButtons.current[id]) === null || _b === void 0 ? void 0 : _b.focus({ preventScroll: true });
+            linkButtons.current[id]?.focus({ preventScroll: true });
         };
     }
     // The result shows in a toast. A clipboard that is missing or refuses says to copy by hand, in an error toast that stays.
     function copyLink(c) {
-        var link = "https://example.com/records/budget-review?comment=".concat(c.id);
-        var refused = function () {
+        const link = `https://example.com/records/budget-review?comment=${c.id}`;
+        const refused = () => {
             if (!mounted.current)
                 return;
-            toastIds.current.push(toast({ type: 'error', message: "Copying is blocked here. Select the link and copy it: ".concat(link) }));
+            toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
         };
         if (!navigator.clipboard)
             return refused();
-        navigator.clipboard.writeText(link).then(function () {
+        navigator.clipboard.writeText(link).then(() => {
             if (!mounted.current)
                 return;
             toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
         }, refused);
     }
-    var author = function (id) { return comments.find(function (c) { return c.id === id; }); };
+    const author = (id) => comments.find((c) => c.id === id);
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
@@ -170,34 +160,34 @@ export default function RecordSummaryTab() {
         <Heading level={1} size="h5" id="record-summary-title">Budget review</Heading>
         {/* The tablist is named by the record's heading, and each Tab controls its panel. */}
         <TabsContainer aria-labelledby="record-summary-title">
-          <Tab id="record-summary-tab-comments" controls="record-summary-panel-comments" size="small" label="Comments" isSelected={tab === 'comments'} onClickTab={function () { return setTab('comments'); }}/>
-          <Tab id="record-summary-tab-summary" controls="record-summary-panel-summary" size="small" label="Summary" isSelected={tab === 'summary'} onClickTab={function () { return setTab('summary'); }}/>
+          <Tab id="record-summary-tab-comments" controls="record-summary-panel-comments" size="small" label="Comments" isSelected={tab === 'comments'} onClickTab={() => setTab('comments')}/>
+          <Tab id="record-summary-tab-summary" controls="record-summary-panel-summary" size="small" label="Summary" isSelected={tab === 'summary'} onClickTab={() => setTab('summary')}/>
         </TabsContainer>
         <TabPanel id="record-summary-panel-comments" labelledBy="record-summary-tab-comments" selected={tab === 'comments'}>
           {/* A real app gives the list that holds the rows role="log". */}
           <Stack gap="small">
-            {comments.map(function (c) { return (<Message key={c.id} ref={function (el) { rows.current[c.id] = el; }} id={"record-summary-".concat(c.id)} aria-label={c.from} tone={marked === c.id ? 'highlight' : 'default'} avatar={<UserImage userHandle={c.from} decorative/>} name={c.from} meta={<TimeStamp createdAt={c.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>} actions={<Tooltip title="Copy link">
-                    <IconButton ref={function (el) { linkButtons.current[c.id] = el; }} color="iconOnly" state="enabled" size="small" icon={LinkIcon} ariaLabel={"Copy link to the comment from ".concat(c.from)} onClick={function () { return copyLink(c); }}/>
+            {comments.map((c) => (<Message key={c.id} ref={(el) => { rows.current[c.id] = el; }} id={`record-summary-${c.id}`} aria-label={c.from} tone={marked === c.id ? 'highlight' : 'default'} avatar={<UserImage userHandle={c.from} decorative/>} name={c.from} meta={<TimeStamp createdAt={c.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>} actions={<Tooltip title="Copy link">
+                    <IconButton ref={(el) => { linkButtons.current[c.id] = el; }} color="iconOnly" state="enabled" size="small" icon={LinkIcon} ariaLabel={`Copy link to the comment from ${c.from}`} onClick={() => copyLink(c)}/>
                   </Tooltip>}>
                 <Paragraph measure="none">{c.text}</Paragraph>
-              </Message>); })}
+              </Message>))}
           </Stack>
         </TabPanel>
         <TabPanel id="record-summary-panel-summary" labelledBy="record-summary-tab-summary" selected={tab === 'summary'}>
           <Stack gap="large">
             <Heading ref={heading} level={2} size="h6" tabIndex={-1}>Summary</Heading>
             {/* A failed update keeps the old summary, so it is a warning that says how old the summary is. It stays until an update works. */}
-            {failed && (<Alert id="record-summary-alert" type="warning" variant="inline" autoDismiss={false} message={"Could not update. Showing the summary from ".concat(summary.shownFrom, ".")} action={<Button size="small" type="secondary" state={working === 'update' ? 'disabled' : 'enabled'} label="Try Again" loading={working === 'try-again'} onClickButton={function () { return update('try-again'); }}/>}/>)}
+            {failed && (<Alert id="record-summary-alert" type="warning" variant="inline" autoDismiss={false} message={`Could not update. Showing the summary from ${summary.shownFrom}.`} action={<Button size="small" type="secondary" state={working === 'update' ? 'disabled' : 'enabled'} label="Try Again" loading={working === 'try-again'} onClickButton={() => update('try-again')}/>}/>)}
             <Cluster justify="between">
               {/* The age and what the summary misses. It is a polite status, so a screen reader hears each change. */}
               <Paragraph id="record-summary-age" role="status" size="body2" tone="secondary" measure="none">
                 {working ? 'Updating the summary.' : summary.age}
               </Paragraph>
               {/* 'Update' shows only while comments are newer. It stays through a failure, and waits while 'Try Again' works. */}
-              {summary.newer > 0 && (<Button size="small" type="secondary" state={working === 'try-again' ? 'disabled' : 'enabled'} label="Update" loading={working === 'update'} onClickButton={function () { return update('update'); }}/>)}
+              {summary.newer > 0 && (<Button size="small" type="secondary" state={working === 'try-again' ? 'disabled' : 'enabled'} label="Update" loading={working === 'update'} onClickButton={() => update('update')}/>)}
             </Cluster>
             {/* The agent's marks, as the rule 'An agent says what it is' says. */}
-            <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
+            <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
                   <Tag variant="contained" size="small" label="Agent"/>
                   <TimeStamp createdAt={summary.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>
                   <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>
@@ -211,15 +201,15 @@ export default function RecordSummaryTab() {
                   <Stack gap="medium">
                     <Heading level={3} size="subtitle1">Decisions</Heading>
                     {/* Each claim that names a decision has the comment it came from directly under it. */}
-                    <List size="body1" items={summary.decisions.map(function (d) { return (<Stack key={d.comment} gap="small">
+                    <List size="body1" items={summary.decisions.map((d) => (<Stack key={d.comment} gap="small">
                           <Paragraph measure="none">{d.text}</Paragraph>
                           <SourceCard icon={MessageSquare} 
             // Two short lines, so neither is cut on a phone. The icon and the Tag under the summary say the kind.
-            title={author(d.comment).from} meta={when(author(d.comment).at)} action="Open" href={"#record-summary-".concat(d.comment)} onLinkClick={function (e) {
+            title={author(d.comment).from} meta={when(author(d.comment).at)} action="Open" href={`#record-summary-${d.comment}`} onLinkClick={(e) => {
                     e.preventDefault();
                     openComment(d.comment);
                 }}/>
-                        </Stack>); })}/>
+                        </Stack>))}/>
                   </Stack>
                 </Stack>)}
             </Message>

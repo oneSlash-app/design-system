@@ -13,13 +13,13 @@ function looksLikeEmail(value) {
     return /^[^@\s]+@[^@\s]+$/.test(value);
 }
 export default function LoginEmailOnly() {
-    var _a = useState('ada@example.com'), email = _a[0], setEmail = _a[1];
-    var _b = useState(''), sentTo = _b[0], setSentTo = _b[1];
-    var _c = useState(''), emailError = _c[0], setEmailError = _c[1];
-    var _d = useState(false), loading = _d[0], setLoading = _d[1];
-    var timer = useRef();
+    const [email, setEmail] = useState('ada@example.com');
+    const [sentTo, setSentTo] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleSubmit() {
         if (loading)
             return;
@@ -34,9 +34,9 @@ export default function LoginEmailOnly() {
             return;
         }
         setLoading(true);
-        var address = email.trim();
+        const address = email.trim();
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setSentTo(address);
         }, 1200);
@@ -49,8 +49,8 @@ export default function LoginEmailOnly() {
             <Paragraph tone="secondary" size="body2" measure="none">We will email you a link to log in.</Paragraph>
           </Stack>
           <Form aria-label="Log in" onSubmit={handleSubmit}>
-            {sentTo && <Alert type="success" variant="inline" message={"We sent a login link to ".concat(sentTo, ".")} autoDismiss={false}/>}
-            <TextField id="email-only-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={function (e) { setEmail(e.target.value); setEmailError(''); }}/>
+            {sentTo && <Alert type="success" variant="inline" message={`We sent a login link to ${sentTo}.`} autoDismiss={false}/>}
+            <TextField id="email-only-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}/>
             <Button size="medium" type="primary" state="enabled" label="Send Login Link" htmlType="submit" loading={loading}/>
           </Form>
         </Stack>

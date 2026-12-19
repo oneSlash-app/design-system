@@ -13,27 +13,27 @@ import TitleBar from '../../components/titleBar';
 import { formatMoney } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app reads these from the server. The price and the members match the case 'Plan picker'.
-var members = 3;
-var pricePerMember = 8;
-var trialEnds = 'Dec 1, 2026';
+const members = 3;
+const pricePerMember = 8;
+const trialEnds = 'Dec 1, 2026';
 // A real app reads this from the server: null when no card is on file.
-var card = 'Visa ending in 4821';
+const card = 'Visa ending in 4821';
 export default function BillingPageTrial() {
-    var _a = useState(true), trial = _a[0], setTrial = _a[1];
-    var _b = useState(false), confirmOpen = _b[0], setConfirmOpen = _b[1];
-    var _c = useState(false), busy = _c[0], setBusy = _c[1];
-    var timer = useRef();
-    var planHeading = useRef(null);
+    const [trial, setTrial] = useState(true);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const timer = useRef();
+    const planHeading = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Escape, a click outside and Cancel all close it, except while the request runs.
     function handleClose() {
@@ -46,11 +46,11 @@ export default function BillingPageTrial() {
         if (busy)
             return;
         setBusy(true);
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setBusy(false);
             setConfirmOpen(false);
             setTrial(false);
-            focusNext.current = function () { var _a; return (_a = planHeading.current) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true }); };
+            focusNext.current = () => planHeading.current?.focus({ preventScroll: true });
         }, 1200);
     }
     return (<Center width="page">
@@ -62,19 +62,19 @@ export default function BillingPageTrial() {
                 <Heading ref={planHeading} tabIndex={-1} level={3} size="h6">Pro</Heading>
                 <Tag variant="dot" size="small" label="Trial"/>
               </Cluster>
-              <Paragraph size="body2" measure="none">{"Acme is on a free trial of Pro until ".concat(trialEnds, ".")}</Paragraph>
+              <Paragraph size="body2" measure="none">{`Acme is on a free trial of Pro until ${trialEnds}.`}</Paragraph>
               {/* The day it ends, the amount then, and how it is counted. */}
               <Paragraph size="body2" measure="none">
-                {"Then Acme pays ".concat(formatMoney(members * pricePerMember), " each month: ").concat(members, " members at ").concat(formatMoney(pricePerMember), " per member per month.")}
+                {`Then Acme pays ${formatMoney(members * pricePerMember)} each month: ${members} members at ${formatMoney(pricePerMember)} per member per month.`}
               </Paragraph>
-              {card && (<Paragraph tone="secondary" size="body2" measure="none">{"Your card is charged ".concat(formatMoney(members * pricePerMember), " on ").concat(trialEnds, ".")}</Paragraph>)}
+              {card && (<Paragraph tone="secondary" size="body2" measure="none">{`Your card is charged ${formatMoney(members * pricePerMember)} on ${trialEnds}.`}</Paragraph>)}
             </Stack>) : (<Stack gap="small">
               <Heading ref={planHeading} tabIndex={-1} level={3} size="h6">Free</Heading>
-              <Paragraph size="body2" measure="none">{"".concat(formatMoney(0), " per month")}</Paragraph>
+              <Paragraph size="body2" measure="none">{`${formatMoney(0)} per month`}</Paragraph>
               <Paragraph tone="secondary" size="body2" measure="none">The trial ended. Nothing was charged.</Paragraph>
             </Stack>)}
           <Cluster gap="small">
-            {!trial ? (<Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={function () { return router.push('/settings/billing/plans'); }}/>) : card ? (<Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={function () { return setConfirmOpen(true); }}/>) : (
+            {!trial ? (<Button size="small" type="secondary" state="enabled" label="Change Plan" onClickButton={() => router.push('/settings/billing/plans')}/>) : card ? (<Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={() => setConfirmOpen(true)}/>) : (
         // A real app hands off to its payment provider's own page here. The page never takes card details.
         <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>)}
           </Cluster>
@@ -94,7 +94,7 @@ export default function BillingPageTrial() {
                   <Paragraph tone="secondary" size="body2" measure="none">Expires 08/28</Paragraph>
                 </Stack>
                 {/* A real app hands off to its payment provider's own page here. */}
-                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={"Update ".concat(card, ", opens in a new tab")} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
+                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${card}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
               </Cluster>
             </Surface>) : (<Paragraph measure="none">No payment method.</Paragraph>)}
         </SettingsSection>

@@ -14,7 +14,7 @@ import Tooltip from '../../components/tooltip';
 import useReducedMotion from '../../components/useReducedMotion';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server. Rows from one sender are 5 minutes apart or more, so none is compact.
-var thread = [
+const thread = [
     { id: 'm1', from: 'Dana Lee', at: '2026-11-16T13:05:00Z', text: 'I am closing the budget review this week. Please post your numbers here.' },
     { id: 'm2', from: 'Omar Reyes', at: '2026-11-16T13:09:00Z', text: 'Design spent 96 percent of its plan. The last invoice from the type foundry is still open.' },
     { id: 'm3', from: 'Mia Park', at: '2026-11-16T13:14:00Z', text: 'Support is at 91 percent. We did not fill the second weekend shift.' },
@@ -34,31 +34,30 @@ var thread = [
 ];
 export default function LinkedItemArrivalInAThread() {
     // The message the link pointed at. It is marked for 2 seconds, never for good.
-    var _a = useState(null), marked = _a[0], setMarked = _a[1];
+    const [marked, setMarked] = useState(null);
     // The link pointed at a message that is gone.
-    var _b = useState(false), gone = _b[0], setGone = _b[1];
-    var reducedMotion = useReducedMotion();
-    var markTimer = useRef();
-    var toastIds = useRef([]);
+    const [gone, setGone] = useState(false);
+    const reducedMotion = useReducedMotion();
+    const markTimer = useRef();
+    const toastIds = useRef([]);
     // The clipboard answers later; by then the example may be gone.
-    var mounted = useRef(true);
+    const mounted = useRef(true);
     // Each row and its first control, by message id.
-    var rows = useRef({});
-    var linkButtons = useRef({});
+    const rows = useRef({});
+    const linkButtons = useRef({});
     // On unmount it stops the timer and closes every toast it opened.
-    useEffect(function () {
+    useEffect(() => {
         mounted.current = true;
-        return function () {
+        return () => {
             mounted.current = false;
             clearTimeout(markTimer.current);
-            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current.forEach((id) => dismissToast(id));
             toastIds.current = [];
         };
     }, []);
     // A real app runs this once when the thread has loaded, with the id from the address, such as ?message=m13.
     function arrive(id) {
-        var _a;
-        var row = rows.current[id];
+        const row = rows.current[id];
         if (!row) {
             // The message is gone: one line says so, and the thread stays where it is.
             setGone(true);
@@ -69,22 +68,22 @@ export default function LinkedItemArrivalInAThread() {
         row.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
         // `Message` is not a tab stop, so focus goes to the first control inside it. The scroll above already
         // brings the row into view, so the focus itself does not scroll.
-        (_a = linkButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus({ preventScroll: true });
+        linkButtons.current[id]?.focus({ preventScroll: true });
         setMarked(id);
         clearTimeout(markTimer.current);
-        markTimer.current = setTimeout(function () { return setMarked(null); }, 2000);
+        markTimer.current = setTimeout(() => setMarked(null), 2000);
     }
     // The result shows in a toast. A clipboard that is missing or refuses says to copy by hand, in an error toast that stays.
     function copyLink(m) {
-        var link = "https://example.com/threads/budget-review?message=".concat(m.id);
-        var failed = function () {
+        const link = `https://example.com/threads/budget-review?message=${m.id}`;
+        const failed = () => {
             if (!mounted.current)
                 return;
-            toastIds.current.push(toast({ type: 'error', message: "Copying is blocked here. Select the link and copy it: ".concat(link) }));
+            toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
         };
         if (!navigator.clipboard)
             return failed();
-        navigator.clipboard.writeText(link).then(function () {
+        navigator.clipboard.writeText(link).then(() => {
             if (!mounted.current)
                 return;
             toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
@@ -96,8 +95,8 @@ export default function LinkedItemArrivalInAThread() {
       <Stack gap="xlarge">
         {/* These two Buttons stand in for a link that someone sent. A real app has no such Buttons: it reads the address. */}
         <Cluster gap="small">
-          <Button size="small" type="secondary" state="enabled" label="Open the Link to Ben's Message" onClickButton={function () { return arrive('m13'); }}/>
-          <Button size="small" type="secondary" state="enabled" label="Open the Link to a Deleted Message" onClickButton={function () { return arrive('m0'); }}/>
+          <Button size="small" type="secondary" state="enabled" label="Open the Link to Ben's Message" onClickButton={() => arrive('m13')}/>
+          <Button size="small" type="secondary" state="enabled" label="Open the Link to a Deleted Message" onClickButton={() => arrive('m0')}/>
         </Cluster>
         <Stack gap="large">
           <Heading level={1} size="h5">Budget review</Heading>
@@ -105,11 +104,11 @@ export default function LinkedItemArrivalInAThread() {
           {gone && <Alert type="info" variant="inline" message="This message was deleted." autoDismiss={false}/>}
           {/* A real app gives the list that holds the rows role="log". */}
           <Stack gap="small">
-            {thread.map(function (m) { return (<Message key={m.id} ref={function (el) { rows.current[m.id] = el; }} id={"linked-item-arrival-in-a-thread-".concat(m.id)} aria-label={m.from} tone={marked === m.id ? 'highlight' : 'default'} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>} actions={<Tooltip title="Copy link">
-                    <IconButton ref={function (el) { linkButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" icon={LinkIcon} ariaLabel={"Copy link to the message from ".concat(m.from)} onClick={function () { return copyLink(m); }}/>
+            {thread.map((m) => (<Message key={m.id} ref={(el) => { rows.current[m.id] = el; }} id={`linked-item-arrival-in-a-thread-${m.id}`} aria-label={m.from} tone={marked === m.id ? 'highlight' : 'default'} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>} actions={<Tooltip title="Copy link">
+                    <IconButton ref={(el) => { linkButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" icon={LinkIcon} ariaLabel={`Copy link to the message from ${m.from}`} onClick={() => copyLink(m)}/>
                   </Tooltip>}>
                 <Paragraph measure="none">{m.text}</Paragraph>
-              </Message>); })}
+              </Message>))}
           </Stack>
         </Stack>
       </Stack>

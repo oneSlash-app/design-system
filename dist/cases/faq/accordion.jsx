@@ -5,7 +5,7 @@ import Accordion from '../../components/accordion';
 import Paragraph from '../../components/paragraph';
 import { PageSection } from '../../components/layout';
 // Made-up questions about Acme. A real site writes the ones its visitors ask.
-var questions = [
+const questions = [
     { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds 3 members. Pro and Business have no limit.' },
     { id: 'yearly', title: 'Is there a yearly price?', content: 'Not yet. Every plan bills monthly, per member on Pro and Business.' },
     { id: 'responses', title: 'When do agent responses start again?', content: "Each answer the agent posts uses one of the plan's responses. They start again on the 1st of each month." },
@@ -19,7 +19,7 @@ export default function FaqAccordion() {
       <PageSection gap="xxlarge">
         <SectionIntro id="faq" name="Common questions" statement="What people ask before they sign up."/>
         {/* The section's heading is an h2, so each question is an h3. `linkable` opens the item named by #faq-refunds and scrolls it under the header. */}
-        <Accordion id="faq" headingLevel={3} linkable items={questions.map(function (q) { return ({ id: q.id, title: q.title, content: <Paragraph tone="secondary" measure="none">{q.content}</Paragraph> }); })}/>
+        <Accordion id="faq" headingLevel={3} linkable items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone="secondary" measure="none">{q.content}</Paragraph> }))}/>
       </PageSection>
     </PageShell>);
 }

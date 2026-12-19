@@ -7,12 +7,12 @@ import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 import { formatMoney } from '../../components/formatNumber';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app reads this from the person's role. Only an admin can change the plan.
-var canChangePlan = true;
+const canChangePlan = true;
 export default function UpgradePromptModal() {
     // Opens on the Modal, as if the person just chose Export PDF.
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
+    const [open, setOpen] = useState(true);
     function handleUpgrade() {
         setOpen(false);
         router.push('/settings/billing?plan=pro');
@@ -24,19 +24,19 @@ export default function UpgradePromptModal() {
         {/* The locked control stays on the page, so the person can find out what unlocks it. */}
         <Cluster gap="small">
           <Button size="small" type="secondary" state="enabled" label="Share"/>
-          <Button size="small" type="secondary" state="enabled" label="Export PDF" decoIcon="Lock" onClickButton={function () { return setOpen(true); }}/>
+          <Button size="small" type="secondary" state="enabled" label="Export PDF" decoIcon="Lock" onClickButton={() => setOpen(true)}/>
         </Cluster>
       </Stack>
       <Modal isOpen={open} size="small" 
     // The title names the action only for a person who can take it.
-    title={canChangePlan ? 'Upgrade to Pro' : 'Pro Feature'} onClose={function () { return setOpen(false); }} actions={canChangePlan ? (<>
-              <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setOpen(false); }}/>
+    title={canChangePlan ? 'Upgrade to Pro' : 'Pro Feature'} onClose={() => setOpen(false)} actions={canChangePlan ? (<>
+              <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setOpen(false)}/>
               <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={handleUpgrade}/>
-            </>) : (<Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setOpen(false); }}/>)}>
+            </>) : (<Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setOpen(false)}/>)}>
         <Paragraph measure="none">Exporting to PDF is part of the Pro plan. Acme Design is on the Free plan.</Paragraph>
         <Paragraph tone="secondary" size="body2" measure="none">
           {canChangePlan
-            ? "Pro also adds version history and unlimited guests, for ".concat(formatMoney(8), " per member each month.")
+            ? `Pro also adds version history and unlimited guests, for ${formatMoney(8)} per member each month.`
             : 'Ask a workspace admin to upgrade Acme Design to Pro.'}
         </Paragraph>
       </Modal>

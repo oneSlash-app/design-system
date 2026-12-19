@@ -7,7 +7,7 @@ import Line from '../../components/line';
 import { formatCount } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server.
-var questions = [
+const questions = [
     { id: 'q1', text: 'Which logo file should the launch page use?', when: 'Asked 2 hours ago' },
     { id: 'q2', text: 'Is the new pricing public before Friday?', when: 'Asked 4 times, 5 hours ago' },
     { id: 'q3', text: 'Who approves the final copy for the home page?', when: 'Asked yesterday' },
@@ -17,24 +17,24 @@ var questions = [
     { id: 'q7', text: 'Which time zone do the reports use?', when: 'Asked 4 days ago' },
     { id: 'q8', text: 'Does a deleted comment count as marked done?', when: 'Asked 5 days ago' },
 ];
-var PER_PAGE = 4;
+const PER_PAGE = 4;
 export default function PagedCardPager() {
-    var _a = useState(1), page = _a[0], setPage = _a[1];
-    var pageCount = Math.ceil(questions.length / PER_PAGE);
-    var rows = questions.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    const [page, setPage] = useState(1);
+    const pageCount = Math.ceil(questions.length / PER_PAGE);
+    const rows = questions.slice((page - 1) * PER_PAGE, page * PER_PAGE);
     return (<Center width="page">
       <Stack gap="medium">
         <Line />
         {/* The total is in the title, and the pager is in the title row, named for the card. */}
         <Cluster justify="between">
-          <Heading level={2} size="h6">{"".concat(formatCount(questions.length), " ").concat(questions.length === 1 ? 'question' : 'questions', " waiting on you")}</Heading>
+          <Heading level={2} size="h6">{`${formatCount(questions.length)} ${questions.length === 1 ? 'question' : 'questions'} waiting on you`}</Heading>
           <Pagination variant="compact" aria-label="Pages of questions waiting on you" page={page} pageCount={pageCount} onPageChange={setPage}/>
         </Cluster>
         <Stack gap="small">
-          {rows.map(function (q) { return (<MenuItem key={q.id} size="medium" label={q.text} secondLabel={q.when} href={"/questions/".concat(q.id)} onClick={function (event) {
+          {rows.map((q) => (<MenuItem key={q.id} size="medium" label={q.text} secondLabel={q.when} href={`/questions/${q.id}`} onClick={(event) => {
                 // A real app lets the link go to the question's page. The example stays here.
                 event.preventDefault();
-            }}/>); })}
+            }}/>))}
         </Stack>
       </Stack>
     </Center>);

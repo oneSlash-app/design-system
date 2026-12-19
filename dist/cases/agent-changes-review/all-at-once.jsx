@@ -13,11 +13,11 @@ import Accordion from '../../components/accordion';
 import Diff, { diffLines } from '../../components/diff';
 import Textarea from '../../components/textarea';
 import { Center, Cluster, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add the Business plan to the pricing page?' };
-var proposedAt = new Date('2026-11-16T14:34:00Z');
+const agentName = 'Acme Agent';
+const request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add the Business plan to the pricing page?' };
+const proposedAt = new Date('2026-11-16T14:34:00Z');
 // One change across three files: each file before and after. A real app gets the lines from the server.
-var files = [
+const files = [
     {
         id: 'plans',
         path: 'data/plans.json',
@@ -106,20 +106,20 @@ var files = [
             '}',
         ],
     },
-].map(function (f) {
-    var lines = diffLines(f.before.join('\n'), f.after.join('\n'));
+].map((f) => {
+    const lines = diffLines(f.before.join('\n'), f.after.join('\n'));
     return {
         id: f.id,
         path: f.path,
-        lines: lines,
-        added: lines.filter(function (l) { return l.kind === 'added'; }).length,
-        removed: lines.filter(function (l) { return l.kind === 'removed'; }).length,
+        lines,
+        added: lines.filter((l) => l.kind === 'added').length,
+        removed: lines.filter((l) => l.kind === 'removed').length,
     };
 });
 // Counted from the lines, so the summary always matches the files.
-var added = files.reduce(function (n, f) { return n + f.added; }, 0);
-var removed = files.reduce(function (n, f) { return n + f.removed; }, 0);
-var summary = "".concat(files.length, " files, ").concat(added, " lines added, ").concat(removed, " removed");
+const added = files.reduce((n, f) => n + f.added, 0);
+const removed = files.reduce((n, f) => n + f.removed, 0);
+const summary = `${files.length} files, ${added} lines added, ${removed} removed`;
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
     return (<>
@@ -129,19 +129,19 @@ function agentMeta(at) {
     </>);
 }
 export default function AgentChangesReviewAllAtOnce() {
-    var _a = useState('open'), status = _a[0], setStatus = _a[1];
-    var _b = useState(null), pending = _b[0], setPending = _b[1];
-    var _c = useState(''), draft = _c[0], setDraft = _c[1];
-    var timer = useRef();
-    var requestButton = useRef(null);
+    const [status, setStatus] = useState('open');
+    const [pending, setPending] = useState(null);
+    const [draft, setDraft] = useState('');
+    const timer = useRef();
+    const requestButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Decided once: the Buttons go away, so a second press cannot apply or cancel it again.
     // Nothing takes their place: a real app moves focus to the message box.
@@ -150,7 +150,7 @@ export default function AgentChangesReviewAllAtOnce() {
             return;
         setPending(action);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setPending(null);
             setStatus(action === 'apply' ? 'applied' : 'cancelled');
         }, 1200);
@@ -164,9 +164,9 @@ export default function AgentChangesReviewAllAtOnce() {
     // 'Discard' leaves the field and keeps the changes open for review.
     function discard() {
         setStatus('open');
-        focusNext.current = function () { var _a; return (_a = requestButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => requestButton.current?.focus();
     }
-    var empty = draft.trim() === '';
+    const empty = draft.trim() === '';
     // 'Send' tells the agent what should change. The Buttons go, and the agent redoes the changes.
     // Nothing takes their place: a real app moves focus to the message box.
     function send() {
@@ -174,7 +174,7 @@ export default function AgentChangesReviewAllAtOnce() {
             return;
         setPending('send');
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setPending(null);
             setStatus('redoing');
         }, 1200);
@@ -187,7 +187,7 @@ export default function AgentChangesReviewAllAtOnce() {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(proposedAt)}>
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(proposedAt)}>
             <Surface padding="small">
               <Stack gap="medium">
                 {/* A real app announces the decided Tag in a polite live region. */}
@@ -199,21 +199,21 @@ export default function AgentChangesReviewAllAtOnce() {
                 <Paragraph measure="none">These changes add the Business plan at $16.00 per member per month to the pricing page. They belong together, so they apply together.</Paragraph>
                 <Paragraph size="body2" tone="secondary" measure="none">{summary}</Paragraph>
                 {/* The changes themselves, one file per item, the first one open. */}
-                <Accordion id="agent-changes-review-all-at-once-files" headingLevel={3} defaultOpen={[files[0].id]} items={files.map(function (f) { return ({
+                <Accordion id="agent-changes-review-all-at-once-files" headingLevel={3} defaultOpen={[files[0].id]} items={files.map((f) => ({
             id: f.id,
             title: f.path,
-            secondTitle: "".concat(f.added, " added, ").concat(f.removed, " removed"),
-            content: <Diff id={"agent-changes-review-all-at-once-".concat(f.id)} label={"Changes to ".concat(f.path)} lines={f.lines} maxRows={16} wrap/>,
-        }); })}/>
-                {status === 'requesting' && (<Textarea id="agent-changes-review-all-at-once-request" label="What should change?" value={draft} onChange={function (e) { return setDraft(e.target.value); }} onSubmit={send} autoFocus disabled={pending === 'send'}/>)}
+            secondTitle: `${f.added} added, ${f.removed} removed`,
+            content: <Diff id={`agent-changes-review-all-at-once-${f.id}`} label={`Changes to ${f.path}`} lines={f.lines} maxRows={16} wrap/>,
+        }))}/>
+                {status === 'requesting' && (<Textarea id="agent-changes-review-all-at-once-request" label="What should change?" value={draft} onChange={(e) => setDraft(e.target.value)} onSubmit={send} autoFocus disabled={pending === 'send'}/>)}
                 {status === 'redoing' && (<Paragraph measure="none">Acme Agent is redoing the changes. It posts a new card when they are ready.</Paragraph>)}
                 {/* The product sets the waiting time and counts it down. When it is up, nothing is applied. */}
                 {(status === 'open' || status === 'requesting') && (<Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>)}
                 {status === 'open' && (<Cluster gap="small">
-                    <Button size="small" type="tertiary" state={pending === 'apply' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={function () { return decide('cancel'); }}/>
+                    <Button size="small" type="tertiary" state={pending === 'apply' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')}/>
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest}/>
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'apply'} onClickButton={function () { return decide('apply'); }}/>
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'apply'} onClickButton={() => decide('apply')}/>
                   </Cluster>)}
                 {status === 'requesting' && (<Cluster gap="small">
                     <Button size="small" type="tertiary" state={pending === 'send' ? 'disabled' : 'enabled'} label="Discard" onClickButton={discard}/>
@@ -224,12 +224,12 @@ export default function AgentChangesReviewAllAtOnce() {
           </Message>
           {status === 'applied' && (
         // One line in the thread on what was applied, under the card.
-        <Message compact aria-label={"".concat(agentName, ", agent")}>
+        <Message compact aria-label={`${agentName}, agent`}>
               <Paragraph measure="none">Applied the changes to {files.length} files.</Paragraph>
             </Message>)}
           {status === 'cancelled' && (
         // One line in the thread on what was not done, under the card.
-        <Message compact aria-label={"".concat(agentName, ", agent")}>
+        <Message compact aria-label={`${agentName}, agent`}>
               <Paragraph measure="none">Cancelled. Nothing was changed.</Paragraph>
             </Message>)}
         </Stack>

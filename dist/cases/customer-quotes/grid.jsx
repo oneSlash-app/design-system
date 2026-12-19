@@ -5,7 +5,7 @@ import Quote from '../../components/quote';
 import Line from '../../components/line';
 import { Grid, PageSection, Stack } from '../../components/layout';
 // Made-up customers. A real page shows the customer's own words, with their yes.
-var quotes = [
+const quotes = [
     {
         name: 'Mia Park',
         role: 'Head of Support',
@@ -31,12 +31,12 @@ export default function CustomerQuotesGrid() {
         <SectionIntro id="customers" name="What customers say" statement="Three teams that moved their work into Acme."/>
         {/* Three across from md, one under the other on a phone. All three show at once: nothing slides or rotates. */}
         <Grid columns={3} gap="xlarge" align="start">
-          {quotes.map(function (q) { return (<Stack key={q.name} gap="large">
+          {quotes.map((q) => (<Stack key={q.name} gap="large">
               <Line />
               {/* A medium Quote puts the person first, so the three names line up when the quotes differ in length. */}
               {/* The role and the company each take a line, so a long one wraps in no column. */}
               <Quote words={q.words} name={q.name} detail={[q.role, q.company]}/>
-            </Stack>); })}
+            </Stack>))}
         </Grid>
       </PageSection>
     </PageShell>);

@@ -6,7 +6,7 @@ import SectionIntro from '../../components/sectionIntro';
 import Paragraph from '../../components/paragraph';
 import { PageSection, Stack } from '../../components/layout';
 // Each level is named by its page's title. The last is this page, so it is not a link.
-var trail = [
+const trail = [
     { label: 'Docs', href: '/docs' },
     { label: 'Components', href: '/docs/components' },
     { label: 'Code Block' },

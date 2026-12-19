@@ -1,7 +1,7 @@
 {
   "name": "oneslash-design-system",
   "description": "A design system for the Oneslash projects",
-  "version": "2.45.0",
+  "version": "2.46.0",
   "license": "MIT",
   "private": false,
   "main": "./dist/index.js",
@@ -52,13 +52,19 @@
     "dist",
     "mcp"
   ],
+  "sideEffects": [
+    "*.css",
+    "./dist/designTokens.js",
+    "./dist/internal/press.js",
+    "./dist/browser/*"
+  ],
   "bin": {
     "oneslash-design-system-mcp": "./mcp/server.js"
   },
   "scripts": {
     "dev": "next dev",
     "build:tokens": "node scripts/build-tokens.js",
-    "build": "npm run build:tokens && tsc && node scripts/build-browser.js",
+    "build": "npm run build:tokens && tsc -p tsconfig.build.json && tsc --noEmit && node scripts/build-browser.js",
     "watch": "tsc --watch",
     "start": "next start",
     "lint": "next lint",

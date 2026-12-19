@@ -8,7 +8,7 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import PageShell from '../../components/pageShell';
 import { Stack } from '../../components/layout';
-var reports = [
+const reports = [
     {
         id: 'q3-review',
         title: 'Q3 review',
@@ -39,15 +39,15 @@ var reports = [
     },
 ];
 export default function MasterDetailListThenPage() {
-    var _a = useState(null), openId = _a[0], setOpenId = _a[1];
-    var report = reports.find(function (r) { return r.id === openId; });
+    const [openId, setOpenId] = useState(null);
+    const report = reports.find((r) => r.id === openId);
     // A real app goes to the page's address. Back calls the router's back() when the person came from the list, so the list keeps its scroll,
     // and otherwise links to the list's address. The example swaps the view.
     if (report) {
         return (<PageShell>
         <Stack gap="large">
-          <TitleBar title={report.title} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Reports" onClickButton={function () { return setOpenId(null); }}/>}/>
-          {report.body.map(function (paragraph) { return (<Paragraph key={paragraph} measure="body">{paragraph}</Paragraph>); })}
+          <TitleBar title={report.title} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Reports" onClickButton={() => setOpenId(null)}/>}/>
+          {report.body.map((paragraph) => (<Paragraph key={paragraph} measure="body">{paragraph}</Paragraph>))}
         </Stack>
       </PageShell>);
     }
@@ -55,10 +55,10 @@ export default function MasterDetailListThenPage() {
       <Stack gap="large">
         <Heading level={1} size="h5">Reports</Heading>
         <Navigation aria-label="Reports">
-          {reports.map(function (r) { return (<MenuItem key={r.id} size="medium" label={r.title} secondLabel={r.summary} iconRight="ChevronRight" href={"/reports/".concat(r.id)} onClick={function (event) {
+          {reports.map((r) => (<MenuItem key={r.id} size="medium" label={r.title} secondLabel={r.summary} iconRight="ChevronRight" href={`/reports/${r.id}`} onClick={(event) => {
                 event.preventDefault();
                 setOpenId(r.id);
-            }}/>); })}
+            }}/>))}
         </Navigation>
       </Stack>
     </PageShell>);

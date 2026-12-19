@@ -8,7 +8,7 @@ import Line from '../../components/line';
 import CodeBlock from '../../components/codeBlock';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads the calls from the server, with every secret already left out.
-var calls = [
+const calls = [
     {
         id: 'issues',
         title: 'Search issues in the code host',
@@ -60,7 +60,7 @@ export default function AgentToolCallRunLog() {
           </Paragraph>
         </Stack>
         {/* Every call is open, in the order the agent ran them. A real app adds each new call at the end. */}
-        {calls.map(function (call, i) { return (<Fragment key={call.id}>
+        {calls.map((call, i) => (<Fragment key={call.id}>
             {i > 0 && <Line />}
             <Stack gap="medium">
               <Stack gap="small">
@@ -74,10 +74,10 @@ export default function AgentToolCallRunLog() {
                 </Cluster>
               </Stack>
               {call.reason && <Paragraph size="body2" measure="none">{call.reason}</Paragraph>}
-              <CodeBlock id={"agent-tool-call-log-".concat(call.id, "-input")} label={"Input to ".concat(call.tool)} language="JSON" code={call.input}/>
-              {call.result ? (<CodeBlock id={"agent-tool-call-log-".concat(call.id, "-result")} label={"Result from ".concat(call.tool)} code={call.result} maxRows={8}/>) : (<Paragraph size="body2" tone="secondary" measure="none">No result yet.</Paragraph>)}
+              <CodeBlock id={`agent-tool-call-log-${call.id}-input`} label={`Input to ${call.tool}`} language="JSON" code={call.input}/>
+              {call.result ? (<CodeBlock id={`agent-tool-call-log-${call.id}-result`} label={`Result from ${call.tool}`} code={call.result} maxRows={8}/>) : (<Paragraph size="body2" tone="secondary" measure="none">No result yet.</Paragraph>)}
             </Stack>
-          </Fragment>); })}
+          </Fragment>))}
       </Stack>
     </Center>);
 }

@@ -7,19 +7,19 @@ import Alert from '../../components/alert';
 import List from '../../components/list';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var invoices = ['November 2026: $24.00', 'October 2026: $24.00', 'September 2026: $24.00'];
+const invoices = ['November 2026: $24.00', 'October 2026: $24.00', 'September 2026: $24.00'];
 export default function LoadFailureInline() {
-    var _a = useState('Could not load your invoices.'), error = _a[0], setError = _a[1];
-    var _b = useState(false), loading = _b[0], setLoading = _b[1];
-    var timer = useRef();
+    const [error, setError] = useState('Could not load your invoices.');
+    const [loading, setLoading] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleTryAgain() {
         if (loading)
             return;
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setError('');
         }, 1200);

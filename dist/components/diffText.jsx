@@ -11,11 +11,9 @@ export { diffWords, tooLongToDiff } from '../internal/diff';
  * marks the whole text removed and added. Past 2,000 tokens on either side (about 1,000 words) it also gives up
  * and marks everything; `tooLongToDiff(before, after)` is true then, so a page can show the new text plain instead.
  */
-export default function DiffText(_a) {
-    var words = _a.words, label = _a.label;
+export default function DiffText({ words, label }) {
     return (<div role="group" aria-label={label} className="m-0 min-w-0 max-w-full whitespace-pre-wrap break-words text-body2 text-fg-primary">
-      {words.map(function (word, i) {
-            return word.kind === 'removed' ? (<del key={i} className="rounded-inline bg-error-alertBg line-through">
+      {words.map((word, i) => word.kind === 'removed' ? (<del key={i} className="rounded-inline bg-error-alertBg line-through">
             <span className="sr-only">Removed: </span>
             {word.text}
             <span className="sr-only">. </span>
@@ -23,8 +21,7 @@ export default function DiffText(_a) {
             <span className="sr-only">Added: </span>
             {word.text}
             <span className="sr-only">. </span>
-          </ins>) : (<React.Fragment key={i}>{word.text}</React.Fragment>);
-        })}
+          </ins>) : (<React.Fragment key={i}>{word.text}</React.Fragment>))}
     </div>);
 }
 export { DiffText };
