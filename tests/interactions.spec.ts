@@ -1848,7 +1848,8 @@ test.describe('OnThisPage', () => {
     const aside = await nav(page).boundingBox();
     const heading = await page.locator('#overview').boundingBox();
     expect(aside!.x + aside!.width).toBeLessThanOrEqual(heading!.x);
-    // Still centered together: the same space on the left of the aside and the right of the page
+    // Still centered together: the same space on the left of the aside and the right of the page. The left side is measured
+    // from the aside's outer edge, its margin included; the right side from the page column's edge to the window's.
     const column = await page.locator('main > div > div').nth(1).boundingBox();
     const margin = await nav(page).evaluate((el) => parseFloat(getComputedStyle(el.closest('main > div > div')!).marginLeft));
     expect(Math.abs(aside!.x - margin - (1440 - (column!.x + column!.width)))).toBeLessThan(20);
@@ -12199,8 +12200,9 @@ test.describe('Card', () => {
     await page.goto('/iframe.html?id=components-card--lead-card-with-long-words&viewMode=story');
     const card = (await page.locator('article').boundingBox())!;
     const pic = (await page.locator('article img').boundingBox())!;
+    const padding = await page.locator('article').evaluate((el) => parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).paddingBottom));
     // Card padding is the only space above and below the picture
-    expect(Math.abs(pic.height - (card.height - 2 * 32))).toBeLessThanOrEqual(2);
+    expect(Math.abs(pic.height - (card.height - padding))).toBeLessThanOrEqual(2);
   });
 
   test('pictures at the foot line up on the bottom of the row', async ({ page }) => {

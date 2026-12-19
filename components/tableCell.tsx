@@ -24,8 +24,9 @@ export interface TableCellProps{
 		/**
 		 * Fills the cell, so a whole column stands out. Set it on every cell of the column, and on its `TableHeaderCell`.
 		 * Pass false, not nothing, on the cells that can lose the fill, so the change fades (off for a reader who asks
-		 * for less motion). Plain words and a Link are fine on it. Use the primary color for words in a highlighted cell (the stacked label does):
-		 * the secondary color falls just under 4.5:1 on this fill in the dark theme. Default unset: no fill and no fade.
+		 * for less motion). Plain words and a Link are fine on it. Use the primary color for words in a highlighted cell (the
+		 * stacked label does): the secondary color falls just under 4.5:1 on this fill in the dark theme. Default unset: no
+		 * fill and no fade.
 		 */
 		highlighted?: boolean;
 	}
@@ -41,10 +42,10 @@ export default function TableCell({children, width, minWidth, align = 'left', ro
 				// Stacked under 640px: the cell drops its own width, line and side padding, and takes the last column of
 				// the row's grid. A row of Buttons packed to the end (`Cluster justify="end"`) starts at the start edge, and a
 				// Button alone in the cell keeps its own width. A highlighted cell's fill reaches the row's edges, so it has room
-				// around the words and they stay in line with the rows around them.
+				// around the words and they stay in line with the rows around them. False keeps the same box, so only the fill fades.
 				const stacked = lead
 						? 'max-sm:col-start-1 max-sm:[grid-row:1/span_12] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 max-sm:py-1 max-sm:pl-0 max-sm:pr-3'
-						: `max-sm:col-[-2/-1] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 ${highlighted ? 'max-sm:-mx-2 max-sm:px-2' : 'max-sm:px-0'} max-sm:py-1 max-sm:text-left max-sm:[&>*]:justify-start max-sm:[&>button]:w-fit max-sm:[&>a]:w-fit${label ? ' max-sm:flex max-sm:items-baseline max-sm:gap-2' : ''}`;
+						: `max-sm:col-[-2/-1] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 ${highlighted !== undefined ? 'max-sm:-mx-2 max-sm:px-2' : 'max-sm:px-0'} max-sm:py-1 max-sm:text-left max-sm:[&>*]:justify-start max-sm:[&>button]:w-fit max-sm:[&>a]:w-fit${label ? ' max-sm:flex max-sm:items-baseline max-sm:gap-2' : ''}`;
 				return (
 						<div
 								role={rowHeader ? 'rowheader' : 'cell'}

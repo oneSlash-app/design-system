@@ -16,7 +16,8 @@ interface OnThisPageProps {
     /**
      * How far below the top of the scroll area a heading counts as reached, in px. Default 40, plus the height of a
      * `SiteHeader` above the page (`--os-header-offset`) when the window scrolls. A click scrolls the heading to just
-     * under that header, or to its `scroll-margin-top` when that is more.
+     * under that header, or to its `scroll-margin-top` when that is more. Leave it out in a row: the row sets where a
+     * heading lands.
      */
     offset?: number;
     /**
@@ -33,7 +34,8 @@ interface OnThisPageProps {
      * 'column', the default, is a list for an aside. 'row' is one line that sticks under the `SiteHeader` at every width and
      * scrolls sideways inside itself, for a few short labels such as months. It sticks only inside its parent, so make it a
      * direct child of the tall element that holds the sections. A row does not draw `level: 3` items. It gives each heading
-     * in `items` a scroll margin, so a click or a `#hash` link lands below the header and the row.
+     * in `items` a scroll margin, so a click or a `#hash` link lands below the header and the row. The header must be on the
+     * page before the row or with it: one that comes later does not scroll a page opened with a `#hash` again.
      */
     layout?: 'column' | 'row';
 }

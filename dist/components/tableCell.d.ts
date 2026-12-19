@@ -21,8 +21,9 @@ export interface TableCellProps {
     /**
      * Fills the cell, so a whole column stands out. Set it on every cell of the column, and on its `TableHeaderCell`.
      * Pass false, not nothing, on the cells that can lose the fill, so the change fades (off for a reader who asks
-     * for less motion). Plain words and a Link are fine on it. Use the primary color for words in a highlighted cell (the stacked label does):
-     * the secondary color falls just under 4.5:1 on this fill in the dark theme. Default unset: no fill and no fade.
+     * for less motion). Plain words and a Link are fine on it. Use the primary color for words in a highlighted cell (the
+     * stacked label does): the secondary color falls just under 4.5:1 on this fill in the dark theme. Default unset: no
+     * fill and no fade.
      */
     highlighted?: boolean;
 }

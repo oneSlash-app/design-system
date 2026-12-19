@@ -47,6 +47,33 @@ test('Card start keeps label, tag, checks, number and external in the second col
   assert.match(out, /target="_blank"/);
 });
 
+// The markup of each direct child of the article
+const articleChildren = (out) => {
+  const inner = out.match(/<article [^>]*>([\s\S]*)<\/article>/)[1];
+  const children = [];
+  let depth = 0;
+  let start = 0;
+  for (const tag of inner.matchAll(/<(\/?)([a-z0-9]+)[^>]*?(\/?)>/gi)) {
+    if (tag[1]) depth--;
+    else if (!tag[3]) depth++;
+    if (depth === 0) {
+      children.push(inner.slice(start, tag.index + tag[0].length));
+      start = tag.index + tag[0].length;
+    }
+  }
+  return children;
+};
+
+test('Card start sets the icon, the number and the title in one wrapper after the picture', async () => {
+  const children = articleChildren(await html({ picturePlacement: 'start', icon: 'Star', number: 1 }));
+  assert.equal(children.length, 2);
+  assert.match(children[0], /<img /);
+  for (const part of [/<svg /, />01</, /Newest post/]) {
+    assert.doesNotMatch(children[0], part);
+    assert.match(children[1], part);
+  }
+});
+
 test('Card start without a picture is one column', async () => {
   const out = await htmlWhenReady(h(load('card'), { picturePlacement: 'start', title: 'Newest post' }));
   assert.doesNotMatch(out, /md:grid/);
@@ -140,11 +167,12 @@ test('a stacked highlighted cell has room inside its fill, and its words stay in
   const on = await classes({ highlighted: true });
   for (const c of ['max-sm:-mx-2', 'max-sm:px-2']) assert.ok(on.includes(c), c);
   assert.ok(!on.includes('max-sm:px-0'));
-  for (const props of [{}, { highlighted: false }]) {
-    const off = await classes(props);
-    assert.ok(off.includes('max-sm:px-0'));
-    assert.ok(!off.includes('max-sm:-mx-2') && !off.includes('max-sm:px-2'));
-  }
+  // False has the same box, so only the fill fades
+  const fill = (c) => c !== 'bg-background-accent200';
+  assert.deepEqual(await classes({ highlighted: false }), on.filter(fill));
+  const unset = await classes({});
+  assert.ok(unset.includes('max-sm:px-0'));
+  assert.ok(!unset.includes('max-sm:-mx-2') && !unset.includes('max-sm:px-2'));
 });
 
 // Cases: blog-index lead, section-index pictures, legal-page plain
@@ -344,10 +372,12 @@ test('support-page questions has the address before the first question, and head
   assert.deepEqual(headings(out, 2), ['Common questions']);
   assert.equal(headings(out, 3).length, 6);
   assert.equal([...out.matchAll(/<h([1-6])[ >]/g)].map((m) => m[1]).join(''), '12333333');
-  // The words of the link are the address, so a person can copy it
+  // The words of the link are the address, and a field to copy it comes after
   const address = out.match(/<a [^>]*href="mailto:help@acme\.example"[^>]*>([^<]*)<\/a>/);
   assert.equal(address[1], 'help@acme.example');
-  assert.ok(address.index < out.indexOf('<h3'));
+  const copy = out.match(/<input [^>]*id="support-page-address"[^>]*>/);
+  assert.match(copy[0], /value="help@acme\.example"/);
+  assert.ok(address.index < copy.index && copy.index < out.indexOf('<h3'));
   assert.match(out, /id="support-page-list-cancel"/);
   assert.doesNotMatch(out, /<details/);
   // Each question says what a person sees, so none is asked as a question

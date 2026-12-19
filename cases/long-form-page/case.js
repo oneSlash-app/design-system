@@ -40,7 +40,7 @@ module.exports = {
       useWhen: 'Readers go from post to post, and the post is short enough to need no list of its own sections.',
       example: 'with-posts.tsx',
       do: [
-        'Put the list in the `aside` of `PageShell` with `asideSide="start"`, so it is on the left. It shows from the `xl` breakpoint. On a phone the cards at the end take a reader from post to post.',
+        'Put the list in the `aside` of `PageShell` with `asideSide="start"`, so it is on the left. It shows from the `xl` breakpoint. Below that, the cards at the end take a reader from post to post.',
         'Make the list a `Navigation` named \'Posts\' of `MenuItem`s with `href`, newest first. Mark the open post with `isSelected` and `aria-current="page"`. A title stays on one line and a long one is cut at the end, so start a title with the words that tell it apart.',
         'Put a `TextField` with `type="search"` and `aria-label="Filter posts"` at the top of the `Navigation`, over the posts. It narrows the list by title as a person types.',
         "When nothing matches, show 'No posts match' in a `Paragraph` with `role=\"status\"` that is on the page before its words change. The post stays as it is.",
