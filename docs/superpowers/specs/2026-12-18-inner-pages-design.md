@@ -65,6 +65,15 @@ Released markup stays byte-identical without the new props.
 - `section-index`: `pictures` uses `Card look="open"`, not `LinkCard`.
 - `legal-page`: the line about `OnThisPage` is for `sections` only.
 
+## Changed while building
+
+- **`blog-index` `lead`**: all ten cards are level 2 headings, the lead one too.
+- **`long-form-page` `with-posts`**: 'Back to top' goes to an `id` on the whole page, so the keyboard moves to the top too.
+- **`comparison-page` `highlight`**: all three columns fit on a phone (`minWidth="18rem"`). The cards come after the table.
+- **`support-page`**: a `CopyField` under the `mailto:` link, for a person with no mail app, as the case 'Contact page' has.
+- **`on-this-page`**: the case gained a line on `layout="row"`, and the lines a row made untrue now allow for it.
+- **`useSlidingIndicator`**, an internal hook, gained an optional `reveal`. The row uses it to scroll sideways in its own way. Without it the hook works as before.
+
 ## Release
 
 One minor release, 2.43.0, after the owner reviews rule text, each part change in light and dark, and each option with its "use when" line.
