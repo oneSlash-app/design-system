@@ -148,7 +148,27 @@ test('a drag reports where it is from where it took hold, and its speed', () => 
   d.move(110, 100, 10);
   d.move(130, 102, 60);
   d.up(130, 102, 60);
-  assert.deepEqual(d.log, [['start'], ['move', 20, 400], ['end', 20, 400, false]]);
+  assert.deepEqual(d.log, [['start'], ['move', 20, 500], ['end', 20, 500, false]]);
+  d.off();
+});
+
+test('a flick that arrives in one move has a speed', () => {
+  const d = fakeDrag();
+  d.down(100, 100);
+  d.move(118, 100, 20);
+  d.up(118, 100, 20);
+  assert.deepEqual(d.log, [['start'], ['end', 0, 900, false]]);
+  d.off();
+});
+
+test('when the browser starts its own drag, this one is cancelled', () => {
+  const d = fakeDrag();
+  d.down(100, 100);
+  d.move(110, 100, 10);
+  window.dispatchEvent(new Event('dragstart'));
+  d.move(150, 100, 20);
+  d.up(150, 100, 30);
+  assert.deepEqual(d.log, [['start'], ['end', 0, 0, true]]);
   d.off();
 });
 
@@ -201,6 +221,14 @@ test("a sideways touch at the window's side is left to the phone", () => {
     assert.deepEqual(d.log, []);
     d.off();
   }
+});
+
+test("a small control can be dragged at the window's side", () => {
+  const d = fakeDrag({ atEdge: true });
+  d.down(10, 100, { pointerType: 'touch' });
+  d.move(30, 100, 10);
+  assert.deepEqual(d.log, [['start']]);
+  d.off();
 });
 
 test('a press that may not start, another button and a removed listener do nothing', () => {

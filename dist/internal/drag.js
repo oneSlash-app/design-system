@@ -18,7 +18,7 @@ var EDGE = 24;
 var CLICK_AFTER = 400;
 /** Returns a function that stops listening. The element needs a `touch-action` that leaves this axis to the page's code. */
 export function drag(el, _a) {
-    var axis = _a.axis, canStart = _a.canStart, onStart = _a.onStart, onMove = _a.onMove, onEnd = _a.onEnd;
+    var axis = _a.axis, _b = _a.atEdge, atEdge = _b === void 0 ? false : _b, canStart = _a.canStart, onStart = _a.onStart, onMove = _a.onMove, onEnd = _a.onEnd;
     var stop = null;
     var allowClick = null;
     // The click that a browser sends when the drag ends. One from a key or a screen reader has no detail, and passes.
@@ -42,13 +42,13 @@ export function drag(el, _a) {
         allowClick === null || allowClick === void 0 ? void 0 : allowClick();
         if (stop || down.button !== 0 || (canStart === null || canStart === void 0 ? void 0 : canStart(down)) === false)
             return;
-        if (axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE))
+        if (!atEdge && axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE))
             return;
         var along = function (e) { return (axis === 'x' ? e.clientX : e.clientY); };
         var across = function (e) { return (axis === 'x' ? e.clientY : e.clientX); };
         var origin = 0;
         var dragging = false;
-        var recent = [];
+        var recent = [[down.timeStamp, along(down)]];
         var velocityAt = function (time) {
             var first = recent.find(function (_a) {
                 var t = _a[0];
@@ -72,7 +72,7 @@ export function drag(el, _a) {
                 }
                 dragging = true;
                 origin = along(e);
-                recent = [[e.timeStamp, origin]];
+                recent.push([e.timeStamp, origin]);
                 onStart === null || onStart === void 0 ? void 0 : onStart();
                 return;
             }
@@ -93,13 +93,21 @@ export function drag(el, _a) {
                 stopClick();
             onEnd(recent[recent.length - 1][1] - origin, cancelled ? 0 : velocityAt(e.timeStamp), cancelled);
         };
+        // Something around the element is being dragged by the browser. Safari then sends no pointercancel.
+        var taken = function () {
+            stop === null || stop === void 0 ? void 0 : stop();
+            if (dragging)
+                onEnd(recent[recent.length - 1][1] - origin, 0, true);
+        };
         window.addEventListener('pointermove', move);
         window.addEventListener('pointerup', end);
         window.addEventListener('pointercancel', end);
+        window.addEventListener('dragstart', taken);
         stop = function () {
             window.removeEventListener('pointermove', move);
             window.removeEventListener('pointerup', end);
             window.removeEventListener('pointercancel', end);
+            window.removeEventListener('dragstart', taken);
             stop = null;
         };
     };

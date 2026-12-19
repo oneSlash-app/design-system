@@ -11,6 +11,8 @@ const CLICK_AFTER = 400;
 
 interface DragOptions {
   axis: 'x' | 'y';
+  /** A small control has no swipe to mix up with the phone's, so it can be dragged at the window's side too */
+  atEdge?: boolean;
   /** Return false to leave this press alone */
   canStart?: (e: PointerEvent) => boolean;
   onStart?: () => void;
@@ -21,7 +23,7 @@ interface DragOptions {
 }
 
 /** Returns a function that stops listening. The element needs a `touch-action` that leaves this axis to the page's code. */
-export function drag(el: HTMLElement, { axis, canStart, onStart, onMove, onEnd }: DragOptions): () => void {
+export function drag(el: HTMLElement, { axis, atEdge = false, canStart, onStart, onMove, onEnd }: DragOptions): () => void {
   let stop: (() => void) | null = null;
   let allowClick: (() => void) | null = null;
 
@@ -45,12 +47,12 @@ export function drag(el: HTMLElement, { axis, canStart, onStart, onMove, onEnd }
   const onDown = (down: PointerEvent) => {
     allowClick?.();
     if (stop || down.button !== 0 || canStart?.(down) === false) return;
-    if (axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE)) return;
+    if (!atEdge && axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE)) return;
     const along = (e: PointerEvent) => (axis === 'x' ? e.clientX : e.clientY);
     const across = (e: PointerEvent) => (axis === 'x' ? e.clientY : e.clientX);
     let origin = 0;
     let dragging = false;
-    let recent: [time: number, at: number][] = [];
+    let recent: [time: number, at: number][] = [[down.timeStamp, along(down)]];
 
     const velocityAt = (time: number) => {
       const first = recent.find(([t]) => time - t <= RECENT);
@@ -70,7 +72,7 @@ export function drag(el: HTMLElement, { axis, canStart, onStart, onMove, onEnd }
         }
         dragging = true;
         origin = along(e);
-        recent = [[e.timeStamp, origin]];
+        recent.push([e.timeStamp, origin]);
         onStart?.();
         return;
       }
@@ -85,13 +87,20 @@ export function drag(el: HTMLElement, { axis, canStart, onStart, onMove, onEnd }
       if (!cancelled) stopClick();
       onEnd(recent[recent.length - 1][1] - origin, cancelled ? 0 : velocityAt(e.timeStamp), cancelled);
     };
+    // Something around the element is being dragged by the browser. Safari then sends no pointercancel.
+    const taken = () => {
+      stop?.();
+      if (dragging) onEnd(recent[recent.length - 1][1] - origin, 0, true);
+    };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
+    window.addEventListener('dragstart', taken);
     stop = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
+      window.removeEventListener('dragstart', taken);
       stop = null;
     };
   };

@@ -7283,7 +7283,7 @@
         "Do not put a press or hover motion on something that does nothing.",
         "Do not use a swipe as the only way to do something."
       ],
-      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Both read the reduced-motion setting first."
+      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says."
     },
     {
       "id": "move-to-folder",

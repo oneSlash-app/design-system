@@ -18,13 +18,14 @@ import { nextSwitchValue } from '../internal/switch';
 import { focusRing, stateTransition } from './sharedStyles';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-/** How far the knob goes from off to on, in px: `translate-x-4` */
-var TRAVEL = 16;
+/** How far the knob goes from off to on, in px: `translate-x-4`, which is 1rem */
+var travel = function () { return parseFloat(getComputedStyle(document.documentElement).fontSize); };
 /** How far past an end a held knob can be pulled */
 var GIVE = 1.6;
 /** How far ahead a flick is read, in seconds */
 var FLICK = 0.06;
-var FASTEST = 14 * TRAVEL;
+/** The fastest it can be thrown, in travels per second */
+var FASTEST = 14;
 /** How long the parent has to take a dragged change before the knob goes back, in ms */
 var ANSWER = 100;
 var clamp = function (value, min, max) { return Math.min(max, Math.max(min, value)); };
@@ -67,8 +68,10 @@ function useKnob(checked, canChange, onChange) {
         if (latest.current.checked === checked)
             return;
         latest.current.checked = checked;
-        draw(motion.current.offset + (checked ? -TRAVEL : TRAVEL));
-        rest();
+        draw(motion.current.offset + (checked ? -travel() : travel()));
+        // A change while the knob is held leaves it in the hand
+        if (!motion.current.dragging)
+            rest();
     }, [checked]);
     useIsomorphicLayoutEffect(function () {
         latest.current = __assign(__assign({}, latest.current), { canChange: canChange, onChange: onChange });
@@ -76,21 +79,25 @@ function useKnob(checked, canChange, onChange) {
     useEffect(function () {
         var m = motion.current;
         var from = 0;
-        var home = function () { return (latest.current.checked ? TRAVEL : 0); };
+        var home = function () { return (latest.current.checked ? travel() : 0); };
         var stop = drag(track.current, {
             axis: 'x',
+            atEdge: true,
             canStart: function () { return latest.current.canChange(); },
             onStart: function () {
                 var _a;
                 (_a = m.run) === null || _a === void 0 ? void 0 : _a.stop();
                 clearTimeout(m.timer);
                 m.speed = 0;
+                m.dragging = true;
                 from = home() + m.offset;
             },
-            onMove: function (delta) { return draw(clamp(from + delta, -GIVE, TRAVEL + GIVE) - home()); },
+            onMove: function (delta) { return draw(clamp(from + delta, -GIVE, travel() + GIVE) - home()); },
             onEnd: function (_, velocity, cancelled) {
-                m.speed = clamp(velocity, -FASTEST, FASTEST);
-                var next = home() + m.offset + velocity * FLICK > TRAVEL / 2;
+                var fastest = FASTEST * travel();
+                m.dragging = false;
+                m.speed = clamp(velocity, -fastest, fastest);
+                var next = home() + m.offset + velocity * FLICK > travel() / 2;
                 if (cancelled || next === latest.current.checked || !latest.current.canChange()) {
                     rest();
                     return;
@@ -107,6 +114,7 @@ function useKnob(checked, canChange, onChange) {
             (_b = m.held) === null || _b === void 0 ? void 0 : _b.clear();
             m.held = undefined;
             m.offset = 0;
+            m.dragging = false;
         };
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return { track: track, knob: knob };

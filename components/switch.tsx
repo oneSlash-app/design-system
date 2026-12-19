@@ -9,13 +9,14 @@ import { focusRing, stateTransition } from './sharedStyles';
 // useLayoutEffect warns during server rendering on React 18
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-/** How far the knob goes from off to on, in px: `translate-x-4` */
-const TRAVEL = 16;
+/** How far the knob goes from off to on, in px: `translate-x-4`, which is 1rem */
+const travel = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 /** How far past an end a held knob can be pulled */
 const GIVE = 1.6;
 /** How far ahead a flick is read, in seconds */
 const FLICK = 0.06;
-const FASTEST = 14 * TRAVEL;
+/** The fastest it can be thrown, in travels per second */
+const FASTEST = 14;
 /** How long the parent has to take a dragged change before the knob goes back, in ms */
 const ANSWER = 100;
 
@@ -27,7 +28,7 @@ function useKnob(checked: boolean, canChange: () => boolean, onChange: (next: bo
   const track = useRef<HTMLButtonElement>(null);
   const knob = useRef<HTMLSpanElement>(null);
   const latest = useRef({ checked, canChange, onChange });
-  const motion = useRef<{ offset: number; speed: number; run?: { stop(): void }; held?: ReturnType<typeof layer>; timer?: ReturnType<typeof setTimeout> }>({ offset: 0, speed: 0 });
+  const motion = useRef<{ offset: number; speed: number; dragging?: boolean; run?: { stop(): void }; held?: ReturnType<typeof layer>; timer?: ReturnType<typeof setTimeout> }>({ offset: 0, speed: 0 });
 
   const draw = (offset: number) => {
     const m = motion.current;
@@ -57,8 +58,9 @@ function useKnob(checked: boolean, canChange: () => boolean, onChange: (next: bo
   useIsomorphicLayoutEffect(() => {
     if (latest.current.checked === checked) return;
     latest.current.checked = checked;
-    draw(motion.current.offset + (checked ? -TRAVEL : TRAVEL));
-    rest();
+    draw(motion.current.offset + (checked ? -travel() : travel()));
+    // A change while the knob is held leaves it in the hand
+    if (!motion.current.dragging) rest();
   }, [checked]);
   useIsomorphicLayoutEffect(() => {
     latest.current = { ...latest.current, canChange, onChange };
@@ -67,20 +69,24 @@ function useKnob(checked: boolean, canChange: () => boolean, onChange: (next: bo
   useEffect(() => {
     const m = motion.current;
     let from = 0;
-    const home = () => (latest.current.checked ? TRAVEL : 0);
+    const home = () => (latest.current.checked ? travel() : 0);
     const stop = drag(track.current!, {
       axis: 'x',
+      atEdge: true,
       canStart: () => latest.current.canChange(),
       onStart: () => {
         m.run?.stop();
         clearTimeout(m.timer);
         m.speed = 0;
+        m.dragging = true;
         from = home() + m.offset;
       },
-      onMove: (delta) => draw(clamp(from + delta, -GIVE, TRAVEL + GIVE) - home()),
+      onMove: (delta) => draw(clamp(from + delta, -GIVE, travel() + GIVE) - home()),
       onEnd: (_, velocity, cancelled) => {
-        m.speed = clamp(velocity, -FASTEST, FASTEST);
-        const next = home() + m.offset + velocity * FLICK > TRAVEL / 2;
+        const fastest = FASTEST * travel();
+        m.dragging = false;
+        m.speed = clamp(velocity, -fastest, fastest);
+        const next = home() + m.offset + velocity * FLICK > travel() / 2;
         if (cancelled || next === latest.current.checked || !latest.current.canChange()) {
           rest();
           return;
@@ -96,6 +102,7 @@ function useKnob(checked: boolean, canChange: () => boolean, onChange: (next: bo
       m.held?.clear();
       m.held = undefined;
       m.offset = 0;
+      m.dragging = false;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

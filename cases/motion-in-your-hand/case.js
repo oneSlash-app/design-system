@@ -25,7 +25,7 @@ module.exports = {
     'Do not put a press or hover motion on something that does nothing.',
     'Do not use a swipe as the only way to do something.',
   ],
-  native: 'Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Both read the reduced-motion setting first.',
+  native: "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says.",
   notBuiltYet: 'Verified on 2026-12-19. Batch 1 builds press, the Switch drag and menus (2.44.0). Swiping a Drawer, a toast or a row, dragging a row by touch, and moving between pages come in the next batches of docs/superpowers/specs/2026-12-19-motion-design.md.',
   seenIn: [
     { product: 'ODS', path: 'internal/press.ts' },

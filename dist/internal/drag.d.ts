@@ -1,5 +1,7 @@
 interface DragOptions {
     axis: 'x' | 'y';
+    /** A small control has no swipe to mix up with the phone's, so it can be dragged at the window's side too */
+    atEdge?: boolean;
     /** Return false to leave this press alone */
     canStart?: (e: PointerEvent) => boolean;
     onStart?: () => void;
@@ -9,5 +11,5 @@ interface DragOptions {
     onEnd: (delta: number, velocity: number, cancelled: boolean) => void;
 }
 /** Returns a function that stops listening. The element needs a `touch-action` that leaves this axis to the page's code. */
-export declare function drag(el: HTMLElement, { axis, canStart, onStart, onMove, onEnd }: DragOptions): () => void;
+export declare function drag(el: HTMLElement, { axis, atEdge, canStart, onStart, onMove, onEnd }: DragOptions): () => void;
 export {};

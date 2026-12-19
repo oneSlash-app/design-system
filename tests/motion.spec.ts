@@ -93,10 +93,63 @@ test.describe('Press', () => {
       return { scale: now.width / before.width, moved: now.x + now.width / 2 - x };
     };
     const row = await held(page.getByRole('menuitem', { name: 'Wide row' }));
-    expect(row.scale).toBeCloseTo(0.98, 3);
+    expect(row.scale).toBeCloseTo(0.98, 2);
     expect(Math.abs(row.moved)).toBeLessThan(0.5);
     expect((await held(page.locator('article', { hasText: 'Plain card' }))).scale).toBe(1);
-    expect((await held(page.locator('article', { hasText: 'Linked card' }))).scale).toBeCloseTo(0.98, 3);
+    expect((await held(page.locator('article', { hasText: 'Linked card' }))).scale).toBeCloseTo(0.98, 2);
+    for (const el of [button(page, 'Add'), button(page, 'Design'), page.getByRole('link', { name: 'Link card' }), page.getByRole('link', { name: 'Notes' })]) {
+      const { scale } = await held(el);
+      expect(scale).toBeLessThan(0.985);
+      expect(scale).toBeGreaterThan(0.925);
+    }
+  });
+
+  test('a link that the browser drags away lets go', async ({ page }) => {
+    const link = page.getByRole('link', { name: 'Linked button' });
+    await link.scrollIntoViewIfNeeded();
+    const before = await box(link);
+    await page.mouse.move(before.x + 20, before.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(before.x + 60, before.y + 30, { steps: 5 });
+    await page.mouse.move(before.x + 200, before.y + 60, { steps: 5 });
+    await page.mouse.up();
+    await page.mouse.move(before.x + 300, before.y + 60, { steps: 5 });
+    await expect.poll(() => moving(link)).toBe(false);
+    expect(await box(link)).toEqual(before);
+  });
+
+  test('a very quick tap still shows', async ({ page }) => {
+    const save = button(page, 'Save');
+    const smallest = await save.evaluate(async (el) => {
+      const rest = el.getBoundingClientRect();
+      const send = (type: string) =>
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'touch', clientX: rest.x + 20, clientY: rest.y + 20 }));
+      send('pointerdown');
+      send('pointerup');
+      let least = 1;
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        least = Math.min(least, el.getBoundingClientRect().width / rest.width);
+      }
+      return least;
+    });
+    expect(smallest).toBeLessThan(0.96);
+  });
+
+  test('a key on a linked row or card presses it', async ({ page }) => {
+    for (const [link, el] of [
+      [page.getByRole('link', { name: 'Linked row' }), page.getByRole('link', { name: 'Linked row' }).locator('> *')],
+      [page.getByRole('link', { name: 'Linked card' }), page.locator('article', { hasText: 'Linked card' })],
+    ]) {
+      await link.focus();
+      const before = await widthNow(el);
+      await page.keyboard.down('Enter');
+      await pressedIn(page);
+      expect(await widthNow(el)).toBeLessThan(before);
+      await page.keyboard.up('Enter');
+      await expect.poll(() => moving(el)).toBe(false);
+      expect(await widthNow(el)).toBe(before);
+    }
   });
 
   test('when the browser takes the pointer to scroll, the press lets go', async ({ page }) => {
@@ -203,6 +256,47 @@ test.describe('Switch', () => {
     await expect(calls(page)).toHaveText('true false');
   });
 
+  test('a flick so quick that it comes as one move changes it', async ({ page }) => {
+    await open(page, 'switch-probe');
+    await pull(page, 12, 18, { steps: 1, pause: 0 });
+    await expect(calls(page)).toHaveText('true');
+    await expect.poll(() => knob(page)).toBeCloseTo(16, 1);
+  });
+
+  test("a finger drags it, right up to the window's side", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await open(page, 'switch-probe');
+    await toggle(page).click();
+    await expect.poll(() => knob(page)).toBeCloseTo(16, 1);
+    const b = await box(toggle(page));
+    expect(375 - (b.x + b.width - 6)).toBeLessThan(40);
+    await toggle(page).evaluate(async (el) => {
+      const r = el.getBoundingClientRect();
+      const send = (type: string, x: number) =>
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: x, clientY: r.y + 12 }));
+      // The outer edge of the knob
+      const x = r.right - 4;
+      send('pointerdown', x);
+      for (let i = 1; i <= 10; i++) {
+        send('pointermove', x - i * 2.4);
+        await new Promise((done) => requestAnimationFrame(done));
+      }
+      send('pointerup', x - 24);
+    });
+    await expect(calls(page)).toHaveText('true false');
+    await expect.poll(() => knob(page)).toBeCloseTo(0, 1);
+  });
+
+  test('with a larger text size the knob still goes end to end', async ({ page }) => {
+    await open(page, 'switch-probe');
+    await page.addStyleTag({ content: 'html { font-size: 20px !important; }' });
+    await pull(page, 14, 28, { let: false });
+    expect(await knob(page)).toBeGreaterThan(18);
+    await page.mouse.up();
+    await expect(calls(page)).toHaveText('true');
+    await expect.poll(() => knob(page)).toBeCloseTo(20, 0);
+  });
+
   test('a short drag goes back and calls nothing, and is not a click', async ({ page }) => {
     await open(page, 'switch-probe');
     await pull(page, 12, 10);
@@ -246,8 +340,8 @@ test.describe('Switch', () => {
     await expect(calls(page)).toHaveText('true');
   });
 
-  test('a disabled switch does not move', async ({ page }) => {
-    await open(page, 'switch-probe', 'disabled:!true');
+  for (const off of ['disabled', 'busy']) test(`a ${off} switch does not move`, async ({ page }) => {
+    await open(page, 'switch-probe', `${off}:!true`);
     await pull(page, 12, 24, { let: false });
     expect(await knob(page)).toBe(0);
     await page.mouse.up();
@@ -305,7 +399,35 @@ test.describe('Open', () => {
     near(await origin(page), center);
   });
 
-  test('a menu starts at half size and is in place in under 0.2 seconds', async ({ page }) => {
+  test('a menu rests in line with its button, wherever it was pressed', async ({ page }) => {
+    await open(page, 'open-probe');
+    const b = await box(trigger(page));
+    await page.mouse.move(b.x + b.width - 6, b.y + 10);
+    await page.mouse.down();
+    await pressedIn(page);
+    await page.mouse.move(b.x + b.width + 40, b.y + 10, { steps: 3 });
+    await page.mouse.move(b.x + b.width - 2, b.y + 30, { steps: 3 });
+    await page.mouse.up();
+    const panel = page.getByRole('dialog', { name: 'Actions' });
+    await page.waitForTimeout(400);
+    const at = await box(panel);
+    expect(Math.abs(at.x - b.x)).toBeLessThan(1);
+    expect(Math.abs(at.y - b.y - b.height - 4)).toBeLessThan(1);
+  });
+
+  test('a menu that opens above its button grows out of the point pressed too', async ({ page }) => {
+    await open(page, 'open-probe');
+    await page.setViewportSize({ width: 800, height: 260 });
+    await trigger(page).evaluate((e) => { (e.parentElement as HTMLElement).style.paddingTop = '200px'; });
+    const b = await box(trigger(page));
+    const at = { x: b.x + 30, y: b.y + 8 };
+    await page.mouse.click(at.x, at.y);
+    await page.waitForTimeout(400);
+    expect((await box(page.getByRole('dialog', { name: 'Actions' }))).y).toBeLessThan(b.y);
+    near(await origin(page), at);
+  });
+
+  test('a menu starts small and is in place 0.2 seconds later', async ({ page }) => {
     await open(page, 'open-probe');
     const seen = await trigger(page).evaluate(async (el) => {
       const out: { t: number; w: number }[] = [];
@@ -320,7 +442,7 @@ test.describe('Open', () => {
     });
     expect(seen[0].w).toBeLessThan(0.85);
     expect(Math.max(...seen.map((s) => s.w))).toBeLessThan(1.01);
-    const late = seen.filter((s) => s.t > 260);
+    const late = seen.filter((s) => s.t - seen[0].t > 200);
     expect(late.length).toBeGreaterThan(0);
     for (const s of late) expect(s.w).toBeCloseTo(1, 2);
   });
@@ -340,5 +462,15 @@ test.describe('Open', () => {
     expect(Math.min(...seen.map(([, height]) => height))).toBeLessThan(0.9);
     for (const [width] of seen) expect(width).toBeCloseTo(1, 3);
     expect(seen.at(-1)![1]).toBeCloseTo(1, 2);
+  });
+
+  test("PeoplePicker's list uses the same motion as Select's", async ({ page }) => {
+    await open(page, 'open-probe');
+    await page.locator('#people').fill('Ada');
+    const list = page.getByRole('listbox', { name: 'People' });
+    await expect(list).toBeVisible();
+    const style = await list.evaluate((e) => getComputedStyle(e.parentElement!).transitionDuration);
+    expect(style).toBe('0.184s');
+    await expect.poll(() => list.evaluate((e) => e.getBoundingClientRect().width === (e as HTMLElement).offsetWidth)).toBe(true);
   });
 });

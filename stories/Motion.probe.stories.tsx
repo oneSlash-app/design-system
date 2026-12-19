@@ -2,10 +2,15 @@ import React, { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Button from "../components/button";
 import Card from "../components/card";
+import IconButton from "../components/iconButton";
+import LinkCard from "../components/linkCard";
+import LinkRows from "../components/linkRows";
 import MenuItem from "../components/menuItem";
+import PeoplePicker from "../components/peoplePicker";
 import Popover from "../components/popover";
 import Select from "../components/select";
 import Switch from "../components/switch";
+import Tag from "../components/tag";
 
 // For tests/motion.spec.ts only
 const meta: Meta = { title: "Motion", tags: ["!dev", "!autodocs", "test-only"] };
@@ -37,23 +42,30 @@ export const PressProbe: Story = {
         <div style={{ width: 600 }}><MenuItem label="Wide row" onClick={() => {}} /></div>
         <div style={{ width: 300 }}><Card title="Linked card" body="Words." href="#card" /></div>
         <div style={{ width: 300 }}><Card title="Plain card" body="Words." /></div>
+        <Button {...button} label="Linked button" href="#linked" />
+        <div style={{ width: 300 }}><MenuItem label="Linked row" href="#row" /></div>
+        <IconButton size="large" state="enabled" color="tertiary" iconName="Plus" aria-label="Add" />
+        <Tag variant="contained" size="medium" label="Design" onClick={() => {}} />
+        <div style={{ width: 300 }}><LinkCard title="Link card" href="#link-card" /></div>
+        <div style={{ width: 300 }}><LinkRows items={[{ label: "Notes", href: "#notes" }]} /></div>
       </div>
     );
   },
 };
 
 // `answer` is what the parent does with a change: takes it, ignores it, or takes it after half a second
-export const SwitchProbe: StoryObj<{ answer: "now" | "never" | "late"; disabled: boolean }> = {
-  args: { answer: "now", disabled: false },
-  render: ({ answer, disabled }) => {
+export const SwitchProbe: StoryObj<{ answer: "now" | "never" | "late"; disabled: boolean; busy: boolean }> = {
+  args: { answer: "now", disabled: false, busy: false },
+  render: ({ answer, disabled, busy }) => {
     const [checked, setChecked] = useState(false);
     const [calls, setCalls] = useState<boolean[]>([]);
     return (
-      <div style={{ width: 360, padding: 40 }}>
+      <div style={{ width: 360, padding: "40px 16px" }}>
         <Switch
           label="Email alerts"
           checked={checked}
           disabled={disabled}
+          busy={busy}
           onChange={(next) => {
             setCalls((c) => [...c, next]);
             if (answer === "now") setChecked(next);
@@ -71,6 +83,7 @@ export const OpenProbe: Story = {
     const anchor = useRef<HTMLButtonElement>(null);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState("a");
+    const [query, setQuery] = useState("");
     return (
       <div style={{ display: "grid", gap: 24, justifyItems: "start", height: 500, alignContent: "start" }}>
         <Button ref={anchor} size="large" type="secondary" state="enabled" label="More actions here" onClickButton={() => setOpen((o) => !o)} />
@@ -80,6 +93,7 @@ export const OpenProbe: Story = {
         </Popover>
         <div style={{ width: 240 }}>
           <Select aria-label="Letter" value={value} onChange={(v) => setValue(v as string)} options={[{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]} />
+          <PeoplePicker id="people" label="People" people={[{ id: "1", name: "Ada Moss", email: "ada@example.com" }]} value={[]} onChange={() => {}} query={query} onQueryChange={setQuery} />
         </div>
       </div>
     );

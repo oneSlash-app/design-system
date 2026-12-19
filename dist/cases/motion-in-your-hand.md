@@ -33,4 +33,4 @@ Motion that follows the hand tells a person that the app heard them. Motion that
 
 ## Native
 
-Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Both read the reduced-motion setting first.
+Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says.

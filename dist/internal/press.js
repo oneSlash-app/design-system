@@ -1,3 +1,14 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 import { layer } from './layer';
 import { prefersReducedMotion } from './reducedMotion';
 import { runSpring } from './spring';
@@ -9,14 +20,17 @@ var SHALLOWEST = 0.98;
 /** How much of the pointer's move the part follows, and the most it goes, in px */
 var LEAN = 0.18;
 var LEAN_MAX = 9;
+/** A quick tap still goes in for this long, in ms, so it shows */
+var SHORTEST = 90;
 /** Attributes for an element that gives way when it is pressed. Leave them off while it is disabled or loading. */
 export function pressable(kind) {
     var _a;
     return _a = {}, _a[ATTRIBUTE] = kind !== null && kind !== void 0 ? kind : '', _a;
 }
-var presses = new WeakMap();
+// On the window, so that two copies of the package on a page share one set of listeners and what they know
+var KEY = '__osPress';
+var shared = function () { return window[KEY]; };
 var current = null;
-var lastPoint = null;
 var draw = function (press) {
     var _a = press.at, pressed = _a[0], x = _a[1], y = _a[2];
     var scale = 1 - (1 - press.depth) * pressed;
@@ -25,48 +39,55 @@ var draw = function (press) {
     var dy = y + press.point[1] * (1 - scale);
     press.held.set("translate(".concat(dx, "px, ").concat(dy, "px) scale(").concat(scale, ")"));
 };
-var start = function (el, at, pointerId) {
-    var _a, _b, _c;
+var start = function (el, at, by) {
+    var _a, _b;
     release();
+    var presses = shared().presses;
     var before = presses.get(el);
     (_a = before === null || before === void 0 ? void 0 : before.run) === null || _a === void 0 ? void 0 : _a.stop();
+    clearTimeout(before === null || before === void 0 ? void 0 : before.timer);
     before === null || before === void 0 ? void 0 : before.held.clear();
     var box = el.getBoundingClientRect();
+    // The app may have scaled the element: the layer works in its own px, not the window's
+    var zoom = box.width / el.offsetWidth || 1;
     var x = at ? at.x : box.left + box.width / 2;
     var y = at ? at.y : box.top + box.height / 2;
-    var _d = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat), originX = _d[0], originY = _d[1];
+    var _c = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat), originX = _c[0], originY = _c[1];
     var kind = el.getAttribute(ATTRIBUTE);
     var press = {
         el: el,
-        at: (_b = before === null || before === void 0 ? void 0 : before.at) !== null && _b !== void 0 ? _b : [0, 0, 0],
-        speed: (_c = before === null || before === void 0 ? void 0 : before.speed) !== null && _c !== void 0 ? _c : [0, 0, 0],
-        depth: kind === 'flat' ? SHALLOWEST : Math.min(SHALLOWEST, Math.max(DEEPEST, 1 - INSET / box.width)),
-        point: [x - box.left - originX, y - box.top - originY],
+        at: [0, 0, 0],
+        speed: (_b = before === null || before === void 0 ? void 0 : before.speed) !== null && _b !== void 0 ? _b : [0, 0, 0],
+        depth: kind === 'flat' ? SHALLOWEST : Math.min(SHALLOWEST, Math.max(DEEPEST, 1 - INSET / el.offsetWidth)),
+        point: [(x - box.left) / zoom - originX, (y - box.top) / zoom - originY],
         held: layer(el),
+        began: performance.now(),
     };
+    if (before) {
+        // Caught on its way back: start where it is seen, though the point pressed is a new one
+        var _d = before.at, pressed_1 = _d[0], leanX = _d[1], leanY = _d[2];
+        var lost = (1 - press.depth) * pressed_1;
+        press.at = [pressed_1, leanX + (before.point[0] - press.point[0]) * lost, leanY + (before.point[1] - press.point[1]) * lost];
+    }
     presses.set(el, press);
-    current = { press: press, pointerId: pointerId, x: x, y: y, lean: kind === 'lean' && !!at };
-    // The lean is left out: the pointer sets it
+    var hold = __assign(__assign({ press: press }, by), { x: x, y: y, lean: kind === 'lean' && !!at, leaned: false });
+    current = hold;
     press.run = runSpring({
-        from: [press.at[0]],
-        to: [1],
+        from: press.at,
+        velocity: press.speed,
+        to: [1, 0, 0],
         spring: 'open',
         precision: 0.004,
-        onFrame: function (_a, _b) {
-            var value = _a[0];
-            var speed = _b[0];
-            press.at[0] = value;
-            press.speed[0] = speed;
+        onFrame: function (now, speed) {
+            // Once the pointer moves, it sets the lean
+            press.at = hold.leaned ? [now[0], press.at[1], press.at[2]] : now;
+            press.speed = hold.leaned ? [speed[0], 0, 0] : speed;
             draw(press);
         },
     });
 };
-var release = function () {
+var springBack = function (press) {
     var _a;
-    if (!current)
-        return;
-    var press = current.press;
-    current = null;
     (_a = press.run) === null || _a === void 0 ? void 0 : _a.stop();
     press.run = runSpring({
         from: press.at,
@@ -81,19 +102,60 @@ var release = function () {
         },
         onEnd: function () {
             press.held.clear();
-            presses.delete(press.el);
+            shared().presses.delete(press.el);
         },
     });
 };
-var pressed = function (target) {
-    var el = target instanceof Element ? target.closest("[".concat(ATTRIBUTE, "]")) : null;
-    return el && !el.matches(':disabled') ? el : null;
+// `now` when the browser took the pointer, so the press should not show as one
+var release = function (now) {
+    if (now === void 0) { now = false; }
+    if (!current)
+        return;
+    var press = current.press;
+    current = null;
+    var left = SHORTEST - (performance.now() - press.began);
+    if (now || left <= 0 || prefersReducedMotion())
+        springBack(press);
+    else
+        press.timer = setTimeout(springBack, left, press);
 };
+var pressed = function (target) {
+    if (!(target instanceof Element))
+        return null;
+    var el = target.closest("[".concat(ATTRIBUTE, "]"));
+    // A disabled control inside a linked card does not press the card
+    var off = target.closest(':disabled, [aria-disabled="true"]');
+    return el && !(off && el.contains(off)) ? el : null;
+};
+// The part a key presses: the focused one, or the one around or just inside a focused link (a linked Card or MenuItem).
+// A key typed in something else inside a part is not a press of the part.
+var pressedByKey = function (target) {
+    if (!(target instanceof Element))
+        return null;
+    if (target.hasAttribute(ATTRIBUTE))
+        return pressed(target);
+    if (target.tagName !== 'A')
+        return null;
+    var inside = target.firstElementChild;
+    return (inside === null || inside === void 0 ? void 0 : inside.hasAttribute(ATTRIBUTE)) ? pressed(inside) : pressed(target);
+};
+/** The element's box as it is at rest, whatever press it or a part around it is in. For placing something beside it. */
+export function restingBox(el) {
+    var part = el.closest("[".concat(ATTRIBUTE, "]"));
+    var press = part && shared().presses.get(part);
+    if (!press)
+        return el.getBoundingClientRect();
+    press.held.clear();
+    var box = el.getBoundingClientRect();
+    draw(press);
+    return box;
+}
 /** Where the last pointer press landed, from the top left of `within`. Null when it was elsewhere or a key came after it. */
 export function pressPoint(within) {
+    var lastPoint = shared().lastPoint;
     if (!lastPoint || !within.contains(lastPoint.target))
         return null;
-    var box = within.getBoundingClientRect();
+    var box = restingBox(within);
     return { x: lastPoint.x - box.left, y: lastPoint.y - box.top };
 }
 var listen = function () {
@@ -103,17 +165,24 @@ var listen = function () {
     on('pointerdown', function (e) {
         if (e.button !== 0)
             return;
-        lastPoint = { target: e.target, x: e.clientX, y: e.clientY };
+        shared().lastPoint = { target: e.target, x: e.clientX, y: e.clientY };
         var el = pressed(e.target);
         if (el)
-            start(el, { x: e.clientX, y: e.clientY }, e.pointerId);
+            start(el, { x: e.clientX, y: e.clientY }, { pointerId: e.pointerId });
     });
     on('pointermove', function (e) {
-        if (!(current === null || current === void 0 ? void 0 : current.lean) || e.pointerId !== current.pointerId || prefersReducedMotion())
+        if (!current || e.pointerId !== current.pointerId)
+            return;
+        // The button went up where the page could not see it
+        if (e.pointerType === 'mouse' && e.buttons === 0) {
+            release();
+            return;
+        }
+        if (!current.lean || prefersReducedMotion())
             return;
         var follow = function (moved) { return Math.max(-LEAN_MAX, Math.min(LEAN_MAX, moved * LEAN)); };
-        current.press.at[1] = follow(e.clientX - current.x);
-        current.press.at[2] = follow(e.clientY - current.y);
+        current.leaned = true;
+        current.press.at = [current.press.at[0], follow(e.clientX - current.x), follow(e.clientY - current.y)];
         draw(current.press);
     });
     var lift = function (e) {
@@ -121,17 +190,20 @@ var listen = function () {
             release();
     };
     on('pointerup', lift);
-    // The browser took the pointer, to scroll or to drag a link
-    on('pointercancel', lift);
-    on('contextmenu', release);
+    // The browser took the pointer, to scroll or to drag a link. Safari sends no pointercancel for a link, only dragstart.
+    on('pointercancel', function (e) {
+        if (e.pointerId === (current === null || current === void 0 ? void 0 : current.pointerId))
+            release(true);
+    });
+    on('dragstart', function () { return release(true); });
+    on('contextmenu', function () { return release(); });
     on('keydown', function (e) {
-        lastPoint = null;
+        shared().lastPoint = null;
         if (e.repeat || (e.key !== ' ' && e.key !== 'Enter'))
             return;
-        var el = pressed(e.target);
-        // A key typed in something inside the part is not a press of the part
-        if (el && el === e.target)
-            start(el, null);
+        var el = pressedByKey(e.target);
+        if (el)
+            start(el, null, { focus: e.target });
     });
     on('keyup', function () {
         if ((current === null || current === void 0 ? void 0 : current.pointerId) === undefined)
@@ -139,13 +211,12 @@ var listen = function () {
     });
     on('blur', function (e) {
         // Focus leaves a part held by a key, or the window itself loses it
-        if (e.target === window || ((current === null || current === void 0 ? void 0 : current.pointerId) === undefined && e.target === (current === null || current === void 0 ? void 0 : current.press.el)))
+        if (e.target === window || ((current === null || current === void 0 ? void 0 : current.pointerId) === undefined && e.target === (current === null || current === void 0 ? void 0 : current.focus)))
             release();
     });
 };
-// Once for the page, even with two copies of the package on it
-var FLAG = '__osPress';
-if (typeof window !== 'undefined' && !(FLAG in window)) {
-    Object.defineProperty(window, FLAG, { value: true });
+if (typeof window !== 'undefined' && !(KEY in window)) {
+    var state = { presses: new WeakMap(), lastPoint: null };
+    Object.defineProperty(window, KEY, { value: state });
     listen();
 }

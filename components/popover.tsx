@@ -1,12 +1,12 @@
 'use client';
-import React, { useState, useEffect, useLayoutEffect, useRef, isValidElement } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
 import { anchoredHidden, anchoredTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 import { PICKABLE, isInTopOverlay } from '../internal/overlayStack';
-import { pressPoint } from '../internal/press';
+import { pressPoint, restingBox } from '../internal/press';
 
 /**
  * An anchor that is not an element, such as a text selection's saved Range:
@@ -109,7 +109,12 @@ export default function Popover({
   const { mounted, visible } = useOverlayTransition(open);
 
   // Initialize Popper.js
-  const { styles, attributes } = usePopper(anchorEl, popoverElement, {
+  // A click comes while its button is still pressed in, so Popper gets the button's box at rest
+  const reference = useMemo(
+    () => (anchorEl && !('contextElement' in anchorEl) ? { getBoundingClientRect: () => restingBox(anchorEl), contextElement: anchorEl } : anchorEl),
+    [anchorEl],
+  );
+  const { styles, attributes } = usePopper(reference, popoverElement, {
     placement: 'bottom-start', // Default placement, can be customized
     modifiers: [
       { name: 'offset', options: { offset: [0, 4] } }, // Same 4px gap as the Select menu and Tooltip
@@ -193,7 +198,7 @@ export default function Popover({
   useIsomorphicLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel || !popoverElement || !anchorEl) return;
-    const from = anchorEl.getBoundingClientRect();
+    const from = anchorEl instanceof Element ? restingBox(anchorEl) : anchorEl.getBoundingClientRect();
     const box = popoverElement.getBoundingClientRect();
     const { x, y } = openedAt.current ?? { x: from.width / 2, y: from.height / 2 };
     panel.style.transformOrigin = `${from.left + x - box.left}px ${from.top + y - box.top}px`;
