@@ -13805,3 +13805,18 @@ test.describe('Content home page', () => {
     expect(wordsFirst).toBe(true);
   });
 });
+
+test.describe('blog-index lead', () => {
+  test('page two has four cards, all level 2, none with the picture beside the words, and no sideways scroll at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--blog-index-lead&viewMode=story');
+    await expect(page.locator('#storybook-root article')).toHaveCount(10);
+    await page.getByRole('navigation', { name: 'Blog pages' }).getByText('Next').click();
+    const cards = page.locator('#storybook-root article');
+    await expect(cards).toHaveCount(4);
+    await expect(page.locator('#storybook-root article h2')).toHaveCount(4);
+    await expect(page.locator('#storybook-root article h3')).toHaveCount(0);
+    for (const cls of await cards.evaluateAll((els) => els.map((el) => el.className))) expect(cls).not.toContain('md:grid-cols-2');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

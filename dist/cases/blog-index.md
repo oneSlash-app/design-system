@@ -10,7 +10,7 @@ For: a marketing site
 - Put the newest post first and say so nowhere. The order is the date.
 - Make each row of `list` the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.
 - Use `LinkCard` for `cards`, with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=""` when the title says what the post is about, because a cover's alt text joins the link's name.
-- Show 12 posts to a page. `lead` shows 10 on page one (the lead and nine) and nine on each later page, with no lead. Past a page, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.
+- Show 12 posts to a page, except in `lead`: it shows 10 on page one (the lead and nine) and nine on each later page, with no lead. When there is a second page, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.
 - For `lead`, use `Card` with `href`, `label` for the date and `headingLevel={2}`: the lead with `picturePlacement="start"` and the rest in `CardGrid columns={3}`. Every title is a level 2 heading, since posts are peers, and a later page has no lead. Give each cover `alt=""`.
 - Show `EmptyBox` with `size="large"` when there are no posts yet: 'No posts yet', with `secondText` 'New posts appear here.' and no action.
 - Follow the cases 'Empty search' and 'Load failure' for a search or a filter on the blog.
@@ -219,31 +219,33 @@ export default function BlogIndexLead() {
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why." />
         {/* Every post is a peer, so every title is a level 2 heading, the lead too. Page two has no lead and the same levels. */}
-        {lead && (
-          <Card
-            href={`#${lead.id}`}
-            headingLevel={2}
-            label={lead.date}
-            title={lead.title}
-            body={lead.line}
-            picture={picture(lead)}
-            picturePlacement="start"
-          />
-        )}
-        <CardGrid columns={3}>
-          {rest.map((post) => (
+        <Stack gap="large">
+          {lead && (
             <Card
-              key={post.id}
-              href={`#${post.id}`}
+              href={`#${lead.id}`}
               headingLevel={2}
-              label={post.date}
-              title={post.title}
-              body={post.line}
-              picture={picture(post)}
-              pictureRatio={16 / 9}
+              label={lead.date}
+              title={lead.title}
+              body={lead.line}
+              picture={picture(lead)}
+              picturePlacement="start"
             />
-          ))}
-        </CardGrid>
+          )}
+          <CardGrid columns={3}>
+            {rest.map((post) => (
+              <Card
+                key={post.id}
+                href={`#${post.id}`}
+                headingLevel={2}
+                label={post.date}
+                title={post.title}
+                body={post.line}
+                picture={picture(post)}
+                pictureRatio={16 / 9}
+              />
+            ))}
+          </CardGrid>
+        </Stack>
         {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}
         <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={(p) => `#page-${p}`} aria-label="Blog pages" />
       </Stack>

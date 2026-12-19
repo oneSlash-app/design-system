@@ -2,9 +2,8 @@
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Card from '../../components/card';
-import CardGrid from '../../components/cardGrid';
 import Image from '../../components/image';
-import { Stack } from '../../components/layout';
+import { Grid, Stack } from '../../components/layout';
 // Stand-ins for the pictures. A real place has its own.
 var cover = function (fill) {
     return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='".concat(fill, "'/%3E%3Crect x='80' y='90' width='300' height='220' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='130' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E");
@@ -23,10 +22,10 @@ export default function SectionIndexPictures() {
     return (<PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Guides" lede="How to do each thing in Acme, one page for each."/>
-        {/* Open cards, three across from lg, two on a tablet, one on a phone. Every picture has alt="" because the title names the place. */}
-        <CardGrid columns={3}>
+        {/* Open cards, three across from md and one on a phone. The wide gap keeps each picture with its own words. Every picture has alt="" because the title names the place. */}
+        <Grid columns={3} gap="xxlarge" align="start">
           {guides.map(function (g, i) { return (<Card key={g.id} look="open" href={"#".concat(g.id)} headingLevel={2} title={g.title} body={g.line} picture={<Image src={cover(fills[i % fills.length])} alt="" width={640} height={400}/>} pictureRatio={16 / 10}/>); })}
-        </CardGrid>
+        </Grid>
       </Stack>
     </PageShell>);
 }

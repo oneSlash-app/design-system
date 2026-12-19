@@ -31,7 +31,7 @@ module.exports = {
     'Put the newest post first and say so nowhere. The order is the date.',
     "Make each row of `list` the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.",
     "Use `LinkCard` for `cards`, with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=\"\"` when the title says what the post is about, because a cover's alt text joins the link's name.",
-    "Show 12 posts to a page. `lead` shows 10 on page one (the lead and nine) and nine on each later page, with no lead. Past a page, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
+    "Show 12 posts to a page, except in `lead`: it shows 10 on page one (the lead and nine) and nine on each later page, with no lead. When there is a second page, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
     "For `lead`, use `Card` with `href`, `label` for the date and `headingLevel={2}`: the lead with `picturePlacement=\"start\"` and the rest in `CardGrid columns={3}`. Every title is a level 2 heading, since posts are peers, and a later page has no lead. Give each cover `alt=\"\"`.",
     "Show `EmptyBox` with `size=\"large\"` when there are no posts yet: 'No posts yet', with `secondText` 'New posts appear here.' and no action.",
     "Follow the cases 'Empty search' and 'Load failure' for a search or a filter on the blog.",

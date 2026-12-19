@@ -2,9 +2,8 @@
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Card from '../../components/card';
-import CardGrid from '../../components/cardGrid';
 import Image from '../../components/image';
-import { Stack } from '../../components/layout';
+import { Grid, Stack } from '../../components/layout';
 
 // Stand-ins for the pictures. A real place has its own.
 const cover = (fill: string) =>
@@ -26,8 +25,8 @@ export default function SectionIndexPictures() {
     <PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Guides" lede="How to do each thing in Acme, one page for each." />
-        {/* Open cards, three across from lg, two on a tablet, one on a phone. Every picture has alt="" because the title names the place. */}
-        <CardGrid columns={3}>
+        {/* Open cards, three across from md and one on a phone. The wide gap keeps each picture with its own words. Every picture has alt="" because the title names the place. */}
+        <Grid columns={3} gap="xxlarge" align="start">
           {guides.map((g, i) => (
             <Card
               key={g.id}
@@ -40,7 +39,7 @@ export default function SectionIndexPictures() {
               pictureRatio={16 / 10}
             />
           ))}
-        </CardGrid>
+        </Grid>
       </Stack>
     </PageShell>
   );

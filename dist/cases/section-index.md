@@ -12,7 +12,7 @@ For: a marketing site
 - Keep a card that leaves the site, a `LinkCard` with `external`, in a group of its own, so a person is not sent away by surprise.
 - Group the places under level 2 `SectionIntro`s for `list`, and put the places of each group in a `List`, each a `Link` with `size="subtitle1"` and a `Paragraph` line under it. Put the places a new person needs first.
 - Order the places the way a person does the work, not alphabetically, unless there are more than about twenty.
-- Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=""` when the title says it all. `pictures` uses `Card look="open"` with `picture`, `pictureRatio={16 / 10}` and `headingLevel={2}` in `CardGrid columns={3}`, not `LinkCard`.
+- Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=""` when the title says it all. `pictures` uses `Card look="open"` with `picture`, `pictureRatio={16 / 10}` and `headingLevel={2}` in `Grid columns={3} gap="xxlarge" align="start"`, not `LinkCard`, and gives each picture `alt=""`, because the title names the place.
 
 ## Don't
 
@@ -141,16 +141,15 @@ export default function SectionIndexList() {
 
 Use when: Each place is easier to know by its look than by its line.
 
-Uses: `Card`, `CardGrid`, `Image`, `PageHeader`, `PageShell`, `Stack`
+Uses: `Card`, `Grid`, `Image`, `PageHeader`, `PageShell`, `Stack`
 
 ```tsx
 'use client';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import Card from 'oneslash-design-system/components/card';
-import CardGrid from 'oneslash-design-system/components/cardGrid';
 import Image from 'oneslash-design-system/components/image';
-import { Stack } from 'oneslash-design-system/components/layout';
+import { Grid, Stack } from 'oneslash-design-system/components/layout';
 
 // Stand-ins for the pictures. A real place has its own.
 const cover = (fill: string) =>
@@ -172,8 +171,8 @@ export default function SectionIndexPictures() {
     <PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Guides" lede="How to do each thing in Acme, one page for each." />
-        {/* Open cards, three across from lg, two on a tablet, one on a phone. Every picture has alt="" because the title names the place. */}
-        <CardGrid columns={3}>
+        {/* Open cards, three across from md and one on a phone. The wide gap keeps each picture with its own words. Every picture has alt="" because the title names the place. */}
+        <Grid columns={3} gap="xxlarge" align="start">
           {guides.map((g, i) => (
             <Card
               key={g.id}
@@ -186,7 +185,7 @@ export default function SectionIndexPictures() {
               pictureRatio={16 / 10}
             />
           ))}
-        </CardGrid>
+        </Grid>
       </Stack>
     </PageShell>
   );

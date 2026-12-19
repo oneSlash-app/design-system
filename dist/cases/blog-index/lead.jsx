@@ -45,10 +45,12 @@ export default function BlogIndexLead() {
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why."/>
         {/* Every post is a peer, so every title is a level 2 heading, the lead too. Page two has no lead and the same levels. */}
-        {lead && (<Card href={"#".concat(lead.id)} headingLevel={2} label={lead.date} title={lead.title} body={lead.line} picture={picture(lead)} picturePlacement="start"/>)}
-        <CardGrid columns={3}>
-          {rest.map(function (post) { return (<Card key={post.id} href={"#".concat(post.id)} headingLevel={2} label={post.date} title={post.title} body={post.line} picture={picture(post)} pictureRatio={16 / 9}/>); })}
-        </CardGrid>
+        <Stack gap="large">
+          {lead && (<Card href={"#".concat(lead.id)} headingLevel={2} label={lead.date} title={lead.title} body={lead.line} picture={picture(lead)} picturePlacement="start"/>)}
+          <CardGrid columns={3}>
+            {rest.map(function (post) { return (<Card key={post.id} href={"#".concat(post.id)} headingLevel={2} label={post.date} title={post.title} body={post.line} picture={picture(post)} pictureRatio={16 / 9}/>); })}
+          </CardGrid>
+        </Stack>
         {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}
         <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={function (p) { return "#page-".concat(p); }} aria-label="Blog pages"/>
       </Stack>
