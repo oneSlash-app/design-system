@@ -10,6 +10,11 @@ import { nextIndex } from '../internal/menu';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
 import { FACE, GRIP, REMEMBER, UNDER, useRowMotion } from '../internal/rowMotion';
 
+// Outside the JSX: TypeScript turns a computed key inside a JSX spread into code that does not parse
+const gripMark = { [GRIP]: '' };
+const underMark = { [UNDER]: '' };
+const faceMark = { [FACE]: '' };
+
 export { moveItem } from '../internal/reorder';
 
 // useLayoutEffect warns during server rendering on React 18
@@ -289,7 +294,7 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
               // The click bubbles up to the row, which would open it; Space and Enter on the handle are clicks too
               <div
                 className="flex-shrink-0 touch-none"
-                {...{ [GRIP]: '' }}
+                {...gripMark}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={onHandleKeyDown(item, index)}
                 onBlur={(e) => {
@@ -360,13 +365,13 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
                 {/* What a swipe uncovers */}
                 <div
                   aria-hidden="true"
-                  {...{ [UNDER]: '' }}
+                  {...underMark}
                   className="pointer-events-none invisible absolute inset-0 flex items-center justify-between rounded-control bg-background-accent200 px-4 text-fg-primary"
                 >
                   <Icon icon={rowAction.icon} size="small" />
                   <Icon icon={rowAction.icon} size="small" />
                 </div>
-                <div {...{ [FACE]: '' }} className="relative flex items-center gap-1">{parts}</div>
+                <div {...faceMark} className="relative flex items-center gap-1">{parts}</div>
               </>
             ) : parts}
             {reorder && line?.id === item.id && (

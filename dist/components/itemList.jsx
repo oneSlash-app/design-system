@@ -10,6 +10,7 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
+var _a, _b, _c;
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GripVertical } from 'lucide-react';
 import Icon from './icon';
@@ -19,6 +20,10 @@ import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
 import { FACE, GRIP, REMEMBER, UNDER, useRowMotion } from '../internal/rowMotion';
+// Outside the JSX: TypeScript turns a computed key inside a JSX spread into code that does not parse
+var gripMark = (_a = {}, _a[GRIP] = '', _a);
+var underMark = (_b = {}, _b[UNDER] = '', _b);
+var faceMark = (_c = {}, _c[FACE] = '', _c);
 export { moveItem } from '../internal/reorder';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -199,7 +204,6 @@ export default function ItemList(_a) {
     }; };
     return (<Navigation aria-label={ariaLabel}>
       {items.map(function (item, index) {
-            var _a, _b, _c;
             var selected = item.id === selectedId;
             var menuItem = (<MenuItem id={rowId(item.id)} href={item.href} role="button" label={item.label} secondLabel={item.secondLabel} tag={item.tag} userHandle={item.userHandle} userImgUrl={item.userImgUrl} isSelected={selected} aria-current={selected ? (item.href ? 'page' : true) : undefined} tabIndex={item.id === stop ? 0 : -1}/>);
             var action = rowAction && (
@@ -216,7 +220,7 @@ export default function ItemList(_a) {
             {action}
             {reorder && (
                 // The click bubbles up to the row, which would open it; Space and Enter on the handle are clicks too
-                <div className="flex-shrink-0 touch-none" {..._a = {}, _a[GRIP] = '', _a} onClick={function (e) { return e.stopPropagation(); }} onKeyDown={onHandleKeyDown(item, index)} onBlur={function (e) {
+                <div className="flex-shrink-0 touch-none" {...gripMark} onClick={function (e) { return e.stopPropagation(); }} onKeyDown={onHandleKeyDown(item, index)} onBlur={function (e) {
                         var _a;
                         // Focus that goes to another element is the user leaving: drop now
                         if (e.relatedTarget)
@@ -261,11 +265,11 @@ export default function ItemList(_a) {
             onClick={function () { return onSelect(item.id, 'pointer'); }}>
             {rowAction ? (<>
                 {/* What a swipe uncovers */}
-                <div aria-hidden="true" {..._b = {}, _b[UNDER] = '', _b} className="pointer-events-none invisible absolute inset-0 flex items-center justify-between rounded-control bg-background-accent200 px-4 text-fg-primary">
+                <div aria-hidden="true" {...underMark} className="pointer-events-none invisible absolute inset-0 flex items-center justify-between rounded-control bg-background-accent200 px-4 text-fg-primary">
                   <Icon icon={rowAction.icon} size="small"/>
                   <Icon icon={rowAction.icon} size="small"/>
                 </div>
-                <div {..._c = {}, _c[FACE] = '', _c} className="relative flex items-center gap-1">{parts}</div>
+                <div {...faceMark} className="relative flex items-center gap-1">{parts}</div>
               </>) : parts}
             {reorder && (line === null || line === void 0 ? void 0 : line.id) === item.id && (<span aria-hidden="true" className={"pointer-events-none absolute inset-x-0 h-0.5 bg-fg-primary ".concat(line.after ? 'bottom-0' : 'top-0')}/>)}
           </div>);
