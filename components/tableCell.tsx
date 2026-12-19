@@ -21,13 +21,21 @@ export interface TableCellProps{
 		 * row. While the row is stacked it stays at the start and the other cells stack beside it. Default false.
 		 */
 		lead?: boolean;
+		/**
+		 * Fills the cell, so a whole column stands out. Set it on every cell of the column, and on its `TableHeaderCell`.
+		 * Pass false, not nothing, on the cells that can lose the fill, so the change fades (off for a reader who asks
+		 * for less motion). Plain words and a Link are fine on it. Use the primary color for words in a highlighted cell (the stacked label does):
+		 * the secondary color falls just under 4.5:1 on this fill in the dark theme. Default unset: no fill and no fade.
+		 */
+		highlighted?: boolean;
 	}
 
-export default function TableCell({children, width, minWidth, align = 'left', rowHeader = false, label, lead = false}: TableCellProps) {
+export default function TableCell({children, width, minWidth, align = 'left', rowHeader = false, label, lead = false, highlighted}: TableCellProps) {
 		const stack = useContext(TableStackContext);
 		const alignClass = align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
 		const widthStyle = width ? { width, minWidth: minWidth || width } : {};
 		const flexClass = width ? '' : 'flex-1';
+		const fill = highlighted === undefined ? '' : ` transition-colors motion-reduce:transition-none${highlighted ? ' bg-background-accent200' : ''}`;
 
 		if (stack) {
 				// Stacked under 640px: the cell drops its own width, line and side padding, and takes the last column of
@@ -39,12 +47,12 @@ export default function TableCell({children, width, minWidth, align = 'left', ro
 				return (
 						<div
 								role={rowHeader ? 'rowheader' : 'cell'}
-								className={`${flexClass} p-2 text-body2 text-fg-primary border-t border-misc-divider ${alignClass} ${stacked}`}
+								className={`${flexClass} p-2 text-body2 text-fg-primary border-t border-misc-divider ${alignClass} ${stacked}${fill}`}
 								style={widthStyle}
 						>
 								{label && !lead ? (
 										<>
-												<span aria-hidden="true" className="hidden w-[5.25rem] shrink-0 text-fg-secondary max-sm:block">{label}</span>
+												<span aria-hidden="true" className={`hidden w-[5.25rem] shrink-0 ${highlighted ? 'text-fg-primary' : 'text-fg-secondary'} max-sm:block`}>{label}</span>
 												<div className="min-w-0 max-sm:flex-1">{children}</div>
 										</>
 								) : children}
@@ -55,7 +63,7 @@ export default function TableCell({children, width, minWidth, align = 'left', ro
 		return (
 				<div
 						role={rowHeader ? 'rowheader' : 'cell'}
-						className={`${flexClass} p-2 text-body2 text-fg-primary border-t border-misc-divider ${alignClass}`}
+						className={`${flexClass} p-2 text-body2 text-fg-primary border-t border-misc-divider ${alignClass}${fill}`}
 						style={widthStyle}
 				>
 						{children}

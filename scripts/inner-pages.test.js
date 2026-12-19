@@ -106,3 +106,30 @@ test('OnThisPage row in a root sticks to the top of that root', async () => {
 test('OnThisPage layout column equals the default', async () => {
   assert.equal(await row({ layout: 'column' }), await row({ layout: undefined }));
 });
+
+const cellClasses = (out) => out.match(/class="([^"]*)"/)[1].split(' ');
+const stackedCell = (props) => htmlWhenReady(h(load('tableContainer'), { stackOnPhone: true }, h(load('tableRow'), null, h(load('tableCell'), { label: 'Created', ...props }, 'May 3'))));
+
+test('highlighted fills the cell, and the header turns primary', async () => {
+  const cell = cellClasses(await htmlWhenReady(h(load('tableCell'), { highlighted: true }, 'Yes')));
+  assert.ok(cell.includes('bg-background-accent200'));
+  assert.ok(cell.includes('transition-colors') && cell.includes('motion-reduce:transition-none'));
+  const head = cellClasses(await htmlWhenReady(h(load('tableHeaderCell'), { highlighted: true }, 'Plan')));
+  assert.ok(head.includes('bg-background-accent200'));
+  assert.ok(head.includes('text-fg-primary'));
+  assert.ok(!head.includes('text-fg-secondary'));
+  const stacked = (await stackedCell({ highlighted: true })).match(/<div role="cell" class="([^"]*)"/)[1].split(' ');
+  assert.ok(stacked.includes('bg-background-accent200'));
+  assert.ok(stacked.includes('max-sm:border-t-0') && stacked.includes('max-sm:flex'));
+  assert.match(await stackedCell({ highlighted: true }), /text-fg-primary[^"]*max-sm:block">Created/);
+});
+
+test('highlighted false has no fill but keeps the transition, undefined is released markup', async () => {
+  for (const [name, props] of [['tableCell', {}], ['tableHeaderCell', {}]]) {
+    const off = cellClasses(await htmlWhenReady(h(load(name), { ...props, highlighted: false }, 'x')));
+    assert.ok(!off.includes('bg-background-accent200'), name);
+    assert.ok(off.includes('transition-colors'), name);
+    assert.equal(await htmlWhenReady(h(load(name), { highlighted: undefined }, 'x')), await htmlWhenReady(h(load(name), null, 'x')), name);
+  }
+  assert.ok(cellClasses(await htmlWhenReady(h(load('tableHeaderCell'), { highlighted: false }, 'x'))).includes('text-fg-secondary'));
+});

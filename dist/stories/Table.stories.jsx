@@ -236,3 +236,26 @@ export var StacksWithLead = {
         </TableRow>); })}
     </TableContainer>); },
 };
+// `highlighted` fills one column, header and cells, so it stands out. Words in it use the primary color. The sort
+// Button in the header keeps its own words. Stacked on a phone, each highlighted cell keeps its fill.
+export var HighlightedColumn = {
+    tags: ["shell"],
+    render: function () { return (<TableContainer stackOnPhone aria-label="Plans">
+      <TableHeader>
+        <TableRow>
+          <TableHeaderCell>Feature</TableHeaderCell>
+          <TableHeaderCell width="140px" highlighted>Team</TableHeaderCell>
+          <TableHeaderCell width="140px" highlighted={false}>Business</TableHeaderCell>
+        </TableRow>
+      </TableHeader>
+      {[
+            { f: "Seats", a: "Up to 10", b: "Unlimited" },
+            { f: "History", a: "30 days", b: "1 year" },
+            { f: "Support", a: "Email", b: "Phone and email" },
+        ].map(function (r) { return (<TableRow key={r.f}>
+          <TableCell rowHeader>{r.f}</TableCell>
+          <TableCell width="140px" label="Team" highlighted>{r.a}</TableCell>
+          <TableCell width="140px" label="Business" highlighted={false}>{r.b}</TableCell>
+        </TableRow>); })}
+    </TableContainer>); },
+};
