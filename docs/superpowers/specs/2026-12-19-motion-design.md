@@ -1,6 +1,6 @@
 # Motion design
 
-Date: 2026-12-19. Status: waiting for the owner's approval. The feel was picked by the owner in a working page, kept beside this file: [2026-12-19-motion-try-out.html](2026-12-19-motion-try-out.html) (the "Hand" choice in all four demos).
+Date: 2026-12-19. Status: approved by the owner on 2026-12-19. The feel was picked by the owner in a working page, kept beside this file: [2026-12-19-motion-try-out.html](2026-12-19-motion-try-out.html) (the "Hand" choice in all four demos).
 
 ## Why
 
