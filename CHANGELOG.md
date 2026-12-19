@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.43.0] - 2026-12-19
+
+Site sections, batch 5: inner pages. Layouts for a blog, a post, a changelog, a comparison, guides and legal text, and a new support page. Released markup is unchanged when the new props are not used.
+
+### Added
+
+- `Card`: `picturePlacement="start"` is a lead card. From md the picture sits beside the words in two equal columns, and above them on a phone, with a larger title and body.
+- `PageShell`: `asideSide` (`end`, `start`). `start` puts the `aside` on the left, and before the page in Tab order.
+- `OnThisPage`: `layout` (`column`, `row`). `row` is one line of links that sticks under the header at every width and scrolls sideways inside itself. It gives each heading a scroll margin, so a link lands below the row.
+- `TableCell` and `TableHeaderCell`: `highlighted` fills a whole column. Pass false on the cells that can lose the fill, so the change fades. It does not fade under reduced motion.
+- New case options: 'Blog index' `lead`, 'Long-form page' `with-posts`, 'Page end' `newer-older`, 'Changelog' `month-row`, 'Comparison with another product' `highlight`, 'Section index' `pictures` and 'Legal page' `plain`. New case 'Support page' (`questions`).
+
+### Changed
+
+- Case 'On this page': a few short labels, such as months, may sit in one sticky row.
+- Case 'Newsletter sign-up': `section` may also come before `newer-older`.
+- Case 'Page end': use only one of its options on a page.
+
 ## [2.42.1] - 2026-12-18
 
 Side tabs tell screen readers which way they run, and the sample company names are made up.
