@@ -19,15 +19,25 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     return to.concat(ar || Array.prototype.slice.call(from));
 };
-import React, { useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import Alert from './alert';
+import { drag, ownsSwipe } from '../internal/drag';
+import { flip } from '../internal/flip';
+import { mover } from '../internal/mover';
 import { addToast, removeToast, visibleToasts, pauseReducer, isPaused, announcementText, liveRegionFor } from '../internal/toaster';
+// useLayoutEffect warns during server rendering on React 18
+var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 // Matches Alert's exit transition
 var EXIT_MS = 150;
 // The announcer writes one toast per tick, so a screen reader hears each one in a burst
 var ANNOUNCE_EVERY_MS = 150;
 // An announced text leaves its region, so a reader browsing the page later does not find it
 var ANNOUNCE_CLEAR_MS = 5000;
+/** A toast let go past this much of its width, or thrown this fast in px per second, leaves */
+var AWAY_AT = 0.42;
+var THROWN = 550;
+/** The slowest it leaves, in px per second */
+var LEAVE = 900;
 var store = { toasts: [], mounts: [] };
 var serverStore = { toasts: [], mounts: [] };
 var listeners = new Set();
@@ -78,7 +88,38 @@ function Toast(_a) {
         var timer = setTimeout(function () { return dismissToast(item.id); }, EXIT_MS);
         return function () { return clearTimeout(timer); };
     }, [open, item.id]);
-    return (<div className="pointer-events-auto" onMouseEnter={function () { return dispatch('pointerEnter'); }} onMouseLeave={function () { return dispatch('pointerLeave'); }} onFocus={function () { return dispatch('focus'); }} 
+    // A finger or a pen swipes it away to either side. A mouse has the Close button.
+    var ref = useRef(null);
+    useEffect(function () {
+        var el = ref.current;
+        var x = mover(function (at) { el.style.translate = at === 0 ? '' : "".concat(at, "px"); });
+        var from = 0;
+        var stop = drag(el, {
+            axis: 'x',
+            canStart: function (e) { return e.pointerType !== 'mouse' && !ownsSwipe(e.target, el); },
+            onStart: function () {
+                x.stop();
+                from = x.at;
+                dispatch('hold');
+            },
+            onMove: function (delta) { return x.put(from + delta); },
+            onEnd: function (_, velocity, cancelled) {
+                dispatch('letGo');
+                var way = Math.sign(x.at) || 1;
+                var leaves = !cancelled && (Math.abs(x.at) > el.offsetWidth * AWAY_AT || velocity * way > THROWN);
+                if (!leaves)
+                    return x.go(0, 'settle', { velocity: velocity });
+                var _a = el.getBoundingClientRect(), left = _a.left, right = _a.right;
+                var out = way > 0 ? x.at + window.innerWidth - left : x.at - right;
+                x.go(out, 'sheet', { velocity: way * Math.max(LEAVE, velocity * way), past: true, onEnd: function () { return dismissToast(item.id); } });
+            },
+        });
+        return function () {
+            stop();
+            x.stop();
+        };
+    }, [item.id]);
+    return (<div ref={ref} className="pointer-events-auto touch-pan-y touch-pinch-zoom" onMouseEnter={function () { return dispatch('pointerEnter'); }} onMouseLeave={function () { return dispatch('pointerLeave'); }} onFocus={function () { return dispatch('focus'); }} 
     // Focus moving to another element inside the same toast has not left it
     onBlur={function (e) { if (!e.currentTarget.contains(e.relatedTarget))
         dispatch('blur'); }}>
@@ -156,16 +197,23 @@ export default function Toaster() {
             clearTimers.current = {};
         };
     }, [first]);
+    var shown = visibleToasts(toasts);
+    // When a toast comes or goes, the others slide to their new places
+    var column = useRef(null);
+    var slide = useState(function () { return flip(function (_, el, y) { el.style.transform = y === 0 ? '' : "translateY(".concat(y, "px)"); }); })[0];
+    useIsomorphicLayoutEffect(function () {
+        slide.place(column.current ? shown.map(function (item, i) { return [item.id, column.current.children[i]]; }) : []);
+    });
+    useEffect(function () { return function () { return slide.stop(); }; }, [slide]);
     if (!first)
         return null;
-    var shown = visibleToasts(toasts);
     return (<>
       <div ref={polite} className="sr-only" role="status" aria-live="polite" aria-atomic="true"/>
       <div ref={assertive} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"/>
       {shown.length > 0 && (
         // Above modals; the column lets clicks through beside and between the toasts
         <div className="fixed top-4 inset-x-0 z-[var(--os-z-tooltip)] flex justify-center px-4 pointer-events-none">
-          <div className="flex flex-col gap-2 w-full max-w-md">
+          <div ref={column} className="flex flex-col gap-2 w-full max-w-md">
             {shown.map(function (item) { return <Toast key={item.id} item={item}/>; })}
           </div>
         </div>)}

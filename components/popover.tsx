@@ -1,11 +1,12 @@
 'use client';
-import React, { useState, useEffect, useLayoutEffect, useRef, isValidElement } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
 import { anchoredHidden, anchoredTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 import { PICKABLE, isInTopOverlay } from '../internal/overlayStack';
+import { pressPoint, restingBox } from '../internal/press';
 
 /**
  * An anchor that is not an element, such as a text selection's saved Range:
@@ -108,7 +109,12 @@ export default function Popover({
   const { mounted, visible } = useOverlayTransition(open);
 
   // Initialize Popper.js
-  const { styles, attributes } = usePopper(anchorEl, popoverElement, {
+  // A click comes while its button is still pressed in, so Popper gets the button's box at rest
+  const reference = useMemo(
+    () => (typeof Element !== 'undefined' && anchorEl instanceof Element ? { getBoundingClientRect: () => restingBox(anchorEl), contextElement: anchorEl } : anchorEl),
+    [anchorEl],
+  );
+  const { styles, attributes } = usePopper(reference, popoverElement, {
     placement: 'bottom-start', // Default placement, can be customized
     modifiers: [
       { name: 'offset', options: { offset: [0, 4] } }, // Same 4px gap as the Select menu and Tooltip
@@ -181,15 +187,21 @@ export default function Popover({
     return () => clearTimeout(timer);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Grow from the anchor: the scale's origin is the anchor's center, measured from the panel's
-  // unscaled box, so the Popover comes out of the button whichever side Popper put it on
+  // Grow from the point pressed on the anchor, or the anchor's center when a key or the app opened it. The scale's
+  // origin is measured from the panel's unscaled box, so the Popover comes out of the button whichever side Popper put
+  // it on. The point is kept while it is open, so the Popover goes back where it came from.
   const panelRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef<{ x: number; y: number } | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    if (open) openedAt.current = anchorEl instanceof Element ? pressPoint(anchorEl) : null;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useIsomorphicLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel || !popoverElement || !anchorEl) return;
-    const from = anchorEl.getBoundingClientRect();
+    const from = anchorEl instanceof Element ? restingBox(anchorEl) : anchorEl.getBoundingClientRect();
     const box = popoverElement.getBoundingClientRect();
-    panel.style.transformOrigin = `${from.left + from.width / 2 - box.left}px ${from.top + from.height / 2 - box.top}px`;
+    const { x, y } = openedAt.current ?? { x: from.width / 2, y: from.height / 2 };
+    panel.style.transformOrigin = `${from.left + x - box.left}px ${from.top + y - box.top}px`;
   }, [styles.popper, anchorEl, popoverElement, visible]);
 
   // Ensure popover is only rendered after the component mounts

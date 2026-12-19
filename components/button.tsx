@@ -3,7 +3,8 @@ import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot, { type IconSource } from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
-import { focusRing, focusRingDanger, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, focusRingDanger, stateTransition } from './sharedStyles';
 
 /** `aria-*`, `data-*`, `id` and `title` are forwarded to the rendered `<button>` (or `<a>` when `href` is set) */
 interface ButtonProps extends React.AriaAttributes {
@@ -140,13 +141,13 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
   // With an action icon the label stays at the start and the icon at the far edge.
   const justify = actionIcon ? 'justify-between' : 'justify-center';
 
-  // A <button> shrinks to its content and `enabled:` matches it. An <a> does neither, so a link
-  // gets the press feedback for non-buttons and a zero-specificity fit width that `w-full` overrides.
-  const linkClasses = state === 'disabled' || loading ? '[:where(&)]:w-fit' : `[:where(&)]:w-fit ${pressFeedbackAny}`;
+  // A <button> shrinks to its content. An <a> does not, so a link gets a zero-specificity fit width that `w-full` overrides.
+  const linkClasses = '[:where(&)]:w-fit';
+  const press = state === 'disabled' || loading ? undefined : pressable('lean');
 
   // Hover is pure CSS; `state="hovered"` and `state="focused"` only exist to show those states in docs
   const buttonClasses = `
-    flex flex-row items-center rounded-control ${justify} ${stateTransition} ${isLink ? linkClasses : loading ? '' : pressFeedback}
+    flex flex-row items-center rounded-control ${justify} ${stateTransition} ${isLink ? linkClasses : ''}
     ${color === 'danger' ? focusRingDanger : focusRing}
     ${sizeClasses}
     ${state === 'selected' ? stateClasses.selected : ''}
@@ -205,6 +206,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       className: buttonClasses,
       onClick: onClickButton,
       ...(openInNewTab && { target: '_blank', rel: 'noopener noreferrer' }),
+      ...press,
     };
     // Same rule as Link: next/link for paths, a plain <a> for another site
     if (href.startsWith('http://') || href.startsWith('https://')) {
@@ -224,6 +226,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : softDisabled ? { 'aria-disabled': true } : {})}
       // While loading or soft disabled the button stays focusable but ignores presses; preventDefault also stops a form submit
       onClick={ignoresPress ? (e: React.MouseEvent<HTMLButtonElement>) => e.preventDefault() : onClickButton}
+      {...press}
     >
       {content}
     </button>

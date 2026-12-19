@@ -44,6 +44,11 @@ function validateTokens(tokens) {
   for (const key of ['radius', 'shadow', 'zIndex', 'spacing', 'measure', 'container', 'stage']) checkStrings(key, tokens[key]);
   checkStrings('motion.duration', tokens.motion && tokens.motion.duration);
   checkStrings('motion.easing', tokens.motion && tokens.motion.easing);
+  for (const [name, { stiffness, damping }] of Object.entries(tokens.motion.spring)) {
+    if (!(stiffness > 0 && damping > 0)) throw new Error(`motion.spring.${name} needs a stiffness and a damping`);
+    const limit = 2 * Math.sqrt(stiffness);
+    if (damping >= limit) throw new Error(`motion.spring.${name}: damping must be under ${limit.toFixed(1)}`);
+  }
 }
 
 module.exports = { validateTokens };

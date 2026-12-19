@@ -9,6 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.44.0] - 2026-12-19
+
+Motion that answers the hand. What you press gives way and springs back, what you hold follows you and keeps your speed, what you open is quick, and pages slide or grow out of their card. Apps get most of this with no change to their code.
+
+### Added
+
+- `Pager`: pages side by side, such as projects or records. A page follows a finger or a pen, and slides when `index` changes. It reads out the new name and place, and draws no buttons, so the app's own Previous and Next stay still and keep focus.
+- `OpenFrom`: a list whose items open into a page in the same screen. The page grows out of its item and closes back into it. `OpenItem` marks an item and opens a `Card` with an `href` here instead of following its link. The list keeps its state, its scroll place and its focus.
+- `ItemList`: `rowAction` (`label`, `icon`, `onAction`) draws a small button at the end of each row, and a swipe of the row by touch or pen does the same.
+- Seven springs: `motion.spring` in the tokens, `--os-spring-<name>` and `--os-spring-<name>-duration` in CSS, `spring` in `tokens.json`, `ODSSpring` in Swift and `OdsSpring` in Kotlin. The names are `press`, `switch`, `settle`, `sheet`, `slide`, `zoom` and `open`. A browser without `linear()` gets the nearest plain easing.
+- `Switch`: the knob can be dragged or flicked. `onChange` is called once, on release. If the parent does not change `checked` within 0.1 seconds, the knob goes back. A later change still moves it.
+- `Card` with an `href`, `LinkCard` and `LinkRows` give way a little when pressed.
+- Rule `motion-in-your-hand`. New cases 'Step between records' (`pager`, `links`) and 'Open from a card' (`grow`, `drawer`, `page`). New case option 'Archived item' `away`.
+- The native guide has a Motion section: the six rules, the springs and which touch feedback goes with which moment.
+
+### Changed
+
+- `Button`, `IconButton`, `MenuItem` and `Tag` shrink around the point pressed and spring back. `Button` and `IconButton` also lean with the pointer, by 9px at most. The motion adds to a position your app gave the control. It starts once the page's script has loaded. It is marked by a `data-os-press` attribute in place of the `active:scale-[0.97]` class.
+- A button that is `focusableWhenDisabled` no longer moves when pressed.
+- `Popover` grows from half its size, out of the point pressed, or out of the trigger's center from a key. `Select` and `PeoplePicker` lists grow in height only. All are in place in about 0.1 seconds. In a Tailwind v4 app they now grow. Before, they only faded.
+- `Drawer`: the header can be dragged or flicked toward the side the panel came from, which calls `onClose` once. If `isOpen` stays true, the panel goes back. A bottom sheet shows a small grab bar below md. It stays on the page until it has finished leaving, which takes about 0.1 seconds longer than before.
+- `Toaster`: a toast can be swiped away by touch or pen, its timer waits while it is held, and the others close the gap.
+- `ItemList` with `onReorder`: the handle drags by mouse, touch or pen, the other rows make room, and the list scrolls near its edge. `onReorder` is still called once for a drop. A row dragged by its handle can no longer be dropped on a folder. Dragging it by its body still does that.
+- `Lightbox`: the picture follows the finger with the next one beside it. The arrows, the title and the caption stay still.
+- `TabbedPanels` with `layout="top"`: the panel slides toward the tab picked and can be swiped. When the steps play by themselves, or with `layout="side"`, panels swap as before.
+- `Calendar`: the days slide when the month changes.
+- `DropZone` and `Composer`: the box swells by 1% while files are held over it.
+- Rule `motion-can-stop`: a held thing may still follow the finger under reduced motion.
+- Cases 'List order', 'Side pane', 'Image viewer' and 'Move to a folder' say how the parts now move.
+
 ### Fixed
 
 - `TabsContainer`, `TabbedPanels` and `SegmentedControl`: with reduced motion, a row too wide for its space jumps to the picked item. Before, it still glided sideways.

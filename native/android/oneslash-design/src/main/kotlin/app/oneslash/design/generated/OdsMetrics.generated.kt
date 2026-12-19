@@ -1,6 +1,8 @@
 // Generated from designTokens.js by scripts/build-tokens.js. Do not edit.
 package app.oneslash.design
 
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.dp
 
 /** The oneSlash spacing scale, for our own content. Material components keep their own metrics. */
@@ -30,4 +32,15 @@ object OdsDuration {
     const val slide = 200
     const val pop = 220
     const val section = 600
+}
+
+/** The oneSlash springs, for our own content. Material components keep their own motion. */
+object OdsSpring {
+    fun <T> press(): SpringSpec<T> = spring(dampingRatio = 0.4148f, stiffness = 420f)
+    fun <T> switch(): SpringSpec<T> = spring(dampingRatio = 0.6578f, stiffness = 520f)
+    fun <T> settle(): SpringSpec<T> = spring(dampingRatio = 0.6925f, stiffness = 380f)
+    fun <T> sheet(): SpringSpec<T> = spring(dampingRatio = 0.8062f, stiffness = 260f)
+    fun <T> slide(): SpringSpec<T> = spring(dampingRatio = 0.9515f, stiffness = 420f)
+    fun <T> zoom(): SpringSpec<T> = spring(dampingRatio = 0.95f, stiffness = 900f)
+    fun <T> open(): SpringSpec<T> = spring(dampingRatio = 0.8954f, stiffness = 2200f)
 }

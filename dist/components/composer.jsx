@@ -99,7 +99,7 @@ var Composer = forwardRef(function Composer(_a, ref) {
         (_b = textareaRef.current) === null || _b === void 0 ? void 0 : _b.focus();
     };
     // While files are dragged over the box, DropZone's drag look: a dashed border in the primary text color
-    var edgeClasses = dropping ? 'border-dashed border-fg-primary' : 'border-fg-disabled hover:border-fg-secondary';
+    var edgeClasses = dropping ? 'border-dashed border-fg-primary motion-safe:scale-[1.01]' : 'border-fg-disabled hover:border-fg-secondary';
     var boxClasses = disabled
         ? 'bg-transparent border-fg-disabled'
         : "bg-background-default ".concat(edgeClasses, " cursor-text").concat(focused ? " ".concat(focusedOutline) : '');

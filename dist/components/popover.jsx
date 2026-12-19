@@ -1,11 +1,12 @@
 'use client';
-import React, { useState, useEffect, useLayoutEffect, useRef, isValidElement } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
 import { anchoredHidden, anchoredTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import Menu from './menu';
 import { PICKABLE, isInTopOverlay } from '../internal/overlayStack';
+import { pressPoint, restingBox } from '../internal/press';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 // PICKABLE plus the other things a browser stops on with Tab
@@ -45,7 +46,9 @@ export default function Popover(_a) {
     var _e = useState(false), hasMounted = _e[0], setHasMounted = _e[1];
     var _f = useOverlayTransition(open), mounted = _f.mounted, visible = _f.visible;
     // Initialize Popper.js
-    var _g = usePopper(anchorEl, popoverElement, {
+    // A click comes while its button is still pressed in, so Popper gets the button's box at rest
+    var reference = useMemo(function () { return (typeof Element !== 'undefined' && anchorEl instanceof Element ? { getBoundingClientRect: function () { return restingBox(anchorEl); }, contextElement: anchorEl } : anchorEl); }, [anchorEl]);
+    var _g = usePopper(reference, popoverElement, {
         placement: 'bottom-start', // Default placement, can be customized
         modifiers: [
             { name: 'offset', options: { offset: [0, 4] } }, // Same 4px gap as the Select menu and Tooltip
@@ -120,16 +123,24 @@ export default function Popover(_a) {
         }, 0);
         return function () { return clearTimeout(timer); };
     }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-    // Grow from the anchor: the scale's origin is the anchor's center, measured from the panel's
-    // unscaled box, so the Popover comes out of the button whichever side Popper put it on
+    // Grow from the point pressed on the anchor, or the anchor's center when a key or the app opened it. The scale's
+    // origin is measured from the panel's unscaled box, so the Popover comes out of the button whichever side Popper put
+    // it on. The point is kept while it is open, so the Popover goes back where it came from.
     var panelRef = useRef(null);
+    var openedAt = useRef(null);
     useIsomorphicLayoutEffect(function () {
+        if (open)
+            openedAt.current = anchorEl instanceof Element ? pressPoint(anchorEl) : null;
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+    useIsomorphicLayoutEffect(function () {
+        var _a;
         var panel = panelRef.current;
         if (!panel || !popoverElement || !anchorEl)
             return;
-        var from = anchorEl.getBoundingClientRect();
+        var from = anchorEl instanceof Element ? restingBox(anchorEl) : anchorEl.getBoundingClientRect();
         var box = popoverElement.getBoundingClientRect();
-        panel.style.transformOrigin = "".concat(from.left + from.width / 2 - box.left, "px ").concat(from.top + from.height / 2 - box.top, "px");
+        var _b = (_a = openedAt.current) !== null && _a !== void 0 ? _a : { x: from.width / 2, y: from.height / 2 }, x = _b.x, y = _b.y;
+        panel.style.transformOrigin = "".concat(from.left + x - box.left, "px ").concat(from.top + y - box.top, "px");
     }, [styles.popper, anchorEl, popoverElement, visible]);
     // Ensure popover is only rendered after the component mounts
     useEffect(function () {

@@ -6,7 +6,7 @@ var EXIT_MS = 150;
 /**
  * Keeps an overlay mounted while it fades out, and flips `visible` one style
  * pass after mounting so the enter transition runs. Pair with
- * overlayTransition / overlayHidden / overlayVisible from sharedStyles.
+ * overlayTransition / overlayHidden / overlayVisible from sharedStyles, or the anchored and list ones.
  */
 export function useOverlayTransition(open) {
     var _a = useState(open), mounted = _a[0], setMounted = _a[1];

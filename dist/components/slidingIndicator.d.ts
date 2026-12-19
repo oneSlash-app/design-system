@@ -36,7 +36,6 @@ export declare const segmentSelectedClasses = "text-primary-contrast";
 export declare const segmentIdleClasses = "text-fg-primary hover:bg-background-accent200";
 export declare const segmentDisabledSelectedClasses = "text-fg-contrast";
 export declare const segmentDisabledIdleClasses = "text-fg-disabled";
-export declare const prefersReducedMotion: () => boolean;
 /**
  * Places a pill behind the item marked `data-tab-selected="true"` inside the container, keeps it
  * there as items resize, and scrolls a newly selected item into view. Pass the container's `ref`

@@ -4,7 +4,8 @@ import IconSlot from './iconSlot';
 import NextLink from 'next/link';
 import UserImage from './userImage';
 import Tag from './tag';
-import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, stateTransition } from './sharedStyles';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
 
 
@@ -172,13 +173,14 @@ function renderMenuItem({
       aria-expanded={link ? undefined : ariaExpanded}
       aria-keyshortcuts={link ? undefined : ariaKeyShortcuts}
       className={`
-        flex items-center ${paddingClass} rounded-control ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} justify-between text-left ${stateTransition} ${disabled ? '' : pressFeedbackAny} ${focusRing}
+        flex items-center ${paddingClass} rounded-control ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} justify-between text-left ${stateTransition} ${focusRing}
         ${lit
           ? 'bg-primary-dark text-primary-contrast'
           : disabled ? '' : `hover:bg-background-accent200 ${isActive ? 'bg-background-accent200' : ''}`}
         ${className}${over ? ' outline outline-2 outline-offset-2 outline-fg-primary' : ''}
       `}
       style={{ width: '100%' }}
+      {...(disabled ? {} : pressable())}
       // A link row's onClick is on the <a>: a click on the row bubbles to it, and Enter on the link reaches it
       onClick={disabled || link ? undefined : onClick}
       onDragEnter={accepts ? (e) => {

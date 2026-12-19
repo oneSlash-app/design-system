@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { Archive } from "lucide-react";
 import ItemList from "../components/itemList";
 import { SettingsLayout } from "../components/settingsSection";
 import Button from "../components/button";
@@ -147,6 +148,24 @@ function ReorderBox({ order = false, apply = "now" }: { order?: boolean; apply?:
 // Each row has a handle. Space or Enter lifts a row, the arrow keys move it, Space or Enter drops it, Escape puts it back. A row can be dragged too.
 export const Reorder: Story = {
   render: () => <ReorderBox />,
+};
+
+// A small button at the end of each row. A swipe of the row by touch does the same.
+export const RowAction: Story = {
+  render: () => {
+    const [items, setItems] = useState(tasks);
+    return (
+      <div style={{ maxWidth: 360 }}>
+        <ItemList
+          id="row-action"
+          aria-label="Tasks"
+          items={items}
+          onSelect={() => {}}
+          rowAction={{ label: "Archive", icon: Archive, onAction: (id) => setItems((now) => now.filter((i) => i.id !== id)) }}
+        />
+      </div>
+    );
+  },
 };
 
 // Test-only: the order and the number of onReorder calls on screen, and a paragraph outside the list to drop on.

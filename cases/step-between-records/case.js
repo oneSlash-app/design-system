@@ -1,0 +1,45 @@
+module.exports = {
+  id: 'step-between-records',
+  title: 'Step between records',
+  kind: 'design',
+  level: 'organism',
+  area: 'content',
+  surface: ['site', 'app'],
+  situation: 'A person goes from one thing to the next of its kind without going back to the list, such as from project to project.',
+  options: [
+    {
+      id: 'pager',
+      title: 'Pages that slide',
+      useWhen: 'The records share one screen and load at once, such as the projects of a small portfolio or the steps of a guide.',
+      example: 'pager.tsx',
+    },
+    {
+      id: 'links',
+      title: 'Plain links',
+      useWhen: 'Each record has an address of its own that a person can share, or takes time to load.',
+      example: 'links.tsx',
+    },
+  ],
+  do: [
+    "Use `Pager` for `pager`, with the `index`, the `count`, `getLabel` and `renderPage`. Change the `index` from 'Previous' and 'Next', and from `onIndexChange`.",
+    'Put the Buttons outside the `Pager`. They stay still and keep focus while the content slides between them.',
+    "Show the place in words near the Buttons, such as '3 of 4'. `Pager` reads the new name and place to a screen reader by itself.",
+    "Disable 'Previous' on the first record and 'Next' on the last. Move focus to the other Button when the one that has it turns disabled.",
+    'Let a phone swipe the page too. `Pager` does this, and leaves a table, a slider or a field in the page its own swipe. A box in the page that scrolls up and down needs the class `touch-pan-y` to let the swipe through.',
+    'For `links`, give each record its own address and make both Buttons links with `href`.',
+    "For `links`, name the record each link goes to: 'Next: Field Notes'.",
+    'Keep the order of the list the person came from.',
+  ],
+  dont: [
+    'Do not put the Buttons inside the page that slides. A person would see two sets of them pass by.',
+    'Do not make a swipe the only way to step.',
+    'Do not go from the last record to the first. A person would not know they had seen them all.',
+    'Do not slide between addresses. The next page may be slow, and the screen would stand still.',
+    "Do not use `Pager` for the pages of a long list. Use `Pagination`, as the case 'Data table page' says.",
+  ],
+  native: "On Apple use a `TabView` in `page` style, or `ScrollView` with `.scrollTargetBehavior(.paging)`. On Android use a `HorizontalPager`. Keep 'Previous' and 'Next' in the toolbar.",
+  notBuiltYet: 'Verified on 2026-12-19. `Pager` is new in 2.44.0 and no product uses it yet.',
+  seenIn: [
+    { product: 'ODS', path: 'components/pager.tsx' },
+  ],
+};

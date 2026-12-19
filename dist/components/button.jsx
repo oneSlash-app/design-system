@@ -25,7 +25,8 @@ import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot from './iconSlot';
 import { LoadingSmall } from './loadingScreen';
-import { focusRing, focusRingDanger, pressFeedback, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, focusRingDanger, stateTransition } from './sharedStyles';
 /** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
 var Button = forwardRef(function Button(_a, ref) {
     var size = _a.size, type = _a.type, _b = _a.color, color = _b === void 0 ? 'default' : _b, state = _a.state, label = _a.label, secondLabel = _a.secondLabel, decoIcon = _a.decoIcon, actionIcon = _a.actionIcon, onClickButton = _a.onClickButton, onClickActionIcon = _a.onClickActionIcon, _c = _a.className, className = _c === void 0 ? '' : _c, _d = _a.fullWidth, fullWidth = _d === void 0 ? false : _d, _e = _a.loading, loading = _e === void 0 ? false : _e, _f = _a.focusableWhenDisabled, focusableWhenDisabled = _f === void 0 ? false : _f, href = _a.href, _g = _a.openInNewTab, openInNewTab = _g === void 0 ? false : _g, replace = _a.replace, _h = _a.htmlType, htmlType = _h === void 0 ? 'button' : _h, rest = __rest(_a, ["size", "type", "color", "state", "label", "secondLabel", "decoIcon", "actionIcon", "onClickButton", "onClickActionIcon", "className", "fullWidth", "loading", "focusableWhenDisabled", "href", "openInNewTab", "replace", "htmlType"]);
@@ -94,11 +95,11 @@ var Button = forwardRef(function Button(_a, ref) {
     // A lone label is centered, which shows once the button is wider than its content (`w-full`).
     // With an action icon the label stays at the start and the icon at the far edge.
     var justify = actionIcon ? 'justify-between' : 'justify-center';
-    // A <button> shrinks to its content and `enabled:` matches it. An <a> does neither, so a link
-    // gets the press feedback for non-buttons and a zero-specificity fit width that `w-full` overrides.
-    var linkClasses = state === 'disabled' || loading ? '[:where(&)]:w-fit' : "[:where(&)]:w-fit ".concat(pressFeedbackAny);
+    // A <button> shrinks to its content. An <a> does not, so a link gets a zero-specificity fit width that `w-full` overrides.
+    var linkClasses = '[:where(&)]:w-fit';
+    var press = state === 'disabled' || loading ? undefined : pressable('lean');
     // Hover is pure CSS; `state="hovered"` and `state="focused"` only exist to show those states in docs
-    var buttonClasses = "\n    flex flex-row items-center rounded-control ".concat(justify, " ").concat(stateTransition, " ").concat(isLink ? linkClasses : loading ? '' : pressFeedback, "\n    ").concat(color === 'danger' ? focusRingDanger : focusRing, "\n    ").concat(sizeClasses, "\n    ").concat(state === 'selected' ? stateClasses.selected : '', "\n    ").concat(state === 'enabled' || state === 'hovered' ? "".concat(baseTypeClasses, " ").concat(loading ? 'cursor-wait' : "".concat(stateClasses.enabled, " ").concat(hoverTypeClasses)) : '', "\n    ").concat(state === 'focused' ? "".concat(baseTypeClasses, " ").concat(hoverTypeClasses, " ").concat(stateClasses.focused) : '', "\n    ").concat(state === 'disabled' ? stateClasses.disabled : '', "\n    ").concat(className).concat(fullWidth ? ' w-full' : '', "\n  ");
+    var buttonClasses = "\n    flex flex-row items-center rounded-control ".concat(justify, " ").concat(stateTransition, " ").concat(isLink ? linkClasses : '', "\n    ").concat(color === 'danger' ? focusRingDanger : focusRing, "\n    ").concat(sizeClasses, "\n    ").concat(state === 'selected' ? stateClasses.selected : '', "\n    ").concat(state === 'enabled' || state === 'hovered' ? "".concat(baseTypeClasses, " ").concat(loading ? 'cursor-wait' : "".concat(stateClasses.enabled, " ").concat(hoverTypeClasses)) : '', "\n    ").concat(state === 'focused' ? "".concat(baseTypeClasses, " ").concat(hoverTypeClasses, " ").concat(stateClasses.focused) : '', "\n    ").concat(state === 'disabled' ? stateClasses.disabled : '', "\n    ").concat(className).concat(fullWidth ? ' w-full' : '', "\n  ");
     var content = (<>
       {/* Group IconLeft and label in a flex container for left alignment */}
       <div className={"flex items-center ".concat(size === 'tiny' ? 'gap-0.5' : 'gap-1')}>
@@ -130,7 +131,7 @@ var Button = forwardRef(function Button(_a, ref) {
           {content}
         </a>);
         }
-        var linkProps = __assign(__assign(__assign({}, rest), { className: buttonClasses, onClick: onClickButton }), (openInNewTab && { target: '_blank', rel: 'noopener noreferrer' }));
+        var linkProps = __assign(__assign(__assign(__assign({}, rest), { className: buttonClasses, onClick: onClickButton }), (openInNewTab && { target: '_blank', rel: 'noopener noreferrer' })), press);
         // Same rule as Link: next/link for paths, a plain <a> for another site
         if (href.startsWith('http://') || href.startsWith('https://')) {
             return <a href={href} {...linkProps} ref={ref}>{content}</a>;
@@ -141,7 +142,7 @@ var Button = forwardRef(function Button(_a, ref) {
     // Spread, so a consumer's own aria-disabled and aria-busy survive when it is not loading
     {...(loading ? { 'aria-disabled': true, 'aria-busy': true } : softDisabled ? { 'aria-disabled': true } : {})} 
     // While loading or soft disabled the button stays focusable but ignores presses; preventDefault also stops a form submit
-    onClick={ignoresPress ? function (e) { return e.preventDefault(); } : onClickButton}>
+    onClick={ignoresPress ? function (e) { return e.preventDefault(); } : onClickButton} {...press}>
       {content}
     </button>);
 });

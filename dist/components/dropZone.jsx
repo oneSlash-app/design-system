@@ -2,6 +2,7 @@
 import React, { useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import Button from './button';
+import { dropBox, dropIcon } from './sharedStyles';
 import { checkFiles, useFileDrag } from '../internal/dropZone';
 // A place to drop files, and a Button that opens the file chooser for everyone who does not drag (keyboard,
 // touch, screen reader). The drop checks each file against `accept`, `maxBytes` and the count, then reports
@@ -44,7 +45,7 @@ export default function DropZone(_a) {
     </span>);
     var border = dragging ? 'border-fg-primary' : size === 'compact' ? 'border-transparent' : 'border-misc-divider';
     if (size === 'compact') {
-        return (<div id={id} role="group" aria-labelledby={labelId} aria-describedby={describedBy} aria-invalid={invalid} className={"flex flex-row flex-wrap items-center gap-3 rounded-control border-2 border-dashed p-2 ".concat(border)} {...dropProps}>
+        return (<div id={id} role="group" aria-labelledby={labelId} aria-describedby={describedBy} aria-invalid={invalid} className={"flex flex-row flex-wrap items-center gap-3 rounded-control border-2 border-dashed p-2 ".concat(dropBox(dragging), " ").concat(border)} {...dropProps}>
         {children}
         {button}
         <div className="flex flex-col">
@@ -59,8 +60,8 @@ export default function DropZone(_a) {
         {live}
       </div>);
     }
-    return (<div id={id} role="group" aria-labelledby={labelId} aria-describedby={describedBy} aria-invalid={invalid} className={"flex flex-col items-center gap-2 rounded-control border-2 border-dashed px-4 py-6 text-center ".concat(border)} {...dropProps}>
-      <Upload aria-hidden="true" className="h-6 w-6 text-fg-secondary"/>
+    return (<div id={id} role="group" aria-labelledby={labelId} aria-describedby={describedBy} aria-invalid={invalid} className={"flex flex-col items-center gap-2 rounded-control border-2 border-dashed px-4 py-6 text-center ".concat(dropBox(dragging), " ").concat(border)} {...dropProps}>
+      <Upload aria-hidden="true" className={"h-6 w-6 text-fg-secondary ".concat(dropIcon(dragging))}/>
       <span id={labelId} className="text-subtitle1 text-fg-primary">
         {dragging ? 'Drop to upload' : label}
       </span>

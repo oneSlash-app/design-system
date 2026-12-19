@@ -3,7 +3,7 @@ interface SwitchBaseProps {
     /** On the `<button>`. Defaults to a generated id. */
     id?: string;
     checked: boolean;
-    /** Called with the value the press asks for. The Switch stays controlled: it shows `checked` until the parent changes it. */
+    /** Called once with the value a press or a drag asks for, on release. The Switch stays controlled: it shows `checked` until the parent changes it. */
     onChange: (next: boolean) => void;
     /** A line under the label. Tied to the switch with `aria-describedby`. */
     description?: string;
@@ -20,6 +20,6 @@ type SwitchProps = SwitchBaseProps & ({
     label?: undefined;
     'aria-label': string;
 });
-/** A settings row with an on/off switch at the right. Space and Enter toggle it. */
+/** A settings row with an on/off switch at the right. A press, a drag of the knob, Space and Enter toggle it. */
 export default function Switch({ id, checked, onChange, label, description, disabled, busy, error, 'aria-label': ariaLabel, }: SwitchProps): React.JSX.Element;
 export { Switch };

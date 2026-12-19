@@ -3,6 +3,7 @@
 // selected item, and the item classes and sizes. Not exported from the package index. It lives in
 // components/ like sharedStyles, so the class names in it are found by the Tailwind scan.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../internal/reducedMotion';
 import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
 
 // useLayoutEffect warns on a server render, where it cannot run; useEffect is the same there and silent
@@ -51,8 +52,6 @@ export const segmentSelectedClasses = 'text-primary-contrast';
 export const segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200';
 export const segmentDisabledSelectedClasses = 'text-fg-contrast';
 export const segmentDisabledIdleClasses = 'text-fg-disabled';
-
-export const prefersReducedMotion = () => (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
 
 // Glides the container sideways until the item is in view. With reduced motion it jumps; 'instant' also ignores a
 // `scroll-behavior: smooth` from the page

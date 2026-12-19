@@ -6,7 +6,7 @@ import IconSlot from './iconSlot';
 import { ChevronDown } from 'lucide-react';
 import Menu from './menu';
 import MenuItem from './menuItem';
-import { focusRing, overlayHidden, overlayTransition, overlayVisible, stateTransition } from './sharedStyles';
+import { anchoredTransition, focusRing, listHidden, listVisible, stateTransition } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 
 
@@ -313,7 +313,7 @@ export default function Select({
         >
           {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
           <div
-            className={`${attributes.popper?.['data-popper-placement']?.startsWith('top') ? 'origin-bottom' : 'origin-top'} ${overlayTransition} ${menuVisible ? overlayVisible : overlayHidden}`}
+            className={`${attributes.popper?.['data-popper-placement']?.startsWith('top') ? 'origin-bottom' : 'origin-top'} ${anchoredTransition} ${menuVisible ? listVisible : listHidden}`}
           >
             <Menu ref={menuRef} width="100%" className="max-h-[320px] overflow-y-auto">
               {options.map((option, index) => (

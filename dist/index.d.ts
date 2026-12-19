@@ -33,6 +33,8 @@ export * from './components/menuItem';
 export * from './components/modal';
 export * from './components/navigation';
 export * from './components/onThisPage';
+export * from './components/openFrom';
+export * from './components/pager';
 export * from './components/pagination';
 export * from './components/peoplePicker';
 export * from './components/planGrid';

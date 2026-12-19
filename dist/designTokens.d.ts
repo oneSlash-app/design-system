@@ -1731,18 +1731,63 @@ export declare namespace zIndex {
     export let tooltip: string;
 }
 export declare namespace motion {
-    namespace duration {
+    export namespace duration {
         export let fast: string;
         export let slide: string;
         export let pop: string;
         let section_1: string;
         export { section_1 as section };
     }
-    namespace easing {
+    export namespace easing {
         export let out: string;
         export let emphasized: string;
         export let spring: string;
         let section_2: string;
         export { section_2 as section };
     }
+    export namespace spring_1 {
+        export namespace press {
+            let stiffness: number;
+            let damping: number;
+        }
+        export namespace _switch {
+            let stiffness_1: number;
+            export { stiffness_1 as stiffness };
+            let damping_1: number;
+            export { damping_1 as damping };
+        }
+        export { _switch as switch };
+        export namespace settle {
+            let stiffness_2: number;
+            export { stiffness_2 as stiffness };
+            let damping_2: number;
+            export { damping_2 as damping };
+        }
+        export namespace sheet {
+            let stiffness_3: number;
+            export { stiffness_3 as stiffness };
+            let damping_3: number;
+            export { damping_3 as damping };
+        }
+        export namespace slide_1 {
+            let stiffness_4: number;
+            export { stiffness_4 as stiffness };
+            let damping_4: number;
+            export { damping_4 as damping };
+        }
+        export { slide_1 as slide };
+        export namespace zoom {
+            let stiffness_5: number;
+            export { stiffness_5 as stiffness };
+            let damping_5: number;
+            export { damping_5 as damping };
+        }
+        export namespace open {
+            let stiffness_6: number;
+            export { stiffness_6 as stiffness };
+            let damping_6: number;
+            export { damping_6 as damping };
+        }
+    }
+    export { spring_1 as spring };
 }

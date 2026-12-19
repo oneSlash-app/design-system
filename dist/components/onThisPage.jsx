@@ -9,7 +9,8 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { prefersReducedMotion, segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
+import { prefersReducedMotion } from '../internal/reducedMotion';
+import { segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
 import { focusRing } from './sharedStyles';
 import { hashId, isAtBottom, pickCurrent } from '../internal/scrollSpy';
 // A click or a #hash pins its item as current while the page scrolls there, so the items in between don't flash past

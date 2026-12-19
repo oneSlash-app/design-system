@@ -7,6 +7,7 @@ import Heading from './heading';
 import Paragraph from './paragraph';
 import Tag from './tag';
 import { CheckList } from '../internal/checkList';
+import { pressable } from '../internal/press';
 // A link card's picture grows on hover and on focus anywhere in the card. The grow is behind motion-safe, so reduced motion
 // keeps it still whatever order the CSS comes in (a motion-reduce:scale-100 lost to group-hover in the built CSS). The group
 // is named, so a group inside the picture or around the grid cannot set it off.
@@ -80,7 +81,7 @@ export default function Card(_a) {
         {checks && checks.length > 0 && <CheckList items={checks}/>}
       </div>
     </>);
-    return (<article className={cx('group/card relative flex min-w-0 flex-col gap-large', fill, beside && 'md:grid md:grid-cols-2 md:gap-xxlarge', boxed && 'rounded-container p-large md:p-xxlarge', hoverFill, className)}>
+    return (<article className={cx('group/card relative flex min-w-0 flex-col gap-large', fill, beside && 'md:grid md:grid-cols-2 md:gap-xxlarge', boxed && 'rounded-container p-large md:p-xxlarge', hoverFill, className)} {...(href ? pressable('flat') : {})}>
       {(picturePlacement === 'top' || lead) && frame}
       {beside ? <div className="flex min-w-0 flex-col gap-large">{content}</div> : content}
       {picturePlacement === 'foot' && frame}

@@ -63,6 +63,14 @@ test('metrics: dp and milliseconds', () => {
   assert.match(kt, /object OdsDuration \{[\s\S]*const val fast = 150\b/);
 });
 
+test('metrics: every spring, with its damping as a ratio', () => {
+  const kt = emitKotlinMetrics(tokens);
+  assert.equal((kt.match(/SpringSpec<T> = spring\(/g) || []).length, Object.keys(tokens.motion.spring).length);
+  assert.match(kt, /fun <T> press\(\): SpringSpec<T> = spring\(dampingRatio = 0\.4148f, stiffness = 420f\)/);
+  // Nothing that opens may pass its stop by much
+  assert.match(kt, /fun <T> open\(\): SpringSpec<T> = spring\(dampingRatio = 0\.8954f, stiffness = 2200f\)/);
+});
+
 test('each set records whether its accent reads as text', () => {
   assert.match(colors, /fun accentReadsAsText\(theme: OdsTheme, dark: Boolean, increased: Boolean\): Boolean/);
   assert.match(colors, /OdsTheme\.Default -> dark\n/);

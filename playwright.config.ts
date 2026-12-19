@@ -29,7 +29,11 @@ export default defineConfig({
     reducedMotion: 'no-preference',
     launchOptions: { args: ['--disable-lcd-text', '--font-render-hinting=none', '--disable-partial-raster'] },
   },
-  projects: [{ name: 'chromium' }],
+  projects: [
+    { name: 'chromium' },
+    // Motion also runs in Safari's engine. The flags above are Chromium's.
+    { name: 'webkit', testMatch: 'motion*.spec.ts', use: { browserName: 'webkit', launchOptions: { args: [] } } },
+  ],
   webServer: {
     command: 'npx http-server storybook-static -p 6007 -s',
     url: 'http://localhost:6007/index.json',

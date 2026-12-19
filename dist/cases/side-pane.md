@@ -14,7 +14,7 @@ For: an app
 - Open a pane only from the person's own action. It takes focus when it mounts.
 - Make a pane resizable only when it holds a document: pass `width` and `onWidthChange`. The start edge then moves with the pointer and with the arrow keys.
 - Keep the space around a pane's content. Pass `padding="none"` only when the content draws its own edges, such as code or a full-width list.
-- Use `Drawer side="end"` with a `title` for a short task. On a phone it is a sheet from the bottom.
+- Use `Drawer side="end"` with a `title` for a short task. On a phone it is a sheet from the bottom. Its header can be dragged or flicked to close it, which calls `onClose` once. If `isOpen` stays true, the panel goes back.
 - Give a Drawer `initialFocus="body"` when it holds a control, so focus lands on the control. Keep the Drawer open while its request runs.
 - Show the result of a task in the page behind the Drawer, such as 'Assigned to Ben Carter.' Show no toast.
 - Title a Drawer for its action in Title Case, as a Modal: 'Assign Task'. Title a pane that shows one thing with its name.

@@ -12,10 +12,11 @@ export declare function visibleToasts(state: ToastItem[]): ToastItem[];
 type PauseState = {
     hovered: boolean;
     focused: boolean;
+    held?: boolean;
 };
-type PauseEvent = 'pointerEnter' | 'pointerLeave' | 'focus' | 'blur';
+type PauseEvent = 'pointerEnter' | 'pointerLeave' | 'focus' | 'blur' | 'hold' | 'letGo';
 export declare function pauseReducer(state: PauseState, event: PauseEvent): PauseState;
-export declare const isPaused: ({ hovered, focused }: PauseState) => boolean;
+export declare const isPaused: ({ hovered, focused, held }: PauseState) => boolean;
 export declare function announcementText(item: ToastItem): string;
 export declare const liveRegionFor: (type: ToastItem["type"]) => "polite" | "assertive";
 export {};

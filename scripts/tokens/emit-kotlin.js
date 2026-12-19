@@ -121,8 +121,15 @@ function number(path, value, unit) {
 function emitKotlinMetrics(tokens) {
   const dp = (prefix, obj) => Object.entries(obj).map(([k, v]) => `    val ${k} = ${number(`${prefix}.${k}`, v, 'px')}.dp`);
   const ms = Object.entries(tokens.motion.duration).map(([k, v]) => `    const val ${k} = ${number(`motion.duration.${k}`, v, 'ms')}`);
+  // Compose takes the damping as a ratio: 1 is a spring that does not pass its stop
+  const springs = Object.entries(tokens.motion.spring).map(([k, s]) => {
+    const ratio = Number((s.damping / (2 * Math.sqrt(s.stiffness))).toFixed(4));
+    return `    fun <T> ${k}(): SpringSpec<T> = spring(dampingRatio = ${ratio}f, stiffness = ${s.stiffness}f)`;
+  });
   return [
     KOTLIN_HEADER,
+    'import androidx.compose.animation.core.SpringSpec',
+    'import androidx.compose.animation.core.spring',
     'import androidx.compose.ui.unit.dp',
     '',
     '/** The oneSlash spacing scale, for our own content. Material components keep their own metrics. */',
@@ -133,6 +140,9 @@ function emitKotlinMetrics(tokens) {
     '',
     '/** The oneSlash durations, in milliseconds. */',
     `object OdsDuration {\n${ms.join('\n')}\n}`,
+    '',
+    '/** The oneSlash springs, for our own content. Material components keep their own motion. */',
+    `object OdsSpring {\n${springs.join('\n')}\n}`,
   ].join('\n') + '\n';
 }
 

@@ -3,6 +3,7 @@ import React, { useRef } from 'react';
 import NextLink from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Icon from './icon';
+import { pressable } from '../internal/press';
 import { focusRing } from './sharedStyles';
 
 export interface LinkRowsProps {
@@ -84,11 +85,11 @@ function Row({ label, href, external, number }: { label: string; href: string; e
   );
 
   return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={rowClass} {...handlers}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={rowClass} {...handlers} {...pressable('flat')}>
       {content}
     </a>
   ) : (
-    <NextLink href={href} className={rowClass} {...handlers}>
+    <NextLink href={href} className={rowClass} {...handlers} {...pressable('flat')}>
       {content}
     </NextLink>
   );

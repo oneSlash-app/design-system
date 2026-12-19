@@ -1,11 +1,19 @@
 'use client';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GripVertical } from 'lucide-react';
+import Icon from './icon';
+import type { IconComponent } from './iconSlot';
 import Navigation from './navigation';
 import MenuItem from './menuItem';
 import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
+import { FACE, GRIP, REMEMBER, UNDER, useRowMotion } from '../internal/rowMotion';
+
+// Outside the JSX: TypeScript turns a computed key inside a JSX spread into code that does not parse
+const gripMark = { [GRIP]: '' };
+const underMark = { [UNDER]: '' };
+const faceMark = { [FACE]: '' };
 
 export { moveItem } from '../internal/reorder';
 
@@ -43,6 +51,19 @@ const defaultReorderLabels: ReorderLabels = {
   cancelled: (label) => `${label} put back`,
 };
 
+/** One action for every row, such as Archive: a small button at the row's end, and a swipe of the row */
+export interface RowAction {
+  /** The action's word, 'Archive'. With the row's label it names the button: 'Archive Budget review'. */
+  label: string;
+  /** An icon component, e.g. `Archive` from `lucide-react`, or an element */
+  icon: IconComponent | React.ReactElement;
+  /**
+   * Called once with the row's id, on a press of the button or when a swipe is let go. Take the row out of `items` and it
+   * leaves the way it was thrown. Leave it in and it goes back.
+   */
+  onAction: (id: string) => void;
+}
+
 interface ItemListProps {
   /** Prefix for the rows' ids: a row is `<id>-<item.id>`. */
   id: string;
@@ -60,7 +81,8 @@ interface ItemListProps {
   selectOnMove?: boolean | 'md';
   /**
    * Makes the rows movable, when there are two or more. Each gets a handle: Space or Enter lifts the row, Arrow Up and Down
-   * move it, Space or Enter drops it and Escape puts it back. A row can also be dragged. `toIndex` is the row's new place
+   * move it, Space or Enter drops it and Escape puts it back. The handle can also be dragged, by mouse, touch or pen: the
+   * others make room and the list scrolls near its edge. A row can be dragged by its body with a mouse. `toIndex` is the row's new place
    * in the list; reorder `items` with it (see `moveItem`). It is called on every step: once per arrow press, once per pointer
    * drop, and once more by Escape to put a moved row back. A consumer that saves should expect several calls for one keyboard move.
    */
@@ -72,13 +94,18 @@ interface ItemListProps {
    * are shown and the list is not reordered. `onReorder` already does this, so it is only needed without it. Default false.
    */
   draggable?: boolean;
+  /**
+   * One action for every row. It draws a small button at the end of each row, and a swipe of the row to either side, by touch
+   * or pen, does the same. When the button had focus and its row is gone, focus goes to the button of the row now in its place.
+   */
+  rowAction?: RowAction;
 }
 
 const MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 // A list of rows beside their detail, moved with the keyboard. The keys are handled on the rows
 // only, so arrows typed in a field, or used to scroll the page, never move it.
-export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove = 'md', onReorder, reorderLabels, draggable = false }: ItemListProps) {
+export default function ItemList({ id, items, selectedId, onSelect, 'aria-label': ariaLabel, selectOnMove = 'md', onReorder, reorderLabels, draggable = false, rowAction }: ItemListProps) {
   const rowId = (itemId: string) => `${id}-${itemId}`;
   // A link row's id is on the content inside its <a>, which is what takes focus
   const rowEl = (itemId: string) => {
@@ -114,6 +141,24 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
   const [said, setSaid] = useState('');
   const [line, setLine] = useState<{ id: string; after: boolean } | null>(null);
   const dragId = useRef<string | null>(null);
+  // A press on the handle drags the row with the pointer, not with the browser's own drag. It is told by the place, because
+  // WebKit sends no pointerdown for the press after a drag of its own.
+  const fromHandle = (e: React.DragEvent<HTMLElement>) => {
+    const box = e.currentTarget.querySelector(`[${GRIP}]`)?.getBoundingClientRect();
+    return !!box && e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+  };
+  const { rowRef, press } = useRowMotion({ ids: items.map((item) => item.id), onMove: reorder, onAway: rowAction?.onAction });
+  // The row whose button was pressed, to give focus on when the row goes
+  const pressed = useRef<{ id: string; index: number; time: number } | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const was = pressed.current;
+    if (!was || items.some((item) => item.id === was.id)) return;
+    pressed.current = null;
+    if (Date.now() - was.time > REMEMBER) return;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const next = items[Math.min(was.index, items.length - 1)];
+    if (next) document.getElementById(`${rowId(next.id)}-action`)?.focus();
+  });
   // A blur with nowhere to go, taken for the user leaving the handle unless a render follows at once (see below)
   const blurred = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const latest = useRef({ items, words, lifted });
@@ -223,38 +268,33 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
             tabIndex={item.id === stop ? 0 : -1}
           />
         );
-        return (
-          <div
-            key={item.id}
-            className={reorder ? 'relative flex items-center gap-1' : undefined}
-            draggable={reorder || draggable ? true : undefined}
-            onDragStart={
-              reorder || draggable
-                ? (e) => {
-                    dragId.current = item.id;
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData(ITEM_DRAG_TYPE, item.id);
-                  }
-                : undefined
-            }
-            onDragOver={reorder ? onDragOver(item) : undefined}
-            onDragLeave={reorder ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setLine((now) => (now?.id === item.id ? null : now)); } : undefined}
-            onDrop={reorder ? onDrop(index) : undefined}
-            onDragEnd={reorder ? () => { dragId.current = null; setLine(null); } : undefined}
-            onKeyDown={onKeyDown(index)}
-            onFocus={() => (focusedId.current = item.id)}
-            onBlur={(e) => {
-              // Focus that moves to another element leaves the row; a row removed from the page keeps its mark
-              if (e.relatedTarget) focusedId.current = null;
-            }}
-            // Every activation is a click (Enter and Space too) and a link follows it, so it is never a 'keyboard' move
-            onClick={() => onSelect(item.id, 'pointer')}
-          >
-            {reorder ? <div className="min-w-0 flex-1">{menuItem}</div> : menuItem}
+        const action = rowAction && (
+          // The click bubbles up to the row, which would open it
+          <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+            <IconButton
+              id={`${rowId(item.id)}-action`}
+              color="iconOnly"
+              state="enabled"
+              size="small"
+              icon={rowAction.icon}
+              ariaLabel={`${rowAction.label} ${item.label}`}
+              onClick={() => {
+                pressed.current = { id: item.id, index, time: Date.now() };
+                press(item.id);
+                rowAction.onAction(item.id);
+              }}
+            />
+          </div>
+        );
+        const parts = (
+          <>
+            {reorder || rowAction ? <div className="min-w-0 flex-1">{menuItem}</div> : menuItem}
+            {action}
             {reorder && (
               // The click bubbles up to the row, which would open it; Space and Enter on the handle are clicks too
               <div
-                className="flex-shrink-0"
+                className="flex-shrink-0 touch-none"
+                {...gripMark}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={onHandleKeyDown(item, index)}
                 onBlur={(e) => {
@@ -289,6 +329,51 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
                 />
               </div>
             )}
+          </>
+        );
+        return (
+          <div
+            key={item.id}
+            ref={rowRef(item.id)}
+            className={rowAction ? 'relative touch-pan-y touch-pinch-zoom' : reorder ? 'relative flex items-center gap-1' : undefined}
+            draggable={reorder || draggable ? true : undefined}
+            onDragStart={
+              reorder || draggable
+                ? (e) => {
+                    if (fromHandle(e)) return e.preventDefault();
+                    dragId.current = item.id;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData(ITEM_DRAG_TYPE, item.id);
+                  }
+                : undefined
+            }
+            onDragOver={reorder ? onDragOver(item) : undefined}
+            onDragLeave={reorder ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setLine((now) => (now?.id === item.id ? null : now)); } : undefined}
+            onDrop={reorder ? onDrop(index) : undefined}
+            onDragEnd={reorder ? () => { dragId.current = null; setLine(null); } : undefined}
+            onKeyDown={onKeyDown(index)}
+            onFocus={() => (focusedId.current = item.id)}
+            onBlur={(e) => {
+              // Focus that moves to another element leaves the row; a row removed from the page keeps its mark
+              if (e.relatedTarget) focusedId.current = null;
+            }}
+            // Every activation is a click (Enter and Space too) and a link follows it, so it is never a 'keyboard' move
+            onClick={() => onSelect(item.id, 'pointer')}
+          >
+            {rowAction ? (
+              <>
+                {/* What a swipe uncovers */}
+                <div
+                  aria-hidden="true"
+                  {...underMark}
+                  className="pointer-events-none invisible absolute inset-0 flex items-center justify-between rounded-control bg-background-accent200 px-4 text-fg-primary"
+                >
+                  <Icon icon={rowAction.icon} size="small" />
+                  <Icon icon={rowAction.icon} size="small" />
+                </div>
+                <div {...faceMark} className="relative flex items-center gap-1">{parts}</div>
+              </>
+            ) : parts}
             {reorder && line?.id === item.id && (
               <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 h-0.5 bg-fg-primary ${line.after ? 'bottom-0' : 'top-0'}`} />
             )}

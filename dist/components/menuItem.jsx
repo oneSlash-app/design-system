@@ -4,7 +4,8 @@ import IconSlot from './iconSlot';
 import NextLink from 'next/link';
 import UserImage from './userImage';
 import Tag from './tag';
-import { focusRing, pressFeedbackAny, stateTransition } from './sharedStyles';
+import { pressable } from '../internal/press';
+import { focusRing, stateTransition } from './sharedStyles';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
 export default function MenuItem(props) {
     return props.onDropItem ? <DropMenuItem {...props}/> : renderMenuItem(props, null);
@@ -48,9 +49,9 @@ function renderMenuItem(_a, drop) {
     var link = disabled ? undefined : href;
     var content = (<div id={id} role={link ? undefined : role} 
     // A link wrapper is already focusable; otherwise the row itself takes focus
-    tabIndex={disabled ? -1 : link ? undefined : tabIndex !== null && tabIndex !== void 0 ? tabIndex : 0} aria-disabled={disabled || undefined} aria-selected={role === 'option' ? ariaSelected !== null && ariaSelected !== void 0 ? ariaSelected : !!isSelected : undefined} aria-checked={!link && role === 'menuitemradio' ? !!isSelected : undefined} aria-current={link ? undefined : ariaCurrent} aria-label={link ? undefined : ariaLabel} aria-expanded={link ? undefined : ariaExpanded} aria-keyshortcuts={link ? undefined : ariaKeyShortcuts} className={"\n        flex items-center ".concat(paddingClass, " rounded-control ").concat(disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', " justify-between text-left ").concat(stateTransition, " ").concat(disabled ? '' : pressFeedbackAny, " ").concat(focusRing, "\n        ").concat(lit
+    tabIndex={disabled ? -1 : link ? undefined : tabIndex !== null && tabIndex !== void 0 ? tabIndex : 0} aria-disabled={disabled || undefined} aria-selected={role === 'option' ? ariaSelected !== null && ariaSelected !== void 0 ? ariaSelected : !!isSelected : undefined} aria-checked={!link && role === 'menuitemradio' ? !!isSelected : undefined} aria-current={link ? undefined : ariaCurrent} aria-label={link ? undefined : ariaLabel} aria-expanded={link ? undefined : ariaExpanded} aria-keyshortcuts={link ? undefined : ariaKeyShortcuts} className={"\n        flex items-center ".concat(paddingClass, " rounded-control ").concat(disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', " justify-between text-left ").concat(stateTransition, " ").concat(focusRing, "\n        ").concat(lit
             ? 'bg-primary-dark text-primary-contrast'
-            : disabled ? '' : "hover:bg-background-accent200 ".concat(isActive ? 'bg-background-accent200' : ''), "\n        ").concat(className).concat(over ? ' outline outline-2 outline-offset-2 outline-fg-primary' : '', "\n      ")} style={{ width: '100%' }} 
+            : disabled ? '' : "hover:bg-background-accent200 ".concat(isActive ? 'bg-background-accent200' : ''), "\n        ").concat(className).concat(over ? ' outline outline-2 outline-offset-2 outline-fg-primary' : '', "\n      ")} style={{ width: '100%' }} {...(disabled ? {} : pressable())} 
     // A link row's onClick is on the <a>: a click on the row bubbles to it, and Enter on the link reaches it
     onClick={disabled || link ? undefined : onClick} onDragEnter={accepts ? function (e) {
             if (!isItemDrag(e))

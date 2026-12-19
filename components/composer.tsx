@@ -219,7 +219,7 @@ const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Compose
   };
 
   // While files are dragged over the box, DropZone's drag look: a dashed border in the primary text color
-  const edgeClasses = dropping ? 'border-dashed border-fg-primary' : 'border-fg-disabled hover:border-fg-secondary';
+  const edgeClasses = dropping ? 'border-dashed border-fg-primary motion-safe:scale-[1.01]' : 'border-fg-disabled hover:border-fg-secondary';
   const boxClasses = disabled
     ? 'bg-transparent border-fg-disabled'
     : `bg-background-default ${edgeClasses} cursor-text${focused ? ` ${focusedOutline}` : ''}`;

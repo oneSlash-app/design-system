@@ -9,7 +9,8 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import React from "react";
+import React, { useState } from "react";
+import { Archive } from "lucide-react";
 import ItemList from "../components/itemList";
 import { SettingsLayout } from "../components/settingsSection";
 import Button from "../components/button";
@@ -120,6 +121,15 @@ function ReorderBox(_a) {
 // Each row has a handle. Space or Enter lifts a row, the arrow keys move it, Space or Enter drops it, Escape puts it back. A row can be dragged too.
 export var Reorder = {
     render: function () { return <ReorderBox />; },
+};
+// A small button at the end of each row. A swipe of the row by touch does the same.
+export var RowAction = {
+    render: function () {
+        var _a = useState(tasks), items = _a[0], setItems = _a[1];
+        return (<div style={{ maxWidth: 360 }}>
+        <ItemList id="row-action" aria-label="Tasks" items={items} onSelect={function () { }} rowAction={{ label: "Archive", icon: Archive, onAction: function (id) { return setItems(function (now) { return now.filter(function (i) { return i.id !== id; }); }); } }}/>
+      </div>);
+    },
 };
 // Test-only: the order and the number of onReorder calls on screen, and a paragraph outside the list to drop on.
 export var ReorderProbe = {

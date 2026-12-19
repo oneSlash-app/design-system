@@ -26,3 +26,14 @@ public enum ODSDuration {
   public static let pop: Double = 0.22
   public static let section: Double = 0.6
 }
+
+/// The oneSlash springs, for our own content. System controls keep their own motion.
+public enum ODSSpring {
+  public static let press = Animation.spring(Spring(mass: 1, stiffness: 420, damping: 17))
+  public static let `switch` = Animation.spring(Spring(mass: 1, stiffness: 520, damping: 30))
+  public static let settle = Animation.spring(Spring(mass: 1, stiffness: 380, damping: 27))
+  public static let sheet = Animation.spring(Spring(mass: 1, stiffness: 260, damping: 26))
+  public static let slide = Animation.spring(Spring(mass: 1, stiffness: 420, damping: 39))
+  public static let zoom = Animation.spring(Spring(mass: 1, stiffness: 900, damping: 57))
+  public static let `open` = Animation.spring(Spring(mass: 1, stiffness: 2200, damping: 84))
+}

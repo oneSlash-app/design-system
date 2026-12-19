@@ -1,11 +1,14 @@
 export declare const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-primary";
 export declare const focusRingDanger = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-main";
 export declare const stateTransition = "transition duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none";
-export declare const pressFeedback = "enabled:active:scale-[0.97]";
 export declare const pressFeedbackAny = "active:scale-[0.97]";
 export declare const overlayTransition = "transition-[opacity,transform] duration-[var(--os-duration-fast)] ease-emphasized motion-reduce:transition-none";
 export declare const overlayHidden = "opacity-0 scale-[0.96]";
 export declare const overlayVisible = "opacity-100 scale-100";
-export declare const anchoredTransition = "transition-[opacity,transform] duration-100 ease-emphasized motion-reduce:transition-none";
-export declare const anchoredHidden = "opacity-0 scale-[0.85]";
+export declare const anchoredTransition = "transition-[opacity,transform,scale] duration-[var(--os-spring-open-duration)] ease-[var(--os-spring-open)] motion-reduce:transition-none";
+export declare const anchoredHidden = "opacity-0 scale-[0.5]";
+export declare const listHidden = "opacity-0 scale-y-[0.5]";
+export declare const listVisible = "opacity-100 scale-y-100";
 export declare const popTransition = "transition-transform duration-[var(--os-duration-fast)] ease-spring motion-reduce:transition-none";
+export declare const dropBox: (over: boolean) => string;
+export declare const dropIcon: (over: boolean) => string;

@@ -10,7 +10,7 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, Play, VideoOff, X } from 'lucide-react';
 import Modal from './modal';
 import IconButton from './iconButton';
@@ -19,16 +19,17 @@ import Image from './image';
 import Figure from './figure';
 import { formatCount } from './formatNumber';
 import { focusRing } from './sharedStyles';
+import { usePages } from '../internal/pages';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-// A horizontal move this long on touch steps to the next or previous item
-var SWIPE_PX = 40;
+// A 40px swipe steps. Its first 6 to 10 tell it from a press, as a finger moves a few px at a time.
+var SWIPE_PX = 30;
 // The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
 // its layout effect attaches the error listener before the browser can report a failure.
-function Frame(_a) {
-    var image = _a.image, broken = _a.broken, onBroken = _a.onBroken, onSwipe = _a.onSwipe;
+var Frame = React.forwardRef(function Frame(_a, frameRef) {
+    var image = _a.image, current = _a.current, broken = _a.broken, onBroken = _a.onBroken;
     var ref = useRef(null);
-    var start = useRef(null);
+    useImperativeHandle(frameRef, function () { return ref.current; });
     var onBrokenRef = useRef(onBroken);
     onBrokenRef.current = onBroken;
     useIsomorphicLayoutEffect(function () {
@@ -42,27 +43,18 @@ function Frame(_a) {
             fail();
         return function () {
             media.removeEventListener('error', fail);
-            // A video stops when the viewer steps to another item
             if (media instanceof HTMLVideoElement)
                 media.pause();
         };
     }, []);
+    // A video stops as the viewer steps to another item, not when it has slid out
+    useEffect(function () {
+        var _a, _b;
+        if (!current)
+            (_b = (_a = ref.current) === null || _a === void 0 ? void 0 : _a.querySelector('video')) === null || _b === void 0 ? void 0 : _b.pause();
+    }, [current]);
     var video = image.kind === 'video';
-    return (<div ref={ref} className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full" onPointerDown={function (e) {
-            // A swipe that starts on a video is left to the video's controls
-            start.current = e.pointerType === 'touch' && !(e.target instanceof HTMLVideoElement) ? { x: e.clientX, y: e.clientY } : null;
-        }} onPointerUp={function (e) {
-            var s = start.current;
-            start.current = null;
-            if (!s)
-                return;
-            var dx = e.clientX - s.x;
-            if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) <= Math.abs(e.clientY - s.y))
-                return;
-            onSwipe(dx < 0 ? 'next' : 'prev');
-        }} onPointerCancel={function () {
-            start.current = null;
-        }}>
+    return (<div ref={ref} tabIndex={-1} className="absolute inset-0 outline-none [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full">
       {broken ? (<div className="absolute inset-0 flex flex-col items-center justify-center gap-small rounded-control bg-background-panel p-large text-center">
           <Icon icon={video ? VideoOff : ImageOff} size="medium" color="disabled"/>
           <p className="text-body1 text-fg-primary">{video ? 'This video could not be loaded.' : 'This image could not be loaded.'}</p>
@@ -71,12 +63,43 @@ function Frame(_a) {
           <track kind="captions" src={image.captions.src} srcLang={image.captions.srclang} label={image.captions.label} default/>
         </video>) : (<Image src={image.src} alt={image.alt} fit="contain"/>)}
     </div>);
+});
+// The item shown, and while it moves the one beside it. It follows a finger, and a swipe on a video is left to its controls.
+function Frames(_a) {
+    var images = _a.images, at = _a.at, broken = _a.broken, onBroken = _a.onBroken, onSwipe = _a.onSwipe;
+    var view = useRef(null);
+    var frames = useRef(new Map());
+    var _b = useState(null), beside = _b[0], setBeside = _b[1];
+    var _c = useState(at), last = _c[0], setLast = _c[1];
+    if (last !== at) {
+        setLast(at);
+        setBeside(last < images.length ? last : null);
+    }
+    usePages({
+        index: at,
+        count: images.length,
+        view: function () { return view.current; },
+        page: function (i) { var _a; return (_a = frames.current.get(i)) !== null && _a !== void 0 ? _a : null; },
+        show: setBeside,
+        onStep: onSwipe,
+        past: SWIPE_PX,
+    });
+    var drawn = beside === null || beside === at || beside >= images.length ? [at] : [at, beside].sort(function (a, b) { return a - b; });
+    return (<div ref={view} className="relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom">
+      {drawn.map(function (i) { return (<Frame key={"".concat(i, " ").concat(images[i].src)} ref={function (el) {
+                if (el)
+                    frames.current.set(i, el);
+                else
+                    frames.current.delete(i);
+            }} image={images[i]} current={i === at} broken={!!broken[images[i].src]} onBroken={function () { return onBroken(images[i].src); }}/>); })}
+    </div>);
 }
 /**
  * Images and videos in a full-size Modal: the item fits the viewport, its caption under it, and '2 of 5' after the
  * title. 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that neighbour is a video),
- * ArrowLeft and ArrowRight, and a 40px swipe on touch step one item and stop at
- * the ends; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
+ * ArrowLeft and ArrowRight, and a 40px swipe by touch or pen step one item and stop at
+ * the ends. The item follows the finger and the next one comes in beside it, while the title, the caption and the Buttons
+ * stay still; the Button at an end is disabled and focus moves to the other one, as Pagination does. Escape, the
  * backdrop and Close close it, and the Modal gives focus back to what opened it. A video item plays with the browser's
  * controls and its captions on; it never starts by itself, the arrows and a swipe on it are left to it, and it pauses
  * when the viewer steps away or closes.
@@ -158,10 +181,10 @@ export default function Lightbox(_a) {
     return (<Modal isOpen={isOpen} onClose={onClose} size="fill" title={title} secondTitle={of} aria-label={ariaLabel} actions={<IconButton color="iconOnly" size="medium" state="enabled" icon={X} ariaLabel="Close" onClick={onClose}/>}>
       <div ref={viewRef} className="flex h-full min-h-0 flex-col gap-medium">
         <figure className="flex min-h-0 flex-1 flex-col gap-medium">
-          <Frame key={image.src} image={image} broken={!!broken[image.src]} onBroken={function () { return setBroken(function (b) {
+          <Frames images={images} at={at} broken={broken} onBroken={function (src) { return setBroken(function (b) {
         var _a;
-        return (__assign(__assign({}, b), (_a = {}, _a[image.src] = true, _a)));
-    }); }} onSwipe={function (direction) { return (direction === 'next' ? go(at + 1, 'next') : go(at - 1, 'prev')); }}/>
+        return (__assign(__assign({}, b), (_a = {}, _a[src] = true, _a)));
+    }); }} onSwipe={function (to) { return go(to, to > at ? 'next' : 'prev'); }}/>
           {image.caption && <figcaption aria-hidden="true" className="text-body2 text-fg-secondary">{image.caption}</figcaption>}
         </figure>
         {many && (<div className="flex shrink-0 items-center justify-between gap-medium">

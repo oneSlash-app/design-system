@@ -1,6 +1,7 @@
 import React from 'react';
 interface DrawerProps {
     isOpen: boolean;
+    /** Called by Close, Escape, a click on the scrim, and once on release when the header is dragged or flicked toward its side. Keep `isOpen` true to refuse: the panel goes back. */
     onClose: () => void;
     /** The visible heading; it names the dialog */
     title?: string;
@@ -23,7 +24,7 @@ interface DrawerProps {
     closeFrom?: 'md';
 }
 /**
- * A panel that slides in over a scrim. Focus moves in on open and back to the opener on close; Tab
+ * A panel that slides in over a scrim. It can be dragged back by its header, toward the side it came from. Focus moves in on open and back to the opener on close; Tab
  * stays inside. Escape and a scrim click close it while it is the top overlay, so a Modal opened from
  * inside it closes first.
  */

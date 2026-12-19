@@ -25,7 +25,8 @@ export interface TabbedPanelsProps extends Partial<AutoAdvanceHold> {
 }
 /**
  * Tabs with their panels, for a few steps or areas of a product. Every panel is in the page and
- * only the selected one shows. It is controlled: pass `selected` and `onSelect`.
+ * only the selected one shows. With `layout="top"` the panel slides toward the tab picked and can be swiped.
+ * It is controlled: pass `selected` and `onSelect`.
  * To play the steps by themselves, drive it from `useAutoAdvance` and spread its `holdProps` here.
  */
 export default function TabbedPanels({ id, items, selected, onSelect, layout, size, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, onPointerEnter, onPointerLeave, onFocus, onBlur, }: TabbedPanelsProps): React.JSX.Element;
