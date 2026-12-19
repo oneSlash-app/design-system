@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
+import { prefersReducedMotion, segmentTrackStyle, useSlidingIndicator } from './slidingIndicator';
 import { focusRing } from './sharedStyles';
 import { hashId, isAtBottom, pickCurrent } from '../internal/scrollSpy';
 
@@ -61,8 +61,6 @@ const scrollMetrics = (rootEl: HTMLElement | null) =>
   rootEl
     ? { scrollTop: rootEl.scrollTop, clientHeight: rootEl.clientHeight, scrollHeight: rootEl.scrollHeight }
     : { scrollTop: window.scrollY, clientHeight: window.innerHeight, scrollHeight: document.documentElement.scrollHeight };
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The space between a row and the heading a jump lands on
 const ROW_GAP = 16;

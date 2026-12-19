@@ -52,14 +52,18 @@ export const segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200
 export const segmentDisabledSelectedClasses = 'text-fg-contrast';
 export const segmentDisabledIdleClasses = 'text-fg-disabled';
 
-// Glides the container sideways until the item is in view
+export const prefersReducedMotion = () => (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
+
+// Glides the container sideways until the item is in view. With reduced motion it jumps; 'instant' also ignores a
+// `scroll-behavior: smooth` from the page
 const glideTo = (container: HTMLElement, item: HTMLElement) => {
+  const behavior = prefersReducedMotion() ? ('instant' as ScrollBehavior) : 'smooth';
   const left = item.offsetLeft;
   const right = left + item.offsetWidth;
   if (left < container.scrollLeft) {
-    container.scrollTo({ left: left - 4, behavior: 'smooth' });
+    container.scrollTo({ left: left - 4, behavior });
   } else if (right > container.scrollLeft + container.clientWidth) {
-    container.scrollTo({ left: right - container.clientWidth + 4, behavior: 'smooth' });
+    container.scrollTo({ left: right - container.clientWidth + 4, behavior });
   }
 };
 

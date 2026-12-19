@@ -32,15 +32,18 @@ export var segmentSelectedClasses = 'text-primary-contrast';
 export var segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200';
 export var segmentDisabledSelectedClasses = 'text-fg-contrast';
 export var segmentDisabledIdleClasses = 'text-fg-disabled';
-// Glides the container sideways until the item is in view
+export var prefersReducedMotion = function () { return (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false); };
+// Glides the container sideways until the item is in view. With reduced motion it jumps; 'instant' also ignores a
+// `scroll-behavior: smooth` from the page
 var glideTo = function (container, item) {
+    var behavior = prefersReducedMotion() ? 'instant' : 'smooth';
     var left = item.offsetLeft;
     var right = left + item.offsetWidth;
     if (left < container.scrollLeft) {
-        container.scrollTo({ left: left - 4, behavior: 'smooth' });
+        container.scrollTo({ left: left - 4, behavior: behavior });
     }
     else if (right > container.scrollLeft + container.clientWidth) {
-        container.scrollTo({ left: right - container.clientWidth + 4, behavior: 'smooth' });
+        container.scrollTo({ left: right - container.clientWidth + 4, behavior: behavior });
     }
 };
 /**
