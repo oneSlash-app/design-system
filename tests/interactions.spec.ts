@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { offline } from './offline';
+import { swipe as fingerSwipe } from './motion-touch';
 
 // These tests run against storybook-static, so a build older than the sources would test old code
 const root = path.resolve(__dirname, '..');
@@ -1447,14 +1448,15 @@ test.describe('Drawer and the overlay stack', () => {
     const box = (await sheet.boundingBox())!;
     expect(box.x).toBe(0);
     expect(box.width).toBe(375);
-    expect(box.y + box.height).toBe(812);
+    // It settles on a spring
+    await expect.poll(async () => { const b = (await sheet.boundingBox())!; return b.y + b.height; }).toBe(812);
     expect(box.height).toBeLessThanOrEqual(812 * 0.9);
     await page.goto('/iframe.html?id=components-drawer--start&viewMode=story');
     const start = page.getByRole('dialog', { name: 'Acme' });
     await expect(start).toBeVisible();
     await page.waitForTimeout(300);
+    await expect.poll(async () => (await start.boundingBox())!.x).toBe(0);
     const s = (await start.boundingBox())!;
-    expect(s.x).toBe(0);
     expect(s.height).toBe(812);
     expect(s.width).toBeLessThanOrEqual(375 * 0.85);
   });
@@ -4042,14 +4044,9 @@ test.describe('Lightbox', () => {
     await page.goto('/iframe.html?id=components-lightbox--gallery&viewMode=story');
     await page.getByRole('button', { name: /^Open image: A green hillside/ }).click();
     const dialog = viewer(page);
-    const frame = dialog.locator('img').locator('..');
-    const swipe = (dx: number, pointerType = 'touch') =>
-      frame.evaluate((el, { dx, pointerType }) => {
-        const opts = { bubbles: true, pointerType, isPrimary: true, clientY: 300 };
-        el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: 300 }));
-        for (let i = 1; i <= Math.abs(dx); i++) el.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: 300 + Math.sign(dx) * i }));
-        el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 300 + dx }));
-      }, { dx, pointerType });
+    const frame = dialog.locator('figure');
+    // Held still before it ends, so the distance counts and not the speed
+    const swipe = (dx: number, type: 'touch' | 'mouse' = 'touch') => fingerSwipe(frame, { dx, type, pause: 150 });
     await swipe(-30);
     await expect(dialog.getByText('1 of 3', { exact: true })).toBeVisible();
     await swipe(-60, 'mouse');
@@ -7236,7 +7233,7 @@ test.describe('MenuItem link onClick and disabled', () => {
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
     await expect(drawer).toBeVisible();
-    await settled(page);
+    await expect.poll(async () => (await drawer.boundingBox())!.x).toBe(0);
     for (const name of ['Creating…', 'Website']) {
       await drawer.getByText(name, { exact: true }).click({ force: true });
       await settled(page);

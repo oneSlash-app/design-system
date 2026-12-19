@@ -117,7 +117,7 @@ function Toast({ item }: { item: ToastItem }) {
   return (
     <div
       ref={ref}
-      className="pointer-events-auto touch-pan-y"
+      className="pointer-events-auto touch-pan-y touch-pinch-zoom"
       onMouseEnter={() => dispatch('pointerEnter')}
       onMouseLeave={() => dispatch('pointerLeave')}
       onFocus={() => dispatch('focus')}

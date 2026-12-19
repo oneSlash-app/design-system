@@ -10,8 +10,10 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
 import React, { useState } from "react";
 import Button from "../components/button";
 import Calendar from "../components/calendar";
+import Drawer from "../components/drawer";
 import Lightbox from "../components/lightbox";
-import OpenFrom from "../components/openFrom";
+import Modal from "../components/modal";
+import OpenFrom, { OpenItem } from "../components/openFrom";
 import Pager from "../components/pager";
 import TabbedPanels from "../components/tabbedPanels";
 // Probes for tests/motion-pages.spec.ts. They are not part of the docs.
@@ -65,6 +67,37 @@ export var TabsProbe = {
         return (<div style={{ width: 360, padding: 15 }}>
         <TabbedPanels id="t" aria-label="Steps" layout={layout} selected={selected} onSelect={setSelected} items={["one", "two", "three"].map(function (id, i) { return ({ id: id, label: id, panel: <div style={{ height: 120 + i * 40 }}>Panel {id}</div> }); })}/>
         <button type="button" id="by-itself" onClick={function () { return setTimeout(function () { return setSelected("three"); }, 30); }}>Step by itself</button>
+      </div>);
+    },
+};
+// What a panel may hold: a Modal and a Drawer opened in it, a part with its own touches, a box that scrolls, a sticky line
+export var NestedProbe = {
+    render: function () {
+        var _a = useState("one"), selected = _a[0], setSelected = _a[1];
+        var _b = useState(""), over = _b[0], setOver = _b[1];
+        var panel = function (id) { return (<div data-panel={id} style={{ height: 1600 }}>
+        <div data-testid={"sticky-".concat(id)} style={{ position: "sticky", top: 0, height: 30 }}>Stays</div>
+        <button type="button" onClick={function () { return setOver("modal"); }}>Modal</button>
+        <button type="button" onClick={function () { return setOver("drawer"); }}>Drawer</button>
+        <div data-testid={"map-".concat(id)} style={{ height: 80, touchAction: "none" }}>A map</div>
+        <div data-testid={"box-".concat(id)} className="touch-pan-y" style={{ height: 80, overflowY: "auto" }}><div style={{ height: 300 }}>A box that scrolls</div></div>
+        {id === "one" && <Modal isOpen={over === "modal"} onClose={function () { return setOver(""); }} title="Rename">Words.</Modal>}
+        {id === "one" && <Drawer isOpen={over === "drawer"} onClose={function () { return setOver(""); }} side="end" title="Filters">Words.</Drawer>}
+      </div>); };
+        return (<div style={{ width: 360 }}>
+        <TabbedPanels id="n" aria-label="Steps" selected={selected} onSelect={setSelected} items={["one", "two"].map(function (id) { return ({ id: id, label: id, panel: panel(id) }); })}/>
+      </div>);
+    },
+};
+// A header that stays at the top, and an item with two links
+export var HeaderProbe = {
+    render: function () {
+        var _a = useState(null), openId = _a[0], setOpenId = _a[1];
+        return (<div>
+        <div style={{ position: "sticky", top: 0, height: 60, zIndex: 10, background: "#ccc" }}>Header</div>
+        <OpenFrom openId={openId} list={["a", "b", "c", "d", "e", "f"].map(function (id) { return (<OpenItem key={id} id={id} onOpen={setOpenId}>
+              <div style={{ height: 300 }}><a href={"#".concat(id)}>Item {id}</a> <a href={"#more-".concat(id)}>More {id}</a></div>
+            </OpenItem>); })} page={openId && <div style={{ height: 1500 }}><h2>Page {openId}</h2><button type="button" onClick={function () { return setOpenId(null); }}>Back</button></div>}/>
       </div>);
     },
 };

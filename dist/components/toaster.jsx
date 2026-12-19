@@ -119,7 +119,7 @@ function Toast(_a) {
             x.stop();
         };
     }, [item.id]);
-    return (<div ref={ref} className="pointer-events-auto touch-pan-y" onMouseEnter={function () { return dispatch('pointerEnter'); }} onMouseLeave={function () { return dispatch('pointerLeave'); }} onFocus={function () { return dispatch('focus'); }} 
+    return (<div ref={ref} className="pointer-events-auto touch-pan-y touch-pinch-zoom" onMouseEnter={function () { return dispatch('pointerEnter'); }} onMouseLeave={function () { return dispatch('pointerLeave'); }} onFocus={function () { return dispatch('focus'); }} 
     // Focus moving to another element inside the same toast has not left it
     onBlur={function (e) { if (!e.currentTarget.contains(e.relatedTarget))
         dispatch('blur'); }}>

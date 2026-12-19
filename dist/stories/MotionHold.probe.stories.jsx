@@ -63,14 +63,14 @@ var people = [
     { id: "critique", label: "Design critique" },
 ];
 export var ListProbe = {
-    args: { answer: "now", action: false, many: false },
+    args: { answer: "now", action: false, many: false, few: false },
     render: function (_a) {
-        var answer = _a.answer, action = _a.action, many = _a.many;
-        var _b = useState(many ? Array.from({ length: 30 }, function (_, i) { return ({ id: "r".concat(i), label: "Row ".concat(i) }); }) : people), items = _b[0], setItems = _b[1];
+        var answer = _a.answer, action = _a.action, many = _a.many, few = _a.few;
+        var _b = useState(many ? Array.from({ length: 30 }, function (_, i) { return ({ id: "r".concat(i), label: "Row ".concat(i) }); }) : few ? people.slice(0, 2) : people), items = _b[0], setItems = _b[1];
         var _c = useState([]), calls = _c[0], setCalls = _c[1];
         var _d = useState(""), open = _d[0], setOpen = _d[1];
         var call = function (text) { return setCalls(function (c) { return __spreadArray(__spreadArray([], c, true), [text], false); }); };
-        return (<div style={{ display: "flex", gap: 40 }}>
+        return (<div style={{ display: "flex", gap: 40, height: few ? 2000 : undefined }}>
         <div id="scroller" style={{ width: 320, height: many ? 300 : undefined, overflowY: many ? "auto" : undefined }}>
           <ItemList id="tasks" aria-label="Tasks" items={items} onSelect={setOpen} onReorder={function (id, to) {
                 call("".concat(id, ">").concat(to));

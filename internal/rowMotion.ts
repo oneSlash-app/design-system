@@ -30,6 +30,8 @@ const AWAY_AT = 0.42;
 const THROWN = 550;
 /** The slowest a row leaves, in px per second */
 const LEAVE = 900;
+/** How long a row that was acted on is remembered, in ms: time to confirm, and no more */
+export const REMEMBER = 60000;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -85,7 +87,7 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
   // The row that is, or was last, lifted, and how far
   const lift = useRef<{ id: string; m: Mover } | null>(null);
   // Rows that were acted on: if the app takes one out, it leaves this way
-  const acted = useRef(new Map<string, { way: number; velocity: number; left: number; width: number }>());
+  const acted = useRef(new Map<string, { way: number; velocity: number; left: number; width: number; time: number }>());
   const swipes = useRef(new Map<string, Mover>());
   const ghosts = useRef(new Set<Mover>());
   const [slide] = useState(() =>
@@ -241,7 +243,7 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
 
   const note = (id: string, way: number, velocity: number) => {
     const el = els.current.get(id);
-    if (el) acted.current.set(id, { way, velocity: way * Math.max(LEAVE, way * velocity), left: el.offsetLeft, width: el.offsetWidth });
+    if (el) acted.current.set(id, { way, velocity: way * Math.max(LEAVE, way * velocity), left: el.offsetLeft, width: el.offsetWidth, time: Date.now() });
   };
   const swipeAway = (id: string, el: HTMLElement) => {
     const x = mover((at) => drawFace(el, at));
@@ -300,8 +302,11 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
   };
 
   const on = !!(onMove || onAway);
+  // The last row gone has no other to tell where the list is
+  const list = useRef<HTMLElement | null>(null);
   useIsomorphicLayoutEffect(() => {
-    if (!on) return;
+    // A list that shrinks to one row has no handles any more, but a held row has still to be let go
+    if (!on && slide.rows.size === 0) return;
     const entries = ids.flatMap((id): [string, HTMLElement][] => {
       const el = els.current.get(id);
       return el ? [[id, el]] : [];
@@ -313,9 +318,11 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
     // The app answered a drop
     if (changed) clearTimeout(timer.current);
     if (changedWhileHeld) home();
-    const parent = entries[0]?.[1].parentElement;
+    if (entries[0]) list.current = entries[0][1].parentElement;
+    const parent = list.current;
     gone.forEach(({ id, el, top, y: was }) => {
-      if (parent && top !== null && acted.current.has(id) && !prefersReducedMotion()) leave(id, el, top + was.at, parent);
+      const how = acted.current.get(id);
+      if (parent?.isConnected && top !== null && how && Date.now() - how.time < REMEMBER && !prefersReducedMotion()) leave(id, el, top + was.at, parent);
       acted.current.delete(id);
     });
   });

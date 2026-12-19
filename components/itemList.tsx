@@ -8,7 +8,7 @@ import MenuItem from './menuItem';
 import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
-import { FACE, GRIP, UNDER, useRowMotion } from '../internal/rowMotion';
+import { FACE, GRIP, REMEMBER, UNDER, useRowMotion } from '../internal/rowMotion';
 
 export { moveItem } from '../internal/reorder';
 
@@ -144,11 +144,12 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
   };
   const { rowRef, press } = useRowMotion({ ids: items.map((item) => item.id), onMove: reorder, onAway: rowAction?.onAction });
   // The row whose button was pressed, to give focus on when the row goes
-  const pressed = useRef<{ id: string; index: number } | null>(null);
+  const pressed = useRef<{ id: string; index: number; time: number } | null>(null);
   useIsomorphicLayoutEffect(() => {
     const was = pressed.current;
     if (!was || items.some((item) => item.id === was.id)) return;
     pressed.current = null;
+    if (Date.now() - was.time > REMEMBER) return;
     if (document.activeElement && document.activeElement !== document.body) return;
     const next = items[Math.min(was.index, items.length - 1)];
     if (next) document.getElementById(`${rowId(next.id)}-action`)?.focus();
@@ -273,7 +274,7 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
               icon={rowAction.icon}
               ariaLabel={`${rowAction.label} ${item.label}`}
               onClick={() => {
-                pressed.current = { id: item.id, index };
+                pressed.current = { id: item.id, index, time: Date.now() };
                 press(item.id);
                 rowAction.onAction(item.id);
               }}
@@ -329,7 +330,7 @@ export default function ItemList({ id, items, selectedId, onSelect, 'aria-label'
           <div
             key={item.id}
             ref={rowRef(item.id)}
-            className={rowAction ? 'relative touch-pan-y' : reorder ? 'relative flex items-center gap-1' : undefined}
+            className={rowAction ? 'relative touch-pan-y touch-pinch-zoom' : reorder ? 'relative flex items-center gap-1' : undefined}
             draggable={reorder || draggable ? true : undefined}
             onDragStart={
               reorder || draggable

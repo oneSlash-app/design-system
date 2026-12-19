@@ -50,8 +50,8 @@ interface LightboxProps {
   'aria-label'?: string;
 }
 
-// A 40px swipe steps. The first 6 tell it from a press.
-const SWIPE_PX = 34;
+// A 40px swipe steps. Its first 6 to 10 tell it from a press, as a finger moves a few px at a time.
+const SWIPE_PX = 30;
 
 // The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
 // its layout effect attaches the error listener before the browser can report a failure.

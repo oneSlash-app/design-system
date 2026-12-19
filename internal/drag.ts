@@ -12,11 +12,18 @@ const CLICK_AFTER = 400;
 // A press belongs to the innermost thing that can be dragged along an axis: a Switch inside a page that slides keeps its own
 const claims = new WeakMap<Event, string>();
 
-/** Whether a sideways swipe that starts on `target` belongs to something inside `root`: a field, a slider, a player, a strip that scrolls */
+/**
+ * Whether a sideways swipe that starts on `target` belongs to something inside `root`: a field, a slider, a player, a strip
+ * that scrolls, a part that takes sideways touches itself (a map, a drawing, a carousel), or a Modal over the page
+ */
 export function ownsSwipe(target: EventTarget | null, root: Element): boolean {
   for (let el = target instanceof Element ? target : null; el && el !== root; el = el.parentElement) {
-    if (el.matches('input, textarea, select, video, audio, [role="slider"]') || (el as HTMLElement).isContentEditable) return true;
-    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    if (el.matches('input, textarea, select, video, audio, [role="slider"], [aria-modal="true"]') || (el as HTMLElement).isContentEditable) return true;
+    const { overflowX, overflowY, position, touchAction } = getComputedStyle(el);
+    if (position === 'fixed') return true;
+    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(overflowX)) return true;
+    // A box that scrolls up and down says `pan-y` only to let the swipe through
+    if (/none|pan-y|^pinch/.test(touchAction) && !/pan-x/.test(touchAction) && !(/pan-y/.test(touchAction) && /auto|scroll/.test(overflowY))) return true;
   }
   return false;
 }
@@ -59,7 +66,11 @@ export function drag(el: HTMLElement, { axis, atEdge = false, canStart, onStart,
   const onDown = (down: PointerEvent) => {
     allowClick?.();
     if (stop || down.button !== 0 || canStart?.(down) === false) return;
-    if (!atEdge && axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE)) return;
+    if (!atEdge && axis === 'x' && down.pointerType === 'touch') {
+      if (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE) return;
+      // Zoomed in, a finger looks around
+      if ((window.visualViewport?.scale ?? 1) > 1.01) return;
+    }
     const claimed = claims.get(down) ?? '';
     if (claimed.includes(axis)) return;
     claims.set(down, claimed + axis);
@@ -76,6 +87,11 @@ export function drag(el: HTMLElement, { axis, atEdge = false, canStart, onStart,
     };
     const move = (e: PointerEvent) => {
       if (e.pointerId !== down.pointerId) return;
+      // The button went up where the page could not see it
+      if (e.pointerType === 'mouse' && e.buttons === 0) {
+        taken(e);
+        return;
+      }
       if (!dragging) {
         const far = Math.abs(along(e) - along(down));
         const off = Math.abs(across(e) - across(down));

@@ -8,7 +8,7 @@ interface Pages {
     show?: (beside: number | null) => void;
     /** Called once, when a swipe is let go */
     onStep: (to: number) => void;
-    /** A swipe this far in px steps. Default 42% of the width. */
+    /** A swipe this far in px steps, however fast. Default 42% of the width, or a flick. */
     past?: number;
     /** Whether the pages follow a finger. Default true. */
     canSwipe?: (e: PointerEvent) => boolean;

@@ -69,15 +69,15 @@ const people = [
   { id: "critique", label: "Design critique" },
 ];
 
-export const ListProbe: StoryObj<Answer & { action: boolean; many: boolean }> = {
-  args: { answer: "now", action: false, many: false },
-  render: ({ answer, action, many }) => {
-    const [items, setItems] = useState(many ? Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, label: `Row ${i}` })) : people);
+export const ListProbe: StoryObj<Answer & { action: boolean; many: boolean; few: boolean }> = {
+  args: { answer: "now", action: false, many: false, few: false },
+  render: ({ answer, action, many, few }) => {
+    const [items, setItems] = useState(many ? Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, label: `Row ${i}` })) : few ? people.slice(0, 2) : people);
     const [calls, setCalls] = useState<string[]>([]);
     const [open, setOpen] = useState("");
     const call = (text: string) => setCalls((c) => [...c, text]);
     return (
-      <div style={{ display: "flex", gap: 40 }}>
+      <div style={{ display: "flex", gap: 40, height: few ? 2000 : undefined }}>
         <div id="scroller" style={{ width: 320, height: many ? 300 : undefined, overflowY: many ? "auto" : undefined }}>
           <ItemList
             id="tasks"

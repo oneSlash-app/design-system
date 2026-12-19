@@ -277,7 +277,7 @@ export default function Drawer({
       >
         <div
           ref={handleRef}
-          className={`relative flex shrink-0 select-none items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2 ${side === 'end' ? 'touch-none md:touch-pan-y' : 'touch-pan-y'}`}
+          className={`relative flex shrink-0 select-none items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2 touch-pinch-zoom ${side === 'end' ? 'md:touch-pan-y' : 'touch-pan-y'}`}
         >
           {side === 'end' && <span aria-hidden="true" className="absolute left-1/2 top-1 h-1 w-9 -translate-x-1/2 rounded-full bg-fg-disabled md:hidden" />}
           {title ? (

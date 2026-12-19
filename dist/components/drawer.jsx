@@ -220,7 +220,7 @@ export default function Drawer(_a) {
     return (<div className="fixed inset-0 z-[var(--os-z-overlay)]">
       <div ref={scrimRef} aria-hidden="true" onClick={handleScrimClick} className="absolute inset-0 bg-misc-scrim/40 opacity-0"/>
       <div ref={panelRef} id={id} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : ariaLabel} tabIndex={-1} className={"absolute flex flex-col bg-background-elevated shadow-overlay dark:ring-1 dark:ring-misc-divider outline-none\n          ".concat(placement[side], " ").concat(widths[side][size], "\n          before:absolute before:bg-background-elevated ").concat(bleed[side], "\n          ").concat(hidden[side])}>
-        <div ref={handleRef} className={"relative flex shrink-0 select-none items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2 ".concat(side === 'end' ? 'touch-none md:touch-pan-y' : 'touch-pan-y')}>
+        <div ref={handleRef} className={"relative flex shrink-0 select-none items-center gap-2 border-b border-misc-divider py-2 pl-4 pr-2 touch-pinch-zoom ".concat(side === 'end' ? 'md:touch-pan-y' : 'touch-pan-y')}>
           {side === 'end' && <span aria-hidden="true" className="absolute left-1/2 top-1 h-1 w-9 -translate-x-1/2 rounded-full bg-fg-disabled md:hidden"/>}
           {title ? (<h2 id={titleId} className="min-w-0 flex-1 text-h5 text-fg-primary">
               {title}

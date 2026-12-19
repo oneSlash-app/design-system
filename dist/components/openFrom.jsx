@@ -22,6 +22,23 @@ function visibleBox(scroller) {
     var box = scroller.getBoundingClientRect();
     return { top: Math.max(0, box.top), left: Math.max(0, box.left), right: Math.min(all.right, box.right), bottom: Math.min(all.bottom, box.bottom) };
 }
+// How far a header that stays at the top, such as `SiteHeader` or the phone bar of `AppShell`, covers what scrolls
+function coveredTop(box, _a) {
+    var top = _a.top, left = _a.left, right = _a.right, bottom = _a.bottom;
+    var covered = 0;
+    for (var _i = 0, _b = document.elementsFromPoint((left + right) / 2, top + 1); _i < _b.length; _i++) {
+        var hit = _b[_i];
+        for (var el = hit; el && !el.contains(box) && !box.contains(el); el = el.parentElement) {
+            if (!/sticky|fixed/.test(getComputedStyle(el).position))
+                continue;
+            var rect = el.getBoundingClientRect();
+            // Not a cover over the whole window
+            if (rect.height < (bottom - top) / 2)
+                covered = Math.max(covered, rect.bottom - top);
+        }
+    }
+    return covered;
+}
 // The color behind the part. A page with no fill of its own would show the list through it while it opens.
 function fillBehind(el) {
     for (var p = el; p; p = p.parentElement) {
@@ -87,7 +104,8 @@ export default function OpenFrom(_a) {
             heading.focus({ preventScroll: true });
         };
         var toTop = function (scroller) {
-            var past = visibleBox(scroller).top - box.getBoundingClientRect().top;
+            var seen = visibleBox(scroller);
+            var past = seen.top + coveredTop(box, seen) - box.getBoundingClientRect().top;
             if (past > 0)
                 jump(scroller, scroller.scrollTop - past);
         };
@@ -115,6 +133,8 @@ export default function OpenFrom(_a) {
         clear(over);
         under.hidden = false;
         Object.assign(box.style, { position: 'relative', overflow: 'hidden' });
+        // `clip` leaves a sticky header in the page where it is. A browser without it keeps `hidden`.
+        box.style.overflow = 'clip';
         box.style.minHeight = "".concat(visibleBox(scroller).bottom - visibleBox(scroller).top, "px");
         under.toggleAttribute('inert', opening);
         over.toggleAttribute('inert', !opening);
@@ -190,7 +210,10 @@ export function OpenItem(_a) {
     return (<div data-open-id={id} 
     // Before the link's own handler, which may be a router's
     onClickCapture={function (e) {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest('a[href]'))
+            var link = e.currentTarget.querySelector('a[href]');
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(link === null || link === void 0 ? void 0 : link.contains(e.target)))
+                return;
+            if ((link.target && link.target !== '_self') || link.hasAttribute('download'))
                 return;
             e.preventDefault();
             onOpen(id);

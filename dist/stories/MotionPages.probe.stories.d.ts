@@ -9,6 +9,8 @@ export declare const LightboxProbe: Story;
 export declare const TabsProbe: StoryObj<{
     layout: "top" | "side";
 }>;
+export declare const NestedProbe: Story;
+export declare const HeaderProbe: Story;
 export declare const CalendarProbe: Story;
 export declare const OpenProbe: StoryObj<{
     start: string;

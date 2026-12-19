@@ -10,7 +10,7 @@ For: a marketing site, an app
 - Put the Buttons outside the `Pager`. They stay still and keep focus while the content slides between them.
 - Show the place in words near the Buttons, such as '3 of 4'. `Pager` reads the new name and place to a screen reader by itself.
 - Disable 'Previous' on the first record and 'Next' on the last. Move focus to the other Button when the one that has it turns disabled.
-- Let a phone swipe the page too. `Pager` does this, and leaves a table, a slider or a field in the page its own swipe.
+- Let a phone swipe the page too. `Pager` does this, and leaves a table, a slider or a field in the page its own swipe. A box in the page that scrolls up and down needs the class `touch-pan-y` to let the swipe through.
 - For `links`, give each record its own address and make both Buttons links with `href`.
 - For `links`, name the record each link goes to: 'Next: Field Notes'.
 - Keep the order of the list the person came from.

@@ -22,8 +22,8 @@ import { focusRing } from './sharedStyles';
 import { usePages } from '../internal/pages';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-// A 40px swipe steps. The first 6 tell it from a press.
-var SWIPE_PX = 34;
+// A 40px swipe steps. Its first 6 to 10 tell it from a press, as a finger moves a few px at a time.
+var SWIPE_PX = 30;
 // The image or video in its frame, or the words that stand in for it when it fails. Mounted per item (keyed by src), so
 // its layout effect attaches the error listener before the browser can report a failure.
 var Frame = React.forwardRef(function Frame(_a, frameRef) {

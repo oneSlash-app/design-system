@@ -1,3 +1,12 @@
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
 // Pages side by side in one box: the current one, and while it moves, the one beside it. They follow a finger, or slide
 // when the index changes. Places are written to the elements, so a swipe renders nothing but the page that comes in.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -26,7 +35,13 @@ export function usePages(props) {
         var besideEl = null;
         var width = 0;
         var timer;
+        // Copies of pages that were still leaving when the next change came, each this far from the current one
+        var trail = [];
         var x = mover(function (at) {
+            trail.forEach(function (_a) {
+                var el = _a.el, off = _a.off;
+                el.style.transform = "translateX(".concat(at + off, "px)");
+            });
             if (currentEl)
                 currentEl.style.transform = at === 0 ? '' : "translateX(".concat(at, "px)");
             if (besideEl)
@@ -73,9 +88,16 @@ export function usePages(props) {
                 return;
             width = view.clientWidth;
             view.style.position = 'relative';
+            // `clip` leaves a sticky header in the page where it is. A browser without it keeps `hidden`.
             view.style.overflow = 'hidden';
+            view.style.overflow = 'clip';
         };
         var rest = function () {
+            trail.forEach(function (_a) {
+                var el = _a.el;
+                return el.remove();
+            });
+            trail = [];
             setBeside(null, side);
             var view = latest.current.view();
             if (view)
@@ -87,8 +109,8 @@ export function usePages(props) {
         return {
             /** After each render */
             place: function () {
-                var _a, _b;
-                var _c = latest.current, index = _c.index, page = _c.page, slides = _c.slides;
+                var _a, _b, _c;
+                var _d = latest.current, index = _d.index, page = _d.page, slides = _d.slides;
                 if (index === current) {
                     currentEl = page(index);
                     adopt();
@@ -104,6 +126,13 @@ export function usePages(props) {
                 hold();
                 // Where the new page is now: it is beside already, or it comes in from its side
                 var from = x.at + way * width;
+                if (besideEl && besideEl !== page(index)) {
+                    var el = besideEl.cloneNode(true);
+                    __spreadArray([el], Array.from(el.querySelectorAll('[id]')), true).forEach(function (e) { return e.removeAttribute('id'); });
+                    (_a = latest.current.view()) === null || _a === void 0 ? void 0 : _a.appendChild(el);
+                    trail.push({ el: el, off: side * width });
+                }
+                trail.forEach(function (t) { t.off -= way * width; });
                 release();
                 current = index;
                 currentEl = page(index);
@@ -113,7 +142,7 @@ export function usePages(props) {
                         currentEl.hidden = false;
                     x.put(0);
                     rest();
-                    (_b = (_a = latest.current).show) === null || _b === void 0 ? void 0 : _b.call(_a, null);
+                    (_c = (_b = latest.current).show) === null || _c === void 0 ? void 0 : _c.call(_b, null);
                     return;
                 }
                 beside = was;
@@ -146,10 +175,10 @@ export function usePages(props) {
                         x.put(there ? Math.max(-width, Math.min(width, at)) : at * STRETCH);
                     },
                     onEnd: function (_, velocity, cancelled) {
-                        var _a;
-                        var past = (_a = latest.current.past) !== null && _a !== void 0 ? _a : width * STEP_AT;
+                        var past = latest.current.past;
                         x.speed = velocity;
-                        if (cancelled || beside === null || -side * (x.at + velocity * AHEAD) < past || -side * x.at <= 0) {
+                        var ahead = past === undefined ? velocity * AHEAD : 0;
+                        if (cancelled || beside === null || -side * (x.at + ahead) < (past !== null && past !== void 0 ? past : width * STEP_AT) || -side * x.at <= 0) {
                             home();
                             return;
                         }

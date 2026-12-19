@@ -6,7 +6,7 @@ For: a marketing site, an app
 
 ## Do
 
-- Use `OpenFrom` for `grow`, with the cards as the `list` and the open one as the `page`. Put each card in an `OpenItem`, so a press opens it here and a press for a new tab still opens its address.
+- Use `OpenFrom` for `grow`, with the cards as the `list` and the open one as the `page`. Put each card in an `OpenItem`, so a press on its link opens it here and a press for a new tab still opens its address.
 - Start the page with a Button back to the list, named for it: 'All Projects'.
 - Start the page with a heading. Focus goes to it when the page opens, and back to the card when it closes.
 - Count on the list to be as it was. `OpenFrom` keeps it, with its filter and its scroll place.

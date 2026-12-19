@@ -17,7 +17,8 @@ export interface PagerProps {
 
 /**
  * Things side by side: projects, months, steps, records. A page follows a finger or a pen, and slides when `index` changes.
- * It draws no buttons: put Previous and Next outside it, so they stay still and keep focus.
+ * It draws no buttons: put Previous and Next outside it, so they stay still and keep focus. Give a box in a page that scrolls
+ * up and down the class `touch-pan-y`, or a swipe that starts on it does nothing.
  */
 export default function Pager({ index, onIndexChange, count, getLabel, renderPage }: PagerProps) {
   const view = useRef<HTMLDivElement>(null);

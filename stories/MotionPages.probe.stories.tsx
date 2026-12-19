@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import Button from "../components/button";
 import Calendar from "../components/calendar";
+import Drawer from "../components/drawer";
 import Lightbox from "../components/lightbox";
-import OpenFrom from "../components/openFrom";
+import Modal from "../components/modal";
+import OpenFrom, { OpenItem } from "../components/openFrom";
 import Pager from "../components/pager";
 import TabbedPanels from "../components/tabbedPanels";
 
@@ -86,6 +88,51 @@ export const TabsProbe: StoryObj<{ layout: "top" | "side" }> = {
           items={["one", "two", "three"].map((id, i) => ({ id, label: id, panel: <div style={{ height: 120 + i * 40 }}>Panel {id}</div> }))}
         />
         <button type="button" id="by-itself" onClick={() => setTimeout(() => setSelected("three"), 30)}>Step by itself</button>
+      </div>
+    );
+  },
+};
+
+// What a panel may hold: a Modal and a Drawer opened in it, a part with its own touches, a box that scrolls, a sticky line
+export const NestedProbe: Story = {
+  render: () => {
+    const [selected, setSelected] = useState("one");
+    const [over, setOver] = useState("");
+    const panel = (id: string) => (
+      <div data-panel={id} style={{ height: 1600 }}>
+        <div data-testid={`sticky-${id}`} style={{ position: "sticky", top: 0, height: 30 }}>Stays</div>
+        <button type="button" onClick={() => setOver("modal")}>Modal</button>
+        <button type="button" onClick={() => setOver("drawer")}>Drawer</button>
+        <div data-testid={`map-${id}`} style={{ height: 80, touchAction: "none" }}>A map</div>
+        <div data-testid={`box-${id}`} className="touch-pan-y" style={{ height: 80, overflowY: "auto" }}><div style={{ height: 300 }}>A box that scrolls</div></div>
+        {id === "one" && <Modal isOpen={over === "modal"} onClose={() => setOver("")} title="Rename">Words.</Modal>}
+        {id === "one" && <Drawer isOpen={over === "drawer"} onClose={() => setOver("")} side="end" title="Filters">Words.</Drawer>}
+      </div>
+    );
+    return (
+      <div style={{ width: 360 }}>
+        <TabbedPanels id="n" aria-label="Steps" selected={selected} onSelect={setSelected} items={["one", "two"].map((id) => ({ id, label: id, panel: panel(id) }))} />
+      </div>
+    );
+  },
+};
+
+// A header that stays at the top, and an item with two links
+export const HeaderProbe: Story = {
+  render: () => {
+    const [openId, setOpenId] = useState<string | null>(null);
+    return (
+      <div>
+        <div style={{ position: "sticky", top: 0, height: 60, zIndex: 10, background: "#ccc" }}>Header</div>
+        <OpenFrom
+          openId={openId}
+          list={["a", "b", "c", "d", "e", "f"].map((id) => (
+            <OpenItem key={id} id={id} onOpen={setOpenId}>
+              <div style={{ height: 300 }}><a href={`#${id}`}>Item {id}</a> <a href={`#more-${id}`}>More {id}</a></div>
+            </OpenItem>
+          ))}
+          page={openId && <div style={{ height: 1500 }}><h2>Page {openId}</h2><button type="button" onClick={() => setOpenId(null)}>Back</button></div>}
+        />
       </div>
     );
   },

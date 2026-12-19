@@ -180,6 +180,15 @@ test.describe('Toaster', () => {
   });
 });
 
+test('a mouse button let go where the page cannot see it ends the drag', async ({ page }) => {
+  await open(page, 'list-probe');
+  const handle = page.locator('#tasks-budget-reorder');
+  await swipe(handle, { dy: 60, letGo: false, type: 'mouse' });
+  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'mouse', buttons: 0, clientX: 200, clientY: 300 })));
+  await expect.poll(() => page.locator('#tasks-budget').evaluate((e) => e.closest('nav')!.querySelectorAll('.shadow-overlay').length)).toBe(0);
+  await expect(calls(page)).toHaveText('');
+});
+
 test.describe('ItemList', () => {
   const row = (page: Page, id: string) => page.locator(`#tasks-${id}`);
   const grip = (page: Page, id: string) => page.locator(`#tasks-${id}-reorder`);
@@ -243,6 +252,28 @@ test.describe('ItemList', () => {
     await still(page);
     await expect(calls(page)).toHaveText('');
     expect(await order(page)).toBe('hiring launch critique');
+  });
+
+  test('a list that shrinks to one row while it is held lets it go', async ({ page }) => {
+    await open(page, 'list-probe', 'few:!true');
+    await page.setViewportSize({ width: 1000, height: 160 });
+    await swipe(grip(page, 'hiring'), { dy: 60, letGo: false });
+    await page.locator('#server').evaluate((b) => (b as HTMLElement).click());
+    await letGo(page);
+    await still(page);
+    const at = await page.evaluate(() => window.scrollY);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(at);
+    await expect(calls(page)).toHaveText('');
+  });
+
+  test('the last row archived leaves too', async ({ page }) => {
+    await open(page, 'list-probe', 'few:!true;action:!true');
+    for (const name of ['Archive Budget review', 'Archive Hiring plan']) {
+      await page.getByRole('button', { name }).evaluate((b) => (b as HTMLElement).click());
+      await expect(page.locator('[inert][aria-hidden="true"] [data-ods-face]')).toHaveCount(1);
+      await expect(page.locator('[inert][aria-hidden="true"] [data-ods-face]')).toHaveCount(0);
+    }
   });
 
   test('near the edge of what scrolls, the list scrolls under the held row', async ({ page }) => {

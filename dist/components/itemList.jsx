@@ -18,7 +18,7 @@ import MenuItem from './menuItem';
 import IconButton from './iconButton';
 import { nextIndex } from '../internal/menu';
 import { ITEM_DRAG_TYPE } from '../internal/reorder';
-import { FACE, GRIP, UNDER, useRowMotion } from '../internal/rowMotion';
+import { FACE, GRIP, REMEMBER, UNDER, useRowMotion } from '../internal/rowMotion';
 export { moveItem } from '../internal/reorder';
 // useLayoutEffect warns during server rendering on React 18
 var useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -91,6 +91,8 @@ export default function ItemList(_a) {
         if (!was || items.some(function (item) { return item.id === was.id; }))
             return;
         pressed.current = null;
+        if (Date.now() - was.time > REMEMBER)
+            return;
         if (document.activeElement && document.activeElement !== document.body)
             return;
         var next = items[Math.min(was.index, items.length - 1)];
@@ -204,7 +206,7 @@ export default function ItemList(_a) {
             // The click bubbles up to the row, which would open it
             <div className="flex-shrink-0" onClick={function (e) { return e.stopPropagation(); }}>
             <IconButton id={"".concat(rowId(item.id), "-action")} color="iconOnly" state="enabled" size="small" icon={rowAction.icon} ariaLabel={"".concat(rowAction.label, " ").concat(item.label)} onClick={function () {
-                    pressed.current = { id: item.id, index: index };
+                    pressed.current = { id: item.id, index: index, time: Date.now() };
                     press(item.id);
                     rowAction.onAction(item.id);
                 }}/>
@@ -241,7 +243,7 @@ export default function ItemList(_a) {
                     }}/>
               </div>)}
           </>);
-            return (<div key={item.id} ref={rowRef(item.id)} className={rowAction ? 'relative touch-pan-y' : reorder ? 'relative flex items-center gap-1' : undefined} draggable={reorder || draggable ? true : undefined} onDragStart={reorder || draggable
+            return (<div key={item.id} ref={rowRef(item.id)} className={rowAction ? 'relative touch-pan-y touch-pinch-zoom' : reorder ? 'relative flex items-center gap-1' : undefined} draggable={reorder || draggable ? true : undefined} onDragStart={reorder || draggable
                     ? function (e) {
                         if (fromHandle(e))
                             return e.preventDefault();

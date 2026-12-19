@@ -27,7 +27,7 @@ module.exports = {
     'Do not put a press or hover motion on something that does nothing.',
     'Do not use a swipe as the only way to do something.',
   ],
-  native: "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says.",
+  native: "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. On Apple, check the reduced-motion setting yourself first. Compose follows it by itself for its own animations. See the case 'Motion stops for a reader who asks'.",
   notBuiltYet: 'Verified on 2026-12-19. All ODS parts named here move this way from 2.44.0. Moving between two addresses does not: the browser freezes the screen until the next page is ready.',
   seenIn: [
     { product: 'ODS', path: 'internal/press.ts' },

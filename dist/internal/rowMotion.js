@@ -36,6 +36,8 @@ var AWAY_AT = 0.42;
 var THROWN = 550;
 /** The slowest a row leaves, in px per second */
 var LEAVE = 900;
+/** How long a row that was acted on is remembered, in ms: time to confirm, and no more */
+export var REMEMBER = 60000;
 var clamp = function (value, min, max) { return Math.min(max, Math.max(min, value)); };
 function scrollerOf(el) {
     var _a;
@@ -244,7 +246,7 @@ export function useRowMotion(_a) {
     var note = function (id, way, velocity) {
         var el = els.current.get(id);
         if (el)
-            acted.current.set(id, { way: way, velocity: way * Math.max(LEAVE, way * velocity), left: el.offsetLeft, width: el.offsetWidth });
+            acted.current.set(id, { way: way, velocity: way * Math.max(LEAVE, way * velocity), left: el.offsetLeft, width: el.offsetWidth, time: Date.now() });
     };
     var swipeAway = function (id, el) {
         var x = mover(function (at) { return drawFace(el, at); });
@@ -303,9 +305,11 @@ export function useRowMotion(_a) {
         });
     };
     var on = !!(onMove || onAway);
+    // The last row gone has no other to tell where the list is
+    var list = useRef(null);
     useIsomorphicLayoutEffect(function () {
-        var _a;
-        if (!on)
+        // A list that shrinks to one row has no handles any more, but a held row has still to be let go
+        if (!on && slide.rows.size === 0)
             return;
         var entries = ids.flatMap(function (id) {
             var el = els.current.get(id);
@@ -315,16 +319,19 @@ export function useRowMotion(_a) {
         var changedWhileHeld = h && (h.ids.length !== ids.length || h.ids.some(function (id, i) { return id !== ids[i]; }));
         if (changedWhileHeld)
             letGo();
-        var _b = slide.place(entries), changed = _b.changed, gone = _b.gone;
+        var _a = slide.place(entries), changed = _a.changed, gone = _a.gone;
         // The app answered a drop
         if (changed)
             clearTimeout(timer.current);
         if (changedWhileHeld)
             home();
-        var parent = (_a = entries[0]) === null || _a === void 0 ? void 0 : _a[1].parentElement;
+        if (entries[0])
+            list.current = entries[0][1].parentElement;
+        var parent = list.current;
         gone.forEach(function (_a) {
             var id = _a.id, el = _a.el, top = _a.top, was = _a.y;
-            if (parent && top !== null && acted.current.has(id) && !prefersReducedMotion())
+            var how = acted.current.get(id);
+            if ((parent === null || parent === void 0 ? void 0 : parent.isConnected) && top !== null && how && Date.now() - how.time < REMEMBER && !prefersReducedMotion())
                 leave(id, el, top + was.at, parent);
             acted.current.delete(id);
         });

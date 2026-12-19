@@ -7304,7 +7304,7 @@
         "Do not put a press or hover motion on something that does nothing.",
         "Do not use a swipe as the only way to do something."
       ],
-      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says."
+      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. On Apple, check the reduced-motion setting yourself first. Compose follows it by itself for its own animations. See the case 'Motion stops for a reader who asks'."
     },
     {
       "id": "move-to-folder",
@@ -8108,7 +8108,7 @@
       ],
       "situation": "A person opens one thing from a grid or a list of cards, reads it and goes back to where they were.",
       "do": [
-        "Use `OpenFrom` for `grow`, with the cards as the `list` and the open one as the `page`. Put each card in an `OpenItem`, so a press opens it here and a press for a new tab still opens its address.",
+        "Use `OpenFrom` for `grow`, with the cards as the `list` and the open one as the `page`. Put each card in an `OpenItem`, so a press on its link opens it here and a press for a new tab still opens its address.",
         "Start the page with a Button back to the list, named for it: 'All Projects'.",
         "Start the page with a heading. Focus goes to it when the page opens, and back to the card when it closes.",
         "Count on the list to be as it was. `OpenFrom` keeps it, with its filter and its scroll place.",
@@ -11471,7 +11471,7 @@
         "Put the Buttons outside the `Pager`. They stay still and keep focus while the content slides between them.",
         "Show the place in words near the Buttons, such as '3 of 4'. `Pager` reads the new name and place to a screen reader by itself.",
         "Disable 'Previous' on the first record and 'Next' on the last. Move focus to the other Button when the one that has it turns disabled.",
-        "Let a phone swipe the page too. `Pager` does this, and leaves a table, a slider or a field in the page its own swipe.",
+        "Let a phone swipe the page too. `Pager` does this, and leaves a table, a slider or a field in the page its own swipe. A box in the page that scrolls up and down needs the class `touch-pan-y` to let the swipe through.",
         "For `links`, give each record its own address and make both Buttons links with `href`.",
         "For `links`, name the record each link goes to: 'Next: Field Notes'.",
         "Keep the order of the list the person came from."

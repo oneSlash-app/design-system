@@ -42,7 +42,7 @@ function startDay(value: string, min?: string, max?: string): string {
 // The days slide when the month changes: the old month is a copy that leaves as the new one comes in from its side. The
 // month's name, its arrows and the days of the week stay still.
 function useMonthSlide(month: string) {
-  const root = useRef<HTMLDivElement>(null);
+  const area = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement>(null);
   const before = useRef<{ month: string; copy: HTMLTableElement } | null>(null);
   const clean = useRef(() => {});
@@ -52,7 +52,7 @@ function useMonthSlide(month: string) {
   useIsomorphicLayoutEffect(() => {
     const old = before.current;
     before.current = null;
-    const [box, now] = [root.current, table.current];
+    const [box, now] = [area.current, table.current];
     if (!old || old.month === month || !box || !now) return;
     const way = month > old.month ? 1 : -1;
     const { speed } = x;
@@ -86,7 +86,7 @@ function useMonthSlide(month: string) {
   useEffect(() => () => x.stop(), [x]);
 
   return {
-    root,
+    area,
     table,
     /** Before a change, while the old month is still drawn */
     keep: () => {
@@ -165,53 +165,56 @@ export default function Calendar({ id, value, onChange, min, max, 'aria-label': 
   const headingId = `${id}-heading`;
 
   return (
-    <div ref={slide.root} id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
+    <div id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
       <div className="flex items-center justify-between">
         <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronLeft} id={`${id}-prev`} ariaLabel="Previous month" onClick={() => setActive(addMonths(active, -1))} />
         <div id={headingId} aria-live="polite" className="text-subtitle2 text-fg-primary">{monthLabel(active)}</div>
         <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronRight} id={`${id}-next`} ariaLabel="Next month" onClick={() => setActive(addMonths(active, 1))} />
       </div>
-      <table ref={slide.table} role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
-        <thead>
-          <tr>
-            {WEEKDAYS.map(([short, long]) => (
-              <th key={short} scope="col" abbr={long} className="w-10 h-8 text-caption font-normal text-fg-primary">{short}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {monthGrid(active).map((week, w) => (
-            <tr key={w}>
-              {week.map((day, d) => {
-                if (!day) return <td key={d} role="gridcell" className="p-0" />;
-                const selected = day === value;
-                const allowed = inRange(day, min, max);
-                const color = selected
-                  ? 'bg-primary-dark text-primary-contrast cursor-pointer'
-                  : allowed
-                    ? 'text-fg-primary hover:bg-background-accent200 cursor-pointer'
-                    : 'text-fg-disabled cursor-not-allowed';
-                return (
-                  <td key={d} role="gridcell" aria-selected={selected} className="p-0">
-                    <button
-                      type="button"
-                      id={`${id}-${day}`}
-                      tabIndex={day === active ? 0 : -1}
-                      aria-label={formatLong(day)}
-                      aria-current={day === today ? 'date' : undefined}
-                      aria-disabled={allowed ? undefined : true}
-                      className={`w-10 h-10 flex items-center justify-center rounded-control text-body2 ${day === today ? 'border border-fg-primary' : ''} ${color} ${stateTransition} ${focusRing}`}
-                      onClick={() => pick(day)}
-                    >
-                      {Number(day.slice(8))}
-                    </button>
-                  </td>
-                );
-              })}
+      {/* Only the days are cut off while they slide, so the arrows keep their focus ring */}
+      <div ref={slide.area}>
+        <table ref={slide.table} role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
+          <thead>
+            <tr>
+              {WEEKDAYS.map(([short, long]) => (
+                <th key={short} scope="col" abbr={long} className="w-10 h-8 text-caption font-normal text-fg-primary">{short}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {monthGrid(active).map((week, w) => (
+              <tr key={w}>
+                {week.map((day, d) => {
+                  if (!day) return <td key={d} role="gridcell" className="p-0" />;
+                  const selected = day === value;
+                  const allowed = inRange(day, min, max);
+                  const color = selected
+                    ? 'bg-primary-dark text-primary-contrast cursor-pointer'
+                    : allowed
+                      ? 'text-fg-primary hover:bg-background-accent200 cursor-pointer'
+                      : 'text-fg-disabled cursor-not-allowed';
+                  return (
+                    <td key={d} role="gridcell" aria-selected={selected} className="p-0">
+                      <button
+                        type="button"
+                        id={`${id}-${day}`}
+                        tabIndex={day === active ? 0 : -1}
+                        aria-label={formatLong(day)}
+                        aria-current={day === today ? 'date' : undefined}
+                        aria-disabled={allowed ? undefined : true}
+                        className={`w-10 h-10 flex items-center justify-center rounded-control text-body2 ${day === today ? 'border border-fg-primary' : ''} ${color} ${stateTransition} ${focusRing}`}
+                        onClick={() => pick(day)}
+                      >
+                        {Number(day.slice(8))}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

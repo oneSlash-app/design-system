@@ -18,12 +18,21 @@ var EDGE = 24;
 var CLICK_AFTER = 400;
 // A press belongs to the innermost thing that can be dragged along an axis: a Switch inside a page that slides keeps its own
 var claims = new WeakMap();
-/** Whether a sideways swipe that starts on `target` belongs to something inside `root`: a field, a slider, a player, a strip that scrolls */
+/**
+ * Whether a sideways swipe that starts on `target` belongs to something inside `root`: a field, a slider, a player, a strip
+ * that scrolls, a part that takes sideways touches itself (a map, a drawing, a carousel), or a Modal over the page
+ */
 export function ownsSwipe(target, root) {
     for (var el = target instanceof Element ? target : null; el && el !== root; el = el.parentElement) {
-        if (el.matches('input, textarea, select, video, audio, [role="slider"]') || el.isContentEditable)
+        if (el.matches('input, textarea, select, video, audio, [role="slider"], [aria-modal="true"]') || el.isContentEditable)
             return true;
-        if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX))
+        var _a = getComputedStyle(el), overflowX = _a.overflowX, overflowY = _a.overflowY, position = _a.position, touchAction = _a.touchAction;
+        if (position === 'fixed')
+            return true;
+        if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(overflowX))
+            return true;
+        // A box that scrolls up and down says `pan-y` only to let the swipe through
+        if (/none|pan-y|^pinch/.test(touchAction) && !/pan-x/.test(touchAction) && !(/pan-y/.test(touchAction) && /auto|scroll/.test(overflowY)))
             return true;
     }
     return false;
@@ -51,13 +60,18 @@ export function drag(el, _a) {
         };
     };
     var onDown = function (down) {
-        var _a;
+        var _a, _b, _c;
         allowClick === null || allowClick === void 0 ? void 0 : allowClick();
         if (stop || down.button !== 0 || (canStart === null || canStart === void 0 ? void 0 : canStart(down)) === false)
             return;
-        if (!atEdge && axis === 'x' && down.pointerType === 'touch' && (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE))
-            return;
-        var claimed = (_a = claims.get(down)) !== null && _a !== void 0 ? _a : '';
+        if (!atEdge && axis === 'x' && down.pointerType === 'touch') {
+            if (down.clientX < EDGE || down.clientX > window.innerWidth - EDGE)
+                return;
+            // Zoomed in, a finger looks around
+            if (((_b = (_a = window.visualViewport) === null || _a === void 0 ? void 0 : _a.scale) !== null && _b !== void 0 ? _b : 1) > 1.01)
+                return;
+        }
+        var claimed = (_c = claims.get(down)) !== null && _c !== void 0 ? _c : '';
         if (claimed.includes(axis))
             return;
         claims.set(down, claimed + axis);
@@ -77,6 +91,11 @@ export function drag(el, _a) {
         var move = function (e) {
             if (e.pointerId !== down.pointerId)
                 return;
+            // The button went up where the page could not see it
+            if (e.pointerType === 'mouse' && e.buttons === 0) {
+                taken(e);
+                return;
+            }
             if (!dragging) {
                 var far = Math.abs(along(e) - along(down));
                 var off = Math.abs(across(e) - across(down));

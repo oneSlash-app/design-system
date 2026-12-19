@@ -15,7 +15,7 @@ export interface OpenFromProps {
 export default function OpenFrom({ openId, list, page }: OpenFromProps): React.JSX.Element;
 export interface OpenItemProps {
     id: string;
-    /** Called when a link in the item is pressed. A press that asks for a new tab still opens the link's own address. */
+    /** Called when the item's first link is pressed. A press that asks for a new tab, and any other link in the item, go to their own address. */
     onOpen: (id: string) => void;
     children: React.ReactNode;
 }

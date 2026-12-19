@@ -33,7 +33,7 @@ function startDay(value, min, max) {
 // The days slide when the month changes: the old month is a copy that leaves as the new one comes in from its side. The
 // month's name, its arrows and the days of the week stay still.
 function useMonthSlide(month) {
-    var root = useRef(null);
+    var area = useRef(null);
     var table = useRef(null);
     var before = useRef(null);
     var clean = useRef(function () { });
@@ -42,7 +42,7 @@ function useMonthSlide(month) {
     useIsomorphicLayoutEffect(function () {
         var old = before.current;
         before.current = null;
-        var _a = [root.current, table.current], box = _a[0], now = _a[1];
+        var _a = [area.current, table.current], box = _a[0], now = _a[1];
         if (!old || old.month === month || !box || !now)
             return;
         var way = month > old.month ? 1 : -1;
@@ -76,7 +76,7 @@ function useMonthSlide(month) {
     }, [month, x]);
     useEffect(function () { return function () { return x.stop(); }; }, [x]);
     return {
-        root: root,
+        area: area,
         table: table,
         /** Before a change, while the old month is still drawn */
         keep: function () {
@@ -159,24 +159,26 @@ export default function Calendar(_a) {
         (_a = order[to]) === null || _a === void 0 ? void 0 : _a.focus();
     };
     var headingId = "".concat(id, "-heading");
-    return (<div ref={slide.root} id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
+    return (<div id={id} role="group" aria-label={ariaLabel} className="flex flex-col gap-small w-fit" onKeyDown={onTab}>
       <div className="flex items-center justify-between">
         <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronLeft} id={"".concat(id, "-prev")} ariaLabel="Previous month" onClick={function () { return setActive(addMonths(active, -1)); }}/>
         <div id={headingId} aria-live="polite" className="text-subtitle2 text-fg-primary">{monthLabel(active)}</div>
         <IconButton color="iconOnly" state="enabled" size="medium" icon={ChevronRight} id={"".concat(id, "-next")} ariaLabel="Next month" onClick={function () { return setActive(addMonths(active, 1)); }}/>
       </div>
-      <table ref={slide.table} role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
-        <thead>
-          <tr>
-            {WEEKDAYS.map(function (_a) {
+      {/* Only the days are cut off while they slide, so the arrows keep their focus ring */}
+      <div ref={slide.area}>
+        <table ref={slide.table} role="grid" aria-labelledby={headingId} className="border-collapse" onKeyDown={onKeyDown}>
+          <thead>
+            <tr>
+              {WEEKDAYS.map(function (_a) {
             var short = _a[0], long = _a[1];
             return (<th key={short} scope="col" abbr={long} className="w-10 h-8 text-caption font-normal text-fg-primary">{short}</th>);
         })}
-          </tr>
-        </thead>
-        <tbody>
-          {monthGrid(active).map(function (week, w) { return (<tr key={w}>
-              {week.map(function (day, d) {
+            </tr>
+          </thead>
+          <tbody>
+            {monthGrid(active).map(function (week, w) { return (<tr key={w}>
+                {week.map(function (day, d) {
                 if (!day)
                     return <td key={d} role="gridcell" className="p-0"/>;
                 var selected = day === value;
@@ -187,13 +189,14 @@ export default function Calendar(_a) {
                         ? 'text-fg-primary hover:bg-background-accent200 cursor-pointer'
                         : 'text-fg-disabled cursor-not-allowed';
                 return (<td key={d} role="gridcell" aria-selected={selected} className="p-0">
-                    <button type="button" id={"".concat(id, "-").concat(day)} tabIndex={day === active ? 0 : -1} aria-label={formatLong(day)} aria-current={day === today ? 'date' : undefined} aria-disabled={allowed ? undefined : true} className={"w-10 h-10 flex items-center justify-center rounded-control text-body2 ".concat(day === today ? 'border border-fg-primary' : '', " ").concat(color, " ").concat(stateTransition, " ").concat(focusRing)} onClick={function () { return pick(day); }}>
-                      {Number(day.slice(8))}
-                    </button>
-                  </td>);
+                      <button type="button" id={"".concat(id, "-").concat(day)} tabIndex={day === active ? 0 : -1} aria-label={formatLong(day)} aria-current={day === today ? 'date' : undefined} aria-disabled={allowed ? undefined : true} className={"w-10 h-10 flex items-center justify-center rounded-control text-body2 ".concat(day === today ? 'border border-fg-primary' : '', " ").concat(color, " ").concat(stateTransition, " ").concat(focusRing)} onClick={function () { return pick(day); }}>
+                        {Number(day.slice(8))}
+                      </button>
+                    </td>);
             })}
-            </tr>); })}
-        </tbody>
-      </table>
+              </tr>); })}
+          </tbody>
+        </table>
+      </div>
     </div>);
 }

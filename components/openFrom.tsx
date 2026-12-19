@@ -40,6 +40,20 @@ function visibleBox(scroller: Element): Box {
   return { top: Math.max(0, box.top), left: Math.max(0, box.left), right: Math.min(all.right, box.right), bottom: Math.min(all.bottom, box.bottom) };
 }
 
+// How far a header that stays at the top, such as `SiteHeader` or the phone bar of `AppShell`, covers what scrolls
+function coveredTop(box: HTMLElement, { top, left, right, bottom }: Box): number {
+  let covered = 0;
+  for (const hit of document.elementsFromPoint((left + right) / 2, top + 1)) {
+    for (let el: Element | null = hit; el && !el.contains(box) && !box.contains(el); el = el.parentElement) {
+      if (!/sticky|fixed/.test(getComputedStyle(el).position)) continue;
+      const rect = el.getBoundingClientRect();
+      // Not a cover over the whole window
+      if (rect.height < (bottom - top) / 2) covered = Math.max(covered, rect.bottom - top);
+    }
+  }
+  return covered;
+}
+
 // The color behind the part. A page with no fill of its own would show the list through it while it opens.
 function fillBehind(el: HTMLElement): string {
   for (let p: HTMLElement | null = el; p; p = p.parentElement) {
@@ -105,7 +119,8 @@ export default function OpenFrom({ openId, list, page }: OpenFromProps) {
       heading.focus({ preventScroll: true });
     };
     const toTop = (scroller: Element) => {
-      const past = visibleBox(scroller).top - box.getBoundingClientRect().top;
+      const seen = visibleBox(scroller);
+      const past = seen.top + coveredTop(box, seen) - box.getBoundingClientRect().top;
       if (past > 0) jump(scroller, scroller.scrollTop - past);
     };
     // From one page to another there is no item to grow from
@@ -134,6 +149,8 @@ export default function OpenFrom({ openId, list, page }: OpenFromProps) {
     clear(over);
     under.hidden = false;
     Object.assign(box.style, { position: 'relative', overflow: 'hidden' });
+    // `clip` leaves a sticky header in the page where it is. A browser without it keeps `hidden`.
+    box.style.overflow = 'clip';
     box.style.minHeight = `${visibleBox(scroller).bottom - visibleBox(scroller).top}px`;
     under.toggleAttribute('inert', opening);
     over.toggleAttribute('inert', !opening);
@@ -206,7 +223,7 @@ export default function OpenFrom({ openId, list, page }: OpenFromProps) {
 
 export interface OpenItemProps {
   id: string;
-  /** Called when a link in the item is pressed. A press that asks for a new tab still opens the link's own address. */
+  /** Called when the item's first link is pressed. A press that asks for a new tab, and any other link in the item, go to their own address. */
   onOpen: (id: string) => void;
   children: React.ReactNode;
 }
@@ -218,7 +235,9 @@ export function OpenItem({ id, onOpen, children }: OpenItemProps) {
       data-open-id={id}
       // Before the link's own handler, which may be a router's
       onClickCapture={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(e.target as Element).closest('a[href]')) return;
+        const link = e.currentTarget.querySelector<HTMLAnchorElement>('a[href]');
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !link?.contains(e.target as Node)) return;
+        if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
         e.preventDefault();
         onOpen(id);
       }}

@@ -69,6 +69,19 @@ test.describe('Pager', () => {
     await only(page, 3);
   });
 
+  test('Next twice leaves no gap where the first page was', async ({ page }) => {
+    await open(page, 'pager-probe');
+    const view = `document.querySelector('[data-page]').parentElement.parentElement`;
+    const gaps = await frames<number>(
+      page,
+      `${press('Next')}; setTimeout(() => { ${press('Next')} }, 60)`,
+      `Math.min(...[...${view}.children].map((e) => e.getBoundingClientRect().x)) - ${view}.getBoundingClientRect().x`,
+      60,
+    );
+    expect(Math.max(...gaps)).toBeLessThan(1);
+    await only(page, 3);
+  });
+
   test('a swipe past 42% goes one page, a short one goes back, and a flick goes', async ({ page }) => {
     await open(page, 'pager-probe');
     await swipe(at(page, 1), { at: { x: 180, y: 250 }, dx: -100, pause: 150, letGo: false });
@@ -213,6 +226,47 @@ test.describe('TabbedPanels', () => {
   });
 });
 
+test.describe('What a panel holds', () => {
+  const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true });
+  for (const [button, name] of [['Modal', 'Rename'], ['Drawer', 'Filters']]) {
+    test(`a swipe on a ${button} opened in it stays with the ${button}`, async ({ page }) => {
+      await open(page, 'nested-probe');
+      await page.getByRole('button', { name: button, exact: true }).click();
+      const dialog = page.getByRole('dialog', { name });
+      await expect(dialog).toBeVisible();
+      await page.waitForTimeout(1000);
+      const before = await box(dialog);
+      // Not so far that the Drawer itself would close
+      await swipe(dialog.getByText('Words.'), { dx: -200, pause: 150, letGo: false });
+      expect(await box(dialog)).toEqual(before);
+      await letGo(page);
+      await swipe(dialog.getByRole('heading', { name }), { dx: -200, pause: 150 });
+      await expect(tab(page, 'one')).toHaveAttribute('aria-selected', 'true');
+      await expect(dialog).toBeVisible();
+    });
+  }
+
+  test('a part with its own touches keeps them, and a box that scrolls up and down lets a swipe through', async ({ page }) => {
+    await open(page, 'nested-probe');
+    await swipe(page.getByTestId('map-one'), { at: { x: 280, y: 40 }, dx: -200, pause: 150 });
+    await page.waitForTimeout(200);
+    await expect(tab(page, 'one')).toHaveAttribute('aria-selected', 'true');
+    await swipe(page.getByTestId('box-one'), { at: { x: 280, y: 40 }, dx: -200, pause: 150 });
+    await expect(tab(page, 'two')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('a line that sticks to the top stays there during a swipe', async ({ page }) => {
+    await open(page, 'nested-probe');
+    await page.evaluate(() => window.scrollTo(0, 500));
+    const line = page.getByTestId('sticky-one');
+    expect((await box(line)).y).toBe(0);
+    await swipe(page.locator('[data-panel="one"]'), { at: { x: 280, y: 700 }, dx: -100, pause: 100, letGo: false });
+    expect((await box(line)).y).toBe(0);
+    expect((await box(line)).x).toBeLessThan(0);
+    await letGo(page);
+  });
+});
+
 test.describe('Calendar', () => {
   test('the days slide, and the month, the arrows and the weekdays stay still', async ({ page }) => {
     await open(page, 'calendar-probe');
@@ -227,7 +281,7 @@ test.describe('Calendar', () => {
     for (const s of seen) expect(s.slice(2)).toEqual(end.slice(2));
     await expect(page.locator('#cal-next')).toBeFocused();
     await expect(page.locator('#cal-heading')).toHaveText('November 2026');
-    expect(await page.locator('#cal').getAttribute('style')).toBeFalsy();
+    expect(await page.locator('#cal table').locator('..').getAttribute('style')).toBeFalsy();
     const back = await frames<number[]>(page, `document.querySelector('#cal-prev').click()`, read);
     expect(back[1][0]).toBeLessThan(end[0] - 100);
   });
@@ -242,6 +296,23 @@ test.describe('Calendar', () => {
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#cal-2026-12-15')).toBeFocused();
     await expect(page.locator('#cal table')).toHaveCount(1);
+  });
+});
+
+test.describe('OpenFrom under a header', () => {
+  test('the page opens below a header that stays at the top, and only the first link opens it', async ({ page }) => {
+    await offline(page);
+    await page.goto('/iframe.html?id=motionpages--header-probe&viewMode=story');
+    await page.getByRole('link', { name: 'Item a' }).waitFor();
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.getByRole('link', { name: 'More c' }).click();
+    expect(await page.evaluate(() => location.hash)).toBe('#more-c');
+    await page.getByRole('link', { name: 'Item c' }).click();
+    const heading = page.getByRole('heading', { name: 'Page c' });
+    await expect(heading).toBeFocused();
+    const { y } = await box(heading);
+    expect(y).toBeGreaterThanOrEqual(59);
+    expect(y).toBeLessThan(110);
   });
 });
 

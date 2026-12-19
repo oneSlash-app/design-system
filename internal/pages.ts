@@ -27,7 +27,7 @@ interface Pages {
   show?: (beside: number | null) => void;
   /** Called once, when a swipe is let go */
   onStep: (to: number) => void;
-  /** A swipe this far in px steps. Default 42% of the width. */
+  /** A swipe this far in px steps, however fast. Default 42% of the width, or a flick. */
   past?: number;
   /** Whether the pages follow a finger. Default true. */
   canSwipe?: (e: PointerEvent) => boolean;
@@ -49,8 +49,11 @@ export function usePages(props: Pages) {
     let besideEl: HTMLElement | null = null;
     let width = 0;
     let timer: ReturnType<typeof setTimeout>;
+    // Copies of pages that were still leaving when the next change came, each this far from the current one
+    let trail: { el: HTMLElement; off: number }[] = [];
 
     const x = mover((at) => {
+      trail.forEach(({ el, off }) => { el.style.transform = `translateX(${at + off}px)`; });
       if (currentEl) currentEl.style.transform = at === 0 ? '' : `translateX(${at}px)`;
       if (besideEl) besideEl.style.transform = `translateX(${at + side * width}px)`;
     });
@@ -88,9 +91,13 @@ export function usePages(props: Pages) {
       if (!view) return;
       width = view.clientWidth;
       view.style.position = 'relative';
+      // `clip` leaves a sticky header in the page where it is. A browser without it keeps `hidden`.
       view.style.overflow = 'hidden';
+      view.style.overflow = 'clip';
     };
     const rest = () => {
+      trail.forEach(({ el }) => el.remove());
+      trail = [];
       setBeside(null, side);
       const view = latest.current.view();
       if (view) view.style.position = view.style.overflow = view.style.minHeight = '';
@@ -117,6 +124,13 @@ export function usePages(props: Pages) {
         hold();
         // Where the new page is now: it is beside already, or it comes in from its side
         const from = x.at + way * width;
+        if (besideEl && besideEl !== page(index)) {
+          const el = besideEl.cloneNode(true) as HTMLElement;
+          [el, ...Array.from(el.querySelectorAll('[id]'))].forEach((e) => e.removeAttribute('id'));
+          latest.current.view()?.appendChild(el);
+          trail.push({ el, off: side * width });
+        }
+        trail.forEach((t) => { t.off -= way * width; });
         release();
         current = index;
         currentEl = page(index);
@@ -157,9 +171,10 @@ export function usePages(props: Pages) {
             x.put(there ? Math.max(-width, Math.min(width, at)) : at * STRETCH);
           },
           onEnd: (_, velocity, cancelled) => {
-            const past = latest.current.past ?? width * STEP_AT;
+            const { past } = latest.current;
             x.speed = velocity;
-            if (cancelled || beside === null || -side * (x.at + velocity * AHEAD) < past || -side * x.at <= 0) {
+            const ahead = past === undefined ? velocity * AHEAD : 0;
+            if (cancelled || beside === null || -side * (x.at + ahead) < (past ?? width * STEP_AT) || -side * x.at <= 0) {
               home();
               return;
             }

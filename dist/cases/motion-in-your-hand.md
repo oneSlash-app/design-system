@@ -35,4 +35,4 @@ Motion that follows the hand tells a person that the app heard them. Motion that
 
 ## Native
 
-Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says.
+Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. On Apple, check the reduced-motion setting yourself first. Compose follows it by itself for its own animations. See the case 'Motion stops for a reader who asks'.
