@@ -8,12 +8,12 @@ export interface OnThisPageItem {
   /** The id of the heading on the page; the link goes to `#id` */
   id: string;
   label: string;
-  /** 3 is indented under the 2 above it. Default 2. */
+  /** 3 is indented under the 2 above it. A row does not draw it. Default 2. */
   level?: 2 | 3;
 }
 
 interface OnThisPageProps {
-  /** The page's headings, in page order. Fewer than two render nothing. */
+  /** The page's headings, in page order. Fewer than two render nothing. In a row only the level 2 items count toward the two. */
   items: OnThisPageItem[];
   /** Names the nav. Default 'On this page'. */
   'aria-label'?: string;

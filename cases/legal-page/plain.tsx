@@ -14,7 +14,8 @@ export default function LegalPagePlain() {
       <Stack gap="giant">
         <Alert type="info" variant="inline" message="Sample text. This is not a real agreement." autoDismiss={false} />
         <PageHeader level={1} title="Privacy policy" facts={[{ label: 'Last updated', value: 'Nov 16, 2026' }]} />
-        {/* Five short sections in one column, with no list beside them. The headings still have ids, so a section has an address. */}
+        {/* Five short sections in one column, with no list beside them. The headings still have ids, so a section has an address.
+            With no aside, PageShell gives them no scroll margin, so under a sticky header a link can land behind it. */}
         <Stack gap="xxlarge">
           <Stack gap="large">
             <Heading level={2} size="h5" id="legal-page-keep">1. What we keep</Heading>

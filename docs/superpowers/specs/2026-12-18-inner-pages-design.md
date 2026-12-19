@@ -68,10 +68,11 @@ Released markup stays byte-identical without the new props.
 ## Changed while building
 
 - **`blog-index` `lead`**: all ten cards are level 2 headings, the lead one too.
-- **`long-form-page` `with-posts`**: 'Back to top' goes to an `id` on the whole page, so the keyboard moves to the top too.
+- **`long-form-page` `with-posts`**: 'Back to top' goes to an `id` on the whole page, so the keyboard moves to the top too. A filter that finds nothing shows the words searched for, as the case 'Empty search' says. A long word wraps, because the left aside of `PageShell` breaks long words.
 - **`comparison-page` `highlight`**: all three columns fit on a phone (`minWidth="18rem"`). The cards come after the table.
 - **`support-page`**: a `CopyField` under the `mailto:` link, for a person with no mail app, as the case 'Contact page' has.
 - **`on-this-page`**: the case gained a line on `layout="row"`, and the lines a row made untrue now allow for it.
+- **`TableCell`** and **`TableHeaderCell`**: `highlighted` has three states. Unset is the released markup, false is no fill with the fade ready, and true is the fill.
 - **`useSlidingIndicator`**, an internal hook, gained an optional `reveal`. The row uses it to scroll sideways in its own way. Without it the hook works as before.
 
 ## Release

@@ -13843,20 +13843,42 @@ test.describe('long-form-page with-posts', () => {
     await expect(links(page).and(page.locator('[aria-current="page"]'))).toHaveCount(1);
   });
 
-  test('no match shows "No posts match" in a status and the article stays', async ({ page }) => {
+  test('no match shows the words searched for in a status and the article stays', async ({ page }) => {
     await open(page);
     const status = page.getByRole('status');
     await expect(status).toBeEmpty();
     // The same element keeps its place, so a screen reader hears its words change
     await status.evaluate((el) => el.setAttribute('data-kept', ''));
-    await filter(page).fill('zzz');
-    await expect(status).toHaveText('No posts match');
+    await filter(page).fill('  Zzz top ');
+    await expect(status).toHaveText('No posts match "Zzz top"');
     await expect(status).toHaveAttribute('data-kept', '');
     await expect(links(page)).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await filter(page).fill('');
     await expect(status).toBeEmpty();
     await expect(links(page)).toHaveCount(14);
+    // Spaces alone are not a search
+    await filter(page).fill('   ');
+    await expect(filter(page)).toHaveValue('   ');
+    await expect(status).toBeEmpty();
+    await expect(links(page)).toHaveCount(14);
+  });
+
+  test('at 1280 a long word that matches nothing wraps inside the list', async ({ page }) => {
+    await open(page, 1280);
+    const word = 'internationalization'.repeat(4);
+    await filter(page).fill(word);
+    const status = page.getByRole('status');
+    await expect(status).toHaveText(`No posts match "${word}"`);
+    const box = await status.evaluate((el) => {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      let aside = el.parentElement!;
+      while (getComputedStyle(aside).overflowY !== 'auto') aside = aside.parentElement!;
+      return { words: words.getBoundingClientRect().right, line: el.getBoundingClientRect().right, sideways: aside.scrollWidth - aside.clientWidth };
+    });
+    expect(box.words).toBeLessThanOrEqual(box.line + 0.5);
+    expect(box.sideways).toBe(0);
   });
 
   test('Cmd+K does not move focus to the filter', async ({ page }) => {

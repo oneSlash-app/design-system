@@ -321,7 +321,7 @@ Do:
 - Put the list in the `aside` of `PageShell` with `asideSide="start"`, so it is on the left. It shows from the `xl` breakpoint. Below that, the cards at the end take a reader from post to post.
 - Make the list a `Navigation` named 'Posts' of `MenuItem`s with `href`, newest first. Mark the open post with `isSelected` and `aria-current="page"`. A title stays on one line and a long one is cut at the end, so start a title with the words that tell it apart.
 - Put a `TextField` with `type="search"` and `aria-label="Filter posts"` at the top of the `Navigation`, over the posts. It narrows the list by title as a person types.
-- When nothing matches, show 'No posts match' in a `Paragraph` with `role="status"` that is on the page before its words change. The post stays as it is.
+- When nothing matches, show the words too, as 'No posts match "invoice"', in a `Paragraph` with `role="status"` that is on the page before its words change. The list is narrow, so this line takes the place of the `EmptyBox` in the case 'Empty search', and clearing the field brings the posts back. The post stays as it is.
 - End on the two cards of `newer-older` from the case 'Page end', for the posts on each side of the open one in the list. Then put a `Link` 'Back to top'.
 - Link 'Back to top' to an id on what holds the whole page, so the scroll and the next Tab both start at the top. On a site with a sticky header, that is the `<body>` or a wrapper around the header and the page, not the header.
 
@@ -411,7 +411,7 @@ export default function LongFormPageWithPosts() {
               </Stack>
             )}
             {/* Always on the page, so a screen reader hears its words when they change */}
-            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? 'No posts match' : ''}</Paragraph>
+            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? `No posts match "${query.trim()}"` : ''}</Paragraph>
           </Stack>
         </Navigation>
       }

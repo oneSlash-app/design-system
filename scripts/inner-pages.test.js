@@ -86,7 +86,8 @@ test('PageShell asideSide start puts the aside before the page in the markup', a
   assert.ok(out.indexOf('Posts') < out.indexOf('Page words'));
   assert.match(out, /\bml-xxlarge\b/);
   assert.doesNotMatch(out, /\bmr-xxlarge\b/);
-  const asideClasses = (html) => html.match(/<div class="(sticky [^"]*)"/)[1].split(' ').filter((c) => c !== 'ml-xxlarge' && c !== 'mr-xxlarge').sort();
+  // A long word wraps in the narrow column. The rest is the same as on the right
+  const asideClasses = (html) => html.match(/<div class="(sticky [^"]*)"/)[1].split(' ').filter((c) => !['ml-xxlarge', 'mr-xxlarge', 'break-words'].includes(c)).sort();
   assert.deepEqual(asideClasses(out), asideClasses(await shell({})));
 });
 

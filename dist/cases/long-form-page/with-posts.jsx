@@ -48,7 +48,7 @@ export default function LongFormPageWithPosts() {
                 {shown.map(function (post) { return (<MenuItem key={post.id} size="small" href={"#".concat(post.id)} label={post.title} isSelected={post === open} aria-current={post === open ? 'page' : undefined}/>); })}
               </Stack>)}
             {/* Always on the page, so a screen reader hears its words when they change */}
-            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? 'No posts match' : ''}</Paragraph>
+            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? "No posts match \"".concat(query.trim(), "\"") : ''}</Paragraph>
           </Stack>
         </Navigation>}>
       <Stack gap="giant">

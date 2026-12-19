@@ -20,9 +20,10 @@ var PageShell = React.forwardRef(function PageShell(_a, ref) {
       </main>);
     }
     if (aside) {
-        // The page column and the aside sit side by side from xl, centered together. The aside is on the right, or on the left with asideSide="start"
+        // The page column and the aside sit side by side from xl, centered together. The aside is on the right, or on the left with asideSide="start",
+        // where a long word, such as one typed in a filter, wraps inside the 220px
         var start = asideSide === 'start';
-        var asideColumn = (<div className={"sticky top-[calc(var(--os-header-offset,0px)+1.5rem)] ".concat(start ? 'ml-xxlarge' : 'mr-xxlarge', " mt-giant hidden max-h-[calc(100dvh-var(--os-header-offset,0px)-3rem)] w-[220px] shrink-0 overflow-y-auto xl:block")}>
+        var asideColumn = (<div className={"sticky top-[calc(var(--os-header-offset,0px)+1.5rem)] ".concat(start ? 'ml-xxlarge break-words' : 'mr-xxlarge', " mt-giant hidden max-h-[calc(100dvh-var(--os-header-offset,0px)-3rem)] w-[220px] shrink-0 overflow-y-auto xl:block")}>
         {aside}
       </div>);
         return (<main ref={ref} className={"min-h-screen [&_:is(h2,h3)[id]]:scroll-mt-[var(--os-header-offset,0px)] ".concat(className)} {...rest}>

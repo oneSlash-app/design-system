@@ -23,7 +23,7 @@ module.exports = {
   do: [
     "Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.",
     "Use `PageHeader` with `level={1}`: one level 1 title, 'Terms of service' or 'Privacy policy', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.",
-    "Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page, if there is one.",
+    "Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page, if there is one. `PageShell` gives it a scroll margin under a sticky header only when it has an `aside`, as `sections` does. In `plain` a link to a section can land behind that header.",
     "In `sections`, put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with the same labels as the headings.",
     'Write paragraphs and `List`s at reading width, one idea to a paragraph. Use `marker="dot"` for what a term covers and `marker="number"` for steps in order.',
     "Name who the text is between, once, in the first section: 'Acme' and 'you'.",

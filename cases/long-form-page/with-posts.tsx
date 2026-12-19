@@ -77,7 +77,7 @@ export default function LongFormPageWithPosts() {
               </Stack>
             )}
             {/* Always on the page, so a screen reader hears its words when they change */}
-            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? 'No posts match' : ''}</Paragraph>
+            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? `No posts match "${query.trim()}"` : ''}</Paragraph>
           </Stack>
         </Navigation>
       }
