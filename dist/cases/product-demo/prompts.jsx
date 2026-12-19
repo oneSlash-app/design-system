@@ -114,7 +114,7 @@ export default function ProductDemoPrompts() {
         <Stack gap="large">
           <Cluster justify="between">
             <Cluster>
-              {prompts.map(function (p, i) { return (<Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={function () { return ask(i); }}/>); })}
+              {prompts.map(function (p, i) { return (<Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon={MessageSquare} label={p.question} onClickButton={function () { return ask(i); }}/>); })}
             </Cluster>
             <Tag variant="textOnly" size="small" label="Example"/>
           </Cluster>

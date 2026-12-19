@@ -89,6 +89,15 @@ var start = function (el, at, by) {
 var springBack = function (press) {
     var _a;
     (_a = press.run) === null || _a === void 0 ? void 0 : _a.stop();
+    var end = function () {
+        press.held.clear();
+        shared().presses.delete(press.el);
+    };
+    // A part taken out of the page while it was held has nothing left to show
+    if (!press.el.isConnected) {
+        end();
+        return;
+    }
     press.run = runSpring({
         from: press.at,
         velocity: press.speed,
@@ -96,14 +105,17 @@ var springBack = function (press) {
         spring: 'press',
         precision: 0.004,
         onFrame: function (at, speed) {
+            var _a;
+            if (!press.el.isConnected) {
+                (_a = press.run) === null || _a === void 0 ? void 0 : _a.stop();
+                end();
+                return;
+            }
             press.at = at;
             press.speed = speed;
             draw(press);
         },
-        onEnd: function () {
-            press.held.clear();
-            shared().presses.delete(press.el);
-        },
+        onEnd: end,
     });
 };
 // `now` when the browser took the pointer, so the press should not show as one

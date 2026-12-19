@@ -107,6 +107,15 @@ const start = (el: HTMLElement, at: { x: number; y: number } | null, by: { point
 
 const springBack = (press: Press) => {
   press.run?.stop();
+  const end = () => {
+    press.held.clear();
+    shared().presses.delete(press.el);
+  };
+  // A part taken out of the page while it was held has nothing left to show
+  if (!press.el.isConnected) {
+    end();
+    return;
+  }
   press.run = runSpring({
     from: press.at,
     velocity: press.speed,
@@ -114,14 +123,16 @@ const springBack = (press: Press) => {
     spring: 'press',
     precision: 0.004,
     onFrame: (at, speed) => {
+      if (!press.el.isConnected) {
+        press.run?.stop();
+        end();
+        return;
+      }
       press.at = at;
       press.speed = speed;
       draw(press);
     },
-    onEnd: () => {
-      press.held.clear();
-      shared().presses.delete(press.el);
-    },
+    onEnd: end,
   });
 };
 

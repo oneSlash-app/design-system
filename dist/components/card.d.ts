@@ -1,5 +1,6 @@
 import React from 'react';
 import type { icons } from 'lucide-react';
+import type { IconComponent } from './iconSlot';
 type IconName = keyof typeof icons;
 export interface CardProps {
     /** `box` sits on the panel color with padding. `open` has no color and no padding, for a picture card or a ruled grid. Default `box`. */
@@ -11,8 +12,8 @@ export interface CardProps {
      * `start` is a lead card: from `md` the picture sits beside the words in two equal columns, on a phone above them. The title is h4 size and the body is body1. The icon, the number and the words share the second column, and `wordsAt="foot"` puts the words at the bottom of that column. Without a `picture` it is one column. Default `top`.
      */
     picturePlacement?: 'top' | 'foot' | 'start';
-    /** An icon at the top of the card. Give this or `number`. */
-    icon?: IconName;
+    /** An icon at the top of the card: a Lucide icon name, or an icon component such as `Flag` from `lucide-react`, or an element (`<Flag />`). With a component or an element only that icon is bundled. Give this or `number`. */
+    icon?: IconName | IconComponent | React.ReactElement;
     /** A number at the top of the card, shown with two digits: 1 is 01. */
     number?: number;
     /** An image, or a panel of real UI (a demo card). In a link card it grows a little on hover and on focus, unless the reader asks for reduced motion. */

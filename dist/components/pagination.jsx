@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from './button';
 import IconButton from './iconButton';
 import { formatCount } from './formatNumber';
@@ -76,14 +77,14 @@ export default function Pagination(_a) {
     </span>);
     if (variant === 'compact') {
         return (<nav ref={navRef} aria-label={ariaLabel} className="flex items-center gap-1">
-        <IconButton ref={prevRef} color="iconOnly" size="tiny" state={atFirst ? 'disabled' : 'enabled'} iconName="ChevronLeft" ariaLabel="Previous page" href={prevHref} onClick={function () { return go(shown - 1, 'prev'); }} {...prevRel}/>
+        <IconButton ref={prevRef} color="iconOnly" size="tiny" state={atFirst ? 'disabled' : 'enabled'} icon={ChevronLeft} ariaLabel="Previous page" href={prevHref} onClick={function () { return go(shown - 1, 'prev'); }} {...prevRel}/>
         {live}
-        <IconButton ref={nextRef} color="iconOnly" size="tiny" state={atLast ? 'disabled' : 'enabled'} iconName="ChevronRight" ariaLabel="Next page" href={nextHref} onClick={function () { return go(shown + 1, 'next'); }} {...nextRel}/>
+        <IconButton ref={nextRef} color="iconOnly" size="tiny" state={atLast ? 'disabled' : 'enabled'} icon={ChevronRight} ariaLabel="Next page" href={nextHref} onClick={function () { return go(shown + 1, 'next'); }} {...nextRel}/>
       </nav>);
     }
     return (<nav ref={navRef} aria-label={ariaLabel} className="flex items-center justify-between gap-2">
-      <Button ref={prevRef} size="small" type="tertiary" state={atFirst ? 'disabled' : 'enabled'} label="Previous" decoIcon="ChevronLeft" aria-label="Previous page" href={prevHref} onClickButton={function () { return go(shown - 1, 'prev'); }} {...prevRel}/>
+      <Button ref={prevRef} size="small" type="tertiary" state={atFirst ? 'disabled' : 'enabled'} label="Previous" decoIcon={ChevronLeft} aria-label="Previous page" href={prevHref} onClickButton={function () { return go(shown - 1, 'prev'); }} {...prevRel}/>
       {live}
-      <Button ref={nextRef} size="small" type="tertiary" state={atLast ? 'disabled' : 'enabled'} label="Next" actionIcon="ChevronRight" aria-label="Next page" href={nextHref} onClickButton={function () { return go(shown + 1, 'next'); }} {...nextRel}/>
+      <Button ref={nextRef} size="small" type="tertiary" state={atLast ? 'disabled' : 'enabled'} label="Next" actionIcon={ChevronRight} aria-label="Next page" href={nextHref} onClickButton={function () { return go(shown + 1, 'next'); }} {...nextRel}/>
     </nav>);
 }

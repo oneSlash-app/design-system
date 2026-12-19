@@ -364,7 +364,7 @@ export default function ProductDemoPrompts() {
           <Cluster justify="between">
             <Cluster>
               {prompts.map((p, i) => (
-                <Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={() => ask(i)} />
+                <Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon={MessageSquare} label={p.question} onClickButton={() => ask(i)} />
               ))}
             </Cluster>
             <Tag variant="textOnly" size="small" label="Example" />

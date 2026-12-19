@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import NextLink from 'next/link';
+import { Search, SearchX } from 'lucide-react';
 import Modal from './modal';
 import TextField from './textField';
 import Button from './button';
@@ -184,7 +185,7 @@ export default function SearchDialog({
         {failed ? (
           <EmptyBox
             size="small"
-            icon="SearchX"
+            icon={SearchX}
             text="Search is not working right now."
             secondText="Check your connection, then try again."
             action={
@@ -203,7 +204,7 @@ export default function SearchDialog({
         ) : empty ? (
           <EmptyBox
             size="small"
-            icon="Search"
+            icon={Search}
             text={`No results for "${words}"`}
             secondText="Check the spelling, or search for fewer words."
             action={

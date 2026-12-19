@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import IconButton from './iconButton';
 import { shouldAutoDismiss } from '../internal/alert';
 var bgClassMap = {
@@ -25,6 +26,7 @@ export default function Alert(_a) {
     // Auto-dismiss pauses while the toast is hovered or focused
     var _k = useState(false), isPaused = _k[0], setIsPaused = _k[1];
     var remainingMs = useRef(AUTO_DISMISS_MS);
+    var closeTimer = useRef();
     useEffect(function () {
         if (open) {
             setShouldRender(true);
@@ -57,11 +59,14 @@ export default function Alert(_a) {
     var handleClose = function () {
         setIsVisible(false);
         // Wait for animation to complete before unmounting
-        setTimeout(function () {
+        clearTimeout(closeTimer.current);
+        closeTimer.current = setTimeout(function () {
             setShouldRender(false);
             onClose === null || onClose === void 0 ? void 0 : onClose();
         }, EXIT_MS);
     };
+    // An alert taken away while it is closing does not call onClose afterwards
+    useEffect(function () { return function () { return clearTimeout(closeTimer.current); }; }, []);
     if (!shouldRender)
         return null;
     var bgClasses = (_b = bgClassMap[type]) !== null && _b !== void 0 ? _b : bgClassMap.default;
@@ -79,7 +84,7 @@ export default function Alert(_a) {
       </div>
       {(showAction || showCloseButton) && (<div className={showAction ? 'ml-4 flex flex-shrink-0 items-center gap-2' : 'ml-4'}>
           {showAction && action}
-          {showCloseButton && (<IconButton color="iconOnly" state="enabled" size="small" iconName="X" ariaLabel={closeLabel} onClick={handleClose}/>)}
+          {showCloseButton && (<IconButton color="iconOnly" state="enabled" size="small" icon={X} ariaLabel={closeLabel} onClick={handleClose}/>)}
         </div>)}
     </div>);
     if (variant === 'inline') {

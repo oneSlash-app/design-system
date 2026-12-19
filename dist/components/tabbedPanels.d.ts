@@ -1,11 +1,13 @@
 import React from 'react';
+import type { IconSource } from './iconSlot';
 import type { AutoAdvanceHold } from './useAutoAdvance';
 export interface TabbedPanelsItem {
     /** Unique among the items. Makes the tab id `${id}-${item.id}-tab` and the panel id `${id}-${item.id}-panel`. */
     id: string;
     label: string;
     secondLabel?: string;
-    decoIcon?: string;
+    /** A Lucide icon name, or an icon component or element. With a component or an element only that icon is bundled. */
+    decoIcon?: IconSource;
     panel: React.ReactNode;
 }
 export interface TabbedPanelsProps extends Partial<AutoAdvanceHold> {

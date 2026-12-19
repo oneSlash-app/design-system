@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import NextLink from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import Icon from './icon';
 import Figure from './figure';
 import Image from './image';
@@ -35,7 +36,7 @@ export default function LinkCard({ href, title, caption, description, image, ext
   );
   const arrow = (
     <Icon
-      name="ArrowUpRight"
+      icon={ArrowUpRight}
       size="small"
       color="secondary"
       className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"

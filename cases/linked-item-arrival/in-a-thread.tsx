@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Link as LinkIcon } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -127,7 +128,7 @@ export default function LinkedItemArrivalInAThread() {
                       color="iconOnly"
                       state="enabled"
                       size="small"
-                      iconName="Link"
+                      icon={LinkIcon}
                       ariaLabel={`Copy link to the message from ${m.from}`}
                       onClick={() => copyLink(m)}
                     />

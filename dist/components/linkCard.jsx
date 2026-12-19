@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import NextLink from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import Icon from './icon';
 import Figure from './figure';
 import Image from './image';
@@ -17,7 +18,7 @@ export default function LinkCard(_a) {
       {description && <span className="text-body2 text-fg-secondary">{description}</span>}
       {caption && <span className="font-mono text-caption text-fg-secondary">{caption}</span>}
     </span>);
-    var arrow = (<Icon name="ArrowUpRight" size="small" color="secondary" className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"/>);
+    var arrow = (<Icon icon={ArrowUpRight} size="small" color="secondary" className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"/>);
     var look = "rounded-container bg-background-panel p-large transition-colors hover:bg-background-accent200 motion-reduce:transition-none ".concat(focusRing, " ").concat(className);
     var content = image ? (<>
       <Figure crop={16 / 9} radius="control">

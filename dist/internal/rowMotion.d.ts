@@ -12,6 +12,7 @@ interface RowMotion {
     onAway?: (id: string) => void;
 }
 export declare function useRowMotion({ ids, onMove, onAway }: RowMotion): {
+    /** The same function for a row id on every render, so React does not detach and attach each row's ref each time */
     rowRef: (id: string) => (el: HTMLElement | null) => void;
     /** The row's button was pressed: if the app takes the row out, it leaves to the end side */
     press: (id: string) => void;

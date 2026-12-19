@@ -46,7 +46,7 @@ interface ButtonProps extends React.AriaAttributes {
 }
 
 /** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
-const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button({
+const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement | HTMLAnchorElement>> = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button({
   size,
   type,
   color = 'default',

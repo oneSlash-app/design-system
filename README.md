@@ -14,7 +14,7 @@ The package ships Tailwind class names, CSS variables and untranspiled `.jsx`. E
 2. **Tailwind v3:** `presets: [require("oneslash-design-system/tailwind")]` (toggle) or `oneslash-design-system/tailwind-auto` (OS). Without the preset the components render unstyled.
 3. **Tailwind v4:** import `oneslash-design-system/theme.css` (toggle) or `theme-auto.css` (OS), plus `typography.css` if you want the type scale.
 4. **Next.js:** `transpilePackages: ["oneslash-design-system"]` in `next.config`.
-5. **Scan the components:** v3 `content` gets `./node_modules/oneslash-design-system/dist/**/*.{js,jsx}`; v4 CSS gets `@source "../node_modules/oneslash-design-system/dist/**/*.jsx";`.
+5. **Scan the components:** v3 `content` gets `./node_modules/oneslash-design-system/dist/{components,internal}/**/*.{js,jsx}`; v4 CSS gets `@source "../node_modules/oneslash-design-system/dist/**/*.jsx";`. In v3, do not scan all of `dist`: `dist/browser` holds two large minified files that add about 20 seconds to each Tailwind v3 build. If you import the case examples, also scan `dist/cases/**/*.jsx`.
 6. **Load the fonts:** the package names Inter (`font-inter`) and Fira Code (`font-mono`, for code, identifiers and type names; use it with `text-code`, the 14px weight-300 code style) but does not ship them. Load both under their real family names, for example with one Google Fonts link in `<head>`:
 
 ```html
@@ -70,7 +70,7 @@ import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 
 ## Design cases
 
-A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.44.0 has 183: eighteen rules and 165 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs, list order and moves, long jobs, and copies that fall behind their source.
+A case is one design situation with oneSlash's answer to it. A rule case has one answer, such as "an agent asks before a risky action". A design case has one to four options, each with a line on when to use it and a working example built only from this package. 2.45.0 has 183: eighteen rules and 165 design cases for auth pages, confirms and modals, states, chat and agent interfaces, settings and menus, shells and navigation, dashboards and billing, marketing and content pages, forms with dates and files, onboarding, history and charts, cookies, newsletters, plan comparison, tool servers, sharing, undo and audit logs, list order and moves, long jobs, and copies that fall behind their source.
 
 - `oneslash-design-system/cases.json` lists every case with its rule text, options, Do and Don't lines, and the source of each example.
 - `oneslash-design-system/cases/<id>.md` is one case as text, and `oneslash-design-system/cases/<id>/<option>.jsx` is the example itself.
@@ -127,8 +127,8 @@ The hosted server answers for the version the docs site runs, which may differ f
 A plain HTML page, such as a claude.ai artifact, cannot import from npm. `dist/browser/` holds the package as files a page loads with two tags, from a CDN copy of the npm package. Name the version you want in the address:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.44.0/dist/browser/ods-default.css">
-<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.44.0/dist/browser/ods.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.45.0/dist/browser/ods-default.css">
+<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.45.0/dist/browser/ods.js"></script>
 ```
 
 - `ods.js` puts every part on `window.OneSlash`, with React 18 inside. `OneSlash.createRoot` mounts a tree. `OneSlash.html` writes markup without JSX: `` html`<${Button} label="Save" />` ``.

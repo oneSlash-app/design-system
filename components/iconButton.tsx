@@ -32,7 +32,7 @@ interface IconButtonProps extends React.AriaAttributes {
 }
 
 /** The ref reaches the `<button>`, or the `<a>` when `href` is set, so a page can move focus to it */
-const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonProps>(function IconButton({
+const IconButton: React.ForwardRefExoticComponent<IconButtonProps & React.RefAttributes<HTMLButtonElement | HTMLAnchorElement>> = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonProps>(function IconButton({
   color,
   state,
   size,

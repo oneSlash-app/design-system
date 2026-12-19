@@ -22,8 +22,9 @@ export function flip(draw: (id: string, el: HTMLElement, y: number) => void) {
       const changed = order !== null && now !== order;
       order = now;
       const gone: (Row & { id: string })[] = [];
+      const shown = new Map(entries);
       rows.forEach((row, id) => {
-        if (entries.some(([other, el]) => other === id && el === row.el)) return;
+        if (shown.get(id) === row.el) return;
         row.y.stop();
         rows.delete(id);
         gone.push({ ...row, id });

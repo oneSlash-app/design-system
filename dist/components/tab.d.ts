@@ -1,4 +1,5 @@
 import React from 'react';
+import { type IconSource } from './iconSlot';
 type RouterLike = {
     push: (url: string) => void;
 };
@@ -9,7 +10,8 @@ type TabProps = {
     isSelected: boolean;
     onClickTab: () => void;
     onClickActionIcon?: any;
-    decoIcon?: string;
+    /** A Lucide icon name, or an icon component or element. With a component or an element only that icon is bundled. */
+    decoIcon?: IconSource;
     actionIcon?: string;
     router?: RouterLike;
     size?: 'medium' | 'small' | 'tiny';

@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.45.0] - 2026-12-19
+
+Fixes from a review of speed and stability. Apps get them with no change to their code, apart from the scan glob below.
+
+### Changed
+
+- **Tailwind v3 apps: change the scan glob** to `./node_modules/oneslash-design-system/dist/{components,internal}/**/*.{js,jsx}`. The old glob, `dist/**/*.{js,jsx}`, also read the two large files in `dist/browser`, which added 20 to 40 seconds to each CSS build. Add `dist/cases/**/*.jsx` if you import the case examples. Tailwind v4 needs no change.
+- `Pagination`, `SearchDialog`, `LinkCard`, `NumberedRow` and `Alert` import their own icons. They no longer load the whole icon set to draw one or two icons.
+- `Card` `icon`, `Tab` `decoIcon` and `TabbedPanels` `decoIcon` also take an icon component (`Flag` from `lucide-react`) or an element. A name still works.
+- `ItemList` with `onReorder` or `rowAction` does less work on each render. With 2000 rows, choosing a row takes about a quarter less time.
+- Five case examples pass icon components in place of names. They look the same.
+
+### Fixed
+
+- React 18: five examples dropped their server HTML while hydrating and logged "This Suspense boundary received an update before it finished hydrating". None does now.
+- A `Button` taken out of the page while held no longer animates for a second after the pointer lifts.
+- `Alert` no longer calls `onClose` after it was unmounted while closing.
+- The type files of `Button`, `IconButton` and `SourceCard` no longer depend on the order the source files are read in. A new test checks this for every part.
+
+### Internal
+
+- CI runs the interaction tests in a browser on every pull request and before every release.
+- `docs/performance-review-2026-12-19.md` holds the review, its numbers and the scripts that repeat them.
+
 ## [2.44.0] - 2026-12-19
 
 Motion that answers the hand. What you press gives way and springs back, what you hold follows you and keeps your speed, what you open is quick, and pages slide or grow out of their card. Apps get most of this with no change to their code.

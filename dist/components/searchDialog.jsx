@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import NextLink from 'next/link';
+import { Search, SearchX } from 'lucide-react';
 import Modal from './modal';
 import TextField from './textField';
 import Button from './button';
@@ -113,10 +114,10 @@ export default function SearchDialog(_a) {
         <p role="status" className={hideStatus ? 'sr-only' : 'text-caption text-fg-secondary'}>
           {statusText}
         </p>
-        {failed ? (<EmptyBox size="small" icon="SearchX" text="Search is not working right now." secondText="Check your connection, then try again." action={<Button size="medium" type="secondary" state="enabled" label="Try Again" onClickButton={function () {
+        {failed ? (<EmptyBox size="small" icon={SearchX} text="Search is not working right now." secondText="Check your connection, then try again." action={<Button size="medium" type="secondary" state="enabled" label="Try Again" onClickButton={function () {
                     focusField();
                     onRetry === null || onRetry === void 0 ? void 0 : onRetry();
-                }}/>}/>) : empty ? (<EmptyBox size="small" icon="Search" text={"No results for \"".concat(words, "\"")} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={function () {
+                }}/>}/>) : empty ? (<EmptyBox size="small" icon={Search} text={"No results for \"".concat(words, "\"")} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={function () {
                     focusField();
                     onQueryChange('');
                 }}/>}/>) : (listOpen && (

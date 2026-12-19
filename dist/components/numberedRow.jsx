@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import Icon from './icon';
 import Surface from './surface';
 // A numbered row with the thing it is about beside it. From the 2xl breakpoint
@@ -12,7 +13,7 @@ export default function NumberedRow(_a) {
         <h3 className="text-h5 text-fg-primary md:text-h4">{title}</h3>
         {children && (<div className="flex max-w-measure-body flex-col gap-large text-body1 text-fg-secondary">{children}</div>)}
         {proof && (<p className="flex items-start gap-medium text-body2 text-fg-primary">
-            <Icon name="Check" size="small" color="success" className="mt-0.5 shrink-0"/>
+            <Icon icon={Check} size="small" color="success" className="mt-0.5 shrink-0"/>
             {proof}
           </p>)}
       </div>

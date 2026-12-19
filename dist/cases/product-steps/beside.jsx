@@ -1,5 +1,5 @@
 'use client';
-import { Bot, BookOpen, MessageSquare } from 'lucide-react';
+import { Bot, BookOpen, Building2, FolderOpen, MessageSquare, Sparkles, Users } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import SectionIntro from '../../components/sectionIntro';
 import Surface from '../../components/surface';
@@ -23,7 +23,7 @@ var steps = [
     {
         id: 'workspace',
         label: 'Make a workspace',
-        decoIcon: 'Building2',
+        decoIcon: Building2,
         panel: (<Surface padding="medium">
         <Stack gap="medium">
           <Heading level={3}>Make a workspace</Heading>
@@ -35,7 +35,7 @@ var steps = [
     {
         id: 'invite',
         label: 'Invite your team',
-        decoIcon: 'Users',
+        decoIcon: Users,
         panel: (<Surface padding="medium">
         <Stack gap="medium">
           <Heading level={3}>Invite your team</Heading>
@@ -47,7 +47,7 @@ var steps = [
     {
         id: 'connect',
         label: 'Connect your docs',
-        decoIcon: 'FolderOpen',
+        decoIcon: FolderOpen,
         panel: (<Surface padding="medium">
         <Stack gap="medium">
           <Heading level={3}>Connect your docs</Heading>
@@ -62,7 +62,7 @@ var steps = [
     {
         id: 'ask',
         label: 'Ask a question',
-        decoIcon: 'MessageSquare',
+        decoIcon: MessageSquare,
         panel: (<Surface padding="medium">
         <Stack gap="medium">
           <Heading level={3}>Ask a question</Heading>
@@ -75,7 +75,7 @@ var steps = [
     {
         id: 'answer',
         label: 'Check the answer',
-        decoIcon: 'Sparkles',
+        decoIcon: Sparkles,
         panel: (<Surface padding="medium">
         <Stack gap="medium">
           <Heading level={3}>Check the answer</Heading>
