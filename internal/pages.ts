@@ -170,11 +170,15 @@ export function usePages(props: Pages) {
             setBeside(there ? next : null, way);
             x.put(there ? Math.max(-width, Math.min(width, at)) : at * STRETCH);
           },
-          onEnd: (_, velocity, cancelled) => {
-            const { past } = latest.current;
+          onEnd: (delta, velocity, cancelled) => {
+            const { past, count } = latest.current;
             x.speed = velocity;
+            // The finger's way decides, and not only the place: the page may have been caught while it was still coming in
+            const way = delta < 0 ? 1 : -1;
+            const to = current + way;
             const ahead = past === undefined ? velocity * AHEAD : 0;
-            if (cancelled || beside === null || -side * (x.at + ahead) < (past ?? width * STEP_AT) || -side * x.at <= 0) {
+            const far = -way * ((past === undefined && way === side ? x.at : delta) + ahead);
+            if (cancelled || delta === 0 || to < 0 || to >= count || far < (past ?? width * STEP_AT)) {
               home();
               return;
             }
@@ -182,7 +186,7 @@ export function usePages(props: Pages) {
               x.speed = 0;
               home();
             }, ANSWER);
-            latest.current.onStep(beside);
+            latest.current.onStep(to);
           },
         });
         return () => {

@@ -99,6 +99,21 @@ test.describe('Pager', () => {
     await expect(calls(page)).toHaveText('2 1');
   });
 
+  test('a page caught as it comes in and pushed on goes on, or on to the next', async ({ page }) => {
+    await open(page, 'pager-probe');
+    // Page 2 comes in from the right. A push to the left is never a step back to page 1.
+    await page.getByRole('button', { name: 'Next' }).evaluate((b) => (b as HTMLElement).click());
+    await swipe(page.locator('[data-page]').first().locator('../..'), { at: { x: 200, y: 250 }, dx: -24, steps: 3, pause: 150 });
+    await only(page, 2);
+    await expect(calls(page)).toHaveText('');
+    await page.getByRole('button', { name: 'Previous' }).click();
+    await only(page, 1);
+    await page.getByRole('button', { name: 'Next' }).evaluate((b) => (b as HTMLElement).click());
+    await swipe(page.locator('[data-page]').first().locator('../..'), { at: { x: 250, y: 250 }, dx: -120, steps: 3 });
+    await only(page, 3);
+    await expect(calls(page)).toHaveText('3');
+  });
+
   test('it follows the finger back past where it began', async ({ page }) => {
     await open(page, 'pager-probe');
     await swipe(at(page, 1), { at: { x: 180, y: 250 }, dx: -80, pause: 20, letGo: false });
