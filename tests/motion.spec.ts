@@ -82,6 +82,7 @@ test.describe('Press', () => {
 
   test('a wide row and a linked card give way a little and do not lean; a plain card does nothing', async ({ page }) => {
     const held = async (el: Locator) => {
+      await el.scrollIntoViewIfNeeded();
       const before = await box(el);
       const [x, y] = [before.x + before.width / 2, before.y + before.height / 2];
       await page.mouse.move(x, y);
@@ -294,7 +295,8 @@ test.describe('Switch', () => {
     expect(await knob(page)).toBeGreaterThan(18);
     await page.mouse.up();
     await expect(calls(page)).toHaveText('true');
-    await expect.poll(() => knob(page)).toBeCloseTo(20, 0);
+    // The track's own padding has grown by half a px too
+    await expect.poll(() => knob(page)).toBeCloseTo(20.5, 1);
   });
 
   test('a short drag goes back and calls nothing, and is not a click', async ({ page }) => {
@@ -449,7 +451,7 @@ test.describe('Open', () => {
 
   test("a Select's list grows in height only", async ({ page }) => {
     await open(page, 'open-probe');
-    const seen = await page.getByRole('combobox').evaluate(async (el) => {
+    const seen = await page.getByRole('combobox', { name: 'Letter' }).evaluate(async (el) => {
       const out: number[][] = [];
       (el as HTMLElement).click();
       for (let i = 0; i < 30; i++) {
@@ -469,7 +471,7 @@ test.describe('Open', () => {
     await page.locator('#people').fill('Ada');
     const list = page.getByRole('listbox', { name: 'People' });
     await expect(list).toBeVisible();
-    const style = await list.evaluate((e) => getComputedStyle(e.parentElement!).transitionDuration);
+    const style = await list.evaluate((e) => getComputedStyle(e.closest('[data-popper-placement]')!.firstElementChild!).transitionDuration);
     expect(style).toBe('0.184s');
     await expect.poll(() => list.evaluate((e) => e.getBoundingClientRect().width === (e as HTMLElement).offsetWidth)).toBe(true);
   });

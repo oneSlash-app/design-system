@@ -47,7 +47,7 @@ export var PressProbe = {
         <div style={{ width: 300 }}><Card title="Plain card" body="Words."/></div>
         <Button {...button} label="Linked button" href="#linked"/>
         <div style={{ width: 300 }}><MenuItem label="Linked row" href="#row"/></div>
-        <IconButton size="large" state="enabled" color="tertiary" iconName="Plus" aria-label="Add"/>
+        <IconButton size="large" state="enabled" color="tertiary" iconName="Plus" ariaLabel="Add"/>
         <Tag variant="contained" size="medium" label="Design" onClick={function () { }}/>
         <div style={{ width: 300 }}><LinkCard title="Link card" href="#link-card"/></div>
         <div style={{ width: 300 }}><LinkRows items={[{ label: "Notes", href: "#notes" }]}/></div>
