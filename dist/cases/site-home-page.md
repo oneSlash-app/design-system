@@ -219,7 +219,7 @@ Uses: `Accordion`, `Button`, `Card`, `CardGrid`, `CardStrip`, `Closing`, `Cluste
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Bot, MessageSquare } from 'lucide-react';
+import { BookOpen, Bot, Calendar, FileText, Flag, ListChecks, MessageSquare, Sparkles, User } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import SiteHeader from 'oneslash-design-system/components/siteHeader';
 import SiteSection from 'oneslash-design-system/components/siteSection';
@@ -267,12 +267,12 @@ const mark = (i: number) =>
 const tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase'];
 
 const strip = [
-  { icon: 'ListChecks', title: 'One plan for every team', body: 'Every team sees the same plan, and what changed since yesterday.' },
-  { icon: 'User', title: 'Every task has one owner', body: 'The name and the date sit under each task.' },
-  { icon: 'FileText', title: 'Notes beside the work', body: 'Meeting notes link to the tasks they talk about.' },
-  { icon: 'Flag', title: 'See where each plan stands', body: 'A tag on each plan shows if it is on track, late or done.' },
-  { icon: 'Sparkles', title: 'An agent that knows the plan', body: 'Ask what is late and get an answer with links.' },
-  { icon: 'Calendar', title: 'The week at a glance', body: 'Every Friday, a short note of what moved and what is still open.' },
+  { icon: ListChecks, title: 'One plan for every team', body: 'Every team sees the same plan, and what changed since yesterday.' },
+  { icon: User, title: 'Every task has one owner', body: 'The name and the date sit under each task.' },
+  { icon: FileText, title: 'Notes beside the work', body: 'Meeting notes link to the tasks they talk about.' },
+  { icon: Flag, title: 'See where each plan stands', body: 'A tag on each plan shows if it is on track, late or done.' },
+  { icon: Sparkles, title: 'An agent that knows the plan', body: 'Ask what is late and get an answer with links.' },
+  { icon: Calendar, title: 'The week at a glance', body: 'Every Friday, a short note of what moved and what is still open.' },
 ] as const;
 
 // A copy of the case 'Product demo', option prompts: the same limits and timings (a test keeps them the same).
@@ -421,7 +421,7 @@ export default function SiteHomePageProductFirst() {
               {/* The tag wraps with the questions, so on a phone it lines up with them. */}
               <Cluster>
                 {prompts.map((p, i) => (
-                  <Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon="MessageSquare" label={p.question} onClickButton={() => ask(i)} />
+                  <Button key={p.question} size="large" type="tertiary" state="enabled" decoIcon={MessageSquare} label={p.question} onClickButton={() => ask(i)} />
                 ))}
                 <Tag variant="textOnly" size="small" label="Example" />
               </Cluster>

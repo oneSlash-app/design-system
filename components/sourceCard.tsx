@@ -34,7 +34,7 @@ interface SourceCardProps {
 // no hover, no pointer. It fills the width of its parent, so a Grid cell gives it its size.
 // Like Link, it only sets new-tab attributes and shows no extra icon.
 /** The ref reaches the link or the button, so a page can move focus back to the card that opened something. A static card has no ref target. */
-const SourceCard = forwardRef<HTMLAnchorElement | HTMLButtonElement, SourceCardProps>(function SourceCard({
+const SourceCard: React.ForwardRefExoticComponent<SourceCardProps & React.RefAttributes<HTMLButtonElement | HTMLAnchorElement>> = forwardRef<HTMLAnchorElement | HTMLButtonElement, SourceCardProps>(function SourceCard({
   icon,
   title,
   meta,

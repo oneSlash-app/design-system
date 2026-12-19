@@ -29,7 +29,7 @@ Uses: `Button`, `Cluster`, `Grid`, `Heading`, `List`, `Message`, `PageSection`, 
 
 ```tsx
 'use client';
-import { Bot, BookOpen, MessageSquare } from 'lucide-react';
+import { Bot, BookOpen, Building2, FolderOpen, MessageSquare, Sparkles, Users } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 import Surface from 'oneslash-design-system/components/surface';
@@ -55,7 +55,7 @@ const steps = [
   {
     id: 'workspace',
     label: 'Make a workspace',
-    decoIcon: 'Building2',
+    decoIcon: Building2,
     panel: (
       <Surface padding="medium">
         <Stack gap="medium">
@@ -69,7 +69,7 @@ const steps = [
   {
     id: 'invite',
     label: 'Invite your team',
-    decoIcon: 'Users',
+    decoIcon: Users,
     panel: (
       <Surface padding="medium">
         <Stack gap="medium">
@@ -83,7 +83,7 @@ const steps = [
   {
     id: 'connect',
     label: 'Connect your docs',
-    decoIcon: 'FolderOpen',
+    decoIcon: FolderOpen,
     panel: (
       <Surface padding="medium">
         <Stack gap="medium">
@@ -100,7 +100,7 @@ const steps = [
   {
     id: 'ask',
     label: 'Ask a question',
-    decoIcon: 'MessageSquare',
+    decoIcon: MessageSquare,
     panel: (
       <Surface padding="medium">
         <Stack gap="medium">
@@ -120,7 +120,7 @@ const steps = [
   {
     id: 'answer',
     label: 'Check the answer',
-    decoIcon: 'Sparkles',
+    decoIcon: Sparkles,
     panel: (
       <Surface padding="medium">
         <Stack gap="medium">

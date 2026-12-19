@@ -9,7 +9,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     return to.concat(ar || Array.prototype.slice.call(from));
 };
 import { useEffect, useRef, useState } from 'react';
-import { Bot, MessageSquare, Plug } from 'lucide-react';
+import { Bot, Link as LinkIcon, MessageSquare, Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
@@ -177,7 +177,7 @@ export default function RecordSummaryTab() {
           {/* A real app gives the list that holds the rows role="log". */}
           <Stack gap="small">
             {comments.map(function (c) { return (<Message key={c.id} ref={function (el) { rows.current[c.id] = el; }} id={"record-summary-".concat(c.id)} aria-label={c.from} tone={marked === c.id ? 'highlight' : 'default'} avatar={<UserImage userHandle={c.from} decorative/>} name={c.from} meta={<TimeStamp createdAt={c.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>} actions={<Tooltip title="Copy link">
-                    <IconButton ref={function (el) { linkButtons.current[c.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="Link" ariaLabel={"Copy link to the comment from ".concat(c.from)} onClick={function () { return copyLink(c); }}/>
+                    <IconButton ref={function (el) { linkButtons.current[c.id] = el; }} color="iconOnly" state="enabled" size="small" icon={LinkIcon} ariaLabel={"Copy link to the comment from ".concat(c.from)} onClick={function () { return copyLink(c); }}/>
                   </Tooltip>}>
                 <Paragraph measure="none">{c.text}</Paragraph>
               </Message>); })}

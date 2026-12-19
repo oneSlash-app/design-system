@@ -337,6 +337,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Heading`, `IconButton`, `Message`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Link as LinkIcon } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
@@ -464,7 +465,7 @@ export default function LinkedItemArrivalInAThread() {
                       color="iconOnly"
                       state="enabled"
                       size="small"
-                      iconName="Link"
+                      icon={LinkIcon}
                       ariaLabel={`Copy link to the message from ${m.from}`}
                       onClick={() => copyLink(m)}
                     />

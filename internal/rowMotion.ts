@@ -328,7 +328,9 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
   });
 
   // One drag for each handle and each row, kept while the element is, so a render never ends a drag
+  const refs = useRef(new Map<string, (el: HTMLElement | null) => void>());
   const stops = useRef(new Map<HTMLElement, () => void>());
+  const grips = useRef(new WeakMap<HTMLElement, HTMLElement>());
   useEffect(() => {
     const seen = new Set<HTMLElement>();
     const keep = (el: HTMLElement | null, start: (el: HTMLElement) => () => void) => {
@@ -337,7 +339,16 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
       if (!stops.current.has(el)) stops.current.set(el, start(el));
     };
     els.current.forEach((el, id) => {
-      if (onMove) keep(el.querySelector<HTMLElement>(`[${GRIP}]`), (grip) => dragByHandle(id, grip));
+      if (onMove) {
+        // Look for the handle only in a row that has none known, or whose handle was replaced
+        let grip = grips.current.get(el) ?? null;
+        if (!grip || !el.contains(grip)) {
+          grip = el.querySelector<HTMLElement>(`[${GRIP}]`);
+          if (grip) grips.current.set(el, grip);
+          else grips.current.delete(el);
+        }
+        keep(grip, (handle) => dragByHandle(id, handle));
+      }
       if (onAway) keep(el, (row) => swipeAway(id, row));
     });
     stops.current.forEach((stop, el) => {
@@ -362,9 +373,21 @@ export function useRowMotion({ ids, onMove, onAway }: RowMotion) {
   );
 
   return {
-    rowRef: (id: string) => (el: HTMLElement | null) => {
-      if (el) els.current.set(id, el);
-      else els.current.delete(id);
+    /** The same function for a row id on every render, so React does not detach and attach each row's ref each time */
+    rowRef: (id: string) => {
+      const known = refs.current.get(id);
+      if (known) return known;
+      const ref = (el: HTMLElement | null) => {
+        if (el) {
+          els.current.set(id, el);
+          return;
+        }
+        if (refs.current.get(id) !== ref) return;
+        els.current.delete(id);
+        refs.current.delete(id);
+      };
+      refs.current.set(id, ref);
+      return ref;
     },
     /** The row's button was pressed: if the app takes the row out, it leaves to the end side */
     press: (id: string) => note(id, 1, LEAVE),

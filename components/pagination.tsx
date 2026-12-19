@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from './button';
 import IconButton from './iconButton';
 import { formatCount } from './formatNumber';
@@ -109,7 +110,7 @@ export default function Pagination({
           color="iconOnly"
           size="tiny"
           state={atFirst ? 'disabled' : 'enabled'}
-          iconName="ChevronLeft"
+          icon={ChevronLeft}
           ariaLabel="Previous page"
           href={prevHref}
           onClick={() => go(shown - 1, 'prev')}
@@ -121,7 +122,7 @@ export default function Pagination({
           color="iconOnly"
           size="tiny"
           state={atLast ? 'disabled' : 'enabled'}
-          iconName="ChevronRight"
+          icon={ChevronRight}
           ariaLabel="Next page"
           href={nextHref}
           onClick={() => go(shown + 1, 'next')}
@@ -139,7 +140,7 @@ export default function Pagination({
         type="tertiary"
         state={atFirst ? 'disabled' : 'enabled'}
         label="Previous"
-        decoIcon="ChevronLeft"
+        decoIcon={ChevronLeft}
         aria-label="Previous page"
         href={prevHref}
         onClickButton={() => go(shown - 1, 'prev')}
@@ -152,7 +153,7 @@ export default function Pagination({
         type="tertiary"
         state={atLast ? 'disabled' : 'enabled'}
         label="Next"
-        actionIcon="ChevronRight"
+        actionIcon={ChevronRight}
         aria-label="Next page"
         href={nextHref}
         onClickButton={() => go(shown + 1, 'next')}

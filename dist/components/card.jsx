@@ -58,7 +58,7 @@ export default function Card(_a) {
     </Heading>);
     // Beside the picture, the icon, the number and the words are one column
     var content = (<>
-      {icon && <Icon name={icon} color="primary"/>}
+      {icon && (typeof icon === 'string' ? <Icon name={icon} color="primary"/> : <Icon icon={icon} color="primary"/>)}
       {number !== undefined && (<span className={"font-mono text-body2 ".concat(quiet)}>{String(number).padStart(2, '0')}</span>)}
       <div className={cx('flex flex-col gap-medium', wordsAt === 'foot' && 'mt-auto')}>
         {label ? (<div className="flex flex-wrap items-center gap-medium">

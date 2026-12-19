@@ -1,5 +1,6 @@
 # Checks every pull request and every push to main: the Node package
-# (tests, contrast, committed dist/ and native/ output up to date) and the
+# (tests, contrast, committed dist/ and native/ output up to date), the parts in a real
+# browser (the interaction tests against the built Storybook), the
 # Swift package (build, test, iOS simulator test), and the Android library (build, test, gallery).
 # release.yml also calls this, and publishes only when all of it passes.
 name: CI
@@ -37,6 +38,25 @@ jobs:
             echo "::error::dist/ or native/ is out of date. Run npm run build and commit."
             exit 1
           fi
+
+  # The parts in a real browser: focus, keys, drag, menus. No pixels are compared here,
+  # so this runs on Linux. The visual snapshots only match on macOS and stay a local check.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run build-storybook
+
+      - run: npm run test:interactions
 
   swift:
     runs-on: macos-26

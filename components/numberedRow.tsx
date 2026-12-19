@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import Icon from './icon';
 import Surface from './surface';
 
@@ -28,7 +29,7 @@ export default function NumberedRow({ index, title, children, proof, visual }: N
         )}
         {proof && (
           <p className="flex items-start gap-medium text-body2 text-fg-primary">
-            <Icon name="Check" size="small" color="success" className="mt-0.5 shrink-0" />
+            <Icon icon={Check} size="small" color="success" className="mt-0.5 shrink-0" />
             {proof}
           </p>
         )}

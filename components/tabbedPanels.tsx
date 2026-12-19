@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import TabsContainer from './tabsContainer';
 import Tab from './tab';
 import TabPanel from './tabPanel';
+import type { IconSource } from './iconSlot';
 import { usePages } from '../internal/pages';
 import type { AutoAdvanceHold } from './useAutoAdvance';
 
@@ -11,7 +12,8 @@ export interface TabbedPanelsItem {
   id: string;
   label: string;
   secondLabel?: string;
-  decoIcon?: string;
+  /** A Lucide icon name, or an icon component or element. With a component or an element only that icon is bundled. */
+  decoIcon?: IconSource;
   panel: React.ReactNode;
 }
 

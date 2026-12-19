@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import IconButton from './iconButton';
 import { shouldAutoDismiss } from '../internal/alert';
 
@@ -64,6 +65,7 @@ export default function Alert({
   // Auto-dismiss pauses while the toast is hovered or focused
   const [isPaused, setIsPaused] = useState(false);
   const remainingMs = useRef(AUTO_DISMISS_MS);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     if (open) {
@@ -97,11 +99,14 @@ export default function Alert({
   const handleClose = () => {
     setIsVisible(false);
     // Wait for animation to complete before unmounting
-    setTimeout(() => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => {
       setShouldRender(false);
       onClose?.();
     }, EXIT_MS);
   };
+  // An alert taken away while it is closing does not call onClose afterwards
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   if (!shouldRender) return null;
 
@@ -139,7 +144,7 @@ export default function Alert({
             color="iconOnly"
             state="enabled"
             size="small"
-            iconName="X"
+            icon={X}
             ariaLabel={closeLabel}
             onClick={handleClose}
           />

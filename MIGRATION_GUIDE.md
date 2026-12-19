@@ -8,7 +8,7 @@ Markup does not have to change. Every 1.x class name keeps working as an alias o
 
 1. Import one theme file.
 2. Adopt the Tailwind preset (v3) or the `@theme` files (v4).
-3. Keep `transpilePackages` and the `dist/**/*.{js,jsx}` scan glob.
+3. Keep `transpilePackages` and the scan glob, now `dist/{components,internal}/**/*.{js,jsx}`.
 
 Skipping step 2 on Tailwind v3 does not fail the build. The components render unstyled, because your Tailwind config knows neither the semantic class names (`bg-accent-main`, `text-fg-primary`, …) nor the variables.
 
@@ -48,7 +48,7 @@ const config: Config = {
   presets: [require("oneslash-design-system/tailwind")], // or ".../tailwind-auto"
   content: [
     "./src/**/*.{js,jsx,ts,tsx}",
-    "./node_modules/oneslash-design-system/dist/**/*.{js,jsx}",
+    "./node_modules/oneslash-design-system/dist/{components,internal}/**/*.{js,jsx}",
   ],
   plugins: [],
 };

@@ -1,6 +1,6 @@
 'use client';
 import React, { useContext } from 'react';
-import IconSlot from './iconSlot';
+import IconSlot, { type IconSource } from './iconSlot';
 import { TabsContainerContext, TabsFillContext, TabsLayoutContext } from './tabsContainer';
 import { segmentIdleClasses, segmentItemClasses, segmentSelectedClasses, segmentSizes } from './slidingIndicator';
 
@@ -15,7 +15,8 @@ type TabProps = {
   isSelected: boolean;
   onClickTab: () => void;
   onClickActionIcon?: any;
-  decoIcon?: string;
+  /** A Lucide icon name, or an icon component or element. With a component or an element only that icon is bundled. */
+  decoIcon?: IconSource;
   actionIcon?: string;
   router?: RouterLike;
   size?: 'medium' | 'small' | 'tiny';

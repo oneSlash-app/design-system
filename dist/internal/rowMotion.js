@@ -337,7 +337,9 @@ export function useRowMotion(_a) {
         });
     });
     // One drag for each handle and each row, kept while the element is, so a render never ends a drag
+    var refs = useRef(new Map());
     var stops = useRef(new Map());
+    var grips = useRef(new WeakMap());
     useEffect(function () {
         var seen = new Set();
         var keep = function (el, start) {
@@ -348,8 +350,19 @@ export function useRowMotion(_a) {
                 stops.current.set(el, start(el));
         };
         els.current.forEach(function (el, id) {
-            if (onMove)
-                keep(el.querySelector("[".concat(GRIP, "]")), function (grip) { return dragByHandle(id, grip); });
+            var _a;
+            if (onMove) {
+                // Look for the handle only in a row that has none known, or whose handle was replaced
+                var grip = (_a = grips.current.get(el)) !== null && _a !== void 0 ? _a : null;
+                if (!grip || !el.contains(grip)) {
+                    grip = el.querySelector("[".concat(GRIP, "]"));
+                    if (grip)
+                        grips.current.set(el, grip);
+                    else
+                        grips.current.delete(el);
+                }
+                keep(grip, function (handle) { return dragByHandle(id, handle); });
+            }
             if (onAway)
                 keep(el, function (row) { return swipeAway(id, row); });
         });
@@ -374,12 +387,24 @@ export function useRowMotion(_a) {
         slide.stop();
     }; }, []);
     return {
-        rowRef: function (id) { return function (el) {
-            if (el)
-                els.current.set(id, el);
-            else
+        /** The same function for a row id on every render, so React does not detach and attach each row's ref each time */
+        rowRef: function (id) {
+            var known = refs.current.get(id);
+            if (known)
+                return known;
+            var ref = function (el) {
+                if (el) {
+                    els.current.set(id, el);
+                    return;
+                }
+                if (refs.current.get(id) !== ref)
+                    return;
                 els.current.delete(id);
-        }; },
+                refs.current.delete(id);
+            };
+            refs.current.set(id, ref);
+            return ref;
+        },
         /** The row's button was pressed: if the app takes the row out, it leaves to the end side */
         press: function (id) { return note(id, 1, LEAVE); },
     };

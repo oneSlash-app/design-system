@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot, MessageSquare, Plug } from 'lucide-react';
+import { Bot, Link as LinkIcon, MessageSquare, Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
@@ -199,7 +199,7 @@ export default function RecordSummaryTab() {
                       color="iconOnly"
                       state="enabled"
                       size="small"
-                      iconName="Link"
+                      icon={LinkIcon}
                       ariaLabel={`Copy link to the comment from ${c.from}`}
                       onClick={() => copyLink(c)}
                     />

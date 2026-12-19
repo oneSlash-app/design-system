@@ -28,11 +28,9 @@ export function flip(draw) {
             var changed = order !== null && now !== order;
             order = now;
             var gone = [];
+            var shown = new Map(entries);
             rows.forEach(function (row, id) {
-                if (entries.some(function (_a) {
-                    var other = _a[0], el = _a[1];
-                    return other === id && el === row.el;
-                }))
+                if (shown.get(id) === row.el)
                     return;
                 row.y.stop();
                 rows.delete(id);

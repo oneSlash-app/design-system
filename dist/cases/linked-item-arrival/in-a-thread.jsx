@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Link as LinkIcon } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -105,7 +106,7 @@ export default function LinkedItemArrivalInAThread() {
           {/* A real app gives the list that holds the rows role="log". */}
           <Stack gap="small">
             {thread.map(function (m) { return (<Message key={m.id} ref={function (el) { rows.current[m.id] = el; }} id={"linked-item-arrival-in-a-thread-".concat(m.id)} aria-label={m.from} tone={marked === m.id ? 'highlight' : 'default'} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>} actions={<Tooltip title="Copy link">
-                    <IconButton ref={function (el) { linkButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="Link" ariaLabel={"Copy link to the message from ".concat(m.from)} onClick={function () { return copyLink(m); }}/>
+                    <IconButton ref={function (el) { linkButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" icon={LinkIcon} ariaLabel={"Copy link to the message from ".concat(m.from)} onClick={function () { return copyLink(m); }}/>
                   </Tooltip>}>
                 <Paragraph measure="none">{m.text}</Paragraph>
               </Message>); })}
