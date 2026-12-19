@@ -13820,3 +13820,79 @@ test.describe('blog-index lead', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test.describe('long-form-page with-posts', () => {
+  const open = async (page: Page, width = 1440) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/iframe.html?id=cases--long-form-page-with-posts&viewMode=story');
+    await expect(page.locator('#storybook-root h1')).toHaveCount(1);
+  };
+  const filter = (page: Page) => page.getByRole('searchbox', { name: 'Filter posts' });
+  const links = (page: Page) => page.getByRole('navigation', { name: 'Posts' }).getByRole('link');
+
+  test('typing narrows the list, and Escape brings it back', async ({ page }) => {
+    await open(page);
+    await expect(links(page)).toHaveCount(14);
+    await filter(page).fill('NOTES');
+    await expect(links(page)).toHaveText(['Take your notes with you']);
+    await filter(page).press('Escape');
+    await expect(filter(page)).toHaveValue('');
+    await expect(links(page)).toHaveCount(14);
+    await expect(links(page).and(page.locator('[aria-current="page"]'))).toHaveCount(1);
+  });
+
+  test('no match shows "No posts match" in a status and the article stays', async ({ page }) => {
+    await open(page);
+    const status = page.getByRole('status');
+    await expect(status).toBeEmpty();
+    // The same element keeps its place, so a screen reader hears its words change
+    await status.evaluate((el) => el.setAttribute('data-kept', ''));
+    await filter(page).fill('zzz');
+    await expect(status).toHaveText('No posts match');
+    await expect(status).toHaveAttribute('data-kept', '');
+    await expect(links(page)).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await filter(page).fill('');
+    await expect(status).toBeEmpty();
+    await expect(links(page)).toHaveCount(14);
+  });
+
+  test('Cmd+K does not move focus to the filter', async ({ page }) => {
+    await open(page);
+    for (const key of ['Meta+k', 'Control+k']) {
+      await page.keyboard.press(key);
+      await expect(filter(page)).not.toBeFocused();
+    }
+  });
+
+  test('the focus outline of the filter is not cut off by the aside', async ({ page }) => {
+    await open(page);
+    await filter(page).focus();
+    const room = await filter(page).evaluate((el) => {
+      let box = el.parentElement!;
+      while (getComputedStyle(box).overflowY !== 'auto') box = box.parentElement!;
+      const [a, b] = [el.getBoundingClientRect(), box.getBoundingClientRect()];
+      return Math.min(a.left - b.left, b.right - a.right, a.top - b.top);
+    });
+    // 1px of outline, 2px away from the field
+    expect(room).toBeGreaterThanOrEqual(3);
+  });
+
+  test('Back to top goes to the top with the keyboard', async ({ page }) => {
+    await open(page);
+    await page.getByRole('link', { name: 'Back to top' }).focus();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('at 375 the list is hidden, the cards and Back to top are there, and the page does not scroll sideways', async ({ page }) => {
+    await open(page, 375);
+    await expect(filter(page)).toBeHidden();
+    await expect(page.locator('nav[aria-label="Posts"]')).toBeHidden();
+    await expect(page.getByRole('link', { name: /Newer$/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Older$/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to top' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

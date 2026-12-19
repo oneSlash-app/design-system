@@ -188,3 +188,70 @@ test('the three new options pass validate, last in their cases, and use ODS only
     assert.doesNotMatch(source, /className/, id);
   }
 });
+
+// Cases: page-end newer-older, long-form-page with-posts
+const plainText = (markup) => markup.replace(/<[^>]+>/g, '');
+// The LinkCards of a page: the links with a mono caption line
+const linkCards = (out) =>
+  [...out.matchAll(/<a [^>]*href="(#[^"]*)"[^>]*>((?:(?!<\/a>)[\s\S])*)<\/a>/g)]
+    .filter((m) => /font-mono/.test(m[2]))
+    .map((m) => ({ href: m[1], title: plainText(m[2].match(/text-subtitle1[^>]*>([^<]*)/)[1]), caption: m[2].match(/font-mono[^>]*>([^<]*)/)[1] }));
+// The blog's posts, newest first, from the blog index example
+const blogPosts = () =>
+  [...require('node:fs').readFileSync(path.join(casesDir, 'blog-index', 'lead.tsx'), 'utf8').matchAll(/\{ id: '([^']*)', date: '([^']*)', title: '([^']*)'/g)].map(([, id, date, title]) => ({ id, date, title }));
+
+test('page-end newer-older has two cards named for the posts on each side, the newer one first', async () => {
+  const out = await render('page-end', 'newer-older');
+  const cards = linkCards(out);
+  assert.deepEqual(cards.map((c) => c.caption), ['Newer', 'Older']);
+  const titles = blogPosts().map((p) => p.title);
+  const at = titles.indexOf(headings(out, 1)[0]);
+  assert.ok(at > 0);
+  assert.deepEqual(cards.map((c) => c.title), [titles[at - 1], titles[at + 1]]);
+  assert.match(out, /\bmd:grid-cols-2\b/);
+});
+
+test('long-form-page with-posts has the list before the article, one current post, and ends on newer, older and Back to top', async () => {
+  const out = await render('long-form-page', 'with-posts');
+  const nav = out.match(/<nav aria-label="Posts"[\s\S]*?<\/nav>/)[0];
+  assert.ok(nav.indexOf('type="search"') > 0 && nav.indexOf('type="search"') < nav.indexOf('<a '));
+  assert.ok(out.indexOf(nav) < out.indexOf('<h1'));
+  assert.equal((out.match(/aria-current="page"/g) || []).length, 1);
+
+  // The list is the blog's posts in date order, and the open post is the page's title and date
+  const posts = blogPosts();
+  const links = [...nav.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({ current: /aria-current="page"/.test(m[1]), title: plainText(m[2]) }));
+  assert.deepEqual(links.map((l) => l.title), posts.map((p) => p.title));
+  const at = links.findIndex((l) => l.current);
+  assert.deepEqual(headings(out, 1), [posts[at].title]);
+  assert.ok(out.includes(posts[at].date));
+
+  assert.deepEqual(linkCards(out).map(({ caption, title, href }) => [caption, title, href]), [
+    ['Newer', posts[at - 1].title, `#${posts[at - 1].id}`],
+    ['Older', posts[at + 1].title, `#${posts[at + 1].id}`],
+  ]);
+  const all = [...out.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
+  const last = all[all.length - 1];
+  assert.equal(last[1], '#top');
+  assert.equal(plainText(last[2]), 'Back to top');
+
+  // The status is on the page, empty, before the words in it change
+  assert.match(out, /<p role="status"[^>]*><\/p>/);
+  assert.equal(headings(out, 3).length, 0);
+});
+
+test('newer-older and with-posts pass validate, last in their cases, and use ODS only', () => {
+  const fs = require('node:fs');
+  const { loadCases } = require('./cases/load');
+  const { validateCases } = require('./cases/validate');
+  const { odsViolations } = require('./cases/ods-only');
+  const all = loadCases(casesDir);
+  for (const [id, option] of [['page-end', 'newer-older'], ['long-form-page', 'with-posts']]) {
+    const c = all.find((x) => x.id === id);
+    assert.doesNotThrow(() => validateCases([c]), id);
+    assert.equal(c.options.length, 4);
+    assert.equal(c.options[3].id, option);
+    const file = path.join(casesDir, id, `${option}.tsx`);
+    assert.deepEqual(odsViolations(fs.readFileSync(file, 'utf8'), file), [], id);
+  }
+});

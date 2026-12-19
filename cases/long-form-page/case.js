@@ -34,6 +34,23 @@ module.exports = {
         'Add no `OnThisPage` to a case study people read through. If it has five sections or more and people jump between them, add one as `with-contents` says.',
       ],
     },
+    {
+      id: 'with-posts',
+      title: 'With a list of posts beside it',
+      useWhen: 'Readers go from post to post, and the post is short enough to need no list of its own sections.',
+      example: 'with-posts.tsx',
+      do: [
+        'Put the list in the `aside` of `PageShell` with `asideSide="start"`, so it is on the left. It shows from the `xl` breakpoint. On a phone the cards at the end take a reader from post to post.',
+        'Make the list a `Navigation` named \'Posts\' of `MenuItem`s with `href`, newest first. Mark the open post with `isSelected` and `aria-current="page"`. A title stays on one line and a long one is cut at the end, so start a title with the words that tell it apart.',
+        'Put a `TextField` with `type="search"` and `aria-label="Filter posts"` at the top of the `Navigation`, over the posts. It narrows the list by title as a person types.',
+        "When nothing matches, show 'No posts match' in a `Paragraph` with `role=\"status\"` that is on the page before its words change. The post stays as it is.",
+        "End on the two cards of `newer-older` from the case 'Page end', for the posts on each side of the open one in the list. Then put a `Link` 'Back to top' to `#top`.",
+      ],
+      dont: [
+        'Do not give the filter Cmd+K. That key is for the site search.',
+        "Do not put 'Back to top' in a Button that floats over the text.",
+      ],
+    },
   ],
   do: [
     "Use `PageHeader` with `level={1}`, a `title`, a `lede` of one or two sentences and `facts`. For a post the facts are the date, the reading time and the author. The title is the one level 1 heading.",
@@ -42,12 +59,12 @@ module.exports = {
     'Make each section a `SectionIntro`, whose name is the level 2 heading and gets an id for a link. Put the body under it as `Paragraph`s at reading width.',
     'Show the decisions or steps of a case study as `NumberedRow`s, each with a short title and the reason beneath it.',
     'Put further reading in a `List` of `Link`s, each named for the page it goes to.',
-    "End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads'.",
+    "End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads', or the two cards of `newer-older` in `with-posts`.",
     "Put `OnThisPage` in the `aside` of `PageShell` for `with-contents`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.",
     'Make the page read in order without the list. Below the `xl` breakpoint the list is not shown, and a phone scrolls.',
   ],
   dont: [
-    'Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article`, and they find the sections by scrolling.',
+    'Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article` or `with-posts`, and they find the sections by scrolling.',
     'Do not put the list of sections in the page as well as beside it.',
     'Do not set the text wider than reading width. Let the figure and the numbered rows use the column.',
     'Do not end the page on a sign-up banner. A reader who finished the page wants the next thing to read.',

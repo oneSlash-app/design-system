@@ -12,13 +12,13 @@ For: a marketing site
 - Make each section a `SectionIntro`, whose name is the level 2 heading and gets an id for a link. Put the body under it as `Paragraph`s at reading width.
 - Show the decisions or steps of a case study as `NumberedRow`s, each with a short title and the reason beneath it.
 - Put further reading in a `List` of `Link`s, each named for the page it goes to.
-- End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads'.
+- End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads', or the two cards of `newer-older` in `with-posts`.
 - Put `OnThisPage` in the `aside` of `PageShell` for `with-contents`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.
 - Make the page read in order without the list. Below the `xl` breakpoint the list is not shown, and a phone scrolls.
 
 ## Don't
 
-- Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article`, and they find the sections by scrolling.
+- Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article` or `with-posts`, and they find the sections by scrolling.
 - Do not put the list of sections in the page as well as beside it.
 - Do not set the text wider than reading width. Let the figure and the numbered rows use the column.
 - Do not end the page on a sign-up banner. A reader who finished the page wants the next thing to read.
@@ -307,6 +307,148 @@ export default function LongFormPageCaseStudy() {
         </PageSection>
         {/* A project page ends on the next project */}
         <LinkCard href="#schedule-agent" title="Schedule agent" caption="Next: Schedule agent" />
+      </Stack>
+    </PageShell>
+  );
+}
+```
+
+## Option: With a list of posts beside it
+
+Use when: Readers go from post to post, and the post is short enough to need no list of its own sections.
+
+Do:
+- Put the list in the `aside` of `PageShell` with `asideSide="start"`, so it is on the left. It shows from the `xl` breakpoint. On a phone the cards at the end take a reader from post to post.
+- Make the list a `Navigation` named 'Posts' of `MenuItem`s with `href`, newest first. Mark the open post with `isSelected` and `aria-current="page"`. A title stays on one line and a long one is cut at the end, so start a title with the words that tell it apart.
+- Put a `TextField` with `type="search"` and `aria-label="Filter posts"` at the top of the `Navigation`, over the posts. It narrows the list by title as a person types.
+- When nothing matches, show 'No posts match' in a `Paragraph` with `role="status"` that is on the page before its words change. The post stays as it is.
+- End on the two cards of `newer-older` from the case 'Page end', for the posts on each side of the open one in the list. Then put a `Link` 'Back to top' to `#top`.
+
+Don't:
+- Do not give the filter Cmd+K. That key is for the site search.
+- Do not put 'Back to top' in a Button that floats over the text.
+
+Uses: `Cluster`, `Figure`, `Grid`, `Image`, `Link`, `LinkCard`, `MenuItem`, `Navigation`, `PageHeader`, `PageSection`, `PageShell`, `Paragraph`, `SectionIntro`, `Stack`, `TextField`
+
+```tsx
+'use client';
+import { useState } from 'react';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import PageHeader from 'oneslash-design-system/components/pageHeader';
+import SectionIntro from 'oneslash-design-system/components/sectionIntro';
+import Navigation from 'oneslash-design-system/components/navigation';
+import MenuItem from 'oneslash-design-system/components/menuItem';
+import TextField from 'oneslash-design-system/components/textField';
+import Figure from 'oneslash-design-system/components/figure';
+import Image from 'oneslash-design-system/components/image';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import Link from 'oneslash-design-system/components/link';
+import LinkCard from 'oneslash-design-system/components/linkCard';
+import { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';
+
+// A stand-in for the hero picture. A real page passes its own.
+const hero =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23f1ece4'/%3E%3Crect x='200' y='110' width='880' height='300' rx='24' fill='%23ffffff'/%3E%3Crect x='250' y='170' width='620' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='250' y='225' width='720' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='250' y='265' width='560' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='200' y='450' width='420' height='160' rx='24' fill='%232f6b4f'/%3E%3Crect x='660' y='450' width='420' height='160' rx='24' fill='%23dfe7ef'/%3E%3C/svg%3E";
+
+// Made-up posts, newest first. A real site loads them from its own data.
+const posts = [
+  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work' },
+  { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again' },
+  { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources' },
+  { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you' },
+  { id: 'members', date: 'Oct 15, 2026', title: 'Inviting people to a workspace' },
+  { id: 'plans', date: 'Oct 8, 2026', title: 'Choosing a plan' },
+  { id: 'search', date: 'Oct 1, 2026', title: 'Finding an old message' },
+  { id: 'channels', date: 'Sep 24, 2026', title: 'How channels work' },
+  { id: 'billing', date: 'Sep 17, 2026', title: 'Where your invoices are' },
+  { id: 'dark-mode', date: 'Sep 10, 2026', title: 'Light, dark or follow the system' },
+  { id: 'shortcuts', date: 'Sep 3, 2026', title: 'Keyboard shortcuts worth learning' },
+  { id: 'welcome', date: 'Aug 27, 2026', title: 'Welcome to the Acme blog' },
+  { id: 'roadmap', date: 'Aug 20, 2026', title: 'What we are building next' },
+  { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team' },
+];
+
+// The open post. Its neighbors by date are the ones beside it in the list.
+const index = posts.findIndex((post) => post.id === 'agent-sources');
+const open = posts[index];
+const newer = posts[index - 1];
+const older = posts[index + 1];
+
+export default function LongFormPageWithPosts() {
+  const [query, setQuery] = useState('');
+  const words = query.trim().toLowerCase();
+  const shown = posts.filter((post) => post.title.toLowerCase().includes(words));
+  return (
+    <PageShell
+      asideSide="start"
+      aside={
+        <Navigation aria-label="Posts">
+          <Stack gap="medium">
+            <TextField
+              id="long-form-page-filter"
+              type="search"
+              size="small"
+              aria-label="Filter posts"
+              placeholder="Filter posts"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {shown.length > 0 && (
+              <Stack gap="small">
+                {shown.map((post) => (
+                  <MenuItem
+                    key={post.id}
+                    size="small"
+                    href={`#${post.id}`}
+                    label={post.title}
+                    isSelected={post === open}
+                    aria-current={post === open ? 'page' : undefined}
+                  />
+                ))}
+              </Stack>
+            )}
+            {/* Always on the page, so a screen reader hears its words when they change */}
+            <Paragraph role="status" tone="secondary" size="body2" measure="none">{shown.length === 0 ? 'No posts match' : ''}</Paragraph>
+          </Stack>
+        </Navigation>
+      }
+    >
+      <Stack gap="giant">
+        <PageHeader
+          level={1}
+          title={open.title}
+          lede="An answer you can check is an answer you can use."
+          facts={[
+            { label: 'Published', value: open.date },
+            { label: 'Reading time', value: '3 minutes' },
+            { label: 'Author', value: 'Ben Carter' },
+          ]}
+        />
+        <Figure crop={16 / 9} caption="An answer, with the note and the message it came from.">
+          <Image src={hero} alt="An answer in a channel, with two sources under it" width={1280} height={720} />
+        </Figure>
+        <PageSection>
+          <SectionIntro id="long-form-page-trust" name="Trust comes from checking" statement="People do not trust an answer because it sounds right.">
+            <Paragraph>They trust it when they can open the note it came from and read the line for themselves. So every answer names the notes and the messages it used.</Paragraph>
+          </SectionIntro>
+        </PageSection>
+        <PageSection>
+          <SectionIntro id="long-form-page-no-source" name="When there is no source">
+            <Paragraph>Sometimes the workspace has no answer. Then the agent says so and names where it looked.</Paragraph>
+            <Paragraph>That is more useful than a guess. You know the answer is not written down yet, and you can ask the person who knows.</Paragraph>
+          </SectionIntro>
+        </PageSection>
+        {/* The end of the post. The newest post has only an older card and the oldest only a newer one, so a missing card is left out. */}
+        <Stack gap="xlarge">
+          <Grid columns={2}>
+            {newer && <LinkCard href={`#${newer.id}`} title={newer.title} caption="Newer" />}
+            {older && <LinkCard href={`#${older.id}`} title={older.title} caption="Older" />}
+          </Grid>
+          {/* The browser takes #top as the top of the page, so nothing needs that id */}
+          <Cluster>
+            <Link href="#top">Back to top</Link>
+          </Cluster>
+        </Stack>
       </Stack>
     </PageShell>
   );
