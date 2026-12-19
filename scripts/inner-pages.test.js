@@ -73,3 +73,36 @@ test('PageShell asideSide does nothing without aside or with sections', async ()
   const sections = await htmlWhenReady(h(load('pageShell'), { sections: true }, h('p', null, 'Page words')));
   assert.equal(await shell({ sections: true, asideSide: 'start' }), sections);
 });
+
+const months = [
+  { id: 'nov', label: 'November' },
+  { id: 'nov-menu', label: 'New menu', level: 3 },
+  { id: 'oct', label: 'October' },
+  { id: 'sep', label: 'September' },
+];
+const row = (props) => htmlWhenReady(h(load('onThisPage'), { layout: 'row', items: months, 'aria-label': 'Months', ...props }));
+
+test('OnThisPage row is a sticky nav of links', async () => {
+  const out = await row({});
+  const [, label, classes] = out.match(/^<nav aria-label="([^"]*)"[^>]* class="([^"]*)"/);
+  assert.equal(label, 'Months');
+  for (const c of ['sticky', 'top-[var(--os-header-offset,0px)]', 'overflow-x-auto', 'bg-background-default', 'border-b']) assert.ok(classes.split(' ').includes(c), c);
+  for (const id of ['nov', 'oct', 'sep']) assert.equal(out.split(`href="#${id}"`).length, 2, id);
+  assert.equal((out.match(/aria-current="location"/g) || []).length, 1);
+  assert.doesNotMatch(out, /role="tab/);
+});
+
+test('OnThisPage row does not draw level 3 items', async () => {
+  assert.doesNotMatch(await row({}), /New menu/);
+  assert.equal(await row({ items: months.slice(0, 2) }), '');
+});
+
+test('OnThisPage row in a root sticks to the top of that root', async () => {
+  const classes = (await row({ root: 'pane' })).match(/class="([^"]*)"/)[1].split(' ');
+  assert.ok(classes.includes('top-0'));
+  assert.ok(!classes.includes('top-[var(--os-header-offset,0px)]'));
+});
+
+test('OnThisPage layout column equals the default', async () => {
+  assert.equal(await row({ layout: 'column' }), await row({ layout: undefined }));
+});

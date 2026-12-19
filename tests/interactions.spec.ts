@@ -2224,6 +2224,281 @@ test.describe('SiteHeader with a page and OnThisPage', () => {
   });
 });
 
+test.describe('OnThisPage in a row', () => {
+  const nav = (page: Page) => page.getByRole('navigation', { name: 'Months' });
+  const link = (page: Page, name: string) => nav(page).getByRole('link', { name });
+  const current = (page: Page) => nav(page).locator('[aria-current="location"]');
+  const goto = async (page: Page, { args = '', hash = '', width = 1280 } = {}) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(`/iframe.html?id=components-onthispage--row-probe&viewMode=story${args ? `&args=${args}` : ''}${hash}`);
+    await nav(page).waitFor();
+  };
+  const top = (page: Page, id: string) => page.evaluate((i) => document.getElementById(i)!.getBoundingClientRect().top, id);
+  const navBottom = (page: Page) => nav(page).evaluate((n) => n.getBoundingClientRect().bottom);
+  const headerHeight = (page: Page) => page.evaluate(() => document.querySelector('header')?.getBoundingClientRect().height ?? 0);
+  // 16px below the row, which is itself stuck under the header
+  const expectLanded = async (page: Page, id: string) => {
+    await expect.poll(async () => Math.abs((await top(page, id)) - (await navBottom(page)) - 16)).toBeLessThan(2);
+    expect(Math.abs((await nav(page).evaluate((n) => n.getBoundingClientRect().top)) - (await headerHeight(page)))).toBeLessThan(1);
+  };
+  const inside = (page: Page) =>
+    nav(page).evaluate((n) => {
+      const row = n.getBoundingClientRect();
+      const a = n.querySelector('[aria-current]')!.getBoundingClientRect();
+      return a.left >= row.left && a.right <= row.right;
+    });
+  const margin = (page: Page, id: string) =>
+    page.evaluate((i) => {
+      const el = document.getElementById(i)!;
+      return { inline: el.style.scrollMarginTop, px: parseFloat(getComputedStyle(el).scrollMarginTop) };
+    }, id);
+
+  test('row: a click puts the heading below the header and the row', async ({ page }) => {
+    await goto(page);
+    await link(page, 'September 2026').click();
+    await expectLanded(page, 'september');
+    await expect(current(page)).toHaveText('September 2026');
+    expect(await page.evaluate(() => location.hash)).toBe('#september');
+    // And back up
+    await link(page, 'October 2026').click();
+    await expectLanded(page, 'october');
+    await expect(current(page)).toHaveText('October 2026');
+  });
+
+  for (const args of ['jump:!true', 'jump:!true;strict:!true', 'jump:!true;header:absent', 'jump:!true;aside:!true']) {
+    test(`row: opening with a #hash does the same (${args})`, async ({ page }) => {
+      await goto(page, { args, hash: '#september' });
+      await expectLanded(page, 'september');
+      await expect(current(page)).toHaveText('September 2026');
+      // Once only: a reader who then scrolls back to where the browser's own jump left the page is left alone, also when
+      // the list changes
+      const jumpedTo = args.includes('aside') ? await headerHeight(page) : 0;
+      await page.evaluate((to) => window.scrollBy({ top: document.getElementById('september')!.getBoundingClientRect().top - to, behavior: 'instant' }), jumpedTo);
+      const y = await page.evaluate(() => window.scrollY);
+      await page.getByRole('button', { name: 'Fewer months' }).click();
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    });
+  }
+
+  test('row: an entry under a month is not a link in the row, but its #hash lands below the row, in its month', async ({ page }) => {
+    await goto(page, { args: 'jump:!true', hash: '#filters' });
+    await expect(nav(page).getByRole('link')).toHaveCount(5);
+    await expectLanded(page, 'filters');
+    await expect(current(page)).toHaveText('September 2026');
+  });
+
+  test('row: opened with a #hash that is not one of the items, the page stays at the top', async ({ page }) => {
+    await goto(page, { args: 'jump:!true', hash: '#main' });
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(80);
+    await expect(current(page)).toHaveText('November 2026');
+  });
+
+  // 60px keeps the heading near the header, where a wide guess would take the reader back
+  for (const scrolledOn of [-30, 60, 400]) {
+    test(`row: opened with a #hash, a reader who has scrolled on by ${scrolledOn}px is not pulled back`, async ({ page }) => {
+      await goto(page, { args: `jump:!true;header:absent;scrolledOn:${scrolledOn}`, hash: '#september' });
+      await page.waitForTimeout(300);
+      expect(Math.abs((await top(page, 'september')) + scrolledOn)).toBeLessThan(2);
+    });
+  }
+
+  test('row: Back to a page with a #hash leaves the position the browser restored', async ({ page }) => {
+    await goto(page, { args: 'jump:!true;header:absent', hash: '#september' });
+    await expectLanded(page, 'september');
+    await page.goto('/iframe.html?id=components-onthispage--long-page&viewMode=story');
+    await page.goBack();
+    await nav(page).waitFor();
+    test.skip((await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type)) !== 'back_forward', 'restored from the back/forward cache');
+    // The story puts the heading at the very top, as a restored position could; the row must not move it
+    await page.waitForTimeout(300);
+    expect(Math.abs(await top(page, 'september'))).toBeLessThan(2);
+  });
+
+  test('row: the heading margin follows a header that arrives, grows and goes', async ({ page }) => {
+    await goto(page, { args: 'header:late' });
+    const row = await nav(page).evaluate((n) => n.getBoundingClientRect().height);
+    const expectMargin = async () => {
+      await expect.poll(async () => Math.abs((await margin(page, 'october')).px - (await headerHeight(page)) - row - 16)).toBeLessThan(1);
+    };
+    await expectMargin();
+    await page.getByRole('button', { name: 'Add header' }).click();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expectMargin();
+    const before = await headerHeight(page);
+    await page.getByRole('button', { name: 'Grow header' }).click();
+    await expect.poll(() => headerHeight(page)).toBeGreaterThan(before + 30);
+    await expectMargin();
+    await link(page, 'October 2026').click();
+    await expectLanded(page, 'october');
+    await page.getByRole('button', { name: 'Remove header' }).click();
+    await expect(page.getByRole('banner')).toHaveCount(0);
+    await expectMargin();
+  });
+
+  test('row: the margin beats the one PageShell sets with an aside, and follows the height of the row', async ({ page }) => {
+    await goto(page, { args: 'aside:!true' });
+    const height = () => nav(page).evaluate((n) => n.getBoundingClientRect().height);
+    const header = await headerHeight(page);
+    expect((await margin(page, 'october')).px).toBeCloseTo(header + (await height()) + 16, 0);
+    const before = await height();
+    await page.addStyleTag({ content: 'nav[aria-label="Months"] a { font-size: 32px; line-height: 40px; }' });
+    expect(await height()).toBeGreaterThan(before + 10);
+    await expect.poll(async () => Math.abs((await margin(page, 'october')).px - header - (await height()) - 16)).toBeLessThan(1);
+  });
+
+  for (const strict of [false, true]) {
+    test(`row: a heading gets its own inline margin back${strict ? ' under StrictMode' : ''}`, async ({ page }) => {
+      await goto(page, { args: `ownMargin:7px${strict ? ';strict:!true' : ''}` });
+      expect((await margin(page, 'july')).inline).not.toBe('7px');
+      await page.getByRole('button', { name: 'Fewer months' }).click();
+      await expect(nav(page).getByRole('link')).toHaveCount(3);
+      expect((await margin(page, 'july')).inline).toBe('7px');
+      expect((await margin(page, 'october')).inline).not.toBe('7px');
+      await page.getByRole('button', { name: 'Remove row' }).click();
+      await expect(nav(page)).toHaveCount(0);
+      for (const id of ['november', 'october', 'september']) expect((await margin(page, id)).inline).toBe('7px');
+    });
+  }
+
+  test('row: a heading that comes to the page later gets the margin too', async ({ page }) => {
+    await goto(page);
+    await page.evaluate(() => {
+      const old = document.getElementById('october')!;
+      const late = old.cloneNode(true) as HTMLElement;
+      late.style.scrollMarginTop = '';
+      old.replaceWith(late, Object.assign(document.createElement('p'), { style: 'height: 120vh' }));
+    });
+    await expect.poll(async () => (await margin(page, 'october')).inline).not.toBe('');
+  });
+
+  for (const reduced of [false, true]) {
+    test(`row: scrolling moves aria-current and keeps that link inside the row at 375${reduced ? ' with reduced motion' : ''}`, async ({ page }) => {
+      if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
+      await goto(page, { width: 375 });
+      expect(await nav(page).evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+      for (const [id, name] of [['october', 'October 2026'], ['september', 'September 2026'], ['august', 'August 2026'], ['november', 'November 2026']]) {
+        await page.evaluate((i) => document.getElementById(i)!.scrollIntoView({ behavior: 'instant' }), id);
+        const y = await page.evaluate(() => window.scrollY);
+        await expect(current(page)).toHaveText(name);
+        if (!reduced) await expect.poll(() => inside(page)).toBe(true);
+        else {
+          // It jumps: the link is in view two frames later, with no glide
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          expect(await inside(page)).toBe(true);
+        }
+        await page.waitForTimeout(400);
+        // Only the row moved, sideways
+        expect(await page.evaluate(() => window.scrollY)).toBe(y);
+      }
+      // The last month is too short to reach the row: the end of the page marks it
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await expect(current(page)).toHaveText('July 2026');
+      await expect.poll(() => inside(page)).toBe(true);
+      expect(await top(page, 'july')).toBeGreaterThan((await navBottom(page)) + 40);
+    });
+  }
+
+  test('row: a fast scroll on to another month leaves that month in view, not the one before it', async ({ page }) => {
+    await goto(page, { width: 375 });
+    await page.evaluate(async () => {
+      for (const id of ['july', 'october']) {
+        document.getElementById(id)!.scrollIntoView({ behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    });
+    await expect(current(page)).toHaveText('October 2026');
+    await page.waitForTimeout(800);
+    expect(await inside(page)).toBe(true);
+  });
+
+  test('row: the page does not scroll sideways at 375', async ({ page }) => {
+    await goto(page, { width: 375 });
+    const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(size.scroll).toBeLessThanOrEqual(size.client);
+  });
+
+  test('row: with reduced motion a click jumps', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await goto(page);
+    await link(page, 'August 2026').click();
+    expect(Math.abs((await top(page, 'august')) - (await navBottom(page)) - 16)).toBeLessThan(2);
+    await expect(current(page)).toHaveText('August 2026');
+  });
+
+  test('row: Tab reaches each link and Enter follows it', async ({ page }) => {
+    await goto(page, { width: 375 });
+    await page.evaluate(() => document.getElementById('october')!.scrollIntoView({ behavior: 'instant' }));
+    await link(page, 'November 2026').focus();
+    const y = await page.evaluate(() => window.scrollY);
+    for (const name of ['November 2026', 'October 2026', 'September 2026', 'August 2026', 'July 2026']) {
+      await expect(link(page, name)).toBeFocused();
+      // The ring is 2px, 2px outside the link: none of it may fall outside the part of the row that shows
+      await expect
+        .poll(() =>
+          link(page, name).evaluate((a) => {
+            const n = a.closest('nav')!;
+            const row = n.getBoundingClientRect();
+            const box = a.getBoundingClientRect();
+            return Math.min(box.left - row.left, row.left + n.clientWidth - box.right, box.top - row.top, row.top + n.clientHeight - box.bottom);
+          }),
+        )
+        .toBeGreaterThanOrEqual(4);
+      expect(await page.evaluate(() => window.scrollY)).toBe(y);
+      if (name !== 'July 2026') await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await expectLanded(page, 'august');
+    await expect(link(page, 'August 2026')).toBeFocused();
+  });
+
+  test('row: a click on a link that is partly out of view follows it, and brings it into view', async ({ page }) => {
+    await goto(page, { width: 375 });
+    const box = (await link(page, 'September 2026').boundingBox())!;
+    expect(box.x + box.width).toBeGreaterThan(375 - 24);
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.mouse.down();
+    // It takes focus, but does not move from under the pointer before the click
+    await expect(link(page, 'September 2026')).toBeFocused();
+    expect((await link(page, 'September 2026').boundingBox())!.x).toBe(box.x);
+    await page.mouse.up();
+    await expectLanded(page, 'september');
+    await expect(current(page)).toHaveText('September 2026');
+    await expect.poll(() => inside(page)).toBe(true);
+  });
+
+  test('row: it covers the page and stays under the header and its menu', async ({ page }) => {
+    await goto(page, { width: 375 });
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
+    const z = await nav(page).evaluate((n) => Number(getComputedStyle(n).zIndex));
+    const header = await page.getByRole('banner').evaluate((n) => Number(getComputedStyle(n).zIndex));
+    expect(z).toBeGreaterThan(1);
+    expect(z).toBeLessThan(header);
+    const background = await nav(page).evaluate((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+    expect(background[0]).toBe(background[1]);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog').waitFor();
+    const covered = await nav(page).evaluate((n) => {
+      const r = n.getBoundingClientRect();
+      return !n.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2));
+    });
+    expect(covered).toBe(true);
+  });
+
+  test('row: inside a root it sticks to the top of it, and a click lands below the row', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--row-root-probe&viewMode=story');
+    await link(page, 'September 2026').click();
+    await expect.poll(async () => Math.abs((await top(page, 'september')) - (await navBottom(page)) - 16)).toBeLessThan(2);
+    await expect(current(page)).toHaveText('September 2026');
+    const offset = await nav(page).evaluate((n) => n.getBoundingClientRect().top - document.getElementById('pane')!.getBoundingClientRect().top);
+    expect(Math.abs(offset)).toBeLessThan(1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+});
+
 test.describe('Shell cases', () => {
   test('app-shell top tabs: each tab controls a panel named by it, and only the selected panel shows', async ({ page }) => {
     await page.goto('/iframe.html?id=cases--app-shell-top-tabs&viewMode=story');
