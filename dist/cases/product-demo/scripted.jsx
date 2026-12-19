@@ -15,18 +15,18 @@ import StepList from '../../components/stepList';
 import SourceCard from '../../components/sourceCard';
 import useReducedMotion from '../../components/useReducedMotion';
 import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
+const agentName = 'Acme Agent';
 // A made-up thread. Every label in it is one the app has: the agent's marks, its steps and its source cards.
-var request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'When does the new pricing page go live?' };
-var repliedAt = new Date('2026-11-16T14:31:00Z');
-var reply = 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.';
-var scenes = [
+const request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'When does the new pricing page go live?' };
+const repliedAt = new Date('2026-11-16T14:31:00Z');
+const reply = 'The new pricing page goes live on Nov 20, 2026. Ben moved it two days to finish the plan table.';
+const scenes = [
     { value: 'ask', label: 'Ask' },
     { value: 'work', label: 'Work' },
     { value: 'answer', label: 'Answer' },
 ];
 // Long enough to read each scene.
-var sceneTime = 6000;
+const sceneTime = 6000;
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
     return (<>
@@ -38,23 +38,23 @@ function agentMeta(at) {
 export default function ProductDemoScripted() {
     // The scenes start when the page opens, unless the visitor asks for reduced motion. Then the demo waits for
     // 'Play' and shows the answer. Once the visitor plays, pauses or picks a scene, their choice stands.
-    var reducedMotion = useReducedMotion();
-    var _a = useState(null), chosenPaused = _a[0], setChosenPaused = _a[1];
-    var _b = useState(null), chosenScene = _b[0], setChosenScene = _b[1];
-    var paused = chosenPaused !== null && chosenPaused !== void 0 ? chosenPaused : reducedMotion;
-    var scene = chosenScene !== null && chosenScene !== void 0 ? chosenScene : (paused ? 'answer' : 'ask');
-    var setPaused = setChosenPaused;
-    var timer = useRef();
+    const reducedMotion = useReducedMotion();
+    const [chosenPaused, setChosenPaused] = useState(null);
+    const [chosenScene, setChosenScene] = useState(null);
+    const paused = chosenPaused ?? reducedMotion;
+    const scene = chosenScene ?? (paused ? 'answer' : 'ask');
+    const setPaused = setChosenPaused;
+    const timer = useRef();
     // Moves to the next scene while the demo plays, and stops when it is paused or leaves the page.
-    useEffect(function () {
+    useEffect(() => {
         if (paused)
             return undefined;
-        timer.current = setInterval(function () {
-            setChosenScene(scenes[(scenes.findIndex(function (x) { return x.value === scene; }) + 1) % scenes.length].value);
+        timer.current = setInterval(() => {
+            setChosenScene(scenes[(scenes.findIndex((x) => x.value === scene) + 1) % scenes.length].value);
         }, sceneTime);
-        return function () { return clearInterval(timer.current); };
+        return () => clearInterval(timer.current);
     }, [paused, scene]);
-    var at = scenes.findIndex(function (x) { return x.value === scene; });
+    const at = scenes.findIndex((x) => x.value === scene);
     return (<PageShell>
       <PageSection gap="xxlarge">
         <SectionIntro id="product-demo-scripted" name="Ask the agent in the thread" statement="Acme Agent reads the thread and the docs, then answers with its sources."/>
@@ -65,8 +65,8 @@ export default function ProductDemoScripted() {
             says what pressing it does, so focus stays on it when the label changes. Picking a scene pauses too. */}
             <Cluster justify="between">
               <Cluster gap="xlarge">
-                <Button size="small" type="secondary" state="enabled" label={paused ? 'Play' : 'Pause'} onClickButton={function () { return setPaused(!paused); }}/>
-                <SegmentedControl size="small" width="fit" aria-label="Scene" options={scenes} value={scene} onChange={function (value) {
+                <Button size="small" type="secondary" state="enabled" label={paused ? 'Play' : 'Pause'} onClickButton={() => setPaused(!paused)}/>
+                <SegmentedControl size="small" width="fit" aria-label="Scene" options={scenes} value={scene} onChange={(value) => {
             setPaused(true);
             setChosenScene(value);
         }}/>
@@ -77,7 +77,7 @@ export default function ProductDemoScripted() {
               <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
                 <Paragraph measure="none">{request.text}</Paragraph>
               </Message>
-              {at >= 1 && (<Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(repliedAt)} footer={at === 2 ? (
+              {at >= 1 && (<Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(repliedAt)} footer={at === 2 ? (
             // Plain cards: a demo on the site opens nothing.
             <Grid columns={2} gap="medium">
                         <SourceCard icon={BookOpen} title="Launch plan" meta="Docs · Nov 14, 2026"/>

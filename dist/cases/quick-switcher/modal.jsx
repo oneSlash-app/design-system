@@ -10,7 +10,7 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import useHotkey from '../../components/useHotkey';
 import { Center, Cluster, Stack } from '../../components/layout';
-var places = [
+const places = [
     { id: 'launch-plan', title: 'launch-plan', kind: 'channel', workspace: 'Acme Design' },
     { id: 'press-kit', title: 'Update the press kit', kind: 'task', workspace: 'Acme Design' },
     { id: 'pricing-notes', title: 'Pricing notes', kind: 'doc', workspace: 'Acme Marketing' },
@@ -18,36 +18,36 @@ var places = [
     { id: 'design-review', title: 'design-review', kind: 'channel', workspace: 'Acme Design' },
     { id: 'hiring-plan', title: 'Hiring plan', kind: 'doc', workspace: 'Acme Engineering' },
 ];
-var icons = { channel: 'Hash', task: 'SquareCheck', doc: 'FileText' };
+const icons = { channel: 'Hash', task: 'SquareCheck', doc: 'FileText' };
 // At most this many rows show, so the list never needs to scroll; typing more letters narrows it.
-var MAX_RESULTS = 6;
-var listId = 'quick-switcher-results';
-var optionId = function (p) { return "quick-switcher-option-".concat(p.id); };
+const MAX_RESULTS = 6;
+const listId = 'quick-switcher-results';
+const optionId = (p) => `quick-switcher-option-${p.id}`;
 // Places with a word that starts with what was typed. With nothing typed it shows the most recent.
 function matches(query) {
-    var q = query.trim().toLowerCase();
+    const q = query.trim().toLowerCase();
     if (!q)
         return places.slice(0, MAX_RESULTS);
-    return places.filter(function (p) { return p.title.toLowerCase().split(/[\s-]+/).some(function (w) { return w.startsWith(q); }); }).slice(0, MAX_RESULTS);
+    return places.filter((p) => p.title.toLowerCase().split(/[\s-]+/).some((w) => w.startsWith(q))).slice(0, MAX_RESULTS);
 }
 export default function QuickSwitcherModal() {
     // Opens with the switcher showing, as if the person just pressed Cmd+K.
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
-    var _b = useState('la'), query = _b[0], setQuery = _b[1];
-    var _c = useState(0), active = _c[0], setActive = _c[1];
-    var _d = useState(places[0]), here = _d[0], setHere = _d[1];
+    const [open, setOpen] = useState(true);
+    const [query, setQuery] = useState('la');
+    const [active, setActive] = useState(0);
+    const [here, setHere] = useState(places[0]);
     // Bumped by 'Clear Search'. It remounts the search field with `autoFocus`, so focus goes back to the field
     // instead of being lost with the Button that the list replaces.
-    var _e = useState(0), fieldKey = _e[0], setFieldKey = _e[1];
-    var results = matches(query);
-    var listOpen = results.length > 0;
+    const [fieldKey, setFieldKey] = useState(0);
+    const results = matches(query);
+    const listOpen = results.length > 0;
     function openSwitcher() {
         setQuery('');
         setActive(0);
         setOpen(true);
     }
     // The shortcut works from anywhere on the page except a text field. Cmd+K inside the switcher's own field does nothing.
-    useHotkey('k', function () {
+    useHotkey('k', () => {
         if (!open)
             openSwitcher();
     });
@@ -63,7 +63,7 @@ export default function QuickSwitcherModal() {
     function clearSearch() {
         setQuery('');
         setActive(0);
-        setFieldKey(function (k) { return k + 1; });
+        setFieldKey((k) => k + 1);
     }
     // Focus stays in the field; the arrows move the highlight and Enter opens it. Escape is the Modal's.
     function keyDown(e) {
@@ -74,11 +74,11 @@ export default function QuickSwitcherModal() {
             return;
         if (e.key === 'ArrowDown') {
             e.preventDefault();
-            setActive(function (i) { return Math.min(i + 1, results.length - 1); });
+            setActive((i) => Math.min(i + 1, results.length - 1));
         }
         else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            setActive(function (i) { return Math.max(i - 1, 0); });
+            setActive((i) => Math.max(i - 1, 0));
         }
         else if (e.key === 'Enter') {
             e.preventDefault();
@@ -96,18 +96,18 @@ export default function QuickSwitcherModal() {
           {here.workspace}. Press Cmd+K, or Ctrl+K on Windows, to go to a channel, task or document.
         </Paragraph>
       </Stack>
-      <Modal isOpen={open} size="small" title="Go to" initialFocus="body" onClose={function () { return setOpen(false); }}>
+      <Modal isOpen={open} size="small" title="Go to" initialFocus="body" onClose={() => setOpen(false)}>
         <Stack gap="medium">
           <TextField key={fieldKey} id="quick-switcher-query" type="search" 
     // The Modal focuses the field when it opens. `autoFocus` only after 'Clear Search', which remounts the field.
-    autoFocus={fieldKey > 0} aria-label="Go to" placeholder="Search channels, tasks and documents" value={query} onChange={function (e) { return change(e.target.value); }} onKeyDown={keyDown} 
+    autoFocus={fieldKey > 0} aria-label="Go to" placeholder="Search channels, tasks and documents" value={query} onChange={(e) => change(e.target.value)} onKeyDown={keyDown} 
     // Focus stays in the field; the field points at the list and at the highlighted row.
     role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls={listOpen ? listId : undefined} aria-activedescendant={listOpen ? optionId(results[active]) : undefined}/>
           {listOpen ? (<Menu role="listbox" id={listId} aria-label="Places" width="100%">
-              {results.map(function (p, i) { return (<MenuItem key={p.id} id={optionId(p)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" iconName={icons[p.kind]} label={p.title} secondLabel={p.workspace} onClick={function () { return go(p); }}/>); })}
+              {results.map((p, i) => (<MenuItem key={p.id} id={optionId(p)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" iconName={icons[p.kind]} label={p.title} secondLabel={p.workspace} onClick={() => go(p)}/>))}
             </Menu>) : (
         // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
-        <EmptyBox size="small" icon="Search" text={"No places match \"".concat(query.trim(), "\"")} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>)}
+        <EmptyBox size="small" icon="Search" text={`No places match "${query.trim()}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>)}
         </Stack>
       </Modal>
     </Center>);

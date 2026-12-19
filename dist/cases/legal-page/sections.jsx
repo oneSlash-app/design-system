@@ -8,7 +8,7 @@ import Paragraph from '../../components/paragraph';
 import List from '../../components/list';
 import { Stack } from '../../components/layout';
 // Generic sample text for a made-up service. A real page uses text written for the company.
-var sections = [
+const sections = [
     { id: 'legal-page-using', title: '1. Using Acme' },
     { id: 'legal-page-accounts', title: '2. Your account' },
     { id: 'legal-page-content', title: '3. Your content' },
@@ -16,10 +16,7 @@ var sections = [
     { id: 'legal-page-ending', title: '5. Deleting your account' },
     { id: 'legal-page-contact', title: '6. Contact' },
 ];
-var items = sections.map(function (_a) {
-    var id = _a.id, title = _a.title;
-    return ({ id: id, label: title });
-});
+const items = sections.map(({ id, title }) => ({ id, label: title }));
 export default function LegalPageSections() {
     return (<PageShell aside={<OnThisPage items={items}/>}>
       <Stack gap="giant">

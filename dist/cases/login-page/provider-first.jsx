@@ -13,15 +13,15 @@ function looksLikeEmail(value) {
     return /^[^@\s]+@[^@\s]+$/.test(value);
 }
 export default function LoginProviderFirst() {
-    var _a = useState('ada@example.com'), email = _a[0], setEmail = _a[1];
-    var _b = useState(''), password = _b[0], setPassword = _b[1];
-    var _c = useState(''), error = _c[0], setError = _c[1];
-    var _d = useState(''), emailError = _d[0], setEmailError = _d[1];
-    var _e = useState(''), passwordError = _e[0], setPasswordError = _e[1];
-    var _f = useState(false), loading = _f[0], setLoading = _f[1];
-    var timer = useRef();
+    const [email, setEmail] = useState('ada@example.com');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleSubmit() {
         if (loading)
             return;
@@ -42,7 +42,7 @@ export default function LoginProviderFirst() {
         }
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setError('That email and password do not match.');
         }, 1200);
@@ -56,9 +56,9 @@ export default function LoginProviderFirst() {
       </Stack>
       <Line label="or"/>
       <Form aria-label="Log in with email" onSubmit={handleSubmit}>
-        {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={function () { return setError(''); }}/>}
-        <TextField id="provider-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={function (e) { setEmail(e.target.value); setEmailError(''); }}/>
-        <TextField id="provider-password" label="Password" type="password" autoComplete="current-password" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} onChange={function (e) { setPassword(e.target.value); setPasswordError(''); }}/>
+        {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={() => setError('')}/>}
+        <TextField id="provider-email" label="Email" type="email" autoComplete="username" value={email} disabled={loading} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}/>
+        <TextField id="provider-password" label="Password" type="password" autoComplete="current-password" value={password} disabled={loading} error={Boolean(passwordError)} errorText={passwordError} onChange={(e) => { setPassword(e.target.value); setPasswordError(''); }}/>
         <Button size="medium" type="primary" state="enabled" label="Log In with Email" htmlType="submit" loading={loading}/>
         <Button size="medium" type="textOnly" state={loading ? 'disabled' : 'enabled'} label="Forgot Password?"/>
       </Form>

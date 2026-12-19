@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import { Archive } from 'lucide-react';
 import Button from '../../components/button';
@@ -17,7 +8,7 @@ import Paragraph from '../../components/paragraph';
 import Surface from '../../components/surface';
 import TitleBar from '../../components/titleBar';
 import { Cluster, Stack } from '../../components/layout';
-var firstTasks = [
+const firstTasks = [
     { id: 'budget', label: 'Budget review', secondLabel: 'Dana Lee' },
     { id: 'hiring', label: 'Hiring plan', secondLabel: 'Ben Carter' },
     { id: 'launch', label: 'Launch checklist', secondLabel: 'Omar Reyes' },
@@ -25,29 +16,27 @@ var firstTasks = [
 ];
 export default function ArchivedItemAway() {
     // A real app reads the tasks from the server and saves each change.
-    var _a = useState([]), archived = _a[0], setArchived = _a[1];
-    var _b = useState(), openId = _b[0], setOpenId = _b[1];
-    var _c = useState(null), undoable = _c[0], setUndoable = _c[1];
-    var archivedButton = useRef(null);
-    var undoButton = useRef(null);
-    var tasks = firstTasks.filter(function (t) { return !archived.includes(t.id); });
-    var last = firstTasks.find(function (t) { return t.id === undoable; });
+    const [archived, setArchived] = useState([]);
+    const [openId, setOpenId] = useState();
+    const [undoable, setUndoable] = useState(null);
+    const archivedButton = useRef(null);
+    const undoButton = useRef(null);
+    const tasks = firstTasks.filter((t) => !archived.includes(t.id));
+    const last = firstTasks.find((t) => t.id === undoable);
     // The row is gone, so focus goes to 'Undo'.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (undoable)
-            (_a = undoButton.current) === null || _a === void 0 ? void 0 : _a.focus();
+            undoButton.current?.focus();
     }, [undoable]);
     function archive(id) {
-        setArchived(function (ids) { return __spreadArray(__spreadArray([], ids, true), [id], false); });
+        setArchived((ids) => [...ids, id]);
         setUndoable(id);
     }
     function undo() {
-        var _a;
-        setArchived(function (ids) { return ids.filter(function (id) { return id !== undoable; }); });
+        setArchived((ids) => ids.filter((id) => id !== undoable));
         setUndoable(null);
         // 'Undo' goes away with its line, so focus goes to the Button above it first.
-        (_a = archivedButton.current) === null || _a === void 0 ? void 0 : _a.focus();
+        archivedButton.current?.focus();
     }
     return (<PageShell>
       <Stack gap="large">
@@ -57,7 +46,7 @@ export default function ArchivedItemAway() {
         {last && (<Surface tone="panel" padding="small" align="start">
             <Cluster justify="between">
               <Paragraph size="body2" measure="none">{last.label} archived.</Paragraph>
-              <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label={"Undo archiving ".concat(last.label)} onClickButton={undo}/>
+              <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label={`Undo archiving ${last.label}`} onClickButton={undo}/>
             </Cluster>
           </Surface>)}
         {tasks.length > 0 ? (

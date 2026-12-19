@@ -15,9 +15,7 @@ import Link from '../../components/link';
 import LinkCard from '../../components/linkCard';
 import { Grid, PageSection, Stack } from '../../components/layout';
 // Stand-ins for the project's screens, 3:2. A real page passes its own.
-var screen = function (fill, ink) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Crect width='1200' height='800' fill='%23".concat(fill, "'/%3E%3Crect x='100' y='100' width='420' height='600' rx='24' fill='%23ffffff'/%3E%3Crect x='580' y='100' width='520' height='280' rx='24' fill='%23dfe7ef'/%3E%3Crect x='580' y='420' width='520' height='280' rx='24' fill='%23").concat(ink, "'/%3E%3Crect x='140' y='150' width='220' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='140' y='200' width='340' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='140' y='240' width='300' height='16' rx='8' fill='%23c2cfdb'/%3E%3C/svg%3E");
-};
+const screen = (fill, ink) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Crect width='1200' height='800' fill='%23${fill}'/%3E%3Crect x='100' y='100' width='420' height='600' rx='24' fill='%23ffffff'/%3E%3Crect x='580' y='100' width='520' height='280' rx='24' fill='%23dfe7ef'/%3E%3Crect x='580' y='420' width='520' height='280' rx='24' fill='%23${ink}'/%3E%3Crect x='140' y='150' width='220' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='140' y='200' width='340' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='140' y='240' width='300' height='16' rx='8' fill='%23c2cfdb'/%3E%3C/svg%3E`;
 export default function LongFormPageCaseStudy() {
     return (<PageShell wide>
       <Stack gap="giant">

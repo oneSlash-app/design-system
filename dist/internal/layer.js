@@ -4,12 +4,12 @@
  * A browser without additive animations shows no motion.
  */
 export function layer(el) {
-    var held = null;
+    let held = null;
     return {
-        set: function (transform) {
+        set(transform) {
             if (typeof KeyframeEffect === 'undefined' || !('composite' in KeyframeEffect.prototype))
                 return;
-            var frames = [{ transform: transform }, { transform: transform }];
+            const frames = [{ transform }, { transform }];
             if (held) {
                 held.effect.setKeyframes(frames);
                 return;
@@ -17,8 +17,8 @@ export function layer(el) {
             held = el.animate(frames, { duration: 1, fill: 'both', composite: 'add' });
             held.pause();
         },
-        clear: function () {
-            held === null || held === void 0 ? void 0 : held.cancel();
+        clear() {
+            held?.cancel();
             held = null;
         },
     };

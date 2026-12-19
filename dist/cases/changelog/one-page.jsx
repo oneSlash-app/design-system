@@ -9,7 +9,7 @@ import List from '../../components/list';
 import { Cluster, Stack } from '../../components/layout';
 // Made-up entries, newest first. Each has an id, so a link can go straight to it.
 // The prefix keeps ids unique where several examples share a page. A real site uses the slug: '/changelog#pin-a-message'.
-var entries = [
+const entries = [
     {
         id: 'changelog-pin-a-message',
         date: 'Nov 12, 2026',
@@ -46,24 +46,21 @@ var entries = [
         changes: ['An invitation sent to an address with a plus sign now arrives.'],
     },
 ];
-var kindColor = { New: 'success', Improved: 'info', Fixed: 'default' };
-var items = entries.map(function (_a) {
-    var id = _a.id, title = _a.title;
-    return ({ id: id, label: title });
-});
+const kindColor = { New: 'success', Improved: 'info', Fixed: 'default' };
+const items = entries.map(({ id, title }) => ({ id, label: title }));
 export default function ChangelogOnePage() {
     return (<PageShell aside={<OnThisPage items={items} aria-label="Entries"/>}>
       <Stack gap="giant">
         <PageHeader level={1} title="Changelog" lede="What changed in Acme, newest first."/>
         <Stack gap="giant">
-          {entries.map(function (entry) { return (<Stack key={entry.id} gap="large">
+          {entries.map((entry) => (<Stack key={entry.id} gap="large">
               <Heading level={2} size="h5" id={entry.id}>{entry.title}</Heading>
               <Cluster>
                 <Tag variant="contained" size="small" color={kindColor[entry.kind]} label={entry.kind}/>
                 <Paragraph tone="secondary" size="body2" measure="none">{entry.date}</Paragraph>
               </Cluster>
               <List marker="dot" size="body1" items={entry.changes}/>
-            </Stack>); })}
+            </Stack>))}
         </Stack>
       </Stack>
     </PageShell>);

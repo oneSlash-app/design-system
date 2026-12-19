@@ -6,7 +6,7 @@ import Button from '../../components/button';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import { Cluster, Stack } from '../../components/layout';
-var links = [
+const links = [
     { label: 'Features', href: '#features', current: true },
     { label: 'Pricing', href: '#pricing' },
     { label: 'Changelog', href: '#changelog' },

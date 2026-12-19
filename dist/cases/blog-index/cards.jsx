@@ -6,12 +6,10 @@ import LinkCard from '../../components/linkCard';
 import Pagination from '../../components/pagination';
 import { Grid, Stack } from '../../components/layout';
 // Stand-ins for the covers. A real post has its own picture.
-var cover = function (fill) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='".concat(fill, "'/%3E%3Crect x='80' y='80' width='300' height='200' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='120' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E");
-};
-var fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];
+const cover = (fill) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='${fill}'/%3E%3Crect x='80' y='80' width='300' height='200' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='120' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E`;
+const fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];
 // Made-up posts, newest first. A real site loads one page of them from its own data.
-var posts = [
+const posts = [
     { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },
     { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },
     { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },
@@ -27,19 +25,19 @@ var posts = [
     { id: 'roadmap', date: 'Aug 20, 2026', title: 'What we are building next', line: 'A short look at the next three months.' },
     { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team', line: 'Who we are and why we started.' },
 ];
-var PAGE_SIZE = 12;
+const PAGE_SIZE = 12;
 export default function BlogIndexCards() {
-    var _a = useState(1), page = _a[0], setPage = _a[1];
-    var pageCount = Math.ceil(posts.length / PAGE_SIZE);
-    var shown = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const [page, setPage] = useState(1);
+    const pageCount = Math.ceil(posts.length / PAGE_SIZE);
+    const shown = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     return (<PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Blog" lede="Notes from the team on how Acme works and why."/>
         <Grid columns={2}>
-          {shown.map(function (post, i) { return (<LinkCard key={post.id} href={"#".concat(post.id)} title={post.title} description={post.line} caption={post.date} image={{ src: cover(fills[((page - 1) * PAGE_SIZE + i) % fills.length]), alt: '' }}/>); })}
+          {shown.map((post, i) => (<LinkCard key={post.id} href={`#${post.id}`} title={post.title} description={post.line} caption={post.date} image={{ src: cover(fills[((page - 1) * PAGE_SIZE + i) % fills.length]), alt: '' }}/>))}
         </Grid>
         {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}
-        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={function (p) { return "#page-".concat(p); }} aria-label="Blog pages"/>
+        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={(p) => `#page-${p}`} aria-label="Blog pages"/>
       </Stack>
     </PageShell>);
 }

@@ -8,7 +8,7 @@ import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var people = [
+const people = [
     { id: 'dana', name: 'Dana Lee', email: 'dana@example.com', role: 'Admin' },
     { id: 'omar', name: 'Omar Haddad', email: 'omar@example.com', role: 'Member' },
     { id: 'mei', name: 'Mei Tanaka', email: 'mei@example.com', role: 'Member' },
@@ -16,28 +16,28 @@ var people = [
     { id: 'ada', name: 'Ada Brooks', email: 'ada@example.com', role: 'Member' },
 ];
 export default function ConfirmDestructiveActionInline() {
-    var _a = useState(people), members = _a[0], setMembers = _a[1];
+    const [members, setMembers] = useState(people);
     // Opens with one row confirming, as if the person just chose Remove on it.
-    var _b = useState('omar'), confirming = _b[0], setConfirming = _b[1];
-    var _c = useState(false), removing = _c[0], setRemoving = _c[1];
-    var timer = useRef();
-    var toastIds = useRef([]);
+    const [confirming, setConfirming] = useState('omar');
+    const [removing, setRemoving] = useState(false);
+    const timer = useRef();
+    const toastIds = useRef([]);
     // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearTimeout(timer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
+        toastIds.current.forEach((id) => dismissToast(id));
         toastIds.current = [];
-    }; }, []);
+    }, []);
     function handleRemove(id, name) {
         if (removing)
             return;
         setRemoving(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setRemoving(false);
             setConfirming(null);
-            setMembers(function (list) { return list.filter(function (m) { return m.id !== id; }); });
-            toastIds.current.push(toast({ type: 'success', message: "".concat(name, " removed from Acme Design.") }));
+            setMembers((list) => list.filter((m) => m.id !== id));
+            toastIds.current.push(toast({ type: 'success', message: `${name} removed from Acme Design.` }));
         }, 1200);
     }
     return (<Center width="page">
@@ -49,20 +49,20 @@ export default function ConfirmDestructiveActionInline() {
           <Paragraph tone="secondary" size="body2" measure="none">People who can open Acme Design.</Paragraph>
         </Stack>
         <TableContainer stackOnPhone>
-          {members.map(function (m) { return (<TableRow key={m.id}>
+          {members.map((m) => (<TableRow key={m.id}>
               <TableCell>{m.name}</TableCell>
               <TableCell>{m.email}</TableCell>
               <TableCell width="100px">{m.role}</TableCell>
               {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
               <TableCell width="168px">
                 {confirming === m.id ? (<Cluster gap="small">
-                    <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel removing ".concat(m.name)} onClickButton={function () { return setConfirming(null); }}/>
-                    <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={"Remove ".concat(m.name)} loading={removing} onClickButton={function () { return handleRemove(m.id, m.name); }}/>
+                    <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${m.name}`} onClickButton={() => setConfirming(null)}/>
+                    <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={`Remove ${m.name}`} loading={removing} onClickButton={() => handleRemove(m.id, m.name)}/>
                   </Cluster>) : (<Cluster gap="small">
-                    <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Remove" aria-label={"Remove ".concat(m.name)} onClickButton={function () { return setConfirming(m.id); }}/>
+                    <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Remove" aria-label={`Remove ${m.name}`} onClickButton={() => setConfirming(m.id)}/>
                   </Cluster>)}
               </TableCell>
-            </TableRow>); })}
+            </TableRow>))}
         </TableContainer>
       </Stack>
     </Center>);

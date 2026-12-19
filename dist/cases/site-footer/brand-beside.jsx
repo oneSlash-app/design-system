@@ -4,7 +4,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Tag from '../../components/tag';
 import { Center, Stack } from '../../components/layout';
-var columns = [
+const columns = [
     {
         title: 'Product',
         links: [

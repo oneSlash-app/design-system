@@ -6,7 +6,7 @@ import Icon from '../../components/icon';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import { Grid, PageSection, Stack } from '../../components/layout';
-var features = [
+const features = [
     { icon: 'MessagesSquare', title: 'Channels', line: 'A channel for each subject, open to the whole team.' },
     { icon: 'ListChecks', title: 'Task threads', line: 'Every task keeps its own replies.' },
     { icon: 'BookOpen', title: 'Notes', line: 'Notes and decisions the whole team can search.' },
@@ -20,13 +20,13 @@ export default function FeatureGridCards() {
         <SectionIntro id="features" name="Features" statement="Everything your team needs to stay on the same page."/>
         {/* Three across from md, one on a phone. Nothing here is a link, so nothing looks like one. */}
         <Grid columns={3}>
-          {features.map(function (f) { return (<Surface key={f.title} padding="medium">
+          {features.map((f) => (<Surface key={f.title} padding="medium">
               <Stack gap="medium">
                 <Icon name={f.icon} size="medium" color="secondary"/>
                 <Heading level={3} size="h6">{f.title}</Heading>
                 <Paragraph tone="secondary" size="body2" measure="none">{f.line}</Paragraph>
               </Stack>
-            </Surface>); })}
+            </Surface>))}
         </Grid>
       </PageSection>
     </PageShell>);

@@ -6,19 +6,19 @@ import EmptyBox from '../../components/emptyBox';
 import List from '../../components/list';
 import Button from '../../components/button';
 import { Stack } from '../../components/layout';
-var projects = ['Website refresh', 'Hiring plan', 'Q4 budget', 'Office move'];
+const projects = ['Website refresh', 'Hiring plan', 'Q4 budget', 'Office move'];
 export default function LoadFailureRegion() {
-    var _a = useState(false), loaded = _a[0], setLoaded = _a[1];
-    var _b = useState(false), loading = _b[0], setLoading = _b[1];
-    var timer = useRef();
+    const [loaded, setLoaded] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleTryAgain() {
         if (loading)
             return;
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setLoaded(true);
         }, 1200);

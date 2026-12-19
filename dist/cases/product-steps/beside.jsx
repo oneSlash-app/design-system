@@ -16,10 +16,10 @@ import StepList from '../../components/stepList';
 import SourceCard from '../../components/sourceCard';
 import useAutoAdvance from '../../components/useAutoAdvance';
 import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var at = function (time) { return new Date("2026-11-16T".concat(time, ":00Z")); };
+const agentName = 'Acme Agent';
+const at = (time) => new Date(`2026-11-16T${time}:00Z`);
 // Five steps with short labels. Each panel is the screen the visitor sees at that step, built from the app's parts.
-var steps = [
+const steps = [
     {
         id: 'workspace',
         label: 'Make a workspace',
@@ -79,7 +79,7 @@ var steps = [
         panel: (<Surface padding="medium">
         <Stack gap="medium">
           <Heading level={3}>Check the answer</Heading>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
                 <Tag variant="contained" size="small" label="Agent"/>
                 <TimeStamp createdAt={at('14:31')} dateFormat="absolute" data="time"/>
               </>} footer={<SourceCard icon={MessageSquare} title="Pricing page date" meta="#launch · Nov 15, 2026"/>}>
@@ -95,7 +95,7 @@ var steps = [
 export default function ProductStepsBeside() {
     // Each step shows for 6 seconds. The steps start stopped with reduced motion, and hold while the pointer is
     // over them or focus is inside them. Picking a step shows it and pauses.
-    var _a = useAutoAdvance(steps.length), index = _a.index, setIndex = _a.setIndex, playing = _a.playing, toggle = _a.toggle, holdProps = _a.holdProps;
+    const { index, setIndex, playing, toggle, holdProps } = useAutoAdvance(steps.length);
     return (<PageShell>
       <PageSection gap="xxlarge">
         <SectionIntro id="product-steps-beside" name="Get started" statement="Five steps from a new workspace to your first answer."/>
@@ -107,7 +107,7 @@ export default function ProductStepsBeside() {
             <Tag variant="textOnly" size="small" label="Example"/>
           </Cluster>
           {/* No live region: a screen reader is not read each step as it changes. */}
-          <TabbedPanels onPointerEnter={holdProps.onPointerEnter} onPointerLeave={holdProps.onPointerLeave} onFocus={holdProps.onFocus} onBlur={holdProps.onBlur} id="product-steps" aria-label="Steps to get started" layout="side" items={steps} selected={steps[index].id} onSelect={function (id) { return setIndex(steps.findIndex(function (s) { return s.id === id; })); }}/>
+          <TabbedPanels onPointerEnter={holdProps.onPointerEnter} onPointerLeave={holdProps.onPointerLeave} onFocus={holdProps.onFocus} onBlur={holdProps.onBlur} id="product-steps" aria-label="Steps to get started" layout="side" items={steps} selected={steps[index].id} onSelect={(id) => setIndex(steps.findIndex((s) => s.id === id))}/>
         </Stack>
       </PageSection>
     </PageShell>);

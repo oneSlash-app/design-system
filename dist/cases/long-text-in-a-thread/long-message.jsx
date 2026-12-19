@@ -1,14 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
-var _a;
 import { useEffect, useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import Message from '../../components/message';
@@ -20,8 +10,8 @@ import Paragraph from '../../components/paragraph';
 import Markdown from '../../components/markdown';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var FENCE = '```';
-var thread = [
+const FENCE = '```';
+const thread = [
     {
         id: 'm1',
         from: 'Ben Carter',
@@ -85,67 +75,66 @@ var thread = [
         ].join('\n'),
     },
 ];
-var MAX_LINES = 15;
+const MAX_LINES = 15;
 // The first 15 lines of a message that runs past 15, or null for a message that is shown whole.
 function firstLines(text) {
-    var lines = text.split('\n');
+    const lines = text.split('\n');
     if (lines.length <= MAX_LINES)
         return null;
-    var kept = lines.slice(0, MAX_LINES);
+    const kept = lines.slice(0, MAX_LINES);
     // The cut never ends on the line that opens a code block: when line 15 opens a block, the cut moves to before it.
-    var open = kept.filter(function (line) { return line.startsWith(FENCE); }).length % 2 === 1;
+    const open = kept.filter((line) => line.startsWith(FENCE)).length % 2 === 1;
     if (open && kept[kept.length - 1].startsWith(FENCE))
         kept.pop();
     return kept.join('\n').trimEnd();
 }
 // The start of a message, cut at a word, for the name of its Button.
-var firstWords = function (text) {
-    var line = text.split('\n')[0];
-    return line.length > 32 ? "".concat(line.slice(0, 32).replace(/\s+\S*$/, ''), "\u2026") : line;
+const firstWords = (text) => {
+    const line = text.split('\n')[0];
+    return line.length > 32 ? `${line.slice(0, 32).replace(/\s+\S*$/, '')}…` : line;
 };
 // The agent's newest reply is never cut. An older reply from the agent is cut like any other message.
-var newestFromAgent = (_a = __spreadArray([], thread, true).reverse().find(function (m) { return m.agent; })) === null || _a === void 0 ? void 0 : _a.id;
+const newestFromAgent = [...thread].reverse().find((m) => m.agent)?.id;
 export default function LongTextInAThreadLongMessage() {
     // The long messages that are open. They start cut.
-    var _a = useState([]), opened = _a[0], setOpened = _a[1];
-    var rows = useRef({});
+    const [opened, setOpened] = useState([]);
+    const rows = useRef({});
     // The message that 'Show Less' has just put back.
-    var closed = useRef(null);
+    const closed = useRef(null);
     // After 'Show Less' the message is short again and its top may be above the window. This brings the top back
     // into view. It does nothing when the whole message is already in view.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (!closed.current)
             return;
-        (_a = rows.current[closed.current]) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ block: 'nearest' });
+        rows.current[closed.current]?.scrollIntoView({ block: 'nearest' });
         closed.current = null;
     });
     function toggle(id) {
-        var open = opened.includes(id);
+        const open = opened.includes(id);
         if (open)
             closed.current = id;
-        setOpened(function (ids) { return (open ? ids.filter(function (x) { return x !== id; }) : __spreadArray(__spreadArray([], ids, true), [id], false)); });
+        setOpened((ids) => (open ? ids.filter((x) => x !== id) : [...ids, id]));
     }
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Budget review</Heading>
         {/* A real app gives the list that holds the rows role="log". */}
         <Stack gap="small">
-          {thread.map(function (m) {
-            var preview = m.id === newestFromAgent ? null : firstLines(m.text);
-            var open = opened.includes(m.id);
-            return (<Message key={m.id} ref={function (el) {
+          {thread.map((m) => {
+            const preview = m.id === newestFromAgent ? null : firstLines(m.text);
+            const open = opened.includes(m.id);
+            return (<Message key={m.id} ref={(el) => {
                     rows.current[m.id] = el;
-                }} aria-label={m.agent ? "".concat(m.from, ", agent") : m.from} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={<>
+                }} aria-label={m.agent ? `${m.from}, agent` : m.from} avatar={m.agent ? <UserImage userHandle={m.from} icon={Bot} decorative/> : <UserImage userHandle={m.from} decorative/>} name={m.from} meta={<>
                     {m.agent && <Tag variant="contained" size="small" label="Agent"/>}
                     <TimeStamp createdAt={m.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>
                     {m.agent && <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>}
                   </>}>
                 <Stack gap="small">
-                  <Markdown id={"long-text-in-a-thread-".concat(m.id)} text={preview !== null && !open ? preview : m.text}/>
+                  <Markdown id={`long-text-in-a-thread-${m.id}`} text={preview !== null && !open ? preview : m.text}/>
                   {preview !== null && (<Cluster>
                       {/* One Button for both ways, so focus stays on it. Its name says which message it opens. */}
-                      <Button size="small" type="textOnly" state="enabled" label={open ? 'Show Less' : 'Show More'} aria-label={"".concat(open ? 'Show less' : 'Show more', ": ").concat(firstWords(m.text))} aria-expanded={open} onClickButton={function () { return toggle(m.id); }}/>
+                      <Button size="small" type="textOnly" state="enabled" label={open ? 'Show Less' : 'Show More'} aria-label={`${open ? 'Show less' : 'Show more'}: ${firstWords(m.text)}`} aria-expanded={open} onClickButton={() => toggle(m.id)}/>
                     </Cluster>)}
                 </Stack>
               </Message>);

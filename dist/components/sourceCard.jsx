@@ -1,15 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import React, { forwardRef } from 'react';
 import NextLink from 'next/link';
 import IconSlot from './iconSlot';
@@ -19,14 +8,13 @@ import { focusRing, stateTransition } from './sharedStyles';
 // no hover, no pointer. It fills the width of its parent, so a Grid cell gives it its size.
 // Like Link, it only sets new-tab attributes and shows no extra icon.
 /** The ref reaches the link or the button, so a page can move focus back to the card that opened something. A static card has no ref target. */
-var SourceCard = forwardRef(function SourceCard(_a, ref) {
-    var icon = _a.icon, title = _a.title, meta = _a.meta, href = _a.href, onClick = _a.onClick, onLinkClick = _a.onLinkClick, action = _a.action, _b = _a.openInNewTab, openInNewTab = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"];
-    var interactive = href !== undefined || onClick !== undefined;
-    var showAction = interactive && !!action;
+const SourceCard = forwardRef(function SourceCard({ icon, title, meta, href, onClick, onLinkClick, action, openInNewTab = false, 'aria-label': ariaLabel, }, ref) {
+    const interactive = href !== undefined || onClick !== undefined;
+    const showAction = interactive && !!action;
     // A link or button is named in one string, so the parts are read with a pause between them
-    var name = ariaLabel !== null && ariaLabel !== void 0 ? ariaLabel : [title, meta, showAction && action].filter(Boolean).join(', ');
-    var classes = "flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left".concat(interactive ? " cursor-pointer hover:bg-background-accent200 ".concat(stateTransition, " ").concat(focusRing) : '');
-    var content = (<>
+    const name = ariaLabel ?? [title, meta, showAction && action].filter(Boolean).join(', ');
+    const classes = `flex w-full min-w-0 items-center gap-medium rounded-container border border-fg-disabled p-3 text-left${interactive ? ` cursor-pointer hover:bg-background-accent200 ${stateTransition} ${focusRing}` : ''}`;
+    const content = (<>
       {icon && (<span aria-hidden="true" className="flex shrink-0">
           <IconSlot icon={icon} className="size-5 text-fg-secondary"/>
         </span>)}
@@ -38,9 +26,14 @@ var SourceCard = forwardRef(function SourceCard(_a, ref) {
       {showAction && <span className="shrink-0 text-body2 text-info-text">{action}</span>}
     </>);
     if (href !== undefined) {
-        var isExternal = href.startsWith('http://') || href.startsWith('https://');
-        var newTab = openInNewTab || isExternal;
-        var props = __assign({ className: classes, 'aria-label': name, onClick: onLinkClick }, (newTab && { target: '_blank', rel: 'noopener noreferrer' }));
+        const isExternal = href.startsWith('http://') || href.startsWith('https://');
+        const newTab = openInNewTab || isExternal;
+        const props = {
+            className: classes,
+            'aria-label': name,
+            onClick: onLinkClick,
+            ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
+        };
         if (newTab) {
             return <a href={href} {...props} ref={ref}>{content}</a>;
         }

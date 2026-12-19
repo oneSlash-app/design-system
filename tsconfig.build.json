@@ -1,0 +1,9 @@
+{
+  // The build that writes dist/. It leaves the stories out: apps cannot use them, and they were
+  // 208 files in the npm package. tsconfig.json still includes them, and the build type-checks them with it.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": ".build.tsbuildinfo"
+  },
+  "exclude": [ "node_modules", "dist", "scripts", "tests", "playwright.config.ts", "tailwind.config.ts", "stories" ]
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, Circle, Minus, X } from 'lucide-react';
 import { LoadingSmall } from './loadingScreen';
-var words = {
+const words = {
     waiting: 'Waiting',
     running: 'Running',
     done: 'Done',
@@ -9,14 +9,14 @@ var words = {
     cancelled: 'Cancelled',
 };
 // Mark colors; a running mark takes its color from the text, so it shows in dark too.
-var markColors = {
+const markColors = {
     waiting: 'text-fg-secondary',
     running: 'text-fg-primary',
     done: 'text-success-text',
     failed: 'text-error-text',
     cancelled: 'text-fg-secondary',
 };
-var labelColors = {
+const labelColors = {
     waiting: 'text-fg-secondary',
     running: 'text-fg-primary',
     done: 'text-fg-primary',
@@ -34,11 +34,10 @@ var labelColors = {
 // It is read as "Step 1: Read file", with no status word, since it draws none: an approved plan is not read as waiting.
 // There is no live region: a caller that updates the list while an agent works wraps it in
 // `role="status"` or `aria-live="polite"` itself.
-export default function StepList(_a) {
-    var steps = _a.steps, _b = _a.numbered, numbered = _b === void 0 ? false : _b, ariaLabel = _a["aria-label"];
+export default function StepList({ steps, numbered = false, 'aria-label': ariaLabel }) {
     if (steps.length === 0)
         return null;
-    var mark = function (status) {
+    const mark = (status) => {
         switch (status) {
             case 'running':
                 // The spinner's own "Loading" status is hidden: the row says "Running".
@@ -54,20 +53,19 @@ export default function StepList(_a) {
         }
     };
     return (<ol role="list" aria-label={ariaLabel} className="flex flex-col gap-medium">
-      {steps.map(function (step, i) {
-            var _a;
-            var status = (_a = step.status) !== null && _a !== void 0 ? _a : 'waiting';
-            var label = labelColors[status === 'waiting' && numbered ? 'running' : status];
-            var spoken = numbered
-                ? status === 'waiting' ? "Step ".concat(i + 1, ": ") : "Step ".concat(i + 1, ", ").concat(words[status], ": ")
-                : "".concat(words[status], ": ");
+      {steps.map((step, i) => {
+            const status = step.status ?? 'waiting';
+            const label = labelColors[status === 'waiting' && numbered ? 'running' : status];
+            const spoken = numbered
+                ? status === 'waiting' ? `Step ${i + 1}: ` : `Step ${i + 1}, ${words[status]}: `
+                : `${words[status]}: `;
             return (<li key={i} aria-current={status === 'running' ? 'step' : undefined} className="flex items-start gap-medium">
             {numbered && (<span aria-hidden="true" className="flex h-6 w-6 flex-shrink-0 items-center justify-center text-body2 text-fg-secondary">{i + 1}</span>)}
-            {(!numbered || status !== 'waiting') && (<span aria-hidden="true" className={"flex flex-shrink-0 items-center justify-center w-6 h-6 ".concat(markColors[status])}>
+            {(!numbered || status !== 'waiting') && (<span aria-hidden="true" className={`flex flex-shrink-0 items-center justify-center w-6 h-6 ${markColors[status]}`}>
                 {mark(status)}
               </span>)}
             <span className="flex flex-col flex-1 min-w-0">
-              <span className={"break-words text-body1 ".concat(label)}>
+              <span className={`break-words text-body1 ${label}`}>
                 <span className="sr-only">{spoken}</span>
                 {step.label}
               </span>

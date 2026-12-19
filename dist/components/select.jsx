@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import React, { useState, useEffect, useRef, useId, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { usePopper } from 'react-popper';
@@ -19,7 +10,7 @@ import { anchoredTransition, focusRing, listHidden, listVisible, stateTransition
 import { useOverlayTransition } from './useOverlayTransition';
 // Module-level so the options keep one identity: react-popper re-runs on every
 // render when a modifier's functions are new, which loops with its own state updates.
-var popperOptions = {
+const popperOptions = {
     placement: 'bottom-start',
     modifiers: [
         { name: 'offset', options: { offset: [0, 4] } }, // Same 4px gap as Popover and Tooltip
@@ -29,76 +20,70 @@ var popperOptions = {
             enabled: true,
             phase: 'beforeWrite',
             requires: ['computeStyles'],
-            fn: function (_a) {
-                var state = _a.state;
-                state.styles.popper.width = "".concat(state.rects.reference.width, "px");
+            fn: ({ state }) => {
+                state.styles.popper.width = `${state.rects.reference.width}px`;
             },
-            effect: function (_a) {
-                var state = _a.state;
-                state.elements.popper.style.width = "".concat(state.elements.reference.offsetWidth, "px");
+            effect: ({ state }) => {
+                state.elements.popper.style.width = `${state.elements.reference.offsetWidth}px`;
             },
         },
     ],
 };
-export default function Select(_a) {
-    var _b, _c;
-    var value = _a.value, options = _a.options, onChange = _a.onChange, _d = _a.disabled, disabled = _d === void 0 ? false : _d, _e = _a.placeholder, placeholder = _e === void 0 ? 'Label' : _e, decoIconName = _a.decoIconName, width = _a.width, _f = _a.multiple, multiple = _f === void 0 ? false : _f, _g = _a.className, className = _g === void 0 ? '' : _g, id = _a.id, ariaLabel = _a["aria-label"], ariaDescribedBy = _a["aria-describedby"];
-    var _h = useState(false), isOpen = _h[0], setIsOpen = _h[1];
+export default function Select({ value, options, onChange, disabled = false, placeholder = 'Label', decoIconName, width, multiple = false, className = '', id, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy, }) {
+    const [isOpen, setIsOpen] = useState(false);
     // Option highlighted by the keyboard; focus itself stays on the trigger
-    var _j = useState(-1), activeIndex = _j[0], setActiveIndex = _j[1];
-    var _k = useOverlayTransition(isOpen), menuMounted = _k.mounted, menuVisible = _k.visible;
-    var selectRef = useRef(null);
+    const [activeIndex, setActiveIndex] = useState(-1);
+    const { mounted: menuMounted, visible: menuVisible } = useOverlayTransition(isOpen);
+    const selectRef = useRef(null);
     // The listbox renders in a portal so no ancestor's overflow can clip it
-    var _l = useState(null), listElement = _l[0], setListElement = _l[1];
-    var _m = useState(null), triggerElement = _m[0], setTriggerElement = _m[1];
-    var setTrigger = useCallback(function (el) {
+    const [listElement, setListElement] = useState(null);
+    const [triggerElement, setTriggerElement] = useState(null);
+    const setTrigger = useCallback((el) => {
         selectRef.current = el;
         setTriggerElement(el);
     }, []);
-    var _o = usePopper(triggerElement, listElement, popperOptions), styles = _o.styles, attributes = _o.attributes;
-    var menuRef = useRef(null);
-    var listboxId = useId();
-    var optionId = function (index) { return "".concat(listboxId, "-option-").concat(index); };
+    const { styles, attributes } = usePopper(triggerElement, listElement, popperOptions);
+    const menuRef = useRef(null);
+    const listboxId = useId();
+    const optionId = (index) => `${listboxId}-option-${index}`;
     // Without an aria-label the shown value is the name. With one, the label is the name and the
     // value is the combobox's value, which browsers expose from its contents.
-    var valueId = ariaLabel ? undefined : "".concat(listboxId, "-value");
+    const valueId = ariaLabel ? undefined : `${listboxId}-value`;
     // Synchronous lookup so the icon renders on the first paint
     // Close menu when clicking outside
-    useEffect(function () {
-        var handleClickOutside = function (event) {
-            var _a;
+    useEffect(() => {
+        const handleClickOutside = (event) => {
             if (selectRef.current &&
                 !selectRef.current.contains(event.target) &&
-                !((_a = menuRef.current) === null || _a === void 0 ? void 0 : _a.contains(event.target))) {
+                !menuRef.current?.contains(event.target)) {
                 setIsOpen(false);
             }
         };
         if (isOpen) {
             document.addEventListener('mousedown', handleClickOutside);
         }
-        return function () {
+        return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [isOpen]);
-    var isSelected = function (optionValue) {
+    const isSelected = (optionValue) => {
         if (multiple && Array.isArray(value)) {
             return value.includes(optionValue);
         }
         return value === optionValue;
     };
-    var openMenu = function () {
+    const openMenu = () => {
         if (disabled)
             return;
-        var selectedIndex = options.findIndex(function (option) { return isSelected(option.value); });
+        const selectedIndex = options.findIndex((option) => isSelected(option.value));
         setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
         setIsOpen(true);
     };
-    var closeMenu = function () {
-        var _a;
+    const closeMenu = () => {
         setIsOpen(false);
-        (_a = selectRef.current) === null || _a === void 0 ? void 0 : _a.focus();
+        selectRef.current?.focus();
     };
-    var handleToggle = function () {
+    const handleToggle = () => {
         if (disabled)
             return;
         if (isOpen) {
@@ -108,20 +93,20 @@ export default function Select(_a) {
             openMenu();
         }
     };
-    var handleSelect = function (optionValue) {
+    const handleSelect = (optionValue) => {
         if (multiple) {
-            var currentValues = Array.isArray(value) ? value : [];
-            var newValues = currentValues.includes(optionValue)
-                ? currentValues.filter(function (v) { return v !== optionValue; })
-                : __spreadArray(__spreadArray([], currentValues, true), [optionValue], false);
-            onChange === null || onChange === void 0 ? void 0 : onChange(newValues);
+            const currentValues = Array.isArray(value) ? value : [];
+            const newValues = currentValues.includes(optionValue)
+                ? currentValues.filter(v => v !== optionValue)
+                : [...currentValues, optionValue];
+            onChange?.(newValues);
         }
         else {
-            onChange === null || onChange === void 0 ? void 0 : onChange(optionValue);
+            onChange?.(optionValue);
             closeMenu();
         }
     };
-    var handleKeyDown = function (e) {
+    const handleKeyDown = (e) => {
         if (disabled)
             return;
         if (!isOpen) {
@@ -134,11 +119,11 @@ export default function Select(_a) {
         switch (e.key) {
             case 'ArrowDown':
                 e.preventDefault();
-                setActiveIndex(function (index) { return Math.min(index + 1, options.length - 1); });
+                setActiveIndex((index) => Math.min(index + 1, options.length - 1));
                 break;
             case 'ArrowUp':
                 e.preventDefault();
-                setActiveIndex(function (index) { return Math.max(index - 1, 0); });
+                setActiveIndex((index) => Math.max(index - 1, 0));
                 break;
             case 'Home':
                 e.preventDefault();
@@ -166,28 +151,26 @@ export default function Select(_a) {
         }
     };
     // Keep the highlighted option scrolled into view
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (isOpen && activeIndex >= 0) {
-            (_a = document.getElementById(optionId(activeIndex))) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ block: 'nearest' });
+            document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' });
         }
     }, [isOpen, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
-    var getDisplayLabel = function () {
-        var _a;
+    const getDisplayLabel = () => {
         if (!value)
             return placeholder;
         if (multiple && Array.isArray(value)) {
             if (value.length === 0)
                 return placeholder;
-            var labels = value
-                .map(function (v) { var _a; return (_a = options.find(function (opt) { return opt.value === v; })) === null || _a === void 0 ? void 0 : _a.label; })
+            const labels = value
+                .map(v => options.find(opt => opt.value === v)?.label)
                 .filter(Boolean);
             return labels.join(', ');
         }
-        return ((_a = options.find(function (opt) { return opt.value === value; })) === null || _a === void 0 ? void 0 : _a.label) || placeholder;
+        return options.find(opt => opt.value === value)?.label || placeholder;
     };
     // Determine border and background styles based on state
-    var getStateStyles = function () {
+    const getStateStyles = () => {
         if (disabled) {
             return 'border border-actionOutlinedBorder-disabled bg-background-default';
         }
@@ -195,31 +178,38 @@ export default function Select(_a) {
             // Same 2px offset outline as focus and Button
             return 'border border-actionOutlinedBorder-enabled outline outline-2 outline-offset-2 outline-fg-primary bg-background-default';
         }
-        return "border border-actionOutlinedBorder-enabled bg-background-default\n      hover:border-fg-secondary hover:bg-action-hover";
+        return `border border-actionOutlinedBorder-enabled bg-background-default
+      hover:border-fg-secondary hover:bg-action-hover`;
     };
     // Determine text color
-    var getTextColor = function () {
+    const getTextColor = () => {
         if (disabled) {
             return 'text-fg-disabled';
         }
         return 'text-fg-primary';
     };
     // Determine icon color
-    var getIconColor = function () {
+    const getIconColor = () => {
         if (disabled) {
             return 'text-fg-disabled';
         }
         return 'text-fg-secondary';
     };
-    return (<div className={"relative ".concat(className)} style={{ width: width || '100%' }}>
+    return (<div className={`relative ${className}`} style={{ width: width || '100%' }}>
       {/* Select Button */}
-      <div ref={setTrigger} role="combobox" id={id} aria-label={ariaLabel} aria-labelledby={valueId} aria-describedby={ariaDescribedBy} aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={listboxId} aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined} aria-disabled={disabled || undefined} className={"\n          rounded-control\n          ".concat(getStateStyles(), "\n          ").concat(disabled ? 'cursor-not-allowed' : 'cursor-pointer', "\n          ").concat(stateTransition, "\n          ").concat(focusRing, "\n        ")} onClick={handleToggle} tabIndex={disabled ? -1 : 0} onKeyDown={handleKeyDown}>
+      <div ref={setTrigger} role="combobox" id={id} aria-label={ariaLabel} aria-labelledby={valueId} aria-describedby={ariaDescribedBy} aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={listboxId} aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined} aria-disabled={disabled || undefined} className={`
+          rounded-control
+          ${getStateStyles()}
+          ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
+          ${stateTransition}
+          ${focusRing}
+        `} onClick={handleToggle} tabIndex={disabled ? -1 : 0} onKeyDown={handleKeyDown}>
         {/* Inner Content Container; 7px vertical padding makes the control 40px like Button and TextField */}
-        <div className={"flex items-center justify-between px-2 py-[7px] ".concat(getTextColor())}>
+        <div className={`flex items-center justify-between px-2 py-[7px] ${getTextColor()}`}>
           {/* Content Container */}
           <div className="flex items-center gap-2 flex-1 overflow-hidden">
             {/* Optional Decoration Icon */}
-            <IconSlot icon={decoIconName} className={"w-6 h-6 flex-shrink-0 ".concat(getIconColor())}/>
+            <IconSlot icon={decoIconName} className={`w-6 h-6 flex-shrink-0 ${getIconColor()}`}/>
 
             {/* Display Text */}
             <span id={valueId} className="text-body1 truncate">
@@ -228,16 +218,21 @@ export default function Select(_a) {
           </div>
 
           {/* Chevron Icon */}
-          <ChevronDown className={"\n              w-6 h-6 flex-shrink-0 ml-1\n              ".concat(getIconColor(), "\n              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none\n              ").concat(isOpen ? 'transform rotate-180' : '', "\n            ")} strokeWidth={2} aria-hidden/>
+          <ChevronDown className={`
+              w-6 h-6 flex-shrink-0 ml-1
+              ${getIconColor()}
+              transition-transform duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none
+              ${isOpen ? 'transform rotate-180' : ''}
+            `} strokeWidth={2} aria-hidden/>
         </div>
       </div>
 
       {/* Dropdown Menu: portaled to the body, positioned by Popper (flips above when there is no room below) */}
       {menuMounted && createPortal(<div id={listboxId} ref={setListElement} role="listbox" aria-multiselectable={multiple || undefined} style={styles.popper} {...attributes.popper} className="z-[var(--os-z-overlay)]">
           {/* Popper owns the outer transform, so the fade and scale go on this inner panel */}
-          <div className={"".concat(((_c = (_b = attributes.popper) === null || _b === void 0 ? void 0 : _b['data-popper-placement']) === null || _c === void 0 ? void 0 : _c.startsWith('top')) ? 'origin-bottom' : 'origin-top', " ").concat(anchoredTransition, " ").concat(menuVisible ? listVisible : listHidden)}>
+          <div className={`${attributes.popper?.['data-popper-placement']?.startsWith('top') ? 'origin-bottom' : 'origin-top'} ${anchoredTransition} ${menuVisible ? listVisible : listHidden}`}>
             <Menu ref={menuRef} width="100%" className="max-h-[320px] overflow-y-auto">
-              {options.map(function (option, index) { return (<MenuItem key={option.value} id={optionId(index)} role="option" tabIndex={-1} isActive={index === activeIndex} label={option.label} iconName={option.iconName} isSelected={isSelected(option.value)} onClick={function () { return handleSelect(option.value); }} className="w-full"/>); })}
+              {options.map((option, index) => (<MenuItem key={option.value} id={optionId(index)} role="option" tabIndex={-1} isActive={index === activeIndex} label={option.label} iconName={option.iconName} isSelected={isSelected(option.value)} onClick={() => handleSelect(option.value)} className="w-full"/>))}
             </Menu>
           </div>
         </div>, document.body)}

@@ -16,8 +16,8 @@ import StepList from '../../components/stepList';
 import SourceCard from '../../components/sourceCard';
 import Switch from '../../components/switch';
 import { Cluster, Grid, PageSection, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var at = function (time) { return new Date("2026-11-16T".concat(time, ":00Z")); };
+const agentName = 'Acme Agent';
+const at = (time) => new Date(`2026-11-16T${time}:00Z`);
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(when) {
     return (<>
@@ -28,10 +28,10 @@ function agentMeta(when) {
 }
 export default function ProductDemoClickableApp() {
     // Only the areas the app has, each built from the parts the app uses. Nothing moves by itself.
-    var _a = useState('inbox'), area = _a[0], setArea = _a[1];
-    var _b = useState(true), summary = _b[0], setSummary = _b[1];
-    var _c = useState(false), mentions = _c[0], setMentions = _c[1];
-    var areas = [
+    const [area, setArea] = useState('inbox');
+    const [summary, setSummary] = useState(true);
+    const [mentions, setMentions] = useState(false);
+    const areas = [
         {
             id: 'inbox',
             label: 'Inbox',
@@ -64,7 +64,7 @@ export default function ProductDemoClickableApp() {
           <Message aria-label="Dana Lee" avatar={<UserImage userHandle="Dana Lee" decorative/>} name="Dana Lee" meta={<TimeStamp createdAt={at('14:30')} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">When does the new pricing page go live?</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(at('14:31'))} footer={
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(at('14:31'))} footer={
                 // Plain cards: a demo on the site opens nothing.
                 <Grid columns={2} gap="medium">
                 <SourceCard icon={BookOpen} title="Launch plan" meta="Docs · Nov 14, 2026"/>

@@ -1,12 +1,11 @@
 // Which heading a long page is "at", for OnThisPage. Pure, so it is tested without a page.
 /** How close to the end of the scroll counts as the end, in px */
-export var BOTTOM_SLACK = 2;
+export const BOTTOM_SLACK = 2;
 /**
  * Whether the scroll is at its end. A page that does not scroll is not at its end: its last
  * section would otherwise be current on a short page.
  */
-export function isAtBottom(_a) {
-    var scrollTop = _a.scrollTop, clientHeight = _a.clientHeight, scrollHeight = _a.scrollHeight;
+export function isAtBottom({ scrollTop, clientHeight, scrollHeight }) {
     if (scrollHeight <= clientHeight + BOTTOM_SLACK)
         return false;
     return scrollTop + clientHeight >= scrollHeight - BOTTOM_SLACK;
@@ -20,10 +19,10 @@ export function isAtBottom(_a) {
  * - -1 when no heading is on the page.
  */
 export function pickCurrent(tops, offset, atBottom) {
-    var first = -1;
-    var last = -1;
-    var passed = -1;
-    tops.forEach(function (top, i) {
+    let first = -1;
+    let last = -1;
+    let passed = -1;
+    tops.forEach((top, i) => {
         if (top === null)
             return;
         if (first < 0)
@@ -42,11 +41,11 @@ export function pickCurrent(tops, offset, atBottom) {
 export function hashId(hash, ids) {
     if (!hash || hash === '#')
         return null;
-    var id = hash.startsWith('#') ? hash.slice(1) : hash;
+    let id = hash.startsWith('#') ? hash.slice(1) : hash;
     try {
         id = decodeURIComponent(id);
     }
-    catch (_a) {
+    catch {
         // keep the raw text
     }
     return ids.includes(id) ? id : null;

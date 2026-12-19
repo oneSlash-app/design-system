@@ -12,22 +12,22 @@ import Alert from '../../components/alert';
 import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads this from the person's role. Only an admin can let a run go past the budget cap.
-var canLift = true;
-var agentName = 'Acme Agent';
-var request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add French and German versions of the pricing page and open a pull request?' };
-var runStartedAt = new Date('2026-11-16T14:31:00Z');
-var plan = [
+const canLift = true;
+const agentName = 'Acme Agent';
+const request = { from: 'Dana Lee', at: new Date('2026-11-16T14:30:00Z'), text: 'Can you add French and German versions of the pricing page and open a pull request?' };
+const runStartedAt = new Date('2026-11-16T14:31:00Z');
+const plan = [
     'Read the pricing page',
     'Add the French page',
     'Add the German page',
     'Open a pull request',
 ];
 // Where the run stopped, and why. A real app takes both from the server's answer.
-var limitStep = 2;
-var limitReason = "Stopped here. The workspace reached its $200.00 budget cap for November.";
-var reply = 'The French and German pages are ready, and the pull request is open for review.';
+const limitStep = 2;
+const limitReason = "Stopped here. The workspace reached its $200.00 budget cap for November.";
+const reply = 'The French and German pages are ready, and the pull request is open for review.';
 function secondsLine(seconds) {
-    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+    return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
@@ -39,28 +39,28 @@ function agentMeta(at) {
 }
 export default function AgentRunFailureLimitReached() {
     // Opens on a still of the run stopped at the budget cap, so the picture in the docs does not move.
-    var _a = useState('limit'), phase = _a[0], setPhase = _a[1];
-    var _b = useState(limitStep), current = _b[0], setCurrent = _b[1];
-    var _c = useState(0), seconds = _c[0], setSeconds = _c[1];
-    var _d = useState(runStartedAt), startedAt = _d[0], setStartedAt = _d[1];
+    const [phase, setPhase] = useState('limit');
+    const [current, setCurrent] = useState(limitStep);
+    const [seconds, setSeconds] = useState(0);
+    const [startedAt, setStartedAt] = useState(runStartedAt);
     // Whether the run ended at the limit ('Stop Here') or was stopped while a step ran ('Stop').
-    var _e = useState(false), endedAtLimit = _e[0], setEndedAtLimit = _e[1];
-    var tick = useRef();
-    var step = useRef();
-    var cancel = useRef();
-    var stopButton = useRef(null);
+    const [endedAtLimit, setEndedAtLimit] = useState(false);
+    const tick = useRef();
+    const step = useRef();
+    const cancel = useRef();
+    const stopButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // On unmount it stops the run, its clock and the stop request.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearInterval(tick.current);
         clearTimeout(step.current);
         clearTimeout(cancel.current);
-    }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    }, []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     function stopTimers() {
         clearInterval(tick.current);
@@ -68,7 +68,7 @@ export default function AgentRunFailureLimitReached() {
     }
     // Stands in for the agent's run: one step every 1.5 seconds.
     function advance(at) {
-        step.current = setTimeout(function () {
+        step.current = setTimeout(() => {
             if (at === plan.length - 1) {
                 stopTimers();
                 setPhase('done');
@@ -86,9 +86,9 @@ export default function AgentRunFailureLimitReached() {
         setPhase('running');
         setSeconds(0);
         setStartedAt(new Date());
-        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
         advance(current);
-        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => stopButton.current?.focus();
     }
     // The run ends where it is. The Buttons go and nothing takes their place: a real app moves focus to the message box.
     function stopHere() {
@@ -104,34 +104,34 @@ export default function AgentRunFailureLimitReached() {
         clearTimeout(step.current);
         setPhase('stopping');
         // Stands in for the request to the server.
-        cancel.current = setTimeout(function () {
+        cancel.current = setTimeout(() => {
             clearInterval(tick.current);
             setPhase('stopped');
         }, 1200);
     }
     // Done steps keep a check, the step that stopped says why, and the steps after it wait, or are cancelled once the run is over.
-    var steps = plan.map(function (label, i) {
+    const steps = plan.map((label, i) => {
         if (i < current)
-            return { label: label, status: 'done' };
+            return { label, status: 'done' };
         if (i === current) {
             if (phase === 'limit' || (phase === 'stopped' && endedAtLimit))
-                return { label: label, status: 'cancelled', detail: limitReason };
+                return { label, status: 'cancelled', detail: limitReason };
             if (phase === 'stopped')
-                return { label: label, status: 'cancelled' };
-            return { label: label, status: 'running' };
+                return { label, status: 'cancelled' };
+            return { label, status: 'running' };
         }
-        return { label: label, status: phase === 'stopped' ? 'cancelled' : 'waiting' };
+        return { label, status: phase === 'stopped' ? 'cancelled' : 'waiting' };
     });
     // A real app takes the count, and what changed, from the server's answer.
-    var doneLine = "".concat(current, " of ").concat(plan.length, " steps are done.");
-    var changedLine = current === limitStep ? 'Only the French page was added.' : "Nothing was changed after step ".concat(current, ".");
-    var leftLine = current === plan.length - 1 ? "Step ".concat(plan.length, " was not done.") : "Steps ".concat(current + 1, " to ").concat(plan.length, " were not done.");
-    var statusLine = phase === 'limit'
-        ? "".concat(doneLine, " ").concat(changedLine)
+    const doneLine = `${current} of ${plan.length} steps are done.`;
+    const changedLine = current === limitStep ? 'Only the French page was added.' : `Nothing was changed after step ${current}.`;
+    const leftLine = current === plan.length - 1 ? `Step ${plan.length} was not done.` : `Steps ${current + 1} to ${plan.length} were not done.`;
+    const statusLine = phase === 'limit'
+        ? `${doneLine} ${changedLine}`
         : phase === 'stopped'
-            ? "Stopped at step ".concat(current + 1, ". ").concat(doneLine, " ").concat(changedLine, " ").concat(leftLine)
+            ? `Stopped at step ${current + 1}. ${doneLine} ${changedLine} ${leftLine}`
             : doneLine;
-    var working = phase === 'running' || phase === 'stopping';
+    const working = phase === 'running' || phase === 'stopping';
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
@@ -140,7 +140,7 @@ export default function AgentRunFailureLimitReached() {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={working ? (
         // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>

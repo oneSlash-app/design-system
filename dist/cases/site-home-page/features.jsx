@@ -20,17 +20,11 @@ import Link from '../../components/link';
 import { formatMoney } from '../../components/formatNumber';
 import { Stack } from '../../components/layout';
 // Stand-ins for pictures of the product. A real page passes screenshots.
-var picture = function (shapes, fill, w, h) {
-    if (w === void 0) { w = 480; }
-    if (h === void 0) { h = 270; }
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ".concat(w, " ").concat(h, "'%3E%3Crect width='").concat(w, "' height='").concat(h, "' fill='%23").concat(fill, "'/%3E").concat(shapes, "%3C/svg%3E");
-};
-var box = function (x, y, w, h, fill) {
-    return "%3Crect x='".concat(x, "' y='").concat(y, "' width='").concat(w, "' height='").concat(h, "' rx='10' fill='%23").concat(fill, "'/%3E");
-};
-var appPicture = picture(box(0, 0, 170, 480, 'dfe7ef') + box(200, 80, 300, 44, 'ffffff') + box(260, 148, 340, 44, '2f6b4f') + box(200, 216, 260, 44, 'ffffff'), 'eef2f6', 640, 480);
+const picture = (shapes, fill, w = 480, h = 270) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'%3E%3Crect width='${w}' height='${h}' fill='%23${fill}'/%3E${shapes}%3C/svg%3E`;
+const box = (x, y, w, h, fill) => `%3Crect x='${x}' y='${y}' width='${w}' height='${h}' rx='10' fill='%23${fill}'/%3E`;
+const appPicture = picture(box(0, 0, 170, 480, 'dfe7ef') + box(200, 80, 300, 44, 'ffffff') + box(260, 148, 340, 44, '2f6b4f') + box(200, 216, 260, 44, 'ffffff'), 'eef2f6', 640, 480);
 // Two features come with the paid plan, and say so with a 'Pro' tag.
-var features = [
+const features = [
     { title: 'Channels', body: 'A channel for each subject, open to the whole team.', src: picture(box(30, 30, 110, 210, 'dfe7ef') + box(160, 40, 200, 34, 'ffffff') + box(220, 92, 220, 34, '2f6b4f'), 'eef2f6'), alt: 'A channel with messages and a list of channels beside it' },
     { title: 'Task threads', body: 'Every task keeps its own replies.', src: picture(box(110, 40, 260, 44, 'ffffff') + box(110, 104, 260, 44, 'ffffff') + box(110, 168, 260, 44, 'ffffff'), 'e6efe9'), alt: 'A list of three tasks' },
     { title: 'Notes', body: 'Notes and decisions the whole team can search.', src: picture(box(140, 30, 200, 210, 'ffffff') + box(164, 60, 110, 12, 'aab8c6'), 'efe9df'), alt: 'A note with a title and a line' },
@@ -38,11 +32,11 @@ var features = [
     { title: 'Files', body: 'Keep a file next to the talk about it.', src: picture(box(60, 50, 100, 130, 'ffffff') + box(190, 50, 100, 130, 'ffffff') + box(320, 50, 100, 130, 'dfe7ef'), 'eef2f6'), alt: 'Three files side by side' },
     { title: 'Reports', body: 'See each week what got done and what is late.', pro: true, src: picture(box(80, 150, 50, 80, '2f6b4f') + box(160, 110, 50, 120, '2f6b4f') + box(240, 70, 50, 160, '2f6b4f'), 'efe9df'), alt: 'A bar chart of three weeks' },
 ];
-var plans = [
+const plans = [
     { id: 'free', name: 'Free', price: formatMoney(0), period: 'per month', includes: ['3 members', 'Channels, tasks and notes', '1 GB of storage'] },
     { id: 'pro', name: 'Pro', price: formatMoney(8), period: 'per member per month', includes: ['Unlimited members', 'Agent answers', 'Weekly reports', '50 GB of storage'] },
 ];
-var columns = [
+const columns = [
     { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'Pricing', href: '#pricing' }, { label: 'Changelog', href: '#changelog' }] },
     { title: 'Company', links: [{ label: 'About', href: '#about' }, { label: 'Contact', href: '#contact' }] },
     { title: 'Legal', links: [{ label: 'Terms', href: '#terms' }, { label: 'Privacy', href: '#privacy' }] },
@@ -61,7 +55,7 @@ export default function SiteHomePageFeatures() {
             <SectionIntro id="features-list-title" name="Features" statement="Everything your team needs to stay on the same page."/>
             {/* Hairlines between the cards. 'Pro' sits beside the title of a paid feature. */}
             <CardGrid columns={3} ruled>
-              {features.map(function (f) { return (<Card key={f.title} look="open" picture={<Image src={f.src} alt={f.alt} width={480} height={270}/>} pictureRatio={16 / 9} title={f.title} tag={f.pro ? <Tag variant="contained" size="small" label="Pro"/> : undefined} body={f.body}/>); })}
+              {features.map((f) => (<Card key={f.title} look="open" picture={<Image src={f.src} alt={f.alt} width={480} height={270}/>} pictureRatio={16 / 9} title={f.title} tag={f.pro ? <Tag variant="contained" size="small" label="Pro"/> : undefined} body={f.body}/>))}
             </CardGrid>
           </Stack>
         </SiteSection>
@@ -80,7 +74,7 @@ export default function SiteHomePageFeatures() {
         <SiteSection id="features-pricing">
           <Stack gap="xxlarge">
             <SectionIntro id="features-pricing-title" name="Pricing" statement="Free for small teams. Pro when you need more."/>
-            <PlanGrid layout="boxes" highlight="border" plans={plans.map(function (p) { return ({
+            <PlanGrid layout="boxes" highlight="border" plans={plans.map((p) => ({
             id: p.id,
             name: p.name,
             price: p.price,
@@ -88,8 +82,8 @@ export default function SiteHomePageFeatures() {
             features: p.includes,
             highlight: p.id === 'pro',
             tag: p.id === 'pro' ? <Tag variant="contained" size="small" label="Most popular"/> : undefined,
-            action: (<Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={"Sign Up for ".concat(p.name)} href={"#sign-up-".concat(p.id)} fullWidth/>),
-        }); })}/>
+            action: (<Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={`Sign Up for ${p.name}`} href={`#sign-up-${p.id}`} fullWidth/>),
+        }))}/>
           </Stack>
         </SiteSection>
         <SiteSection>

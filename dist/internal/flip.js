@@ -1,63 +1,48 @@
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import { mover } from './mover';
 /**
  * Rows that slide to their new places. Call `place` after each render with the rows in order: when the order changed, each
  * row starts from where it was last seen and settles where the render put it.
  */
 export function flip(draw) {
-    var rows = new Map();
-    var order = null;
+    const rows = new Map();
+    let order = null;
     return {
-        rows: rows,
+        rows,
         /** Returns whether the order changed, and the rows that are gone */
-        place: function (entries) {
-            var now = JSON.stringify(entries.map(function (_a) {
-                var id = _a[0];
-                return id;
-            }));
-            var changed = order !== null && now !== order;
+        place(entries) {
+            const now = JSON.stringify(entries.map(([id]) => id));
+            const changed = order !== null && now !== order;
             order = now;
-            var gone = [];
-            var shown = new Map(entries);
-            rows.forEach(function (row, id) {
+            const gone = [];
+            const shown = new Map(entries);
+            rows.forEach((row, id) => {
                 if (shown.get(id) === row.el)
                     return;
                 row.y.stop();
                 rows.delete(id);
-                gone.push(__assign(__assign({}, row), { id: id }));
+                gone.push({ ...row, id });
             });
-            entries.forEach(function (_a) {
-                var id = _a[0], el = _a[1];
-                var top = el.getClientRects().length > 0 ? el.offsetTop : null;
-                var row = rows.get(id);
+            entries.forEach(([id, el]) => {
+                const top = el.getClientRects().length > 0 ? el.offsetTop : null;
+                const row = rows.get(id);
                 if (!row) {
-                    rows.set(id, { el: el, top: top, y: mover(function (y) { return draw(id, el, y); }) });
+                    rows.set(id, { el, top, y: mover((y) => draw(id, el, y)) });
                     return;
                 }
-                var was = row.top;
+                const was = row.top;
                 row.top = top;
                 if (!changed || was === null || top === null)
                     return;
-                var speed = row.y.speed;
+                const { speed } = row.y;
                 if (was !== top)
                     row.y.put(was + row.y.at - top);
                 if (row.y.at !== 0 || row.y.moving)
                     row.y.go(0, 'settle', { velocity: speed });
             });
-            return { changed: changed, gone: gone };
+            return { changed, gone };
         },
-        stop: function () {
-            rows.forEach(function (row) { return row.y.stop(); });
+        stop() {
+            rows.forEach((row) => row.y.stop());
         },
     };
 }

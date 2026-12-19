@@ -12,16 +12,12 @@ import Figure from '../../components/figure';
 import Image from '../../components/image';
 import { Grid, Stack } from '../../components/layout';
 // The kit's logo, drawn large over the title. It decorates, so it passes alt="". A real site passes its own mark.
-var mark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6b4f'/%3E%3Cpath d='M40 16 24 48' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E";
+const mark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6b4f'/%3E%3Cpath d='M40 16 24 48' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E";
 // Stand-ins for a picture of each idea. A real site passes its own pictures.
-var picture = function (shapes, fill) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 480'%3E%3Crect width='640' height='480' fill='%23".concat(fill, "'/%3E").concat(shapes, "%3C/svg%3E");
-};
-var box = function (x, y, w, h, fill) {
-    return "%3Crect x='".concat(x, "' y='").concat(y, "' width='").concat(w, "' height='").concat(h, "' rx='12' fill='%23").concat(fill, "'/%3E");
-};
+const picture = (shapes, fill) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 480'%3E%3Crect width='640' height='480' fill='%23${fill}'/%3E${shapes}%3C/svg%3E`;
+const box = (x, y, w, h, fill) => `%3Crect x='${x}' y='${y}' width='${w}' height='${h}' rx='12' fill='%23${fill}'/%3E`;
 // Three ideas the kit is built on. Each row ends with one check line that says what the idea gives you.
-var ideas = [
+const ideas = [
     {
         title: 'Start from a part',
         body: 'Every screen is made from the same small set of parts. A new screen starts from a part that already works.',
@@ -45,7 +41,7 @@ var ideas = [
     },
 ];
 // The places in the docs, each with a line that says what is there
-var places = [
+const places = [
     { id: 'start', title: 'Get started', line: 'Install the kit in a minute.' },
     { id: 'parts', title: 'Parts', line: 'Every part, with its props and an example.' },
     { id: 'cases', title: 'Cases', line: 'What to build for a common job, and why.' },
@@ -53,7 +49,7 @@ var places = [
     { id: 'motion', title: 'Motion', line: 'How things move, and how to turn it off.' },
     { id: 'changes', title: 'Release notes', line: 'What changed in each version.' },
 ];
-var links = [
+const links = [
     { label: 'Release Notes', href: '#changes' },
     { label: 'Contact', href: '#contact' },
     { label: 'Privacy', href: '#privacy' },
@@ -76,9 +72,9 @@ export default function ContentHomePageDocs() {
             <SectionIntro id="docs-ideas" name="How it works" statement={['Built on', 'three ideas.']}/>
             {/* The picture switches sides each row. On a phone the words come first, then the picture. */}
             <MediaRows alternate>
-              {ideas.map(function (idea) { return (<MediaRow key={idea.title} title={idea.title} body={idea.body} proof={idea.proof} media={<Figure crop={4 / 3}>
+              {ideas.map((idea) => (<MediaRow key={idea.title} title={idea.title} body={idea.body} proof={idea.proof} media={<Figure crop={4 / 3}>
                       <Image src={idea.src} alt={idea.alt} width={640} height={480}/>
-                    </Figure>}/>); })}
+                    </Figure>}/>))}
             </MediaRows>
           </Stack>
         </SiteSection>
@@ -87,7 +83,7 @@ export default function ContentHomePageDocs() {
             <SectionIntro id="docs-places" name="In the docs" statement={['Find the page', 'you need.']}/>
             {/* Three across from md, one on a phone. Every card is one link. */}
             <Grid columns={3}>
-              {places.map(function (p) { return (<LinkCard key={p.id} href={"#".concat(p.id)} title={p.title} description={p.line}/>); })}
+              {places.map((p) => (<LinkCard key={p.id} href={`#${p.id}`} title={p.title} description={p.line}/>))}
             </Grid>
           </Stack>
         </SiteSection>

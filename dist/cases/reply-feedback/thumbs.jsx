@@ -12,24 +12,24 @@ import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import StepList from '../../components/stepList';
 import { Center, Cluster, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'What changed in the new plans?' };
-var firstRepliedAt = new Date('2025-01-15T11:41:00Z');
+const agentName = 'Acme Agent';
+const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'What changed in the new plans?' };
+const firstRepliedAt = new Date('2025-01-15T11:41:00Z');
 // Each Regenerate writes the next version of the reply.
-var replies = [
+const replies = [
     'Pro goes from $12 to $15 a month. There is a new Team plan at $25 per seat, and the Free plan stays the same.',
     'Two things changed. Pro now costs $15 a month instead of $12, and the new Team plan costs $25 per seat.',
 ];
 // Each step in plain words: what the agent is doing now, and what it did once the step is done.
-var plan = [
+const plan = [
     { doing: 'Reading the thread', done: 'Read the thread' },
     { doing: 'Writing a new reply', done: 'Wrote a new reply' },
 ];
 function stepsUpTo(current) {
-    return plan.slice(0, current + 1).map(function (s, i) { return (i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' }); });
+    return plan.slice(0, current + 1).map((s, i) => (i < current ? { label: s.done, status: 'done' } : { label: s.doing, status: 'running' }));
 }
 function secondsLine(seconds) {
-    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+    return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 // The agent's marks, as the rule 'An agent says what it is' says. While a new reply is written there is
 // no time to show: the old reply's time would be wrong for it.
@@ -41,31 +41,31 @@ function agentMeta(at) {
     </>);
 }
 export default function ReplyFeedbackThumbs() {
-    var _a = useState(null), thumb = _a[0], setThumb = _a[1];
-    var _b = useState(false), thanks = _b[0], setThanks = _b[1];
-    var _c = useState(false), copied = _c[0], setCopied = _c[1];
-    var _d = useState(0), version = _d[0], setVersion = _d[1];
+    const [thumb, setThumb] = useState(null);
+    const [thanks, setThanks] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const [version, setVersion] = useState(0);
     // Each version of the reply has its own time: a regenerated reply shows when it was written.
-    var _e = useState(firstRepliedAt), repliedAt = _e[0], setRepliedAt = _e[1];
-    var _f = useState('reply'), phase = _f[0], setPhase = _f[1];
-    var _g = useState(0), current = _g[0], setCurrent = _g[1];
-    var _h = useState(0), seconds = _h[0], setSeconds = _h[1];
-    var _j = useState(false), stopped = _j[0], setStopped = _j[1];
-    var thanksTimer = useRef();
-    var copyTimer = useRef();
-    var tick = useRef();
-    var step = useRef();
-    var cancel = useRef();
-    var regenerateButton = useRef(null);
-    var stopButton = useRef(null);
+    const [repliedAt, setRepliedAt] = useState(firstRepliedAt);
+    const [phase, setPhase] = useState('reply');
+    const [current, setCurrent] = useState(0);
+    const [seconds, setSeconds] = useState(0);
+    const [stopped, setStopped] = useState(false);
+    const thanksTimer = useRef();
+    const copyTimer = useRef();
+    const tick = useRef();
+    const step = useRef();
+    const cancel = useRef();
+    const regenerateButton = useRef(null);
+    const stopButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // The clipboard answers later; by then the example may be gone.
-    var mounted = useRef(true);
+    const mounted = useRef(true);
     // On unmount it stops every timer and the run.
-    useEffect(function () {
+    useEffect(() => {
         mounted.current = true;
-        return function () {
+        return () => {
             mounted.current = false;
             clearTimeout(thanksTimer.current);
             clearTimeout(copyTimer.current);
@@ -74,44 +74,43 @@ export default function ReplyFeedbackThumbs() {
             clearTimeout(cancel.current);
         };
     }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
-    var reply = replies[version];
+    const reply = replies[version];
     // Pressing a thumb marks it, pressing it again clears it, and the other thumb moves the mark.
     // A real app sends the mark to the server; the thanks is the only confirmation.
     function mark(next) {
-        var value = thumb === next ? null : next;
+        const value = thumb === next ? null : next;
         setThumb(value);
         clearTimeout(thanksTimer.current);
         setThanks(value !== null);
         if (value !== null)
-            thanksTimer.current = setTimeout(function () { return setThanks(false); }, 2000);
+            thanksTimer.current = setTimeout(() => setThanks(false), 2000);
     }
     function copy() {
-        var _a;
-        (_a = navigator.clipboard) === null || _a === void 0 ? void 0 : _a.writeText(reply).then(function () {
+        navigator.clipboard?.writeText(reply).then(() => {
             if (!mounted.current)
                 return;
             setCopied(true);
             clearTimeout(copyTimer.current);
-            copyTimer.current = setTimeout(function () { return setCopied(false); }, 2000);
-        }, function () { });
+            copyTimer.current = setTimeout(() => setCopied(false), 2000);
+        }, () => { });
     }
     function endRun() {
         clearInterval(tick.current);
         clearTimeout(step.current);
         setPhase('reply');
         // 'Stop' is gone and the buttons are back, so focus returns to Regenerate.
-        focusNext.current = function () { var _a; return (_a = regenerateButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => regenerateButton.current?.focus();
     }
     // Stands in for the agent's run: one step every 1.5 seconds.
     function advance(at) {
-        step.current = setTimeout(function () {
+        step.current = setTimeout(() => {
             if (at === plan.length - 1) {
-                setVersion(function (v) { return (v + 1) % replies.length; });
+                setVersion((v) => (v + 1) % replies.length);
                 setRepliedAt(new Date());
                 setThumb(null);
                 endRun();
@@ -129,10 +128,10 @@ export default function ReplyFeedbackThumbs() {
         setCurrent(0);
         setSeconds(0);
         setPhase('running');
-        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
         advance(0);
         // Regenerate had focus and is gone; 'Stop' takes its place.
-        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => stopButton.current?.focus();
     }
     // Stop asks the server to end the run. The reply stays as it was.
     function stop() {
@@ -141,12 +140,12 @@ export default function ReplyFeedbackThumbs() {
         clearTimeout(step.current);
         setPhase('stopping');
         // Stands in for the request to the server.
-        cancel.current = setTimeout(function () {
+        cancel.current = setTimeout(() => {
             setStopped(true);
             endRun();
         }, 1200);
     }
-    var working = phase !== 'reply';
+    const working = phase !== 'reply';
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Pricing</Heading>
@@ -155,7 +154,7 @@ export default function ReplyFeedbackThumbs() {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(working ? undefined : repliedAt)} footer={working ? (
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(working ? undefined : repliedAt)} footer={working ? (
         // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
         <Cluster>
                   <Button ref={stopButton} size="small" type="secondary" state="enabled" label="Stop" loading={phase === 'stopping'} onClickButton={stop}/>
@@ -163,10 +162,10 @@ export default function ReplyFeedbackThumbs() {
         // One reply is on screen, so 'reply' is enough in the names. With several, each name says which reply.
         <Cluster gap="small">
                   <Tooltip title="Mark as helpful">
-                    <IconButton color="iconOnly" state={thumb === 'up' ? 'selected' : 'enabled'} size="small" iconName="ThumbsUp" ariaLabel="Mark reply as helpful" aria-pressed={thumb === 'up'} onClick={function () { return mark('up'); }}/>
+                    <IconButton color="iconOnly" state={thumb === 'up' ? 'selected' : 'enabled'} size="small" iconName="ThumbsUp" ariaLabel="Mark reply as helpful" aria-pressed={thumb === 'up'} onClick={() => mark('up')}/>
                   </Tooltip>
                   <Tooltip title="Mark as not helpful">
-                    <IconButton color="iconOnly" state={thumb === 'down' ? 'selected' : 'enabled'} size="small" iconName="ThumbsDown" ariaLabel="Mark reply as not helpful" aria-pressed={thumb === 'down'} onClick={function () { return mark('down'); }}/>
+                    <IconButton color="iconOnly" state={thumb === 'down' ? 'selected' : 'enabled'} size="small" iconName="ThumbsDown" ariaLabel="Mark reply as not helpful" aria-pressed={thumb === 'down'} onClick={() => mark('down')}/>
                   </Tooltip>
                   <Tooltip title={copied ? 'Copied' : 'Copy'}>
                     <IconButton color="iconOnly" state="enabled" size="small" iconName={copied ? 'Check' : 'Copy'} ariaLabel={copied ? 'Copied' : 'Copy reply'} onClick={copy}/>

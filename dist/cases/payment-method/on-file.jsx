@@ -9,32 +9,31 @@ import Button from '../../components/button';
 import SettingsSection from '../../components/settingsSection';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server. Only the brand, the last four digits and the expiry ever reach the page.
-var card = { brand: 'Visa', last4: '4821', month: 8, year: 2028 };
-var today = { month: 11, year: 2026 };
-var plan = 'Free';
+const card = { brand: 'Visa', last4: '4821', month: 8, year: 2028 };
+const today = { month: 11, year: 2026 };
+const plan = 'Free';
 // A paid plan needs a card, so Remove is not offered. The Free plan needs none.
-var planNeedsCard = plan !== 'Free';
-var monthsLeft = (card.year - today.year) * 12 + (card.month - today.month);
-var expiry = "".concat(String(card.month).padStart(2, '0'), "/").concat(String(card.year % 100).padStart(2, '0'));
-var name = "".concat(card.brand, " ending in ").concat(card.last4);
+const planNeedsCard = plan !== 'Free';
+const monthsLeft = (card.year - today.year) * 12 + (card.month - today.month);
+const expiry = `${String(card.month).padStart(2, '0')}/${String(card.year % 100).padStart(2, '0')}`;
+const name = `${card.brand} ending in ${card.last4}`;
 export default function PaymentMethodOnFile() {
-    var _a = useState(false), removed = _a[0], setRemoved = _a[1];
-    var _b = useState(false), confirming = _b[0], setConfirming = _b[1];
-    var _c = useState(false), removing = _c[0], setRemoving = _c[1];
-    var timer = useRef();
-    var toastIds = useRef([]);
-    var addRef = useRef(null);
+    const [removed, setRemoved] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [removing, setRemoving] = useState(false);
+    const timer = useRef();
+    const toastIds = useRef([]);
+    const addRef = useRef(null);
     // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearTimeout(timer.current);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
+        toastIds.current.forEach((id) => dismissToast(id));
         toastIds.current = [];
-    }; }, []);
+    }, []);
     // The Remove Button is gone with the card, so focus moves to what takes its place.
-    useEffect(function () {
-        var _a;
+    useEffect(() => {
         if (removed)
-            (_a = addRef.current) === null || _a === void 0 ? void 0 : _a.focus();
+            addRef.current?.focus();
     }, [removed]);
     // Escape, a click outside and Cancel all close it, except while the request runs. The Modal gives focus back to Remove.
     function handleClose() {
@@ -47,11 +46,11 @@ export default function PaymentMethodOnFile() {
             return;
         setRemoving(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setRemoving(false);
             setConfirming(false);
             setRemoved(true);
-            toastIds.current.push(toast({ type: 'success', message: "".concat(name, " removed.") }));
+            toastIds.current.push(toast({ type: 'success', message: `${name} removed.` }));
         }, 1200);
     }
     return (<Center width="page">
@@ -64,17 +63,17 @@ export default function PaymentMethodOnFile() {
             <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
           </Stack>) : (<Stack gap="medium">
             {/* A month ahead of the expiry, the page says so. */}
-            {monthsLeft <= 1 && monthsLeft >= 0 && (<Alert type="warning" variant="inline" autoDismiss={false} message={"This card expires on ".concat(expiry, ". Update it before then.")}/>)}
+            {monthsLeft <= 1 && monthsLeft >= 0 && (<Alert type="warning" variant="inline" autoDismiss={false} message={`This card expires on ${expiry}. Update it before then.`}/>)}
             <Surface padding="small">
               <Cluster justify="between" gap="medium">
                 <Stack gap="small">
                   <Paragraph measure="none">{name}</Paragraph>
-                  <Paragraph tone="secondary" size="body2" measure="none">{"Expires ".concat(expiry)}</Paragraph>
+                  <Paragraph tone="secondary" size="body2" measure="none">{`Expires ${expiry}`}</Paragraph>
                 </Stack>
                 <Cluster gap="small">
                   {/* Updating the card happens on the provider's page, so Update is a link out. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={"Update ".concat(name, ", opens in a new tab")} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
-                  {!planNeedsCard && (<Button size="small" type="tertiary" state="enabled" label="Remove" aria-label={"Remove ".concat(name)} onClickButton={function () { return setConfirming(true); }}/>)}
+                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab/>
+                  {!planNeedsCard && (<Button size="small" type="tertiary" state="enabled" label="Remove" aria-label={`Remove ${name}`} onClickButton={() => setConfirming(true)}/>)}
                 </Cluster>
               </Cluster>
             </Surface>
@@ -86,7 +85,7 @@ export default function PaymentMethodOnFile() {
             <Button size="small" type="tertiary" state={removing ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
             <Button size="small" type="primary" color="danger" state="enabled" label="Remove" loading={removing} onClickButton={handleRemove}/>
           </>}>
-        <Paragraph measure="none">{"This removes ".concat(name, " from Acme. Your plan and invoices are not changed.")}</Paragraph>
+        <Paragraph measure="none">{`This removes ${name} from Acme. Your plan and invoices are not changed.`}</Paragraph>
       </Modal>
     </Center>);
 }

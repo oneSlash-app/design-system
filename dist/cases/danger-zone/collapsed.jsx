@@ -7,18 +7,18 @@ import Button from '../../components/button';
 import SettingsSection from '../../components/settingsSection';
 import { Center, Cluster, Stack } from '../../components/layout';
 // An account has no name to type, so the person types a fixed word.
-var word = 'DELETE';
+const word = 'DELETE';
 export default function DangerZoneCollapsed() {
-    var _a = useState(false), shown = _a[0], setShown = _a[1];
-    var _b = useState(false), confirming = _b[0], setConfirming = _b[1];
-    var _c = useState(''), typed = _c[0], setTyped = _c[1];
-    var _d = useState(false), deleting = _d[0], setDeleting = _d[1];
-    var _e = useState(false), deleted = _e[0], setDeleted = _e[1];
-    var timer = useRef();
+    const [shown, setShown] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [typed, setTyped] = useState('');
+    const [deleting, setDeleting] = useState(false);
+    const [deleted, setDeleted] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // An exact match, with case. Pasting the word is fine.
-    var matches = typed === word;
+    const matches = typed === word;
     function handleToggle() {
         if (deleting)
             return;
@@ -35,7 +35,7 @@ export default function DangerZoneCollapsed() {
             return;
         setDeleting(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setDeleting(false);
             setDeleted(true);
         }, 1200);
@@ -60,13 +60,13 @@ export default function DangerZoneCollapsed() {
           {shown && (<Stack gap="medium">
               <Paragraph size="body2" measure="none">This deletes your account and your private documents. Messages and tasks you shared stay with your team and show as &apos;Deleted user&apos;.</Paragraph>
               {confirming ? (<>
-                  <TextField id="danger-zone-collapsed-word" label={"Type ".concat(word, " to confirm")} value={typed} disabled={deleting} onChange={function (e) { return setTyped(e.target.value); }}/>
+                  <TextField id="danger-zone-collapsed-word" label={`Type ${word} to confirm`} value={typed} disabled={deleting} onChange={(e) => setTyped(e.target.value)}/>
                   <Cluster gap="small">
                     <Button size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleCancel}/>
                     <Button size="small" type="primary" color="danger" state={matches ? 'enabled' : 'disabled'} label="Delete Account" loading={deleting} onClickButton={handleDelete}/>
                   </Cluster>
                 </>) : (<Cluster>
-                  <Button size="small" type="secondary" color="danger" state="enabled" label="Delete Account" onClickButton={function () { return setConfirming(true); }}/>
+                  <Button size="small" type="secondary" color="danger" state="enabled" label="Delete Account" onClickButton={() => setConfirming(true)}/>
                 </Cluster>)}
             </Stack>)}
         </SettingsSection>

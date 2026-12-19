@@ -11,18 +11,18 @@ import Button from '../../components/button';
 import { Stack } from '../../components/layout';
 // The example checks nothing real and sends nothing. It accepts one made-up passphrase, 'acme-demo', so you can see both outcomes.
 // A real page asks its server. The server checks the password and sets a cookie, and it sends the private content only to a visitor with that cookie. The page never holds the secret.
-var PASSPHRASE = 'acme-demo';
+const PASSPHRASE = 'acme-demo';
 export default function PasswordGateModal() {
-    var _a = useState(false), open = _a[0], setOpen = _a[1];
-    var _b = useState(false), unlocked = _b[0], setUnlocked = _b[1];
-    var _c = useState(''), password = _c[0], setPassword = _c[1];
-    var _d = useState(''), error = _d[0], setError = _d[1];
-    var _e = useState(false), checking = _e[0], setChecking = _e[1];
+    const [open, setOpen] = useState(false);
+    const [unlocked, setUnlocked] = useState(false);
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [checking, setChecking] = useState(false);
     // A new key remounts the field with focus, so a wrong password leaves the cursor in the field, even after a click on the Button.
-    var _f = useState(0), attempt = _f[0], setAttempt = _f[1];
-    var timer = useRef();
+    const [attempt, setAttempt] = useState(0);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // Escape, a click outside and Cancel all close it, except while the request runs.
     function handleClose() {
         if (checking)
@@ -36,13 +36,13 @@ export default function PasswordGateModal() {
             return;
         if (!password.trim()) {
             setError('Enter the password.');
-            setAttempt(function (n) { return n + 1; });
+            setAttempt((n) => n + 1);
             return;
         }
         setError('');
         setChecking(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setChecking(false);
             if (password === PASSPHRASE) {
                 setUnlocked(true);
@@ -51,7 +51,7 @@ export default function PasswordGateModal() {
             }
             else {
                 setError('That password is not right.');
-                setAttempt(function (n) { return n + 1; });
+                setAttempt((n) => n + 1);
             }
         }, 600);
     }
@@ -61,7 +61,7 @@ export default function PasswordGateModal() {
         <Stack gap="large" align="start">
           <Link href="#how-we-write-errors">How we write error messages</Link>
           {/* A link to private work asks for the password first. A real page keeps the link's address, so the work opens there after the check. The trigger stays, so focus has somewhere to go back to. */}
-          <Button size="medium" type="textOnly" state="enabled" label="Read the Plan Changes Case Study" onClickButton={function () { if (!unlocked)
+          <Button size="medium" type="textOnly" state="enabled" label="Read the Plan Changes Case Study" onClickButton={() => { if (!unlocked)
         setOpen(true); }}/>
           {unlocked && <Paragraph>It is open for you now.</Paragraph>}
         </Stack>
@@ -71,7 +71,7 @@ export default function PasswordGateModal() {
             <Button size="small" type="primary" state="enabled" label="View Work" loading={checking} onClickButton={handleSubmit}/>
           </>}>
         <Form aria-label="Private work" onSubmit={handleSubmit}>
-          <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={function (e) { setPassword(e.target.value); setError(''); }}/>
+          <TextField key={attempt} id="password-gate-modal-password" label="Password" type="password" autoComplete="current-password" autoFocus={attempt > 0} value={password} error={Boolean(error)} errorText={error} onChange={(e) => { setPassword(e.target.value); setError(''); }}/>
           <Paragraph tone="secondary" size="body2" measure="none">
             This case study needs a password, and it comes by email. <Link href="#contact">Ask for the password</Link>.
           </Paragraph>

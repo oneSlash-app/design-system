@@ -11,26 +11,26 @@ import Button from '../../components/button';
 import LoadingScreen from '../../components/loadingScreen';
 import { Center, Cluster, Grid, Stack } from '../../components/layout';
 // The product's mark. A real app passes its own file.
-var productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
+const productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
 // A real app passes the router from its framework, such as Next's useRouter().
 // The app's name and cli.acme.dev come from the server's record of the registered app, never from the link.
 // Going back to another site is a full page load, such as window.location.assign() in a real app.
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // The workspaces the person belongs to.
-var workspaces = [
+const workspaces = [
     { value: 'design', label: 'Acme Design' },
     { value: 'marketing', label: 'Acme Marketing' },
 ];
 export default function OAuthConsentWithScope() {
-    var _a = useState('design'), workspace = _a[0], setWorkspace = _a[1];
+    const [workspace, setWorkspace] = useState('design');
     // The wider access is off until the person turns it on.
-    var _b = useState(false), allWorkspaces = _b[0], setAllWorkspaces = _b[1];
-    var _c = useState(false), allowing = _c[0], setAllowing = _c[1];
-    var _d = useState(false), handingBack = _d[0], setHandingBack = _d[1];
-    var _e = useState(''), error = _e[0], setError = _e[1];
-    var timer = useRef();
+    const [allWorkspaces, setAllWorkspaces] = useState(false);
+    const [allowing, setAllowing] = useState(false);
+    const [handingBack, setHandingBack] = useState(false);
+    const [error, setError] = useState('');
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleAllow() {
         if (allowing)
             return;
@@ -38,7 +38,7 @@ export default function OAuthConsentWithScope() {
         setAllowing(true);
         // Stands in for the request to the server.
         // A failed request calls setError with one sentence instead, such as 'Acme CLI was not connected. Try again.'
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setAllowing(false);
             setHandingBack(true);
             // A real app also returns the `state` value the app sent, so the app can match the answer to its request.
@@ -69,13 +69,13 @@ export default function OAuthConsentWithScope() {
           <UserImage userHandle="Ada Lovelace"/>
           <Paragraph size="body2" measure="none">ada@example.com</Paragraph>
         </Cluster>
-        <Button size="small" type="textOnly" state={allowing ? 'disabled' : 'enabled'} label="Not You? Switch Account" onClickButton={function () { return router.push('/login?next=%2Foauth%2Fauthorize'); }}/>
+        <Button size="small" type="textOnly" state={allowing ? 'disabled' : 'enabled'} label="Not You? Switch Account" onClickButton={() => router.push('/login?next=%2Foauth%2Fauthorize')}/>
       </Stack>
-      {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={function () { return setError(''); }}/>}
+      {error && <Alert type="error" variant="inline" message={error} showCloseButton onClose={() => setError('')}/>}
       <Stack gap="small">
         {/* The line above names the field on screen, and `aria-label` names it for a screen reader. */}
         <Paragraph tone="secondary" size="body2" measure="none">Workspace</Paragraph>
-        <Select aria-label="Workspace" value={workspace} options={workspaces} disabled={allowing} onChange={function (v) { return setWorkspace(typeof v === 'string' ? v : v[0]); }}/>
+        <Select aria-label="Workspace" value={workspace} options={workspaces} disabled={allowing} onChange={(v) => setWorkspace(typeof v === 'string' ? v : v[0])}/>
       </Stack>
       <Checkbox label="Also allow my other workspaces" secondLabel="It can then do the same in every workspace you belong to. It still sees only what you can see." checked={allWorkspaces} disabled={allowing} onChange={setAllWorkspaces}/>
       <Stack gap="medium">

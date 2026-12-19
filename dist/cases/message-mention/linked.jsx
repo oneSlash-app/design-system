@@ -9,18 +9,18 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import { Center, Stack } from '../../components/layout';
 // The person reading the thread. A mention of them is the one that stands out.
-var me = 'Dana Lee';
-var agentName = 'Acme Agent';
+const me = 'Dana Lee';
+const agentName = 'Acme Agent';
 // Each person's page. A real app reads these from the server, with the name the person has now.
-var profiles = {
+const profiles = {
     'Dana Lee': '/people/dana-lee',
     'Ben Carter': '/people/ben-carter',
     'Omar Reyes': '/people/omar-reyes',
 };
-var at = function (time) { return new Date("2026-11-16T".concat(time, ":00Z")); };
+const at = (time) => new Date(`2026-11-16T${time}:00Z`);
 export default function MessageMentionLinked() {
     // A person's mention is a link to their page. The agent has no page here, so its mention stays plain.
-    var mention = function (name) { return <Mention name={name} self={name === me} href={profiles[name]}/>; };
+    const mention = (name) => <Mention name={name} self={name === me} href={profiles[name]}/>;
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
@@ -38,7 +38,7 @@ export default function MessageMentionLinked() {
               Will do. {mention(agentName)} can you check every link on the page?
             </Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={<>
                 <Tag variant="contained" size="small" label="Agent"/>
                 <TimeStamp createdAt={at('14:41')} dateFormat="absolute" data="time" hourCycle="12"/>
                 <Paragraph size="caption" tone="secondary" measure="none">Model name</Paragraph>

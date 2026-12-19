@@ -7,7 +7,7 @@ import CopyField from '../../components/copyField';
 import Link from '../../components/link';
 import Button from '../../components/button';
 import { PageSection } from '../../components/layout';
-var links = [
+const links = [
     { label: 'Features', href: '#features' },
     { label: 'Pricing', href: '#pricing' },
     { label: 'Docs', href: '#docs' },

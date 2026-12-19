@@ -10,8 +10,8 @@ import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server. Ben Carter saved his version at 2:40 PM, while Dana Lee was typing hers.
-var other = 'Ben Carter';
-var theirs = [
+const other = 'Ben Carter';
+const theirs = [
     'Goal: ship the new billing page to every customer by Dec 11, 2026.',
     '',
     'Steps',
@@ -23,7 +23,7 @@ var theirs = [
     '',
     'Owner: Dana Lee',
 ].join('\n');
-var mine = [
+const mine = [
     'Goal: ship the new billing page to every customer by Dec 4, 2026.',
     '',
     'Steps',
@@ -36,33 +36,33 @@ var mine = [
 ].join('\n');
 export default function EditConflictCompare() {
     // Opens on the conflict, as if the person just pressed Save and the server refused it.
-    var _a = useState(true), conflict = _a[0], setConflict = _a[1];
+    const [conflict, setConflict] = useState(true);
     // The person's text stays in the field until they choose.
-    var _b = useState(mine), text = _b[0], setText = _b[1];
+    const [text, setText] = useState(mine);
     // What the server holds. Save is for a text that differs from it.
-    var _c = useState(theirs), savedText = _c[0], setSavedText = _c[1];
+    const [savedText, setSavedText] = useState(theirs);
     // The person's text, kept after 'Discard Mine' so that 'Undo' can put it back.
-    var _d = useState(null), setAside = _d[0], setSetAside = _d[1];
-    var _e = useState(false), confirming = _e[0], setConfirming = _e[1];
-    var _f = useState(false), saving = _f[0], setSaving = _f[1];
-    var _g = useState(false), saved = _g[0], setSaved = _g[1];
-    var request = useRef();
-    var savedTimer = useRef();
-    var saveButton = useRef(null);
-    var discardButton = useRef(null);
-    var undoButton = useRef(null);
+    const [setAside, setSetAside] = useState(null);
+    const [confirming, setConfirming] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [saved, setSaved] = useState(false);
+    const request = useRef();
+    const savedTimer = useRef();
+    const saveButton = useRef(null);
+    const discardButton = useRef(null);
+    const undoButton = useRef(null);
     // A focus move that waits for the next render, when its target is on the page.
-    var focusNext = useRef();
-    useEffect(function () {
-        var move = focusNext.current;
+    const focusNext = useRef();
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Stops the timers if the example goes away.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearTimeout(request.current);
         clearTimeout(savedTimer.current);
-    }; }, []);
+    }, []);
     // An edit does not end the line with 'Undo': the person's text is kept until they save or leave.
     // A real app also keeps the draft on the device as the person types, so a reload does not lose it.
     function change(value) {
@@ -73,19 +73,19 @@ export default function EditConflictCompare() {
     // server refuses the save when someone else has saved since.
     function send(after) {
         setSaving(true);
-        request.current = setTimeout(function () {
+        request.current = setTimeout(() => {
             setSaving(false);
             setSavedText(text);
             setSetAside(null);
             setSaved(true);
-            savedTimer.current = setTimeout(function () { return setSaved(false); }, 2000);
+            savedTimer.current = setTimeout(() => setSaved(false), 2000);
             after();
         }, 900);
     }
     function save() {
         if (saving || conflict || text === savedText)
             return;
-        send(function () { });
+        send(() => { });
     }
     // Escape, a click outside and Cancel all close the confirm, except while the save runs.
     function closeConfirm() {
@@ -98,7 +98,7 @@ export default function EditConflictCompare() {
     function saveMine() {
         if (saving)
             return;
-        send(function () {
+        send(() => {
             setConflict(false);
             setConfirming(false);
         });
@@ -109,7 +109,7 @@ export default function EditConflictCompare() {
         setText(theirs);
         setSavedText(theirs);
         setConflict(false);
-        focusNext.current = function () { var _a; return (_a = undoButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => undoButton.current?.focus();
     }
     // The person's text is back in the field, in place of anything typed since, and the conflict is open again.
     // Focus goes back to the Button that was pressed.
@@ -119,23 +119,23 @@ export default function EditConflictCompare() {
         setText(setAside);
         setSetAside(null);
         setConflict(true);
-        focusNext.current = function () { var _a; return (_a = discardButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => discardButton.current?.focus();
     }
-    var canSave = !conflict && (saving || text !== savedText);
+    const canSave = !conflict && (saving || text !== savedText);
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
-        <Textarea id="edit-conflict-compare-plan" label="Plan" maxRows={12} value={text} onChange={function (e) { return change(e.target.value); }}/>
+        <Textarea id="edit-conflict-compare-plan" label="Plan" maxRows={12} value={text} onChange={(e) => change(e.target.value)}/>
         {conflict && (<Stack gap="medium">
             {/* Who changed it, when, and that nothing was saved. It stays until the person chooses: no close button and no timer. */}
-            <Alert id="edit-conflict-compare-alert" type="error" variant="inline" autoDismiss={false} message={"".concat(other, " changed this plan at 2:40 PM. Your changes are not saved.")}/>
+            <Alert id="edit-conflict-compare-alert" type="error" variant="inline" autoDismiss={false} message={`${other} changed this plan at 2:40 PM. Your changes are not saved.`}/>
             <Paragraph size="body2" tone="secondary" measure="none">
               Lines marked - are in {other}&apos;s version and not in yours. Saving yours removes them. Lines marked + are only in yours.
             </Paragraph>
             {/* Their version against the text in the field, line by line. It follows the field as the person types. */}
-            <Diff id="edit-conflict-compare" label={"".concat(other, "'s version against yours")} lines={diffLines(theirs, text)} wrap emptyText="Your text is the same as their version."/>
+            <Diff id="edit-conflict-compare" label={`${other}'s version against yours`} lines={diffLines(theirs, text)} wrap emptyText="Your text is the same as their version."/>
             <Cluster gap="small">
-              <Button size="small" type="secondary" state="enabled" label="Save Mine Over Theirs" onClickButton={function () { return setConfirming(true); }}/>
+              <Button size="small" type="secondary" state="enabled" label="Save Mine Over Theirs" onClickButton={() => setConfirming(true)}/>
               <Button ref={discardButton} size="small" type="secondary" state="enabled" label="Discard Mine" onClickButton={discardMine}/>
             </Cluster>
           </Stack>)}
@@ -154,7 +154,7 @@ export default function EditConflictCompare() {
           <Button ref={saveButton} size="small" type="primary" state={canSave ? 'enabled' : 'disabled'} focusableWhenDisabled label={saved ? 'Saved' : 'Save'} loading={saving && !confirming} aria-describedby={conflict ? 'edit-conflict-compare-alert' : undefined} onClickButton={save}/>
         </Cluster>
       </Stack>
-      <Modal isOpen={confirming} size="small" title="Save Mine Over Theirs" onClose={closeConfirm} returnFocus={function () { return saveButton.current; }} actions={<>
+      <Modal isOpen={confirming} size="small" title="Save Mine Over Theirs" onClose={closeConfirm} returnFocus={() => saveButton.current} actions={<>
             <Button size="small" type="tertiary" state={saving ? 'disabled' : 'enabled'} label="Cancel" onClickButton={closeConfirm}/>
             <Button size="small" type="primary" state="enabled" label="Save" loading={saving} onClickButton={saveMine}/>
           </>}>

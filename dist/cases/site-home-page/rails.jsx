@@ -17,7 +17,7 @@ import Image from '../../components/image';
 import { formatMoney } from '../../components/formatNumber';
 import { Stack } from '../../components/layout';
 // Made-up marks for made-up tools, all in one color and one size.
-var shapes = [
+const shapes = [
     "%3Ccircle cx='12' cy='12' r='9'/%3E",
     "%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E",
     "%3Cpath d='M12 3 22 21H2Z'/%3E",
@@ -25,18 +25,12 @@ var shapes = [
     "%3Cpath d='M12 2 21 8V16L12 22 3 16V8Z'/%3E",
     "%3Cpath d='M3 4h18v6H3zM3 14h18v6H3z'/%3E",
 ];
-var mark = function (i) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E".concat(shapes[i], "%3C/svg%3E");
-};
-var tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow'];
+const mark = (i) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7a8c'%3E${shapes[i]}%3C/svg%3E`;
+const tools = ['Velloway', 'Paperline', 'Harbor Mail', 'Fernway', 'Quillbase', 'Tallow'];
 // Stand-ins for pictures of the product. A real page passes screenshots.
-var picture = function (shapes, fill) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%23".concat(fill, "'/%3E").concat(shapes, "%3C/svg%3E");
-};
-var box = function (x, y, w, h, fill) {
-    return "%3Crect x='".concat(x, "' y='").concat(y, "' width='").concat(w, "' height='").concat(h, "' rx='10' fill='%23").concat(fill, "'/%3E");
-};
-var plans = [
+const picture = (shapes, fill) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%23${fill}'/%3E${shapes}%3C/svg%3E`;
+const box = (x, y, w, h, fill) => `%3Crect x='${x}' y='${y}' width='${w}' height='${h}' rx='10' fill='%23${fill}'/%3E`;
+const plans = [
     { id: 'free', name: 'Free', price: formatMoney(0), period: 'per month', includes: ['1 project', '3 builds a day', 'Community help'] },
     { id: 'pro', name: 'Pro', price: formatMoney(12), period: 'per member per month', includes: ['Unlimited projects', 'Unlimited builds', 'Build logs for 90 days', 'Email help'] },
 ];
@@ -51,7 +45,7 @@ export default function SiteHomePageRails() {
         <SiteSection frame="rails">
           <Stack gap="xlarge">
             <SectionIntro id="rails-works-with" layout="centered" name="Works with"/>
-            <LogoRow layout="ruled" items={tools.map(function (name, i) { return ({ name: name, logo: <Image src={mark(i)} alt="" width={28} height={28}/> }); })}/>
+            <LogoRow layout="ruled" items={tools.map((name, i) => ({ name, logo: <Image src={mark(i)} alt="" width={28} height={28}/> }))}/>
           </Stack>
         </SiteSection>
         {/* Two ruled grids, three across then two across, make a plain bento of boxes split by hairlines. */}
@@ -78,7 +72,7 @@ export default function SiteHomePageRails() {
         <SiteSection frame="rails" id="rails-pricing">
           <Stack gap="xxlarge">
             <SectionIntro id="rails-pricing-title" name="Pricing" statement="Free for one project. Pro for the rest."/>
-            <PlanGrid layout="boxes" plans={plans.map(function (p) { return ({
+            <PlanGrid layout="boxes" plans={plans.map((p) => ({
             id: p.id,
             name: p.name,
             price: p.price,
@@ -86,8 +80,8 @@ export default function SiteHomePageRails() {
             features: p.includes,
             highlight: p.id === 'pro',
             tag: p.id === 'pro' ? <Tag variant="contained" size="small" label="Most popular"/> : undefined,
-            action: (<Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={"Sign Up for ".concat(p.name)} href={"#sign-up-".concat(p.id)} fullWidth/>),
-        }); })}/>
+            action: (<Button size="medium" type={p.id === 'pro' ? 'primary' : 'secondary'} state="enabled" label={`Sign Up for ${p.name}`} href={`#sign-up-${p.id}`} fullWidth/>),
+        }))}/>
           </Stack>
         </SiteSection>
         <SiteSection frame="rails" glow="soft">

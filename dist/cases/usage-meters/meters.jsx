@@ -8,14 +8,14 @@ import SettingsSection from '../../components/settingsSection';
 import { formatBytes } from '../../components/formatNumber';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app reads this from the person's role. Only an admin can change the plan.
-var canChangePlan = true;
+const canChangePlan = true;
 // A real app reads the numbers from the server. This is Free: 50 responses, 3 members and 1 GB.
-var GB = Math.pow(1024, 3);
-var storage = { used: Math.round(0.85 * GB), limit: GB };
+const GB = 1024 ** 3;
+const storage = { used: Math.round(0.85 * GB), limit: GB };
 export default function UsageMetersMeters() {
-    var _a = useState(true), showNotice = _a[0], setShowNotice = _a[1];
+    const [showNotice, setShowNotice] = useState(true);
     return (<Center width="page">
       <SettingsSection title="Usage" description="This month, on the Free plan.">
         <Stack gap="large">
@@ -34,15 +34,15 @@ export default function UsageMetersMeters() {
                     </Paragraph>
                   </Stack>
                   <Cluster gap="small">
-                    <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setShowNotice(false); }}/>
-                    {canChangePlan && (<Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return router.push('/settings/billing?plan=pro'); }}/>)}
+                    <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setShowNotice(false)}/>
+                    {canChangePlan && (<Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={() => router.push('/settings/billing?plan=pro')}/>)}
                   </Cluster>
                 </Stack>
               </Surface>)}
           </Stack>
           <Progress label="Members" value={2} max={3} unit="members"/>
           {/* Near the limit the bar turns to a warning, and says so in words. */}
-          <Progress label="Storage" value={storage.used} max={storage.limit} valueText={"".concat(formatBytes(storage.used), " of ").concat(formatBytes(storage.limit))}/>
+          <Progress label="Storage" value={storage.used} max={storage.limit} valueText={`${formatBytes(storage.used)} of ${formatBytes(storage.limit)}`}/>
         </Stack>
       </SettingsSection>
     </Center>);

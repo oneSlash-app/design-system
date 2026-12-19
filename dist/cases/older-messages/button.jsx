@@ -1,24 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -31,9 +11,9 @@ import Composer from '../../components/composer';
 import VisuallyHidden from '../../components/visuallyHidden';
 import { Center, Stack } from '../../components/layout';
 // A real app reads this from the session.
-var me = 'Dana Lee';
+const me = 'Dana Lee';
 // The whole thread, oldest first. A real app has only the rows it has loaded and asks the server for the page before them.
-var days = [
+const days = [
     {
         day: '2026-11-12',
         hour: '14',
@@ -89,96 +69,92 @@ var days = [
         ],
     },
 ];
-var history = days
-    .flatMap(function (d) { return d.rows.map(function (_a, i) {
-    var from = _a[0], text = _a[1];
-    return ({ from: from, text: text, at: "".concat(d.day, "T").concat(d.hour, ":").concat(String(2 + i * 3).padStart(2, '0'), ":00Z") });
-}); })
-    .map(function (m, i) { return (__assign(__assign({}, m), { id: "m".concat(i + 1) })); });
+const history = days
+    .flatMap((d) => d.rows.map(([from, text], i) => ({ from, text, at: `${d.day}T${d.hour}:${String(2 + i * 3).padStart(2, '0')}:00Z` })))
+    .map((m, i) => ({ ...m, id: `m${i + 1}` }));
 // The thread opens with its newest 12 messages, and each load adds the 8 before them. A real app loads more per page.
-var FIRST = 12;
-var PAGE = 8;
+const FIRST = 12;
+const PAGE = 8;
 // In this example today is Nov 16, 2026, and every time is in UTC. A real app uses the reader's own day and time zone.
-var TODAY = '2026-11-16';
-var YESTERDAY = '2026-11-15';
-var day = function (at) { return at.slice(0, 10); };
-var longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-var shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const TODAY = '2026-11-16';
+const YESTERDAY = '2026-11-15';
+const day = (at) => at.slice(0, 10);
+const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 // The date line, as the case 'Message row' says: 'Today', 'Yesterday', or the full date with the year.
-var dayLabel = function (d) { return (d === TODAY ? 'Today' : d === YESTERDAY ? 'Yesterday' : longDate.format(new Date("".concat(d, "T12:00:00Z")))); };
-var moreId = 'older-messages-more';
-var couldNotLoad = 'Earlier messages could not load.';
+const dayLabel = (d) => (d === TODAY ? 'Today' : d === YESTERDAY ? 'Yesterday' : longDate.format(new Date(`${d}T12:00:00Z`)));
+const moreId = 'older-messages-more';
+const couldNotLoad = 'Earlier messages could not load.';
 export default function OlderMessagesButton() {
     // The place in the history of the oldest message that is loaded. At 0 nothing is left to load.
-    var _a = useState(history.length - FIRST), start = _a[0], setStart = _a[1];
-    var _b = useState([]), sent = _b[0], setSent = _b[1];
-    var _c = useState(false), loading = _c[0], setLoading = _c[1];
-    var _d = useState(false), failed = _d[0], setFailed = _d[1];
+    const [start, setStart] = useState(history.length - FIRST);
+    const [sent, setSent] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
     // What a screen reader hears when a load ends.
-    var _e = useState(''), said = _e[0], setSaid = _e[1];
-    var _f = useState(''), text = _f[0], setText = _f[1];
-    var requests = useRef(0);
-    var request = useRef();
-    var title = useRef(null);
+    const [said, setSaid] = useState('');
+    const [text, setText] = useState('');
+    const requests = useRef(0);
+    const request = useRef();
+    const title = useRef(null);
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(request.current); }; }, []);
+    useEffect(() => () => clearTimeout(request.current), []);
     function loadEarlier() {
         if (loading)
             return;
         requests.current += 1;
         // Stands in for a failure, once: the second request fails.
-        var fails = requests.current === 2;
+        const fails = requests.current === 2;
         // After a failure the line and the label 'Try Again' stay while this try loads, so nothing in view moves.
         setLoading(true);
         setSaid('');
         // Stands in for the request to the server.
-        request.current = setTimeout(function () {
-            var _a, _b, _c;
+        request.current = setTimeout(() => {
             if (fails) {
                 setLoading(false);
                 setFailed(true);
                 setSaid(couldNotLoad);
                 return;
             }
-            var next = Math.max(0, start - PAGE);
+            const next = Math.max(0, start - PAGE);
             // The last page takes the Button away. If focus is on it, focus goes to the thread's heading, just above
             // the new rows. `preventScroll` keeps the rows in view where they are.
-            var focusOnButton = !!((_b = (_a = title.current) === null || _a === void 0 ? void 0 : _a.parentElement) === null || _b === void 0 ? void 0 : _b.querySelector("#".concat(moreId, ":focus")));
+            const focusOnButton = !!title.current?.parentElement?.querySelector(`#${moreId}:focus`);
             if (next === 0 && focusOnButton)
-                (_c = title.current) === null || _c === void 0 ? void 0 : _c.focus({ preventScroll: true });
+                title.current?.focus({ preventScroll: true });
             // The rows are added in the same update that ends `loading`, so LoadMore can hold the rows in view.
             // A failure line and the label 'Try Again' go in this same update.
             setStart(next);
             setFailed(false);
             setLoading(false);
-            setSaid("".concat(start - next, " earlier messages shown.").concat(next === 0 ? ' This is the start of the thread.' : ''));
+            setSaid(`${start - next} earlier messages shown.${next === 0 ? ' This is the start of the thread.' : ''}`);
         }, 900);
     }
     function send() {
         // A real app sends the message to the server here and shows it at once.
-        setSent(function (rows) { return __spreadArray(__spreadArray([], rows, true), [{ id: "s".concat(rows.length + 1), from: me, at: "".concat(TODAY, "T14:40:00Z"), text: text.trim() }], false); });
+        setSent((rows) => [...rows, { id: `s${rows.length + 1}`, from: me, at: `${TODAY}T14:40:00Z`, text: text.trim() }]);
         setText('');
     }
-    var shown = __spreadArray(__spreadArray([], history.slice(start), true), sent, true);
-    var more = start > 0;
+    const shown = [...history.slice(start), ...sent];
+    const more = start > 0;
     return (<Center width="page">
       <Stack gap="large">
         <Heading ref={title} level={1} size="h5" tabIndex={-1}>Budget review</Heading>
         {/* A real app gives the list that holds the rows role="log". Every row, date line and the Button is a direct child of this one list. */}
         <Stack gap="small">
-          {shown.flatMap(function (m, i) { return [
+          {shown.flatMap((m, i) => [
             // Nothing is left to load: one line says where the thread begins. It is in the same list as LoadMore, so
             // the last page and this line are added together and the rows in view stay where they are.
-            i === 0 && !more && (<Paragraph key="begin" size="caption" tone="secondary" measure="none">{"".concat(history[0].from, " started this thread on ").concat(shortDate.format(new Date(history[0].at)), ".")}</Paragraph>),
+            i === 0 && !more && (<Paragraph key="begin" size="caption" tone="secondary" measure="none">{`${history[0].from} started this thread on ${shortDate.format(new Date(history[0].at))}.`}</Paragraph>),
             // One date line per day, built from the rows that are loaded. A page that ends in the middle of a day
             // adds its rows under the line that is already there.
-            (i === 0 || day(shown[i - 1].at) !== day(m.at)) && <Line key={"day-".concat(day(m.at))} label={dayLabel(day(m.at))}/>,
+            (i === 0 || day(shown[i - 1].at) !== day(m.at)) && <Line key={`day-${day(m.at)}`} label={dayLabel(day(m.at))}/>,
             // LoadMore sits directly before the first message, with no wrapper, so the first date line is above it.
             i === 0 && more && (<LoadMore key="more" id={moreId} edge="top" label={failed ? 'Try Again' : 'Show Earlier Messages'} loading={loading} failed={failed} failedText={couldNotLoad} onLoad={loadEarlier}/>),
             <Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time" hourCycle="12" timeZone="UTC"/>}>
               <Paragraph measure="none">{m.text}</Paragraph>
             </Message>,
-        ]; })}
+        ])}
         </Stack>
         <Composer id="older-messages-message" aria-label="Message" placeholder="Message the team" value={text} onChange={setText} onSubmit={send}/>
         {/* A polite status, on the page before its text is set. */}

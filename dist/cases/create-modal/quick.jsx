@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
@@ -18,16 +9,16 @@ import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 export default function CreateModalQuick() {
-    var _a = useState(['Website refresh', 'Hiring plan', 'Office move']), projects = _a[0], setProjects = _a[1];
+    const [projects, setProjects] = useState(['Website refresh', 'Hiring plan', 'Office move']);
     // Opens on the Modal, as if the person just chose Create Project.
-    var _b = useState(true), open = _b[0], setOpen = _b[1];
-    var _c = useState('Q4 budget'), name = _c[0], setName = _c[1];
-    var _d = useState(''), nameError = _d[0], setNameError = _d[1];
-    var _e = useState(false), creating = _e[0], setCreating = _e[1];
-    var timer = useRef();
+    const [open, setOpen] = useState(true);
+    const [name, setName] = useState('Q4 budget');
+    const [nameError, setNameError] = useState('');
+    const [creating, setCreating] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    var next = name.trim();
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const next = name.trim();
     function handleOpen() {
         setName('');
         setNameError('');
@@ -45,14 +36,14 @@ export default function CreateModalQuick() {
         setNameError('');
         setCreating(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setCreating(false);
             // The server already has these names. Type one to see the request fail.
-            if (projects.some(function (p) { return p.toLowerCase() === next.toLowerCase(); })) {
-                setNameError("A project named '".concat(next, "' already exists. Choose another name."));
+            if (projects.some((p) => p.toLowerCase() === next.toLowerCase())) {
+                setNameError(`A project named '${next}' already exists. Choose another name.`);
                 return;
             }
-            setProjects(function (list) { return __spreadArray([next], list, true); });
+            setProjects((list) => [next, ...list]);
             setOpen(false);
         }, 1200);
     }
@@ -73,7 +64,7 @@ export default function CreateModalQuick() {
           </>}>
         {/* The Form lets Enter in the field create too. */}
         <Form aria-label="Create project" onSubmit={handleCreate}>
-          <TextField id="create-modal-name" label="Project name" placeholder="Q4 budget" value={name} disabled={creating} error={Boolean(nameError)} errorText={nameError} onChange={function (e) { setName(e.target.value); setNameError(''); }}/>
+          <TextField id="create-modal-name" label="Project name" placeholder="Q4 budget" value={name} disabled={creating} error={Boolean(nameError)} errorText={nameError} onChange={(e) => { setName(e.target.value); setNameError(''); }}/>
         </Form>
       </Modal>
     </Center>);

@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import { Server } from 'lucide-react';
 import Modal from '../../components/modal';
@@ -23,9 +14,9 @@ import Form from '../../components/form';
 import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
-var firstServers = [{ id: 'harbor', name: 'Harbor Docs', host: 'tools.harbor.example' }];
+const firstServers = [{ id: 'harbor', name: 'Harbor Docs', host: 'tools.harbor.example' }];
 // What the server at the address said about itself. A real app reads the name and the tools from the server.
-var found = {
+const found = {
     name: 'Plumvale CRM',
     short: 'Plumvale',
     loginHost: 'plumvale.example',
@@ -41,35 +32,34 @@ function hostOf(address) {
     return address.replace(/^https:\/\//, '').split('/')[0];
 }
 // The example shows an admin's view. A real app passes `canAdd` from the person's role.
-export default function ToolServerConnectByAddress(_a) {
-    var _b = _a === void 0 ? {} : _a, _c = _b.canAdd, canAdd = _c === void 0 ? true : _c;
-    var _d = useState(firstServers), servers = _d[0], setServers = _d[1];
+export default function ToolServerConnectByAddress({ canAdd = true } = {}) {
+    const [servers, setServers] = useState(firstServers);
     // Opens on the Modal, as if the person just chose Connect Tool Server and pasted an address.
-    var _e = useState(canAdd), open = _e[0], setOpen = _e[1];
-    var _f = useState('address'), step = _f[0], setStep = _f[1];
-    var _g = useState('https://tools.plumvale.example/mcp'), address = _g[0], setAddress = _g[1];
-    var _h = useState(''), addressError = _h[0], setAddressError = _h[1];
-    var _j = useState(false), busy = _j[0], setBusy = _j[1];
-    var timer = useRef();
-    var openButton = useRef(null);
-    var addressField = useRef(null);
-    var stepHeading = useRef(null);
+    const [open, setOpen] = useState(canAdd);
+    const [step, setStep] = useState('address');
+    const [address, setAddress] = useState('https://tools.plumvale.example/mcp');
+    const [addressError, setAddressError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const timer = useRef();
+    const openButton = useRef(null);
+    const addressField = useRef(null);
+    const stepHeading = useRef(null);
     // Each row's Manage Tools by server id, so focus can go to the server that was just connected.
-    var manageButtons = useRef({});
+    const manageButtons = useRef({});
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
-    var typed = address.trim();
+    const typed = address.trim();
     // Stands in for a request to the server.
     function later(callback) {
         setBusy(true);
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setBusy(false);
             callback();
         }, 1200);
@@ -85,34 +75,34 @@ export default function ToolServerConnectByAddress(_a) {
         if (busy)
             return;
         setOpen(false);
-        focusNext.current = function () { var _a; return (_a = openButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => openButton.current?.focus();
     }
     // The field was disabled while the check ran, so focus goes back to it with the message.
     function refuse(message) {
         setAddressError(message);
-        focusNext.current = function () { var _a; return (_a = addressField.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => addressField.current?.focus();
     }
     // Each new step moves focus to its heading, so the step is read before any Button is pressed.
     function goTo(next) {
         setStep(next);
-        focusNext.current = function () { var _a; return (_a = stepHeading.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => stepHeading.current?.focus();
     }
     // 'Continue' checks the address. Nothing is connected yet.
     function handleContinue() {
         if (busy || typed === '')
             return;
         setAddressError('');
-        var host = hostOf(typed);
+        const host = hostOf(typed);
         if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(typed)) {
             refuse('Enter a full address that starts with https://, like https://tools.example.com/mcp.');
             return;
         }
-        var twin = servers.find(function (s) { return s.host === host; });
+        const twin = servers.find((s) => s.host === host);
         if (twin) {
-            refuse("This server is already connected as ".concat(twin.name, "."));
+            refuse(`This server is already connected as ${twin.name}.`);
             return;
         }
-        later(function () {
+        later(() => {
             // The example decides by the first word of the host. Type 'down.' or 'www.' to see a check fail,
             // and 'open.' for a server that asks for no login.
             if (host.startsWith('down.'))
@@ -126,21 +116,21 @@ export default function ToolServerConnectByAddress(_a) {
     function handleLogin() {
         if (busy)
             return;
-        later(function () { return goTo('review'); });
+        later(() => goTo('review'));
     }
     function handleConnect() {
         if (busy)
             return;
-        later(function () {
-            var row = { id: "server-".concat(servers.length + 1), name: found.name, host: hostOf(typed) };
-            setServers(function (list) { return __spreadArray(__spreadArray([], list, true), [row], false); });
+        later(() => {
+            const row = { id: `server-${servers.length + 1}`, name: found.name, host: hostOf(typed) };
+            setServers((list) => [...list, row]);
             setOpen(false);
             // The new server shows in the list, so no toast. Focus goes to its Manage Tools.
-            focusNext.current = function () { var _a; return (_a = manageButtons.current[row.id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+            focusNext.current = () => manageButtons.current[row.id]?.focus();
         });
     }
-    var submit = step === 'address' ? handleContinue : step === 'login' ? handleLogin : handleConnect;
-    var submitLabel = step === 'address' ? 'Continue' : step === 'login' ? 'Log In' : 'Connect';
+    const submit = step === 'address' ? handleContinue : step === 'login' ? handleLogin : handleConnect;
+    const submitLabel = step === 'address' ? 'Continue' : step === 'login' ? 'Log In' : 'Connect';
     return (<Center width="page">
       <Stack gap="large">
         <Stack gap="small">
@@ -153,7 +143,7 @@ export default function ToolServerConnectByAddress(_a) {
         {/* One line says why there is no Button, and who can connect a server. */}
         {!canAdd && <Alert type="info" variant="inline" message="Only admins can connect a tool server. Your admin is Dana Lee." autoDismiss={false}/>}
         <TableContainer stackOnPhone>
-          {servers.map(function (s) { return (<TableRow key={s.id}>
+          {servers.map((s) => (<TableRow key={s.id}>
               <TableCell width="36px" lead><Icon icon={Server} size="small" color="secondary"/></TableCell>
               <TableCell>
                 <Stack gap="small">
@@ -166,10 +156,10 @@ export default function ToolServerConnectByAddress(_a) {
               {/* 'Manage Tools' opens the case 'Tools of a connected server'. */}
               <TableCell width="140px" align="right">
                 <Cluster justify="end">
-                  <Button ref={function (el) { manageButtons.current[s.id] = el; }} size="small" type="secondary" state="enabled" label="Manage Tools" aria-label={"Manage tools of ".concat(s.name)} href={"/settings/tool-servers/".concat(s.id)}/>
+                  <Button ref={(el) => { manageButtons.current[s.id] = el; }} size="small" type="secondary" state="enabled" label="Manage Tools" aria-label={`Manage tools of ${s.name}`} href={`/settings/tool-servers/${s.id}`}/>
                 </Cluster>
               </TableCell>
-            </TableRow>); })}
+            </TableRow>))}
         </TableContainer>
       </Stack>
 
@@ -180,7 +170,7 @@ export default function ToolServerConnectByAddress(_a) {
         {step === 'address' && (
         // The Form lets Enter in the field continue too.
         <Form aria-label="Connect tool server" onSubmit={handleContinue}>
-            <TextField ref={addressField} id="tool-server-connect-address" label="Server address" type="url" autoComplete="off" spellCheck={false} placeholder="https://tools.example.com/mcp" helperText="Paste the address from the server's setup page. Nothing is connected until you have seen its tools." value={address} disabled={busy} error={Boolean(addressError)} errorText={addressError} onChange={function (e) { setAddress(e.target.value); setAddressError(''); }}/>
+            <TextField ref={addressField} id="tool-server-connect-address" label="Server address" type="url" autoComplete="off" spellCheck={false} placeholder="https://tools.example.com/mcp" helperText="Paste the address from the server's setup page. Nothing is connected until you have seen its tools." value={address} disabled={busy} error={Boolean(addressError)} errorText={addressError} onChange={(e) => { setAddress(e.target.value); setAddressError(''); }}/>
           </Form>)}
         {step === 'login' && (<Stack gap="small">
             <Heading ref={stepHeading} tabIndex={-1} level={3} size="subtitle1">{found.name} asks you to log in</Heading>
@@ -193,10 +183,10 @@ export default function ToolServerConnectByAddress(_a) {
             </Stack>
             {/* One block per tool, in the server's own words. */}
             <Stack gap="large">
-              {found.tools.map(function (t) { return (<Stack key={t.name} gap="small">
+              {found.tools.map((t) => (<Stack key={t.name} gap="small">
                   <Paragraph size="body2" measure="none">{t.name}</Paragraph>
                   <Paragraph size="body2" tone="secondary" measure="none">{t.does}</Paragraph>
-                </Stack>); })}
+                </Stack>))}
             </Stack>
             <Paragraph size="body2" tone="secondary" measure="none">
               The server wrote these lines. Acme Agent will use these tools for everyone in Acme, with your {found.short} login. A tool that only reads starts on Allow. A risky tool starts on Ask.

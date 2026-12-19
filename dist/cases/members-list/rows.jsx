@@ -1,24 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
@@ -37,111 +17,99 @@ import UserImage from '../../components/userImage';
 import { Center, Cluster, Stack } from '../../components/layout';
 import { formatMoney } from '../../components/formatNumber';
 // A real app reads these from the signed-in person and the plan.
-var youId = 'dana';
-var canManage = true;
-var seatLimit = 8;
-var roleOptions = [
+const youId = 'dana';
+const canManage = true;
+const seatLimit = 8;
+const roleOptions = [
     { value: 'Admin', label: 'Admin' },
     { value: 'Member', label: 'Member' },
     { value: 'Guest', label: 'Guest' },
 ];
-var firstMembers = [
+const firstMembers = [
     { id: 'dana', name: 'Dana Lee', email: 'dana@acme.example', role: 'Admin' },
     { id: 'ben', name: 'Ben Carter', email: 'ben@acme.example', role: 'Member' },
     { id: 'omar', name: 'Omar Reyes', email: 'omar@acme.example', role: 'Member' },
     { id: 'mei', name: 'Mei Tanaka', email: 'mei@acme.example', role: 'Member' },
     { id: 'luis', name: 'Luis Ortega', email: 'luis@acme.example', role: 'Guest' },
 ];
-var firstInvites = [
+const firstInvites = [
     { id: 'i1', email: 'priya@acme.example', sent: 'Sent 2 days ago', link: 'https://acme.example/join/k7Qm2xLp' },
     { id: 'i2', email: 'sam@partner.example', sent: 'Sent 5 days ago', link: 'https://acme.example/join/b4Tn8zVw' },
 ];
 // Stands in for a save that does not go through: Omar's role never saves.
-var failsFor = 'omar';
-var failedMessage = 'Could not save. Try again.';
+const failsFor = 'omar';
+const failedMessage = 'Could not save. Try again.';
 // A small check: some text, an @, then some text.
 function looksLikeEmail(value) {
     return /^[^@\s]+@[^@\s]+$/.test(value);
 }
 export default function MembersListRows() {
-    var _a = useState(firstMembers), members = _a[0], setMembers = _a[1];
-    var _b = useState(firstInvites), invites = _b[0], setInvites = _b[1];
-    var _c = useState(function () { return Object.fromEntries(firstMembers.map(function (m) { return [m.id, m.role]; })); }), roles = _c[0], setRoles = _c[1];
-    var _d = useState(null), savingRole = _d[0], setSavingRole = _d[1];
+    const [members, setMembers] = useState(firstMembers);
+    const [invites, setInvites] = useState(firstInvites);
+    const [roles, setRoles] = useState(() => Object.fromEntries(firstMembers.map((m) => [m.id, m.role])));
+    const [savingRole, setSavingRole] = useState(null);
     // Opens on a failed save, as if the person just changed Omar Reyes's role.
-    var _e = useState({ omar: failedMessage }), roleErrors = _e[0], setRoleErrors = _e[1];
+    const [roleErrors, setRoleErrors] = useState({ omar: failedMessage });
     // Opens with one row confirming, as if the person just chose Remove on it.
-    var _f = useState('ben'), confirmingMember = _f[0], setConfirmingMember = _f[1];
-    var _g = useState(null), confirmingInvite = _g[0], setConfirmingInvite = _g[1];
-    var _h = useState(null), busyRow = _h[0], setBusyRow = _h[1];
-    var _j = useState(null), copiedInvite = _j[0], setCopiedInvite = _j[1];
-    var _k = useState(null), copyBlocked = _k[0], setCopyBlocked = _k[1];
-    var _l = useState(false), inviteOpen = _l[0], setInviteOpen = _l[1];
-    var _m = useState(''), email = _m[0], setEmail = _m[1];
-    var _o = useState(''), emailError = _o[0], setEmailError = _o[1];
-    var _p = useState(false), sending = _p[0], setSending = _p[1];
-    var _q = useState(false), upgradeOpen = _q[0], setUpgradeOpen = _q[1];
-    var timers = useRef([]);
-    var copyTimer = useRef();
-    var mounted = useRef(true);
-    var toastIds = useRef([]);
-    var inviteButton = useRef(null);
-    var cancelConfirm = useRef(null);
+    const [confirmingMember, setConfirmingMember] = useState('ben');
+    const [confirmingInvite, setConfirmingInvite] = useState(null);
+    const [busyRow, setBusyRow] = useState(null);
+    const [copiedInvite, setCopiedInvite] = useState(null);
+    const [copyBlocked, setCopyBlocked] = useState(null);
+    const [inviteOpen, setInviteOpen] = useState(false);
+    const [email, setEmail] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [sending, setSending] = useState(false);
+    const [upgradeOpen, setUpgradeOpen] = useState(false);
+    const timers = useRef([]);
+    const copyTimer = useRef();
+    const mounted = useRef(true);
+    const toastIds = useRef([]);
+    const inviteButton = useRef(null);
+    const cancelConfirm = useRef(null);
     // Each row's Remove or Revoke Invite button by row id, so focus can move to one when the button that had it is gone.
-    var rowButtons = useRef({});
+    const rowButtons = useRef({});
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // Gives each new invite its own id, so no two rows share a key.
-    var inviteCount = useRef(0);
+    const inviteCount = useRef(0);
     // On unmount it stops every request and closes every toast it opened.
-    useEffect(function () {
+    useEffect(() => {
         mounted.current = true;
-        return function () {
+        return () => {
             mounted.current = false;
             timers.current.forEach(clearTimeout);
             clearTimeout(copyTimer.current);
-            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current.forEach((id) => dismissToast(id));
             toastIds.current = [];
         };
     }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Stands in for the request to the server.
     function later(callback, ms) {
         timers.current.push(setTimeout(callback, ms));
     }
     // A pending invite holds a seat until it is accepted or revoked.
-    var seatsUsed = members.length + invites.length;
-    var atSeatLimit = seatsUsed >= seatLimit;
-    var address = email.trim();
+    const seatsUsed = members.length + invites.length;
+    const atSeatLimit = seatsUsed >= seatLimit;
+    const address = email.trim();
     // The role is one control on its own, so it saves as soon as it changes. Nothing shows when it works.
     function handleRoleChange(member, next) {
         if (savingRole)
             return;
-        var before = roles[member.id];
-        setRoleErrors(function (current) {
-            var _a;
-            return (__assign(__assign({}, current), (_a = {}, _a[member.id] = '', _a)));
-        });
+        const before = roles[member.id];
+        setRoleErrors((current) => ({ ...current, [member.id]: '' }));
         setSavingRole(member.id);
-        setRoles(function (current) {
-            var _a;
-            return (__assign(__assign({}, current), (_a = {}, _a[member.id] = next, _a)));
-        });
-        later(function () {
+        setRoles((current) => ({ ...current, [member.id]: next }));
+        later(() => {
             setSavingRole(null);
             if (member.id === failsFor) {
-                setRoles(function (current) {
-                    var _a;
-                    return (__assign(__assign({}, current), (_a = {}, _a[member.id] = before, _a)));
-                });
-                setRoleErrors(function (current) {
-                    var _a;
-                    return (__assign(__assign({}, current), (_a = {}, _a[member.id] = failedMessage, _a)));
-                });
+                setRoles((current) => ({ ...current, [member.id]: before }));
+                setRoleErrors((current) => ({ ...current, [member.id]: failedMessage }));
             }
         }, 900);
     }
@@ -149,47 +117,46 @@ export default function MembersListRows() {
     function startConfirm(kind, id) {
         setConfirmingMember(kind === 'member' ? id : null);
         setConfirmingInvite(kind === 'invite' ? id : null);
-        focusNext.current = function () { var _a; return (_a = cancelConfirm.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => cancelConfirm.current?.focus();
     }
     // 'Cancel' goes away with the confirm, so focus goes back to the row's button.
     function cancelConfirmOn(id) {
         setConfirmingMember(null);
         setConfirmingInvite(null);
-        focusNext.current = function () { var _a; return (_a = rowButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => rowButtons.current[id]?.focus();
     }
     // The row is gone: focus goes to the next row's button, or the one before it when it was the last.
     // With no such row left, it goes to 'Invite Member'.
     function focusAfterRemoving(ids, id) {
-        var _a;
-        var at = ids.indexOf(id);
-        var neighbor = (_a = ids[at + 1]) !== null && _a !== void 0 ? _a : ids[at - 1];
-        focusNext.current = function () { var _a; return (_a = (neighbor ? rowButtons.current[neighbor] : inviteButton.current)) === null || _a === void 0 ? void 0 : _a.focus(); };
+        const at = ids.indexOf(id);
+        const neighbor = ids[at + 1] ?? ids[at - 1];
+        focusNext.current = () => (neighbor ? rowButtons.current[neighbor] : inviteButton.current)?.focus();
     }
     function handleRemove(member) {
         if (busyRow)
             return;
         // Only other people's rows have Remove, in the order they show
-        var removable = members.filter(function (m) { return m.id !== youId; }).map(function (m) { return m.id; });
+        const removable = members.filter((m) => m.id !== youId).map((m) => m.id);
         setBusyRow(member.id);
-        later(function () {
+        later(() => {
             setBusyRow(null);
             setConfirmingMember(null);
-            setMembers(function (list) { return list.filter(function (m) { return m.id !== member.id; }); });
+            setMembers((list) => list.filter((m) => m.id !== member.id));
             focusAfterRemoving(removable, member.id);
-            toastIds.current.push(toast({ type: 'success', message: "".concat(member.name, " removed from Acme.") }));
+            toastIds.current.push(toast({ type: 'success', message: `${member.name} removed from Acme.` }));
         }, 1200);
     }
     function handleRevokeInvite(invite) {
         if (busyRow)
             return;
-        var shown = invites.map(function (i) { return i.id; });
+        const shown = invites.map((i) => i.id);
         setBusyRow(invite.id);
-        later(function () {
+        later(() => {
             setBusyRow(null);
             setConfirmingInvite(null);
-            setInvites(function (list) { return list.filter(function (i) { return i.id !== invite.id; }); });
+            setInvites((list) => list.filter((i) => i.id !== invite.id));
             focusAfterRemoving(shown, invite.id);
-            toastIds.current.push(toast({ type: 'success', message: "Invite for ".concat(invite.email, " revoked.") }));
+            toastIds.current.push(toast({ type: 'success', message: `Invite for ${invite.email} revoked.` }));
         }, 1200);
     }
     // Only reads 'Copied' when the link reached the clipboard. When the browser has no
@@ -197,7 +164,7 @@ export default function MembersListRows() {
     function handleCopy(invite) {
         clearTimeout(copyTimer.current);
         setCopiedInvite(null);
-        var blocked = function () {
+        const blocked = () => {
             if (mounted.current)
                 setCopyBlocked(invite.id);
         };
@@ -205,12 +172,12 @@ export default function MembersListRows() {
             blocked();
             return;
         }
-        navigator.clipboard.writeText(invite.link).then(function () {
+        navigator.clipboard.writeText(invite.link).then(() => {
             if (!mounted.current)
                 return;
             setCopyBlocked(null);
             setCopiedInvite(invite.id);
-            copyTimer.current = setTimeout(function () { return setCopiedInvite(null); }, 2000);
+            copyTimer.current = setTimeout(() => setCopiedInvite(null), 2000);
         }, blocked);
     }
     // At the seat limit the Button still works: it tells the person why they cannot invite.
@@ -237,19 +204,19 @@ export default function MembersListRows() {
             setEmailError('Enter an email address, like name@example.com.');
             return;
         }
-        var member = members.find(function (m) { return m.email === address.toLowerCase(); });
+        const member = members.find((m) => m.email === address.toLowerCase());
         if (member) {
-            setEmailError("".concat(member.name, " is already a member of Acme."));
+            setEmailError(`${member.name} is already a member of Acme.`);
             return;
         }
         setSending(true);
-        later(function () {
+        later(() => {
             setSending(false);
             setInviteOpen(false);
             inviteCount.current += 1;
-            var id = "new-".concat(inviteCount.current);
-            setInvites(function (list) { return __spreadArray(__spreadArray([], list, true), [{ id: id, email: address, sent: 'Sent just now', link: 'https://acme.example/join/p9Rd3cYs' }], false); });
-            toastIds.current.push(toast({ type: 'success', message: "Invite sent to ".concat(address, ".") }));
+            const id = `new-${inviteCount.current}`;
+            setInvites((list) => [...list, { id, email: address, sent: 'Sent just now', link: 'https://acme.example/join/p9Rd3cYs' }]);
+            toastIds.current.push(toast({ type: 'success', message: `Invite sent to ${address}.` }));
         }, 1200);
     }
     return (<Center width="page">
@@ -266,8 +233,8 @@ export default function MembersListRows() {
         </Stack>
 
         <TableContainer stackOnPhone>
-          {members.map(function (m) {
-            var isYou = m.id === youId;
+          {members.map((m) => {
+            const isYou = m.id === youId;
             return (<TableRow key={m.id}>
                 <TableCell>
                   <Cluster gap="small" align="start">
@@ -285,17 +252,17 @@ export default function MembersListRows() {
                 <TableCell width="170px">
                   {/* Only an admin gets the Select, and nobody changes their own role. */}
                   {canManage && !isYou ? (<Stack gap="small">
-                      <Select width={140} aria-label={"Role for ".concat(m.name)} aria-describedby={roleErrors[m.id] ? "members-list-rows-".concat(m.id, "-role-error") : undefined} value={roles[m.id]} options={roleOptions} disabled={savingRole === m.id || busyRow === m.id} onChange={function (v) { return handleRoleChange(m, typeof v === 'string' ? v : v[0]); }}/>
-                      {roleErrors[m.id] && <Alert id={"members-list-rows-".concat(m.id, "-role-error")} type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]}/>}
+                      <Select width={140} aria-label={`Role for ${m.name}`} aria-describedby={roleErrors[m.id] ? `members-list-rows-${m.id}-role-error` : undefined} value={roles[m.id]} options={roleOptions} disabled={savingRole === m.id || busyRow === m.id} onChange={(v) => handleRoleChange(m, typeof v === 'string' ? v : v[0])}/>
+                      {roleErrors[m.id] && <Alert id={`members-list-rows-${m.id}-role-error`} type="error" variant="inline" autoDismiss={false} message={roleErrors[m.id]}/>}
                     </Stack>) : (roles[m.id])}
                 </TableCell>
                 {/* A fixed last column keeps every row's Buttons in one place, so they do not jump when they change. */}
                 <TableCell width="340px">
                   {canManage && !isYou && (confirmingMember === m.id ? (<Cluster gap="small">
                         <Paragraph size="body2" measure="none">Remove {m.name}?</Paragraph>
-                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel removing ".concat(m.name)} onClickButton={function () { return cancelConfirmOn(m.id); }}/>
-                        <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={"Remove ".concat(m.name)} loading={busyRow === m.id} onClickButton={function () { return handleRemove(m); }}/>
-                      </Cluster>) : (<Button ref={function (el) { rowButtons.current[m.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={"Remove ".concat(m.name)} onClickButton={function () { return startConfirm('member', m.id); }}/>))}
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === m.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel removing ${m.name}`} onClickButton={() => cancelConfirmOn(m.id)}/>
+                        <Button size="small" type="primary" color="danger" state="enabled" label="Remove" aria-label={`Remove ${m.name}`} loading={busyRow === m.id} onClickButton={() => handleRemove(m)}/>
+                      </Cluster>) : (<Button ref={(el) => { rowButtons.current[m.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Remove" aria-label={`Remove ${m.name}`} onClickButton={() => startConfirm('member', m.id)}/>))}
                 </TableCell>
               </TableRow>);
         })}
@@ -304,7 +271,7 @@ export default function MembersListRows() {
         {canManage && invites.length > 0 && (<Stack gap="small">
             <Heading level={2} size="subtitle1">Pending invites</Heading>
             <TableContainer stackOnPhone>
-              {invites.map(function (i) { return (<TableRow key={i.id}>
+              {invites.map((i) => (<TableRow key={i.id}>
                   <TableCell>
                     <Cluster gap="small">
                       <UserImage userHandle={i.email} size={28} decorative/>
@@ -315,17 +282,17 @@ export default function MembersListRows() {
                   <TableCell width="340px">
                     {confirmingInvite === i.id ? (<Cluster gap="small">
                         <Paragraph size="body2" measure="none">Revoke this invite?</Paragraph>
-                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={"Cancel revoking the invite for ".concat(i.email)} onClickButton={function () { return cancelConfirmOn(i.id); }}/>
-                        <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={"Revoke invite for ".concat(i.email)} loading={busyRow === i.id} onClickButton={function () { return handleRevokeInvite(i); }}/>
+                        <Button ref={cancelConfirm} size="small" type="tertiary" state={busyRow === i.id ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel revoking the invite for ${i.email}`} onClickButton={() => cancelConfirmOn(i.id)}/>
+                        <Button size="small" type="primary" color="danger" state="enabled" label="Revoke" aria-label={`Revoke invite for ${i.email}`} loading={busyRow === i.id} onClickButton={() => handleRevokeInvite(i)}/>
                       </Cluster>) : (<Stack gap="small">
                         <Cluster gap="small">
-                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={"".concat(copiedInvite === i.id ? 'Copied' : 'Copy Link', " for ").concat(i.email)} onClickButton={function () { return handleCopy(i); }}/>
-                          <Button ref={function (el) { rowButtons.current[i.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={"Revoke invite for ".concat(i.email)} onClickButton={function () { return startConfirm('invite', i.id); }}/>
+                          <Button size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label={copiedInvite === i.id ? 'Copied' : 'Copy Link'} aria-label={`${copiedInvite === i.id ? 'Copied' : 'Copy Link'} for ${i.email}`} onClickButton={() => handleCopy(i)}/>
+                          <Button ref={(el) => { rowButtons.current[i.id] = el; }} size="small" type="tertiary" state={busyRow ? 'disabled' : 'enabled'} label="Revoke Invite" aria-label={`Revoke invite for ${i.email}`} onClickButton={() => startConfirm('invite', i.id)}/>
                         </Cluster>
                         {copyBlocked === i.id && <Paragraph tone="secondary" size="caption" measure="none">Copying is blocked here. Select the link and copy it: {i.link}</Paragraph>}
                       </Stack>)}
                   </TableCell>
-                </TableRow>); })}
+                </TableRow>))}
             </TableContainer>
           </Stack>)}
       </Stack>
@@ -336,13 +303,13 @@ export default function MembersListRows() {
           </>}>
         <Paragraph measure="none">We email them a link to join Acme as a member. The link works for 7 days.</Paragraph>
         <Form aria-label="Invite member" onSubmit={handleSendInvite}>
-          <TextField id="members-list-invite-email" label="Email" type="email" value={email} disabled={sending} error={Boolean(emailError)} errorText={emailError} onChange={function (e) { setEmail(e.target.value); setEmailError(''); }}/>
+          <TextField id="members-list-invite-email" label="Email" type="email" value={email} disabled={sending} error={Boolean(emailError)} errorText={emailError} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }}/>
         </Form>
       </Modal>
 
-      <Modal isOpen={upgradeOpen} size="small" title="Upgrade to Pro" onClose={function () { return setUpgradeOpen(false); }} actions={<>
-            <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setUpgradeOpen(false); }}/>
-            <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return setUpgradeOpen(false); }}/>
+      <Modal isOpen={upgradeOpen} size="small" title="Upgrade to Pro" onClose={() => setUpgradeOpen(false)} actions={<>
+            <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setUpgradeOpen(false)}/>
+            <Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={() => setUpgradeOpen(false)}/>
           </>}>
         <Paragraph measure="none">All {seatLimit} seats on the Free plan are filled. Pro adds seats for {formatMoney(8)} per member each month.</Paragraph>
       </Modal>

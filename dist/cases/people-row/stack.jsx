@@ -7,7 +7,7 @@ import Popover from '../../components/popover';
 import List from '../../components/list';
 import { Cluster, Stack } from '../../components/layout';
 // The person who started the thread comes first, here and everywhere these people are listed.
-var people = [
+const people = [
     { name: 'Ben Carter', role: 'Admin' },
     { name: 'Dana Lee', role: 'Member' },
     { name: 'Omar Reyes', role: 'Member' },
@@ -17,17 +17,17 @@ var people = [
 ];
 export default function PeopleRowStack() {
     // The open list is anchored on the stack's button, and focus goes back to it on close.
-    var _a = useState(null), anchor = _a[0], setAnchor = _a[1];
+    const [anchor, setAnchor] = useState(null);
     return (<Stack gap="large">
       <Cluster justify="between">
         <Stack gap="small">
           <Heading level={1} size="h5">Launch checklist</Heading>
           <Paragraph tone="secondary" size="body2" measure="none">Started by Ben Carter on Nov 12, 2026</Paragraph>
         </Stack>
-        <AvatarStack people={people} aria-label={"Show the ".concat(people.length, " people in this thread")} aria-haspopup="dialog" aria-expanded={anchor !== null} onClick={function (event) { return setAnchor(anchor ? null : event.currentTarget); }}/>
+        <AvatarStack people={people} aria-label={`Show the ${people.length} people in this thread`} aria-haspopup="dialog" aria-expanded={anchor !== null} onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}/>
       </Cluster>
-      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={function () { return setAnchor(null); }} returnFocus aria-label="People in this thread">
-        <List items={people.map(function (p) { return "".concat(p.name, ", ").concat(p.role); })}/>
+      <Popover id="people-row-people" open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} returnFocus aria-label="People in this thread">
+        <List items={people.map((p) => `${p.name}, ${p.role}`)}/>
       </Popover>
     </Stack>);
 }

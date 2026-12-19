@@ -7,21 +7,21 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import { Center, Stack } from '../../components/layout';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app passes the address the person signed up with.
-var address = 'ada@example.com';
+const address = 'ada@example.com';
 export default function CheckYourEmailPage() {
-    var _a = useState(false), loading = _a[0], setLoading = _a[1];
-    var _b = useState(false), sent = _b[0], setSent = _b[1];
-    var timer = useRef();
+    const [loading, setLoading] = useState(false);
+    const [sent, setSent] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // 'Sent' shows for 2 seconds, then the Button reads 'Send Again'.
-    useEffect(function () {
+    useEffect(() => {
         if (!sent)
             return;
-        var timer = setTimeout(function () { return setSent(false); }, 2000);
-        return function () { return clearTimeout(timer); };
+        const timer = setTimeout(() => setSent(false), 2000);
+        return () => clearTimeout(timer);
     }, [sent]);
     function handleSendAgain() {
         // One click sends one email: clicks while it sends or reads 'Sent' do nothing.
@@ -30,7 +30,7 @@ export default function CheckYourEmailPage() {
         setLoading(true);
         // Stands in for the request to the server.
         // A failed request shows an inline error Alert above the Buttons, such as 'The email was not sent. Try again.'
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setSent(true);
         }, 1200);
@@ -43,7 +43,7 @@ export default function CheckYourEmailPage() {
       </Stack>
       <Stack gap="large">
         <Button size="medium" type="secondary" state="enabled" label={sent ? 'Sent' : 'Send Again'} loading={loading} onClickButton={handleSendAgain}/>
-        <Button size="medium" type="textOnly" state="enabled" label="Back to Login" onClickButton={function () { return router.push('/login'); }}/>
+        <Button size="medium" type="textOnly" state="enabled" label="Back to Login" onClickButton={() => router.push('/login')}/>
       </Stack>
     </Center>);
 }

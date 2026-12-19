@@ -3,7 +3,7 @@ import SiteFooter from '../../components/siteFooter';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import { Center, Stack } from '../../components/layout';
-var columns = [
+const columns = [
     {
         title: 'Product',
         links: [

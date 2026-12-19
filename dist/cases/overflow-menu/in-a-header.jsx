@@ -14,38 +14,38 @@ import Menu from '../../components/menu';
 import MenuItem from '../../components/menuItem';
 import Line from '../../components/line';
 import { Center, Cluster, Stack } from '../../components/layout';
-var otherReports = ['Budget review', 'Hiring plan', 'Roadmap'];
+const otherReports = ['Budget review', 'Hiring plan', 'Roadmap'];
 export default function OverflowMenuInAHeader() {
-    var _a = useState(null), anchor = _a[0], setAnchor = _a[1];
-    var _b = useState(false), open = _b[0], setOpen = _b[1];
-    var _c = useState(false), confirming = _c[0], setConfirming = _c[1];
-    var _d = useState(false), deleting = _d[0], setDeleting = _d[1];
-    var _e = useState(false), deleted = _e[0], setDeleted = _e[1];
-    var timer = useRef();
-    var toastIds = useRef([]);
-    var moreButton = useRef(null);
+    const [anchor, setAnchor] = useState(null);
+    const [open, setOpen] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleted, setDeleted] = useState(false);
+    const timer = useRef();
+    const toastIds = useRef([]);
+    const moreButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // The clipboard answers later; by then the example may be gone.
-    var mounted = useRef(true);
+    const mounted = useRef(true);
     // On unmount it stops the request and closes every toast it opened.
-    useEffect(function () {
+    useEffect(() => {
         mounted.current = true;
-        return function () {
+        return () => {
             mounted.current = false;
             clearTimeout(timer.current);
-            toastIds.current.forEach(function (id) { return dismissToast(id); });
+            toastIds.current.forEach((id) => dismissToast(id));
             toastIds.current = [];
         };
     }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     function toggle(anchorEl) {
         setAnchor(anchorEl);
-        setOpen(function (o) { return !o; });
+        setOpen((o) => !o);
     }
     // Every item closes the menu, and Escape and a click outside do too. The Popover gives focus back to More.
     function duplicate() {
@@ -55,15 +55,15 @@ export default function OverflowMenuInAHeader() {
     // The menu is gone, so the result shows in a toast. A clipboard that is missing or refuses says to copy by hand.
     function copyLink() {
         setOpen(false);
-        var link = 'https://example.com/reports/q3';
-        var failed = function () {
+        const link = 'https://example.com/reports/q3';
+        const failed = () => {
             if (!mounted.current)
                 return;
-            toastIds.current.push(toast({ type: 'error', message: "Copying is blocked here. Select the link and copy it: ".concat(link) }));
+            toastIds.current.push(toast({ type: 'error', message: `Copying is blocked here. Select the link and copy it: ${link}` }));
         };
         if (!navigator.clipboard)
             return failed();
-        navigator.clipboard.writeText(link).then(function () {
+        navigator.clipboard.writeText(link).then(() => {
             if (!mounted.current)
                 return;
             toastIds.current.push(toast({ type: 'success', message: 'Link copied.' }));
@@ -78,14 +78,14 @@ export default function OverflowMenuInAHeader() {
         if (deleting)
             return;
         setConfirming(false);
-        focusNext.current = function () { var _a; return (_a = moreButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => moreButton.current?.focus();
     }
     function confirmDelete() {
         if (deleting)
             return;
         setDeleting(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setDeleting(false);
             setConfirming(false);
             setDeleted(true);
@@ -106,12 +106,12 @@ export default function OverflowMenuInAHeader() {
           <Cluster justify="between">
             <Heading level={1} size="h5">Q3 report</Heading>
             <Tooltip title="More">
-              <IconButton ref={moreButton} color="iconOnly" state={open ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel="More actions for Q3 report" aria-haspopup="menu" aria-expanded={open} onClick={function (e) { return toggle(e.currentTarget); }}/>
+              <IconButton ref={moreButton} color="iconOnly" state={open ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel="More actions for Q3 report" aria-haspopup="menu" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
             </Tooltip>
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">12 tasks. Updated 2 days ago by Dana Lee.</Paragraph>
         </Stack>)}
-      <Popover open={open} anchorEl={anchor} onClose={function () { return setOpen(false); }} returnFocus>
+      <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Actions for Q3 report" width={200}>
           <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={duplicate}/>
           <MenuItem size="small" iconName="Link" label="Copy Link" onClick={copyLink}/>

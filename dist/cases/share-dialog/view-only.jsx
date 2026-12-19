@@ -11,27 +11,27 @@ import Button from '../../components/button';
 import UserImage from '../../components/userImage';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server and the signed-in person. Here Dana Lee can only view the report.
-var youId = 'dana';
-var reportName = 'Q3 report';
-var reportLink = 'https://acme.example/reports/q3';
-var people = [
+const youId = 'dana';
+const reportName = 'Q3 report';
+const reportLink = 'https://acme.example/reports/q3';
+const people = [
     { id: 'ben', name: 'Ben Carter', email: 'ben@acme.example', level: 'Owner' },
     { id: 'omar', name: 'Omar Reyes', email: 'omar@acme.example', level: 'Can edit' },
     { id: 'dana', name: 'Dana Lee', email: 'dana@acme.example', level: 'Can view' },
 ];
 export default function ShareDialogViewOnly() {
     // Opens on the Modal, as if the person just chose Share.
-    var _a = useState(true), open = _a[0], setOpen = _a[1];
+    const [open, setOpen] = useState(true);
     return (<Center width="page">
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={1} size="h5">Q3 report</Heading>
           {/* 'Share' stays for a person who cannot share: they can still see who has access and copy the link. */}
-          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon="Share2" onClickButton={function () { return setOpen(true); }}/>
+          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon="Share2" onClickButton={() => setOpen(true)}/>
         </Cluster>
         <Paragraph measure="none">Revenue, new accounts and churn for July to September.</Paragraph>
       </Stack>
-      <Modal isOpen={open} size="medium" title="Share Report" secondTitle={reportName} onClose={function () { return setOpen(false); }} actions={<Button size="small" type="primary" state="enabled" label="Done" onClickButton={function () { return setOpen(false); }}/>}>
+      <Modal isOpen={open} size="medium" title="Share Report" secondTitle={reportName} onClose={() => setOpen(false)} actions={<Button size="small" type="primary" state="enabled" label="Done" onClickButton={() => setOpen(false)}/>}>
         {/* One line says who can change it. There is no field, no Select and no Remove. */}
         <Alert type="info" variant="inline" autoDismiss={false} message="Only the owner can change who has access. The owner is Ben Carter."/>
         <Stack gap="medium">
@@ -39,7 +39,7 @@ export default function ShareDialogViewOnly() {
             <Heading level={3} size="subtitle1">People with access</Heading>
             <Paragraph size="body2" tone="secondary" measure="none">{people.length} people have access.</Paragraph>
           </Stack>
-          <List items={people.map(function (p) { return (<Cluster key={p.id} justify="between" gap="small">
+          <List items={people.map((p) => (<Cluster key={p.id} justify="between" gap="small">
                 <Cluster gap="small">
                   <UserImage userHandle={p.name} size={28} decorative/>
                   <Stack gap="small">
@@ -51,7 +51,7 @@ export default function ShareDialogViewOnly() {
                   </Stack>
                 </Cluster>
                 {p.level}
-              </Cluster>); })}/>
+              </Cluster>))}/>
         </Stack>
         <Stack gap="medium">
           <Heading level={3} size="subtitle1">Link</Heading>

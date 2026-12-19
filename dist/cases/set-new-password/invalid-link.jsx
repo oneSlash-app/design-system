@@ -8,22 +8,22 @@ import Alert from '../../components/alert';
 import Button from '../../components/button';
 import { Center, Stack } from '../../components/layout';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app passes the address of the account the old link was sent for.
-var address = 'ada@example.com';
+const address = 'ada@example.com';
 export default function SetNewPasswordInvalidLink() {
-    var _a = useState(false), loading = _a[0], setLoading = _a[1];
-    var _b = useState(false), sent = _b[0], setSent = _b[1];
-    var timer = useRef();
+    const [loading, setLoading] = useState(false);
+    const [sent, setSent] = useState(false);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     function handleSendNewLink() {
         if (loading)
             return;
         setLoading(true);
         // Stands in for the request to the server.
         // A failed request shows an inline error Alert above the Buttons, such as 'The link was not sent. Try again.'
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setSent(true);
         }, 1200);
@@ -35,7 +35,7 @@ export default function SetNewPasswordInvalidLink() {
           <Heading level={1} size="h5">Check your email</Heading>
           <Paragraph tone="secondary" measure="none">We sent a new link to {address}. Open it to set a new password.</Paragraph>
         </Stack>
-        <Button size="medium" type="textOnly" state="enabled" label="Back to Login" onClickButton={function () { return router.push('/login'); }}/>
+        <Button size="medium" type="textOnly" state="enabled" label="Back to Login" onClickButton={() => router.push('/login')}/>
       </Center>);
     }
     return (<Center width="form" fill>
@@ -44,7 +44,7 @@ export default function SetNewPasswordInvalidLink() {
       <Alert type="error" variant="inline" message="This link has expired or was already used." autoDismiss={false}/>
       <Stack gap="large">
         <Button size="medium" type="primary" state="enabled" label="Send a New Link" loading={loading} onClickButton={handleSendNewLink}/>
-        <Button size="medium" type="textOnly" state={loading ? 'disabled' : 'enabled'} label="Back to Login" onClickButton={function () { return router.push('/login'); }}/>
+        <Button size="medium" type="textOnly" state={loading ? 'disabled' : 'enabled'} label="Back to Login" onClickButton={() => router.push('/login')}/>
       </Stack>
     </Center>);
 }

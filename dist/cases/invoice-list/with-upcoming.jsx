@@ -13,18 +13,18 @@ import { formatMoney } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 // A real app reads these from the server. The plan is $8.00 a member each month; a fourth member
 // joined on Nov 16, so the next charge also covers the 15 days left in November ($8.00 x 15/30).
-var perMember = 8;
-var members = 4;
-var regular = perMember * members;
-var added = 4;
-var upcoming = { date: 'Dec 1, 2026', description: 'Pro plan, Dec 2026', amount: regular + added };
-var paid = [
+const perMember = 8;
+const members = 4;
+const regular = perMember * members;
+const added = 4;
+const upcoming = { date: 'Dec 1, 2026', description: 'Pro plan, Dec 2026', amount: regular + added };
+const paid = [
     { id: 'inv-0', date: 'Nov 1, 2026', description: 'Pro plan, Nov 2026', amount: 24, status: 'Paid' },
     { id: 'inv-1', date: 'Oct 1, 2026', description: 'Pro plan, Oct 2026', amount: 24, status: 'Paid' },
     { id: 'inv-2', date: 'Sep 1, 2026', description: 'Pro plan, Sep 2026', amount: 24, status: 'Paid' },
 ];
 export default function InvoiceListWithUpcoming() {
-    var _a = useState(false), explaining = _a[0], setExplaining = _a[1];
+    const [explaining, setExplaining] = useState(false);
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={2} size="h5">Invoices</Heading>
@@ -45,9 +45,9 @@ export default function InvoiceListWithUpcoming() {
               <Stack gap="small" align="start">
                 {upcoming.description}
                 {/* The label never changes. The state is in aria-expanded. */}
-                <Button size="small" type="tertiary" state="enabled" label="Why Is This Higher?" aria-expanded={explaining} aria-controls="invoice-list-upcoming-why" onClickButton={function () { return setExplaining(function (open) { return !open; }); }}/>
+                <Button size="small" type="tertiary" state="enabled" label="Why Is This Higher?" aria-expanded={explaining} aria-controls="invoice-list-upcoming-why" onClickButton={() => setExplaining((open) => !open)}/>
                 {explaining && (<Paragraph id="invoice-list-upcoming-why" tone="secondary" size="body2" measure="none">
-                      {"Your regular charge is ".concat(formatMoney(regular), ": ").concat(members, " members at ").concat(formatMoney(perMember), ". This one is ").concat(formatMoney(upcoming.amount), " because it also adds ").concat(formatMoney(added), " for Omar Reyes, who joined on Nov 16, for the 15 days left in November. It happens once. The charge after this is ").concat(formatMoney(regular), ".")}
+                      {`Your regular charge is ${formatMoney(regular)}: ${members} members at ${formatMoney(perMember)}. This one is ${formatMoney(upcoming.amount)} because it also adds ${formatMoney(added)} for Omar Reyes, who joined on Nov 16, for the 15 days left in November. It happens once. The charge after this is ${formatMoney(regular)}.`}
                   </Paragraph>)}
               </Stack>
             </TableCell>
@@ -57,7 +57,7 @@ export default function InvoiceListWithUpcoming() {
             </TableCell>
             <TableCell width="130px">{''}</TableCell>
           </TableRow>
-          {paid.map(function (inv) { return (<TableRow key={inv.id}>
+          {paid.map((inv) => (<TableRow key={inv.id}>
               <TableCell width="130px">{inv.date}</TableCell>
               <TableCell>{inv.description}</TableCell>
               <TableCell width="100px" align="right">{formatMoney(inv.amount)}</TableCell>
@@ -66,9 +66,9 @@ export default function InvoiceListWithUpcoming() {
               </TableCell>
               <TableCell width="130px">
                 {/* A real app links to the file on its own server. */}
-                <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={"Download invoice for ".concat(inv.date, ", opens in a new tab")} actionIcon="ExternalLink" href={"https://acme.example/invoices/".concat(inv.id, ".pdf")} openInNewTab/>
+                <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download invoice for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab/>
               </TableCell>
-            </TableRow>); })}
+            </TableRow>))}
         </TableContainer>
       </Stack>
     </Center>);

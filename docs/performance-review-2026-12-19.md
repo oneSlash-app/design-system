@@ -313,3 +313,18 @@ About 100 of the 336 examples still pass an icon name somewhere. They work as be
 Mount times did not change. What is left at 2000 rows is the two layout reads per row, which the slide needs, and the handles the rows draw. Memoizing the row is the next step if a list of that size ever ships.
 
 **Checks on the fixed code.** `npm test` 1434 of 1434, contrast 0 failed, `dist/` and `native/` rebuilt. Server render of 336 examples: 0 errors. Strict mode and unmount: 0 errors and nothing left behind. The browser suites are in the pull request text.
+
+## Findings 6, 7 and 8, on their own branch
+
+These three change every built file, so they are one change and one release of their own.
+
+| Finding | Change | After |
+| --- | --- | --- |
+| 6 | `tsconfig.json` sets `"target": "ES2020"`. | No helper is left in `dist/components` or `dist/internal`. First load, gzip: `Button` 4.51 KB from 5.08, `Select` 8.79 from 9.51, `PeoplePicker` 10.17 from 10.97, `Markdown` 10.61 from 12.26, `Lightbox` 11.76 from 12.79, `ItemList` 13.88 from 15.01. |
+| 7 | `package.json` has `sideEffects`: the CSS files, `dist/designTokens.js`, `dist/internal/press.js` and `dist/browser`. | One helper from the barrel, bundled with esbuild: 4.4 KB gzip, from 202 KB. A `Button` bundle still holds the press listeners. |
+| 8 | `npm run build` compiles with `tsconfig.build.json`, which leaves `stories` out, then type-checks everything with `tsconfig.json`. `dist/stories` is gone. | The npm package is 1202 files and 2.37 MB packed, from 1410 files and 2.54 MB. |
+
+**Checks.** `npm test` 1434 of 1434. Contrast 0 failed. Interactions 768 of 768, motion 181 passed and 1 skipped, visual 2040 of 2040 with no snapshot changed, browser bundle 5 of 5. The 336 examples, bundled from the ES2020 files: server render 0 errors, React 18 hydration 0 messages, strict mode and unmount 0 errors and nothing left behind.
+
+**What an app should know.** The files in `dist/` now use ES2020 syntax, such as `?.` and `??`. An app that sets `transpilePackages`, as the README says, compiles them for its own browsers. An app that does not, and that must run in a browser older than 2020, would need to add it.
+The docs site (Next.js 15) was built against the packed package: the build passed.

@@ -1,53 +1,46 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import React, { useEffect, useId, useRef } from 'react';
 import { overlayHidden, overlayTransition, overlayVisible } from './sharedStyles';
 import { useOverlayTransition } from './useOverlayTransition';
 import { initialFocusCandidates } from '../internal/modal';
 import { PICKABLE, claimEvent, isTopOverlay, lockScroll, popOverlay, pushOverlay, trapTab, unlockScroll } from '../internal/overlayStack';
-export default function Modal(_a) {
-    var isOpen = _a.isOpen, title = _a.title, secondTitle = _a.secondTitle, children = _a.children, onClose = _a.onClose, actions = _a.actions, top = _a.top, _b = _a.size, size = _b === void 0 ? 'medium' : _b, _c = _a.initialFocus, initialFocus = _c === void 0 ? 'first' : _c, ariaLabel = _a["aria-label"], _d = _a.placement, placement = _d === void 0 ? 'center' : _d, returnFocus = _a.returnFocus;
-    var panelRef = useRef(null);
-    var bodyRef = useRef(null);
-    var topRef = useRef(null);
-    var titleId = useId();
-    var _e = useOverlayTransition(isOpen), mounted = _e.mounted, visible = _e.visible;
+export default function Modal({ isOpen, title, secondTitle, children, onClose, actions, top, size = 'medium', initialFocus = 'first', 'aria-label': ariaLabel, placement = 'center', returnFocus, }) {
+    const panelRef = useRef(null);
+    const bodyRef = useRef(null);
+    const topRef = useRef(null);
+    const titleId = useId();
+    const { mounted, visible } = useOverlayTransition(isOpen);
     // Keep onClose in a ref so a new function each render doesn't re-run the focus effect
-    var onCloseRef = useRef(onClose);
+    const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
-    var returnFocusRef = useRef(returnFocus);
+    const returnFocusRef = useRef(returnFocus);
     returnFocusRef.current = returnFocus;
     // Move focus into the panel, trap Tab inside it, close on Escape,
     // lock page scroll, and give focus back to the trigger on close.
     // Escape and Tab act only while this Modal is the top overlay (see internal/overlayStack).
-    useEffect(function () {
-        var _a, _b, _c, _d, _e;
+    useEffect(() => {
         // Wait for the panel to mount before moving focus into it
         if (!isOpen || !mounted)
             return;
-        var previouslyFocused = document.activeElement;
-        var panel = panelRef.current;
-        var candidates = initialFocusCandidates(Array.from((_a = panel === null || panel === void 0 ? void 0 : panel.querySelectorAll(PICKABLE)) !== null && _a !== void 0 ? _a : []), __spreadArray(__spreadArray([], Array.from((_c = (_b = topRef.current) === null || _b === void 0 ? void 0 : _b.querySelectorAll(PICKABLE)) !== null && _c !== void 0 ? _c : []), true), Array.from((_e = (_d = bodyRef.current) === null || _d === void 0 ? void 0 : _d.querySelectorAll(PICKABLE)) !== null && _e !== void 0 ? _e : []), true), initialFocus);
+        const previouslyFocused = document.activeElement;
+        const panel = panelRef.current;
+        const candidates = initialFocusCandidates(Array.from(panel?.querySelectorAll(PICKABLE) ?? []), 
+        // The top row comes before the body, so a search field there is the first body candidate
+        [
+            ...Array.from(topRef.current?.querySelectorAll(PICKABLE) ?? []),
+            ...Array.from(bodyRef.current?.querySelectorAll(PICKABLE) ?? []),
+        ], initialFocus);
         // An element that is hidden or display:none ignores focus(); try the next one
-        for (var _i = 0, candidates_1 = candidates; _i < candidates_1.length; _i++) {
-            var candidate = candidates_1[_i];
+        for (const candidate of candidates) {
             candidate.focus();
-            if (panel === null || panel === void 0 ? void 0 : panel.contains(document.activeElement))
+            if (panel?.contains(document.activeElement))
                 break;
         }
         if (panel && !panel.contains(document.activeElement))
             panel.focus();
         pushOverlay(titleId, panel);
         lockScroll();
-        var handleKeyDown = function (e) {
+        const handleKeyDown = (e) => {
             if (!isTopOverlay(titleId))
                 return;
             if (e.key === 'Escape') {
@@ -60,33 +53,32 @@ export default function Modal(_a) {
             trapTab(panel, e);
         };
         window.addEventListener('keydown', handleKeyDown);
-        return function () {
-            var _a, _b, _c;
+        return () => {
             window.removeEventListener('keydown', handleKeyDown);
             popOverlay(titleId);
             unlockScroll();
-            if (previouslyFocused === null || previouslyFocused === void 0 ? void 0 : previouslyFocused.isConnected)
-                (_a = previouslyFocused.focus) === null || _a === void 0 ? void 0 : _a.call(previouslyFocused);
+            if (previouslyFocused?.isConnected)
+                previouslyFocused.focus?.();
             else
-                (_c = (_b = returnFocusRef.current) === null || _b === void 0 ? void 0 : _b.call(returnFocusRef)) === null || _c === void 0 ? void 0 : _c.focus();
+                returnFocusRef.current?.()?.focus();
         };
     }, [isOpen, mounted]);
     // Determine width based on size prop
-    var sizeConfig = {
+    const sizeConfig = {
         small: { width: 'w-[30rem]', maxWidth: '30rem' },
         medium: { width: 'w-[37.5rem]', maxWidth: '37.5rem' },
         large: { width: 'w-[64rem]', maxWidth: '64rem' },
     };
-    var fill = size === 'fill';
-    var _f = fill
+    const fill = size === 'fill';
+    const { width: modalWidth, maxWidth } = fill
         ? { width: 'w-[calc(100vw-16px)] h-[calc(100dvh-16px)] md:w-[calc(100vw-32px)] md:h-[calc(100dvh-32px)]', maxWidth: undefined }
-        : sizeConfig[size], modalWidth = _f.width, maxWidth = _f.maxWidth;
-    var panelStyle = fill
+        : sizeConfig[size];
+    const panelStyle = fill
         ? { overflow: 'hidden' }
-        : { maxWidth: maxWidth, width: 'calc(100vw - 64px)', maxHeight: '90vh', overflow: 'hidden' };
-    var align = placement === 'top' ? 'items-start pt-2 sm:items-center sm:pt-0' : 'items-center';
+        : { maxWidth, width: 'calc(100vw - 64px)', maxHeight: '90vh', overflow: 'hidden' };
+    const align = placement === 'top' ? 'items-start pt-2 sm:items-center sm:pt-0' : 'items-center';
     // close modal by clicking elsewhere
-    var handleOverlayClick = function (e) {
+    const handleOverlayClick = (e) => {
         if (e.target === e.currentTarget) {
             onClose();
         }
@@ -94,8 +86,10 @@ export default function Modal(_a) {
     if (!mounted)
         return null;
     // dark-only edge: a ring only in dark mode, so it keeps a dark: variant (it follows whatever dark variant the app's preset/@theme defines, class-only or OS-aware)
-    return (<div className={"fixed bg-misc-scrim/40 flex ".concat(align, " justify-center z-[var(--os-z-overlay)]\n        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ").concat(visible ? 'opacity-100' : 'opacity-0')} style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={handleOverlayClick}>
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={ariaLabel} aria-labelledby={title && !ariaLabel ? titleId : undefined} tabIndex={-1} className={"bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control ".concat(modalWidth, " flex flex-col outline-none\n          ").concat(overlayTransition, " ").concat(visible ? overlayVisible : overlayHidden)} style={panelStyle}>
+    return (<div className={`fixed bg-misc-scrim/40 flex ${align} justify-center z-[var(--os-z-overlay)]
+        transition-opacity duration-[var(--os-duration-fast)] ease-out motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`} style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={handleOverlayClick}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={ariaLabel} aria-labelledby={title && !ariaLabel ? titleId : undefined} tabIndex={-1} className={`bg-background-elevated dark:ring-1 dark:ring-misc-divider rounded-control ${modalWidth} flex flex-col outline-none
+          ${overlayTransition} ${visible ? overlayVisible : overlayHidden}`} style={panelStyle}>
         {(title || actions) && (
         // Below sm the header wraps and the actions take their own line, end-aligned, so a long action is never cut off.
         // Each phone class is undone from sm up.
@@ -117,7 +111,7 @@ export default function Modal(_a) {
             {top}
           </div>)}
 
-        <div ref={bodyRef} className={"text-body1 space-y-4 text-fg-primary p-6".concat(top ? ' pt-4' : '')} style={{
+        <div ref={bodyRef} className={`text-body1 space-y-4 text-fg-primary p-6${top ? ' pt-4' : ''}`} style={{
             overflowY: 'auto',
             flexGrow: 1,
             minHeight: 0,

@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TableContainer from '../../components/tableContainer';
@@ -18,7 +9,7 @@ import TableCell from '../../components/tableCell';
 import { formatCount, formatMoney, formatPercent } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 // A real app counts these on the server.
-var models = [
+const models = [
     { name: 'Atlas Large', responses: 5120, cost: 61.4 },
     { name: 'Atlas Medium', responses: 3010, cost: 18.06 },
     { name: 'Birch 4', responses: 1680, cost: 12.3 },
@@ -31,9 +22,9 @@ var models = [
     { name: 'Fern', responses: 60, cost: 0 },
 ];
 // Largest first: the table is sorted by its main number.
-var rows = __spreadArray([], models, true).sort(function (a, b) { return b.responses - a.responses; });
-var total = rows.reduce(function (sum, m) { return sum + m.responses; }, 0);
-var totalCost = rows.reduce(function (sum, m) { return sum + m.cost; }, 0);
+const rows = [...models].sort((a, b) => b.responses - a.responses);
+const total = rows.reduce((sum, m) => sum + m.responses, 0);
+const totalCost = rows.reduce((sum, m) => sum + m.cost, 0);
 export default function BreakdownListTable() {
     return (<Center width="page">
       <Stack gap="large">
@@ -51,12 +42,12 @@ export default function BreakdownListTable() {
               <TableHeaderCell align="right" width="110px">Cost</TableHeaderCell>
             </TableRow>
           </TableHeader>
-          {rows.map(function (m) { return (<TableRow key={m.name}>
+          {rows.map((m) => (<TableRow key={m.name}>
               <TableCell>{m.name}</TableCell>
               <TableCell align="right" width="120px">{formatCount(m.responses)}</TableCell>
               <TableCell align="right" width="90px">{formatPercent(m.responses / total)}</TableCell>
               <TableCell align="right" width="110px">{formatMoney(m.cost)}</TableCell>
-            </TableRow>); })}
+            </TableRow>))}
           <TableRow>
             <TableCell>Total</TableCell>
             <TableCell align="right" width="120px">{formatCount(total)}</TableCell>

@@ -1,26 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
-var __rest = (this && this.__rest) || function (s, e) {
-    var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-                t[p[i]] = s[p[i]];
-        }
-    return t;
-};
 import { useEffect, useRef, useState } from 'react';
 import SiteHeader from '../../components/siteHeader';
 import SearchDialog from '../../components/searchDialog';
@@ -31,7 +9,7 @@ import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import { Stack } from '../../components/layout';
 // A real site asks its server, which has every page. These are the pages of a made-up docs site.
-var entries = [
+const entries = [
     { id: 'button', group: 'Components', title: 'Button', secondLabel: 'Components', href: '#button', iconName: 'MousePointerClick', text: 'The control that starts an action, in four sizes.' },
     { id: 'tag', group: 'Components', title: 'Tag', secondLabel: 'Components', href: '#tag', iconName: 'Tag', text: 'A short label for a state, such as Paid or Draft.' },
     { id: 'tabs', group: 'Components', title: 'Tabs', secondLabel: 'Components', href: '#tabs', iconName: 'PanelTop', text: 'Switch between views of one thing on one page.' },
@@ -42,39 +20,33 @@ var entries = [
     { id: 'login', group: 'Cases', title: 'Login page', secondLabel: 'Cases', href: '#login', iconName: 'LogIn', text: 'Let a person log in with an email or a provider.' },
     { id: 'tabbed', group: 'Cases', title: 'Tabbed panels', secondLabel: 'Cases', href: '#tabbed', iconName: 'PanelTop', text: 'Four views of one thing, and a visitor reads one.' },
 ];
-var SEARCH_MS = 300;
+const SEARCH_MS = 300;
 // A stand-in for the request. A real site calls its server here and may fail.
 function searchPages(query, keep) {
-    return new Promise(function (resolve) {
-        keep(setTimeout(function () {
-            var words = query.toLowerCase().split(/\s+/).filter(Boolean);
-            var found = entries.filter(function (e) { return words.every(function (w) { return "".concat(e.title, " ").concat(e.text).toLowerCase().includes(w); }); });
-            var groups = ['Components', 'Cases']
-                .map(function (label) { return ({ label: label, items: found.filter(function (e) { return e.group === label; }).map(function (_a) {
-                    var group = _a.group, text = _a.text, item = __rest(_a, ["group", "text"]);
-                    return (__assign(__assign({}, item), { excerpt: text }));
-                }) }); })
-                .filter(function (g) { return g.items.length > 0; });
+    return new Promise((resolve) => {
+        keep(setTimeout(() => {
+            const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+            const found = entries.filter((e) => words.every((w) => `${e.title} ${e.text}`.toLowerCase().includes(w)));
+            const groups = ['Components', 'Cases']
+                .map((label) => ({ label, items: found.filter((e) => e.group === label).map(({ group, text, ...item }) => ({ ...item, excerpt: text })) }))
+                .filter((g) => g.items.length > 0);
             resolve(groups);
         }, SEARCH_MS));
     });
 }
 // Visited pages, most recent first. A real site keeps them for the person.
-var recent = entries.slice(0, 3).map(function (_a) {
-    var group = _a.group, text = _a.text, item = __rest(_a, ["group", "text"]);
-    return item;
-});
+const recent = entries.slice(0, 3).map(({ group, text, ...item }) => item);
 export default function SiteSearchDialog() {
-    var _a = useState(false), open = _a[0], setOpen = _a[1];
-    var _b = useState(''), query = _b[0], setQuery = _b[1];
-    var _c = useState([]), groups = _c[0], setGroups = _c[1];
-    var _d = useState('idle'), status = _d[0], setStatus = _d[1];
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [groups, setGroups] = useState([]);
+    const [status, setStatus] = useState('idle');
     // Each request has a number; only the newest one may answer.
-    var latest = useRef(0);
-    var timer = useRef();
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    const latest = useRef(0);
+    const timer = useRef();
+    useEffect(() => () => clearTimeout(timer.current), []);
     function run(next) {
-        var id = ++latest.current;
+        const id = ++latest.current;
         if (next.trim() === '') {
             setStatus('idle');
             setGroups([]);
@@ -82,18 +54,18 @@ export default function SiteSearchDialog() {
         }
         setStatus('loading');
         // An older request's timer is cleared, so only one is ever pending and unmount clears it
-        searchPages(next, function (t) {
+        searchPages(next, (t) => {
             clearTimeout(timer.current);
             timer.current = t;
         })
-            .then(function (found) {
+            .then((found) => {
             // A reply for an older query is dropped
             if (id !== latest.current)
                 return;
             setGroups(found);
             setStatus('done');
         })
-            .catch(function () {
+            .catch(() => {
             if (id !== latest.current)
                 return;
             setStatus('error');
@@ -109,7 +81,7 @@ export default function SiteSearchDialog() {
         setOpen(true);
     }
     // Cmd+K, or Ctrl+K on Windows, from anywhere on the page except a text field
-    useHotkey('k', function () {
+    useHotkey('k', () => {
         if (!open)
             show();
     });
@@ -126,6 +98,6 @@ export default function SiteSearchDialog() {
           <Paragraph tone="secondary" measure="none">Press Cmd+K, or Ctrl+K on Windows, to search every page.</Paragraph>
         </Stack>
       </PageShell>
-      <SearchDialog isOpen={open} onClose={function () { return setOpen(false); }} query={query} onQueryChange={change} groups={groups} status={status} onRetry={function () { return run(query); }} recent={recent} placeholder="Search components and cases"/>
+      <SearchDialog isOpen={open} onClose={() => setOpen(false)} query={query} onQueryChange={change} groups={groups} status={status} onRetry={() => run(query)} recent={recent} placeholder="Search components and cases"/>
     </>);
 }

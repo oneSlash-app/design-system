@@ -19,30 +19,26 @@ import Paragraph from '../../components/paragraph';
 import Link from '../../components/link';
 import { Cluster, Grid, Stack } from '../../components/layout';
 // Stand-ins for a picture of each product, tall (4:5) or wide (5:4). A real page passes screenshots.
-var tall = function (fill, ink) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23".concat(fill, "'/%3E%3Crect x='110' y='90' width='180' height='320' rx='24' fill='%23ffffff'/%3E%3Crect x='136' y='130' width='100' height='12' rx='6' fill='%23").concat(ink, "'/%3E%3Crect x='136' y='166' width='128' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E");
-};
-var wide = function (fill, ink) {
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 400'%3E%3Crect width='500' height='400' fill='%23".concat(fill, "'/%3E%3Crect x='70' y='90' width='360' height='220' rx='16' fill='%23ffffff'/%3E%3Crect x='96' y='120' width='140' height='12' rx='6' fill='%23").concat(ink, "'/%3E%3Crect x='96' y='156' width='300' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E");
-};
-var products = [
+const tall = (fill, ink) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23${fill}'/%3E%3Crect x='110' y='90' width='180' height='320' rx='24' fill='%23ffffff'/%3E%3Crect x='136' y='130' width='100' height='12' rx='6' fill='%23${ink}'/%3E%3Crect x='136' y='166' width='128' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E`;
+const wide = (fill, ink) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 400'%3E%3Crect width='500' height='400' fill='%23${fill}'/%3E%3Crect x='70' y='90' width='360' height='220' rx='16' fill='%23ffffff'/%3E%3Crect x='96' y='120' width='140' height='12' rx='6' fill='%23${ink}'/%3E%3Crect x='96' y='156' width='300' height='10' rx='5' fill='%23dfe7ef'/%3E%3C/svg%3E`;
+const products = [
     { name: 'Acme Notes', kind: 'Notes app', line: 'Write a thing down once and find it again.', href: '#notes', src: tall('efe9df', 'aab8c6'), ratio: 4 / 5 },
     { name: 'Acme Tasks', kind: 'Task app', line: 'A short list for today, and a long one for later.', href: '#tasks', src: wide('e6efe9', '2f6b4f'), ratio: 5 / 4 },
     { name: 'Acme Calendar', kind: 'Calendar', line: "Your week and your team's, side by side.", href: '#calendar', src: wide('eef2f6', 'aab8c6'), ratio: 5 / 4 },
     { name: 'Acme Forms', kind: 'Forms', line: 'Ask a question and get the answers in one table.', href: '#forms', src: tall('e6efe9', '2f6b4f'), ratio: 4 / 5 },
 ];
 // Made-up customers. A real page shows the customer's own words, with their yes.
-var quotes = [
+const quotes = [
     { name: 'Mia Park', role: 'Head of Support', company: 'Harbor Studio', words: 'We stopped holding a status meeting. Everyone reads the channel on Monday and knows where each task stands.' },
     { name: 'Leo Grant', role: 'Engineering Manager', company: 'Tindrel Labs', words: 'A new engineer searched our notes on day one and found why we chose the queue we use.' },
     { name: 'Ana Silva', role: 'Founder', company: 'Cedar Works', words: 'I ask the agent a question and it links the message it used. I can check the answer in one click.' },
 ];
-var questions = [
+const questions = [
     { id: 'members', title: 'Who can join a workspace?', content: 'Anyone you invite by email. A workspace on Free holds 3 members, and Pro has no limit.' },
     { id: 'cancel', title: 'What happens when I cancel?', content: 'The workspace stays on its plan until the end of the period you paid for. Then it moves to Free. Nothing is deleted.' },
     { id: 'data', title: 'Where does my data live?', content: 'In one region you pick when you sign up. You can export all of it at any time.' },
 ];
-var columns = [
+const columns = [
     { title: 'Product', links: [{ label: 'Notes', href: '#notes' }, { label: 'Tasks', href: '#tasks' }, { label: 'Pricing', href: '#pricing' }] },
     { title: 'Company', links: [{ label: 'About', href: '#about' }, { label: 'Blog', href: '#blog' }, { label: 'Contact', href: '#contact' }] },
     { title: 'Legal', links: [{ label: 'Terms', href: '#terms' }, { label: 'Privacy', href: '#privacy' }] },
@@ -90,7 +86,7 @@ export default function SiteHomePagePanels() {
             <SectionIntro id="panels-products-title" name="Products" statement="Each app does one thing well."/>
             {/* Tall and wide tiles take turns, so the rows look staggered. Each tile is one link. */}
             <Grid columns={2} align="start">
-              {products.map(function (p) { return (<Card key={p.name} look="open" href={p.href} picture={<Image src={p.src} alt="" width={p.ratio > 1 ? 500 : 400} height={p.ratio > 1 ? 400 : 500}/>} pictureRatio={p.ratio} title={p.name} tag={<Tag variant="contained" size="small" label={p.kind}/>} body={p.line}/>); })}
+              {products.map((p) => (<Card key={p.name} look="open" href={p.href} picture={<Image src={p.src} alt="" width={p.ratio > 1 ? 500 : 400} height={p.ratio > 1 ? 400 : 500}/>} pictureRatio={p.ratio} title={p.name} tag={<Tag variant="contained" size="small" label={p.kind}/>} body={p.line}/>))}
             </Grid>
           </Stack>
         </SiteSection>
@@ -98,16 +94,16 @@ export default function SiteHomePagePanels() {
           <Stack gap="xxlarge">
             <SectionIntro id="panels-customers-title" name="What customers say" statement="Three teams that moved their work into Acme."/>
             <Grid columns={3} gap="xlarge" align="start">
-              {quotes.map(function (q) { return (<Stack key={q.name} gap="large">
+              {quotes.map((q) => (<Stack key={q.name} gap="large">
                   <Line />
                   <Quote words={q.words} name={q.name} detail={[q.role, q.company]}/>
-                </Stack>); })}
+                </Stack>))}
             </Grid>
           </Stack>
         </SiteSection>
         <SiteSection id="panels-questions">
           <SectionIntro id="panels-questions-title" layout="beside" name="Common questions" statement="What people ask before they sign up.">
-            <Accordion id="panels-questions-list" look="boxed" icon="plus" grow multiple={false} headingLevel={3} items={questions.map(function (q) { return ({ id: q.id, title: q.title, content: <Paragraph tone="secondary" measure="none">{q.content}</Paragraph> }); })}/>
+            <Accordion id="panels-questions-list" look="boxed" icon="plus" grow multiple={false} headingLevel={3} items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone="secondary" measure="none">{q.content}</Paragraph> }))}/>
           </SectionIntro>
         </SiteSection>
       </PageShell>

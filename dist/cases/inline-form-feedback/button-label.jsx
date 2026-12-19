@@ -7,20 +7,20 @@ import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 export default function InlineFormFeedbackButtonLabel() {
-    var _a = useState('Dana Reyes'), name = _a[0], setName = _a[1];
-    var _b = useState(''), nameError = _b[0], setNameError = _b[1];
-    var _c = useState(false), loading = _c[0], setLoading = _c[1];
+    const [name, setName] = useState('Dana Reyes');
+    const [nameError, setNameError] = useState('');
+    const [loading, setLoading] = useState(false);
     // Starts saved, so the example opens on the state it shows.
-    var _d = useState(true), saved = _d[0], setSaved = _d[1];
-    var timer = useRef();
+    const [saved, setSaved] = useState(true);
+    const timer = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
+    useEffect(() => () => clearTimeout(timer.current), []);
     // 'Saved' shows for 2 seconds, or until the person edits again, then the Button reads 'Save'.
-    useEffect(function () {
+    useEffect(() => {
         if (!saved)
             return;
-        var timer = setTimeout(function () { return setSaved(false); }, 2000);
-        return function () { return clearTimeout(timer); };
+        const timer = setTimeout(() => setSaved(false), 2000);
+        return () => clearTimeout(timer);
     }, [saved]);
     function handleSubmit() {
         if (loading)
@@ -33,7 +33,7 @@ export default function InlineFormFeedbackButtonLabel() {
         }
         setLoading(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoading(false);
             setSaved(true);
         }, 1200);
@@ -43,7 +43,7 @@ export default function InlineFormFeedbackButtonLabel() {
         <Stack gap="large">
           <Heading level={2} size="h6">Profile</Heading>
           <Form aria-label="Profile" onSubmit={handleSubmit}>
-            <TextField id="inline-form-feedback-name" label="Display name" value={name} disabled={loading} error={Boolean(nameError)} errorText={nameError} onChange={function (e) { setName(e.target.value); setNameError(''); setSaved(false); }}/>
+            <TextField id="inline-form-feedback-name" label="Display name" value={name} disabled={loading} error={Boolean(nameError)} errorText={nameError} onChange={(e) => { setName(e.target.value); setNameError(''); setSaved(false); }}/>
             <Cluster>
               <Button size="medium" type="primary" state="enabled" label={saved ? 'Saved' : 'Save'} htmlType="submit" loading={loading}/>
             </Cluster>

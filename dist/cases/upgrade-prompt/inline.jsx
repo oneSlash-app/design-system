@@ -8,25 +8,25 @@ import TextField from '../../components/textField';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // A real app reads this from the person's role. Only an admin can change the plan.
-var canChangePlan = true;
-var thread = [
+const canChangePlan = true;
+const thread = [
     { id: 'm1', from: 'Dana Lee', text: 'Can you list what is still open for the launch?' },
     { id: 'm2', from: 'Acme agent', text: 'Three tasks are open: the press kit, the pricing page and the launch email.' },
     { id: 'm3', from: 'Dana Lee', text: 'Draft the launch email, please.' },
 ];
 export default function UpgradePromptInline() {
     // Opens on the notice, as if the workspace just used its last AI agent response of the month.
-    var _a = useState(true), showNotice = _a[0], setShowNotice = _a[1];
+    const [showNotice, setShowNotice] = useState(true);
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
         <Stack gap="medium">
-          {thread.map(function (m) { return (<Stack key={m.id} gap="small">
+          {thread.map((m) => (<Stack key={m.id} gap="small">
               <Paragraph tone="secondary" size="body2" measure="none">{m.from}</Paragraph>
               <Paragraph measure="none">{m.text}</Paragraph>
-            </Stack>); })}
+            </Stack>))}
         </Stack>
         <Progress label="AI agent responses" value={50} max={50} unit="responses" aria-describedby={showNotice ? 'upgrade-prompt-notice' : undefined}/>
         {showNotice ? (
@@ -42,13 +42,13 @@ export default function UpgradePromptInline() {
                 </Paragraph>
               </Stack>
               <Cluster gap="small">
-                <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={function () { return setShowNotice(false); }}/>
-                {canChangePlan && (<Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={function () { return router.push('/settings/billing?plan=pro'); }}/>)}
+                <Button size="small" type="tertiary" state="enabled" label="Not Now" onClickButton={() => setShowNotice(false)}/>
+                {canChangePlan && (<Button size="small" type="primary" state="enabled" label="Upgrade to Pro" onClickButton={() => router.push('/settings/billing?plan=pro')}/>)}
               </Cluster>
             </Stack>
           </Surface>) : (
         // After 'Not Now' the message box comes back, closed until the replies start again.
-        <TextField id="upgrade-prompt-message" label="Message the agent" value="" placeholder="AI agent responses start again on Dec 1." disabled onChange={function () { }}/>)}
+        <TextField id="upgrade-prompt-message" label="Message the agent" value="" placeholder="AI agent responses start again on Dec 1." disabled onChange={() => { }}/>)}
       </Stack>
     </Center>);
 }

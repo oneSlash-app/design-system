@@ -11,20 +11,20 @@ import Button from '../../components/button';
 import { Stack } from '../../components/layout';
 // The places a member can open. Billing is for admins, so it is not in the list:
 // the person reached it by a link, and the page says why they cannot see it.
-var places = [
+const places = [
     { label: 'Home', icon: 'House', href: '/' },
     { label: 'Invoices', icon: 'FileText', href: '/invoices' },
     { label: 'Settings', icon: 'Settings', href: '/settings' },
 ];
-var sidebar = (<Navigation aria-label="Main">
+const sidebar = (<Navigation aria-label="Main">
     <Paragraph size="body1" measure="none">Acme</Paragraph>
-    {places.map(function (p) { return (<MenuItem key={p.href} size="small" label={p.label} iconName={p.icon} href={p.href} isSelected={false} 
+    {places.map((p) => (<MenuItem key={p.href} size="small" label={p.label} iconName={p.icon} href={p.href} isSelected={false} 
     // A real app lets the link go to its page.
-    onClick={function (event) { return event.preventDefault(); }}/>); })}
+    onClick={(event) => event.preventDefault()}/>))}
   </Navigation>);
 export default function NoAccessPage() {
     // Below md the sidebar is a Drawer; this says whether it is open.
-    var _a = useState(false), navOpen = _a[0], setNavOpen = _a[1];
+    const [navOpen, setNavOpen] = useState(false);
     return (<AppShell title="Billing" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Stack gap="large">
         {/* The page exists, so it keeps its name. It is not a 404. */}

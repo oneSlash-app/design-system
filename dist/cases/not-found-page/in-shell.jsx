@@ -9,26 +9,26 @@ import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
 import { Cluster, Stack } from '../../components/layout';
 // The places, and the projects the person made. The page that failed or loads is the current one.
-var places = [
+const places = [
     { label: 'Home', icon: 'House', href: '/' },
     { label: 'Settings', icon: 'Settings', href: '/settings' },
 ];
-var projects = [
+const projects = [
     { label: 'Website', icon: 'Globe', href: '/projects/website' },
     { label: 'Mobile App', icon: 'Smartphone', href: '/projects/mobile-app' },
 ];
-var current = '/projects/website';
-var row = function (p) { return (<MenuItem key={p.href} size="small" label={p.label} iconName={p.icon} href={p.href} isSelected={p.href === current} aria-current={p.href === current ? 'page' : undefined} 
+const current = '/projects/website';
+const row = (p) => (<MenuItem key={p.href} size="small" label={p.label} iconName={p.icon} href={p.href} isSelected={p.href === current} aria-current={p.href === current ? 'page' : undefined} 
 // A real app lets the link go to its page.
-onClick={function (event) { return event.preventDefault(); }}/>); };
-var sidebar = (<Navigation aria-label="Main">
+onClick={(event) => event.preventDefault()}/>);
+const sidebar = (<Navigation aria-label="Main">
     <Paragraph size="body1" measure="none">Acme</Paragraph>
     {places.map(row)}
     <NavigationGroup label="Projects">{projects.map(row)}</NavigationGroup>
   </Navigation>);
 export default function NotFoundPageInShell() {
     // Below md the sidebar is a Drawer; this says whether it is open.
-    var _a = useState(false), navOpen = _a[0], setNavOpen = _a[1];
+    const [navOpen, setNavOpen] = useState(false);
     return (<AppShell title="Website" navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar}>
       <Surface minHeight="tall" align="center">
         <Stack gap="xlarge">

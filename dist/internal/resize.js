@@ -1,12 +1,12 @@
 // Width math for a pane resized from its start edge (SidePane). Pure, so it is tested without a page.
 /** One arrow key press moves the edge this far */
-export var KEY_STEP = 16;
+export const KEY_STEP = 16;
 export function clampWidth(width, min, max) {
     return Math.min(max, Math.max(min, width));
 }
 // The default maximum is 60% of the window, and the maximum is never under the minimum
 export function paneLimits(minWidth, maxWidth, windowWidth) {
-    var max = maxWidth !== null && maxWidth !== void 0 ? maxWidth : Math.round(windowWidth * 0.6);
+    const max = maxWidth ?? Math.round(windowWidth * 0.6);
     return { min: minWidth, max: Math.max(minWidth, max) };
 }
 // The edge is on the pane's start side: Left widens the pane, Right narrows it, Home and End go to

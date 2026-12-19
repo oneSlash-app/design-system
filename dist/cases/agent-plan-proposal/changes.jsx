@@ -14,26 +14,25 @@ import List from '../../components/list';
 import StepList from '../../components/stepList';
 import Textarea from '../../components/textarea';
 import { Center, Cluster, Stack } from '../../components/layout';
-var agentName = 'Acme Agent';
-var request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };
-var proposedAt = new Date('2025-01-15T11:44:00Z');
+const agentName = 'Acme Agent';
+const request = { from: 'Dana Lee', at: new Date('2025-01-15T11:40:00Z'), text: 'Can you update the pricing page for the new plans?' };
+const proposedAt = new Date('2025-01-15T11:44:00Z');
 // The changes are a list of the files they touch, each with what changes in it. The case 'Review of an agent's changes' shows the lines with `Diff`.
-var changedFiles = [
+const changedFiles = [
     { path: 'pages/pricing.tsx', change: 'Adds the Team plan to the page.' },
     { path: 'data/plans.json', change: 'Sets the Pro price to $15 and adds the Team plan at $25 per seat.' },
     { path: 'components/planTable.tsx', change: 'Adds a column for the Team plan.' },
 ];
 // The run after 'Apply Changes': one step per file.
-var runSteps = changedFiles.map(function (f) { return "Change ".concat(f.path); });
-var reply = 'The three files are changed. The pricing page shows the new plans.';
+const runSteps = changedFiles.map((f) => `Change ${f.path}`);
+const reply = 'The three files are changed. The pricing page shows the new plans.';
 // Finished steps keep a check, the current one runs, and while it runs the steps the agent has not started are not shown.
 // Once the run is stopped, the whole list shows: the step it stopped on and the steps after it are cancelled.
-function stepsUpTo(current, stopped) {
-    if (stopped === void 0) { stopped = false; }
-    return (stopped ? runSteps : runSteps.slice(0, current + 1)).map(function (label, i) { return ({ label: label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }); });
+function stepsUpTo(current, stopped = false) {
+    return (stopped ? runSteps : runSteps.slice(0, current + 1)).map((label, i) => ({ label, status: i < current ? 'done' : stopped ? 'cancelled' : 'running' }));
 }
 function secondsLine(seconds) {
-    return "Working for ".concat(seconds, " ").concat(seconds === 1 ? 'second' : 'seconds');
+    return `Working for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 // The agent's marks, as the rule 'An agent says what it is' says.
 function agentMeta(at) {
@@ -44,38 +43,38 @@ function agentMeta(at) {
     </>);
 }
 export default function AgentPlanProposalChanges() {
-    var _a = useState('open'), status = _a[0], setStatus = _a[1];
-    var _b = useState(null), pending = _b[0], setPending = _b[1];
-    var _c = useState(false), viewing = _c[0], setViewing = _c[1];
-    var _d = useState(''), draft = _d[0], setDraft = _d[1];
+    const [status, setStatus] = useState('open');
+    const [pending, setPending] = useState(null);
+    const [viewing, setViewing] = useState(false);
+    const [draft, setDraft] = useState('');
     // The run after 'Apply Changes', in its own progress row under the card.
-    var _e = useState(null), run = _e[0], setRun = _e[1];
-    var _f = useState(0), current = _f[0], setCurrent = _f[1];
-    var _g = useState(0), seconds = _g[0], setSeconds = _g[1];
-    var _h = useState(proposedAt), startedAt = _h[0], setStartedAt = _h[1];
-    var timer = useRef();
-    var tick = useRef();
-    var step = useRef();
-    var cancel = useRef();
-    var requestButton = useRef(null);
-    var stopButton = useRef(null);
+    const [run, setRun] = useState(null);
+    const [current, setCurrent] = useState(0);
+    const [seconds, setSeconds] = useState(0);
+    const [startedAt, setStartedAt] = useState(proposedAt);
+    const timer = useRef();
+    const tick = useRef();
+    const step = useRef();
+    const cancel = useRef();
+    const requestButton = useRef(null);
+    const stopButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // On unmount it stops the requests, the run and its clock.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         clearTimeout(timer.current);
         clearInterval(tick.current);
         clearTimeout(step.current);
         clearTimeout(cancel.current);
-    }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    }, []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Stands in for the agent's run: one step every 1.5 seconds.
     function advance(at) {
-        step.current = setTimeout(function () {
+        step.current = setTimeout(() => {
             if (at === runSteps.length - 1) {
                 clearInterval(tick.current);
                 setRun('done');
@@ -92,9 +91,9 @@ export default function AgentPlanProposalChanges() {
         setCurrent(0);
         setSeconds(0);
         setStartedAt(new Date());
-        tick.current = setInterval(function () { return setSeconds(function (s) { return s + 1; }); }, 1000);
+        tick.current = setInterval(() => setSeconds((s) => s + 1), 1000);
         advance(0);
-        focusNext.current = function () { var _a; return (_a = stopButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => stopButton.current?.focus();
     }
     // Decided once: the buttons go away, so a second click cannot approve or cancel it again.
     // After 'Cancel' nothing takes their place: a real app moves focus to the message box.
@@ -103,7 +102,7 @@ export default function AgentPlanProposalChanges() {
             return;
         setPending(action);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setPending(null);
             if (action === 'cancel') {
                 setStatus('cancelled');
@@ -120,7 +119,7 @@ export default function AgentPlanProposalChanges() {
         clearTimeout(step.current);
         setRun('stopping');
         // Stands in for the request to the server.
-        cancel.current = setTimeout(function () {
+        cancel.current = setTimeout(() => {
             clearInterval(tick.current);
             setRun('stopped');
         }, 1200);
@@ -134,9 +133,9 @@ export default function AgentPlanProposalChanges() {
     // 'Discard' leaves the sub-form and keeps the proposal open. 'Cancel' would cancel the whole proposal.
     function discard() {
         setStatus('open');
-        focusNext.current = function () { var _a; return (_a = requestButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => requestButton.current?.focus();
     }
-    var empty = draft.trim() === '';
+    const empty = draft.trim() === '';
     // 'Send' gives the agent what should change. The card's buttons go, and the agent redoes the changes.
     // Nothing takes their place: a real app moves focus to the message box.
     function send() {
@@ -144,17 +143,17 @@ export default function AgentPlanProposalChanges() {
             return;
         setPending('send');
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setPending(null);
             setStatus('redoing');
         }, 1200);
     }
     // A real app takes the count from the server's answer. Here the file that was being changed when the run
     // stopped may be partly changed, so the note says so and does not claim it is untouched.
-    var partFile = changedFiles[current].path;
-    var stoppedNote = current === 0
-        ? "Stopped before any file was done. ".concat(partFile, " may be partly changed. Check it.")
-        : "Stopped after ".concat(current, " of ").concat(runSteps.length, " files. ").concat(partFile, " may be partly changed. Check it.");
+    const partFile = changedFiles[current].path;
+    const stoppedNote = current === 0
+        ? `Stopped before any file was done. ${partFile} may be partly changed. Check it.`
+        : `Stopped after ${current} of ${runSteps.length} files. ${partFile} may be partly changed. Check it.`;
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
@@ -163,7 +162,7 @@ export default function AgentPlanProposalChanges() {
           <Message aria-label={request.from} avatar={<UserImage userHandle={request.from} decorative/>} name={request.from} meta={<TimeStamp createdAt={request.at} dateFormat="absolute" data="time"/>}>
             <Paragraph measure="none">{request.text}</Paragraph>
           </Message>
-          <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(proposedAt)}>
+          <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(proposedAt)}>
             <Surface padding="small">
               <Stack gap="medium">
                 {/* A real app announces the decided Tag in a polite live region. */}
@@ -174,17 +173,17 @@ export default function AgentPlanProposalChanges() {
                 </Cluster>
                 <Paragraph measure="none">These changes set the Pro price to $15 and add the Team plan to the pricing page. Three files change.</Paragraph>
                 {(status === 'open' || status === 'requesting') && (<Cluster>
-                    <Button size="small" type="secondary" state="enabled" label="View Changes" onClickButton={function () { return setViewing(true); }}/>
+                    <Button size="small" type="secondary" state="enabled" label="View Changes" onClickButton={() => setViewing(true)}/>
                   </Cluster>)}
-                {status === 'requesting' && (<Textarea id="agent-plan-proposal-change-request" label="What should change?" value={draft} onChange={function (e) { return setDraft(e.target.value); }} onSubmit={send} autoFocus disabled={pending === 'send'}/>)}
+                {status === 'requesting' && (<Textarea id="agent-plan-proposal-change-request" label="What should change?" value={draft} onChange={(e) => setDraft(e.target.value)} onSubmit={send} autoFocus disabled={pending === 'send'}/>)}
                 {status === 'redoing' && (<Paragraph measure="none">Acme Agent is redoing the changes. It posts a new card when they are ready.</Paragraph>)}
                 {/* The product sets the waiting time and counts it down. When it is up, the card is marked Cancelled. */}
                 {(status === 'open' || status === 'requesting') && (<Paragraph size="caption" tone="secondary" measure="none">Waits 10 more minutes, then cancels.</Paragraph>)}
                 {status === 'open' && (<Cluster gap="small">
-                    <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={function () { return decide('cancel'); }}/>
+                    <Button size="small" type="tertiary" state={pending === 'approve' ? 'disabled' : 'enabled'} label="Cancel" loading={pending === 'cancel'} onClickButton={() => decide('cancel')}/>
                     <Button ref={requestButton} size="small" type="secondary" state={pending ? 'disabled' : 'enabled'} label="Request Changes" onClickButton={startRequest}/>
                     {/* The product writes this label, never the agent. */}
-                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'approve'} onClickButton={function () { return decide('approve'); }}/>
+                    <Button size="small" type="primary" state={pending === 'cancel' ? 'disabled' : 'enabled'} label="Apply Changes" loading={pending === 'approve'} onClickButton={() => decide('approve')}/>
                   </Cluster>)}
                 {status === 'requesting' && (<Cluster gap="small">
                     <Button size="small" type="tertiary" state={pending === 'send' ? 'disabled' : 'enabled'} label="Discard" onClickButton={discard}/>
@@ -195,12 +194,12 @@ export default function AgentPlanProposalChanges() {
           </Message>
           {status === 'cancelled' && (
         // One line in the thread on what was not done, under the card.
-        <Message compact aria-label={"".concat(agentName, ", agent")}>
+        <Message compact aria-label={`${agentName}, agent`}>
               <Paragraph measure="none">Cancelled. Nothing was changed.</Paragraph>
             </Message>)}
           {run && (
         // The run's own progress row, as the case 'Agent at work' shows.
-        <Message aria-label={"".concat(agentName, ", agent")} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={run === 'running' || run === 'stopping' ? (
+        <Message aria-label={`${agentName}, agent`} avatar={<UserImage userHandle={agentName} icon={Bot} decorative/>} name={agentName} meta={agentMeta(startedAt)} footer={run === 'running' || run === 'stopping' ? (
             // The only Stop, on the row for the whole run. It shows loading while the run is stopping.
             // When it goes, a real app moves focus to the message box.
             <Cluster>
@@ -220,12 +219,12 @@ export default function AgentPlanProposalChanges() {
             </Message>)}
         </Stack>
       </Stack>
-      <Modal isOpen={viewing} title="Changed Files" onClose={function () { return setViewing(false); }} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={function () { return setViewing(false); }}/>}>
+      <Modal isOpen={viewing} title="Changed Files" onClose={() => setViewing(false)} actions={<Button size="small" type="tertiary" state="enabled" label="Close" onClickButton={() => setViewing(false)}/>}>
         <Paragraph measure="none">These files change when you apply the changes.</Paragraph>
-        <List marker="dot" size="body1" items={changedFiles.map(function (f) { return (<Stack key={f.path} gap="small">
+        <List marker="dot" size="body1" items={changedFiles.map((f) => (<Stack key={f.path} gap="small">
               <Paragraph mono measure="none">{f.path}</Paragraph>
               <Paragraph size="body2" tone="secondary" measure="none">{f.change}</Paragraph>
-            </Stack>); })}/>
+            </Stack>))}/>
       </Modal>
     </Center>);
 }

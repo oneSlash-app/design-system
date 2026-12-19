@@ -6,11 +6,11 @@ import UserImage from '../../components/userImage';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 // The product's mark. A real app passes its own file.
-var productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
+const productMark = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f6b4f'/%3E%3Cpath d='M20 9 31 31h-6l-5-11-5 11H9z' fill='%23fff'/%3E%3C/svg%3E";
 // A real app passes the router from its framework, such as Next's useRouter().
-var router = { push: function (url) { return console.info("Go to ".concat(url)); } };
+const router = { push: (url) => console.info(`Go to ${url}`) };
 // The invite's own page, so login and sign-up bring the person back here to join.
-var next = encodeURIComponent('/invite/7f3k2q');
+const next = encodeURIComponent('/invite/7f3k2q');
 export default function AcceptInviteSignedOut() {
     return (<Center fill>
       <Image src={productMark} alt="Acme" width={40} height={40}/>
@@ -26,8 +26,8 @@ export default function AcceptInviteSignedOut() {
         <Paragraph tone="secondary" measure="none">You will join as a member. This invite is for a***@example.com, so log in or sign up with that address.</Paragraph>
       </Stack>
       <Stack gap="medium">
-        <Button size="medium" type="primary" state="enabled" label="Log In" onClickButton={function () { return router.push("/login?next=".concat(next)); }}/>
-        <Button size="medium" type="secondary" state="enabled" label="Sign Up" onClickButton={function () { return router.push("/sign-up?next=".concat(next)); }}/>
+        <Button size="medium" type="primary" state="enabled" label="Log In" onClickButton={() => router.push(`/login?next=${next}`)}/>
+        <Button size="medium" type="secondary" state="enabled" label="Sign Up" onClickButton={() => router.push(`/sign-up?next=${next}`)}/>
       </Stack>
     </Center>);
 }

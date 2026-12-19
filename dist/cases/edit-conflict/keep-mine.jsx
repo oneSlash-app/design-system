@@ -8,40 +8,40 @@ import Button from '../../components/button';
 import Surface from '../../components/surface';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server. Ben Carter saved his version at 2:40 PM, while Dana Lee was typing hers.
-var other = 'Ben Carter';
-var theirs = 'Ship the new billing page to ten customers by Nov 30, 2026, then to everyone.';
-var mine = 'Ship the new billing page to every customer by Dec 4, 2026.';
+const other = 'Ben Carter';
+const theirs = 'Ship the new billing page to ten customers by Nov 30, 2026, then to everyone.';
+const mine = 'Ship the new billing page to every customer by Dec 4, 2026.';
 export default function EditConflictKeepMine() {
     // Opens on the conflict, as if the person just pressed Save and the server refused it.
-    var _a = useState(true), conflict = _a[0], setConflict = _a[1];
+    const [conflict, setConflict] = useState(true);
     // The person's text stays in the field until they choose.
-    var _b = useState(mine), text = _b[0], setText = _b[1];
+    const [text, setText] = useState(mine);
     // What the server holds. Save is for a text that differs from it.
-    var _c = useState(theirs), savedText = _c[0], setSavedText = _c[1];
+    const [savedText, setSavedText] = useState(theirs);
     // The person's text, kept after 'Load Their Version' so that 'Undo' can put it back.
-    var _d = useState(null), setAside = _d[0], setSetAside = _d[1];
-    var _e = useState(false), copied = _e[0], setCopied = _e[1];
-    var _f = useState(false), copyBlocked = _f[0], setCopyBlocked = _f[1];
-    var _g = useState(false), saving = _g[0], setSaving = _g[1];
-    var _h = useState(false), saved = _h[0], setSaved = _h[1];
-    var request = useRef();
-    var copyTimer = useRef();
-    var savedTimer = useRef();
+    const [setAside, setSetAside] = useState(null);
+    const [copied, setCopied] = useState(false);
+    const [copyBlocked, setCopyBlocked] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [saved, setSaved] = useState(false);
+    const request = useRef();
+    const copyTimer = useRef();
+    const savedTimer = useRef();
     // The clipboard answers later; by then the example may be gone.
-    var mounted = useRef(true);
-    var loadButton = useRef(null);
-    var undoButton = useRef(null);
+    const mounted = useRef(true);
+    const loadButton = useRef(null);
+    const undoButton = useRef(null);
     // A focus move that waits for the next render, when its target is on the page.
-    var focusNext = useRef();
-    useEffect(function () {
-        var move = focusNext.current;
+    const focusNext = useRef();
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // Stops the timers if the example goes away.
-    useEffect(function () {
+    useEffect(() => {
         mounted.current = true;
-        return function () {
+        return () => {
             mounted.current = false;
             clearTimeout(request.current);
             clearTimeout(copyTimer.current);
@@ -59,18 +59,18 @@ export default function EditConflictKeepMine() {
     function copy() {
         clearTimeout(copyTimer.current);
         setCopied(false);
-        var blocked = function () {
+        const blocked = () => {
             if (mounted.current)
                 setCopyBlocked(true);
         };
         if (!navigator.clipboard)
             return blocked();
-        navigator.clipboard.writeText(text).then(function () {
+        navigator.clipboard.writeText(text).then(() => {
             if (!mounted.current)
                 return;
             setCopyBlocked(false);
             setCopied(true);
-            copyTimer.current = setTimeout(function () { return setCopied(false); }, 2000);
+            copyTimer.current = setTimeout(() => setCopied(false), 2000);
         }, blocked);
     }
     // No confirm: the person's text is kept, so the press can be undone. The pressed Button is gone, so focus goes to 'Undo'.
@@ -80,7 +80,7 @@ export default function EditConflictKeepMine() {
         setSavedText(theirs);
         setConflict(false);
         setCopyBlocked(false);
-        focusNext.current = function () { var _a; return (_a = undoButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => undoButton.current?.focus();
     }
     // The person's text is back in the field, in place of anything typed since, and the conflict is open again.
     // Focus goes back to the Button that was pressed.
@@ -90,7 +90,7 @@ export default function EditConflictKeepMine() {
         setText(setAside);
         setSetAside(null);
         setConflict(true);
-        focusNext.current = function () { var _a; return (_a = loadButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => loadButton.current?.focus();
     }
     function save() {
         if (saving || conflict || text === savedText)
@@ -98,22 +98,22 @@ export default function EditConflictKeepMine() {
         setSaving(true);
         // Stands in for the request to the server. A real app sends the version the text was based on, and the
         // server refuses the save when someone else has saved since.
-        request.current = setTimeout(function () {
+        request.current = setTimeout(() => {
             setSaving(false);
             setSavedText(text);
             setSetAside(null);
             setSaved(true);
-            savedTimer.current = setTimeout(function () { return setSaved(false); }, 2000);
+            savedTimer.current = setTimeout(() => setSaved(false), 2000);
         }, 900);
     }
-    var canSave = !conflict && (saving || text !== savedText);
+    const canSave = !conflict && (saving || text !== savedText);
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">Launch plan</Heading>
-        <Textarea id="edit-conflict-keep-mine-goal" label="Goal" value={text} onChange={function (e) { return change(e.target.value); }}/>
+        <Textarea id="edit-conflict-keep-mine-goal" label="Goal" value={text} onChange={(e) => change(e.target.value)}/>
         {conflict && (<Stack gap="small">
             {/* Who changed it, when, and that nothing was saved. It stays until the person chooses: no close button and no timer. */}
-            <Alert id="edit-conflict-keep-mine-alert" type="error" variant="inline" autoDismiss={false} message={"".concat(other, " changed this plan at 2:40 PM. Your changes are not saved.")}/>
+            <Alert id="edit-conflict-keep-mine-alert" type="error" variant="inline" autoDismiss={false} message={`${other} changed this plan at 2:40 PM. Your changes are not saved.`}/>
             <Cluster gap="small">
               {/* Only success changes a label: 'Copied' for 2 seconds. */}
               <Button size="small" type="secondary" state="enabled" label={copied ? 'Copied' : 'Copy My Text'} onClickButton={copy}/>
@@ -130,7 +130,7 @@ export default function EditConflictKeepMine() {
                 <Paragraph size="body2" measure="none">Your text was replaced with {other}&apos;s version.</Paragraph>
                 <Paragraph size="caption" tone="secondary" measure="none">Undo puts your text back and replaces what is in the field.</Paragraph>
               </Stack>
-              <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label={"Undo loading ".concat(other, "'s version")} onClickButton={undo}/>
+              <Button ref={undoButton} size="small" type="secondary" state="enabled" label="Undo" aria-label={`Undo loading ${other}'s version`} onClickButton={undo}/>
             </Cluster>
           </Surface>)}
         <Cluster>

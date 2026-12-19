@@ -7,7 +7,7 @@ import List from '../../components/list';
 import Paragraph from '../../components/paragraph';
 import { PageSection, Stack } from '../../components/layout';
 // Many places, in groups. A real site builds this from its own list of pages.
-var groups = [
+const groups = [
     {
         id: 'section-index-start',
         name: 'Start here',
@@ -43,14 +43,14 @@ export default function SectionIndexList() {
     return (<PageShell>
       <Stack gap="giant">
         <PageHeader level={1} title="Guides" lede="How to do each thing in Acme, one page for each."/>
-        {groups.map(function (group) { return (<PageSection key={group.id} gap="xlarge">
+        {groups.map((group) => (<PageSection key={group.id} gap="xlarge">
             {/* The group's name is the level 2 heading. Each link has its line under it. */}
             <SectionIntro id={group.id} name={group.name}/>
-            <List items={group.pages.map(function (p) { return (<Stack key={p.id} gap="small">
-                  <Link href={"#".concat(p.id)} size="subtitle1">{p.title}</Link>
+            <List items={group.pages.map((p) => (<Stack key={p.id} gap="small">
+                  <Link href={`#${p.id}`} size="subtitle1">{p.title}</Link>
                   <Paragraph tone="secondary" size="body2" measure="none">{p.line}</Paragraph>
-                </Stack>); })}/>
-          </PageSection>); })}
+                </Stack>))}/>
+          </PageSection>))}
       </Stack>
     </PageShell>);
 }

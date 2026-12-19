@@ -16,49 +16,48 @@ import Line from '../../components/line';
 import PageShell from '../../components/pageShell';
 import { Center, Cluster, Stack } from '../../components/layout';
 // Four fixed places, one short word each, so the tabs fit on a phone.
-var places = [
+const places = [
     { id: 'inbox', label: 'Inbox', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },
     { id: 'tasks', label: 'Tasks', page: 'My tasks', text: '7 tasks are open. 2 are due this week.' },
     { id: 'files', label: 'Files', page: 'Recent files', text: 'Omar Reyes added the new screens an hour ago.' },
     { id: 'team', label: 'Team', page: 'People and roles', text: 'Dana Lee, Ben Carter and Omar Reyes are in Acme.' },
 ];
 // A real app reads this from the session.
-var me = 'Dana Lee';
+const me = 'Dana Lee';
 export default function AppShellTopTabs() {
-    var _a;
-    var _b = useState('inbox'), placeId = _b[0], setPlaceId = _b[1];
-    var _c = useState(null), accountAnchor = _c[0], setAccountAnchor = _c[1];
-    var _d = useState(false), accountOpen = _d[0], setAccountOpen = _d[1];
-    var _e = useState(false), confirming = _e[0], setConfirming = _e[1];
-    var _f = useState(false), loggingOut = _f[0], setLoggingOut = _f[1];
-    var _g = useState(false), loggedOut = _g[0], setLoggedOut = _g[1];
-    var timer = useRef();
-    var accountButton = useRef(null);
+    const [placeId, setPlaceId] = useState('inbox');
+    const [accountAnchor, setAccountAnchor] = useState(null);
+    const [accountOpen, setAccountOpen] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
+    const [loggedOut, setLoggedOut] = useState(false);
+    const timer = useRef();
+    const accountButton = useRef(null);
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
-    var place = (_a = places.find(function (p) { return p.id === placeId; })) !== null && _a !== void 0 ? _a : places[0];
+    const place = places.find((p) => p.id === placeId) ?? places[0];
     // A real app passes the router from its framework, such as Next's useRouter(). Here it sets the open place.
-    var router = { push: function (url) { var _a; return setPlaceId((_a = url.split('/').pop()) !== null && _a !== void 0 ? _a : 'inbox'); } };
+    const router = { push: (url) => setPlaceId(url.split('/').pop() ?? 'inbox') };
     // 'Cancel' puts focus back on the account Button.
     function cancelLogOut() {
         if (loggingOut)
             return;
         setConfirming(false);
-        focusNext.current = function () { var _a; return (_a = accountButton.current) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => accountButton.current?.focus();
     }
     function logOut() {
         if (loggingOut)
             return;
         setLoggingOut(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setLoggingOut(false);
             setConfirming(false);
             setLoggedOut(true);
@@ -69,7 +68,7 @@ export default function AppShellTopTabs() {
         return (<Center fill>
         <Heading level={1} size="h5">You are logged out</Heading>
         <Cluster>
-          <Button size="medium" type="primary" state="enabled" label="Log In" onClickButton={function () { setLoggedOut(false); setPlaceId('inbox'); }}/>
+          <Button size="medium" type="primary" state="enabled" label="Log In" onClickButton={() => { setLoggedOut(false); setPlaceId('inbox'); }}/>
         </Cluster>
       </Center>);
     }
@@ -78,28 +77,28 @@ export default function AppShellTopTabs() {
         {/* The app's name at the start, the account menu at the end. */}
         <Cluster justify="between">
           <Paragraph size="body1" measure="none">Acme</Paragraph>
-          <Button ref={accountButton} size="small" type="tertiary" state={accountOpen ? 'selected' : 'enabled'} label={me} decoIcon={<UserImage userHandle={me} size={20} decorative/>} aria-label={"".concat(me, ", account menu")} aria-haspopup="menu" aria-expanded={accountOpen} onClickButton={function (e) {
+          <Button ref={accountButton} size="small" type="tertiary" state={accountOpen ? 'selected' : 'enabled'} label={me} decoIcon={<UserImage userHandle={me} size={20} decorative/>} aria-label={`${me}, account menu`} aria-haspopup="menu" aria-expanded={accountOpen} onClickButton={(e) => {
             setAccountAnchor(e.currentTarget);
-            setAccountOpen(function (o) { return !o; });
+            setAccountOpen((o) => !o);
         }}/>
         </Cluster>
         <TabsContainer fill aria-label="Main">
-          {places.map(function (p) { return (<Tab key={p.id} id={"app-shell-tab-".concat(p.id)} controls={"app-shell-panel-".concat(p.id)} label={p.label} href={"/".concat(p.id)} router={router} isSelected={p.id === place.id} onClickTab={function () { return setPlaceId(p.id); }}/>); })}
+          {places.map((p) => (<Tab key={p.id} id={`app-shell-tab-${p.id}`} controls={`app-shell-panel-${p.id}`} label={p.label} href={`/${p.id}`} router={router} isSelected={p.id === place.id} onClickTab={() => setPlaceId(p.id)}/>))}
         </TabsContainer>
         {/* Every place is in the page. Only the open one shows. */}
-        {places.map(function (p) { return (<TabPanel key={p.id} id={"app-shell-panel-".concat(p.id)} labelledBy={"app-shell-tab-".concat(p.id)} selected={p.id === place.id}>
+        {places.map((p) => (<TabPanel key={p.id} id={`app-shell-panel-${p.id}`} labelledBy={`app-shell-tab-${p.id}`} selected={p.id === place.id}>
             <Stack gap="large">
               <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus"/>}/>
               <Paragraph tone="secondary" measure="none">{p.text}</Paragraph>
             </Stack>
-          </TabPanel>); })}
+          </TabPanel>))}
       </Stack>
-      <Popover open={accountOpen} anchorEl={accountAnchor} onClose={function () { return setAccountOpen(false); }} returnFocus>
+      <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={function () { return setAccountOpen(false); }}/>
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={function () { return setAccountOpen(false); }}/>
+          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => setAccountOpen(false)}/>
+          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => setAccountOpen(false)}/>
           <Line />
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={function () { setAccountOpen(false); setConfirming(true); }}/>
+          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }}/>
         </Menu>
       </Popover>
       <Modal isOpen={confirming} size="small" title="Log Out" onClose={cancelLogOut} actions={<>

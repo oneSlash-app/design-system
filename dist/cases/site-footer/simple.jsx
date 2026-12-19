@@ -3,7 +3,7 @@ import SiteFooter from '../../components/siteFooter';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import { Center, Stack } from '../../components/layout';
-var links = [
+const links = [
     { label: 'Pricing', href: '#pricing' },
     { label: 'Changelog', href: '#changelog' },
     { label: 'Privacy', href: '#privacy' },

@@ -7,12 +7,12 @@ import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import { Center, Cluster, Stack } from '../../components/layout';
 export default function RenameInline() {
-    var _a = useState('Q3 plan'), name = _a[0], setName = _a[1];
+    const [name, setName] = useState('Q3 plan');
     // Opens with the name as a field, as if the person just chose Rename.
-    var _b = useState(true), editing = _b[0], setEditing = _b[1];
-    var _c = useState('Q3 plan'), draft = _c[0], setDraft = _c[1];
+    const [editing, setEditing] = useState(true);
+    const [draft, setDraft] = useState('Q3 plan');
     // Enter and Escape end the edit before the field goes away, so its blur must not save again.
-    var ended = useRef(false);
+    const ended = useRef(false);
     function startEditing() {
         ended.current = false;
         setDraft(name);
@@ -22,7 +22,7 @@ export default function RenameInline() {
         if (ended.current)
             return;
         ended.current = true;
-        var next = draft.trim();
+        const next = draft.trim();
         // An empty or unchanged name cancels: there is nothing to send.
         // Otherwise a real app sends the new name to the server here and shows it at once.
         if (next && next !== name)
@@ -37,7 +37,7 @@ export default function RenameInline() {
     }
     return (<Center width="page">
       <Stack gap="medium">
-        {editing ? (<TextField id="rename-inline-name" label="Project name" value={draft} autoFocus onChange={function (e) { return setDraft(e.target.value); }} onKeyDown={function (e) {
+        {editing ? (<TextField id="rename-inline-name" label="Project name" value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     save();

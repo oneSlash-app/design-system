@@ -1,13 +1,4 @@
 'use client';
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
 import { useEffect, useRef, useState } from 'react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
@@ -18,56 +9,55 @@ import TableRow from '../../components/tableRow';
 import TableCell from '../../components/tableCell';
 import { Center, Cluster, Stack } from '../../components/layout';
 // A real app reads these from the server.
-var reports = [
+const reports = [
     { id: 'q3', name: 'Q3 report', updated: 'Updated Nov 14, 2026' },
     { id: 'budget', name: 'Budget review', updated: 'Updated Nov 9, 2026' },
     { id: 'hiring', name: 'Hiring plan', updated: 'Updated Oct 26, 2026' },
     { id: 'roadmap', name: 'Roadmap', updated: 'Updated Oct 16, 2026' },
 ];
 // Stands in for a request that does not go through: 'Hiring plan' never archives.
-var failsFor = 'hiring';
+const failsFor = 'hiring';
 export default function UndoActionInTheRow() {
     // Opens with one row archived, as if the person just chose Archive on it.
-    var _a = useState(['budget']), archived = _a[0], setArchived = _a[1];
-    var timers = useRef([]);
-    var toastIds = useRef([]);
+    const [archived, setArchived] = useState(['budget']);
+    const timers = useRef([]);
+    const toastIds = useRef([]);
     // Each row's Archive and Undo button by row id. One replaces the other, so focus moves between them.
-    var archiveButtons = useRef({});
-    var undoButtons = useRef({});
+    const archiveButtons = useRef({});
+    const undoButtons = useRef({});
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // On unmount it stops every request and closes every toast it opened.
-    useEffect(function () { return function () {
+    useEffect(() => () => {
         timers.current.forEach(clearTimeout);
-        toastIds.current.forEach(function (id) { return dismissToast(id); });
+        toastIds.current.forEach((id) => dismissToast(id));
         toastIds.current = [];
-    }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    }, []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
     // No confirm: the row changes at once. 'Archive' is gone, so focus goes to 'Undo' in the same place.
     function archive(r) {
-        setArchived(function (list) { return __spreadArray(__spreadArray([], list, true), [r.id], false); });
-        focusNext.current = function () { var _a; return (_a = undoButtons.current[r.id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+        setArchived((list) => [...list, r.id]);
+        focusNext.current = () => undoButtons.current[r.id]?.focus();
         if (r.id !== failsFor)
             return;
         // Stands in for the request to the server. It fails, so the row goes back as it was.
-        timers.current.push(setTimeout(function () {
-            var _a;
+        timers.current.push(setTimeout(() => {
             // 'Undo' goes away with the line. If it has focus, focus goes back to 'Archive'.
-            var hadFocus = Boolean((_a = undoButtons.current[r.id]) === null || _a === void 0 ? void 0 : _a.matches(':focus'));
-            setArchived(function (list) { return list.filter(function (id) { return id !== r.id; }); });
+            const hadFocus = Boolean(undoButtons.current[r.id]?.matches(':focus'));
+            setArchived((list) => list.filter((id) => id !== r.id));
             if (hadFocus)
-                focusNext.current = function () { var _a; return (_a = archiveButtons.current[r.id]) === null || _a === void 0 ? void 0 : _a.focus(); };
-            toastIds.current.push(toast({ type: 'error', message: "Could not archive ".concat(r.name, ". Try again.") }));
+                focusNext.current = () => archiveButtons.current[r.id]?.focus();
+            toastIds.current.push(toast({ type: 'error', message: `Could not archive ${r.name}. Try again.` }));
         }, 900));
     }
     // 'Undo' is gone once the row is back, so focus goes to the row's 'Archive'.
     function undo(r) {
-        setArchived(function (list) { return list.filter(function (id) { return id !== r.id; }); });
-        focusNext.current = function () { var _a; return (_a = archiveButtons.current[r.id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+        setArchived((list) => list.filter((id) => id !== r.id));
+        focusNext.current = () => archiveButtons.current[r.id]?.focus();
     }
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
@@ -75,7 +65,7 @@ export default function UndoActionInTheRow() {
       <Stack gap="large">
         <Heading level={1} size="h5">Reports</Heading>
         <TableContainer>
-          {reports.map(function (r) { return (archived.includes(r.id) ? (
+          {reports.map((r) => (archived.includes(r.id) ? (
         // The row keeps its place until the person leaves the page, so nothing jumps and 'Undo' has no timer.
         <TableRow key={r.id}>
               <TableCell>
@@ -87,7 +77,7 @@ export default function UndoActionInTheRow() {
               </TableCell>
               <TableCell width="104px" align="right">
                 <Cluster justify="end">
-                  <Button ref={function (el) { undoButtons.current[r.id] = el; }} size="small" type="tertiary" state="enabled" label="Undo" aria-label={"Undo archiving ".concat(r.name)} onClickButton={function () { return undo(r); }}/>
+                  <Button ref={(el) => { undoButtons.current[r.id] = el; }} size="small" type="tertiary" state="enabled" label="Undo" aria-label={`Undo archiving ${r.name}`} onClickButton={() => undo(r)}/>
                 </Cluster>
               </TableCell>
             </TableRow>) : (<TableRow key={r.id}>
@@ -100,10 +90,10 @@ export default function UndoActionInTheRow() {
               {/* A fixed last column keeps 'Archive' and 'Undo' in one place. */}
               <TableCell width="104px" align="right">
                 <Cluster justify="end">
-                  <Button ref={function (el) { archiveButtons.current[r.id] = el; }} size="small" type="tertiary" state="enabled" label="Archive" aria-label={"Archive ".concat(r.name)} onClickButton={function () { return archive(r); }}/>
+                  <Button ref={(el) => { archiveButtons.current[r.id] = el; }} size="small" type="tertiary" state="enabled" label="Archive" aria-label={`Archive ${r.name}`} onClickButton={() => archive(r)}/>
                 </Cluster>
               </TableCell>
-            </TableRow>)); })}
+            </TableRow>)))}
         </TableContainer>
       </Stack>
     </Center>);

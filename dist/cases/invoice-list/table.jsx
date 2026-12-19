@@ -13,31 +13,31 @@ import TableCell from '../../components/tableCell';
 import { formatMoney } from '../../components/formatNumber';
 import { Center, Stack } from '../../components/layout';
 // A real app reads these from the server, newest first.
-var months = ['Nov 1, 2026', 'Oct 1, 2026', 'Sep 1, 2026', 'Aug 1, 2026', 'Jul 1, 2026', 'Jun 1, 2026', 'May 1, 2026', 'Apr 1, 2026', 'Mar 1, 2026', 'Feb 1, 2026', 'Jan 1, 2026', 'Dec 1, 2025', 'Nov 1, 2025', 'Oct 1, 2025'];
+const months = ['Nov 1, 2026', 'Oct 1, 2026', 'Sep 1, 2026', 'Aug 1, 2026', 'Jul 1, 2026', 'Jun 1, 2026', 'May 1, 2026', 'Apr 1, 2026', 'Mar 1, 2026', 'Feb 1, 2026', 'Jan 1, 2026', 'Dec 1, 2025', 'Nov 1, 2025', 'Oct 1, 2025'];
 // Each refund by the charge it refunds: all of August, and 15 days of October.
-var refunds = {
+const refunds = {
     'Aug 1, 2026': { id: 'ref-0', kind: 'refund', date: 'Aug 6, 2026', description: 'Refund for Pro plan, Aug 2026', amount: -24, status: 'Issued' },
     'Oct 1, 2026': { id: 'ref-1', kind: 'refund', date: 'Oct 16, 2026', description: 'Refund for 15 days of Pro, Oct 2026', amount: -12, status: 'Issued' },
 };
-var invoices = months.flatMap(function (date, i) {
-    var amount = 24;
-    var charge = {
-        id: "inv-".concat(i),
+const invoices = months.flatMap((date, i) => {
+    const amount = 24;
+    const charge = {
+        id: `inv-${i}`,
         kind: 'charge',
-        date: date,
-        description: "Pro plan, ".concat(date.split(' ')[0], " ").concat(date.split(', ')[1]),
-        amount: amount,
+        date,
+        description: `Pro plan, ${date.split(' ')[0]} ${date.split(', ')[1]}`,
+        amount,
         // Refunded in full, or still Paid when only part came back
         status: refunds[date] && -refunds[date].amount === amount ? 'Refunded' : 'Paid',
     };
     // The refund came later, so it sits above its charge
     return refunds[date] ? [refunds[date], charge] : [charge];
 });
-var PAGE_SIZE = 12;
+const PAGE_SIZE = 12;
 export default function InvoiceListTable() {
-    var _a = useState(1), page = _a[0], setPage = _a[1];
-    var pageCount = Math.ceil(invoices.length / PAGE_SIZE);
-    var rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const [page, setPage] = useState(1);
+    const pageCount = Math.ceil(invoices.length / PAGE_SIZE);
+    const rows = invoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={2} size="h5">Invoices</Heading>
@@ -54,7 +54,7 @@ export default function InvoiceListTable() {
                   <TableHeaderCell width="130px">Download</TableHeaderCell>
                 </TableRow>
               </TableHeader>
-              {rows.map(function (inv) { return (<TableRow key={inv.id}>
+              {rows.map((inv) => (<TableRow key={inv.id}>
                   <TableCell width="130px">{inv.date}</TableCell>
                   <TableCell>{inv.description}</TableCell>
                   {/* A table shows the exact amount, right-aligned. A refund has a minus: '-$24.00'. */}
@@ -64,9 +64,9 @@ export default function InvoiceListTable() {
                   </TableCell>
                   <TableCell width="130px">
                     {/* A real app links to the file on its own server. The name says which invoice and that it opens a tab. */}
-                    <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={"Download ".concat(inv.kind === 'refund' ? 'refund' : 'invoice', " for ").concat(inv.date, ", opens in a new tab")} actionIcon="ExternalLink" href={"https://acme.example/invoices/".concat(inv.id, ".pdf")} openInNewTab/>
+                    <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab/>
                   </TableCell>
-                </TableRow>); })}
+                </TableRow>))}
             </TableContainer>
             {/* Shows nothing under 13 invoices. */}
             <Pagination aria-label="Invoice pages" page={page} pageCount={pageCount} onPageChange={setPage}/>

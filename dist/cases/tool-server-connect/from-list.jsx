@@ -1,15 +1,4 @@
 'use client';
-var __assign = (this && this.__assign) || function () {
-    __assign = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-            s = arguments[i];
-            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-                t[p] = s[p];
-        }
-        return t;
-    };
-    return __assign.apply(this, arguments);
-};
 import { useEffect, useRef, useState } from 'react';
 import { Activity, FileText, Receipt, Users } from 'lucide-react';
 import Modal from '../../components/modal';
@@ -24,7 +13,7 @@ import Tag from '../../components/tag';
 import Button from '../../components/button';
 import { Center, Cluster, Stack } from '../../components/layout';
 // The servers the product knows. A real app keeps this list on its server, and reads each server's tools from the server itself.
-var known = [
+const known = [
     {
         id: 'plumvale',
         name: 'Plumvale CRM',
@@ -75,35 +64,34 @@ var known = [
     },
 ];
 // The example shows an admin's view. A real app passes `canAdd` from the person's role.
-export default function ToolServerConnectFromList(_a) {
-    var _b = _a === void 0 ? {} : _a, _c = _b.canAdd, canAdd = _c === void 0 ? true : _c;
-    var _d = useState({ harbor: true }), connected = _d[0], setConnected = _d[1];
+export default function ToolServerConnectFromList({ canAdd = true } = {}) {
+    const [connected, setConnected] = useState({ harbor: true });
     // Opens on the Modal, as if the person chose Connect on Plumvale CRM and logged in there.
-    var _e = useState(canAdd ? known[0] : null), reviewing = _e[0], setReviewing = _e[1];
+    const [reviewing, setReviewing] = useState(canAdd ? known[0] : null);
     // The row whose check and login are running, and the row that did not answer.
-    var _f = useState(null), checking = _f[0], setChecking = _f[1];
-    var _g = useState(null), failed = _g[0], setFailed = _g[1];
-    var _h = useState(false), connecting = _h[0], setConnecting = _h[1];
-    var timer = useRef();
+    const [checking, setChecking] = useState(null);
+    const [failed, setFailed] = useState(null);
+    const [connecting, setConnecting] = useState(false);
+    const timer = useRef();
     // Each row's Button by server id: 'Connect' at first, 'Manage Tools' once it is connected.
-    var rowButtons = useRef({});
+    const rowButtons = useRef({});
     // Where focus goes after the next render, once the element it goes to is on screen.
-    var focusNext = useRef();
+    const focusNext = useRef();
     // Stops the request if the example goes away before it ends.
-    useEffect(function () { return function () { return clearTimeout(timer.current); }; }, []);
-    useEffect(function () {
-        var move = focusNext.current;
+    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => {
+        const move = focusNext.current;
         focusNext.current = undefined;
-        move === null || move === void 0 ? void 0 : move();
+        move?.();
     });
-    var busy = checking !== null || connecting;
+    const busy = checking !== null || connecting;
     // Stands in for the check of the server and its own login page. The Button keeps focus while it runs.
     function handleChoose(s) {
         if (busy)
             return;
         setFailed(null);
         setChecking(s.id);
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setChecking(null);
             // Beacon Status stands in for a server that does not answer. The row says so and the Button stays.
             if (s.tools.length === 0) {
@@ -117,25 +105,22 @@ export default function ToolServerConnectFromList(_a) {
     function handleClose() {
         if (connecting || !reviewing)
             return;
-        var id = reviewing.id;
+        const id = reviewing.id;
         setReviewing(null);
-        focusNext.current = function () { var _a; return (_a = rowButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+        focusNext.current = () => rowButtons.current[id]?.focus();
     }
     function handleConnect() {
         if (connecting || !reviewing)
             return;
-        var id = reviewing.id;
+        const id = reviewing.id;
         setConnecting(true);
         // Stands in for the request to the server.
-        timer.current = setTimeout(function () {
+        timer.current = setTimeout(() => {
             setConnecting(false);
-            setConnected(function (current) {
-                var _a;
-                return (__assign(__assign({}, current), (_a = {}, _a[id] = true, _a)));
-            });
+            setConnected((current) => ({ ...current, [id]: true }));
             setReviewing(null);
             // The row now says 'Connected', so no toast. Its 'Connect' is gone, so focus goes to its 'Manage Tools'.
-            focusNext.current = function () { var _a; return (_a = rowButtons.current[id]) === null || _a === void 0 ? void 0 : _a.focus(); };
+            focusNext.current = () => rowButtons.current[id]?.focus();
         }, 1200);
     }
     return (<Center width="page">
@@ -148,8 +133,8 @@ export default function ToolServerConnectFromList(_a) {
         {!canAdd && <Alert type="info" variant="inline" message="Only admins can connect a tool server. Your admin is Dana Lee." autoDismiss={false}/>}
         {/* On a phone each row stacks: the icon stays at the start, and the Button comes last. */}
         <TableContainer stackOnPhone>
-          {known.map(function (s) {
-            var isConnected = Boolean(connected[s.id]);
+          {known.map((s) => {
+            const isConnected = Boolean(connected[s.id]);
             return (<TableRow key={s.id}>
                 <TableCell width="36px" lead><Icon icon={s.icon} size="small" color="secondary"/></TableCell>
                 <TableCell>
@@ -159,7 +144,7 @@ export default function ToolServerConnectFromList(_a) {
                       {isConnected && <Tag variant="dot" size="small" label="Connected"/>}
                     </Cluster>
                     <Paragraph tone="secondary" size="body2" measure="none">{s.does}</Paragraph>
-                    {failed === s.id && (<Alert type="error" variant="inline" message={"".concat(s.name, " did not answer, so nothing was connected. Try again in a minute.")} autoDismiss={false}/>)}
+                    {failed === s.id && (<Alert type="error" variant="inline" message={`${s.name} did not answer, so nothing was connected. Try again in a minute.`} autoDismiss={false}/>)}
                   </Stack>
                 </TableCell>
                 {/* A fixed last column keeps every row's Button in one place. */}
@@ -167,7 +152,7 @@ export default function ToolServerConnectFromList(_a) {
                   <Cluster justify="end">
                     {isConnected ? (
                 // 'Manage Tools' opens the case 'Tools of a connected server'.
-                <Button ref={function (el) { rowButtons.current[s.id] = el; }} size="small" type="tertiary" state="enabled" label="Manage Tools" aria-label={"Manage tools of ".concat(s.name)} href={"/settings/tool-servers/".concat(s.id)}/>) : (canAdd && (<Button ref={function (el) { rowButtons.current[s.id] = el; }} size="small" type="secondary" state={busy && checking !== s.id ? 'disabled' : 'enabled'} label="Connect" aria-label={"Connect ".concat(s.name)} loading={checking === s.id} onClickButton={function () { return handleChoose(s); }}/>))}
+                <Button ref={(el) => { rowButtons.current[s.id] = el; }} size="small" type="tertiary" state="enabled" label="Manage Tools" aria-label={`Manage tools of ${s.name}`} href={`/settings/tool-servers/${s.id}`}/>) : (canAdd && (<Button ref={(el) => { rowButtons.current[s.id] = el; }} size="small" type="secondary" state={busy && checking !== s.id ? 'disabled' : 'enabled'} label="Connect" aria-label={`Connect ${s.name}`} loading={checking === s.id} onClickButton={() => handleChoose(s)}/>))}
                   </Cluster>
                 </TableCell>
               </TableRow>);
@@ -176,11 +161,11 @@ export default function ToolServerConnectFromList(_a) {
         {/* A server the list does not have is added by its address, in the same Modal as the option 'Add by address'. */}
         {canAdd && (<Cluster gap="small">
             <Paragraph tone="secondary" size="body2" measure="none">Not in the list?</Paragraph>
-            <Button size="small" type="textOnly" state={busy ? 'disabled' : 'enabled'} label="Connect by Address" onClickButton={function () { return console.info('Open Connect Tool Server'); }}/>
+            <Button size="small" type="textOnly" state={busy ? 'disabled' : 'enabled'} label="Connect by Address" onClickButton={() => console.info('Open Connect Tool Server')}/>
           </Cluster>)}
       </Stack>
 
-      <Modal isOpen={reviewing !== null} size="small" title={reviewing ? "Connect ".concat(reviewing.name) : 'Connect'} onClose={handleClose} actions={<>
+      <Modal isOpen={reviewing !== null} size="small" title={reviewing ? `Connect ${reviewing.name}` : 'Connect'} onClose={handleClose} actions={<>
             <Button size="small" type="tertiary" state={connecting ? 'disabled' : 'enabled'} label="Cancel" onClickButton={handleClose}/>
             <Button size="small" type="primary" state="enabled" label="Connect" loading={connecting} onClickButton={handleConnect}/>
           </>}>
@@ -191,10 +176,10 @@ export default function ToolServerConnectFromList(_a) {
             </Stack>
             {/* One block per tool, in the server's own words. */}
             <Stack gap="large">
-              {reviewing.tools.map(function (t) { return (<Stack key={t.name} gap="small">
+              {reviewing.tools.map((t) => (<Stack key={t.name} gap="small">
                   <Paragraph size="body2" measure="none">{t.name}</Paragraph>
                   <Paragraph size="body2" tone="secondary" measure="none">{t.does}</Paragraph>
-                </Stack>); })}
+                </Stack>))}
             </Stack>
             <Paragraph size="body2" tone="secondary" measure="none">
               The server wrote these lines. Acme Agent will use these tools for everyone in Acme, with your {reviewing.short} login. A tool that only reads starts on Allow. A risky tool starts on Ask.

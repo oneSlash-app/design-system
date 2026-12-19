@@ -1,21 +1,9 @@
 // A small built-in emoji set with names written by hand, for EmojiPicker.
 // Every emoji is from Unicode 12.0 (2019) or older, one code point (or one plus U+FE0F), with no skin tone
 // and no joined sequence, so every supported system draws it as one glyph. An app can pass its own groups.
-var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
-    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
-        if (ar || !(i in from)) {
-            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
-            ar[i] = from[i];
-        }
-    }
-    return to.concat(ar || Array.prototype.slice.call(from));
-};
-var e = function (char, name, keywords) {
-    if (keywords === void 0) { keywords = []; }
-    return ({ char: char, name: name, keywords: keywords });
-};
+const e = (char, name, keywords = []) => ({ char, name, keywords });
 // The six people react with most, the same as the quick pick in the reactions case
-export var quickEmoji = [
+export const quickEmoji = [
     e('👍', 'Thumbs up', ['yes', 'agree', 'like', 'approve', '+1']),
     e('❤️', 'Heart', ['love', 'red']),
     e('😂', 'Tears of joy', ['laugh', 'funny', 'lol']),
@@ -23,8 +11,8 @@ export var quickEmoji = [
     e('👀', 'Eyes', ['look', 'watching', 'seen']),
     e('🚀', 'Rocket', ['launch', 'ship', 'fast']),
 ];
-var thumbsUp = quickEmoji[0], heart = quickEmoji[1], tearsOfJoy = quickEmoji[2], partyPopper = quickEmoji[3], eyes = quickEmoji[4], rocket = quickEmoji[5];
-export var emojiGroups = [
+const [thumbsUp, heart, tearsOfJoy, partyPopper, eyes, rocket] = quickEmoji;
+export const emojiGroups = [
     {
         id: 'faces',
         label: 'Faces',
@@ -161,17 +149,15 @@ export var emojiGroups = [
 // The emoji whose name or a keyword has a word starting with the query, ignoring case, each once.
 // An empty query matches every emoji.
 export function searchEmoji(groups, query) {
-    var q = query.trim().toLowerCase();
-    var seen = new Set();
-    var found = [];
-    for (var _i = 0, groups_1 = groups; _i < groups_1.length; _i++) {
-        var group = groups_1[_i];
-        for (var _a = 0, _b = group.emojis; _a < _b.length; _a++) {
-            var emoji = _b[_a];
+    const q = query.trim().toLowerCase();
+    const seen = new Set();
+    const found = [];
+    for (const group of groups) {
+        for (const emoji of group.emojis) {
             if (seen.has(emoji.char))
                 continue;
-            var words = __spreadArray([emoji.name], emoji.keywords, true).flatMap(function (w) { return w.toLowerCase().split(/\s+/); });
-            var match = !q || emoji.name.toLowerCase().startsWith(q) || emoji.keywords.some(function (k) { return k.toLowerCase().startsWith(q); }) || words.some(function (w) { return w.startsWith(q); });
+            const words = [emoji.name, ...emoji.keywords].flatMap((w) => w.toLowerCase().split(/\s+/));
+            const match = !q || emoji.name.toLowerCase().startsWith(q) || emoji.keywords.some((k) => k.toLowerCase().startsWith(q)) || words.some((w) => w.startsWith(q));
             if (!match)
                 continue;
             seen.add(emoji.char);
