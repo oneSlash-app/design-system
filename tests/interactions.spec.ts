@@ -13899,3 +13899,23 @@ test.describe('long-form-page with-posts', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test.describe('A stacked highlighted cell', () => {
+  test('at 375 its fill has 8px on each side of the words, which stay in line, and nothing scrolls sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-table--highlighted-column&viewMode=story');
+    const cell = (name: string) =>
+      page.locator('[role="cell"]', { hasText: name }).first().evaluate((el) => {
+        const [box, label, row] = [el, el.firstElementChild!, el.parentElement!].map((e) => e.getBoundingClientRect());
+        return { left: box.left, right: box.right, words: label.left, row: [row.left, row.right] };
+      });
+    const on = await cell('Up to 10');
+    const off = await cell('Unlimited');
+    expect(on.words).toBe(off.words);
+    expect(on.words - on.left).toBe(8);
+    expect([on.left, on.right]).toEqual(on.row);
+    const region = page.getByRole('region', { name: 'Plans' });
+    expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

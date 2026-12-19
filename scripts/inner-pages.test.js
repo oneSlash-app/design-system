@@ -134,6 +134,19 @@ test('highlighted false has no fill but keeps the transition, undefined is relea
   assert.ok(cellClasses(await htmlWhenReady(h(load('tableHeaderCell'), { highlighted: false }, 'x'))).includes('text-fg-secondary'));
 });
 
+test('a stacked highlighted cell has room inside its fill, and its words stay in line with the rows around it', async () => {
+  const classes = async (props) => (await stackedCell(props)).match(/<div role="cell" class="([^"]*)"/)[1].split(' ');
+  // The side padding and the opposite margin are the same size, so the words do not move
+  const on = await classes({ highlighted: true });
+  for (const c of ['max-sm:-mx-2', 'max-sm:px-2']) assert.ok(on.includes(c), c);
+  assert.ok(!on.includes('max-sm:px-0'));
+  for (const props of [{}, { highlighted: false }]) {
+    const off = await classes(props);
+    assert.ok(off.includes('max-sm:px-0'));
+    assert.ok(!off.includes('max-sm:-mx-2') && !off.includes('max-sm:px-2'));
+  }
+});
+
 // Cases: blog-index lead, section-index pictures, legal-page plain
 const casesDir = path.join(__dirname, '..', 'cases');
 const render = (id, option) => htmlWhenReady(h(require(path.join(dist, 'cases', id, `${option}.jsx`)).default));

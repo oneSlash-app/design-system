@@ -40,10 +40,11 @@ export default function TableCell({children, width, minWidth, align = 'left', ro
 		if (stack) {
 				// Stacked under 640px: the cell drops its own width, line and side padding, and takes the last column of
 				// the row's grid. A row of Buttons packed to the end (`Cluster justify="end"`) starts at the start edge, and a
-				// Button alone in the cell keeps its own width.
+				// Button alone in the cell keeps its own width. A highlighted cell's fill reaches the row's edges, so it has room
+				// around the words and they stay in line with the rows around them.
 				const stacked = lead
 						? 'max-sm:col-start-1 max-sm:[grid-row:1/span_12] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 max-sm:py-1 max-sm:pl-0 max-sm:pr-3'
-						: `max-sm:col-[-2/-1] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 max-sm:px-0 max-sm:py-1 max-sm:text-left max-sm:[&>*]:justify-start max-sm:[&>button]:w-fit max-sm:[&>a]:w-fit${label ? ' max-sm:flex max-sm:items-baseline max-sm:gap-2' : ''}`;
+						: `max-sm:col-[-2/-1] max-sm:!w-auto max-sm:!min-w-0 max-sm:border-t-0 ${highlighted ? 'max-sm:-mx-2 max-sm:px-2' : 'max-sm:px-0'} max-sm:py-1 max-sm:text-left max-sm:[&>*]:justify-start max-sm:[&>button]:w-fit max-sm:[&>a]:w-fit${label ? ' max-sm:flex max-sm:items-baseline max-sm:gap-2' : ''}`;
 				return (
 						<div
 								role={rowHeader ? 'rowheader' : 'cell'}
