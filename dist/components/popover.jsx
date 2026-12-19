@@ -47,7 +47,7 @@ export default function Popover(_a) {
     var _f = useOverlayTransition(open), mounted = _f.mounted, visible = _f.visible;
     // Initialize Popper.js
     // A click comes while its button is still pressed in, so Popper gets the button's box at rest
-    var reference = useMemo(function () { return (anchorEl && !('contextElement' in anchorEl) ? { getBoundingClientRect: function () { return restingBox(anchorEl); }, contextElement: anchorEl } : anchorEl); }, [anchorEl]);
+    var reference = useMemo(function () { return (typeof Element !== 'undefined' && anchorEl instanceof Element ? { getBoundingClientRect: function () { return restingBox(anchorEl); }, contextElement: anchorEl } : anchorEl); }, [anchorEl]);
     var _g = usePopper(reference, popoverElement, {
         placement: 'bottom-start', // Default placement, can be customized
         modifiers: [

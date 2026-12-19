@@ -45,7 +45,7 @@ interface Shared {
 
 // On the window, so that two copies of the package on a page share one set of listeners and what they know
 const KEY = '__osPress';
-const shared = (): Shared => (window as unknown as Record<string, Shared>)[KEY];
+const shared = (): Shared => ((window as unknown as Record<string, Shared>)[KEY] ??= { presses: new WeakMap(), lastPoint: null });
 
 let current: { press: Press; focus?: Element; pointerId?: number; x: number; y: number; lean: boolean; leaned: boolean } | null = null;
 
@@ -150,17 +150,23 @@ const pressedByKey = (target: EventTarget | null) => {
   if (target.hasAttribute(ATTRIBUTE)) return pressed(target);
   if (target.tagName !== 'A') return null;
   const inside = target.firstElementChild;
-  return inside?.hasAttribute(ATTRIBUTE) ? pressed(inside) : pressed(target);
+  if (inside?.hasAttribute(ATTRIBUTE)) return pressed(inside);
+  // Only a card is pressed by the link in it. A link at the end of a row is its own thing.
+  const around = pressed(target);
+  return around?.getAttribute(ATTRIBUTE) === 'flat' ? around : null;
 };
 
 /** The element's box as it is at rest, whatever press it or a part around it is in. For placing something beside it. */
 export function restingBox(el: Element): DOMRect {
-  const part = el.closest(`[${ATTRIBUTE}]`);
-  const press = part && shared().presses.get(part);
-  if (!press) return el.getBoundingClientRect();
-  press.held.clear();
+  const { presses } = shared();
+  const held: Press[] = [];
+  for (let part = el.closest(`[${ATTRIBUTE}]`); part; part = part.parentElement?.closest(`[${ATTRIBUTE}]`) ?? null) {
+    const press = presses.get(part);
+    if (press) held.push(press);
+  }
+  held.forEach((press) => press.held.clear());
   const box = el.getBoundingClientRect();
-  draw(press);
+  held.forEach(draw);
   return box;
 }
 
@@ -222,7 +228,6 @@ const listen = () => {
 };
 
 if (typeof window !== 'undefined' && !(KEY in window)) {
-  const state: Shared = { presses: new WeakMap(), lastPoint: null };
-  Object.defineProperty(window, KEY, { value: state });
+  shared();
   listen();
 }

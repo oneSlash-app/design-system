@@ -44,6 +44,7 @@ export const PressProbe: Story = {
         <div style={{ width: 300 }}><Card title="Plain card" body="Words." /></div>
         <Button {...button} label="Linked button" href="#linked" />
         <div style={{ width: 300 }}><MenuItem label="Linked row" href="#row" /></div>
+        <div style={{ width: 300 }}><MenuItem label="Row with a link" onClick={() => {}} rightAction={<a href="#own">Own link</a>} /></div>
         <IconButton size="large" state="enabled" color="tertiary" iconName="Plus" ariaLabel="Add" />
         <Tag variant="contained" size="medium" label="Design" onClick={() => {}} />
         <div style={{ width: 300 }}><LinkCard title="Link card" href="#link-card" /></div>
@@ -72,6 +73,7 @@ export const SwitchProbe: StoryObj<{ answer: "now" | "never" | "late"; disabled:
             if (answer === "late") setTimeout(() => setChecked(next), 500);
           }}
         />
+        <button type="button" id="by-app" onClick={() => setChecked(true)}>On</button>
         <output data-testid="calls">{calls.join(" ")}</output>
       </div>
     );

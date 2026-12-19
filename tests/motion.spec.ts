@@ -119,6 +119,16 @@ test.describe('Press', () => {
     expect(await box(link)).toEqual(before);
   });
 
+  test("a key on a link inside a row does not press the row", async ({ page }) => {
+    const row = page.getByRole('menuitem', { name: 'Row with a link' });
+    const before = await widthNow(row);
+    await page.getByRole('link', { name: 'Own link' }).focus();
+    await page.keyboard.down('Enter');
+    await pressedIn(page);
+    expect(await widthNow(row)).toBe(before);
+    await page.keyboard.up('Enter');
+  });
+
   test('a very quick tap still shows', async ({ page }) => {
     const save = button(page, 'Save');
     const smallest = await save.evaluate(async (el) => {
@@ -322,6 +332,17 @@ test.describe('Switch', () => {
     await toggle(page).press('Space');
     await expect.poll(() => knob(page)).toBeCloseTo(0, 1);
     await expect(calls(page)).toHaveText('true false');
+  });
+
+  test('a change by the app during a small drag stays', async ({ page }) => {
+    await open(page, 'switch-probe');
+    await pull(page, 12, 10, { let: false });
+    const seen = await knob(page);
+    await page.locator('#by-app').evaluate((b) => (b as HTMLElement).click());
+    expect(Math.abs((await knob(page)) - seen)).toBeLessThan(0.5);
+    await page.mouse.up();
+    await expect(calls(page)).toHaveText('');
+    await expect.poll(() => knob(page)).toBeCloseTo(16, 1);
   });
 
   test('when the parent does not take the change, the knob goes back', async ({ page }) => {

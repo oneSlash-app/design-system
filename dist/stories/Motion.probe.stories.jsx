@@ -47,6 +47,7 @@ export var PressProbe = {
         <div style={{ width: 300 }}><Card title="Plain card" body="Words."/></div>
         <Button {...button} label="Linked button" href="#linked"/>
         <div style={{ width: 300 }}><MenuItem label="Linked row" href="#row"/></div>
+        <div style={{ width: 300 }}><MenuItem label="Row with a link" onClick={function () { }} rightAction={<a href="#own">Own link</a>}/></div>
         <IconButton size="large" state="enabled" color="tertiary" iconName="Plus" ariaLabel="Add"/>
         <Tag variant="contained" size="medium" label="Design" onClick={function () { }}/>
         <div style={{ width: 300 }}><LinkCard title="Link card" href="#link-card"/></div>
@@ -69,6 +70,7 @@ export var SwitchProbe = {
                 if (answer === "late")
                     setTimeout(function () { return setChecked(next); }, 500);
             }}/>
+        <button type="button" id="by-app" onClick={function () { return setChecked(true); }}>On</button>
         <output data-testid="calls">{calls.join(" ")}</output>
       </div>);
     },

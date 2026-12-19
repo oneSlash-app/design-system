@@ -79,6 +79,7 @@ function useKnob(checked, canChange, onChange) {
     useEffect(function () {
         var m = motion.current;
         var from = 0;
+        var began = false;
         var home = function () { return (latest.current.checked ? travel() : 0); };
         var stop = drag(track.current, {
             axis: 'x',
@@ -90,6 +91,7 @@ function useKnob(checked, canChange, onChange) {
                 clearTimeout(m.timer);
                 m.speed = 0;
                 m.dragging = true;
+                began = latest.current.checked;
                 from = home() + m.offset;
             },
             onMove: function (delta) { return draw(clamp(from + delta, -GIVE, travel() + GIVE) - home()); },
@@ -98,7 +100,8 @@ function useKnob(checked, canChange, onChange) {
                 m.dragging = false;
                 m.speed = clamp(velocity, -fastest, fastest);
                 var next = home() + m.offset + velocity * FLICK > travel() / 2;
-                if (cancelled || next === latest.current.checked || !latest.current.canChange()) {
+                // When the app changed it during the drag, a knob left where it started asks for nothing
+                if (cancelled || next === latest.current.checked || next === began || !latest.current.canChange()) {
                     rest();
                     return;
                 }

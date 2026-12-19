@@ -29,7 +29,7 @@ export function pressable(kind) {
 }
 // On the window, so that two copies of the package on a page share one set of listeners and what they know
 var KEY = '__osPress';
-var shared = function () { return window[KEY]; };
+var shared = function () { var _a; var _b; return ((_a = (_b = window)[KEY]) !== null && _a !== void 0 ? _a : (_b[KEY] = { presses: new WeakMap(), lastPoint: null })); };
 var current = null;
 var draw = function (press) {
     var _a = press.at, pressed = _a[0], x = _a[1], y = _a[2];
@@ -137,17 +137,25 @@ var pressedByKey = function (target) {
     if (target.tagName !== 'A')
         return null;
     var inside = target.firstElementChild;
-    return (inside === null || inside === void 0 ? void 0 : inside.hasAttribute(ATTRIBUTE)) ? pressed(inside) : pressed(target);
+    if (inside === null || inside === void 0 ? void 0 : inside.hasAttribute(ATTRIBUTE))
+        return pressed(inside);
+    // Only a card is pressed by the link in it. A link at the end of a row is its own thing.
+    var around = pressed(target);
+    return (around === null || around === void 0 ? void 0 : around.getAttribute(ATTRIBUTE)) === 'flat' ? around : null;
 };
 /** The element's box as it is at rest, whatever press it or a part around it is in. For placing something beside it. */
 export function restingBox(el) {
-    var part = el.closest("[".concat(ATTRIBUTE, "]"));
-    var press = part && shared().presses.get(part);
-    if (!press)
-        return el.getBoundingClientRect();
-    press.held.clear();
+    var _a, _b;
+    var presses = shared().presses;
+    var held = [];
+    for (var part = el.closest("[".concat(ATTRIBUTE, "]")); part; part = (_b = (_a = part.parentElement) === null || _a === void 0 ? void 0 : _a.closest("[".concat(ATTRIBUTE, "]"))) !== null && _b !== void 0 ? _b : null) {
+        var press = presses.get(part);
+        if (press)
+            held.push(press);
+    }
+    held.forEach(function (press) { return press.held.clear(); });
     var box = el.getBoundingClientRect();
-    draw(press);
+    held.forEach(draw);
     return box;
 }
 /** Where the last pointer press landed, from the top left of `within`. Null when it was elsewhere or a key came after it. */
@@ -216,7 +224,6 @@ var listen = function () {
     });
 };
 if (typeof window !== 'undefined' && !(KEY in window)) {
-    var state = { presses: new WeakMap(), lastPoint: null };
-    Object.defineProperty(window, KEY, { value: state });
+    shared();
     listen();
 }

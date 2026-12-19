@@ -111,7 +111,7 @@ export default function Popover({
   // Initialize Popper.js
   // A click comes while its button is still pressed in, so Popper gets the button's box at rest
   const reference = useMemo(
-    () => (anchorEl && !('contextElement' in anchorEl) ? { getBoundingClientRect: () => restingBox(anchorEl), contextElement: anchorEl } : anchorEl),
+    () => (typeof Element !== 'undefined' && anchorEl instanceof Element ? { getBoundingClientRect: () => restingBox(anchorEl), contextElement: anchorEl } : anchorEl),
     [anchorEl],
   );
   const { styles, attributes } = usePopper(reference, popoverElement, {
