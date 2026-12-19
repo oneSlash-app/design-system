@@ -232,7 +232,8 @@ test('long-form-page with-posts has the list before the article, one current pos
   ]);
   const all = [...out.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
   const last = all[all.length - 1];
-  assert.equal(last[1], '#top');
+  assert.equal(last[1], '#long-form-page-top');
+  assert.match(out, /^<main [^>]*id="long-form-page-top"/);
   assert.equal(plainText(last[2]), 'Back to top');
 
   // The status is on the page, empty, before the words in it change

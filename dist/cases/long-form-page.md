@@ -322,7 +322,8 @@ Do:
 - Make the list a `Navigation` named 'Posts' of `MenuItem`s with `href`, newest first. Mark the open post with `isSelected` and `aria-current="page"`. A title stays on one line and a long one is cut at the end, so start a title with the words that tell it apart.
 - Put a `TextField` with `type="search"` and `aria-label="Filter posts"` at the top of the `Navigation`, over the posts. It narrows the list by title as a person types.
 - When nothing matches, show 'No posts match' in a `Paragraph` with `role="status"` that is on the page before its words change. The post stays as it is.
-- End on the two cards of `newer-older` from the case 'Page end', for the posts on each side of the open one in the list. Then put a `Link` 'Back to top' to `#top`.
+- End on the two cards of `newer-older` from the case 'Page end', for the posts on each side of the open one in the list. Then put a `Link` 'Back to top'.
+- Link 'Back to top' to an id on what holds the whole page, so the scroll and the next Tab both start at the top. On a site with a sticky header, that is the `<body>` or a wrapper around the header and the page, not the header.
 
 Don't:
 - Do not give the filter Cmd+K. That key is for the site search.
@@ -380,10 +381,12 @@ export default function LongFormPageWithPosts() {
   const shown = posts.filter((post) => post.title.toLowerCase().includes(words));
   return (
     <PageShell
+      id="long-form-page-top"
       asideSide="start"
       aside={
         <Navigation aria-label="Posts">
           <Stack gap="medium">
+            {/* Inside the Navigation, whose padding leaves room for the focus outline. The aside scrolls, so it cuts off what reaches past its edge. */}
             <TextField
               id="long-form-page-filter"
               type="search"
@@ -444,9 +447,9 @@ export default function LongFormPageWithPosts() {
             {newer && <LinkCard href={`#${newer.id}`} title={newer.title} caption="Newer" />}
             {older && <LinkCard href={`#${older.id}`} title={older.title} caption="Older" />}
           </Grid>
-          {/* The browser takes #top as the top of the page, so nothing needs that id */}
+          {/* The id is on the whole page, so the next Tab starts from the top too. With a SiteHeader, put it on what holds the header and the page. */}
           <Cluster>
-            <Link href="#top">Back to top</Link>
+            <Link href="#long-form-page-top">Back to top</Link>
           </Cluster>
         </Stack>
       </Stack>

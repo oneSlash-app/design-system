@@ -13878,12 +13878,15 @@ test.describe('long-form-page with-posts', () => {
     expect(room).toBeGreaterThanOrEqual(3);
   });
 
-  test('Back to top goes to the top with the keyboard', async ({ page }) => {
+  test('Back to top goes to the top, and Tab goes on from there', async ({ page }) => {
     await open(page);
     await page.getByRole('link', { name: 'Back to top' }).focus();
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
     await page.keyboard.press('Enter');
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    // Storybook pads the body by 16px, so the top of the page is the top of <main> and not scrollY 0
+    await expect.poll(() => page.locator('main').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
+    await page.keyboard.press('Tab');
+    await expect(filter(page)).toBeFocused();
   });
 
   test('at 375 the list is hidden, the cards and Back to top are there, and the page does not scroll sideways', async ({ page }) => {

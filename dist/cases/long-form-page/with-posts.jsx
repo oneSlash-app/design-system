@@ -40,8 +40,9 @@ export default function LongFormPageWithPosts() {
     var _a = useState(''), query = _a[0], setQuery = _a[1];
     var words = query.trim().toLowerCase();
     var shown = posts.filter(function (post) { return post.title.toLowerCase().includes(words); });
-    return (<PageShell asideSide="start" aside={<Navigation aria-label="Posts">
+    return (<PageShell id="long-form-page-top" asideSide="start" aside={<Navigation aria-label="Posts">
           <Stack gap="medium">
+            {/* Inside the Navigation, whose padding leaves room for the focus outline. The aside scrolls, so it cuts off what reaches past its edge. */}
             <TextField id="long-form-page-filter" type="search" size="small" aria-label="Filter posts" placeholder="Filter posts" value={query} onChange={function (e) { return setQuery(e.target.value); }}/>
             {shown.length > 0 && (<Stack gap="small">
                 {shown.map(function (post) { return (<MenuItem key={post.id} size="small" href={"#".concat(post.id)} label={post.title} isSelected={post === open} aria-current={post === open ? 'page' : undefined}/>); })}
@@ -76,9 +77,9 @@ export default function LongFormPageWithPosts() {
             {newer && <LinkCard href={"#".concat(newer.id)} title={newer.title} caption="Newer"/>}
             {older && <LinkCard href={"#".concat(older.id)} title={older.title} caption="Older"/>}
           </Grid>
-          {/* The browser takes #top as the top of the page, so nothing needs that id */}
+          {/* The id is on the whole page, so the next Tab starts from the top too. With a SiteHeader, put it on what holds the header and the page. */}
           <Cluster>
-            <Link href="#top">Back to top</Link>
+            <Link href="#long-form-page-top">Back to top</Link>
           </Cluster>
         </Stack>
       </Stack>

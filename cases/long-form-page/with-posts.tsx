@@ -47,10 +47,12 @@ export default function LongFormPageWithPosts() {
   const shown = posts.filter((post) => post.title.toLowerCase().includes(words));
   return (
     <PageShell
+      id="long-form-page-top"
       asideSide="start"
       aside={
         <Navigation aria-label="Posts">
           <Stack gap="medium">
+            {/* Inside the Navigation, whose padding leaves room for the focus outline. The aside scrolls, so it cuts off what reaches past its edge. */}
             <TextField
               id="long-form-page-filter"
               type="search"
@@ -111,9 +113,9 @@ export default function LongFormPageWithPosts() {
             {newer && <LinkCard href={`#${newer.id}`} title={newer.title} caption="Newer" />}
             {older && <LinkCard href={`#${older.id}`} title={older.title} caption="Older" />}
           </Grid>
-          {/* The browser takes #top as the top of the page, so nothing needs that id */}
+          {/* The id is on the whole page, so the next Tab starts from the top too. With a SiteHeader, put it on what holds the header and the page. */}
           <Cluster>
-            <Link href="#top">Back to top</Link>
+            <Link href="#long-form-page-top">Back to top</Link>
           </Cluster>
         </Stack>
       </Stack>
