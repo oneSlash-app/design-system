@@ -11883,6 +11883,36 @@ test.describe('Card', () => {
     }
   });
 
+  test('lead card: picture beside the words at 1024, above them at 375, and a click on the picture follows the link', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/iframe.html?id=components-card--lead-card&viewMode=story');
+    const card = page.locator('article');
+    const img = card.locator('img');
+    const title = card.getByRole('heading');
+    await expect(img).toBeVisible();
+    let pic = (await img.boundingBox())!;
+    let words = (await title.boundingBox())!;
+    expect(pic.x + pic.width).toBeLessThanOrEqual(words.x);
+    await page.setViewportSize({ width: 375, height: 800 });
+    pic = (await img.boundingBox())!;
+    words = (await title.boundingBox())!;
+    expect(pic.y + pic.height).toBeLessThanOrEqual(words.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.setViewportSize({ width: 1024, height: 800 });
+    pic = (await img.boundingBox())!;
+    await page.mouse.click(pic.x + pic.width / 2, pic.y + pic.height / 2);
+    await expect(page).toHaveURL(/#newest-post$/);
+  });
+
+  test('lead card: the picture fills its column when the words are taller', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/iframe.html?id=components-card--lead-card-with-long-words&viewMode=story');
+    const card = (await page.locator('article').boundingBox())!;
+    const pic = (await page.locator('article img').boundingBox())!;
+    // Card padding is the only space above and below the picture
+    expect(Math.abs(pic.height - (card.height - 2 * 32))).toBeLessThanOrEqual(2);
+  });
+
   test('pictures at the foot line up on the bottom of the row', async ({ page }) => {
     await page.goto('/iframe.html?id=components-card--picture-at-the-foot-with-a-pro-tag&viewMode=story');
     await expect(page.locator('article img')).toHaveCount(3);
