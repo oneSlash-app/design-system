@@ -364,7 +364,7 @@ For each web component, the table gives the native control to use. System contro
 | icon | `Image(systemName:)` (SF Symbols) | Material Symbols |  |
 | iconButton | `Button` with a `Label` and `.labelStyle(.iconOnly)` | `IconButton` |  |
 | image | `Image` / `AsyncImage` | `Image` with the app's image loader |  |
-| itemList | `List(selection:)` inside a `NavigationSplitView` | A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows | The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. Reordering rows is `.onMove` with `EditButton` (SwiftUI), where the system draws its own handle, or a `LazyColumn` with a drag handle on each row (Compose). A row dragged onto a `MenuItem` with `onDropItem` is `.draggable` on the row and `.dropDestination(for:)` on the target (SwiftUI), or `dragAndDropSource` and `dragAndDropTarget` (Compose). |
+| itemList | `List(selection:)` inside a `NavigationSplitView` | A `LazyColumn` in a list-detail scaffold (`ListDetailPaneScaffold`), with `Modifier.onKeyEvent` for the arrows | The system list moves its selection with the arrow keys and opens the detail; on iPhone and on a phone a row opens the detail. Reordering rows is `.onMove` with `EditButton` (SwiftUI), where the system draws its own handle, or a `LazyColumn` with a drag handle on each row (Compose). `rowAction` is `.swipeActions` (SwiftUI) or `SwipeToDismissBox` (Compose), with the same action in a menu on the row. A row dragged onto a `MenuItem` with `onDropItem` is `.draggable` on the row and `.dropDestination(for:)` on the target (SwiftUI), or `dragAndDropSource` and `dragAndDropTarget` (Compose). |
 | keyCap | `.keyboardShortcut` on the `Button` or menu `Button`; the system draws the keys in menus | A `Text` in the mono style per key, inside a `Surface` with a border | An app screen shows a shortcut in its menu, where the system draws it. Draw caps only on a help screen. |
 | layout | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `VStack` / `HStack` / `Grid`; Compose `Column` / `Row` / `LazyVerticalGrid`. `Center` and `Split` are for web pages; a native screen is already one column. |
 | lightbox | `.fullScreenCover` holding a `TabView` with `.tabViewStyle(.page)`, one page per image; a `VideoPlayer` (AVKit) on a video page | A full-width `Dialog` (`usePlatformDefaultWidth = false`) holding a `HorizontalPager`; a Media3 `PlayerView` with subtitles on a video page | The system pager gives the swipe; keep a Close button and say "2 of 5" in the title. A video uses the system player and its captions, never starts by itself, and pauses when its page is left or the viewer closes. |
@@ -389,6 +389,8 @@ For each web component, the table gives the native control to use. System contro
 | pageHeader | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `.navigationTitle` / `TopAppBar`. |
 | pageShell | Not applicable: web page pattern | Not applicable: web page pattern | In an app screen: `NavigationStack` / `Scaffold`. |
 | paragraph | `Text` with `.font(.body)` | `Text` with `MaterialTheme.typography.bodyLarge` |  |
+| openFrom | `.navigationTransition(.zoom(sourceID:in:))` on the page and `.matchedTransitionSource(id:in:)` on the item | Navigation to the page, with the system transition | The system keeps the list, its scroll place and the back swipe. |
+| pager | A `TabView` with `.tabViewStyle(.page)`, or a `ScrollView` with `.scrollTargetBehavior(.paging)` | `HorizontalPager` | The system pager follows the finger. Keep Previous and Next in the toolbar, outside the pages. |
 | pagination | Not applicable: web page pattern | Not applicable: web page pattern | A list loads more as it scrolls: a `List` with `.onAppear` on the last row on Apple, Paging with a `LazyColumn` on Android. No page buttons in an app. |
 | peoplePicker | A `List` with `.searchable` and `.searchSuggestions` in a sheet; each picked person is a row with `.onDelete` | A `SearchBar` with a `LazyColumn` of suggestions, and an `InputChip` per person picked | On a phone a full-screen search with a list is easier than chips in a field. An address that is not a member is one more row. |
 | planGrid | Not applicable: web page pattern | Not applicable: web page pattern | A site is web only. In an app screen: a `LazyVStack` of plan cards, or a paged `TabView` with one plan a page. |
@@ -724,6 +726,7 @@ File: cases/success-feedback.md
 | On and off settings | A person turns things on and off, such as which notifications they get. | cases/on-off-settings.md |
 | On this page | A person reads a long page and wants to see its sections, jump to one and know which one they are in. | cases/on-this-page.md |
 | First-run setup | A person has just signed up, and the app needs a few things from them before it works or before it is fully set up. | cases/onboarding.md |
+| Open from a card | A person opens one thing from a grid or a list of cards, reads it and goes back to where they were. | cases/open-from-a-card.md |
 | More menu | A person opens a menu of less common actions, behind one button, for a thing or for the page. | cases/overflow-menu.md |
 | Setup for your own agent | The product is a tool server: an agent a person already uses can work with it. The person needs its address and the steps for their agent. | cases/own-agent-setup.md |
 | Page end | A page has said what it had to say, and its last block decides what the visitor does next. | cases/page-end.md |
@@ -767,6 +770,7 @@ File: cases/success-feedback.md
 | Command list | A person types / at the start of the message box to run a command. | cases/slash-command-list.md |
 | Stat row | A page opens with the few numbers that say how things are going, counted over one range. | cases/stat-row.md |
 | Status in a row | A row in a table or a list says what state its thing is in, such as an invoice, a plan or a connection. ODS has no separate Badge part, because `Tag` does a Badge's job. | cases/status-label.md |
+| Step between records | A person goes from one thing to the next of its kind without going back to the list, such as from project to project. | cases/step-between-records.md |
 | Support page | Someone who already has the product is stuck, and looks for an answer or a person to ask. | cases/support-page.md |
 | Tabbed panels | A page shows several views of one thing, and a visitor reads one of them at a time. | cases/tabbed-panels.md |
 | Tag filter | A person filters a list by a tag, and adds, renames and deletes the tags themselves. | cases/tag-filter.md |

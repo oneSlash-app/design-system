@@ -2,7 +2,7 @@ import React from 'react';
 export interface OpenFromProps {
     /** The item that is open, or null or undefined for the list */
     openId: string | null | undefined;
-    /** The list. Mark each item with `data-open-id`, its id. */
+    /** The list. Wrap each item in an `OpenItem`, or mark it with `data-open-id`, its id. */
     list: React.ReactNode;
     /** The open item's page. It can be empty while the list shows. */
     page: React.ReactNode;
@@ -13,4 +13,12 @@ export interface OpenFromProps {
  * around it.
  */
 export default function OpenFrom({ openId, list, page }: OpenFromProps): React.JSX.Element;
+export interface OpenItemProps {
+    id: string;
+    /** Called when a link in the item is pressed. A press that asks for a new tab still opens the link's own address. */
+    onOpen: (id: string) => void;
+    children: React.ReactNode;
+}
+/** Marks an item of the list, such as a `Card` with an `href`, and opens it here instead of following its link. */
+export declare function OpenItem({ id, onOpen, children }: OpenItemProps): React.JSX.Element;
 export { OpenFrom };

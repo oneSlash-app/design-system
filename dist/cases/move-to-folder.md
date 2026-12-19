@@ -14,7 +14,7 @@ For: an app
 - Keep the line until the next action on the list or until the person leaves, and show only the newest one. Move focus to 'Undo'.
 - Name the Button for the move, 'Undo moving Budget review'. It puts the thing back in its folder, and focus goes to the thing's 'Move to' Button.
 - Do nothing when the person chooses the folder the thing is already in, or drops it there. Show no line.
-- Make the list an `ItemList` with `draggable` for `drop`, and give each folder in the `Navigation` a `MenuItem` with `onDropItem`.
+- Make the list an `ItemList` with `draggable` for `drop`, and give each folder in the `Navigation` a `MenuItem` with `onDropItem`. A row with an `onReorder` handle is dropped on a folder by its body. Its handle only changes the order.
 - Let the folder under the pointer show that it takes the drop. `MenuItem` shows its selected fill and an outline while a row is over it.
 - Take only a row of the list on a folder. A dragged file or selected text shows no drop state and does nothing.
 - Carry one row with a drag. Move several rows from the selection bar of the case 'Bulk actions', with the same menu.

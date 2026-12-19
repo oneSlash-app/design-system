@@ -1485,9 +1485,12 @@
         "Turn the row into one line after 'Unarchive', as the case 'Undo' says: 'Budget review unarchived.' with 'Undo' where the More button was. Move focus to 'Undo'.",
         "Keep that row until the person leaves the page. 'Undo' archives the item again, and focus goes back to the row's More button.",
         "Confirm 'Delete' in the row, as the case 'Delete confirm' says. Say what goes with the item, then show 'Cancel' and a danger 'Delete'.",
-        "Show an `EmptyBox` when nothing is archived, as the rule 'An empty list says what will fill it' says: 'No archived tasks', then 'Tasks you archive appear here.'"
+        "Show an `EmptyBox` when nothing is archived, as the rule 'An empty list says what will fill it' says: 'No archived tasks', then 'Tasks you archive appear here.'",
+        "For `away`, pass `rowAction` to `ItemList`. Each row gets a small 'Archive' button, and a swipe of the row by touch does the same.",
+        "For `away`, take the row out of `items` at once and show one line with 'Undo' above the list, as the case 'Undo' says."
       ],
       "dont": [
+        "Do not make the swipe the only way to archive. The button does the same.",
         "Do not delete from the archive list without the confirm in the row. A delete cannot be put back.",
         "Do not show archived things in the main list grayed out. They have a list of their own.",
         "Do not show a disabled `Composer` on an archived item. A disabled box does not say why.",
@@ -1546,6 +1549,22 @@
             "Tooltip",
             "dismissToast",
             "toast"
+          ]
+        },
+        {
+          "id": "away",
+          "title": "Archiving from a list",
+          "useWhen": "A person clears a list one item at a time, such as tasks that are done.",
+          "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport { Archive } from 'lucide-react';\nimport Button from 'oneslash-design-system/components/button';\nimport ItemList from 'oneslash-design-system/components/itemList';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Surface from 'oneslash-design-system/components/surface';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst firstTasks = [\n  { id: 'budget', label: 'Budget review', secondLabel: 'Dana Lee' },\n  { id: 'hiring', label: 'Hiring plan', secondLabel: 'Ben Carter' },\n  { id: 'launch', label: 'Launch checklist', secondLabel: 'Omar Reyes' },\n  { id: 'critique', label: 'Design critique', secondLabel: 'Dana Lee' },\n];\n\nexport default function ArchivedItemAway() {\n  // A real app reads the tasks from the server and saves each change.\n  const [archived, setArchived] = useState<string[]>([]);\n  const [openId, setOpenId] = useState<string | undefined>();\n  const [undoable, setUndoable] = useState<string | null>(null);\n  const archivedButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const undoButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const tasks = firstTasks.filter((t) => !archived.includes(t.id));\n  const last = firstTasks.find((t) => t.id === undoable);\n\n  // The row is gone, so focus goes to 'Undo'.\n  useEffect(() => {\n    if (undoable) undoButton.current?.focus();\n  }, [undoable]);\n\n  function archive(id: string) {\n    setArchived((ids) => [...ids, id]);\n    setUndoable(id);\n  }\n\n  function undo() {\n    setArchived((ids) => ids.filter((id) => id !== undoable));\n    setUndoable(null);\n    // 'Undo' goes away with its line, so focus goes to the Button above it first.\n    archivedButton.current?.focus();\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        {/* Opens the list of archived tasks */}\n        <TitleBar title=\"Tasks\" actions={<Button ref={archivedButton} size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Archived\" href=\"#archived\" />} />\n        {/* The line stays until the next action, with no timer. */}\n        {last && (\n          <Surface tone=\"panel\" padding=\"small\" align=\"start\">\n            <Cluster justify=\"between\">\n              <Paragraph size=\"body2\" measure=\"none\">{last.label} archived.</Paragraph>\n              <Button ref={undoButton} size=\"small\" type=\"secondary\" state=\"enabled\" label=\"Undo\" aria-label={`Undo archiving ${last.label}`} onClickButton={undo} />\n            </Cluster>\n          </Surface>\n        )}\n        {tasks.length > 0 ? (\n          // Each row gets a small Archive button. On a phone a swipe of the row to either side does the same.\n          <ItemList id=\"tasks\" aria-label=\"Tasks\" items={tasks} selectedId={openId} onSelect={setOpenId} rowAction={{ label: 'Archive', icon: Archive, onAction: archive }} />\n        ) : (\n          <Paragraph tone=\"secondary\">No tasks left.</Paragraph>\n        )}\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "ItemList",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "Surface",
+            "TitleBar"
           ]
         }
       ]
@@ -4887,7 +4906,7 @@
         "Render one `Lightbox` for the page with the list of images, the `index`, `onIndexChange`, `isOpen` and `onClose`. Give it an `aria-label` that names the set, such as \"Pictures\".",
         "Write alt text that says what the image shows, such as \"A laptop on a wooden desk, its screen blue\". It names the thumbnail and stands in for an image that fails to load.",
         "Add a `caption` when the image needs words. The viewer shows it under the image and uses it as its title.",
-        "Pass two or more images to get the arrows: the viewer shows 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that item is a video) and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step; the first and the last item stop there.",
+        "Pass two or more images to get the arrows: the viewer shows 'Previous image' and 'Next image' ('Previous video' and 'Next video' when that item is a video) and '2 of 3' after the title. ArrowLeft, ArrowRight and a swipe step. The picture follows the finger while the arrows, the title and the caption stay still. The first and the last item stop there.",
         "Pass a single image in a list too, so the page keeps one way to open an image. The viewer then shows no arrows and no count.",
         "Let Escape, the backdrop and 'Close' close the viewer. Focus goes back to the thumbnail that opened it.",
         "Count on the viewer when an image or a video fails to load: it shows 'This image could not be loaded.' or 'This video could not be loaded.' with its alt text, and the arrows still work.",
@@ -5752,7 +5771,7 @@
       ],
       "situation": "A person puts the rows of a list in the order they want, such as the folders in a sidebar or the reports they pinned.",
       "do": [
-        "Use `ItemList` with `onReorder` for `drag`. Each row gets a handle named for its row, 'Reorder Design', and a row can be dragged with a pointer.",
+        "Use `ItemList` with `onReorder` for `drag`. Each row gets a handle named for its row, 'Reorder Design', and the handle can be dragged by mouse, touch or pen while the other rows make room.",
         "Let the handle work from the keyboard. Space or Enter lifts the row, Arrow Up and Down move it, Space or Enter drops it, and Escape puts it back where it started.",
         "Show the new order at once. Reorder the items in `onReorder` with `moveItem(items, from, toIndex)`.",
         "Save the order at once, with no Save Button.",
@@ -5765,7 +5784,7 @@
         "Say the new place to a screen reader in a polite status: 'Budget review, place 2 of 5'. `ItemList` says it for `drag`.",
         "Leave the ends alone: Arrow Up on the first row does nothing, and a drop outside the list changes nothing.",
         "Show no handle on a list of one row. `ItemList` leaves it out.",
-        "Choose `menu` for a list mostly used on a phone. A handle is small to drag by touch, and a phone has no arrow keys."
+        "Choose `menu` when the rows have a More menu already, or when the list is long and a person would drag a row far."
       ],
       "dont": [
         "Do not make dragging the only way to reorder. Give every move a keyboard way.",
@@ -5796,7 +5815,7 @@
         {
           "id": "menu",
           "title": "Move Up and Move Down in the More menu",
-          "useWhen": "The rows already have a More menu, or the list is mostly used on a phone.",
+          "useWhen": "The rows already have a More menu, or the list is so long that a drag would be slow.",
           "source": "'use client';\nimport { useEffect, useRef, useState } from 'react';\nimport Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';\nimport Heading from 'oneslash-design-system/components/heading';\nimport IconButton from 'oneslash-design-system/components/iconButton';\nimport Tooltip from 'oneslash-design-system/components/tooltip';\nimport Popover from 'oneslash-design-system/components/popover';\nimport Menu from 'oneslash-design-system/components/menu';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport VisuallyHidden from 'oneslash-design-system/components/visuallyHidden';\nimport { moveItem } from 'oneslash-design-system/components/itemList';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Report = { id: string; name: string; updated: string };\ntype Focusable = HTMLButtonElement | HTMLAnchorElement | null;\n\n// A real app reads these from the server, in the order the person left them.\nconst firstReports: Report[] = [\n  { id: 'q3', name: 'Q3 report', updated: 'Updated Nov 14, 2026' },\n  { id: 'hiring', name: 'Hiring plan', updated: 'Updated Oct 26, 2026' },\n  { id: 'budget', name: 'Budget review', updated: 'Updated Nov 9, 2026' },\n  { id: 'roadmap', name: 'Roadmap', updated: 'Updated Oct 16, 2026' },\n  { id: 'pricing', name: 'Pricing notes', updated: 'Updated Oct 2, 2026' },\n];\n\n// Stands in for a save that does not go through: a move of 'Roadmap' never saves.\nconst failsFor = 'roadmap';\n\nexport default function ListOrderMenu() {\n  const [reports, setReports] = useState(firstReports);\n  // The row whose menu is open, and the More button it opens from. Both stay set while the menu fades out.\n  const [menuRow, setMenuRow] = useState<Report | null>(null);\n  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);\n  const [menuOpen, setMenuOpen] = useState(false);\n  // What a screen reader hears after a move: the row and its new place.\n  const [said, setSaid] = useState('');\n  // The order the server has. A failed save goes back to it.\n  const saved = useRef(firstReports);\n  const timer = useRef<ReturnType<typeof setTimeout>>();\n  const toastIds = useRef<string[]>([]);\n  // Each row's More button by row id, so focus can stay on the row that moved.\n  const moreButtons = useRef<Record<string, Focusable>>({});\n  // Where focus goes after the next render, once the row is in its new place.\n  const focusNext = useRef<() => void>();\n\n  // On unmount it stops the request and closes every toast it opened.\n  useEffect(() => () => {\n    clearTimeout(timer.current);\n    toastIds.current.forEach((id) => dismissToast(id));\n    toastIds.current = [];\n  }, []);\n\n  useEffect(() => {\n    const move = focusNext.current;\n    focusNext.current = undefined;\n    move?.();\n  });\n\n  function openMenu(r: Report, anchor: HTMLElement) {\n    if (menuOpen && menuRow?.id === r.id) {\n      setMenuOpen(false);\n      return;\n    }\n    setMenuRow(r);\n    setMenuAnchor(anchor);\n    setMenuOpen(true);\n  }\n\n  // The row moves at once and the order saves at once. No toast when it works: the row is already in its new place.\n  function move(by: -1 | 1) {\n    if (!menuRow) return;\n    const r = menuRow;\n    const from = reports.findIndex((x) => x.id === r.id);\n    const to = from + by;\n    setMenuOpen(false);\n    if (to < 0 || to >= reports.length) return;\n    const next = moveItem(reports, from, to);\n    setReports(next);\n    setSaid(`${r.name}, place ${to + 1} of ${next.length}`);\n    // The row has moved, so its More button keeps focus in its new place.\n    focusNext.current = () => moreButtons.current[r.id]?.focus();\n    // A newer save takes the place of one that is still on its way: it sends the whole order.\n    clearTimeout(timer.current);\n    if (r.id !== failsFor) {\n      saved.current = next;\n      return;\n    }\n    // Stands in for the request to the server. It fails, so the row goes back and an error toast says so.\n    // The menu is closed, so the reason shows in a toast, which stays until the person closes it.\n    timer.current = setTimeout(() => {\n      setReports(saved.current);\n      setSaid('');\n      toastIds.current.push(toast({ type: 'error', message: `Could not move ${r.name}. It is back where it was.` }));\n    }, 900);\n  }\n\n  const menuAt = menuRow ? reports.findIndex((x) => x.id === menuRow.id) : -1;\n\n  return (\n    <Center width=\"page\">\n      {/* A real app mounts one Toaster near its root. */}\n      <Toaster />\n      <Stack gap=\"large\">\n        <Heading level={1} size=\"h5\">Pinned reports</Heading>\n        <TableContainer stackOnPhone>\n          {reports.map((r) => (\n            <TableRow key={r.id}>\n              <TableCell>{r.name}</TableCell>\n              <TableCell width=\"200px\">{r.updated}</TableCell>\n              <TableCell width=\"56px\" align=\"right\">\n                <Cluster justify=\"end\">\n                  <Tooltip title=\"More\">\n                    <IconButton\n                      ref={(el) => { moreButtons.current[r.id] = el; }}\n                      color=\"iconOnly\"\n                      state={menuOpen && menuRow?.id === r.id ? 'selected' : 'enabled'}\n                      size=\"small\"\n                      iconName=\"Ellipsis\"\n                      ariaLabel={`More actions for ${r.name}`}\n                      aria-haspopup=\"menu\"\n                      aria-expanded={menuOpen && menuRow?.id === r.id}\n                      onClick={(e: { currentTarget: HTMLElement }) => openMenu(r, e.currentTarget)}\n                    />\n                  </Tooltip>\n                </Cluster>\n              </TableCell>\n            </TableRow>\n          ))}\n        </TableContainer>\n        {/* A polite status: a screen reader hears 'Budget review, place 2 of 5' after a move. */}\n        <VisuallyHidden id=\"list-order-menu-status\" role=\"status\">{said}</VisuallyHidden>\n      </Stack>\n      <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>\n        {/* A real app's menu holds the row's other actions too, with a destructive one last, as the case 'More menu' says. */}\n        <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Report actions'} width={200}>\n          {/* The entry at an end is disabled, not hidden, so the menu keeps its shape. */}\n          <MenuItem size=\"small\" iconName=\"ArrowUp\" label=\"Move Up\" disabled={menuAt <= 0} onClick={() => move(-1)} />\n          <MenuItem size=\"small\" iconName=\"ArrowDown\" label=\"Move Down\" disabled={menuAt === reports.length - 1} onClick={() => move(1)} />\n        </Menu>\n      </Popover>\n    </Center>\n  );\n}\n",
           "uses": [
             "Center",
@@ -7272,6 +7291,8 @@
         "Use the spring made for the job in your own CSS: `--os-spring-press` for a thing that comes back, `--os-spring-open` for a menu. Each has a time, such as `--os-spring-open-duration`.",
         "Keep a header, a row of buttons, a tab bar and a title still in a page change. Move only the content between them.",
         "Give every swipe and drag a button that does the same thing, and a key that reaches it.",
+        "Use `Pager` for pages side by side and `OpenFrom` for a page that opens from its card. Both keep focus and the place in words for you.",
+        "Use `Drawer`, `Toaster`, `ItemList` with `onReorder` or `rowAction`, and `Lightbox` as they are. They follow the finger and close, leave or land by themselves.",
         "Do the change once, when the person lets go. If the change is not allowed, put the thing back where it was.",
         "Animate only `transform`, `translate`, `scale`, `opacity` and `clip-path`, so it stays smooth on an ordinary phone."
       ],
@@ -7283,7 +7304,7 @@
         "Do not put a press or hover motion on something that does nothing.",
         "Do not use a swipe as the only way to do something."
       ],
-      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says."
+      "native": "Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says."
     },
     {
       "id": "move-to-folder",
@@ -7304,7 +7325,7 @@
         "Keep the line until the next action on the list or until the person leaves, and show only the newest one. Move focus to 'Undo'.",
         "Name the Button for the move, 'Undo moving Budget review'. It puts the thing back in its folder, and focus goes to the thing's 'Move to' Button.",
         "Do nothing when the person chooses the folder the thing is already in, or drops it there. Show no line.",
-        "Make the list an `ItemList` with `draggable` for `drop`, and give each folder in the `Navigation` a `MenuItem` with `onDropItem`.",
+        "Make the list an `ItemList` with `draggable` for `drop`, and give each folder in the `Navigation` a `MenuItem` with `onDropItem`. A row with an `onReorder` handle is dropped on a folder by its body. Its handle only changes the order.",
         "Let the folder under the pointer show that it takes the drop. `MenuItem` shows its selected fill and an outline while a row is over it.",
         "Take only a row of the list on a folder. A dragged file or selected text shows no drop state and does nothing.",
         "Carry one row with a drag. Move several rows from the selection bar of the case 'Bulk actions', with the same menu.",
@@ -8074,6 +8095,87 @@
         "Do not leave a Button with no action. If it has nowhere to go, it is not on the page yet."
       ],
       "native": "On Apple an app has no marketing page. A product page in the App Store is the store. On Android the same holds for Google Play."
+    },
+    {
+      "id": "open-from-a-card",
+      "title": "Open from a card",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "surface": [
+        "site",
+        "app"
+      ],
+      "situation": "A person opens one thing from a grid or a list of cards, reads it and goes back to where they were.",
+      "do": [
+        "Use `OpenFrom` for `grow`, with the cards as the `list` and the open one as the `page`. Put each card in an `OpenItem`, so a press opens it here and a press for a new tab still opens its address.",
+        "Start the page with a Button back to the list, named for it: 'All Projects'.",
+        "Start the page with a heading. Focus goes to it when the page opens, and back to the card when it closes.",
+        "Count on the list to be as it was. `OpenFrom` keeps it, with its filter and its scroll place.",
+        "Use a `Drawer` with `side=\"end\"` for `drawer`, as the case 'Side pane' says.",
+        "Use `Card` with an `href` for `page`. Going back is the browser's own Back.",
+        "Make the whole card one link or one button, named by its title."
+      ],
+      "dont": [
+        "Do not open a long page in a Modal.",
+        "Do not wait for the server inside `grow`. If the content is not there yet, use `page`.",
+        "Do not add a motion of your own to a card that opens. It gives way under the press by itself.",
+        "Do not start the list at its top again when a person comes back."
+      ],
+      "native": "On Apple push the page with a `NavigationLink`, with `.matchedTransitionSource(id:in:)` on the card and `.navigationTransition(.zoom(sourceID:in:))` on the page. On Android navigate to the page with the system transition.",
+      "options": [
+        {
+          "id": "grow",
+          "title": "The page grows out of its card",
+          "useWhen": "The content is already there, and a person goes in and out of several, such as projects or templates.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Button from 'oneslash-design-system/components/button';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Image from 'oneslash-design-system/components/image';\nimport OpenFrom, { OpenItem } from 'oneslash-design-system/components/openFrom';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst projects = [\n  { id: 'atlas', name: 'Atlas', kind: 'Maps for a delivery team', body: 'Drivers see the next three stops and nothing else. The map turns as they do, so left on the screen is left on the road.', fill: '%23cfe3ea', ink: '%232d6b52' },\n  { id: 'front-desk', name: 'Front Desk', kind: 'Check-in for a small hotel', body: 'Two people run forty rooms. Late arrivals come to the top by themselves, with the one thing each guest asked for.', fill: '%23f0dfc8', ink: '%232c3e63' },\n  { id: 'field-notes', name: 'Field Notes', kind: 'A notebook that works offline', body: 'Notes save to the phone first. When the signal comes back they join the rest of the team, and nobody has to press anything.', fill: '%23e3e8d5', ink: '%23d9694a' },\n  { id: 'night-shift', name: 'Night Shift', kind: 'Handover for nurses', body: 'One screen for each bed, in the order of the round. What changed since the last shift is the first line.', fill: '%2320304f', ink: '%23f3e3a8' },\n];\ntype Project = (typeof projects)[number];\n\n// Stands in for a picture of each project. A real page passes a screenshot.\nconst picture = ({ fill, ink }: Project) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='${fill}'/%3E%3Ccircle cx='200' cy='150' r='70' fill='${ink}'/%3E%3C/svg%3E`;\n\nexport default function OpenFromACardGrow() {\n  const [openId, setOpenId] = useState<string | null>(null);\n  const open = projects.find((p) => p.id === openId);\n\n  return (\n    <PageShell>\n      <OpenFrom\n        openId={openId}\n        list={\n          <Stack gap=\"large\">\n            <Heading level={1}>Projects</Heading>\n            <CardGrid columns={2}>\n              {projects.map((p) => (\n                // The page grows out of this box and closes back into it. A press opens the project here, and a press for a new tab\n                // opens the card's own address.\n                <OpenItem key={p.id} id={p.id} onOpen={setOpenId}>\n                  <Card look=\"open\" title={p.name} meta={p.kind} href={`#${p.id}`} picture={<Image src={picture(p)} alt=\"\" />} pictureRatio={4 / 3} />\n                </OpenItem>\n              ))}\n            </CardGrid>\n          </Stack>\n        }\n        page={open && (\n          <Stack gap=\"large\">\n            <Cluster>\n              <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"All Projects\" onClickButton={() => setOpenId(null)} />\n            </Cluster>\n            <Heading level={1}>{open.name}</Heading>\n            <Figure crop={16 / 9}><Image src={picture(open)} alt=\"\" /></Figure>\n            <Paragraph tone=\"secondary\">{open.kind}</Paragraph>\n            <Paragraph>{open.body}</Paragraph>\n          </Stack>\n        )}\n      />\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Card",
+            "CardGrid",
+            "Cluster",
+            "Figure",
+            "Heading",
+            "Image",
+            "OpenFrom",
+            "OpenItem",
+            "PageShell",
+            "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "drawer",
+          "title": "A Drawer beside the cards",
+          "useWhen": "The content is a few lines, and the person wants the cards in view while they read it.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Drawer from 'oneslash-design-system/components/drawer';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Image from 'oneslash-design-system/components/image';\nimport { OpenItem } from 'oneslash-design-system/components/openFrom';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nconst projects = [\n  { id: 'atlas', name: 'Atlas', kind: 'Maps for a delivery team', body: 'Drivers see the next three stops and nothing else. The map turns as they do, so left on the screen is left on the road.', fill: '%23cfe3ea', ink: '%232d6b52' },\n  { id: 'front-desk', name: 'Front Desk', kind: 'Check-in for a small hotel', body: 'Two people run forty rooms. Late arrivals come to the top by themselves, with the one thing each guest asked for.', fill: '%23f0dfc8', ink: '%232c3e63' },\n  { id: 'field-notes', name: 'Field Notes', kind: 'A notebook that works offline', body: 'Notes save to the phone first. When the signal comes back they join the rest of the team, and nobody has to press anything.', fill: '%23e3e8d5', ink: '%23d9694a' },\n  { id: 'night-shift', name: 'Night Shift', kind: 'Handover for nurses', body: 'One screen for each bed, in the order of the round. What changed since the last shift is the first line.', fill: '%2320304f', ink: '%23f3e3a8' },\n];\ntype Project = (typeof projects)[number];\n\n// Stands in for a picture of each project. A real page passes a screenshot.\nconst picture = ({ fill, ink }: Project) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='${fill}'/%3E%3Ccircle cx='200' cy='150' r='70' fill='${ink}'/%3E%3C/svg%3E`;\n\nexport default function OpenFromACardDrawer() {\n  const [openId, setOpenId] = useState<string | null>(null);\n  // The last project stays in the Drawer while it closes.\n  const [shown, setShown] = useState(projects[0]);\n\n  function open(p: Project) {\n    setShown(p);\n    setOpenId(p.id);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        <Heading level={1}>Projects</Heading>\n        <CardGrid columns={2}>\n          {projects.map((p) => (\n            <OpenItem key={p.id} id={p.id} onOpen={() => open(p)}>\n              <Card look=\"open\" title={p.name} meta={p.kind} href={`#${p.id}`} picture={<Image src={picture(p)} alt=\"\" />} pictureRatio={4 / 3} />\n            </OpenItem>\n          ))}\n        </CardGrid>\n      </Stack>\n      {/* A panel beside the cards, and a sheet from the bottom on a phone. Drag its header to close it. */}\n      <Drawer isOpen={openId !== null} onClose={() => setOpenId(null)} side=\"end\" title={shown.name}>\n        <Stack gap=\"small\">\n          <Paragraph tone=\"secondary\">{shown.kind}</Paragraph>\n          <Paragraph>{shown.body}</Paragraph>\n        </Stack>\n      </Drawer>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "Drawer",
+            "Heading",
+            "Image",
+            "OpenItem",
+            "PageShell",
+            "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "page",
+          "title": "A page of its own",
+          "useWhen": "The thing needs an address to share, or its content comes from the server.",
+          "source": "'use client';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Image from 'oneslash-design-system/components/image';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\nconst projects = [\n  { id: 'atlas', name: 'Atlas', kind: 'Maps for a delivery team', body: 'Drivers see the next three stops and nothing else. The map turns as they do, so left on the screen is left on the road.', fill: '%23cfe3ea', ink: '%232d6b52' },\n  { id: 'front-desk', name: 'Front Desk', kind: 'Check-in for a small hotel', body: 'Two people run forty rooms. Late arrivals come to the top by themselves, with the one thing each guest asked for.', fill: '%23f0dfc8', ink: '%232c3e63' },\n  { id: 'field-notes', name: 'Field Notes', kind: 'A notebook that works offline', body: 'Notes save to the phone first. When the signal comes back they join the rest of the team, and nobody has to press anything.', fill: '%23e3e8d5', ink: '%23d9694a' },\n  { id: 'night-shift', name: 'Night Shift', kind: 'Handover for nurses', body: 'One screen for each bed, in the order of the round. What changed since the last shift is the first line.', fill: '%2320304f', ink: '%23f3e3a8' },\n];\ntype Project = (typeof projects)[number];\n\n// Stands in for a picture of each project. A real page passes a screenshot.\nconst picture = ({ fill, ink }: Project) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='${fill}'/%3E%3Ccircle cx='200' cy='150' r='70' fill='${ink}'/%3E%3C/svg%3E`;\n\n// Each card is a link to the project's own address. The browser's Back goes to this list, where it was.\nexport default function OpenFromACardPage() {\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        <Heading level={1}>Projects</Heading>\n        <CardGrid columns={2}>\n          {projects.map((p) => (\n            <Card key={p.id} look=\"open\" title={p.name} meta={p.kind} body={p.body} href={`#${p.id}`} picture={<Image src={picture(p)} alt=\"\" />} pictureRatio={4 / 3} />\n          ))}\n        </CardGrid>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "Heading",
+            "Image",
+            "PageShell",
+            "Stack"
+          ]
+        }
+      ]
     },
     {
       "id": "overflow-menu",
@@ -10451,7 +10553,7 @@
         "Open a pane only from the person's own action. It takes focus when it mounts.",
         "Make a pane resizable only when it holds a document: pass `width` and `onWidthChange`. The start edge then moves with the pointer and with the arrow keys.",
         "Keep the space around a pane's content. Pass `padding=\"none\"` only when the content draws its own edges, such as code or a full-width list.",
-        "Use `Drawer side=\"end\"` with a `title` for a short task. On a phone it is a sheet from the bottom.",
+        "Use `Drawer side=\"end\"` with a `title` for a short task. On a phone it is a sheet from the bottom. Its header can be dragged or flicked to close it, which calls `onClose` once. If `isOpen` stays true, the panel goes back.",
         "Give a Drawer `initialFocus=\"body\"` when it holds a control, so focus lands on the control. Keep the Drawer open while its request runs.",
         "Show the result of a task in the page behind the Drawer, such as 'Assigned to Ben Carter.' Show no toast.",
         "Title a Drawer for its action in Title Case, as a Modal: 'Assign Task'. Title a pane that shows one thing with its name.",
@@ -11349,6 +11451,68 @@
             "TableRow",
             "Tag",
             "formatMoney"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step-between-records",
+      "title": "Step between records",
+      "kind": "design",
+      "level": "organism",
+      "area": "content",
+      "surface": [
+        "site",
+        "app"
+      ],
+      "situation": "A person goes from one thing to the next of its kind without going back to the list, such as from project to project.",
+      "do": [
+        "Use `Pager` for `pager`, with the `index`, the `count`, `getLabel` and `renderPage`. Change the `index` from 'Previous' and 'Next', and from `onIndexChange`.",
+        "Put the Buttons outside the `Pager`. They stay still and keep focus while the content slides between them.",
+        "Show the place in words near the Buttons, such as '3 of 4'. `Pager` reads the new name and place to a screen reader by itself.",
+        "Disable 'Previous' on the first record and 'Next' on the last. Move focus to the other Button when the one that has it turns disabled.",
+        "Let a phone swipe the page too. `Pager` does this, and leaves a table, a slider or a field in the page its own swipe.",
+        "For `links`, give each record its own address and make both Buttons links with `href`.",
+        "For `links`, name the record each link goes to: 'Next: Field Notes'.",
+        "Keep the order of the list the person came from."
+      ],
+      "dont": [
+        "Do not put the Buttons inside the page that slides. A person would see two sets of them pass by.",
+        "Do not make a swipe the only way to step.",
+        "Do not go from the last record to the first. A person would not know they had seen them all.",
+        "Do not slide between addresses. The next page may be slow, and the screen would stand still.",
+        "Do not use `Pager` for the pages of a long list. Use `Pagination`, as the case 'Data table page' says."
+      ],
+      "native": "On Apple use a `TabView` in `page` style, or `ScrollView` with `.scrollTargetBehavior(.paging)`. On Android use a `HorizontalPager`. Keep 'Previous' and 'Next' in the toolbar.",
+      "options": [
+        {
+          "id": "pager",
+          "title": "Pages that slide",
+          "useWhen": "The records share one screen and load at once, such as the projects of a small portfolio or the steps of a guide.",
+          "source": "'use client';\nimport { useRef, useState } from 'react';\nimport Button from 'oneslash-design-system/components/button';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Pager from 'oneslash-design-system/components/pager';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Surface from 'oneslash-design-system/components/surface';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\nconst projects = [\n  { name: 'Atlas', kind: 'Maps for a delivery team', body: 'Drivers see the next three stops and nothing else. The map turns as they do, so left on the screen is left on the road.' },\n  { name: 'Front Desk', kind: 'Check-in for a small hotel', body: 'Two people run forty rooms. Late arrivals come to the top by themselves, with the one thing each guest asked for.' },\n  { name: 'Field Notes', kind: 'A notebook that works offline', body: 'Notes save to the phone first. When the signal comes back they join the rest of the team, and nobody has to press anything.' },\n  { name: 'Night Shift', kind: 'Handover for nurses', body: 'One screen for each bed, in the order of the round. What changed since the last shift is the first line.' },\n];\n\nexport default function StepBetweenRecordsPager() {\n  const [index, setIndex] = useState(0);\n  const prev = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const next = useRef<HTMLButtonElement | HTMLAnchorElement>(null);\n  const last = projects.length - 1;\n\n  // A Button at an end turns disabled, so focus goes to the other one first.\n  function step(to: number) {\n    if (to === 0) next.current?.focus();\n    if (to === last) prev.current?.focus();\n    setIndex(to);\n  }\n\n  return (\n    <PageShell>\n      <Stack gap=\"large\">\n        {/* These stay still and keep focus. Only the project slides. */}\n        <Cluster justify=\"between\">\n          <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">{index + 1} of {projects.length}</Paragraph>\n          <Cluster>\n            <Button ref={prev} size=\"medium\" type=\"secondary\" state={index === 0 ? 'disabled' : 'enabled'} label=\"Previous\" onClickButton={() => step(index - 1)} />\n            <Button ref={next} size=\"medium\" type=\"secondary\" state={index === last ? 'disabled' : 'enabled'} label=\"Next\" onClickButton={() => step(index + 1)} />\n          </Cluster>\n        </Cluster>\n        <Pager\n          index={index}\n          onIndexChange={setIndex}\n          count={projects.length}\n          getLabel={(i) => projects[i].name}\n          renderPage={(i) => (\n            <Surface>\n              <Stack gap=\"small\">\n                <Heading level={2}>{projects[i].name}</Heading>\n                <Paragraph tone=\"secondary\">{projects[i].kind}</Paragraph>\n                <Paragraph>{projects[i].body}</Paragraph>\n              </Stack>\n            </Surface>\n          )}\n        />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "Heading",
+            "PageShell",
+            "Pager",
+            "Paragraph",
+            "Stack",
+            "Surface"
+          ]
+        },
+        {
+          "id": "links",
+          "title": "Plain links",
+          "useWhen": "Each record has an address of its own that a person can share, or takes time to load.",
+          "source": "'use client';\nimport Button from 'oneslash-design-system/components/button';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport TitleBar from 'oneslash-design-system/components/titleBar';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\n// Each project is a page with its own address. This is the third of four.\nexport default function StepBetweenRecordsLinks() {\n  return (\n    <PageShell>\n      <Stack gap=\"xlarge\">\n        <Stack gap=\"small\">\n          <TitleBar level={1} title=\"Field Notes\" />\n          <Paragraph tone=\"secondary\">A notebook that works offline</Paragraph>\n          <Paragraph>\n            Notes save to the phone first. When the signal comes back they join the rest of the team, and nobody has to press anything.\n          </Paragraph>\n        </Stack>\n        {/* Links, so they can be opened in a new tab. Each says where it goes. */}\n        <Cluster justify=\"between\">\n          <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Previous: Front Desk\" href=\"#front-desk\" />\n          <Button size=\"medium\" type=\"secondary\" state=\"enabled\" label=\"Next: Night Shift\" href=\"#night-shift\" />\n        </Cluster>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Cluster",
+            "PageShell",
+            "Paragraph",
+            "Stack",
+            "TitleBar"
           ]
         }
       ]

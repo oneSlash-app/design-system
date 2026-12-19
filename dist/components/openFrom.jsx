@@ -184,4 +184,18 @@ export default function OpenFrom(_a) {
       {(open !== null || leaving) && <div ref={pageEl}>{open !== null ? page : lastPage.current}</div>}
     </div>);
 }
+/** Marks an item of the list, such as a `Card` with an `href`, and opens it here instead of following its link. */
+export function OpenItem(_a) {
+    var id = _a.id, onOpen = _a.onOpen, children = _a.children;
+    return (<div data-open-id={id} 
+    // Before the link's own handler, which may be a router's
+    onClickCapture={function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest('a[href]'))
+                return;
+            e.preventDefault();
+            onOpen(id);
+        }}>
+      {children}
+    </div>);
+}
 export { OpenFrom };

@@ -4047,6 +4047,7 @@ test.describe('Lightbox', () => {
       frame.evaluate((el, { dx, pointerType }) => {
         const opts = { bubbles: true, pointerType, isPrimary: true, clientY: 300 };
         el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: 300 }));
+        for (let i = 1; i <= Math.abs(dx); i++) el.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: 300 + Math.sign(dx) * i }));
         el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 300 + dx }));
       }, { dx, pointerType });
     await swipe(-30);

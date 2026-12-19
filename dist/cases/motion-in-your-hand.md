@@ -19,6 +19,8 @@ Motion that follows the hand tells a person that the app heard them. Motion that
 - Use the spring made for the job in your own CSS: `--os-spring-press` for a thing that comes back, `--os-spring-open` for a menu. Each has a time, such as `--os-spring-open-duration`.
 - Keep a header, a row of buttons, a tab bar and a title still in a page change. Move only the content between them.
 - Give every swipe and drag a button that does the same thing, and a key that reaches it.
+- Use `Pager` for pages side by side and `OpenFrom` for a page that opens from its card. Both keep focus and the place in words for you.
+- Use `Drawer`, `Toaster`, `ItemList` with `onReorder` or `rowAction`, and `Lightbox` as they are. They follow the finger and close, leave or land by themselves.
 - Do the change once, when the person lets go. If the change is not allowed, put the thing back where it was.
 - Animate only `transform`, `translate`, `scale`, `opacity` and `clip-path`, so it stays smooth on an ordinary phone.
 
@@ -33,4 +35,4 @@ Motion that follows the hand tells a person that the app heard them. Motion that
 
 ## Native
 
-Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. On Apple use `.spring` for your own content. On Android use `spring()` from Compose. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says.
+Keep the system controls. Their sheets, lists, menus and page changes already follow the finger and keep its speed, so add no gesture of your own to them. For your own content use the same springs: `ODSSpring` on Apple and `OdsSpring` on Android. Check the reduced-motion setting yourself first on both, as the case 'Motion stops for a reader who asks' says.

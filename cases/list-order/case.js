@@ -16,12 +16,12 @@ module.exports = {
     {
       id: 'menu',
       title: 'Move Up and Move Down in the More menu',
-      useWhen: 'The rows already have a More menu, or the list is mostly used on a phone.',
+      useWhen: 'The rows already have a More menu, or the list is so long that a drag would be slow.',
       example: 'menu.tsx',
     },
   ],
   do: [
-    "Use `ItemList` with `onReorder` for `drag`. Each row gets a handle named for its row, 'Reorder Design', and a row can be dragged with a pointer.",
+    "Use `ItemList` with `onReorder` for `drag`. Each row gets a handle named for its row, 'Reorder Design', and the handle can be dragged by mouse, touch or pen while the other rows make room.",
     'Let the handle work from the keyboard. Space or Enter lifts the row, Arrow Up and Down move it, Space or Enter drops it, and Escape puts it back where it started.',
     'Show the new order at once. Reorder the items in `onReorder` with `moveItem(items, from, toIndex)`.',
     'Save the order at once, with no Save Button.',
@@ -34,7 +34,7 @@ module.exports = {
     "Say the new place to a screen reader in a polite status: 'Budget review, place 2 of 5'. `ItemList` says it for `drag`.",
     'Leave the ends alone: Arrow Up on the first row does nothing, and a drop outside the list changes nothing.',
     'Show no handle on a list of one row. `ItemList` leaves it out.',
-    'Choose `menu` for a list mostly used on a phone. A handle is small to drag by touch, and a phone has no arrow keys.',
+    'Choose `menu` when the rows have a More menu already, or when the list is long and a person would drag a row far.',
   ],
   dont: [
     'Do not make dragging the only way to reorder. Give every move a keyboard way.',

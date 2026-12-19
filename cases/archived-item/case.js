@@ -19,6 +19,12 @@ module.exports = {
       useWhen: 'A person looks for what was archived.',
       example: 'list.tsx',
     },
+    {
+      id: 'away',
+      title: 'Archiving from a list',
+      useWhen: 'A person clears a list one item at a time, such as tasks that are done.',
+      example: 'away.tsx',
+    },
   ],
   do: [
     "Show one info `Alert` at the top of an archived item: 'Archived on Nov 12, 2026. Unarchive it to send messages.' Give it `autoDismiss={false}` and no close button.",
@@ -35,8 +41,11 @@ module.exports = {
     "Keep that row until the person leaves the page. 'Undo' archives the item again, and focus goes back to the row's More button.",
     "Confirm 'Delete' in the row, as the case 'Delete confirm' says. Say what goes with the item, then show 'Cancel' and a danger 'Delete'.",
     "Show an `EmptyBox` when nothing is archived, as the rule 'An empty list says what will fill it' says: 'No archived tasks', then 'Tasks you archive appear here.'",
+    "For `away`, pass `rowAction` to `ItemList`. Each row gets a small 'Archive' button, and a swipe of the row by touch does the same.",
+    "For `away`, take the row out of `items` at once and show one line with 'Undo' above the list, as the case 'Undo' says.",
   ],
   dont: [
+    'Do not make the swipe the only way to archive. The button does the same.',
     'Do not delete from the archive list without the confirm in the row. A delete cannot be put back.',
     'Do not show archived things in the main list grayed out. They have a list of their own.',
     'Do not show a disabled `Composer` on an archived item. A disabled box does not say why.',

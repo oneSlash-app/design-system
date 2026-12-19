@@ -246,3 +246,47 @@ test('a press that may not start, another button and a removed listener do nothi
   no.off();
   right.off();
 });
+
+test("the browser's own drag ends a drag, unless the row it started in refused it", () => {
+  const d = fakeDrag();
+  d.down(100, 100);
+  d.move(120, 100, 10);
+  d.move(140, 100, 20);
+  const refused = new Event('dragstart', { cancelable: true });
+  refused.preventDefault();
+  window.dispatchEvent(refused);
+  assert.equal(d.log.some(([type]) => type === 'end'), false);
+  window.dispatchEvent(new Event('dragstart', { cancelable: true }));
+  assert.equal(d.log.filter(([type]) => type === 'end').length, 1);
+  d.off();
+});
+
+const { mover } = require(path.join(dist, 'internal', 'mover.js'));
+
+test('a mover keeps its place and speed when it is sent elsewhere on its way', () => {
+  const seen = [];
+  const m = mover((at) => seen.push(at));
+  m.put(100);
+  m.go(0, 'slide');
+  for (let i = 0; i < 6; i++) tick();
+  const { at, speed } = m;
+  assert.ok(at > 0 && at < 100 && speed < 0);
+  let ends = 0;
+  m.go(100, 'slide', { onEnd: () => { ends += 1; } });
+  tick();
+  tick(1);
+  assert.ok(Math.abs(seen.at(-1) - at) < 12, 'no jump');
+  for (let i = 0; i < 90; i++) tick();
+  assert.deepEqual([m.at, m.speed, m.moving, ends], [100, 0, false, 1]);
+});
+
+test('a mover that leaves ends as it reaches its stop, and under reduced motion at once', () => {
+  let ends = 0;
+  const m = mover(() => {});
+  m.go(300, 'sheet', { velocity: 4000, past: true, onEnd: () => { ends += 1; } });
+  for (let i = 0; i < 12; i++) tick();
+  assert.deepEqual([m.at, ends], [300, 1]);
+  reduced = true;
+  m.go(0, 'sheet', { onEnd: () => { ends += 1; } });
+  assert.deepEqual([m.at, m.moving, ends, frames.size], [0, false, 2, 0]);
+});
