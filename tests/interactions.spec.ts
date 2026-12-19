@@ -1841,6 +1841,21 @@ test.describe('OnThisPage', () => {
     await expect(nav(page)).toBeHidden();
   });
 
+  test('aside at the start: left of the page at 1440, hidden at 1024', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 720 });
+    await page.goto('/iframe.html?id=components-onthispage--aside-start-probe&viewMode=story');
+    await page.locator('#overview').waitFor();
+    const aside = await nav(page).boundingBox();
+    const heading = await page.locator('#overview').boundingBox();
+    expect(aside!.x + aside!.width).toBeLessThanOrEqual(heading!.x);
+    // Still centered together: the same space on the left of the aside and the right of the page
+    const column = await page.locator('main > div > div').nth(1).boundingBox();
+    const margin = await nav(page).evaluate((el) => parseFloat(getComputedStyle(el.closest('main > div > div')!).marginLeft));
+    expect(Math.abs(aside!.x - margin - (1440 - (column!.x + column!.width)))).toBeLessThan(20);
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await expect(nav(page)).toBeHidden();
+  });
+
   test('follows the last heading above the offset, and the last item at the bottom of a page whose last sections are short', async ({ page }) => {
     await goto(page);
     await page.evaluate(() => document.getElementById('set-up')!.scrollIntoView());

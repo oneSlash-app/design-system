@@ -53,6 +53,15 @@ export var Probe = {
       </PageShell>
     </Bleed>); },
 };
+// For tests/interactions.spec.ts only: PageShell's aside on the left (asideSide="start") from xl
+export var AsideStartProbe = {
+    tags: ["!dev", "!autodocs", "test-only"],
+    render: function () { return (<Bleed>
+      <PageShell id="main" asideSide="start" aside={<OnThisPage items={items}/>}>
+        <Sections />
+      </PageShell>
+    </Bleed>); },
+};
 // For tests/interactions.spec.ts only: a SiteHeader above PageShell's aside and OnThisPage
 export var HeaderProbe = {
     tags: ["!dev", "!autodocs", "test-only"],

@@ -51,3 +51,25 @@ test('Card start without a picture is one column', async () => {
   const out = await htmlWhenReady(h(load('card'), { picturePlacement: 'start', title: 'Newest post' }));
   assert.doesNotMatch(out, /md:grid/);
 });
+
+const shell = (props) => htmlWhenReady(h(load('pageShell'), { aside: h('nav', null, 'Posts'), ...props }, h('p', null, 'Page words')));
+
+test('PageShell asideSide start puts the aside before the page in the markup', async () => {
+  const out = await shell({ asideSide: 'start' });
+  assert.ok(out.indexOf('Posts') < out.indexOf('Page words'));
+  assert.match(out, /\bml-xxlarge\b/);
+  assert.doesNotMatch(out, /\bmr-xxlarge\b/);
+  const asideClasses = (html) => html.match(/<div class="(sticky [^"]*)"/)[1].split(' ').filter((c) => c !== 'ml-xxlarge' && c !== 'mr-xxlarge').sort();
+  assert.deepEqual(asideClasses(out), asideClasses(await shell({})));
+});
+
+test('PageShell asideSide end equals the default aside', async () => {
+  assert.equal(await shell({ asideSide: 'end' }), await shell({}));
+});
+
+test('PageShell asideSide does nothing without aside or with sections', async () => {
+  const plain = await htmlWhenReady(h(load('pageShell'), null, h('p', null, 'Page words')));
+  assert.equal(await htmlWhenReady(h(load('pageShell'), { asideSide: 'start' }, h('p', null, 'Page words'))), plain);
+  const sections = await htmlWhenReady(h(load('pageShell'), { sections: true }, h('p', null, 'Page words')));
+  assert.equal(await shell({ sections: true, asideSide: 'start' }), sections);
+});

@@ -11,9 +11,11 @@ export interface PageShellProps extends React.ComponentPropsWithoutRef<'main'> {
      * Not for content a phone needs.
      */
     aside?: React.ReactNode;
+    /** Which side of the page the `aside` is on. `start` puts it on the left, before the page in the markup, so Tab order matches what is seen. Shows from the xl breakpoint only. Does nothing without `aside`. */
+    asideSide?: 'end' | 'start';
     /**
      * The page is a stack of `SiteSection`s, which bring their own width and space. The `<main>` adds no column and no padding,
-     * so the first section can start right under a `SiteHeader` (with `underHeader`). `wide`, `fluid` and `aside` do nothing with it.
+     * so the first section can start right under a `SiteHeader` (with `underHeader`). `wide`, `fluid`, `aside` and `asideSide` do nothing with it.
      */
     sections?: boolean;
 }
