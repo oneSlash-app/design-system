@@ -31,7 +31,7 @@ module.exports = {
     'Show the same line for an address that is already on the list, so the form never tells who is subscribed.',
     "Confirm by email before sending anything, as the case 'Check your email' says.",
     "Say how often the email comes and how to leave, in `section`: 'One email a month with what shipped. Leave any time from the link in each email.'",
-    "Put `section` after the post's text and before the case 'Page end' `next-link`, which still ends the page. It asks for an email, not an account, so it is not a sign-up banner.",
+    "Put `section` after the post's text and before `next-link` or `newer-older` from the case 'Page end', which still ends the page. It asks for an email, not an account, so it is not a sign-up banner.",
     "Put the sign-up above the footer, not in it, as the case 'Site footer' says. The footer's 'Newsletter' link goes to a page with this form.",
   ],
   dont: [

@@ -39,9 +39,10 @@ export declare const segmentDisabledIdleClasses = "text-fg-disabled";
 /**
  * Places a pill behind the item marked `data-tab-selected="true"` inside the container, keeps it
  * there as items resize, and scrolls a newly selected item into view. Pass the container's `ref`
- * and `children` (the effect runs again when they change).
+ * and `children` (the effect runs again when they change). `reveal` replaces how a newly
+ * selected item is scrolled into view.
  */
-export declare function useSlidingIndicator(children: unknown): {
+export declare function useSlidingIndicator(children: unknown, reveal?: (container: HTMLElement, item: HTMLElement) => void): {
     containerRef: React.RefObject<HTMLDivElement>;
     indicator: IndicatorRect | null;
 };

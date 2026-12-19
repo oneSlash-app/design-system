@@ -16,8 +16,11 @@ export interface CardProps {
   look?: 'box' | 'open';
   /** `foot` puts the words at the bottom of the card, so cards in a row line their words up. Default `top`. */
   wordsAt?: 'top' | 'foot';
-  /** Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. With `wordsAt="foot"` too, the words sit over the picture at the bottom, with the free space above them. Default `top`. */
-  picturePlacement?: 'top' | 'foot';
+  /**
+   * Where the picture sits: at the top, or at the bottom of the card, so pictures in a row line up. With `wordsAt="foot"` too, the words sit over the picture at the bottom, with the free space above them.
+   * `start` is a lead card: from `md` the picture sits beside the words in two equal columns, on a phone above them. The title is h4 size and the body is body1. The icon, the number and the words share the second column, and `wordsAt="foot"` puts the words at the bottom of that column. Without a `picture` it is one column. Default `top`.
+   */
+  picturePlacement?: 'top' | 'foot' | 'start';
   /** An icon at the top of the card. Give this or `number`. */
   icon?: IconName;
   /** A number at the top of the card, shown with two digits: 1 is 01. */
@@ -96,18 +99,22 @@ export default function Card({
   // At the foot the picture sits on the card's bottom, so pictures in a row line up. With the words at the foot too, the words
   // take the free space above them and the picture follows them, so only one of the two gets mt-auto.
   const foot = picturePlacement === 'foot' && wordsAt !== 'foot' && 'mt-auto';
+  // A lead card with a picture has two columns from md. In a row that stretches the card, the picture fills its column and crops.
+  const lead = picturePlacement === 'start';
+  const beside = lead && !!picture;
+  const fillColumn = beside && 'md:h-full';
 
   const frame = picture ? (
     pictureRatio ? (
       <div
-        className={cx(foot, 'relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover')}
+        className={cx(foot, fillColumn, 'relative overflow-hidden rounded-container [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover')}
         style={{ aspectRatio: pictureRatio }}
       >
         <div className={cx('absolute inset-0', pictureGrow)}>{picture}</div>
       </div>
     ) : (
-      <div className={cx(foot, 'overflow-hidden rounded-container')}>
-        <div className={pictureGrow}>{picture}</div>
+      <div className={cx(foot, fillColumn, 'overflow-hidden rounded-container')}>
+        <div className={pictureGrow || beside ? cx(fillColumn, beside && 'md:[&_img]:h-full md:[&_img]:object-cover', pictureGrow) : undefined}>{picture}</div>
       </div>
     )
   ) : null;
@@ -127,22 +134,14 @@ export default function Card({
     title
   );
   const heading = (
-    <Heading level={headingLevel} size="h6" className="min-w-0 break-words">
+    <Heading level={headingLevel} size={lead ? 'h4' : 'h6'} className="min-w-0 break-words">
       {titleText}
     </Heading>
   );
 
-  return (
-    <article
-      className={cx(
-        'group/card relative flex min-w-0 flex-col gap-large',
-        fill,
-        boxed && 'rounded-container p-large md:p-xxlarge',
-        hoverFill,
-        className,
-      )}
-    >
-      {picturePlacement === 'top' && frame}
+  // Beside the picture, the icon, the number and the words are one column
+  const content = (
+    <>
       {icon && <Icon name={icon} color="primary" />}
       {number !== undefined && (
         <span className={`font-mono text-body2 ${quiet}`}>{String(number).padStart(2, '0')}</span>
@@ -168,7 +167,7 @@ export default function Card({
           </Paragraph>
         )}
         {body && (
-          <Paragraph size="body2" tone={tone} measure="none">
+          <Paragraph size={lead ? 'body1' : 'body2'} tone={tone} measure="none">
             {body}
           </Paragraph>
         )}
@@ -179,6 +178,22 @@ export default function Card({
         )}
         {checks && checks.length > 0 && <CheckList items={checks} />}
       </div>
+    </>
+  );
+
+  return (
+    <article
+      className={cx(
+        'group/card relative flex min-w-0 flex-col gap-large',
+        fill,
+        beside && 'md:grid md:grid-cols-2 md:gap-xxlarge',
+        boxed && 'rounded-container p-large md:p-xxlarge',
+        hoverFill,
+        className,
+      )}
+    >
+      {(picturePlacement === 'top' || lead) && frame}
+      {beside ? <div className="flex min-w-0 flex-col gap-large">{content}</div> : content}
       {picturePlacement === 'foot' && frame}
     </article>
   );

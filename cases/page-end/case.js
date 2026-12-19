@@ -25,6 +25,12 @@ module.exports = {
       useWhen: 'A short closing line and its actions should stand alone at the end, over a soft glow.',
       example: 'centered.tsx',
     },
+    {
+      id: 'newer-older',
+      title: 'The newer post and the older one',
+      useWhen: 'Posts are read in date order, and neither neighbor matters more.',
+      example: 'newer-older.tsx',
+    },
   ],
   do: [
     "Follow the rule 'A marketing page asks for one main action, in the same words everywhere'. The closing block uses the same labels as the header and the hero.",
@@ -33,19 +39,21 @@ module.exports = {
     "Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.",
     'Put the block after the last section and before the `SiteFooter`.',
     'Use `Closing layout="centered"` inside `SiteSection glow="soft"` for `centered`.',
+    "Use two `LinkCard`s in `Grid columns={2}` for `newer-older`, the newer post first. Each `title` is the post's name, and the `caption` is 'Newer' or 'Older'. The newest post has only an older card and the oldest only a newer one, so leave the missing card out.",
   ],
   dont: [
-    'Do not use both blocks on one page. A page ends one way.',
+    'Do not use two of these on one page. A page ends one way.',
     'Do not add a new action that the header and the hero do not have.',
     'Do not close a reading page on a sign-up banner.',
     "Do not name the link 'Next'. Name the page.",
   ],
   native: 'On Apple a screen ends with its content. A flow moves on with a `NavigationLink` or a toolbar button. On Android use the same with a navigation bar.',
-  notBuiltYet: "Verified at origin/main. Commentify's website ends with a centered h2, a hand-made action row and a caption line, after plans that say 'Start with Pro' and 'Get started free' (Closing.tsx). Scindo's marketing page has no closing block: it ends with the FAQ and then the footer (page.tsx), so its last action is in the pricing tiers, 'Start free' and 'Choose Pro' on its own CTA button (cta-button.tsx). pricing-cta.tsx is unused. The ODS docs have no next link: pageNav.tsx is the 'On this page' list, and a search of its source finds no next or previous page link. jinhwankim.com already ends its pages this way: one `LinkCard` after the last section, such as 'More Design Agent', with a title and no caption (app/design-agent/scindo/page.js, app/design-translation/geocentric-clock/page.js).",
+  notBuiltYet: "Verified at origin/main. Commentify's website ends with a centered h2, a hand-made action row and a caption line, after plans that say 'Start with Pro' and 'Get started free' (Closing.tsx). Scindo's marketing page has no closing block: it ends with the FAQ and then the footer (page.tsx), so its last action is in the pricing tiers, 'Start free' and 'Choose Pro' on its own CTA button (cta-button.tsx). pricing-cta.tsx is unused. Scindo's blog post ends on a 'Try Scindo' block and then Newer and Older cards (blog/[slug]/page.tsx). The ODS docs have no next link: pageNav.tsx is the 'On this page' list, and a search of its source finds no next or previous page link. jinhwankim.com already ends its pages this way: one `LinkCard` after the last section, such as 'More Design Agent', with a title and no caption (app/design-agent/scindo/page.js, app/design-translation/geocentric-clock/page.js).",
   seenIn: [
     { product: 'Commentify website', path: 'src/components/Landing/Closing.tsx' },
     { product: 'Scindo', path: 'apps/marketing/src/app/page.tsx' },
     { product: 'Scindo', path: 'apps/marketing/src/app/cta-button.tsx' },
+    { product: 'Scindo', path: 'apps/marketing/src/app/blog/[slug]/page.tsx' },
     { product: 'jinhwankim.com', path: 'app/design-agent/scindo/page.js' },
   ],
 };

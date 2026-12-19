@@ -52,12 +52,24 @@ export const segmentIdleClasses = 'text-fg-primary hover:bg-background-accent200
 export const segmentDisabledSelectedClasses = 'text-fg-contrast';
 export const segmentDisabledIdleClasses = 'text-fg-disabled';
 
+// Glides the container sideways until the item is in view
+const glideTo = (container: HTMLElement, item: HTMLElement) => {
+  const left = item.offsetLeft;
+  const right = left + item.offsetWidth;
+  if (left < container.scrollLeft) {
+    container.scrollTo({ left: left - 4, behavior: 'smooth' });
+  } else if (right > container.scrollLeft + container.clientWidth) {
+    container.scrollTo({ left: right - container.clientWidth + 4, behavior: 'smooth' });
+  }
+};
+
 /**
  * Places a pill behind the item marked `data-tab-selected="true"` inside the container, keeps it
  * there as items resize, and scrolls a newly selected item into view. Pass the container's `ref`
- * and `children` (the effect runs again when they change).
+ * and `children` (the effect runs again when they change). `reveal` replaces how a newly
+ * selected item is scrolled into view.
  */
-export function useSlidingIndicator(children: unknown) {
+export function useSlidingIndicator(children: unknown, reveal: (container: HTMLElement, item: HTMLElement) => void = glideTo) {
   const containerRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLElement | null>(null);
   const [indicator, setIndicator] = useState<IndicatorRect | null>(null);
@@ -83,13 +95,7 @@ export function useSlidingIndicator(children: unknown) {
       // Items scroll horizontally instead of wrapping; keep a newly selected item in view
       if (selected !== selectedRef.current) {
         selectedRef.current = selected;
-        const left = selected.offsetLeft;
-        const right = left + selected.offsetWidth;
-        if (left < container.scrollLeft) {
-          container.scrollTo({ left: left - 4, behavior: 'smooth' });
-        } else if (right > container.scrollLeft + container.clientWidth) {
-          container.scrollTo({ left: right - container.clientWidth + 4, behavior: 'smooth' });
-        }
+        reveal(container, selected);
       }
     };
 

@@ -12,10 +12,11 @@ For: a marketing site
 - Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.
 - Put the block after the last section and before the `SiteFooter`.
 - Use `Closing layout="centered"` inside `SiteSection glow="soft"` for `centered`.
+- Use two `LinkCard`s in `Grid columns={2}` for `newer-older`, the newer post first. Each `title` is the post's name, and the `caption` is 'Newer' or 'Older'. The newest post has only an older card and the oldest only a newer one, so leave the missing card out.
 
 ## Don't
 
-- Do not use both blocks on one page. A page ends one way.
+- Do not use two of these on one page. A page ends one way.
 - Do not add a new action that the header and the hero do not have.
 - Do not close a reading page on a sign-up banner.
 - Do not name the link 'Next'. Name the page.
@@ -117,6 +118,39 @@ export default function PageEndCentered() {
           note="No card needed."
         />
       </SiteSection>
+    </PageShell>
+  );
+}
+```
+
+## Option: The newer post and the older one
+
+Use when: Posts are read in date order, and neither neighbor matters more.
+
+Uses: `Grid`, `LinkCard`, `PageHeader`, `PageShell`, `Paragraph`, `Stack`
+
+```tsx
+'use client';
+import PageShell from 'oneslash-design-system/components/pageShell';
+import PageHeader from 'oneslash-design-system/components/pageHeader';
+import Paragraph from 'oneslash-design-system/components/paragraph';
+import LinkCard from 'oneslash-design-system/components/linkCard';
+import { Grid, Stack } from 'oneslash-design-system/components/layout';
+
+export default function PageEndNewerOlder() {
+  return (
+    <PageShell>
+      <Stack gap="giant">
+        <Stack gap="xxlarge">
+          <PageHeader level={1} title="Take your notes with you" lede="Export a note or a whole workspace as PDF." />
+          <Paragraph tone="secondary">Open a note and choose Export. To take everything, open the workspace settings and export it all at once. The files keep the names of the notes, so you can find one later.</Paragraph>
+        </Stack>
+        {/* The posts on each side of this one by date, the newer one first. The newest post has only an older card and the oldest only a newer one. */}
+        <Grid columns={2}>
+          <LinkCard href="#agent-sources" title="Why the agent names its sources" caption="Newer" />
+          <LinkCard href="#members" title="Inviting people to a workspace" caption="Older" />
+        </Grid>
+      </Stack>
     </PageShell>
   );
 }

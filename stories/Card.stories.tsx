@@ -151,3 +151,44 @@ export const LinkCardsWithPicturesAtTheFoot: Story = {
     </Row>
   ),
 };
+
+// A lead card: the picture sits beside the words from md, above them on a phone. The newest post on a blog index.
+export const LeadCard: Story = {
+  name: "Lead card",
+  render: () => (
+    <Row columns={1}>
+      <Card
+        picturePlacement="start"
+        look="open"
+        href="#newest-post"
+        picture={<img src={hillside} alt="" />}
+        pictureRatio={16 / 9}
+        label="Product"
+        title="How Acme plans a week in ten minutes"
+        meta="Dana Lee"
+        body="Ben Carter walks through the notes, the plan and the dates that move together."
+      />
+    </Row>
+  ),
+};
+
+// The words are taller than the picture, so the picture fills its column and crops, with no gap under it.
+export const LeadCardWithLongWords: Story = {
+  name: "Lead card with long words",
+  render: () => (
+    <Row columns={1}>
+      <Card
+        picturePlacement="start"
+        href="#long-words"
+        picture={<img src={hillside} alt="" />}
+        icon="Sparkles"
+        label="Product"
+        tag={pro}
+        title="How Acme plans a week in ten minutes"
+        meta="Dana Lee"
+        body="Ben Carter walks through the notes, the plan and the dates that move together. Then he shows how one owner keeps every task on track, and what the team sees when a date slips. The last part covers sharing the plan with a client in one link."
+        checks={["Ten minutes", "One link", "No setup"]}
+      />
+    </Row>
+  ),
+};

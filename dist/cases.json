@@ -2019,7 +2019,8 @@
         "Put the newest post first and say so nowhere. The order is the date.",
         "Make each row of `list` the date as 'Nov 12, 2026' in a secondary caption `Paragraph`, the title as a `Link` and one line of `Paragraph` under it. A row is one link, so the title is the link and the line is not.",
         "Use `LinkCard` for `cards`, with `image`, `title`, `description` and the date as `caption`, in `Grid columns={2}`. Give the cover `alt=\"\"` when the title says what the post is about, because a cover's alt text joins the link's name.",
-        "Show 12 posts to a page. Past 12, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
+        "Show 12 posts to a page, except in `lead`: it shows 10 on page one (the lead and nine) and nine on each later page, with no lead. When there is a second page, add `Pagination` with `getHref`, such as `(p) => '/blog?page=' + p`, so each page has an address that works without script. Name it 'Blog pages'.",
+        "For `lead`, use `Card` with `href`, `label` for the date and `headingLevel={2}`: the lead with `picturePlacement=\"start\"` and the rest in `CardGrid columns={3}`. Every title is a level 2 heading, since posts are peers, and a later page has no lead. Give each cover `alt=\"\"`.",
         "Show `EmptyBox` with `size=\"large\"` when there are no posts yet: 'No posts yet', with `secondText` 'New posts appear here.' and no action.",
         "Follow the cases 'Empty search' and 'Load failure' for a search or a filter on the blog."
       ],
@@ -2056,6 +2057,21 @@
           "uses": [
             "Grid",
             "LinkCard",
+            "PageHeader",
+            "PageShell",
+            "Pagination",
+            "Stack"
+          ]
+        },
+        {
+          "id": "lead",
+          "title": "A lead post, then cards three across",
+          "useWhen": "Every post has a cover, and the newest one deserves the most room.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Card from 'oneslash-design-system/components/card';\nimport CardGrid from 'oneslash-design-system/components/cardGrid';\nimport Image from 'oneslash-design-system/components/image';\nimport Pagination from 'oneslash-design-system/components/pagination';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for the covers. A real post has its own picture.\nconst cover = (fill: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='${fill}'/%3E%3Crect x='80' y='80' width='300' height='200' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='120' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E`;\nconst fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];\n\n// Made-up posts, newest first. A real site loads one page of them from its own data.\nconst posts = [\n  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work', line: 'One piece of work and all of its talk, in one thread.' },\n  { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again', line: 'Pins stay at the top of a channel until you remove them.' },\n  { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources', line: 'An answer you can check is an answer you can use.' },\n  { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you', line: 'Export a note or a whole workspace as PDF.' },\n  { id: 'members', date: 'Oct 15, 2026', title: 'Inviting people to a workspace', line: 'Invite by email and choose what each person can do.' },\n  { id: 'plans', date: 'Oct 8, 2026', title: 'Choosing a plan', line: 'What each plan includes, and when to move up.' },\n  { id: 'search', date: 'Oct 1, 2026', title: 'Finding an old message', line: 'Search reads messages, notes and files together.' },\n  { id: 'channels', date: 'Sep 24, 2026', title: 'How channels work', line: 'Make a channel for each team or project.' },\n  { id: 'billing', date: 'Sep 17, 2026', title: 'Where your invoices are', line: 'Download any invoice from the billing page.' },\n  { id: 'dark-mode', date: 'Sep 10, 2026', title: 'Light, dark or follow the system', line: 'Pick a theme once and every page follows it.' },\n  { id: 'shortcuts', date: 'Sep 3, 2026', title: 'Keyboard shortcuts worth learning', line: 'Five keys that save the most time.' },\n  { id: 'welcome', date: 'Aug 27, 2026', title: 'Welcome to the Acme blog', line: 'What we will write about here.' },\n  { id: 'roadmap', date: 'Aug 20, 2026', title: 'What we are building next', line: 'A short look at the next three months.' },\n  { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team', line: 'Who we are and why we started.' },\n];\n\n// Page one is the newest post as a lead and nine more, so 10. Each later page has nine and no lead.\nconst FIRST_PAGE = 10;\nconst PAGE_SIZE = 9;\n\nconst pageStart = (page: number) => (page === 1 ? 0 : FIRST_PAGE + (page - 2) * PAGE_SIZE);\nconst pageEnd = (page: number) => (page === 1 ? FIRST_PAGE : pageStart(page) + PAGE_SIZE);\n\nexport default function BlogIndexLead() {\n  const [page, setPage] = useState(1);\n  const pageCount = 1 + Math.ceil((posts.length - FIRST_PAGE) / PAGE_SIZE);\n  const shown = posts.slice(pageStart(page), pageEnd(page));\n  const lead = page === 1 ? shown[0] : undefined;\n  const rest = lead ? shown.slice(1) : shown;\n  const picture = (post: (typeof posts)[number]) => (\n    <Image src={cover(fills[posts.indexOf(post) % fills.length])} alt=\"\" width={640} height={360} />\n  );\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Blog\" lede=\"Notes from the team on how Acme works and why.\" />\n        {/* Every post is a peer, so every title is a level 2 heading, the lead too. Page two has no lead and the same levels. */}\n        <Stack gap=\"large\">\n          {lead && (\n            <Card\n              href={`#${lead.id}`}\n              headingLevel={2}\n              label={lead.date}\n              title={lead.title}\n              body={lead.line}\n              picture={picture(lead)}\n              picturePlacement=\"start\"\n            />\n          )}\n          <CardGrid columns={3}>\n            {rest.map((post) => (\n              <Card\n                key={post.id}\n                href={`#${post.id}`}\n                headingLevel={2}\n                label={post.date}\n                title={post.title}\n                body={post.line}\n                picture={picture(post)}\n                pictureRatio={16 / 9}\n              />\n            ))}\n          </CardGrid>\n        </Stack>\n        {/* A real blog passes an address that works without script, such as '/blog?page=2'. The example keeps the page in its hash. */}\n        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} getHref={(p) => `#page-${p}`} aria-label=\"Blog pages\" />\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "CardGrid",
+            "Image",
             "PageHeader",
             "PageShell",
             "Pagination",
@@ -2382,12 +2398,14 @@
       "do": [
         "Use `PageHeader` with `level={1}`: the title 'Changelog' is the one level 1 heading, with a `lede` that says the order.",
         "Put the newest entry first.",
-        "Make each entry a level 2 `Heading` with an `id` of its own. A link to `/changelog#pin-a-message` goes straight to it. `PageShell` gives it a scroll margin under a header only when it has an `aside`, as `one-page` does.",
+        "Make each entry a level 2 `Heading` with an `id` of its own, or level 3 in `month-row`. A link to `/changelog#pin-a-message` goes straight to it. `PageShell` gives it a scroll margin under a header only when it has an `aside`, as `one-page` does. In `month-row` the row gives it.",
         "Put the entry's kind and its date under its heading: a `Tag` ('New' in success, 'Improved' in info, 'Fixed' in the default color) and the date as 'Nov 12, 2026'. Both are plain text a screen reader reads.",
         "List what changed in a `List` with `marker=\"dot\"`, one change to a line, in words a customer uses.",
         "Put `OnThisPage` in the `aside` of `PageShell` for `one-page`, with the entries' titles, so a long log has a list of entries beside it.",
         "Show one month in `by-month`, and use `Pagination` with `getHref`, one page for each month, so the month is in the address (`'/changelog?month=2026-10'`). Name it 'Months', and say the month in the `lede`: 'October 2026, newest first.'",
-        "Make Next go to the older month in `by-month`, as it does on the blog, so a person reads back in time."
+        "Make Next go to the older month in `by-month`, as it does on the blog, so a person reads back in time.",
+        "Make each month a level 2 `Heading` with an `id` in `month-row`, such as 'October 2026', with its entries under it.",
+        "Put `OnThisPage layout=\"row\"` named 'Months' over the months in `month-row`, right inside the element that holds them, so it stays under the header as the page scrolls. Give it the entries too, with `level: 3`. The row does not draw them, and a link to one then lands below the row."
       ],
       "dont": [
         "Do not leave an entry without a date. A person needs to know how old a change is.",
@@ -2395,6 +2413,7 @@
         "Do not use an `Accordion` for the entries. A person looks for a change with find in page.",
         "Do not name a kind that is a feeling, such as 'Exciting'. Use New, Improved or Fixed.",
         "Do not move the month by script only. The address must change, so a month can be shared and the Back button works.",
+        "Do not use `TabsContainer` for the months in `month-row`. They move on one page and change no panel, and a link gives each month an address.",
         "Do not add an infinite scroll. It hides the footer and the older months."
       ],
       "native": "On Apple show the log in a `List` with a section for each month. On Android use a `LazyColumn` with sticky month headers.",
@@ -2428,6 +2447,23 @@
             "PageHeader",
             "PageShell",
             "Pagination",
+            "Paragraph",
+            "Stack",
+            "Tag"
+          ]
+        },
+        {
+          "id": "month-row",
+          "title": "A row of months over one page",
+          "useWhen": "A few months fit on one page, and people look for a month.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport OnThisPage from 'oneslash-design-system/components/onThisPage';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Tag from 'oneslash-design-system/components/tag';\nimport List from 'oneslash-design-system/components/list';\nimport { Cluster, Stack } from 'oneslash-design-system/components/layout';\n\ntype Kind = 'New' | 'Improved' | 'Fixed';\n\n// Made-up entries, newest first, under the month they came out in.\n// The prefix keeps ids unique where several examples share a page. A real site uses the slug: '/changelog#pin-a-message'.\nconst months: { id: string; label: string; entries: { id: string; date: string; kind: Kind; title: string; changes: string[] }[] }[] = [\n  {\n    id: 'changelog-month-2026-11',\n    label: 'November 2026',\n    entries: [\n      { id: 'changelog-month-row-pin-a-message', date: 'Nov 12, 2026', kind: 'New', title: 'Pin a message to a channel', changes: ['Pin any message from its menu. Pins show at the top of the channel.', 'A channel holds up to 10 pins. Unpin one to add another.'] },\n      { id: 'changelog-month-row-faster-notes', date: 'Nov 5, 2026', kind: 'Improved', title: 'Notes open faster', changes: ['A long note shows its first screen at once.', 'Search results open on the line that matched.'] },\n    ],\n  },\n  {\n    id: 'changelog-month-2026-10',\n    label: 'October 2026',\n    entries: [\n      { id: 'changelog-month-row-export-fix', date: 'Oct 29, 2026', kind: 'Fixed', title: 'Export keeps the order of a note', changes: ['A PDF export no longer puts a list after the text that followed it.', 'An export with a table no longer cuts off the last column.'] },\n      { id: 'changelog-month-row-agent-sources', date: 'Oct 22, 2026', kind: 'New', title: 'The agent names its sources', changes: ['Every answer lists the notes and messages it used.', 'Open a source from the list to see it in place.'] },\n      { id: 'changelog-month-row-invite-fix', date: 'Oct 15, 2026', kind: 'Fixed', title: 'Invitations to a second address', changes: ['An invitation sent to an address with a plus sign now arrives.'] },\n      { id: 'changelog-month-row-task-filters', date: 'Oct 8, 2026', kind: 'Improved', title: 'Task filters stay as you left them', changes: ['A task list opens with the filters you used last.'] },\n    ],\n  },\n  {\n    id: 'changelog-month-2026-09',\n    label: 'September 2026',\n    entries: [\n      { id: 'changelog-month-row-dark-theme', date: 'Sep 17, 2026', kind: 'New', title: 'A dark theme', changes: ['Choose light, dark or the system setting in your profile.'] },\n      { id: 'changelog-month-row-channel-order', date: 'Sep 3, 2026', kind: 'Fixed', title: 'Channels keep their order', changes: ['The sidebar no longer re-sorts a channel you moved.'] },\n    ],\n  },\n];\n\nconst kindColor = { New: 'success', Improved: 'info', Fixed: 'default' } as const;\n\n// The row draws the months only. With the entries in it too, a link to an entry lands below the row.\nconst items = months.flatMap((month) => [\n  { id: month.id, label: month.label },\n  ...month.entries.map(({ id, title }) => ({ id, label: title, level: 3 as const })),\n]);\n\nexport default function ChangelogMonthRow() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Changelog\" lede=\"What changed in Acme, newest first.\" />\n        {/* Right inside the element that holds the months, so it stays in view until the last one ends. */}\n        <OnThisPage layout=\"row\" items={items} aria-label=\"Months\" />\n        {months.map((month) => (\n          <Stack key={month.id} gap=\"xxlarge\">\n            <Heading level={2} size=\"h4\" id={month.id}>{month.label}</Heading>\n            <Stack gap=\"huge\">\n              {month.entries.map((entry) => (\n                <Stack key={entry.id} gap=\"large\">\n                  <Heading level={3} size=\"h5\" id={entry.id}>{entry.title}</Heading>\n                  <Cluster>\n                    <Tag variant=\"contained\" size=\"small\" color={kindColor[entry.kind]} label={entry.kind} />\n                    <Paragraph tone=\"secondary\" size=\"body2\" measure=\"none\">{entry.date}</Paragraph>\n                  </Cluster>\n                  <List marker=\"dot\" size=\"body1\" items={entry.changes} />\n                </Stack>\n              ))}\n            </Stack>\n          </Stack>\n        ))}\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Heading",
+            "List",
+            "OnThisPage",
+            "PageHeader",
+            "PageShell",
             "Paragraph",
             "Stack",
             "Tag"
@@ -2762,21 +2798,24 @@
       "do": [
         "Follow the rule 'A site promises only what the app does, in the app's words': name each feature as the app names it.",
         "Open the page with `PageHeader` at level 1. Name both products in the title.",
-        "Put a short 'When to pick which' section next, in a `Grid` of two `Surface`s, one for each product.",
+        "Put a short 'When to pick which' section next, in a `Grid` of two `Surface`s, one for each product. In `highlight` it comes after the table, as three `Card`s with `checks`: one for each product, and between them one with `accent` for using both.",
         "Be fair to the other product. Say what it does well, and when a visitor should pick it.",
-        "Put the table in `TableContainer` with an `aria-label` and a `minWidth`, as the case 'Plan comparison' does, so it scrolls in its region on a phone.",
+        "Put the table in `TableContainer` with an `aria-label` and a `minWidth`, as the case 'Plan comparison' does, so it scrolls in its region on a phone. In `highlight` use `minWidth=\"18rem\"`, so both products are in view on a phone and a pick shows at once.",
         "Put each feature in `TableCell rowHeader`, so a screen reader says it with each cell.",
         "Write 'Yes' and 'No' here, since each column is a product, not a plan. Add a short note when it helps, such as 'Yes, up to 3 members'.",
         "Give every claim about the other product a source. Name it in the cell by number, such as 'Yes, on Team (Source 5)'.",
         "List the sources under the table, numbered, as `Link`s with `announceNewTab`. Keep them out of the table, so its region scrolls alone.",
         "Say when the sources were checked, above the list: 'Checked on Nov 16, 2026, on Plumvale's public pages.'",
-        "Ask for one main action, as the rule 'A marketing page asks for one main action, in the same words everywhere' says: 'Sign Up'."
+        "Ask for one main action, as the rule 'A marketing page asks for one main action, in the same words everywhere' says: 'Sign Up'.",
+        "Put a `SegmentedControl` named 'Highlight' right over the table in `highlight`, with 'Both' and the name of each product. Start on 'Both', with no column filled.",
+        "Set `highlighted` to true on the picked column's header and on each of its cells, and to false on the other product's, so the fill fades in and out."
       ],
       "dont": [
         "Do not add a row about the other product with no source.",
         "Do not show a check mark or a cross with no words.",
         "Do not leave out the rows where the other product does better.",
         "Do not compare against a plan or a price of your own that the app does not have.",
+        "Do not hide or fade a column in `highlight`. The other side stays as easy to read.",
         "Do not compare more than two products on one page. Make one page for each."
       ],
       "native": "On Apple and Android an app has no comparison page. It lives on the site.",
@@ -2800,6 +2839,33 @@
             "SectionIntro",
             "Stack",
             "Surface",
+            "TableCell",
+            "TableContainer",
+            "TableHeader",
+            "TableHeaderCell",
+            "TableRow",
+            "formatMoney"
+          ]
+        },
+        {
+          "id": "highlight",
+          "title": "Table with a switch that fills one side",
+          "useWhen": "The table is long, and a visitor reads one side at a time.",
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport SegmentedControl from 'oneslash-design-system/components/segmentedControl';\nimport Card from 'oneslash-design-system/components/card';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport Button from 'oneslash-design-system/components/button';\nimport Link from 'oneslash-design-system/components/link';\nimport TableContainer from 'oneslash-design-system/components/tableContainer';\nimport TableHeader from 'oneslash-design-system/components/tableHeader';\nimport TableHeaderCell from 'oneslash-design-system/components/tableHeaderCell';\nimport TableRow from 'oneslash-design-system/components/tableRow';\nimport TableCell from 'oneslash-design-system/components/tableCell';\nimport { formatMoney } from 'oneslash-design-system/components/formatNumber';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\nconst sides = [\n  { value: 'both', label: 'Both' },\n  { value: 'acme', label: 'Acme' },\n  { value: 'plumvale', label: 'Plumvale' },\n];\n\n// Every claim about Plumvale comes from one of its public pages, listed under the table by number.\nconst sources = [\n  { label: 'Plumvale pricing', href: 'https://plumvale.example/pricing' },\n  { label: 'Plumvale plan limits', href: 'https://plumvale.example/help/limits' },\n  { label: 'Plumvale agent help', href: 'https://plumvale.example/help/agent' },\n  { label: 'Plumvale export help', href: 'https://plumvale.example/help/export' },\n  { label: 'Plumvale security', href: 'https://plumvale.example/security' },\n  { label: 'Plumvale downloads', href: 'https://plumvale.example/download' },\n];\n\n// Acme's cells use the plan names, prices and limits of the cases 'Plan picker' and 'Pricing section'.\n// Each Plumvale cell names its source by number, in words a screen reader reads with the cell.\nconst rows: { feature: string; acme: string; plumvale: string; source: number }[] = [\n  { feature: 'Price', acme: `Pro, ${formatMoney(8)} per member per month`, plumvale: `Team, ${formatMoney(10)} per member per month`, source: 1 },\n  { feature: 'Free plan', acme: 'Yes, up to 3 members', plumvale: 'No, a 30-day trial', source: 1 },\n  { feature: 'AI agent responses', acme: '1,000 a month on Pro', plumvale: '500 a month on Team', source: 2 },\n  { feature: 'Agent asks before it changes work', acme: 'Yes', plumvale: 'No', source: 3 },\n  { feature: 'Export to PDF', acme: 'Yes, on Pro', plumvale: 'Yes, on Team', source: 4 },\n  { feature: 'Single sign-on', acme: 'No', plumvale: 'Yes, on Team', source: 5 },\n  { feature: 'Desktop app that works offline', acme: 'No', plumvale: 'Yes', source: 6 },\n];\n\n// Fair to both: each says when a visitor should pick it, and the middle card says when to use the two together.\nconst picks = [\n  {\n    title: 'Pick Acme when',\n    checks: ['Your team plans its work in threads.', 'You want an agent that reads the thread and asks before it changes shared work.', 'A small team wants a free plan.'],\n  },\n  {\n    title: 'Pick both when',\n    checks: ['One team plans in threads and another writes long documents.', 'You want to try Acme on one project before you move the rest.'],\n    accent: true,\n  },\n  {\n    title: 'Pick Plumvale when',\n    checks: ['Your team works mostly in long documents.', 'You need single sign-on today.', 'You want a desktop app that works offline.'],\n  },\n];\n\nexport default function ComparisonPageHighlight() {\n  const [side, setSide] = useState('both');\n  // True or false, never left out, so the fill fades in and out\n  const acme = side === 'acme';\n  const plumvale = side === 'plumvale';\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <Stack gap=\"xxlarge\">\n          <PageHeader\n            level={1}\n            eyebrow=\"Compare\"\n            title=\"Acme and Plumvale\"\n            lede=\"Both help a team plan its work with an AI agent. Here is where they differ, so you can pick the one that fits.\"\n          />\n          {/* The one main action, with the same label as the rest of the site. */}\n          <Cluster>\n            <Button size=\"large\" type=\"primary\" state=\"enabled\" label=\"Sign Up\" href=\"/sign-up\" />\n          </Cluster>\n        </Stack>\n        <PageSection gap=\"xxlarge\">\n          <SectionIntro id=\"comparison-page-highlight-features\" name=\"Feature by feature\" />\n          <Stack gap=\"large\">\n            {/* Fills one column and leaves the other as it is, so both stay easy to read. */}\n            <Cluster>\n              <SegmentedControl aria-label=\"Highlight\" width=\"fit\" options={sides} value={side} onChange={setSide} />\n            </Cluster>\n            <Stack gap=\"medium\">\n              {/* Narrow enough that both products are in view on a phone, so a pick shows at once. */}\n              <TableContainer aria-label=\"Acme and Plumvale compared\" minWidth=\"18rem\">\n                <TableHeader>\n                  <TableRow>\n                    <TableHeaderCell>Feature</TableHeaderCell>\n                    <TableHeaderCell highlighted={acme}>Acme</TableHeaderCell>\n                    <TableHeaderCell highlighted={plumvale}>Plumvale</TableHeaderCell>\n                  </TableRow>\n                </TableHeader>\n                {rows.map((row) => (\n                  <TableRow key={row.feature}>\n                    <TableCell rowHeader>{row.feature}</TableCell>\n                    <TableCell highlighted={acme}>{row.acme}</TableCell>\n                    <TableCell highlighted={plumvale}>{`${row.plumvale} (Source ${row.source})`}</TableCell>\n                  </TableRow>\n                ))}\n              </TableContainer>\n              {/* The sources sit under the table, out of its scroll region. Another site opens in a new tab and says so. */}\n              <Stack gap=\"small\">\n                <Paragraph size=\"body2\" tone=\"secondary\" measure=\"none\">Sources for Plumvale. Checked on Nov 16, 2026, on Plumvale's public pages.</Paragraph>\n                <List\n                  size=\"body2\"\n                  marker=\"number\"\n                  items={sources.map((src) => (\n                    <Link key={src.href} href={src.href} size=\"body2\" openInNewTab announceNewTab>{src.label}</Link>\n                  ))}\n                />\n              </Stack>\n            </Stack>\n          </Stack>\n        </PageSection>\n        <PageSection gap=\"xxlarge\">\n          <SectionIntro id=\"comparison-page-highlight-pick\" name=\"When to pick which\" />\n          <Grid columns={3}>\n            {picks.map((pick) => (\n              <Card key={pick.title} title={pick.title} checks={pick.checks} accent={pick.accent} />\n            ))}\n          </Grid>\n        </PageSection>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Button",
+            "Card",
+            "Cluster",
+            "Grid",
+            "Link",
+            "List",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "SegmentedControl",
+            "Stack",
             "TableCell",
             "TableContainer",
             "TableHeader",
@@ -5534,9 +5600,9 @@
       "situation": "A person reads the terms or the privacy policy to find one answer in it, or reads all of it before they agree.",
       "do": [
         "Put an info `Alert` first with the words 'Sample text. This is not a real agreement.' on any page whose text is an example. Set `autoDismiss={false}`, so it stays. A real page has no such line and uses text written for the company.",
-        "Use `PageHeader` with `level={1}`: one level 1 title, 'Terms of service', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.",
-        "Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page.",
-        "Put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with the same labels as the headings.",
+        "Use `PageHeader` with `level={1}`: one level 1 title, 'Terms of service' or 'Privacy policy', and `facts` with 'Last updated' 'Nov 16, 2026'. The date is the date of the text, not of the last deploy.",
+        "Number the sections as level 2 headings: '1. Using Acme'. Give each an `id`, in the same order as the list beside the page, if there is one. `PageShell` gives it a scroll margin under a sticky header only when it has an `aside`, as `sections` does. In `plain` a link to a section can land behind that header.",
+        "In `sections`, put `OnThisPage` in the `aside` of `PageShell`, as the case 'On this page' says, with the same labels as the headings.",
         "Write paragraphs and `List`s at reading width, one idea to a paragraph. Use `marker=\"dot\"` for what a term covers and `marker=\"number\"` for steps in order.",
         "Name who the text is between, once, in the first section: 'Acme' and 'you'.",
         "End with a Contact section that names `help@acme.example` as the only address.",
@@ -5547,7 +5613,7 @@
         "Do not set each section in a card. A long text reads best in one column, with the headings doing the work.",
         "Do not copy the text of another company. A real page uses text a lawyer wrote for the company.",
         "Do not write a date without a year, or only \"recently updated\".",
-        "Do not rely on the list of sections to make the page readable. It sits beside the page from the `xl` breakpoint, and a phone reads in order."
+        "In `sections`, do not rely on the list of sections to make the page readable. It sits beside the page from the `xl` breakpoint, and a phone reads in order."
       ],
       "native": "On Apple open the text in an `SFSafariViewController`, so the address is the real one. On Android open it in a Custom Tab.",
       "options": [
@@ -5561,6 +5627,21 @@
             "Heading",
             "List",
             "OnThisPage",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack"
+          ]
+        },
+        {
+          "id": "plain",
+          "title": "Numbered sections in one column",
+          "useWhen": "The text is short, up to about five sections.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Alert from 'oneslash-design-system/components/alert';\nimport Heading from 'oneslash-design-system/components/heading';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport { Stack } from 'oneslash-design-system/components/layout';\n\n// Generic sample text for a made-up service. A real page uses text written for the company.\nexport default function LegalPagePlain() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <Alert type=\"info\" variant=\"inline\" message=\"Sample text. This is not a real agreement.\" autoDismiss={false} />\n        <PageHeader level={1} title=\"Privacy policy\" facts={[{ label: 'Last updated', value: 'Nov 16, 2026' }]} />\n        {/* Five short sections in one column, with no list beside them. The headings still have ids, so a section has an address.\n            With no aside, PageShell gives them no scroll margin, so under a sticky header a link can land behind it. */}\n        <Stack gap=\"xxlarge\">\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-keep\">1. What we keep</Heading>\n            <Paragraph>This policy is between Acme and you. We keep what you give us and a little about how you use the service.</Paragraph>\n            <List marker=\"dot\" size=\"body1\" items={['Your name and email address.', 'The notes and messages you write.', 'The pages you open, so we can fix what breaks.']} />\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-why\">2. Why we keep it</Heading>\n            <Paragraph>We use it to run Acme, to keep it safe and to tell you about changes that matter to you. We do not sell it.</Paragraph>\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-sharing\">3. Who sees it</Heading>\n            <Paragraph>The people you choose see your notes and messages. A few companies help us run the service, such as the one that stores files. They may use your data only for that work.</Paragraph>\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-time\">4. How long we keep it</Heading>\n            <Paragraph>We keep it while your account is open. When you delete your account, your content leaves our systems within 30 days.</Paragraph>\n          </Stack>\n          <Stack gap=\"large\">\n            <Heading level={2} size=\"h5\" id=\"legal-page-contact\">5. Contact</Heading>\n            <Paragraph>Write to help@acme.example to see, fix or delete what we keep about you.</Paragraph>\n          </Stack>\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Alert",
+            "Heading",
+            "List",
             "PageHeader",
             "PageShell",
             "Paragraph",
@@ -5958,12 +6039,12 @@
         "Make each section a `SectionIntro`, whose name is the level 2 heading and gets an id for a link. Put the body under it as `Paragraph`s at reading width.",
         "Show the decisions or steps of a case study as `NumberedRow`s, each with a short title and the reason beneath it.",
         "Put further reading in a `List` of `Link`s, each named for the page it goes to.",
-        "End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads'.",
+        "End the page as the case 'Page end' says: one `LinkCard` that names the next page to read, with the caption 'Next: Task threads', or the two cards of `newer-older` in `with-posts`.",
         "Put `OnThisPage` in the `aside` of `PageShell` for `with-contents`, as the case 'On this page' says. Give every `SectionIntro` an `id` and pass the same ids and names as the items.",
         "Make the page read in order without the list. Below the `xl` breakpoint the list is not shown, and a phone scrolls."
       ],
       "dont": [
-        "Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article`, and they find the sections by scrolling.",
+        "Do not pick `with-contents` for a post of two to four sections that people read through. Pick `article` or `with-posts`, and they find the sections by scrolling.",
         "Do not put the list of sections in the page as well as beside it.",
         "Do not set the text wider than reading width. Let the figure and the numbered rows use the column.",
         "Do not end the page on a sign-up banner. A reader who finished the page wants the next thing to read.",
@@ -6041,6 +6122,41 @@
             "Stack",
             "Surface",
             "Tag"
+          ]
+        },
+        {
+          "id": "with-posts",
+          "title": "With a list of posts beside it",
+          "useWhen": "Readers go from post to post, and the post is short enough to need no list of its own sections.",
+          "do": [
+            "Put the list in the `aside` of `PageShell` with `asideSide=\"start\"`, so it is on the left. It shows from the `xl` breakpoint. Below that, the cards at the end take a reader from post to post.",
+            "Make the list a `Navigation` named 'Posts' of `MenuItem`s with `href`, newest first. Mark the open post with `isSelected` and `aria-current=\"page\"`. A title stays on one line and a long one is cut at the end, so start a title with the words that tell it apart.",
+            "Put a `TextField` with `type=\"search\"` and `aria-label=\"Filter posts\"` at the top of the `Navigation`, over the posts. It narrows the list by title as a person types.",
+            "When nothing matches, show the words too, as 'No posts match \"invoice\"', in a `Paragraph` with `role=\"status\"` that is on the page before its words change. The list is narrow, so this line takes the place of the `EmptyBox` in the case 'Empty search', and clearing the field brings the posts back. The post stays as it is.",
+            "End on the two cards of `newer-older` from the case 'Page end', for the posts on each side of the open one in the list. Then put a `Link` 'Back to top'.",
+            "Link 'Back to top' to an id on what holds the whole page, so the scroll and the next Tab both start at the top. On a site with a sticky header, that is the `<body>` or a wrapper around the header and the page, not the header."
+          ],
+          "dont": [
+            "Do not give the filter Cmd+K. That key is for the site search.",
+            "Do not put 'Back to top' in a Button that floats over the text."
+          ],
+          "source": "'use client';\nimport { useState } from 'react';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Navigation from 'oneslash-design-system/components/navigation';\nimport MenuItem from 'oneslash-design-system/components/menuItem';\nimport TextField from 'oneslash-design-system/components/textField';\nimport Figure from 'oneslash-design-system/components/figure';\nimport Image from 'oneslash-design-system/components/image';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport Link from 'oneslash-design-system/components/link';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { Cluster, Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// A stand-in for the hero picture. A real page passes its own.\nconst hero =\n  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23f1ece4'/%3E%3Crect x='200' y='110' width='880' height='300' rx='24' fill='%23ffffff'/%3E%3Crect x='250' y='170' width='620' height='20' rx='10' fill='%23aab8c6'/%3E%3Crect x='250' y='225' width='720' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='250' y='265' width='560' height='16' rx='8' fill='%23c2cfdb'/%3E%3Crect x='200' y='450' width='420' height='160' rx='24' fill='%232f6b4f'/%3E%3Crect x='660' y='450' width='420' height='160' rx='24' fill='%23dfe7ef'/%3E%3C/svg%3E\";\n\n// Made-up posts, newest first. A real site loads them from its own data.\nconst posts = [\n  { id: 'task-threads', date: 'Nov 12, 2026', title: 'How task threads work' },\n  { id: 'pinning', date: 'Nov 5, 2026', title: 'Pin what people need to find again' },\n  { id: 'agent-sources', date: 'Oct 29, 2026', title: 'Why the agent names its sources' },\n  { id: 'notes-export', date: 'Oct 22, 2026', title: 'Take your notes with you' },\n  { id: 'members', date: 'Oct 15, 2026', title: 'Inviting people to a workspace' },\n  { id: 'plans', date: 'Oct 8, 2026', title: 'Choosing a plan' },\n  { id: 'search', date: 'Oct 1, 2026', title: 'Finding an old message' },\n  { id: 'channels', date: 'Sep 24, 2026', title: 'How channels work' },\n  { id: 'billing', date: 'Sep 17, 2026', title: 'Where your invoices are' },\n  { id: 'dark-mode', date: 'Sep 10, 2026', title: 'Light, dark or follow the system' },\n  { id: 'shortcuts', date: 'Sep 3, 2026', title: 'Keyboard shortcuts worth learning' },\n  { id: 'welcome', date: 'Aug 27, 2026', title: 'Welcome to the Acme blog' },\n  { id: 'roadmap', date: 'Aug 20, 2026', title: 'What we are building next' },\n  { id: 'hello', date: 'Aug 13, 2026', title: 'Hello from the team' },\n];\n\n// The open post. Its neighbors by date are the ones beside it in the list.\nconst index = posts.findIndex((post) => post.id === 'agent-sources');\nconst open = posts[index];\nconst newer = posts[index - 1];\nconst older = posts[index + 1];\n\nexport default function LongFormPageWithPosts() {\n  const [query, setQuery] = useState('');\n  const words = query.trim().toLowerCase();\n  const shown = posts.filter((post) => post.title.toLowerCase().includes(words));\n  return (\n    <PageShell\n      id=\"long-form-page-top\"\n      asideSide=\"start\"\n      aside={\n        <Navigation aria-label=\"Posts\">\n          <Stack gap=\"medium\">\n            {/* Inside the Navigation, whose padding leaves room for the focus outline. The aside scrolls, so it cuts off what reaches past its edge. */}\n            <TextField\n              id=\"long-form-page-filter\"\n              type=\"search\"\n              size=\"small\"\n              aria-label=\"Filter posts\"\n              placeholder=\"Filter posts\"\n              value={query}\n              onChange={(e) => setQuery(e.target.value)}\n            />\n            {shown.length > 0 && (\n              <Stack gap=\"small\">\n                {shown.map((post) => (\n                  <MenuItem\n                    key={post.id}\n                    size=\"small\"\n                    href={`#${post.id}`}\n                    label={post.title}\n                    isSelected={post === open}\n                    aria-current={post === open ? 'page' : undefined}\n                  />\n                ))}\n              </Stack>\n            )}\n            {/* Always on the page, so a screen reader hears its words when they change */}\n            <Paragraph role=\"status\" tone=\"secondary\" size=\"body2\" measure=\"none\">{shown.length === 0 ? `No posts match \"${query.trim()}\"` : ''}</Paragraph>\n          </Stack>\n        </Navigation>\n      }\n    >\n      <Stack gap=\"giant\">\n        <PageHeader\n          level={1}\n          title={open.title}\n          lede=\"An answer you can check is an answer you can use.\"\n          facts={[\n            { label: 'Published', value: open.date },\n            { label: 'Reading time', value: '3 minutes' },\n            { label: 'Author', value: 'Ben Carter' },\n          ]}\n        />\n        <Figure crop={16 / 9} caption=\"An answer, with the note and the message it came from.\">\n          <Image src={hero} alt=\"An answer in a channel, with two sources under it\" width={1280} height={720} />\n        </Figure>\n        <PageSection>\n          <SectionIntro id=\"long-form-page-trust\" name=\"Trust comes from checking\" statement=\"People do not trust an answer because it sounds right.\">\n            <Paragraph>They trust it when they can open the note it came from and read the line for themselves. So every answer names the notes and the messages it used.</Paragraph>\n          </SectionIntro>\n        </PageSection>\n        <PageSection>\n          <SectionIntro id=\"long-form-page-no-source\" name=\"When there is no source\">\n            <Paragraph>Sometimes the workspace has no answer. Then the agent says so and names where it looked.</Paragraph>\n            <Paragraph>That is more useful than a guess. You know the answer is not written down yet, and you can ask the person who knows.</Paragraph>\n          </SectionIntro>\n        </PageSection>\n        {/* The end of the post. The newest post has only an older card and the oldest only a newer one, so a missing card is left out. */}\n        <Stack gap=\"xlarge\">\n          <Grid columns={2}>\n            {newer && <LinkCard href={`#${newer.id}`} title={newer.title} caption=\"Newer\" />}\n            {older && <LinkCard href={`#${older.id}`} title={older.title} caption=\"Older\" />}\n          </Grid>\n          {/* The id is on the whole page, so the next Tab starts from the top too. With a SiteHeader, put it on what holds the header and the page. */}\n          <Cluster>\n            <Link href=\"#long-form-page-top\">Back to top</Link>\n          </Cluster>\n        </Stack>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Cluster",
+            "Figure",
+            "Grid",
+            "Image",
+            "Link",
+            "LinkCard",
+            "MenuItem",
+            "Navigation",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "TextField"
           ]
         }
       ]
@@ -7241,7 +7357,7 @@
         "Show the same line for an address that is already on the list, so the form never tells who is subscribed.",
         "Confirm by email before sending anything, as the case 'Check your email' says.",
         "Say how often the email comes and how to leave, in `section`: 'One email a month with what shipped. Leave any time from the link in each email.'",
-        "Put `section` after the post's text and before the case 'Page end' `next-link`, which still ends the page. It asks for an email, not an account, so it is not a sign-up banner.",
+        "Put `section` after the post's text and before `next-link` or `newer-older` from the case 'Page end', which still ends the page. It asks for an email, not an account, so it is not a sign-up banner.",
         "Put the sign-up above the footer, not in it, as the case 'Site footer' says. The footer's 'Newsletter' link goes to a page with this form."
       ],
       "dont": [
@@ -7780,12 +7896,13 @@
       ],
       "situation": "A person reads a long page and wants to see its sections, jump to one and know which one they are in.",
       "do": [
-        "Put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.",
+        "Unless it is a row, put `OnThisPage` in the `aside` of `PageShell`. It sticks below a `SiteHeader` and shows from `xl`. `PageShell` gives each level 2 and 3 heading with an `id` a scroll margin, so `#sharing` lands below the header.",
+        "Put a few short labels, such as months, in one sticky line with `layout=\"row\"`, as the case 'Changelog' does. A phone shows it too.",
         "Build `items` from the headings of the page, in page order: the level 2 headings and the level 3 headings under them. Give each heading an `id`.",
         "Use it when the page has two items or more. With fewer it renders nothing.",
         "Keep the labels the same as the headings, in the same case.",
         "Name the nav 'On this page', which is the default, or pass an `aria-label` that fits the page.",
-        "Let a click scroll the heading to just under the header and keep its item current until the scroll ends. With reduced motion it jumps.",
+        "Let a click scroll the heading to just under the header, or the row, and keep its item current until the scroll ends. With reduced motion it jumps.",
         "Pass `history=\"replace\"` when Back should leave the page, such as a page that closes by going back. Keep the default when a person should be able to go back to where they were reading.",
         "Pass `keepInView` when images or other content above a section can load late and push it down.",
         "Keep the aside to the list. A phone does not show it, so the page must read in order without it. The sections are not places: on a phone the person scrolls to them."
@@ -7794,7 +7911,7 @@
         "Do not take the arrow keys to jump between sections. They scroll the page and move the cursor in a field.",
         "Do not list a page with one section.",
         "Do not add the items by hand for a page whose headings change. Build them from the headings.",
-        "Do not mark the current item with color only. The bar beside it moves too.",
+        "Do not mark the current item with color only. The bar moves too.",
         "Do not put a second contents list in the page."
       ],
       "native": "On Apple use a `ScrollViewReader` with a `Menu` or `List` of sections that scrolls to an id. On Android use a `LazyColumn` with a `scrollToItem` list.",
@@ -8148,10 +8265,11 @@
         "Write the heading as a statement the visitor can say yes to, and the lede as the one doubt it removes.",
         "Use one `LinkCard` for `next-link`, with the next page's title and a caption that says it is next: 'Next: Task threads'.",
         "Put the block after the last section and before the `SiteFooter`.",
-        "Use `Closing layout=\"centered\"` inside `SiteSection glow=\"soft\"` for `centered`."
+        "Use `Closing layout=\"centered\"` inside `SiteSection glow=\"soft\"` for `centered`.",
+        "Use two `LinkCard`s in `Grid columns={2}` for `newer-older`, the newer post first. Each `title` is the post's name, and the `caption` is 'Newer' or 'Older'. The newest post has only an older card and the oldest only a newer one, so leave the missing card out."
       ],
       "dont": [
-        "Do not use both blocks on one page. A page ends one way.",
+        "Do not use two of these on one page. A page ends one way.",
         "Do not add a new action that the header and the hero do not have.",
         "Do not close a reading page on a sign-up banner.",
         "Do not name the link 'Next'. Name the page."
@@ -8196,6 +8314,20 @@
             "Closing",
             "PageShell",
             "SiteSection"
+          ]
+        },
+        {
+          "id": "newer-older",
+          "title": "The newer post and the older one",
+          "useWhen": "Posts are read in date order, and neither neighbor matters more.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport LinkCard from 'oneslash-design-system/components/linkCard';\nimport { Grid, Stack } from 'oneslash-design-system/components/layout';\n\nexport default function PageEndNewerOlder() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <Stack gap=\"xxlarge\">\n          <PageHeader level={1} title=\"Take your notes with you\" lede=\"Export a note or a whole workspace as PDF.\" />\n          <Paragraph tone=\"secondary\">Open a note and choose Export. To take everything, open the workspace settings and export it all at once. The files keep the names of the notes, so you can find one later.</Paragraph>\n        </Stack>\n        {/* The posts on each side of this one by date, the newer one first. The newest post has only an older card and the oldest only a newer one. */}\n        <Grid columns={2}>\n          <LinkCard href=\"#agent-sources\" title=\"Why the agent names its sources\" caption=\"Newer\" />\n          <LinkCard href=\"#members\" title=\"Inviting people to a workspace\" caption=\"Older\" />\n        </Grid>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Grid",
+            "LinkCard",
+            "PageHeader",
+            "PageShell",
+            "Paragraph",
+            "Stack"
           ]
         }
       ]
@@ -9806,7 +9938,7 @@
         "Keep a card that leaves the site, a `LinkCard` with `external`, in a group of its own, so a person is not sent away by surprise.",
         "Group the places under level 2 `SectionIntro`s for `list`, and put the places of each group in a `List`, each a `Link` with `size=\"subtitle1\"` and a `Paragraph` line under it. Put the places a new person needs first.",
         "Order the places the way a person does the work, not alphabetically, unless there are more than about twenty.",
-        "Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=\"\"` when the title says it all."
+        "Pass `image` to the `LinkCard` when a place has an image, with alt text that says what it shows, or `alt=\"\"` when the title says it all. `pictures` uses `Card look=\"open\"` with `picture`, `pictureRatio={16 / 10}` and `headingLevel={2}` in `Grid columns={3} gap=\"xxlarge\" align=\"start\"`, not `LinkCard`, and gives each picture `alt=\"\"`, because the title names the place."
       ],
       "dont": [
         "Do not put more than about nine cards in a grid. A person cannot compare more, so use `list`.",
@@ -9843,6 +9975,20 @@
             "PageShell",
             "Paragraph",
             "SectionIntro",
+            "Stack"
+          ]
+        },
+        {
+          "id": "pictures",
+          "title": "Open cards with a picture on top",
+          "useWhen": "Each place is easier to know by its look than by its line.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Card from 'oneslash-design-system/components/card';\nimport Image from 'oneslash-design-system/components/image';\nimport { Grid, Stack } from 'oneslash-design-system/components/layout';\n\n// Stand-ins for the pictures. A real place has its own.\nconst cover = (fill: string) =>\n  `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Crect width='640' height='400' fill='${fill}'/%3E%3Crect x='80' y='90' width='300' height='220' rx='20' fill='%23ffffff'/%3E%3Crect x='420' y='130' width='140' height='140' rx='70' fill='%232f6b4f'/%3E%3C/svg%3E`;\nconst fills = ['%23eef2f6', '%23e6efe9', '%23f1ece4'];\n\n// Six places, each with a picture and a line that says what is there. A real site lists its own pages.\nconst guides = [\n  { id: 'start', title: 'Get started', line: 'Name your workspace and add the first people.' },\n  { id: 'channels', title: 'Channels', line: 'One place for the talk about each subject.' },\n  { id: 'tasks', title: 'Tasks', line: 'Give work an owner and a due date.' },\n  { id: 'notes', title: 'Notes', line: 'Write a decision once and find it later.' },\n  { id: 'agent', title: 'The agent', line: 'Ask a question and see the sources it used.' },\n  { id: 'billing', title: 'Plans and billing', line: 'Change plan and download invoices.' },\n];\n\nexport default function SectionIndexPictures() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <PageHeader level={1} title=\"Guides\" lede=\"How to do each thing in Acme, one page for each.\" />\n        {/* Open cards, three across from md and one on a phone. The wide gap keeps each picture with its own words. Every picture has alt=\"\" because the title names the place. */}\n        <Grid columns={3} gap=\"xxlarge\" align=\"start\">\n          {guides.map((g, i) => (\n            <Card\n              key={g.id}\n              look=\"open\"\n              href={`#${g.id}`}\n              headingLevel={2}\n              title={g.title}\n              body={g.line}\n              picture={<Image src={cover(fills[i % fills.length])} alt=\"\" width={640} height={400} />}\n              pictureRatio={16 / 10}\n            />\n          ))}\n        </Grid>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Card",
+            "Grid",
+            "Image",
+            "PageHeader",
+            "PageShell",
             "Stack"
           ]
         }
@@ -11201,6 +11347,57 @@
         "Do not make the person close a success message."
       ],
       "native": "On Apple there is no toast. Show the result in place."
+    },
+    {
+      "id": "support-page",
+      "title": "Support page",
+      "kind": "design",
+      "level": "page",
+      "area": "content",
+      "surface": [
+        "site"
+      ],
+      "situation": "Someone who already has the product is stuck, and looks for an answer or a person to ask.",
+      "do": [
+        "Pick this page for people who have the product. For what a visitor asks before they sign up, use the case 'FAQ'. For a visitor who wants to reach the person behind a site, use the case 'Contact page'.",
+        "Put the address first, in a `Surface` right under a `PageHeader` with `level={1}` and the title 'Support'. Make the address itself the words of a `Link` with `mailto:`, then add a `CopyField` under it, so a person with no mail app can copy it.",
+        "Say how long a reply takes, beside the address: 'We answer within two working days.' Give a time you can keep.",
+        "Say what to include, in a `List` under the address: what the person did and saw, the app version or the browser, and the phone or computer with the version of its system. Then the first reply can help, and does not have to ask.",
+        "Name a question by what the person sees, in their own words: 'My messages stopped loading', not 'Connection issues'. These are problems, so they need no question mark.",
+        "Write each answer as steps or a fact, in four short sentences at most. Name pages and Buttons with the words the app shows.",
+        "Put the questions under a `SectionIntro` with the name 'Common questions', in an `Accordion` with `look=\"boxed\"`, `icon=\"plus\"`, `grow` and `headingLevel={3}`. Keep `multiple` on, its default, so a person can keep two answers open while they try the steps.",
+        "Add `linkable` to the Accordion, so each answer has a link, such as `#support-page-list-cancel`. A reply by email can then send a person to the one answer they need.",
+        "Keep to about six questions, with the problem most people have first.",
+        "End with a line that links to the privacy policy, because a message to support can hold personal details."
+      ],
+      "dont": [
+        "Do not ask for a login to get help. A person who cannot log in needs this page too.",
+        "Do not put the address only at the end. A person who finds no answer should not have to look for it.",
+        "Do not repeat the sales FAQ, such as 'Is there a yearly price?'. People here already have the product.",
+        "Do not use `<details>`, which has no heading and no link to one answer. Use `Accordion`, as the case 'FAQ' says."
+      ],
+      "native": "On Apple use a `Link` with a `mailto:` address over a `List` of `DisclosureGroup` rows. On Android open the mail app with `ACTION_SENDTO`, and use a list with expandable rows. The app knows its own version and the system version, so put both in the message for the person.",
+      "options": [
+        {
+          "id": "questions",
+          "title": "An address, then questions in boxes",
+          "useWhen": "People who already have the product need help with it.",
+          "source": "'use client';\nimport PageShell from 'oneslash-design-system/components/pageShell';\nimport PageHeader from 'oneslash-design-system/components/pageHeader';\nimport Surface from 'oneslash-design-system/components/surface';\nimport SectionIntro from 'oneslash-design-system/components/sectionIntro';\nimport Accordion from 'oneslash-design-system/components/accordion';\nimport Paragraph from 'oneslash-design-system/components/paragraph';\nimport List from 'oneslash-design-system/components/list';\nimport CopyField from 'oneslash-design-system/components/copyField';\nimport Link from 'oneslash-design-system/components/link';\nimport { PageSection, Stack } from 'oneslash-design-system/components/layout';\n\n// Made-up problems with Acme, the most common first. A real page uses the ones people write about, and the words the app shows.\nconst questions = [\n  { id: 'loading', title: 'My messages stopped loading', content: 'Reload the page, or close the app and open it again. If Acme says you are offline, check your internet connection. Messages you send while offline go out when you are back.' },\n  { id: 'password', title: 'The email to reset my password did not come', content: 'Look in your spam folder first. Then check that the address on the page is the one you use for Acme, and choose Send Again. We send a link only to an address that has an account.' },\n  { id: 'phone', title: 'My phone does not show new mentions', content: 'Open Settings, then Notifications, and turn on Push on your phone. Then open the settings of the phone and check that Acme may send notifications.' },\n  { id: 'connected', title: 'A connected tool stopped updating', content: 'Open Settings, then Integrations, and find the tool. If it says Needs reconnect, choose Reconnect and log in to that tool again. If it says Not responding, choose Try Again. If you cannot do this, ask an admin.' },\n  { id: 'agent', title: 'The agent stopped answering', content: 'Your workspace may have used all its AI agent responses for the month. Open Settings, then Billing, to see how many it used. They start again on the 1st of each month.' },\n  { id: 'cancel', title: 'I cannot find where to cancel my plan', content: 'Open Settings, then Billing, and choose End Plan at the end of the page. Only an admin can do this. If you pay through an app store, cancel in the settings of that store, on the device that bought the plan.' },\n];\n\nexport default function SupportPageQuestions() {\n  return (\n    <PageShell>\n      <Stack gap=\"giant\">\n        <Stack gap=\"xxlarge\">\n          <PageHeader level={1} title=\"Support\" lede=\"Something is not working? Write to us, or look for your problem below.\" />\n          {/* The address comes first. The link opens the person's own mail app. */}\n          <Surface padding=\"medium\">\n            <Stack gap=\"large\">\n              <Paragraph>Write to <Link href=\"mailto:help@acme.example\">help@acme.example</Link>. We answer within two working days.</Paragraph>\n              {/* For a person with no mail app: copy the address. */}\n              <CopyField id=\"support-page-address\" label=\"Email address\" value=\"help@acme.example\" />\n              <Paragraph>Tell us:</Paragraph>\n              <List\n                marker=\"dot\"\n                size=\"body1\"\n                items={['What you did, and what you saw.', 'The app version, such as 2.4, or the browser you use.', 'Your phone or computer, and the version of its system.']}\n              />\n            </Stack>\n          </Surface>\n        </Stack>\n        <PageSection gap=\"xxlarge\">\n          <SectionIntro id=\"support-page-questions\" name=\"Common questions\" />\n          {/* The section's heading is an h2, so each question is an h3. A link such as #support-page-list-cancel opens that answer.\n              More than one can stay open, so a person can try the steps of two answers. */}\n          <Accordion\n            id=\"support-page-list\"\n            look=\"boxed\"\n            icon=\"plus\"\n            grow\n            linkable\n            headingLevel={3}\n            items={questions.map((q) => ({ id: q.id, title: q.title, content: <Paragraph tone=\"secondary\">{q.content}</Paragraph> }))}\n          />\n        </PageSection>\n        {/* A real page links to its own privacy policy. */}\n        <Paragraph tone=\"secondary\">Our <Link href=\"#privacy\">privacy policy</Link> says what we keep about you, and for how long.</Paragraph>\n      </Stack>\n    </PageShell>\n  );\n}\n",
+          "uses": [
+            "Accordion",
+            "CopyField",
+            "Link",
+            "List",
+            "PageHeader",
+            "PageSection",
+            "PageShell",
+            "Paragraph",
+            "SectionIntro",
+            "Stack",
+            "Surface"
+          ]
+        }
+      ]
     },
     {
       "id": "tabbed-panels",
