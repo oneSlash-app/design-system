@@ -7,7 +7,7 @@ import TextField from './textField';
 import Button from './button';
 import EmptyBox from './emptyBox';
 import Menu from './menu';
-import IconSlot from './iconSlot';
+import IconSlot, { type IconComponent } from './iconSlot';
 import { formatCount } from './formatNumber';
 import { focusRing, stateTransition } from './sharedStyles';
 import { comboboxKey, comboboxProps } from '../internal/combobox';
@@ -23,6 +23,8 @@ export interface SearchResult {
   href: string;
   /** A Lucide icon name for the kind of thing it is. */
   iconName?: string;
+  /** An icon component (only that icon is bundled) or an element. Wins over `iconName`. */
+  icon?: IconComponent | React.ReactElement;
 }
 
 export interface SearchGroup {
@@ -245,7 +247,7 @@ export default function SearchDialog({
                           className={`flex items-start gap-2 rounded-control p-2 text-left ${stateTransition} ${focusRing} hover:bg-background-accent200 ${i === at ? 'bg-background-accent200' : ''}`}
                           href={item.href}
                         >
-                          <IconSlot icon={item.iconName} className="size-5 shrink-0 text-fg-secondary" />
+                          <IconSlot icon={item.icon ?? item.iconName} className="size-5 shrink-0 text-fg-secondary" />
                           <span className="flex min-w-0 flex-col">
                             <span className="text-body2 text-fg-primary">
                               <Marked text={item.title} query={words} />

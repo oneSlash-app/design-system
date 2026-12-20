@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
@@ -41,7 +42,7 @@ export default function ScopePickerMenu() {
             type="tertiary"
             state={open ? 'selected' : 'enabled'}
             label={label}
-            actionIcon="ChevronDown"
+            actionIcon={ChevronDown}
             aria-label={`${label}, change where to search`}
             aria-haspopup="menu"
             aria-expanded={open}

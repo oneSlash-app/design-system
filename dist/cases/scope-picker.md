@@ -28,6 +28,7 @@ Uses: `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `MenuItem`, `Par
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
@@ -69,7 +70,7 @@ export default function ScopePickerMenu() {
             type="tertiary"
             state={open ? 'selected' : 'enabled'}
             label={label}
-            actionIcon="ChevronDown"
+            actionIcon={ChevronDown}
             aria-label={`${label}, change where to search`}
             aria-haspopup="menu"
             aria-expanded={open}

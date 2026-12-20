@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ListFilter } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import IconButton from '../../components/iconButton';
@@ -38,7 +39,7 @@ export default function FilterMenuPresets() {
           {/* The tooltip names the current filter, and so does the button's name. A filter that is on
             shows in a filled button; 'All Time' filters nothing, so the button is plain. */}
           <Tooltip title={current.current}>
-            <IconButton color={value === 'all' ? 'iconOnly' : 'secondary'} state={open ? 'selected' : 'enabled'} size="small" iconName="ListFilter" ariaLabel={`Filter by date: ${current.current}`} aria-haspopup="menu" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
+            <IconButton color={value === 'all' ? 'iconOnly' : 'secondary'} state={open ? 'selected' : 'enabled'} size="small" icon={ListFilter} ariaLabel={`Filter by date: ${current.current}`} aria-haspopup="menu" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
           </Tooltip>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">{current.count} comments, {current.current.toLowerCase()}.</Paragraph>

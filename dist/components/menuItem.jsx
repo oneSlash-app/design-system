@@ -31,6 +31,10 @@ function DropMenuItem(props) {
 function renderMenuItem({ href, iconName, icon, userHandle, userImgUrl, label, secondLabel, isSelected, onClick, className = '', size = 'medium', tag, iconRight, rightAction, role = 'menuitem', id, isActive = false, 'aria-selected': ariaSelected, tabIndex, color = 'default', 'aria-current': ariaCurrent, 'aria-label': ariaLabel, 'aria-expanded': ariaExpanded, 'aria-keyshortcuts': ariaKeyShortcuts, level = 1, disabled = false, onDropItem, }, drop) {
     // Size-based icon and text classes
     const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
+    // A component (a function, or what forwardRef and memo return) is drawn like a named icon
+    const iconComponent = !React.isValidElement(icon) && (typeof icon === 'function' || (typeof icon === 'object' && icon !== null && ('render' in icon || 'type' in icon)))
+        ? icon
+        : undefined;
     const labelClass = { tiny: 'text-caption', small: 'text-body2', medium: 'text-body1' }[size];
     const secondLabelClass = size === 'tiny' ? 'text-caption' : 'text-body2';
     // One step smaller than the row so a tag never makes its row taller
@@ -87,7 +91,7 @@ function renderMenuItem({ href, iconName, icon, userHandle, userImgUrl, label, s
         }}>
       {/* Left group: icon/userImg + label with 8px gap */}
       <div className="flex items-center gap-2 min-w-0">
-        {userImgUrl ? (<UserImage userHandle={userHandle || ''} userImgUrl={userImgUrl}/>) : icon ? (<span className={`${iconSize} flex-shrink-0 flex items-center justify-center${danger ? ' text-error-text' : ''}`}>{icon}</span>) : (<IconSlot icon={iconName} className={`${iconSize} flex-shrink-0 ${lit ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}/>)}
+        {userImgUrl ? (<UserImage userHandle={userHandle || ''} userImgUrl={userImgUrl}/>) : icon && !iconComponent ? (<span className={`${iconSize} flex-shrink-0 flex items-center justify-center${danger ? ' text-error-text' : ''}`}>{icon}</span>) : (<IconSlot icon={iconComponent ?? iconName} className={`${iconSize} flex-shrink-0 ${lit ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}/>)}
         <div className="flex flex-col min-w-0">
           <span className={`truncate ${labelClass} ${lit ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-primary'}`}>
             {label}

@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TextField from '../../components/textField';
@@ -51,7 +52,7 @@ export default function CollapsibleSearchPopover() {
           <Heading level={1} size="h5">Invoices</Heading>
           {/* A search that is on shows in a filled button and says what it is looking for. */}
           <Tooltip title={on ? `Search: ${words}` : 'Search'}>
-            <IconButton ref={trigger} color={on ? 'secondary' : 'iconOnly'} state={open ? 'selected' : 'enabled'} size="small" iconName="Search" ariaLabel={on ? `Search: ${words}` : 'Search'} aria-haspopup="dialog" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
+            <IconButton ref={trigger} color={on ? 'secondary' : 'iconOnly'} state={open ? 'selected' : 'enabled'} size="small" icon={Search} ariaLabel={on ? `Search: ${words}` : 'Search'} aria-haspopup="dialog" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
           </Tooltip>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">
@@ -60,7 +61,7 @@ export default function CollapsibleSearchPopover() {
         {found.length > 0 ? (<Surface>
             <List items={found} size="body1"/>
           </Surface>) : (<Surface align="center" minHeight="short">
-            <EmptyBox size="large" icon="Search" text={`No invoices match "${words}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>
+            <EmptyBox size="large" icon={Search} text={`No invoices match "${words}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>
           </Surface>)}
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus aria-label="Search">

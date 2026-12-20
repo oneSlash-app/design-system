@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SmilePlus } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -98,7 +99,7 @@ export default function MessageReactionsPicker() {
                       <Tag variant="contained" size="small" state={r.by.includes(me) ? 'selected' : 'enabled'} label={`${r.emoji} ${r.by.length}`} aria-label={chipName(r)} onClick={() => toggle(m.id, r.emoji, r.name)}/>
                     </Tooltip>))}
                   <Tooltip title="Add reaction">
-                    <IconButton color="iconOnly" state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'} size="small" ref={(el) => { addButtons.current[m.id] = el; }} iconName="SmilePlus" ariaLabel={`Add reaction to message from ${m.from}`} aria-haspopup="dialog" aria-expanded={pickOpen && pickRow?.id === m.id} onClick={(e) => openPick(m, e.currentTarget)}/>
+                    <IconButton color="iconOnly" state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'} size="small" ref={(el) => { addButtons.current[m.id] = el; }} icon={SmilePlus} ariaLabel={`Add reaction to message from ${m.from}`} aria-haspopup="dialog" aria-expanded={pickOpen && pickRow?.id === m.id} onClick={(e) => openPick(m, e.currentTarget)}/>
                   </Tooltip>
                 </Cluster>}>
               <Paragraph measure="none">{m.text}</Paragraph>

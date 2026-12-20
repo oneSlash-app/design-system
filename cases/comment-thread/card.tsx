@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Bookmark, Check, Ellipsis, MailOpen, SmilePlus } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -151,7 +152,7 @@ export default function CommentThreadCard() {
                     color="iconOnly"
                     state={menuOpen && menuId === c.id ? 'selected' : 'enabled'}
                     size="small"
-                    iconName="Ellipsis"
+                    icon={Ellipsis}
                     ariaLabel={`More actions for comment from ${c.from}`}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen && menuId === c.id}
@@ -168,10 +169,10 @@ export default function CommentThreadCard() {
       {/* A navigable Menu focuses its first item and takes the arrow keys, Home, End and letters. */}
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label="Comment actions" width={200}>
-          <MenuItem size="small" iconName="SmilePlus" label={menuComment?.reacted ? 'Remove Reaction' : 'Add Reaction'} onClick={() => choose((c) => ({ reacted: !c.reacted }))} />
-          <MenuItem size="small" iconName="Bookmark" label={menuComment?.saved ? 'Remove from Saved' : 'Save'} onClick={() => choose((c) => ({ saved: !c.saved }))} />
-          <MenuItem size="small" iconName="Check" label={menuComment?.done ? 'Reopen' : 'Mark Done'} onClick={toggleDone} />
-          {menuComment?.unread && <MenuItem size="small" iconName="MailOpen" label="Mark as Read" onClick={() => choose(() => ({ unread: false }))} />}
+          <MenuItem size="small" icon={SmilePlus} label={menuComment?.reacted ? 'Remove Reaction' : 'Add Reaction'} onClick={() => choose((c) => ({ reacted: !c.reacted }))} />
+          <MenuItem size="small" icon={Bookmark} label={menuComment?.saved ? 'Remove from Saved' : 'Save'} onClick={() => choose((c) => ({ saved: !c.saved }))} />
+          <MenuItem size="small" icon={Check} label={menuComment?.done ? 'Reopen' : 'Mark Done'} onClick={toggleDone} />
+          {menuComment?.unread && <MenuItem size="small" icon={MailOpen} label="Mark as Read" onClick={() => choose(() => ({ unread: false }))} />}
         </Menu>
       </Popover>
     </Center>

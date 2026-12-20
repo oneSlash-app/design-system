@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { BookOpen, Bot, MessageSquare } from 'lucide-react';
+import { BookOpen, Bot, FolderOpen, Inbox, MessageSquare, Settings, Sparkles } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import SectionIntro from '../../components/sectionIntro';
 import Surface from '../../components/surface';
@@ -35,7 +35,7 @@ export default function ProductDemoClickableApp() {
         {
             id: 'inbox',
             label: 'Inbox',
-            decoIcon: 'Inbox',
+            decoIcon: Inbox,
             panel: (<Stack gap="medium">
           <Heading level={3}>Inbox</Heading>
           <Message aria-label="Ben Ortiz" avatar={<UserImage userHandle="Ben Ortiz" decorative/>} name="Ben Ortiz" meta={<TimeStamp createdAt={at('09:12')} dateFormat="absolute" data="time"/>}>
@@ -49,7 +49,7 @@ export default function ProductDemoClickableApp() {
         {
             id: 'projects',
             label: 'Projects',
-            decoIcon: 'FolderOpen',
+            decoIcon: FolderOpen,
             panel: (<Stack gap="medium">
           <Heading level={3}>Projects</Heading>
           <List marker="dot" items={['Pricing page, due Nov 20', 'Launch email, due Nov 18', 'Plan table, due Nov 19']}/>
@@ -58,7 +58,7 @@ export default function ProductDemoClickableApp() {
         {
             id: 'ask',
             label: 'Ask',
-            decoIcon: 'Sparkles',
+            decoIcon: Sparkles,
             panel: (<Stack gap="medium">
           <Heading level={3}>Ask</Heading>
           <Message aria-label="Dana Lee" avatar={<UserImage userHandle="Dana Lee" decorative/>} name="Dana Lee" meta={<TimeStamp createdAt={at('14:30')} dateFormat="absolute" data="time"/>}>
@@ -80,7 +80,7 @@ export default function ProductDemoClickableApp() {
         {
             id: 'settings',
             label: 'Settings',
-            decoIcon: 'Settings',
+            decoIcon: Settings,
             panel: (<Stack gap="medium">
           <Heading level={3}>Settings</Heading>
           <Switch label="Weekly summary" description="Every Friday, Acme sends what came in and what is still open." checked={summary} onChange={setSummary}/>

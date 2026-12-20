@@ -35,6 +35,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Message`, `Paragraph`, `Sta
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SmilePlus } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -150,7 +151,7 @@ export default function MessageReactionsChips() {
                       state="enabled"
                       size="small"
                       ref={(el) => { addButtons.current[m.id] = el; }}
-                      iconName="SmilePlus"
+                      icon={SmilePlus}
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       onClick={() => {
                         if (!m.reactions.some((r) => r.emoji === '❤️' && r.by.includes(me))) toggle(m.id, '❤️');
@@ -179,6 +180,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Message
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SmilePlus } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -329,7 +331,7 @@ export default function MessageReactionsQuickPick() {
                       state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'}
                       size="small"
                       ref={(el) => { addButtons.current[m.id] = el; }}
-                      iconName="SmilePlus"
+                      icon={SmilePlus}
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       aria-haspopup="menu"
                       aria-expanded={pickOpen && pickRow?.id === m.id}
@@ -374,6 +376,7 @@ Uses: `Center`, `Cluster`, `EmojiPicker`, `Heading`, `IconButton`, `Message`, `P
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SmilePlus } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -511,7 +514,7 @@ export default function MessageReactionsPicker() {
                       state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'}
                       size="small"
                       ref={(el) => { addButtons.current[m.id] = el; }}
-                      iconName="SmilePlus"
+                      icon={SmilePlus}
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       aria-haspopup="dialog"
                       aria-expanded={pickOpen && pickRow?.id === m.id}

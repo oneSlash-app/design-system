@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Server } from 'lucide-react';
+import { Plus, Server } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -136,7 +136,7 @@ export default function ToolServerConnectByAddress({ canAdd = true } = {}) {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">Tool servers</Heading>
-            {canAdd && <Button ref={openButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon="Plus" onClickButton={handleOpen}/>}
+            {canAdd && <Button ref={openButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon={Plus} onClickButton={handleOpen}/>}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">A tool server gives Acme Agent more tools, such as a search of your CRM. It speaks the Model Context Protocol (MCP).</Paragraph>
         </Stack>

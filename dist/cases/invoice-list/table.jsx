@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Heading from '../../components/heading';
 import Button from '../../components/button';
 import Tag from '../../components/tag';
@@ -64,7 +65,7 @@ export default function InvoiceListTable() {
                   </TableCell>
                   <TableCell width="130px">
                     {/* A real app links to the file on its own server. The name says which invoice and that it opens a tab. */}
-                    <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab/>
+                    <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon={ExternalLink} href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab/>
                   </TableCell>
                 </TableRow>))}
             </TableContainer>

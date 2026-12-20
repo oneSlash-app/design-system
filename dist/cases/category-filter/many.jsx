@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Heading from '../../components/heading';
@@ -81,7 +82,7 @@ export default function CategoryFilterMany() {
                   </Stack>) : (
                 // The case 'Empty search': what was looked for, and a way to clear it. Never the list's own empty text.
                 <Surface minHeight="short" align="center">
-                    <EmptyBox size="large" icon="Search" text={`No articles match "${c.label}"`} secondText="Choose another category, or clear the filter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter}/>}/>
+                    <EmptyBox size="large" icon={Search} text={`No articles match "${c.label}"`} secondText="Choose another category, or clear the filter." action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter}/>}/>
                   </Surface>)}
               </TabPanel>);
         })}

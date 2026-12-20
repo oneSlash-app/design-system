@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { UserPlus } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -82,7 +83,7 @@ export default function InviteMemberByEmail() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Members</Heading>
-          <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleOpen} />
+          <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon={UserPlus} onClickButton={handleOpen} />
         </Cluster>
         <TableContainer stackOnPhone>
           {members.map((m) => (

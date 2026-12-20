@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Heading from '../../components/heading';
@@ -98,7 +99,7 @@ export default function CategoryFilterMany() {
                   <Surface minHeight="short" align="center">
                     <EmptyBox
                       size="large"
-                      icon="Search"
+                      icon={Search}
                       text={`No articles match "${c.label}"`}
                       secondText="Choose another category, or clear the filter."
                       action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}

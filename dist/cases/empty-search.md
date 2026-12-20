@@ -25,6 +25,7 @@ Uses: `Button`, `EmptyBox`, `List`, `Stack`, `Surface`, `TextField`
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import Surface from 'oneslash-design-system/components/surface';
 import TextField from 'oneslash-design-system/components/textField';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
@@ -58,7 +59,7 @@ export default function EmptySearchClearSearch() {
         <Surface minHeight="tall" align="center">
           <EmptyBox
             size="large"
-            icon="Search"
+            icon={Search}
             text={`No projects match "${words}"`}
             secondText="Check the spelling, or search for fewer words."
             action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch} />}

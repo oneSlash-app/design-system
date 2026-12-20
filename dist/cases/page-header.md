@@ -33,6 +33,7 @@ Uses: `Button`, `IconButton`, `Line`, `Menu`, `MenuItem`, `PageShell`, `Paragrap
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Archive, Copy, Ellipsis, Filter, Pencil, Plus, Search } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import Button from 'oneslash-design-system/components/button';
@@ -64,7 +65,7 @@ export default function PageHeaderActions() {
     setChosen(label);
   }
 
-  const newTask = <Button size="medium" type="primary" state="enabled" label="New Task" decoIcon="Plus" onClickButton={() => setChosen('New Task')} />;
+  const newTask = <Button size="medium" type="primary" state="enabled" label="New Task" decoIcon={Plus} onClickButton={() => setChosen('New Task')} />;
 
   const more = (kind: 'wide' | 'phone') => (
     <Tooltip title="More">
@@ -72,7 +73,7 @@ export default function PageHeaderActions() {
         color="iconOnly"
         state={open && from === kind ? 'selected' : 'enabled'}
         size="medium"
-        iconName="Ellipsis"
+        icon={Ellipsis}
         ariaLabel="More actions for Home page"
         aria-haspopup="menu"
         aria-expanded={open && from === kind}
@@ -91,10 +92,10 @@ export default function PageHeaderActions() {
             <>
               {newTask}
               <Tooltip title="Search">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Home page" onClick={() => setChosen('Search')} />
+                <IconButton color="iconOnly" state="enabled" size="medium" icon={Search} ariaLabel="Search Home page" onClick={() => setChosen('Search')} />
               </Tooltip>
               <Tooltip title="Filter">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Home page" onClick={() => setChosen('Filter')} />
+                <IconButton color="iconOnly" state="enabled" size="medium" icon={Filter} ariaLabel="Filter Home page" onClick={() => setChosen('Filter')} />
               </Tooltip>
               {more('wide')}
             </>
@@ -112,14 +113,14 @@ export default function PageHeaderActions() {
         <Menu navigable aria-label="Actions for Home page" width={200}>
           {from === 'phone' && (
             <>
-              <MenuItem size="small" iconName="Search" label="Search" onClick={() => choose('Search')} />
-              <MenuItem size="small" iconName="Filter" label="Filter" onClick={() => choose('Filter')} />
+              <MenuItem size="small" icon={Search} label="Search" onClick={() => choose('Search')} />
+              <MenuItem size="small" icon={Filter} label="Filter" onClick={() => choose('Filter')} />
               <Line />
             </>
           )}
-          <MenuItem size="small" iconName="Pencil" label="Rename" onClick={() => choose('Rename')} />
-          <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={() => choose('Duplicate')} />
-          <MenuItem size="small" iconName="Archive" label="Archive" onClick={() => choose('Archive')} />
+          <MenuItem size="small" icon={Pencil} label="Rename" onClick={() => choose('Rename')} />
+          <MenuItem size="small" icon={Copy} label="Duplicate" onClick={() => choose('Duplicate')} />
+          <MenuItem size="small" icon={Archive} label="Archive" onClick={() => choose('Archive')} />
         </Menu>
       </Popover>
     </PageShell>
@@ -136,6 +137,7 @@ Uses: `Button`, `Heading`, `MenuItem`, `Navigation`, `PageShell`, `Paragraph`, `
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import Heading from 'oneslash-design-system/components/heading';
@@ -162,7 +164,7 @@ export default function PageHeaderSubPage() {
               size="medium"
               label={taskTitle}
               secondLabel={done ? 'Done' : 'Open'}
-              iconRight="ChevronRight"
+              iconRight={ChevronRight}
               href="/website/tasks/sign-up-form"
               onClick={(event: { preventDefault: () => void }) => {
                 // A real app lets the link go to the task's page. The example keeps the choice in state.
@@ -182,7 +184,7 @@ export default function PageHeaderSubPage() {
         {/* Back names the page it goes to. Below md it takes its own line above the title, and a long title wraps. */}
         <TitleBar
           title={taskTitle}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Website" onClickButton={() => setView('project')} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Website" onClickButton={() => setView('project')} />}
           actions={<Button size="medium" type="primary" state={done ? 'disabled' : 'enabled'} label="Mark Done" onClickButton={() => setDone(true)} />}
         />
         <Paragraph tone="secondary" size="body2" measure="none">{done ? 'Done. Marked by Dana Lee.' : 'Assigned to Ben Carter. Due on Friday.'}</Paragraph>

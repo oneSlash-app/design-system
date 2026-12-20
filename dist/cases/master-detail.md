@@ -36,6 +36,7 @@ Uses: `Button`, `Cluster`, `Heading`, `ItemList`, `PageShell`, `Paragraph`, `Set
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, Reply } from 'lucide-react';
 import ItemList from 'oneslash-design-system/components/itemList';
 import { SettingsLayout } from 'oneslash-design-system/components/settingsSection';
 import Heading from 'oneslash-design-system/components/heading';
@@ -93,7 +94,7 @@ export default function MasterDetailSplit() {
           navWidth="wide"
           nav={list}
           showContent={showDetail}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Inbox" onClickButton={() => setShowDetail(false)} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Inbox" onClickButton={() => setShowDetail(false)} />}
         >
           <Stack gap="small">
             <Heading level={2} size="h6">{message.subject}</Heading>
@@ -105,7 +106,7 @@ export default function MasterDetailSplit() {
             ))}
           </Stack>
           <Cluster>
-            <Button size="medium" type="primary" state="enabled" label="Reply" decoIcon="Reply" />
+            <Button size="medium" type="primary" state="enabled" label="Reply" decoIcon={Reply} />
           </Cluster>
         </SettingsLayout>
       </Stack>
@@ -123,6 +124,7 @@ Uses: `Button`, `Heading`, `MenuItem`, `Navigation`, `PageShell`, `Paragraph`, `
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Navigation from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import TitleBar from 'oneslash-design-system/components/titleBar';
@@ -177,7 +179,7 @@ export default function MasterDetailListThenPage() {
         <Stack gap="large">
           <TitleBar
             title={report.title}
-            back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Reports" onClickButton={() => setOpenId(null)} />}
+            back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Reports" onClickButton={() => setOpenId(null)} />}
           />
           {report.body.map((paragraph) => (
             <Paragraph key={paragraph} measure="body">{paragraph}</Paragraph>
@@ -198,7 +200,7 @@ export default function MasterDetailListThenPage() {
               size="medium"
               label={r.title}
               secondLabel={r.summary}
-              iconRight="ChevronRight"
+              iconRight={ChevronRight}
               href={`/reports/${r.id}`}
               onClick={(event: { preventDefault: () => void }) => {
                 event.preventDefault();

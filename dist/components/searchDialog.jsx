@@ -126,7 +126,7 @@ export default function SearchDialog({ isOpen, onClose, query, onQueryChange, gr
                     index += 1;
                     const i = index;
                     return (<NextLink key={item.id} id={optionId(i)} role="option" aria-selected={i === at} tabIndex={-1} onClick={onClose} onMouseMove={() => setActive(i)} className={`flex items-start gap-2 rounded-control p-2 text-left ${stateTransition} ${focusRing} hover:bg-background-accent200 ${i === at ? 'bg-background-accent200' : ''}`} href={item.href}>
-                          <IconSlot icon={item.iconName} className="size-5 shrink-0 text-fg-secondary"/>
+                          <IconSlot icon={item.icon ?? item.iconName} className="size-5 shrink-0 text-fg-secondary"/>
                           <span className="flex min-w-0 flex-col">
                             <span className="text-body2 text-fg-primary">
                               <Marked text={item.title} query={words}/>

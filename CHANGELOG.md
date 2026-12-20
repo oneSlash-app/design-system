@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.47.0] - 2026-12-19
+
+### Added
+
+- `MenuItem`: `icon` also takes an icon component, such as `Pencil` from `lucide-react`. It is sized and colored like a named icon, and only that icon is bundled. `iconRight` takes a component or an element too.
+- `SearchDialog`: a result takes `icon`, an icon component or an element. It wins over `iconName`.
+
+### Changed
+
+- Every case example now imports its icons from `lucide-react` and passes them as components. None passes an icon name. Code copied from an example no longer loads the whole icon set. A new test keeps it that way.
+
 ## [2.46.1] - 2026-12-19
 
 ### Fixed

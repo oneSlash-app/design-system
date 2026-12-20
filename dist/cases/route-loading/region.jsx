@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Globe, House, Settings, Smartphone } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import Navigation, { NavigationGroup } from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
@@ -8,15 +9,15 @@ import Surface from '../../components/surface';
 import LoadingScreen from '../../components/loadingScreen';
 // The places, and the projects the person made. The page that failed or loads is the current one.
 const places = [
-    { label: 'Home', icon: 'House', href: '/' },
-    { label: 'Settings', icon: 'Settings', href: '/settings' },
+    { label: 'Home', icon: House, href: '/' },
+    { label: 'Settings', icon: Settings, href: '/settings' },
 ];
 const projects = [
-    { label: 'Website', icon: 'Globe', href: '/projects/website' },
-    { label: 'Mobile App', icon: 'Smartphone', href: '/projects/mobile-app' },
+    { label: 'Website', icon: Globe, href: '/projects/website' },
+    { label: 'Mobile App', icon: Smartphone, href: '/projects/mobile-app' },
 ];
 const current = '/projects/website';
-const row = (p) => (<MenuItem key={p.href} size="small" label={p.label} iconName={p.icon} href={p.href} isSelected={p.href === current} aria-current={p.href === current ? 'page' : undefined} 
+const row = (p) => (<MenuItem key={p.href} size="small" label={p.label} icon={p.icon} href={p.href} isSelected={p.href === current} aria-current={p.href === current ? 'page' : undefined} 
 // A real app lets the link go to its page.
 onClick={(event) => event.preventDefault()}/>);
 const sidebar = (<Navigation aria-label="Main">

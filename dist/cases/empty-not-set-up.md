@@ -24,6 +24,7 @@ Uses: `Button`, `EmptyBox`, `Heading`, `Stack`, `Surface`
 
 ```tsx
 'use client';
+import { CalendarOff } from 'lucide-react';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
@@ -40,7 +41,7 @@ export default function EmptyNotSetUpAction() {
       <Surface minHeight="tall" align="center">
         <EmptyBox
           size="large"
-          icon="CalendarOff"
+          icon={CalendarOff}
           text="No calendar connected"
           secondText="Connect a calendar to see your meetings next to your tasks."
           action={<Button size="medium" type="primary" state="enabled" label="Connect Calendar" onClickButton={() => router.push('/settings/calendar')} />}
@@ -59,6 +60,7 @@ Uses: `EmptyBox`, `Heading`, `Stack`, `Surface`
 
 ```tsx
 'use client';
+import { CalendarOff } from 'lucide-react';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
@@ -71,7 +73,7 @@ export default function EmptyNotSetUpPointer() {
       <Surface minHeight="tall" align="center">
         <EmptyBox
           size="large"
-          icon="CalendarOff"
+          icon={CalendarOff}
           text="No calendar connected"
           secondText="An admin can connect one in Settings, under Integrations."
         />

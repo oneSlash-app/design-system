@@ -30,6 +30,7 @@ Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `List`
 ```tsx
 'use client';
 import { useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import TextField from 'oneslash-design-system/components/textField';
@@ -92,7 +93,7 @@ export default function CollapsibleSearchPopover() {
               color={on ? 'secondary' : 'iconOnly'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName="Search"
+              icon={Search}
               ariaLabel={on ? `Search: ${words}` : 'Search'}
               aria-haspopup="dialog"
               aria-expanded={open}
@@ -111,7 +112,7 @@ export default function CollapsibleSearchPopover() {
           <Surface align="center" minHeight="short">
             <EmptyBox
               size="large"
-              icon="Search"
+              icon={Search}
               text={`No invoices match "${words}"`}
               secondText="Check the spelling, or search for fewer words."
               action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch} />}

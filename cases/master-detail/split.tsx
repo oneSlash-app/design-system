@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, Reply } from 'lucide-react';
 import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
@@ -57,7 +58,7 @@ export default function MasterDetailSplit() {
           navWidth="wide"
           nav={list}
           showContent={showDetail}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Inbox" onClickButton={() => setShowDetail(false)} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Inbox" onClickButton={() => setShowDetail(false)} />}
         >
           <Stack gap="small">
             <Heading level={2} size="h6">{message.subject}</Heading>
@@ -69,7 +70,7 @@ export default function MasterDetailSplit() {
             ))}
           </Stack>
           <Cluster>
-            <Button size="medium" type="primary" state="enabled" label="Reply" decoIcon="Reply" />
+            <Button size="medium" type="primary" state="enabled" label="Reply" decoIcon={Reply} />
           </Cluster>
         </SettingsLayout>
       </Stack>

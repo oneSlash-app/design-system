@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Menu } from 'lucide-react';
 import Drawer from '../../components/drawer';
 import IconButton from '../../components/iconButton';
 import TabsContainer from '../../components/tabsContainer';
@@ -47,7 +48,7 @@ export default function MobileMenuSections() {
             color="iconOnly"
             state="enabled"
             size="medium"
-            iconName="Menu"
+            icon={Menu}
             ariaLabel="Menu"
             aria-expanded={open}
             aria-controls={drawerId}

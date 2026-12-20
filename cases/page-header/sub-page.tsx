@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import TitleBar from '../../components/titleBar';
 import Heading from '../../components/heading';
@@ -26,7 +27,7 @@ export default function PageHeaderSubPage() {
               size="medium"
               label={taskTitle}
               secondLabel={done ? 'Done' : 'Open'}
-              iconRight="ChevronRight"
+              iconRight={ChevronRight}
               href="/website/tasks/sign-up-form"
               onClick={(event: { preventDefault: () => void }) => {
                 // A real app lets the link go to the task's page. The example keeps the choice in state.
@@ -46,7 +47,7 @@ export default function PageHeaderSubPage() {
         {/* Back names the page it goes to. Below md it takes its own line above the title, and a long title wraps. */}
         <TitleBar
           title={taskTitle}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Website" onClickButton={() => setView('project')} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Website" onClickButton={() => setView('project')} />}
           actions={<Button size="medium" type="primary" state={done ? 'disabled' : 'enabled'} label="Mark Done" onClickButton={() => setDone(true)} />}
         />
         <Paragraph tone="secondary" size="body2" measure="none">{done ? 'Done. Marked by Dana Lee.' : 'Assigned to Ben Carter. Due on Friday.'}</Paragraph>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Ellipsis, Pencil, Plus, Tag as TagIcon, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -209,7 +210,7 @@ export default function TagFilterTags() {
                   color="iconOnly"
                   state={menuOpen ? 'selected' : 'enabled'}
                   size="small"
-                  iconName="Ellipsis"
+                  icon={Ellipsis}
                   ariaLabel={`More actions for tag ${tag.name}`}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
@@ -217,7 +218,7 @@ export default function TagFilterTags() {
                 />
               </Tooltip>
             )}
-            <Button ref={addButton} size="small" type="tertiary" state="enabled" label="Add Tag" decoIcon="Plus" onClickButton={() => startEditing('add')} />
+            <Button ref={addButton} size="small" type="tertiary" state="enabled" label="Add Tag" decoIcon={Plus} onClickButton={() => startEditing('add')} />
           </Cluster>
         )}
         {shown.length > 0 ? (
@@ -230,14 +231,14 @@ export default function TagFilterTags() {
             ))}
           </TableContainer>
         ) : (
-          <EmptyBox size="small" icon="Tag" text={`No items tagged '${tag?.name}'`} secondText="Items you tag appear here." />
+          <EmptyBox size="small" icon={TagIcon} text={`No items tagged '${tag?.name}'`} secondText="Items you tag appear here." />
         )}
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label="Tag actions" width={180}>
-          <MenuItem size="small" iconName="Pencil" label="Rename" onClick={rename} />
+          <MenuItem size="small" icon={Pencil} label="Rename" onClick={rename} />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={askToDelete} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={askToDelete} />
         </Menu>
       </Popover>
       <Modal

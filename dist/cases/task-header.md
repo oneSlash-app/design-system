@@ -38,6 +38,7 @@ Uses: `AppShell`, `AvatarStack`, `Button`, `IconButton`, `Line`, `List`, `Menu`,
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Archive, Ellipsis, FileText, History as HistoryIcon, ListChecks, Pencil, Trash2 } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -93,7 +94,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -195,7 +196,7 @@ export default function TaskHeaderPeopleChangeStatus() {
         color="iconOnly"
         state={pane === id ? 'selected' : 'enabled'}
         size="medium"
-        iconName={id === 'plan' ? 'FileText' : 'History'}
+        icon={id === 'plan' ? FileText : HistoryIcon}
         ariaLabel={id === 'plan' ? `Show the plan for ${task}` : `Show the history of ${task}`}
         aria-expanded={pane === id}
         onClick={() => togglePane(id)}
@@ -210,7 +211,7 @@ export default function TaskHeaderPeopleChangeStatus() {
         color="iconOnly"
         state={moreOpen ? 'selected' : 'enabled'}
         size="medium"
-        iconName="Ellipsis"
+        icon={Ellipsis}
         ariaLabel={`More actions for ${task}`}
         aria-haspopup="menu"
         aria-expanded={moreOpen}
@@ -284,11 +285,11 @@ export default function TaskHeaderPeopleChangeStatus() {
       <Popover id="task-header-more" open={moreOpen} anchorEl={moreAnchor} onClose={() => setMoreOpen(false)} returnFocus>
         <Menu navigable aria-label={`Actions for ${task}`} width={200}>
           {/* A real app opens the Rename Modal of the case 'Rename', and archives the task with a toast. */}
-          <MenuItem size="small" iconName="Pencil" label="Rename" onClick={() => choose(() => {})} />
-          <MenuItem size="small" iconName="Archive" label="Archive" onClick={() => choose(() => {})} />
+          <MenuItem size="small" icon={Pencil} label="Rename" onClick={() => choose(() => {})} />
+          <MenuItem size="small" icon={Archive} label="Archive" onClick={() => choose(() => {})} />
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete Task" onClick={() => choose(() => setConfirming(true))} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete Task" onClick={() => choose(() => setConfirming(true))} />
         </Menu>
       </Popover>
       {/* The task is a page, not a row in a list, so the confirm is a small Modal, as the case 'Delete confirm' says. */}
@@ -320,6 +321,7 @@ Uses: `AppShell`, `AvatarStack`, `Button`, `IconButton`, `Line`, `List`, `Menu`,
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Archive, Ellipsis, FileText, History as HistoryIcon, ListChecks, Pencil, Trash2 } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -368,7 +370,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -454,7 +456,7 @@ export default function TaskHeaderAgentSetsStatus() {
         color="iconOnly"
         state={pane === id ? 'selected' : 'enabled'}
         size="medium"
-        iconName={id === 'plan' ? 'FileText' : 'History'}
+        icon={id === 'plan' ? FileText : HistoryIcon}
         ariaLabel={id === 'plan' ? `Show the plan for ${task}` : `Show the history of ${task}`}
         aria-expanded={pane === id}
         onClick={() => togglePane(id)}
@@ -469,7 +471,7 @@ export default function TaskHeaderAgentSetsStatus() {
         color="iconOnly"
         state={moreOpen && moreFrom === from ? 'selected' : 'enabled'}
         size="medium"
-        iconName="Ellipsis"
+        icon={Ellipsis}
         ariaLabel={`More actions for ${task}`}
         aria-haspopup="menu"
         aria-expanded={moreOpen && moreFrom === from}
@@ -541,16 +543,16 @@ export default function TaskHeaderAgentSetsStatus() {
         <Menu navigable aria-label={`Actions for ${task}`} width={200}>
           {moreFrom === 'phone' && (
             <>
-              <MenuItem size="small" iconName="History" label="History" onClick={() => choose(() => togglePane('history'))} />
+              <MenuItem size="small" icon={HistoryIcon} label="History" onClick={() => choose(() => togglePane('history'))} />
               <Line />
             </>
           )}
           {/* A real app opens the Rename Modal of the case 'Rename', and archives the task with a toast. */}
-          <MenuItem size="small" iconName="Pencil" label="Rename" onClick={() => choose(() => {})} />
-          <MenuItem size="small" iconName="Archive" label="Archive" onClick={() => choose(() => {})} />
+          <MenuItem size="small" icon={Pencil} label="Rename" onClick={() => choose(() => {})} />
+          <MenuItem size="small" icon={Archive} label="Archive" onClick={() => choose(() => {})} />
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete Task" onClick={() => choose(() => setConfirming(true))} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete Task" onClick={() => choose(() => setConfirming(true))} />
         </Menu>
       </Popover>
       {/* The task is a page, not a row in a list, so the confirm is a small Modal, as the case 'Delete confirm' says. */}

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, Check, Copy, Pencil, SmilePlus, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -214,22 +214,22 @@ export default function MessageActionsHoverToolbar() {
                           color="iconOnly"
                           state="enabled"
                           size="small"
-                          iconName="SmilePlus"
+                          icon={SmilePlus}
                           ariaLabel={`Add reaction to message from ${m.from}`}
                           onClick={() => react(m.id)}
                         />
                       </Tooltip>
                       <Tooltip title={copiedId === m.id ? 'Copied' : 'Copy'}>
-                        <IconButton color="iconOnly" state="enabled" size="small" iconName={copiedId === m.id ? 'Check' : 'Copy'} ariaLabel={copiedId === m.id ? 'Copied' : `Copy message from ${m.from}`} onClick={() => copy(m)} />
+                        <IconButton color="iconOnly" state="enabled" size="small" icon={copiedId === m.id ? Check : Copy} ariaLabel={copiedId === m.id ? 'Copied' : `Copy message from ${m.from}`} onClick={() => copy(m)} />
                       </Tooltip>
                       {own && (
                         <Tooltip title="Edit">
-                          <IconButton ref={(el) => { editButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={() => startEditing(m)} />
+                          <IconButton ref={(el) => { editButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" icon={Pencil} ariaLabel="Edit your message" onClick={() => startEditing(m)} />
                         </Tooltip>
                       )}
                       {own && (
                         <Tooltip title="Delete">
-                          <IconButton ref={(el) => { deleteButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" iconName="Trash2" ariaLabel="Delete your message" onClick={() => askToDelete(m.id)} />
+                          <IconButton ref={(el) => { deleteButtons.current[m.id] = el; }} color="iconOnly" state="enabled" size="small" icon={Trash2} ariaLabel="Delete your message" onClick={() => askToDelete(m.id)} />
                         </Tooltip>
                       )}
                     </>

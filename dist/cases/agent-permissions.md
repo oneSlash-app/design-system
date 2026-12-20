@@ -113,6 +113,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Paragraph`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Alert from 'oneslash-design-system/components/alert';
@@ -306,7 +307,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
           ) : (
             <EmptyBox
               size="small"
-              icon="Plug"
+              icon={Plug}
               text="No connected apps"
               secondText="Apps you connect to Acme Agent appear here."
               action={<Button ref={guideButton} size="small" type="secondary" state="enabled" label="Read the Setup Guide" href="/docs/agent/clients" />}

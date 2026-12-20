@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Archive, ArchiveRestore, Ellipsis, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TitleBar from '../../components/titleBar';
 import Paragraph from '../../components/paragraph';
@@ -125,7 +126,7 @@ export default function ArchivedItemList() {
           {tasks.length > 0 && (<Paragraph tone="secondary" size="body2" measure="none">{count === 1 ? '1 archived task' : `${count} archived tasks`}</Paragraph>)}
         </Stack>
         {tasks.length === 0 ? (<Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="Archive" text="No archived tasks" secondText="Tasks you archive appear here."/>
+            <EmptyBox size="large" icon={Archive} text="No archived tasks" secondText="Tasks you archive appear here."/>
           </Surface>) : (
         // Each row is read on its own and nothing is sorted, so on a phone the rows stack and nothing scrolls sideways.
         <TableContainer aria-label="Archived tasks" minWidth="640px" stackOnPhone>
@@ -168,7 +169,7 @@ export default function ArchivedItemList() {
                         <Button ref={cancelDelete} size="small" type="tertiary" state={deleting ? 'disabled' : 'enabled'} label="Cancel" aria-label={`Cancel deleting ${t.name}`} onClickButton={keepTask}/>
                         <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label={`Delete ${t.name}`} loading={deleting} onClickButton={confirmDelete}/>
                       </Cluster>) : (<Tooltip title="More">
-                        <IconButton ref={(el) => { moreButtons.current[t.id] = el; }} color="iconOnly" state={menuOpen && menuRow?.id === t.id ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel={`More actions for ${t.name}`} aria-haspopup="menu" aria-expanded={menuOpen && menuRow?.id === t.id} onClick={(e) => openMenu(t, e.currentTarget)}/>
+                        <IconButton ref={(el) => { moreButtons.current[t.id] = el; }} color="iconOnly" state={menuOpen && menuRow?.id === t.id ? 'selected' : 'enabled'} size="small" icon={Ellipsis} ariaLabel={`More actions for ${t.name}`} aria-haspopup="menu" aria-expanded={menuOpen && menuRow?.id === t.id} onClick={(e) => openMenu(t, e.currentTarget)}/>
                       </Tooltip>)}
                   </TableCell>
                 </TableRow>);
@@ -177,10 +178,10 @@ export default function ArchivedItemList() {
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Task actions'} width={200}>
-          <MenuItem size="small" iconName="ArchiveRestore" label="Unarchive" onClick={() => choose(unarchive)}/>
+          <MenuItem size="small" icon={ArchiveRestore} label="Unarchive" onClick={() => choose(unarchive)}/>
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(askToDelete)}/>
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={() => choose(askToDelete)}/>
         </Menu>
       </Popover>
     </Center>);

@@ -86,6 +86,7 @@ Uses: `Heading`, `IconButton`, `Menu`, `MenuItem`, `PageShell`, `Paragraph`, `Po
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Monitor, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
 import SiteHeader from 'oneslash-design-system/components/siteHeader';
 import TabsContainer from 'oneslash-design-system/components/tabsContainer';
 import Tab from 'oneslash-design-system/components/tab';
@@ -109,10 +110,10 @@ const sections = [
   { id: 'updates', label: 'News', page: 'News' },
 ];
 
-const modes: { value: Mode; label: string; icon: 'Sun' | 'Moon' | 'Monitor' }[] = [
-  { value: 'light', label: 'Light', icon: 'Sun' },
-  { value: 'dark', label: 'Dark', icon: 'Moon' },
-  { value: 'system', label: 'System', icon: 'Monitor' },
+const modes: { value: Mode; label: string; icon: LucideIcon }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
 ];
 
 export default function SiteHeaderSections() {
@@ -134,14 +135,14 @@ export default function SiteHeaderSections() {
         phoneAction={
           <>
             <Tooltip title="Search">
-              <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search" />
+              <IconButton color="iconOnly" state="enabled" size="medium" icon={Search} ariaLabel="Search" />
             </Tooltip>
             <Tooltip title={`Theme: ${current.label}`}>
               <IconButton
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName={current.icon}
+                icon={current.icon}
                 ariaLabel={`Theme: ${current.label}`}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -174,7 +175,7 @@ export default function SiteHeaderSections() {
             <MenuItem
               key={m.value}
               size="small"
-              iconName={m.icon}
+              icon={m.icon}
               label={m.label}
               isSelected={m.value === mode}
               role="menuitemradio"

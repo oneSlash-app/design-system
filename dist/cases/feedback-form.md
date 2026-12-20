@@ -30,6 +30,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Heading`, `Modal`, `Paragraph`, `
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { MessageSquare } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
@@ -106,7 +107,7 @@ export default function FeedbackFormModal() {
         <Heading level={1} size="h5">Help</Heading>
         <Paragraph tone="secondary" size="body2" measure="none">Guides, shortcuts and what is new in Acme.</Paragraph>
         <Cluster>
-          <Button size="small" type="secondary" state="enabled" label="Send Feedback" decoIcon="MessageSquare" onClickButton={handleOpen} />
+          <Button size="small" type="secondary" state="enabled" label="Send Feedback" decoIcon={MessageSquare} onClickButton={handleOpen} />
         </Cluster>
       </Stack>
       <Modal

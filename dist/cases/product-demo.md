@@ -425,7 +425,7 @@ Uses: `Cluster`, `Grid`, `Heading`, `List`, `Message`, `PageSection`, `PageShell
 ```tsx
 'use client';
 import { useState } from 'react';
-import { BookOpen, Bot, MessageSquare } from 'lucide-react';
+import { BookOpen, Bot, FolderOpen, Inbox, MessageSquare, Settings, Sparkles } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 import Surface from 'oneslash-design-system/components/surface';
@@ -466,7 +466,7 @@ export default function ProductDemoClickableApp() {
     {
       id: 'inbox',
       label: 'Inbox',
-      decoIcon: 'Inbox',
+      decoIcon: Inbox,
       panel: (
         <Stack gap="medium">
           <Heading level={3}>Inbox</Heading>
@@ -492,7 +492,7 @@ export default function ProductDemoClickableApp() {
     {
       id: 'projects',
       label: 'Projects',
-      decoIcon: 'FolderOpen',
+      decoIcon: FolderOpen,
       panel: (
         <Stack gap="medium">
           <Heading level={3}>Projects</Heading>
@@ -506,7 +506,7 @@ export default function ProductDemoClickableApp() {
     {
       id: 'ask',
       label: 'Ask',
-      decoIcon: 'Sparkles',
+      decoIcon: Sparkles,
       panel: (
         <Stack gap="medium">
           <Heading level={3}>Ask</Heading>
@@ -542,7 +542,7 @@ export default function ProductDemoClickableApp() {
     {
       id: 'settings',
       label: 'Settings',
-      decoIcon: 'Settings',
+      decoIcon: Settings,
       panel: (
         <Stack gap="medium">
           <Heading level={3}>Settings</Heading>

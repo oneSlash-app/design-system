@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronsUpDown, CircleHelp, CreditCard, LogIn, MousePointerClick, PanelTop, Search, Table, Tag } from 'lucide-react';
 import SiteHeader from '../../components/siteHeader';
 import SearchDialog from '../../components/searchDialog';
 import useHotkey from '../../components/useHotkey';
@@ -10,15 +11,15 @@ import Paragraph from '../../components/paragraph';
 import { Stack } from '../../components/layout';
 // A real site asks its server, which has every page. These are the pages of a made-up docs site.
 const entries = [
-    { id: 'button', group: 'Components', title: 'Button', secondLabel: 'Components', href: '#button', iconName: 'MousePointerClick', text: 'The control that starts an action, in four sizes.' },
-    { id: 'tag', group: 'Components', title: 'Tag', secondLabel: 'Components', href: '#tag', iconName: 'Tag', text: 'A short label for a state, such as Paid or Draft.' },
-    { id: 'tabs', group: 'Components', title: 'Tabs', secondLabel: 'Components', href: '#tabs', iconName: 'PanelTop', text: 'Switch between views of one thing on one page.' },
-    { id: 'table', group: 'Components', title: 'Table', secondLabel: 'Components', href: '#table', iconName: 'Table', text: 'Rows and columns that scroll inside their own region.' },
-    { id: 'accordion', group: 'Components', title: 'Accordion', secondLabel: 'Components', href: '#accordion', iconName: 'ChevronsUpDown', text: 'Headings that open a panel under them.' },
-    { id: 'faq', group: 'Cases', title: 'FAQ', secondLabel: 'Cases', href: '#faq', iconName: 'CircleHelp', text: 'Answer the questions a visitor asks before signing up.' },
-    { id: 'pricing', group: 'Cases', title: 'Pricing section', secondLabel: 'Cases', href: '#pricing', iconName: 'CreditCard', text: 'Show the plans side by side with one price each.' },
-    { id: 'login', group: 'Cases', title: 'Login page', secondLabel: 'Cases', href: '#login', iconName: 'LogIn', text: 'Let a person log in with an email or a provider.' },
-    { id: 'tabbed', group: 'Cases', title: 'Tabbed panels', secondLabel: 'Cases', href: '#tabbed', iconName: 'PanelTop', text: 'Four views of one thing, and a visitor reads one.' },
+    { id: 'button', group: 'Components', title: 'Button', secondLabel: 'Components', href: '#button', icon: MousePointerClick, text: 'The control that starts an action, in four sizes.' },
+    { id: 'tag', group: 'Components', title: 'Tag', secondLabel: 'Components', href: '#tag', icon: Tag, text: 'A short label for a state, such as Paid or Draft.' },
+    { id: 'tabs', group: 'Components', title: 'Tabs', secondLabel: 'Components', href: '#tabs', icon: PanelTop, text: 'Switch between views of one thing on one page.' },
+    { id: 'table', group: 'Components', title: 'Table', secondLabel: 'Components', href: '#table', icon: Table, text: 'Rows and columns that scroll inside their own region.' },
+    { id: 'accordion', group: 'Components', title: 'Accordion', secondLabel: 'Components', href: '#accordion', icon: ChevronsUpDown, text: 'Headings that open a panel under them.' },
+    { id: 'faq', group: 'Cases', title: 'FAQ', secondLabel: 'Cases', href: '#faq', icon: CircleHelp, text: 'Answer the questions a visitor asks before signing up.' },
+    { id: 'pricing', group: 'Cases', title: 'Pricing section', secondLabel: 'Cases', href: '#pricing', icon: CreditCard, text: 'Show the plans side by side with one price each.' },
+    { id: 'login', group: 'Cases', title: 'Login page', secondLabel: 'Cases', href: '#login', icon: LogIn, text: 'Let a person log in with an email or a provider.' },
+    { id: 'tabbed', group: 'Cases', title: 'Tabbed panels', secondLabel: 'Cases', href: '#tabbed', icon: PanelTop, text: 'Four views of one thing, and a visitor reads one.' },
 ];
 const SEARCH_MS = 300;
 // A stand-in for the request. A real site calls its server here and may fail.
@@ -91,7 +92,7 @@ export default function SiteSearchDialog() {
             { label: 'Guides', href: '#guides' },
             { label: 'Components', href: '#components', current: true },
             { label: 'Cases', href: '#cases' },
-        ]} phoneAction={<Button size="medium" type="secondary" state="enabled" label="Search" decoIcon="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClickButton={show}/>} mainId="site-search-main"/>
+        ]} phoneAction={<Button size="medium" type="secondary" state="enabled" label="Search" decoIcon={Search} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClickButton={show}/>} mainId="site-search-main"/>
       <PageShell id="site-search-main" tabIndex={-1}>
         <Stack gap="large">
           <Heading level={1} size="h5">Components</Heading>

@@ -32,6 +32,7 @@ Uses: `Grid`, `Heading`, `Icon`, `PageSection`, `PageShell`, `Paragraph`, `Secti
 
 ```tsx
 'use client';
+import { BookOpen, Bot, ListChecks, MessagesSquare, Paperclip, Search } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import SectionIntro from 'oneslash-design-system/components/sectionIntro';
 import Surface from 'oneslash-design-system/components/surface';
@@ -41,12 +42,12 @@ import Paragraph from 'oneslash-design-system/components/paragraph';
 import { Grid, PageSection, Stack } from 'oneslash-design-system/components/layout';
 
 const features = [
-  { icon: 'MessagesSquare', title: 'Channels', line: 'A channel for each subject, open to the whole team.' },
-  { icon: 'ListChecks', title: 'Task threads', line: 'Every task keeps its own replies.' },
-  { icon: 'BookOpen', title: 'Notes', line: 'Notes and decisions the whole team can search.' },
-  { icon: 'Bot', title: 'Agent answers', line: 'Ask a question and see where the answer came from.' },
-  { icon: 'Paperclip', title: 'Files', line: 'Keep a file next to the talk about it.' },
-  { icon: 'Search', title: 'Search', line: 'Find any message, task or file from one box.' },
+  { icon: MessagesSquare, title: 'Channels', line: 'A channel for each subject, open to the whole team.' },
+  { icon: ListChecks, title: 'Task threads', line: 'Every task keeps its own replies.' },
+  { icon: BookOpen, title: 'Notes', line: 'Notes and decisions the whole team can search.' },
+  { icon: Bot, title: 'Agent answers', line: 'Ask a question and see where the answer came from.' },
+  { icon: Paperclip, title: 'Files', line: 'Keep a file next to the talk about it.' },
+  { icon: Search, title: 'Search', line: 'Find any message, task or file from one box.' },
 ] as const;
 
 export default function FeatureGridCards() {
@@ -59,7 +60,7 @@ export default function FeatureGridCards() {
           {features.map((f) => (
             <Surface key={f.title} padding="medium">
               <Stack gap="medium">
-                <Icon name={f.icon} size="medium" color="secondary" />
+                <Icon icon={f.icon} size="medium" color="secondary" />
                 <Heading level={3} size="h6">{f.title}</Heading>
                 <Paragraph tone="secondary" size="body2" measure="none">{f.line}</Paragraph>
               </Stack>

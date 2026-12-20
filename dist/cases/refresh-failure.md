@@ -35,6 +35,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Heading`, `IconButton`, `Message`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -135,7 +136,7 @@ export default function RefreshFailureLine() {
               color="iconOnly"
               state={working === 'try-again' ? 'disabled' : 'enabled'}
               size="small"
-              iconName="RefreshCw"
+              icon={RefreshCw}
               ariaLabel="Refresh comments"
               loading={working === 'refresh'}
               onClick={() => refresh('refresh')}

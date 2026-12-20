@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Bell, BellOff } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -70,7 +71,7 @@ export default function NotificationMenuExample() {
               color={pref === 'none' ? 'secondary' : 'iconOnly'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName={pref === 'none' ? 'BellOff' : 'Bell'}
+              icon={pref === 'none' ? BellOff : Bell}
               ariaLabel={`Notifications: ${current.current}`}
               aria-haspopup="menu"
               aria-expanded={open}

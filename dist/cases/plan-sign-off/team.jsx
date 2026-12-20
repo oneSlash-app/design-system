@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FileText, ListChecks } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane from '../../components/sidePane';
 import Navigation from '../../components/navigation';
@@ -29,7 +30,7 @@ const steps = [
 ];
 // The places. A real app lets each link go to its page.
 const sidebar = (<Navigation aria-label="Main">
-    <MenuItem size="small" label="Tasks" iconName="ListChecks" href="/tasks" isSelected aria-current="page" onClick={(event) => event.preventDefault()}/>
+    <MenuItem size="small" label="Tasks" icon={ListChecks} href="/tasks" isSelected aria-current="page" onClick={(event) => event.preventDefault()}/>
   </Navigation>);
 export default function PlanSignOffTeam() {
     const [navOpen, setNavOpen] = useState(false);
@@ -195,7 +196,7 @@ export default function PlanSignOffTeam() {
           </SidePane>)}>
       <Stack gap="large">
         <TitleBar title={task} actions={<Tooltip title="Plan">
-              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" iconName="FileText" ariaLabel={`Show the plan for ${task}`} aria-expanded={open} onClick={() => (open ? pane.current?.focus() : setOpen(true))}/>
+              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" icon={FileText} ariaLabel={`Show the plan for ${task}`} aria-expanded={open} onClick={() => (open ? pane.current?.focus() : setOpen(true))}/>
             </Tooltip>}/>
         <Paragraph tone="secondary" measure="none">Acme Agent wrote a plan for this task. Everyone on the task signs it off before the work starts.</Paragraph>
       </Stack>

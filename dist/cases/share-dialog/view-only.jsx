@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Share2 } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -27,7 +28,7 @@ export default function ShareDialogViewOnly() {
         <Cluster justify="between">
           <Heading level={1} size="h5">Q3 report</Heading>
           {/* 'Share' stays for a person who cannot share: they can still see who has access and copy the link. */}
-          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon="Share2" onClickButton={() => setOpen(true)}/>
+          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon={Share2} onClickButton={() => setOpen(true)}/>
         </Cluster>
         <Paragraph measure="none">Revenue, new accounts and churn for July to September.</Paragraph>
       </Stack>

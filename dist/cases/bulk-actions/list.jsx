@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Ellipsis, Plus, UserCheck, UserX } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -130,13 +131,13 @@ export default function BulkActionsList() {
               <Button size="small" type="secondary" state="enabled" label="Mark Done" onClickButton={() => update((t) => ({ ...t, done: true }), `${plural(count)} marked done.`)}/>
               <Button size="small" type="secondary" color="danger" state="enabled" label="Delete" onClickButton={() => { setToDelete(pickedTasks); setConfirming(true); }}/>
               <Tooltip title="More">
-                <IconButton color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel={`More actions for ${plural(count)}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => {
+                <IconButton color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" icon={Ellipsis} ariaLabel={`More actions for ${plural(count)}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => {
                 setMenuAnchor(e.currentTarget);
                 setMenuOpen((o) => !o);
             }}/>
               </Tooltip>
               <Button size="small" type="tertiary" state="enabled" label="Clear Selection" onClickButton={clearSelection}/>
-            </Cluster>) : (<Button ref={addTask} size="small" type="secondary" state="enabled" label="Add Task" decoIcon="Plus" onClickButton={() => console.info('Open the new task form')}/>)}
+            </Cluster>) : (<Button ref={addTask} size="small" type="secondary" state="enabled" label="Add Task" decoIcon={Plus} onClickButton={() => console.info('Open the new task form')}/>)}
         </Cluster>
 
         {tasks.length === 0 ? (<EmptyBox size="large" text="No tasks" secondText="Tasks you add to this project appear here."/>) : (<TableContainer aria-label="Launch tasks" minWidth="520px">
@@ -165,8 +166,8 @@ export default function BulkActionsList() {
 
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={`Actions for ${plural(count)}`} width={200}>
-          <MenuItem size="small" iconName="UserCheck" label="Assign to Me" onClick={() => choose(() => update((t) => ({ ...t, assignee: me }), `${plural(count)} assigned to you.`))}/>
-          <MenuItem size="small" iconName="UserX" label="Unassign" onClick={() => choose(() => update((t) => ({ ...t, assignee: null }), `${plural(count)} unassigned.`))}/>
+          <MenuItem size="small" icon={UserCheck} label="Assign to Me" onClick={() => choose(() => update((t) => ({ ...t, assignee: me }), `${plural(count)} assigned to you.`))}/>
+          <MenuItem size="small" icon={UserX} label="Unassign" onClick={() => choose(() => update((t) => ({ ...t, assignee: null }), `${plural(count)} unassigned.`))}/>
         </Menu>
       </Popover>
 

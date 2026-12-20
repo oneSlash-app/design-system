@@ -1,4 +1,5 @@
 'use client';
+import { CalendarOff } from 'lucide-react';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
 import EmptyBox from '../../components/emptyBox';
@@ -11,7 +12,7 @@ export default function EmptyNotSetUpPointer() {
       <Surface minHeight="tall" align="center">
         <EmptyBox
           size="large"
-          icon="CalendarOff"
+          icon={CalendarOff}
           text="No calendar connected"
           secondText="An admin can connect one in Settings, under Integrations."
         />

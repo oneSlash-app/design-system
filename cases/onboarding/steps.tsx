@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Form from '../../components/form';
@@ -175,7 +176,7 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
             onChange={(e) => { setEmails(e.target.value); setEmailError(''); }}
           />
           <Cluster gap="small" justify="between">
-            <Button size="medium" type="tertiary" state="enabled" label="Back" decoIcon="ChevronLeft" onClickButton={back} />
+            <Button size="medium" type="tertiary" state="enabled" label="Back" decoIcon={ChevronLeft} onClickButton={back} />
             <Cluster gap="small">
               <Button size="medium" type="tertiary" state="enabled" label="Skip for Now" onClickButton={skip} />
               <Button size="medium" type="primary" state="enabled" label="Continue" htmlType="submit" loading={loading} />
@@ -192,7 +193,7 @@ export default function OnboardingSteps({ failOn }: { failOn?: 'workspace' } = {
               : `${workspace} is ready. Invites went to ${sent.length} ${sent.length === 1 ? 'person' : 'people'}.`}
           </Paragraph>
           <Cluster gap="small" justify="between">
-            <Button size="medium" type="tertiary" state="enabled" label="Back" decoIcon="ChevronLeft" onClickButton={back} />
+            <Button size="medium" type="tertiary" state="enabled" label="Back" decoIcon={ChevronLeft} onClickButton={back} />
             {/* A real app goes to the new workspace. */}
             <Button size="medium" type="primary" state="enabled" label="Go to Workspace" href="/workspace" />
           </Cluster>

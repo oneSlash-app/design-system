@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -32,7 +33,7 @@ export default function ConversationStartersNone() {
           // A thread between people: no starters, and secondText says what to do.
           <EmptyBox
             size="large"
-            icon="MessageCircle"
+            icon={MessageCircle}
             text="No messages yet"
             secondText="Send the first message to the team in Launch plan."
           />

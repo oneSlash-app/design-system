@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import { Files, FileText, Globe, Inbox, ListChecks, Smartphone, Users } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane from '../../components/sidePane';
 import TitleBar from '../../components/titleBar';
@@ -16,14 +17,14 @@ const members = [
     { name: 'Omar Reyes', role: 'Editor' },
 ];
 const places = [
-    { id: 'inbox', label: 'Inbox', icon: 'Inbox' },
-    { id: 'tasks', label: 'Tasks', icon: 'ListChecks' },
-    { id: 'files', label: 'Files', icon: 'Files' },
+    { id: 'inbox', label: 'Inbox', icon: Inbox },
+    { id: 'tasks', label: 'Tasks', icon: ListChecks },
+    { id: 'files', label: 'Files', icon: Files },
 ];
 // The projects the person made
 const projects = [
-    { id: 'website', label: 'Website', icon: 'Globe' },
-    { id: 'mobile-app', label: 'Mobile App', icon: 'Smartphone' },
+    { id: 'website', label: 'Website', icon: Globe },
+    { id: 'mobile-app', label: 'Mobile App', icon: Smartphone },
 ];
 export default function SidePaneBeside() {
     const [navOpen, setNavOpen] = useState(false);
@@ -37,10 +38,10 @@ export default function SidePaneBeside() {
     // Pressed again while its pane is open, the opener brings the pane forward instead of opening a second one.
     function opener(id, label, icon) {
         return (<Tooltip title={label}>
-        <IconButton color="iconOnly" state={open === id ? 'selected' : 'enabled'} size="medium" iconName={icon} ariaLabel={label} aria-expanded={open === id} onClick={() => (open === id ? pane.current?.focus() : setOpen(id))}/>
+        <IconButton color="iconOnly" state={open === id ? 'selected' : 'enabled'} size="medium" icon={icon} ariaLabel={label} aria-expanded={open === id} onClick={() => (open === id ? pane.current?.focus() : setOpen(id))}/>
       </Tooltip>);
     }
-    const row = (p) => (<MenuItem key={p.id} size="small" label={p.label} iconName={p.icon} href={`/${p.id}`} isSelected={p.id === place.id} aria-current={p.id === place.id ? 'page' : undefined} onClick={(event) => {
+    const row = (p) => (<MenuItem key={p.id} size="small" label={p.label} icon={p.icon} href={`/${p.id}`} isSelected={p.id === place.id} aria-current={p.id === place.id ? 'page' : undefined} onClick={(event) => {
             // A real app lets the link go to its page. The example keeps the choice in state.
             event.preventDefault();
             setPlaceId(p.id);
@@ -62,7 +63,7 @@ export default function SidePaneBeside() {
               </Stack>)}
           </SidePane>)}>
       <Stack gap="large">
-        <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>}/>
+        <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', Users)}{opener('brief', 'Brief', FileText)}</>}/>
         <Paragraph tone="secondary" measure="none">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>
       </Stack>
     </AppShell>);

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, LogOut, Plus, Settings } from 'lucide-react';
 import TitleBar from '../../components/titleBar';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
@@ -115,7 +116,7 @@ export default function AppShellTopTabs() {
         {places.map((p) => (
           <TabPanel key={p.id} id={`app-shell-panel-${p.id}`} labelledBy={`app-shell-tab-${p.id}`} selected={p.id === place.id}>
             <Stack gap="large">
-              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />} />
+              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon={Plus} />} />
               <Paragraph tone="secondary" measure="none">{p.text}</Paragraph>
             </Stack>
           </TabPanel>
@@ -123,10 +124,10 @@ export default function AppShellTopTabs() {
       </Stack>
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => setAccountOpen(false)} />
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => setAccountOpen(false)} />
+          <MenuItem size="small" icon={Settings} label="Settings" onClick={() => setAccountOpen(false)} />
+          <MenuItem size="small" icon={CircleHelp} label="Help" onClick={() => setAccountOpen(false)} />
           <Line />
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
+          <MenuItem size="small" icon={LogOut} label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
         </Menu>
       </Popover>
       <Modal

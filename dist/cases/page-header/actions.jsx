@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Archive, Copy, Ellipsis, Filter, Pencil, Plus, Search } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import TitleBar from '../../components/titleBar';
 import Button from '../../components/button';
@@ -27,9 +28,9 @@ export default function PageHeaderActions() {
         setOpen(false);
         setChosen(label);
     }
-    const newTask = <Button size="medium" type="primary" state="enabled" label="New Task" decoIcon="Plus" onClickButton={() => setChosen('New Task')}/>;
+    const newTask = <Button size="medium" type="primary" state="enabled" label="New Task" decoIcon={Plus} onClickButton={() => setChosen('New Task')}/>;
     const more = (kind) => (<Tooltip title="More">
-      <IconButton color="iconOnly" state={open && from === kind ? 'selected' : 'enabled'} size="medium" iconName="Ellipsis" ariaLabel="More actions for Home page" aria-haspopup="menu" aria-expanded={open && from === kind} onClick={(e) => openMore(kind, e.currentTarget)}/>
+      <IconButton color="iconOnly" state={open && from === kind ? 'selected' : 'enabled'} size="medium" icon={Ellipsis} ariaLabel="More actions for Home page" aria-haspopup="menu" aria-expanded={open && from === kind} onClick={(e) => openMore(kind, e.currentTarget)}/>
     </Tooltip>);
     return (<PageShell>
       <Stack gap="large">
@@ -37,10 +38,10 @@ export default function PageHeaderActions() {
         <TitleBar title="Home page" actions={<>
               {newTask}
               <Tooltip title="Search">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search Home page" onClick={() => setChosen('Search')}/>
+                <IconButton color="iconOnly" state="enabled" size="medium" icon={Search} ariaLabel="Search Home page" onClick={() => setChosen('Search')}/>
               </Tooltip>
               <Tooltip title="Filter">
-                <IconButton color="iconOnly" state="enabled" size="medium" iconName="Filter" ariaLabel="Filter Home page" onClick={() => setChosen('Filter')}/>
+                <IconButton color="iconOnly" state="enabled" size="medium" icon={Filter} ariaLabel="Filter Home page" onClick={() => setChosen('Filter')}/>
               </Tooltip>
               {more('wide')}
             </>} phoneActions={<>
@@ -52,13 +53,13 @@ export default function PageHeaderActions() {
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Actions for Home page" width={200}>
           {from === 'phone' && (<>
-              <MenuItem size="small" iconName="Search" label="Search" onClick={() => choose('Search')}/>
-              <MenuItem size="small" iconName="Filter" label="Filter" onClick={() => choose('Filter')}/>
+              <MenuItem size="small" icon={Search} label="Search" onClick={() => choose('Search')}/>
+              <MenuItem size="small" icon={Filter} label="Filter" onClick={() => choose('Filter')}/>
               <Line />
             </>)}
-          <MenuItem size="small" iconName="Pencil" label="Rename" onClick={() => choose('Rename')}/>
-          <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={() => choose('Duplicate')}/>
-          <MenuItem size="small" iconName="Archive" label="Archive" onClick={() => choose('Archive')}/>
+          <MenuItem size="small" icon={Pencil} label="Rename" onClick={() => choose('Rename')}/>
+          <MenuItem size="small" icon={Copy} label="Duplicate" onClick={() => choose('Duplicate')}/>
+          <MenuItem size="small" icon={Archive} label="Archive" onClick={() => choose('Archive')}/>
         </Menu>
       </Popover>
     </PageShell>);

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Alert from '../../components/alert';
 import Modal from '../../components/modal';
@@ -67,7 +68,7 @@ export default function PaymentMethodOnFile() {
           <Stack gap="medium" align="start">
             <Paragraph measure="none">No payment method.</Paragraph>
             {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}
-            <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+            <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
           </Stack>
         ) : (
           <Stack gap="medium">
@@ -83,7 +84,7 @@ export default function PaymentMethodOnFile() {
                 </Stack>
                 <Cluster gap="small">
                   {/* Updating the card happens on the provider's page, so Update is a link out. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
                   {!planNeedsCard && (
                     <Button size="small" type="tertiary" state="enabled" label="Remove" aria-label={`Remove ${name}`} onClickButton={() => setConfirming(true)} />
                   )}

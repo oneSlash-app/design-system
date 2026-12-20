@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Menu } from 'lucide-react';
 import Drawer from '../../components/drawer';
 import IconButton from '../../components/iconButton';
 import TabsContainer from '../../components/tabsContainer';
@@ -34,7 +35,7 @@ export default function MobileMenuSections() {
       <Stack gap="large">
         <Cluster gap="small">
           {/* A real site shows this IconButton only below md, where the links are not in the bar. */}
-          <IconButton color="iconOnly" state="enabled" size="medium" iconName="Menu" ariaLabel="Menu" aria-expanded={open} aria-controls={drawerId} onClick={openMenu}/>
+          <IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel="Menu" aria-expanded={open} aria-controls={drawerId} onClick={openMenu}/>
           <Paragraph size="body1" measure="none">Acme Docs</Paragraph>
         </Cluster>
         <Heading level={1} size="h5">{page.label}</Heading>

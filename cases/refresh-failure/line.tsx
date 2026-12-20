@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -100,7 +101,7 @@ export default function RefreshFailureLine() {
               color="iconOnly"
               state={working === 'try-again' ? 'disabled' : 'enabled'}
               size="small"
-              iconName="RefreshCw"
+              icon={RefreshCw}
               ariaLabel="Refresh comments"
               loading={working === 'refresh'}
               onClick={() => refresh('refresh')}

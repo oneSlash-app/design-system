@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Copy, Ellipsis, ListFilter, Mail, Search, X } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TitleBar from '../../components/titleBar';
 import Paragraph from '../../components/paragraph';
@@ -119,7 +120,7 @@ export default function DataTablePageAllRows() {
     // The sorted column has `sort`; the others leave it unset, so exactly one header carries `aria-sort`.
     function sortHeader(by, label, width, align) {
         const active = sort.by === by;
-        const button = (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined} onClickButton={() => handleSort(by)}/>);
+        const button = (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} decoIcon={active ? (sort.dir === 'ascending' ? ArrowUp : ArrowDown) : undefined} onClickButton={() => handleSort(by)}/>);
         return (<TableHeaderCell width={width} align={align} sort={active ? sort.dir : undefined}>
         {align === 'right' ? <Cluster justify="end">{button}</Cluster> : button}
       </TableHeaderCell>);
@@ -140,13 +141,13 @@ export default function DataTablePageAllRows() {
         {/* Search and the filter sit above the table, as the cases 'Collapsible search' and 'Filter menu' say. */}
         <Cluster gap="small" justify="end">
           <Tooltip title={words !== '' ? `Search: ${words}` : 'Search'}>
-            <IconButton ref={searchButton} color={words !== '' ? 'secondary' : 'iconOnly'} state={searchOpen ? 'selected' : 'enabled'} size="small" iconName="Search" ariaLabel={words !== '' ? `Search: ${words}` : 'Search'} aria-haspopup="dialog" aria-expanded={searchOpen} onClick={(e) => {
+            <IconButton ref={searchButton} color={words !== '' ? 'secondary' : 'iconOnly'} state={searchOpen ? 'selected' : 'enabled'} size="small" icon={Search} ariaLabel={words !== '' ? `Search: ${words}` : 'Search'} aria-haspopup="dialog" aria-expanded={searchOpen} onClick={(e) => {
             setSearchAnchor(e.currentTarget);
             setSearchOpen((o) => !o);
         }}/>
           </Tooltip>
           <Tooltip title={status ? status : 'Filter by status'}>
-            <IconButton color={status ? 'secondary' : 'iconOnly'} state={filterOpen ? 'selected' : 'enabled'} size="small" iconName="ListFilter" ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'} aria-haspopup="menu" aria-expanded={filterOpen} onClick={(e) => {
+            <IconButton color={status ? 'secondary' : 'iconOnly'} state={filterOpen ? 'selected' : 'enabled'} size="small" icon={ListFilter} ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'} aria-haspopup="menu" aria-expanded={filterOpen} onClick={(e) => {
             setFilterAnchor(e.currentTarget);
             setFilterOpen((o) => !o);
         }}/>
@@ -158,7 +159,7 @@ export default function DataTablePageAllRows() {
         <Surface minHeight="tall" align="center">
             <EmptyBox size="large" text="No invoices yet" secondText="Your first invoice appears here after your first payment."/>
           </Surface>) : rows.length === 0 ? (<Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="Search" text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter}/>}/>
+            <EmptyBox size="large" icon={Search} text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter}/>}/>
           </Surface>) : (<TableContainer aria-label="Invoices" minWidth="640px">
             <TableHeader>
               <TableRow>
@@ -179,7 +180,7 @@ export default function DataTablePageAllRows() {
                 <TableCell width="120px">{statusTag(inv.status)}</TableCell>
                 <TableCell width="90px">
                   <Tooltip title="More">
-                    <IconButton color="iconOnly" state={menuOpen && menuRow?.id === inv.id ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel={`More actions for ${inv.number}`} aria-haspopup="menu" aria-expanded={menuOpen && menuRow?.id === inv.id} onClick={(e) => openMenu(inv, e.currentTarget)}/>
+                    <IconButton color="iconOnly" state={menuOpen && menuRow?.id === inv.id ? 'selected' : 'enabled'} size="small" icon={Ellipsis} ariaLabel={`More actions for ${inv.number}`} aria-haspopup="menu" aria-expanded={menuOpen && menuRow?.id === inv.id} onClick={(e) => openMenu(inv, e.currentTarget)}/>
                   </Tooltip>
                 </TableCell>
               </TableRow>))}
@@ -209,7 +210,7 @@ export default function DataTablePageAllRows() {
                 setStatus(s);
             }}/>))}
           {status && <Line />}
-          {status && (<MenuItem size="small" iconName="X" label="Clear Filter" onClick={() => {
+          {status && (<MenuItem size="small" icon={X} label="Clear Filter" onClick={() => {
                 setFilterOpen(false);
                 setStatus(null);
             }}/>)}
@@ -217,8 +218,8 @@ export default function DataTablePageAllRows() {
       </Popover>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.number}` : 'Invoice actions'} width={220}>
-          <MenuItem size="small" iconName="Copy" label="Copy Invoice Number" onClick={() => choose(copyNumber)}/>
-          <MenuItem size="small" iconName="Mail" label="Send Receipt" onClick={() => choose(sendReceipt)}/>
+          <MenuItem size="small" icon={Copy} label="Copy Invoice Number" onClick={() => choose(copyNumber)}/>
+          <MenuItem size="small" icon={Mail} label="Send Receipt" onClick={() => choose(sendReceipt)}/>
         </Menu>
       </Popover>
     </Center>);

@@ -1,4 +1,5 @@
 import React from 'react';
+import { type IconComponent } from './iconSlot';
 export interface SearchResult {
     id: string;
     title: string;
@@ -9,6 +10,8 @@ export interface SearchResult {
     href: string;
     /** A Lucide icon name for the kind of thing it is. */
     iconName?: string;
+    /** An icon component (only that icon is bundled) or an element. Wins over `iconName`. */
+    icon?: IconComponent | React.ReactElement;
 }
 export interface SearchGroup {
     /** Names the group, such as 'Docs' or 'Tasks'. */

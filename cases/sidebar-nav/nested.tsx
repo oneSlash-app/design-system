@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Building2, ChevronDown, ChevronRight, ListChecks, Plus } from 'lucide-react';
 import Navigation, { NavigationGroup } from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import Paragraph from '../../components/paragraph';
@@ -90,8 +91,8 @@ export default function SidebarNavNested() {
                   <MenuItem
                     size="small"
                     label={w.name}
-                    iconName="Building2"
-                    iconRight={hidden ? 'ChevronRight' : 'ChevronDown'}
+                    icon={Building2}
+                    iconRight={hidden ? ChevronRight : ChevronDown}
                     role="button"
                     aria-expanded={!hidden}
                     // A closed place keeps its count here, and the name says it.
@@ -100,14 +101,14 @@ export default function SidebarNavNested() {
                     onClick={() => toggleGroup(w.id)}
                   />
                   {/* Each workspace has its own New Task, so its name says which. In a phone menu, close the menu in this onClick. */}
-                  {!hidden && <MenuItem size="small" level={2} iconName="Plus" label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)} />}
+                  {!hidden && <MenuItem size="small" level={2} icon={Plus} label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)} />}
                   {!hidden && w.tasks.map((t) => (
                     <MenuItem
                       key={t.id}
                       size="small"
                       label={t.label}
                       level={2}
-                      iconName="ListChecks"
+                      icon={ListChecks}
                       href={`/${w.id}/${t.id}`}
                       isSelected={t.id === currentId}
                       aria-current={t.id === currentId ? 'page' : undefined}

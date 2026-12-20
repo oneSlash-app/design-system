@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CloudOff, Mail, MailOpen, RefreshCw } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Surface from '../../components/surface';
@@ -55,7 +56,7 @@ export default function AdminInboxList() {
         {/* The header stays while the list loads or fails. */}
         <PageHeader level={1} title="Messages" lede={`${unread} of ${messages.length} unread`}/>
         <Cluster>
-          <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon="RefreshCw" loading={busy && !failed} onClickButton={load}/>
+          <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon={RefreshCw} loading={busy && !failed} onClickButton={load}/>
         </Cluster>
         {busy && !failed && (<Stack gap="small">
             <Skeleton variant="block" height="large" label="Loading messages"/>
@@ -65,7 +66,7 @@ export default function AdminInboxList() {
         {failed && (
         // The list fails as a region, as the case 'Load failure' shows: it stays until the list loads.
         <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="CloudOff" text="Could not load messages" secondText="Check your connection and try again." action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load}/>}/>
+            <EmptyBox size="large" icon={CloudOff} text="Could not load messages" secondText="Check your connection and try again." action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load}/>}/>
           </Surface>)}
         {!busy && !failed && messages.length === 0 && <EmptyBox size="large" text="No messages yet" secondText="Messages from the contact form appear here."/>}
         {!busy && !failed && (<Stack gap="small">
@@ -80,7 +81,7 @@ export default function AdminInboxList() {
                       <Paragraph tone="secondary" size="caption">{m.date}</Paragraph>
                       {/* The icon shows what the Button does: an open envelope marks the message read, a closed one marks it unread. */}
                       <Tooltip title={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}>
-                        <IconButton iconName={m.read ? 'Mail' : 'MailOpen'} ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`} color={m.read ? 'iconOnly' : 'primary'} state="enabled" size="medium" onClick={() => toggle(m.id)}/>
+                        <IconButton icon={m.read ? Mail : MailOpen} ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`} color={m.read ? 'iconOnly' : 'primary'} state="enabled" size="medium" onClick={() => toggle(m.id)}/>
                       </Tooltip>
                     </Cluster>
                   </Cluster>

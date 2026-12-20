@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CloudOff, Mail, MailOpen, RefreshCw } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import Surface from '../../components/surface';
@@ -64,7 +65,7 @@ export default function AdminInboxList() {
         {/* The header stays while the list loads or fails. */}
         <PageHeader level={1} title="Messages" lede={`${unread} of ${messages.length} unread`} />
         <Cluster>
-          <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon="RefreshCw" loading={busy && !failed} onClickButton={load} />
+          <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon={RefreshCw} loading={busy && !failed} onClickButton={load} />
         </Cluster>
         {busy && !failed && (
           <Stack gap="small">
@@ -78,7 +79,7 @@ export default function AdminInboxList() {
           <Surface minHeight="tall" align="center">
             <EmptyBox
               size="large"
-              icon="CloudOff"
+              icon={CloudOff}
               text="Could not load messages"
               secondText="Check your connection and try again."
               action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load} />}
@@ -101,7 +102,7 @@ export default function AdminInboxList() {
                       {/* The icon shows what the Button does: an open envelope marks the message read, a closed one marks it unread. */}
                       <Tooltip title={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}>
                         <IconButton
-                          iconName={m.read ? 'Mail' : 'MailOpen'}
+                          icon={m.read ? Mail : MailOpen}
                           ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
                           color={m.read ? 'iconOnly' : 'primary'}
                           state="enabled"

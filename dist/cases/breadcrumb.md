@@ -70,6 +70,7 @@ Uses: `Button`, `Cluster`, `PageHeader`, `PageShell`, `Paragraph`, `Stack`
 
 ```tsx
 'use client';
+import { ChevronLeft } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import Button from 'oneslash-design-system/components/button';
@@ -83,7 +84,7 @@ export default function BreadcrumbBackLink() {
         <Stack gap="large">
           {/* One level up: a link named for the index it goes to */}
           <Cluster>
-            <Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Blog" href="/blog" />
+            <Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Blog" href="/blog" />
           </Cluster>
           <PageHeader
             level={1}

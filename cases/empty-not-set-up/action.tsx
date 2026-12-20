@@ -1,4 +1,5 @@
 'use client';
+import { CalendarOff } from 'lucide-react';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
 import EmptyBox from '../../components/emptyBox';
@@ -15,7 +16,7 @@ export default function EmptyNotSetUpAction() {
       <Surface minHeight="tall" align="center">
         <EmptyBox
           size="large"
-          icon="CalendarOff"
+          icon={CalendarOff}
           text="No calendar connected"
           secondText="Connect a calendar to see your meetings next to your tasks."
           action={<Button size="medium" type="primary" state="enabled" label="Connect Calendar" onClickButton={() => router.push('/settings/calendar')} />}

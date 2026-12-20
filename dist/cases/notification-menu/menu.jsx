@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Bell, BellOff } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -59,7 +60,7 @@ export default function NotificationMenuExample() {
         <Cluster justify="between">
           <Heading level={1} size="h5">Design team</Heading>
           <Tooltip title={current.current}>
-            <IconButton color={pref === 'none' ? 'secondary' : 'iconOnly'} state={open ? 'selected' : 'enabled'} size="small" iconName={pref === 'none' ? 'BellOff' : 'Bell'} ariaLabel={`Notifications: ${current.current}`} aria-haspopup="menu" aria-expanded={open} aria-busy={saving} onClick={(e) => toggle(e.currentTarget)}/>
+            <IconButton color={pref === 'none' ? 'secondary' : 'iconOnly'} state={open ? 'selected' : 'enabled'} size="small" icon={pref === 'none' ? BellOff : Bell} ariaLabel={`Notifications: ${current.current}`} aria-haspopup="menu" aria-expanded={open} aria-busy={saving} onClick={(e) => toggle(e.currentTarget)}/>
           </Tooltip>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">Ben Carter: The press kit is in the shared folder.</Paragraph>

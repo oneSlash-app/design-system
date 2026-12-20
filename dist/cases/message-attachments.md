@@ -41,6 +41,7 @@ Uses: `Center`, `Cluster`, `Composer`, `FileChip`, `Heading`, `IconButton`, `Mes
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Paperclip } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -216,7 +217,7 @@ export default function MessageAttachmentsInComposer() {
                 color="iconOnly"
                 state={atLimit ? 'disabled' : 'enabled'}
                 size="small"
-                iconName="Paperclip"
+                icon={Paperclip}
                 ariaLabel="Attach files"
                 onClick={attach}
               />

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SquareSlash } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -140,7 +141,7 @@ export default function SlashCommandListInComposer() {
     onBlur={() => setQuery(null)} 
     // Focus stays in the field; the field points at the list and at the highlighted row.
     role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open ? optionId(results[active]) : undefined} above={open ? (<Menu role="listbox" id={listId} aria-label="Commands" width={400}>
-                {results.map((c, i) => (<MenuItem key={c.name} id={optionId(c)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" iconName="SquareSlash" 
+                {results.map((c, i) => (<MenuItem key={c.name} id={optionId(c)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" icon={SquareSlash} 
             // MenuItem has no mono label, so the command is plain text.
             label={`/${c.name}`} secondLabel={c.does} tag={c.argument ? { label: c.argument, variant: 'textOnly' } : undefined} onClick={() => pick(c)}/>))}
               </Menu>) : undefined}/>

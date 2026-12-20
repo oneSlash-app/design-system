@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, CircleCheck } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import PageHeader from '../../components/pageHeader';
 import ItemList from '../../components/itemList';
@@ -51,7 +52,7 @@ export default function AdminInboxSplit() {
     return (<PageShell>
       <Stack gap="xlarge">
         <PageHeader level={1} title="Messages" lede={`${unread} of ${messages.length} unread`}/>
-        <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Messages" onClickButton={() => setShowDetail(false)}/>}>
+        <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Messages" onClickButton={() => setShowDetail(false)}/>}>
           <Stack gap="small">
             <Heading level={2} size="h6">{message.subject}</Heading>
             <Paragraph tone="secondary" size="body2" measure="none">{message.from}, {message.date}</Paragraph>
@@ -60,7 +61,7 @@ export default function AdminInboxSplit() {
             {message.body.map((paragraph) => (<Paragraph key={paragraph} measure="none">{paragraph}</Paragraph>))}
           </Stack>
           <Cluster>
-            <Button size="medium" type="secondary" state="enabled" decoIcon="CircleCheck" label={message.read ? 'Mark as Unread' : 'Mark as Read'} onClickButton={() => toggle(message.id)}/>
+            <Button size="medium" type="secondary" state="enabled" decoIcon={CircleCheck} label={message.read ? 'Mark as Unread' : 'Mark as Read'} onClickButton={() => toggle(message.id)}/>
           </Cluster>
         </SettingsLayout>
       </Stack>

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ListFilter, X } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import IconButton from '../../components/iconButton';
@@ -47,7 +48,7 @@ export default function FilterMenuWithClear() {
               color={current ? 'secondary' : 'iconOnly'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName="ListFilter"
+              icon={ListFilter}
               ariaLabel={current ? `Filter messages: ${current.current}` : 'Filter messages'}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -73,7 +74,7 @@ export default function FilterMenuWithClear() {
           ))}
           {/* Clear is last, and shows only while a filter is on. */}
           {current && <Line />}
-          {current && <MenuItem size="small" iconName="X" label="Clear Filter" onClick={() => choose(null)} />}
+          {current && <MenuItem size="small" icon={X} label="Clear Filter" onClick={() => choose(null)} />}
         </Menu>
       </Popover>
     </Center>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { History as HistoryIcon, ListChecks } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane from '../../components/sidePane';
 import Navigation from '../../components/navigation';
@@ -27,7 +28,7 @@ const firstVersions = [
 ];
 // The places. A real app lets each link go to its page.
 const sidebar = (<Navigation aria-label="Main">
-    <MenuItem size="small" label="Tasks" iconName="ListChecks" href="/tasks" isSelected aria-current="page" onClick={(event) => event.preventDefault()}/>
+    <MenuItem size="small" label="Tasks" icon={ListChecks} href="/tasks" isSelected aria-current="page" onClick={(event) => event.preventDefault()}/>
   </Navigation>);
 export default function ActivityTimelineVersions() {
     const [navOpen, setNavOpen] = useState(false);
@@ -96,7 +97,7 @@ export default function ActivityTimelineVersions() {
           </SidePane>)}>
       <Stack gap="large">
         <TitleBar title={task} actions={<Tooltip title="History">
-              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" iconName="History" ariaLabel={`Show the history of ${task}`} aria-expanded={open} onClick={() => (open ? pane.current?.focus() : setOpen(true))}/>
+              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" icon={HistoryIcon} ariaLabel={`Show the history of ${task}`} aria-expanded={open} onClick={() => (open ? pane.current?.focus() : setOpen(true))}/>
             </Tooltip>}/>
         <Paragraph tone="secondary" measure="none">The plan for this task has {versions.length} saved versions.</Paragraph>
       </Stack>

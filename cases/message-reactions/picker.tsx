@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SmilePlus } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -137,7 +138,7 @@ export default function MessageReactionsPicker() {
                       state={pickOpen && pickRow?.id === m.id ? 'selected' : 'enabled'}
                       size="small"
                       ref={(el) => { addButtons.current[m.id] = el; }}
-                      iconName="SmilePlus"
+                      icon={SmilePlus}
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       aria-haspopup="dialog"
                       aria-expanded={pickOpen && pickRow?.id === m.id}

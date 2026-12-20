@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Copy, Ellipsis, ListFilter, Mail, Search, X } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TitleBar from '../../components/titleBar';
 import Paragraph from '../../components/paragraph';
@@ -142,7 +143,7 @@ export default function DataTablePageAllRows() {
         type="tertiary"
         state={active ? 'selected' : 'enabled'}
         label={label}
-        decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined}
+        decoIcon={active ? (sort.dir === 'ascending' ? ArrowUp : ArrowDown) : undefined}
         onClickButton={() => handleSort(by)}
       />
     );
@@ -176,7 +177,7 @@ export default function DataTablePageAllRows() {
               color={words !== '' ? 'secondary' : 'iconOnly'}
               state={searchOpen ? 'selected' : 'enabled'}
               size="small"
-              iconName="Search"
+              icon={Search}
               ariaLabel={words !== '' ? `Search: ${words}` : 'Search'}
               aria-haspopup="dialog"
               aria-expanded={searchOpen}
@@ -191,7 +192,7 @@ export default function DataTablePageAllRows() {
               color={status ? 'secondary' : 'iconOnly'}
               state={filterOpen ? 'selected' : 'enabled'}
               size="small"
-              iconName="ListFilter"
+              icon={ListFilter}
               ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'}
               aria-haspopup="menu"
               aria-expanded={filterOpen}
@@ -212,7 +213,7 @@ export default function DataTablePageAllRows() {
           <Surface minHeight="tall" align="center">
             <EmptyBox
               size="large"
-              icon="Search"
+              icon={Search}
               text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}invoices match "${words}"` : `No ${status?.toLowerCase()} invoices`}
               secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
               action={<Button size="medium" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
@@ -244,7 +245,7 @@ export default function DataTablePageAllRows() {
                       color="iconOnly"
                       state={menuOpen && menuRow?.id === inv.id ? 'selected' : 'enabled'}
                       size="small"
-                      iconName="Ellipsis"
+                      icon={Ellipsis}
                       ariaLabel={`More actions for ${inv.number}`}
                       aria-haspopup="menu"
                       aria-expanded={menuOpen && menuRow?.id === inv.id}
@@ -302,7 +303,7 @@ export default function DataTablePageAllRows() {
           {status && (
             <MenuItem
               size="small"
-              iconName="X"
+              icon={X}
               label="Clear Filter"
               onClick={() => {
                 setFilterOpen(false);
@@ -314,8 +315,8 @@ export default function DataTablePageAllRows() {
       </Popover>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.number}` : 'Invoice actions'} width={220}>
-          <MenuItem size="small" iconName="Copy" label="Copy Invoice Number" onClick={() => choose(copyNumber)} />
-          <MenuItem size="small" iconName="Mail" label="Send Receipt" onClick={() => choose(sendReceipt)} />
+          <MenuItem size="small" icon={Copy} label="Copy Invoice Number" onClick={() => choose(copyNumber)} />
+          <MenuItem size="small" icon={Mail} label="Send Receipt" onClick={() => choose(sendReceipt)} />
         </Menu>
       </Popover>
     </Center>

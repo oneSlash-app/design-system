@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ListFilter, Search, X } from 'lucide-react';
 import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
@@ -126,7 +127,7 @@ export default function LinkedItemArrivalInAList() {
             else
                 router.push(`/threads/${id}`);
             setShowDetail(true);
-        }}/>) : (<EmptyBox size="small" icon="Search" text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}threads match "${words}"` : `No ${status?.toLowerCase()} threads`} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="small" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter}/>}/>);
+        }}/>) : (<EmptyBox size="small" icon={Search} text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}threads match "${words}"` : `No ${status?.toLowerCase()} threads`} secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'} action={<Button size="small" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter}/>}/>);
     return (<PageShell>
       <Stack gap="xlarge">
         {/* These two Buttons stand in for a link that someone sent. A real app has no such Buttons: it reads the address. */}
@@ -141,13 +142,13 @@ export default function LinkedItemArrivalInAList() {
               {/* Search and the filter, as the cases 'Collapsible search' and 'Filter menu' say. */}
               <Cluster gap="small">
                 <Tooltip title={words !== '' ? `Search: ${words}` : 'Search'}>
-                  <IconButton ref={searchButton} color={words !== '' ? 'secondary' : 'iconOnly'} state={searchOpen ? 'selected' : 'enabled'} size="small" iconName="Search" ariaLabel={words !== '' ? `Search: ${words}` : 'Search'} aria-haspopup="dialog" aria-expanded={searchOpen} onClick={(e) => {
+                  <IconButton ref={searchButton} color={words !== '' ? 'secondary' : 'iconOnly'} state={searchOpen ? 'selected' : 'enabled'} size="small" icon={Search} ariaLabel={words !== '' ? `Search: ${words}` : 'Search'} aria-haspopup="dialog" aria-expanded={searchOpen} onClick={(e) => {
             setSearchAnchor(e.currentTarget);
             setSearchOpen((o) => !o);
         }}/>
                 </Tooltip>
                 <Tooltip title={status ?? 'Filter by status'}>
-                  <IconButton ref={filterButton} color={status ? 'secondary' : 'iconOnly'} state={filterOpen ? 'selected' : 'enabled'} size="small" iconName="ListFilter" ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'} aria-haspopup="menu" aria-expanded={filterOpen} onClick={(e) => {
+                  <IconButton ref={filterButton} color={status ? 'secondary' : 'iconOnly'} state={filterOpen ? 'selected' : 'enabled'} size="small" icon={ListFilter} ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'} aria-haspopup="menu" aria-expanded={filterOpen} onClick={(e) => {
             setFilterAnchor(e.currentTarget);
             setFilterOpen((o) => !o);
         }}/>
@@ -168,7 +169,7 @@ export default function LinkedItemArrivalInAList() {
             </Surface>)}
           {/* A thread that is gone: one line, and the list as it is. */}
           {gone && <Alert type="info" variant="inline" message="This thread was deleted." autoDismiss={false}/>}
-          <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Threads" onClickButton={() => setShowDetail(false)}/>}>
+          <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Threads" onClickButton={() => setShowDetail(false)}/>}>
             {open && (<>
                 <Stack gap="small">
                   <Heading ref={openHeading} tabIndex={-1} level={2} size="h6">{open.title}</Heading>
@@ -206,7 +207,7 @@ export default function LinkedItemArrivalInAList() {
         <Menu navigable aria-label="Filter by status" width={200}>
           {statuses.map((s) => (<MenuItem key={s} size="small" label={s} isSelected={s === status} role="menuitemradio" onClick={() => chooseStatus(s)}/>))}
           {status && <Line />}
-          {status && <MenuItem size="small" iconName="X" label="Clear Filter" onClick={() => chooseStatus(null)}/>}
+          {status && <MenuItem size="small" icon={X} label="Clear Filter" onClick={() => chooseStatus(null)}/>}
         </Menu>
       </Popover>
     </PageShell>);

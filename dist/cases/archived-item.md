@@ -169,6 +169,7 @@ Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `IconButton`, `Line`, `Menu`, `
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Archive, ArchiveRestore, Ellipsis, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -311,7 +312,7 @@ export default function ArchivedItemList() {
         </Stack>
         {tasks.length === 0 ? (
           <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="Archive" text="No archived tasks" secondText="Tasks you archive appear here." />
+            <EmptyBox size="large" icon={Archive} text="No archived tasks" secondText="Tasks you archive appear here." />
           </Surface>
         ) : (
           // Each row is read on its own and nothing is sorted, so on a phone the rows stack and nothing scrolls sideways.
@@ -366,7 +367,7 @@ export default function ArchivedItemList() {
                           color="iconOnly"
                           state={menuOpen && menuRow?.id === t.id ? 'selected' : 'enabled'}
                           size="small"
-                          iconName="Ellipsis"
+                          icon={Ellipsis}
                           ariaLabel={`More actions for ${t.name}`}
                           aria-haspopup="menu"
                           aria-expanded={menuOpen && menuRow?.id === t.id}
@@ -383,10 +384,10 @@ export default function ArchivedItemList() {
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Task actions'} width={200}>
-          <MenuItem size="small" iconName="ArchiveRestore" label="Unarchive" onClick={() => choose(unarchive)} />
+          <MenuItem size="small" icon={ArchiveRestore} label="Unarchive" onClick={() => choose(unarchive)} />
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(askToDelete)} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={() => choose(askToDelete)} />
         </Menu>
       </Popover>
     </Center>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, UserPlus } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -119,7 +120,7 @@ export default function MembersListTable() {
     // The sorted column's header cell has `sort`; the other cells leave it unset. The Button is named by its label alone.
     function sortButton(by, label) {
         const active = sort.by === by;
-        return (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} decoIcon={active ? (sort.dir === 'ascending' ? 'ArrowUp' : 'ArrowDown') : undefined} onClickButton={() => handleSort(by)}/>);
+        return (<Button size="small" type="tertiary" state={active ? 'selected' : 'enabled'} label={label} decoIcon={active ? (sort.dir === 'ascending' ? ArrowUp : ArrowDown) : undefined} onClickButton={() => handleSort(by)}/>);
     }
     // The role is one control on its own, so it saves as soon as it changes. Nothing shows when it works.
     function handleRoleChange(member, next) {
@@ -250,7 +251,7 @@ export default function MembersListTable() {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">Members</Heading>
-            {canManage && <Button ref={inviteButton} size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleInviteMember}/>}
+            {canManage && <Button ref={inviteButton} size="small" type="primary" state="enabled" label="Invite Member" decoIcon={UserPlus} onClickButton={handleInviteMember}/>}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">{seatsUsed} of {seatLimit} seats used on the Free plan.</Paragraph>
           {!canManage && <Paragraph tone="secondary" size="body2" measure="none">Only admins can change this.</Paragraph>}

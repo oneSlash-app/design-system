@@ -161,6 +161,7 @@ Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Paragraph`, `Stack`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Archive, ArrowLeft } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
@@ -240,8 +241,8 @@ export default function UndoActionLine() {
           <Cluster justify="between">
             <Heading level={1} size="h5">{open.name}</Heading>
             <Cluster gap="small">
-              <Button ref={backButton} size="small" type="tertiary" state="enabled" label="Back to Reports" decoIcon="ArrowLeft" onClickButton={() => backToList(open)} />
-              <Button size="small" type="secondary" state="enabled" label="Archive" decoIcon="Archive" onClickButton={() => archive(open)} />
+              <Button ref={backButton} size="small" type="tertiary" state="enabled" label="Back to Reports" decoIcon={ArrowLeft} onClickButton={() => backToList(open)} />
+              <Button size="small" type="secondary" state="enabled" label="Archive" decoIcon={Archive} onClickButton={() => archive(open)} />
             </Cluster>
           </Cluster>
           <Stack gap="small">

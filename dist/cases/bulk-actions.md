@@ -39,6 +39,7 @@ Uses: `Button`, `Center`, `Checkbox`, `Cluster`, `EmptyBox`, `Heading`, `IconBut
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Ellipsis, Plus, UserCheck, UserX } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -189,7 +190,7 @@ export default function BulkActionsList() {
                   color="iconOnly"
                   state={menuOpen ? 'selected' : 'enabled'}
                   size="small"
-                  iconName="Ellipsis"
+                  icon={Ellipsis}
                   ariaLabel={`More actions for ${plural(count)}`}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
@@ -202,7 +203,7 @@ export default function BulkActionsList() {
               <Button size="small" type="tertiary" state="enabled" label="Clear Selection" onClickButton={clearSelection} />
             </Cluster>
           ) : (
-            <Button ref={addTask} size="small" type="secondary" state="enabled" label="Add Task" decoIcon="Plus" onClickButton={() => console.info('Open the new task form')} />
+            <Button ref={addTask} size="small" type="secondary" state="enabled" label="Add Task" decoIcon={Plus} onClickButton={() => console.info('Open the new task form')} />
           )}
         </Cluster>
 
@@ -238,8 +239,8 @@ export default function BulkActionsList() {
 
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={`Actions for ${plural(count)}`} width={200}>
-          <MenuItem size="small" iconName="UserCheck" label="Assign to Me" onClick={() => choose(() => update((t) => ({ ...t, assignee: me }), `${plural(count)} assigned to you.`))} />
-          <MenuItem size="small" iconName="UserX" label="Unassign" onClick={() => choose(() => update((t) => ({ ...t, assignee: null }), `${plural(count)} unassigned.`))} />
+          <MenuItem size="small" icon={UserCheck} label="Assign to Me" onClick={() => choose(() => update((t) => ({ ...t, assignee: me }), `${plural(count)} assigned to you.`))} />
+          <MenuItem size="small" icon={UserX} label="Unassign" onClick={() => choose(() => update((t) => ({ ...t, assignee: null }), `${plural(count)} unassigned.`))} />
         </Menu>
       </Popover>
 
@@ -274,6 +275,7 @@ Uses: `Button`, `Center`, `Checkbox`, `Cluster`, `EmptyBox`, `IconButton`, `Menu
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Check, Ellipsis, Mail } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -458,7 +460,7 @@ export default function BulkActionsPagedTable() {
                   color="iconOnly"
                   state={menuOpen ? 'selected' : 'enabled'}
                   size="small"
-                  iconName="Ellipsis"
+                  icon={Ellipsis}
                   ariaLabel={`More actions for ${plural(count)}`}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
@@ -522,8 +524,8 @@ export default function BulkActionsPagedTable() {
 
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={`Actions for ${plural(count)}`} width={200}>
-          <MenuItem size="small" iconName="Mail" label="Send Receipts" onClick={() => choose(() => toastIds.current.push(toast({ type: 'success', message: `Receipts for ${plural(count)} sent.` })))} />
-          <MenuItem size="small" iconName="Check" label="Mark as Paid" onClick={() => choose(markPaid)} />
+          <MenuItem size="small" icon={Mail} label="Send Receipts" onClick={() => choose(() => toastIds.current.push(toast({ type: 'success', message: `Receipts for ${plural(count)} sent.` })))} />
+          <MenuItem size="small" icon={Check} label="Mark as Paid" onClick={() => choose(markPaid)} />
         </Menu>
       </Popover>
 

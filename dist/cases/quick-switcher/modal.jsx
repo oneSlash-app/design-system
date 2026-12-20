@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { FileText, Hash, Search, SquareCheck } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -18,7 +19,7 @@ const places = [
     { id: 'design-review', title: 'design-review', kind: 'channel', workspace: 'Acme Design' },
     { id: 'hiring-plan', title: 'Hiring plan', kind: 'doc', workspace: 'Acme Engineering' },
 ];
-const icons = { channel: 'Hash', task: 'SquareCheck', doc: 'FileText' };
+const icons = { channel: Hash, task: SquareCheck, doc: FileText };
 // At most this many rows show, so the list never needs to scroll; typing more letters narrows it.
 const MAX_RESULTS = 6;
 const listId = 'quick-switcher-results';
@@ -90,7 +91,7 @@ export default function QuickSwitcherModal() {
         <Cluster justify="between">
           <Heading level={1} size="h5">{here.title}</Heading>
           {/* A shortcut alone is not found by most people, so a Button opens it too. */}
-          <Button size="small" type="secondary" state="enabled" label="Go to" decoIcon="Search" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClickButton={openSwitcher}/>
+          <Button size="small" type="secondary" state="enabled" label="Go to" decoIcon={Search} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClickButton={openSwitcher}/>
         </Cluster>
         <Paragraph tone="secondary" size="body2" measure="none">
           {here.workspace}. Press Cmd+K, or Ctrl+K on Windows, to go to a channel, task or document.
@@ -104,10 +105,10 @@ export default function QuickSwitcherModal() {
     // Focus stays in the field; the field points at the list and at the highlighted row.
     role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls={listOpen ? listId : undefined} aria-activedescendant={listOpen ? optionId(results[active]) : undefined}/>
           {listOpen ? (<Menu role="listbox" id={listId} aria-label="Places" width="100%">
-              {results.map((p, i) => (<MenuItem key={p.id} id={optionId(p)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" iconName={icons[p.kind]} label={p.title} secondLabel={p.workspace} onClick={() => go(p)}/>))}
+              {results.map((p, i) => (<MenuItem key={p.id} id={optionId(p)} role="option" tabIndex={-1} isActive={i === active} aria-selected={i === active} size="small" icon={icons[p.kind]} label={p.title} secondLabel={p.workspace} onClick={() => go(p)}/>))}
             </Menu>) : (
         // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
-        <EmptyBox size="small" icon="Search" text={`No places match "${query.trim()}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>)}
+        <EmptyBox size="small" icon={Search} text={`No places match "${query.trim()}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>)}
         </Stack>
       </Modal>
     </Center>);

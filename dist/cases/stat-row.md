@@ -35,6 +35,7 @@ Uses: `Button`, `Center`, `Cluster`, `Grid`, `Heading`, `Stack`, `StatTile`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import StatTile from 'oneslash-design-system/components/statTile';
 import Button from 'oneslash-design-system/components/button';
@@ -59,7 +60,7 @@ export default function StatRowTiles() {
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={2} size="h6">This week</Heading>
-          <Button size="small" type="tertiary" state="enabled" label="Reload" decoIcon="RefreshCw" onClickButton={reload} />
+          <Button size="small" type="tertiary" state="enabled" label="Reload" decoIcon={RefreshCw} onClickButton={reload} />
         </Cluster>
         {/* Four tiles at most. Two across on a phone, four from md up. Each counts one thing over the same range. */}
         <Grid compact columns={4}>

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Lock } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -24,7 +25,7 @@ export default function UpgradePromptModal() {
         {/* The locked control stays on the page, so the person can find out what unlocks it. */}
         <Cluster gap="small">
           <Button size="small" type="secondary" state="enabled" label="Share"/>
-          <Button size="small" type="secondary" state="enabled" label="Export PDF" decoIcon="Lock" onClickButton={() => setOpen(true)}/>
+          <Button size="small" type="secondary" state="enabled" label="Export PDF" decoIcon={Lock} onClickButton={() => setOpen(true)}/>
         </Cluster>
       </Stack>
       <Modal isOpen={open} size="small" 

@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import IconSlot from './iconSlot';
+import IconSlot, { type IconComponent, type IconSource } from './iconSlot';
 import NextLink from 'next/link';
 import UserImage from './userImage';
 import Tag from './tag';
@@ -13,7 +13,11 @@ interface MenuItemProps {
   /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. Ignored while `disabled`. */
   href?: string;
   iconName?: string;
-  icon?: React.ReactNode; // Custom left icon (e.g. a brand logo); wins over iconName
+  /**
+   * Wins over `iconName`. An icon component (`Pencil` from `lucide-react`) is sized and colored like a named
+   * icon, and only that icon is bundled. Any other node (e.g. a brand logo) is drawn as given.
+   */
+  icon?: React.ReactNode | IconComponent;
   userHandle?: string;
   userImgUrl?: string;
   label: string;
@@ -33,7 +37,7 @@ interface MenuItemProps {
     color?: 'default' | 'success' | 'warning' | 'error' | 'info';
     variant?: 'contained' | 'textOnly' | 'dot';
   };
-  iconRight?: string;
+  iconRight?: IconSource;
   rightAction?: React.ReactNode;
   /** ARIA role; Select passes 'option'. Defaults to 'menuitem'. Pass 'menuitemradio' for one current choice among several: `isSelected` then sets `aria-checked`. */
   role?: string;
@@ -144,6 +148,10 @@ function renderMenuItem({
 }: MenuItemProps, drop: DropState | null) {
   // Size-based icon and text classes
   const iconSize = { tiny: 'w-4 h-4', small: 'w-5 h-5', medium: 'w-6 h-6' }[size];
+  // A component (a function, or what forwardRef and memo return) is drawn like a named icon
+  const iconComponent = !React.isValidElement(icon) && (typeof icon === 'function' || (typeof icon === 'object' && icon !== null && ('render' in icon || 'type' in icon)))
+    ? (icon as IconComponent)
+    : undefined;
   const labelClass = { tiny: 'text-caption', small: 'text-body2', medium: 'text-body1' }[size];
   const secondLabelClass = size === 'tiny' ? 'text-caption' : 'text-body2';
   // One step smaller than the row so a tag never makes its row taller
@@ -216,11 +224,11 @@ function renderMenuItem({
       <div className="flex items-center gap-2 min-w-0">
         {userImgUrl ? (
           <UserImage userHandle={userHandle || ''} userImgUrl={userImgUrl} />
-        ) : icon ? (
-          <span className={`${iconSize} flex-shrink-0 flex items-center justify-center${danger ? ' text-error-text' : ''}`}>{icon}</span>
+        ) : icon && !iconComponent ? (
+          <span className={`${iconSize} flex-shrink-0 flex items-center justify-center${danger ? ' text-error-text' : ''}`}>{icon as React.ReactNode}</span>
         ) : (
           <IconSlot
-            icon={iconName}
+            icon={iconComponent ?? iconName}
             className={`${iconSize} flex-shrink-0 ${lit ? 'text-primary-contrast' : danger ? 'text-error-text' : 'text-fg-secondary'}`}
           />
         )}

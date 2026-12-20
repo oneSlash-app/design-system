@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
@@ -51,7 +52,7 @@ export default function CreateModalQuick() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Projects</Heading>
-          <Button size="small" type="primary" state="enabled" label="Create Project" decoIcon="Plus" onClickButton={handleOpen}/>
+          <Button size="small" type="primary" state="enabled" label="Create Project" decoIcon={Plus} onClickButton={handleOpen}/>
         </Cluster>
         {/* The new project shows at the top of the list, so no toast is needed. */}
         <Surface padding="large">

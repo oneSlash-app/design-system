@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Heading from '../../components/heading';
 import StatTile from '../../components/statTile';
 import Button from '../../components/button';
@@ -24,7 +25,7 @@ export default function StatRowTiles() {
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={2} size="h6">This week</Heading>
-          <Button size="small" type="tertiary" state="enabled" label="Reload" decoIcon="RefreshCw" onClickButton={reload} />
+          <Button size="small" type="tertiary" state="enabled" label="Reload" decoIcon={RefreshCw} onClickButton={reload} />
         </Cluster>
         {/* Four tiles at most. Two across on a phone, four from md up. Each counts one thing over the same range. */}
         <Grid compact columns={4}>

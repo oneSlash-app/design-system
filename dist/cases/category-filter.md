@@ -38,6 +38,7 @@ Uses: `Button`, `Cluster`, `EmptyBox`, `Heading`, `Link`, `PageHeader`, `PageShe
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import Heading from 'oneslash-design-system/components/heading';
@@ -122,7 +123,7 @@ export default function CategoryFilterFew() {
             <Surface minHeight="short" align="center">
               <EmptyBox
                 size="large"
-                icon="Search"
+                icon={Search}
                 text={`No articles match "${current.label}"`}
                 secondText="Choose another category, or clear the filter."
                 action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}
@@ -145,6 +146,7 @@ Uses: `Button`, `EmptyBox`, `Heading`, `Link`, `PageHeader`, `PageShell`, `Parag
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import Heading from 'oneslash-design-system/components/heading';
@@ -243,7 +245,7 @@ export default function CategoryFilterMany() {
                   <Surface minHeight="short" align="center">
                     <EmptyBox
                       size="large"
-                      icon="Search"
+                      icon={Search}
                       text={`No articles match "${c.label}"`}
                       secondText="Choose another category, or clear the filter."
                       action={<Button size="medium" type="secondary" state="enabled" label="Clear Filter" onClickButton={clearFilter} />}

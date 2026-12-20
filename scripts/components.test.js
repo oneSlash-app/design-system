@@ -1487,6 +1487,10 @@ test('MenuItem renders as before; color="danger" puts the error text color on th
   // A named icon goes through IconSlot with the same color in place of fg-secondary
   const named = html(h(MenuItem, { label: 'Delete', iconName: 'Trash2', color: 'danger' }));
   assert.doesNotMatch(named, /text-fg-secondary/);
+  // An icon component is drawn like a named icon: on the svg itself, with the row's size and color
+  assert.match(html(h(MenuItem, { label: 'Copy', icon: Plus, size: 'small' })), /<svg[^>]*class="lucide lucide-plus w-5 h-5 flex-shrink-0 text-fg-secondary"/);
+  assert.match(html(h(MenuItem, { label: 'Delete', icon: Plus, color: 'danger' })), /<svg[^>]*class="lucide lucide-plus w-6 h-6 flex-shrink-0 text-error-text"/);
+  assert.match(html(h(MenuItem, { label: 'More', iconRight: Plus })), /lucide-plus w-6 h-6 text-fg-secondary flex-shrink-0/);
   // Selected wins, as it does for every other color
   assert.equal(
     html(h(MenuItem, { label: 'Copy', icon: h(Plus), isSelected: true, secondLabel: 'Two', color: 'danger' })),

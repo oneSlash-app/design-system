@@ -34,6 +34,7 @@ Uses: `Button`, `Center`, `Cluster`, `Form`, `Heading`, `List`, `Modal`, `Stack`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
@@ -91,7 +92,7 @@ export default function CreateModalQuick() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Projects</Heading>
-          <Button size="small" type="primary" state="enabled" label="Create Project" decoIcon="Plus" onClickButton={handleOpen} />
+          <Button size="small" type="primary" state="enabled" label="Create Project" decoIcon={Plus} onClickButton={handleOpen} />
         </Cluster>
         {/* The new project shows at the top of the list, so no toast is needed. */}
         <Surface padding="large">
@@ -130,6 +131,7 @@ Uses: `Button`, `Center`, `Checkbox`, `Cluster`, `Form`, `Heading`, `List`, `Mod
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
@@ -200,7 +202,7 @@ export default function CreateModalWithSettings() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Projects</Heading>
-          <Button size="small" type="primary" state="enabled" label="Create Project" decoIcon="Plus" onClickButton={handleOpen} />
+          <Button size="small" type="primary" state="enabled" label="Create Project" decoIcon={Plus} onClickButton={handleOpen} />
         </Cluster>
         {/* The new project shows at the top of the list, so no toast is needed. */}
         <Surface padding="large">

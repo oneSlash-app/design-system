@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -121,7 +122,7 @@ export default function OwnAgentSetupInSettings() {
                       </Cluster>)}
                   </TableCell>
                 </TableRow>))}
-            </TableContainer>) : (<EmptyBox size="small" icon="Plug" text="No connected apps" secondText="An agent you connect with the address above appears here." action={<Button ref={guideButton} size="small" type="secondary" state="enabled" label="Setup Guide" href="/docs/agents"/>}/>)}
+            </TableContainer>) : (<EmptyBox size="small" icon={Plug} text="No connected apps" secondText="An agent you connect with the address above appears here." action={<Button ref={guideButton} size="small" type="secondary" state="enabled" label="Setup Guide" href="/docs/agents"/>}/>)}
         </SettingsSection>
       </Stack>
     </Center>);

@@ -31,6 +31,7 @@ Uses: `Button`, `Center`, `Cluster`, `Composer`, `Heading`, `IconButton`, `Messa
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -131,7 +132,7 @@ export default function MessageEditInPlace() {
             actions={
               editing ? undefined : (
                 <Tooltip title="Edit">
-                  <IconButton ref={editButton} color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing} />
+                  <IconButton ref={editButton} color="iconOnly" state="enabled" size="small" icon={Pencil} ariaLabel="Edit your message" onClick={startEditing} />
                 </Tooltip>
               )
             }

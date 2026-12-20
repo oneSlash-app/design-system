@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Bot, FileText } from 'lucide-react';
+import { Bot, FileText, MessageSquare } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane from '../../components/sidePane';
 import Navigation from '../../components/navigation';
@@ -33,7 +33,7 @@ const docParagraphs = [
 ];
 // The threads. A real app lets each link go to its page.
 const sidebar = (<Navigation aria-label="Main">
-    <MenuItem size="small" label="Launch plan" iconName="MessageSquare" href="/launch-plan" isSelected aria-current="page" onClick={(event) => event.preventDefault()}/>
+    <MenuItem size="small" label="Launch plan" icon={MessageSquare} href="/launch-plan" isSelected aria-current="page" onClick={(event) => event.preventDefault()}/>
   </Navigation>);
 export default function ArtifactCardCard() {
     const [navOpen, setNavOpen] = useState(false);

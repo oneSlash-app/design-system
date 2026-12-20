@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Paperclip } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -106,7 +107,7 @@ export default function MessageAttachmentsInComposer() {
                 {blockedReason && (<Paragraph id={blockedId} size="caption" tone="secondary" measure="none">{blockedReason}</Paragraph>)}
                 {atLimit && (<Paragraph size="caption" tone="secondary" measure="none">{`You can attach up to ${MAX_FILES} files.`}</Paragraph>)}
               </Stack>) : undefined} tools={<Tooltip title="Attach files">
-              <IconButton color="iconOnly" state={atLimit ? 'disabled' : 'enabled'} size="small" iconName="Paperclip" ariaLabel="Attach files" onClick={attach}/>
+              <IconButton color="iconOnly" state={atLimit ? 'disabled' : 'enabled'} size="small" icon={Paperclip} ariaLabel="Attach files" onClick={attach}/>
             </Tooltip>}/>
       </Stack>
     </Center>);

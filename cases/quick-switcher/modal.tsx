@@ -1,5 +1,6 @@
 'use client';
 import { useState, type KeyboardEvent } from 'react';
+import { FileText, Hash, Search, SquareCheck } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -21,7 +22,7 @@ const places: Place[] = [
   { id: 'design-review', title: 'design-review', kind: 'channel', workspace: 'Acme Design' },
   { id: 'hiring-plan', title: 'Hiring plan', kind: 'doc', workspace: 'Acme Engineering' },
 ];
-const icons = { channel: 'Hash', task: 'SquareCheck', doc: 'FileText' } as const;
+const icons = { channel: Hash, task: SquareCheck, doc: FileText };
 
 // At most this many rows show, so the list never needs to scroll; typing more letters narrows it.
 const MAX_RESULTS = 6;
@@ -104,7 +105,7 @@ export default function QuickSwitcherModal() {
             type="secondary"
             state="enabled"
             label="Go to"
-            decoIcon="Search"
+            decoIcon={Search}
             aria-haspopup="dialog"
             aria-keyshortcuts="Meta+K Control+K"
             onClickButton={openSwitcher}
@@ -145,7 +146,7 @@ export default function QuickSwitcherModal() {
                   isActive={i === active}
                   aria-selected={i === active}
                   size="small"
-                  iconName={icons[p.kind]}
+                  icon={icons[p.kind]}
                   label={p.title}
                   secondLabel={p.workspace}
                   onClick={() => go(p)}
@@ -156,7 +157,7 @@ export default function QuickSwitcherModal() {
             // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
             <EmptyBox
               size="small"
-              icon="Search"
+              icon={Search}
               text={`No places match "${query.trim()}"`}
               secondText="Check the spelling, or search for fewer words."
               action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch} />}

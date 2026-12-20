@@ -36,6 +36,7 @@ Uses: `Alert`, `AppShell`, `BarChart`, `Button`, `Cluster`, `EmptyBox`, `Grid`, 
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FolderKanban, LayoutDashboard, MessageSquare } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import SegmentedControl from 'oneslash-design-system/components/segmentedControl';
@@ -186,15 +187,15 @@ export default function DashboardNumbersFirst() {
     <Navigation aria-label="Main">
       <Paragraph size="body1" measure="none">Acme</Paragraph>
       {[
-        ['Dashboard', 'LayoutDashboard', '/dashboard'],
-        ['Comments', 'MessageSquare', '/comments'],
-        ['Projects', 'FolderKanban', '/projects'],
-      ].map(([label, icon, href]) => (
+        { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+        { label: 'Comments', icon: MessageSquare, href: '/comments' },
+        { label: 'Projects', icon: FolderKanban, href: '/projects' },
+      ].map(({ label, icon, href }) => (
         <MenuItem
           key={href}
           size="small"
           label={label}
-          iconName={icon}
+          icon={icon}
           href={href}
           isSelected={href === '/dashboard'}
           aria-current={href === '/dashboard' ? 'page' : undefined}
@@ -346,6 +347,7 @@ Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `EmptyBox`, `Grid`, `List`, `Men
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FolderKanban, LayoutDashboard, MessageSquare } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import SegmentedControl from 'oneslash-design-system/components/segmentedControl';
@@ -452,15 +454,15 @@ export default function DashboardWorkFirst() {
     <Navigation aria-label="Main">
       <Paragraph size="body1" measure="none">Acme</Paragraph>
       {[
-        ['Dashboard', 'LayoutDashboard', '/dashboard'],
-        ['Comments', 'MessageSquare', '/comments'],
-        ['Projects', 'FolderKanban', '/projects'],
-      ].map(([label, icon, href]) => (
+        { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+        { label: 'Comments', icon: MessageSquare, href: '/comments' },
+        { label: 'Projects', icon: FolderKanban, href: '/projects' },
+      ].map(({ label, icon, href }) => (
         <MenuItem
           key={href}
           size="small"
           label={label}
-          iconName={icon}
+          icon={icon}
           href={href}
           isSelected={href === '/dashboard'}
           aria-current={href === '/dashboard' ? 'page' : undefined}

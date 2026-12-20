@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { MessageSquare } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -69,7 +70,7 @@ export default function FeedbackFormModal() {
         <Heading level={1} size="h5">Help</Heading>
         <Paragraph tone="secondary" size="body2" measure="none">Guides, shortcuts and what is new in Acme.</Paragraph>
         <Cluster>
-          <Button size="small" type="secondary" state="enabled" label="Send Feedback" decoIcon="MessageSquare" onClickButton={handleOpen}/>
+          <Button size="small" type="secondary" state="enabled" label="Send Feedback" decoIcon={MessageSquare} onClickButton={handleOpen}/>
         </Cluster>
       </Stack>
       <Modal isOpen={open} size="small" initialFocus="body" title="Send Feedback" onClose={handleClose} actions={<>

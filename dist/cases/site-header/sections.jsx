@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Monitor, Moon, Search, Sun } from 'lucide-react';
 import SiteHeader from '../../components/siteHeader';
 import TabsContainer from '../../components/tabsContainer';
 import Tab from '../../components/tab';
@@ -20,9 +21,9 @@ const sections = [
     { id: 'updates', label: 'News', page: 'News' },
 ];
 const modes = [
-    { value: 'light', label: 'Light', icon: 'Sun' },
-    { value: 'dark', label: 'Dark', icon: 'Moon' },
-    { value: 'system', label: 'System', icon: 'Monitor' },
+    { value: 'light', label: 'Light', icon: Sun },
+    { value: 'dark', label: 'Dark', icon: Moon },
+    { value: 'system', label: 'System', icon: Monitor },
 ];
 export default function SiteHeaderSections() {
     const [sectionId, setSectionId] = useState('guides');
@@ -37,10 +38,10 @@ export default function SiteHeaderSections() {
       {/* The brand, then search and the theme menu as `phoneAction`, so they stay in the bar at every width. The section Tabs are `nav`, a second row of the bar. */}
       <SiteHeader brand={{ href: '#top', name: 'Acme Docs' }} links={[]} phoneAction={<>
             <Tooltip title="Search">
-              <IconButton color="iconOnly" state="enabled" size="medium" iconName="Search" ariaLabel="Search"/>
+              <IconButton color="iconOnly" state="enabled" size="medium" icon={Search} ariaLabel="Search"/>
             </Tooltip>
             <Tooltip title={`Theme: ${current.label}`}>
-              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" iconName={current.icon} ariaLabel={`Theme: ${current.label}`} aria-haspopup="menu" aria-expanded={open} onClick={(e) => {
+              <IconButton color="iconOnly" state={open ? 'selected' : 'enabled'} size="medium" icon={current.icon} ariaLabel={`Theme: ${current.label}`} aria-haspopup="menu" aria-expanded={open} onClick={(e) => {
                 setAnchor(e.currentTarget);
                 setOpen((o) => !o);
             }}/>
@@ -56,7 +57,7 @@ export default function SiteHeaderSections() {
       </PageShell>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Theme" width={180}>
-          {modes.map((m) => (<MenuItem key={m.value} size="small" iconName={m.icon} label={m.label} isSelected={m.value === mode} role="menuitemradio" onClick={() => { setMode(m.value); setOpen(false); }}/>))}
+          {modes.map((m) => (<MenuItem key={m.value} size="small" icon={m.icon} label={m.label} isSelected={m.value === mode} role="menuitemradio" onClick={() => { setMode(m.value); setOpen(false); }}/>))}
         </Menu>
       </Popover>
     </>);

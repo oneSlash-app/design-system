@@ -33,6 +33,7 @@ Uses: `Button`, `Center`, `Cluster`, `Heading`, `Modal`, `Paragraph`, `Stack`, `
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Lock } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -63,7 +64,7 @@ export default function UpgradePromptModal() {
         {/* The locked control stays on the page, so the person can find out what unlocks it. */}
         <Cluster gap="small">
           <Button size="small" type="secondary" state="enabled" label="Share" />
-          <Button size="small" type="secondary" state="enabled" label="Export PDF" decoIcon="Lock" onClickButton={() => setOpen(true)} />
+          <Button size="small" type="secondary" state="enabled" label="Export PDF" decoIcon={Lock} onClickButton={() => setOpen(true)} />
         </Cluster>
       </Stack>
       <Modal

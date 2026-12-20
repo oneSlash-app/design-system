@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { UserPlus } from 'lucide-react';
 import Drawer from '../../components/drawer';
 import PageShell from '../../components/pageShell';
 import TitleBar from '../../components/titleBar';
@@ -45,7 +46,7 @@ export default function SidePaneOver() {
   return (
     <PageShell>
       <Stack gap="large">
-        <TitleBar title="Launch plan" actions={<Button size="medium" type="secondary" state="enabled" label="Assign" decoIcon="UserPlus" onClickButton={() => setOpen(true)} />} />
+        <TitleBar title="Launch plan" actions={<Button size="medium" type="secondary" state="enabled" label="Assign" decoIcon={UserPlus} onClickButton={() => setOpen(true)} />} />
         {/* The result shows here, where the person is looking, so there is no toast. */}
         <Paragraph tone="secondary" measure="none">{assigned ? `Assigned to ${assigned}.` : 'Nobody is assigned yet.'}</Paragraph>
       </Stack>

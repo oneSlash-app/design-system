@@ -42,6 +42,7 @@ Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Heading`, `IconButton`, `Line`,
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FileText, ListChecks } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -77,7 +78,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -224,7 +225,7 @@ export default function PlanSignOffOneApprover() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName="FileText"
+                icon={FileText}
                 ariaLabel={`Show the plan for ${task}`}
                 aria-expanded={open}
                 onClick={() => (open ? pane.current?.focus() : setOpen(true))}
@@ -248,6 +249,7 @@ Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Heading`, `IconButton`, `Line`,
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FileText, ListChecks } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -288,7 +290,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -523,7 +525,7 @@ export default function PlanSignOffTeam() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName="FileText"
+                icon={FileText}
                 ariaLabel={`Show the plan for ${task}`}
                 aria-expanded={open}
                 onClick={() => (open ? pane.current?.focus() : setOpen(true))}
